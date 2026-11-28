@@ -1,3 +1,8 @@
+import {
+  bibleVersification,
+  passageInVersification,
+  RESOURCE_VERSIFICATIONS,
+} from '@bible-strong/resource-domain/versification'
 import { bibleBookName, bibleBookSlug } from '../bible/bibleBooks'
 import type { ResourceLanguage } from '../resources/publicSite'
 
@@ -41,6 +46,31 @@ export const listTimelinePassages = (scriptures: readonly string[]): TimelinePas
     if (!passages.has(key)) passages.set(key, parsed)
   }
   return [...passages.values()]
+}
+
+/**
+ * A passage of the timeline, which follows the English numbering, at the verses the Bible that
+ * opens it numbers it with (KJV 1 Kings 5:1-18 is LSG 5:15-32). Unchanged when either numbering is
+ * unknown; undefined when no verse has an equivalent.
+ */
+export const timelinePassageInBible = (
+  source: TimelinePassage,
+  language: ResourceLanguage,
+  versionId: string
+): TimelinePassage | undefined => {
+  const from = RESOURCE_VERSIFICATIONS[`timeline:${language}`]
+  const to = bibleVersification(versionId)
+  if (!from || !to) return source
+  const { book, chapter, verse, endVerse = verse } = source
+  const converted = passageInVersification(from, to, {
+    book,
+    chapter,
+    startVerse: verse,
+    endVerse,
+  })
+  return converted
+    ? passage(converted.book, converted.chapter, converted.startVerse, converted.endVerse)
+    : undefined
 }
 
 /**

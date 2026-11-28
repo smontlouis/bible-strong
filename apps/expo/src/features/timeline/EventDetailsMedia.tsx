@@ -21,8 +21,11 @@ const Media = ({
   pictures,
   scriptures,
   related,
+  language,
   onOpenEvent,
 }: Pick<TimelineEventDetail, 'scriptures' | 'related'> & {
+  /** The language of the timeline, whose passages follow the English numbering. */
+  language: string
   /** The pictures of the event other than the one shown at the top. */
   pictures: TimelinePicture[]
   onOpenEvent?: (event: TimelineEvent) => void
@@ -59,7 +62,11 @@ const Media = ({
         <StudySection title={t('Versets')} surface="rows">
           {/* An event can cite the same passage twice. */}
           {scriptures.map((scripture, index) => (
-            <EventDetailVerse key={`${index}:${scripture}`} verses={scripture} />
+            <EventDetailVerse
+              key={`${index}:${scripture}`}
+              verses={scripture}
+              language={language}
+            />
           ))}
         </StudySection>
       )}

@@ -6,6 +6,7 @@ import {
   convertVerseKeyToOne,
   lastVerseOfChapter,
   parseVerseKey,
+  passageInVersification,
   RESOURCE_VERSIFICATIONS,
   versesOfRange,
   type VersificationId,
@@ -150,9 +151,9 @@ export const bibleVerseInResource = (
 }
 
 /**
- * A passage a resource names (in its numbering) in the Bible that will open: its first verse
- * that holds more than a Psalm title, to its last verse, within the chapter of the first. The
- * passage unchanged when nothing is converted; undefined when no verse has an equivalent.
+ * A passage a resource names (in its numbering) in the Bible that will open, as
+ * `passageInVersification` gives it. The passage unchanged when nothing is converted; undefined
+ * when no verse has an equivalent.
  */
 export const resourcePassageInBible = (
   passage: { book: number; chapter: number; startVerse: number; endVerse: number },
@@ -161,34 +162,40 @@ export const resourcePassageInBible = (
 ): { book: number; chapter: number; startVerse: number; endVerse: number } | undefined => {
   const numberings = resource ? numberingsOf(version, resource) : undefined
   if (!numberings) return passage
-  const { book, chapter } = passage
-  const verses = Array.from(
-    { length: Math.max(0, passage.endVerse - passage.startVerse + 1) },
-    (_, index) => passage.startVerse + index
+  return passageInVersification(numberings.resource, numberings.reader, passage)
+}
+
+/** The `kind:id` key of the timeline of a language. */
+export const timelineResourceKey = (language: string) => `timeline:${language}`
+
+/**
+ * A timeline passage, `book|chapter:verse[-verse]`, in the numbering of the Bible that shows it.
+ * Another shape, or a passage without an equivalent, comes back unchanged.
+ */
+export const timelineSliceInBible = (
+  slice: string,
+  language: string,
+  version: string | undefined
+): string => {
+  const match = /^(\d{1,2})\|(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?$/.exec(slice.trim())
+  if (!match) return slice
+  const startVerse = Number(match[3])
+  const passage = resourcePassageInBible(
+    {
+      book: Number(match[1]),
+      chapter: Number(match[2]),
+      startVerse,
+      endVerse: match[4] ? Number(match[4]) : startVerse,
+    },
+    timelineResourceKey(language),
+    version
   )
-  const keyOf = (verse: number) => `${book}-${chapter}-${verse}`
-  const startKey = verses
-    .map(verse => convertVerseKeyToOne(keyOf(verse), numberings.resource, numberings.reader))
-    .find(Boolean)
-  const endKey = [...verses]
-    .reverse()
-    .map(verse => convertVerseKey(keyOf(verse), numberings.resource, numberings.reader).at(-1))
-    .find(Boolean)
-  const start = startKey ? parseVerseKey(startKey) : undefined
-  const end = endKey ? parseVerseKey(endKey) : undefined
-  if (!start) return undefined
-  const sameChapter = end && end.book === start.book && end.chapter === start.chapter
-  const endVerse = sameChapter
-    ? end.verse
-    : end && (end.book !== start.book || end.chapter > start.chapter)
-      ? (lastVerseOfChapter(numberings.reader, start.book, start.chapter) ?? start.verse)
-      : start.verse
-  return {
-    book: start.book,
-    chapter: start.chapter,
-    startVerse: start.verse,
-    endVerse: Math.max(start.verse, endVerse),
-  }
+  if (!passage) return slice
+  const verses =
+    passage.endVerse > passage.startVerse
+      ? `${passage.startVerse}-${passage.endVerse}`
+      : `${passage.startVerse}`
+  return `${passage.book}|${passage.chapter}:${verses}`
 }
 
 const ENTITY_CATEGORY_ORDER = ['person', 'place', 'group']

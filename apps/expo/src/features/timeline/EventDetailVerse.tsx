@@ -7,8 +7,13 @@ import { useVersesToContent } from '~features/plans/plan.hooks'
 import Loading from '~common/Loading'
 import Link from '~common/Link'
 import { useTranslation } from 'react-i18next'
-const EventDetailVerse = ({ verses }: VerseSliceProps) => {
-  const { status, content } = useVersesToContent(verses)
+import { timelineSliceInBible } from '~features/resources/resourceNumbering'
+import { useDefaultBibleVersion } from '../../state/useDefaultBibleVersion'
+
+/** A passage of an event, read in the reader's Bible at the verses it numbers it with. */
+const EventDetailVerse = ({ verses, language }: VerseSliceProps & { language: string }) => {
+  const version = useDefaultBibleVersion()
+  const { status, content } = useVersesToContent(timelineSliceInBible(verses, language, version))
   const { t } = useTranslation()
 
   if (status === 'Pending') {

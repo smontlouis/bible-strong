@@ -7,6 +7,7 @@ import {
   resourceChaptersForReaderChapter,
   resourcePassageInBible,
   resourceRangeInReaderChapter,
+  timelineSliceInBible,
 } from '../resourceNumbering'
 
 const MALACHI = 39
@@ -109,6 +110,14 @@ describe('verses between a Bible and a commentary', () => {
     const kjv = { book: MALACHI, chapter: 4, startVerse: 5, endVerse: 6 }
     expect(resourcePassageInBible(kjv, BARNES, 'KJV')).toBe(kjv)
     expect(resourcePassageInBible(kjv, undefined, 'LSG')).toBe(kjv)
+  })
+
+  it('opens a timeline passage at the verses the Bible of the reader numbers it with', () => {
+    // Hiram's letter, cited as an English Bible numbers it.
+    expect(timelineSliceInBible('11|5:1-18', 'fr', 'LSG')).toBe('11|5:15-32')
+    expect(timelineSliceInBible('27|5:31', 'fr', 'LSG')).toBe('27|6:1')
+    expect(timelineSliceInBible('11|5:1-18', 'en', 'KJV')).toBe('11|5:1-18')
+    expect(timelineSliceInBible('1|43|2:1', 'fr', 'LSG')).toBe('1|43|2:1')
   })
 })
 

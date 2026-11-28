@@ -37,6 +37,7 @@ import {
   fitTimelinePassage,
   listTimelinePassages,
   timelineExcerptVerses,
+  timelinePassageInBible,
   timelinePassageLabel,
 } from './timelineScriptures'
 
@@ -199,7 +200,8 @@ const loadPassages = async (
   const versionId = defaultBibleVersionId(language)
   const counts = await readVerseCounts(versionId)
   const passages = cited.map(source => {
-    const fitted = fitTimelinePassage(source, counts[`${source.book}-${source.chapter}`])
+    const opened = timelinePassageInBible(source, language, versionId)
+    const fitted = opened && fitTimelinePassage(opened, counts[`${opened.book}-${opened.chapter}`])
     const path = fitted && buildBibleReferencePath(language, fitted)
     return fitted && path
       ? { passage: fitted, path, quoted: timelineExcerptVerses(fitted) }

@@ -15,6 +15,7 @@ import {
   convertVerseKeyToOne,
   lastVerseOfChapter,
   resourceVerseKeyInBible,
+  passageInVersification,
   passageKeyRange,
   toPivot,
   VERSIFICATION_IDS,
@@ -256,6 +257,40 @@ describe('conversions checked against the published texts', () => {
       start: v(29, 3, 3),
       end: v(29, 4, 2),
     })
+  })
+})
+
+describe('a passage opened in another Bible', () => {
+  const p = (book: number, chapter: number, startVerse: number, endVerse: number) => ({
+    book,
+    chapter,
+    startVerse,
+    endVerse,
+  })
+
+  test('keeps its verses in the chapter that holds them', () => {
+    assert.deepEqual(passageInVersification('bs-kjv', 'org', p(39, 4, 5, 6)), p(39, 3, 23, 24))
+    // Hiram's letter: KJV 1 Kings 5:1-18 is LSG 5:15-32.
+    assert.deepEqual(passageInVersification('bs-kjv', 'org', p(11, 5, 1, 18)), p(11, 5, 15, 32))
+    assert.deepEqual(passageInVersification('org', 'bs-kjv', p(39, 3, 19, 24)), p(39, 4, 1, 6))
+  })
+
+  test('leaves out a Psalm title, unless the passage is only a title', () => {
+    assert.deepEqual(passageInVersification('bs-kjv', 'org', p(19, 51, 1, 4)), p(19, 51, 3, 6))
+    assert.deepEqual(passageInVersification('org', 'bs-kjv', p(19, 51, 1, 2)), p(19, 51, 1, 1))
+  })
+
+  test('keeps the chapter that holds most of a passage spread over two', () => {
+    // KJV Daniel 4:1-37 is org 3:31-33 and 4:1-34.
+    assert.deepEqual(passageInVersification('bs-kjv', 'org', p(27, 4, 1, 37)), p(27, 4, 1, 34))
+    // KJV Revelation 13:1-18 is org 12:18 and 13:1-18.
+    assert.deepEqual(passageInVersification('bs-kjv', 'org', p(66, 13, 1, 18)), p(66, 13, 1, 18))
+  })
+
+  test('is unchanged in the same numbering, and absent without an equivalent', () => {
+    const passage = p(43, 3, 16, 16)
+    assert.equal(passageInVersification('org', 'org', passage), passage)
+    assert.equal(passageInVersification('bs-kjv', 'org', p(39, 4, 7, 8)), undefined)
   })
 })
 

@@ -234,7 +234,12 @@ export const EventDetailsContent = ({
         }
         end={
           <>
-            <Media {...event} pictures={otherPictures} onOpenEvent={onOpenEvent} />
+            <Media
+              {...event}
+              language={resourceLanguage}
+              pictures={otherPictures}
+              onOpenEvent={onOpenEvent}
+            />
             <StudyLinksSections kind="timeline" subjectKey={slug} language={resourceLanguage} />
             <Neighbours slug={slug} language={resourceLanguage} />
           </>
@@ -276,7 +281,12 @@ export const EventDetailsContent = ({
         )}
       </VStack>
       <Description {...event} />
-      <Media {...event} pictures={otherPictures} onOpenEvent={onOpenEvent} />
+      <Media
+        {...event}
+        language={resourceLanguage}
+        pictures={otherPictures}
+        onOpenEvent={onOpenEvent}
+      />
       <StudyLinksSections kind="timeline" subjectKey={slug} language={resourceLanguage} />
       <Neighbours slug={slug} language={resourceLanguage} />
     </Box>

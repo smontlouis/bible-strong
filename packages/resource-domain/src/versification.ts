@@ -204,6 +204,10 @@ export const RESOURCE_VERSIFICATIONS: Readonly<Record<string, VersificationId>> 
   // The STEPBible people and places: 2 Corinthians 13 in 14 verses, Revelation 12 in 17, a
   // Psalm title in verse 1 (Bathsheba in Psalm 51:1).
   'entities:tipnr': 'bs-kjv',
+  // The timeline events cite their passages as an English Bible numbers them: Daniel 5:31,
+  // 1 Kings 5:1-18 for Hiram (LSG 5:15-32).
+  'timeline:fr': 'bs-kjv',
+  'timeline:en': 'bs-kjv',
   // Dictionary verse presences are found in a reference Bible of each language.
   'dictionary-presence:fr': 'org',
   'dictionary-presence:en': 'bs-kjv',
@@ -494,6 +498,61 @@ export const passageKeyRange = (id: VersificationId, range: VerseRange): VerseRa
   if (kept.length === 0) return undefined
   kept.sort(compareVerseRefs)
   return { start: kept[0], end: kept[kept.length - 1] }
+}
+
+/** A passage of one chapter: verses `startVerse` to `endVerse`. */
+export interface ChapterPassage {
+  book: number
+  chapter: number
+  startVerse: number
+  endVerse: number
+}
+
+/**
+ * A passage read in `from` as it opens in a Bible numbered `to`: from its first to its last
+ * corresponding verse, a Psalm title left out unless the passage is only a title (KJV Psalm
+ * 51:1-4 opens LSG 51:3-6). When the passage spreads over two chapters there (KJV Daniel 4:1-37 is
+ * org 3:31-4:34), the chapter that holds most of it is kept, the first on a tie. The passage
+ * unchanged when both numberings are the same; undefined when no verse has an equivalent.
+ */
+export const passageInVersification = (
+  from: VersificationId,
+  to: VersificationId,
+  passage: ChapterPassage
+): ChapterPassage | undefined => {
+  if (from === to) return passage
+  const { book, chapter } = passage
+  const range = {
+    start: { book, chapter, verse: passage.startVerse },
+    end: { book, chapter, verse: Math.max(passage.startVerse, passage.endVerse) },
+  }
+  const found: VerseRef[] = []
+  for (const ref of versesOfRange(from, range)) {
+    for (const verse of convertVerse(from, to, ref).verses) {
+      if (!found.some(existing => compareVerseRefs(existing, verse) === 0)) found.push(verse)
+    }
+  }
+  const isTitle = (ref: VerseRef) => {
+    const pivot = toPivot(to, ref).verses
+    return pivot.length > 0 && pivot.every(isPsalmTitleVerse)
+  }
+  const withoutTitles = found.filter(verse => !isTitle(verse))
+  const kept = (withoutTitles.length > 0 ? withoutTitles : found).sort(compareVerseRefs)
+  if (kept.length === 0) return undefined
+  const byChapter = new Map<string, VerseRef[]>()
+  for (const verse of kept) {
+    const key = `${verse.book}-${verse.chapter}`
+    byChapter.set(key, [...(byChapter.get(key) ?? []), verse])
+  }
+  const widest = [...byChapter.values()].reduce((best, verses) =>
+    verses.length > best.length ? verses : best
+  )
+  return {
+    book: widest[0].book,
+    chapter: widest[0].chapter,
+    startVerse: widest[0].verse,
+    endVerse: widest[widest.length - 1].verse,
+  }
 }
 
 // --- Verse keys between a Bible and a resource ---------------------------------------------

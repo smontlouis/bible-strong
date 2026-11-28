@@ -6,6 +6,7 @@ import {
   listTimelinePassages,
   parseTimelineScripture,
   timelineExcerptVerses,
+  timelinePassageInBible,
   timelinePassageLabel,
 } from './timelineScriptures'
 
@@ -121,5 +122,26 @@ describe('Timeline metadata', () => {
         .replace('{periods}', '13')
       expect(description.length).toBeLessThanOrEqual(155)
     }
+  })
+})
+
+describe('timeline passages in the Bible of the page', () => {
+  it('opens a passage at the verses the Bible numbers it with', () => {
+    // Hiram's letter, cited as an English Bible numbers it.
+    expect(
+      timelinePassageInBible({ book: 11, chapter: 5, verse: 1, endVerse: 18 }, 'fr', 'LSG')
+    ).toEqual({
+      book: 11,
+      chapter: 5,
+      verse: 15,
+      endVerse: 32,
+    })
+    expect(timelinePassageInBible({ book: 27, chapter: 5, verse: 31 }, 'fr', 'LSG')).toEqual({
+      book: 27,
+      chapter: 6,
+      verse: 1,
+    })
+    const kjv = { book: 11, chapter: 5, verse: 1, endVerse: 18 }
+    expect(timelinePassageInBible(kjv, 'en', 'KJV')).toEqual(kjv)
   })
 })
