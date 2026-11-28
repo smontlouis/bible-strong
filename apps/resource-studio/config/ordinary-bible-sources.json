@@ -67,7 +67,7 @@
     },
     "CHU": {
       "text": {
-        "sourceUrl": "https://assets.bible-strong.app/bibles/bible-chu.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/c6d68058432efdd30effd4c5346f9f03d2cc340882153e0aac4505a53be74424/bible-chu.json",
         "entry": "bible-chu.json"
       }
     },

@@ -9,7 +9,9 @@ import {
   applyBibleSourcePatch,
   assertPatchedSourceLoaded,
   bibleComChapterUrl,
+  decodeEditionAnswer,
   editionProviderFile,
+  parseChouraquiChapter,
   parseLevigilantChapter,
   parseOsisChapter,
   parseProviderChapterHeadingNotes,
@@ -199,6 +201,98 @@ describe("Chapters of another edition", () => {
     );
   });
 
+  it("reads one chapter of an archived Chouraqui page, a line per div", () => {
+    const line = (text: string, bold = false) =>
+      `<div><FONT SIZE="3">${bold ? `<B>${text}</b>` : text}</FONT></div>\n`;
+    const html =
+      line("Premier &shy; Premier &shy; First", true) +
+      line("Chapitre 4.", true) +
+      line("1. &nbsp;&nbsp;elsewhere") +
+      line("Second &shy; Second &shy; Second", true) +
+      line("Liminaire") +
+      line("Chapitre 4.", true) +
+      line("Un titre", true) +
+      line("1. &nbsp;&nbsp;&nbsp;Premi&egrave;re ligne, ") +
+      line("suite&nbsp;!") +
+      line("Un titre au milieu", true) +
+      line("2. &nbsp;Deuxi&egrave;me &laquo;&nbsp;mot&nbsp;&raquo;") +
+      line("Chapitre 5.", true) +
+      line("1. &nbsp;next chapter") +
+      line("Troisi&egrave;me &shy; Third", true) +
+      line("Chapitre 4.", true) +
+      line("1. &nbsp;next book");
+
+    assert.deepEqual(parseChouraquiChapter(html, "Second", 4), {
+      1: "Première ligne,\nsuite !",
+      2: "Deuxième « mot »"
+    });
+    assert.deepEqual(
+      styleProviderChapter(
+        parseChouraquiChapter(html, "Second", 4),
+        "narrow-spaces"
+      ),
+      {
+        1: "Première ligne, suite\u202f!",
+        2: "Deuxième «\u202fmot\u202f»"
+      }
+    );
+    assert.throws(
+      () => parseChouraquiChapter(html, "Second", 6),
+      /bible-provider-page-chapter-missing:Second\.6:0/u
+    );
+    assert.throws(
+      () => parseChouraquiChapter(html, "Quatrième", 4),
+      /bible-provider-page-book-missing:Quatrième\.4:0/u
+    );
+    assert.throws(
+      () =>
+        parseChouraquiChapter(
+          line("Second &shy; Second", true) +
+            line("Chapitre 1.", true) +
+            line("1. one") +
+            line("3. three"),
+          "Second",
+          1
+        ),
+      /bible-provider-page-verse-order:Second\.1:3/u
+    );
+    assert.throws(
+      () =>
+        parseChouraquiChapter(
+          line("Second &shy; Second", true) +
+            line("Chapitre 1.", true) +
+            line("1. one &hellip;"),
+          "Second",
+          1
+        ),
+      /bible-provider-markup-entity-unsupported:&hellip;/u
+    );
+  });
+
+  it("reads an archived page as Windows-1252 and every other answer as UTF-8", () => {
+    const archive = {
+      id: "web.archive.org",
+      capture: "20120530045407",
+      site: "nachouraqui.tripod.com"
+    } as const;
+
+    assert.equal(
+      decodeEditionAnswer(archive, Uint8Array.from([0x92, 0xe9])),
+      "\u2019\u00e9"
+    );
+    assert.equal(
+      decodeEditionAnswer(undefined, new TextEncoder().encode("\u2019")),
+      "\u2019"
+    );
+    assert.throws(() =>
+      decodeEditionAnswer(undefined, Uint8Array.from([0x92]))
+    );
+    assert.throws(
+      () => decodeEditionAnswer(archive, Uint8Array.from([0x81])),
+      /bible-provider-byte-undefined:81/u
+    );
+  });
+
   it("names the file a chapter is read from and where it is cached", () => {
     assert.deepEqual(
       editionProviderFile({ id: "gratis-bible", work: "fr/tst1996" }, "Dan.2"),
@@ -216,6 +310,45 @@ describe("Chapters of another edition", () => {
         url: "https://levigilant.com/bible_x/edition_1877/jacques.html",
         cachePath: "levigilant.com/bible_x/edition_1877/jacques.html"
       }
+    );
+    assert.deepEqual(
+      editionProviderFile(
+        {
+          id: "web.archive.org",
+          capture: "20120530045407",
+          site: "nachouraqui.tripod.com"
+        },
+        "id68.htm#Ioël.4"
+      ),
+      {
+        url: "https://web.archive.org/web/20120530045407id_/http://nachouraqui.tripod.com/id68.htm",
+        cachePath:
+          "web.archive.org/20120530045407/nachouraqui.tripod.com/id68.htm"
+      }
+    );
+    assert.throws(
+      () =>
+        editionProviderFile(
+          {
+            id: "web.archive.org",
+            capture: "2012",
+            site: "nachouraqui.tripod.com"
+          },
+          "id68.htm#Ioël.4"
+        ),
+      /bible-provider-edition-invalid/u
+    );
+    assert.throws(
+      () =>
+        editionProviderFile(
+          {
+            id: "web.archive.org",
+            capture: "20120530045407",
+            site: "example.test" as "nachouraqui.tripod.com"
+          },
+          "id68.htm#Ioël.4"
+        ),
+      /bible-provider-edition-invalid/u
     );
     assert.throws(
       () =>

@@ -302,11 +302,15 @@ describe('a republished Bible follows its declared versification', () => {
   it('keeps a known difference true, and asks to drop it once repaired', () => {
     const chu = bibleVersification('CHU')!
     assert.doesNotThrow(() =>
-      assertBibleFollowsVersification('CHU', chu, bibleOf(chu, ['14-36', '29-4']))
+      assertBibleFollowsVersification('CHU', chu, bibleOf(chu, ['14-36']))
     )
     assert.throws(
       () => assertBibleFollowsVersification('CHU', chu, bibleOf(chu)),
-      /no-longer-different=14-36,29-4/
+      /no-longer-different=14-36$/
+    )
+    assert.throws(
+      () => assertBibleFollowsVersification('CHU', chu, bibleOf(chu, ['14-36', '29-4'])),
+      /unexpected=29-4:no-longer-different=$/
     )
   })
 

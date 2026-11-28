@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import {
   applyBibleSourcePatch,
   bibleComChapterUrl,
+  decodeEditionAnswer,
   BIBLE_SOURCE_PATCHES_PATH,
   editionProviderFile,
   patchedSourceLocation,
@@ -82,6 +83,8 @@ async function requestOnce(options: {
   refusedName: string;
   accept: string;
   isAnswer: (body: string) => boolean;
+  /** Text of the answer from its bytes; UTF-8 when absent. */
+  decode?: (bytes: Uint8Array) => string;
   fetcher?: typeof fetch;
 }): Promise<string> {
   const { cacheDir, url, target } = options;
@@ -100,7 +103,9 @@ async function requestOnce(options: {
     },
     redirect: "manual"
   });
-  const body = await response.text();
+  const body = options.decode
+    ? options.decode(new Uint8Array(await response.arrayBuffer()))
+    : await response.text();
   await mkdir(path.dirname(target), { recursive: true });
   await mkdir(cacheDir, { recursive: true });
   await appendFile(
@@ -209,11 +214,26 @@ async function editionAnswer(options: {
     accept: "*/*",
     isAnswer: (body) =>
       body.includes(
-        provider.id === "gratis-bible" ? "<osisText" : '<a name="1">'
+        provider.id === "gratis-bible"
+          ? "<osisText"
+          : provider.id === "web.archive.org"
+            ? "Chapitre 1."
+            : '<a name="1">'
       ),
+    decode: (bytes) => decodeEditionAnswer(provider, bytes),
     ...(options.fetcher ? { fetcher: options.fetcher } : {})
   });
 }
+
+/** The provider of the set, for a chapter that names no edition of its own. */
+const setProvider = (
+  patch: BibleSourcePatchSet,
+  chapter: BibleSourcePatchChapter
+) => {
+  if (!patch.provider)
+    throw new Error(`bible-source-patch-provider-missing:${chapter.chapter}`);
+  return patch.provider;
+};
 
 /** The answer one chapter of a patch is read from, wherever it comes from. */
 const chapterAnswer = (
@@ -231,7 +251,7 @@ const chapterAnswer = (
       })
     : providerAnswer({
         cacheDir: options.cacheDir,
-        versionId: patch.provider.versionId,
+        versionId: setProvider(patch, chapter).versionId,
         reference: chapter.reference,
         fetchMissing
       });
@@ -245,10 +265,13 @@ const chapterAnswerFile = (
   chapter.provider
     ? editionCache(options.cacheDir, chapter.provider, chapter.reference)
     : {
-        url: bibleComChapterUrl(patch.provider.versionId, chapter.reference),
+        url: bibleComChapterUrl(
+          setProvider(patch, chapter).versionId,
+          chapter.reference
+        ),
         target: answerPath(
           options.cacheDir,
-          patch.provider.versionId,
+          setProvider(patch, chapter).versionId,
           chapter.reference
         ),
         cacheDir: options.cacheDir
@@ -387,7 +410,7 @@ async function draft(root: string, draftPath: string, options: CliOptions) {
       });
     }
     completed.bibles[versionId] = {
-      provider: patch.provider,
+      ...(patch.provider ? { provider: patch.provider } : {}),
       base: patch.base,
       textStyle: patch.textStyle,
       chapters,
@@ -419,7 +442,7 @@ async function report(
       fetchMissing: false
     });
     console.log(
-      `# ${versionId}: bible.com ${patch.provider.versionId} (${patch.provider.abbreviation}), ` +
+      `# ${versionId}: ${patch.provider ? `bible.com ${patch.provider.versionId} (${patch.provider.abbreviation})` : "editions named by chapter"}, ` +
         `${patch.base.sha256} -> ${patch.patched.sha256}`
     );
     for (const [index, chapter] of result.chapters.entries()) {

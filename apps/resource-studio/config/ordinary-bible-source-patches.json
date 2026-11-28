@@ -1,6 +1,61 @@
 {
   "schemaVersion": 1,
   "bibles": {
+    "CHU": {
+      "base": {
+        "sourceUrl": "https://assets.bible-strong.app/bibles/bible-chu.json",
+        "sha256": "168b2103d920b5928dfe8ee11df17c4f1471ad6c63b558eb46c3c8776f288ca9"
+      },
+      "textStyle": "narrow-spaces",
+      "chapters": [
+        {
+          "chapter": "29-4",
+          "reference": "id68.htm#Ioël.4",
+          "provider": {
+            "id": "web.archive.org",
+            "capture": "20120530045407",
+            "site": "nachouraqui.tripod.com"
+          },
+          "evidence": "The source stops Joel after the five verses of chapter 3 and has no chapter 4. It was read from André Chouraqui's site, which is gone; the Internet Archive capture of its Joel page prints chapter 4, and the 52 verses of chapters 1 to 3 there read word for word as the source's (the source adds narrow spaces before ! ? ; and inside guillemets). The 2008 PDF capture of the same site prints the same chapter.",
+          "response": {
+            "url": "https://web.archive.org/web/20120530045407id_/http://nachouraqui.tripod.com/id68.htm",
+            "fetchedAt": "2026-11-28T15:43:33.718Z",
+            "sha256": "0cbba6cfbfec8368deae54f69592486a77b9c002aa93283bc740f6d873e39176"
+          },
+          "supplied": {
+            "1": "8848e9cb1990a591",
+            "2": "1f6bfd213dd7ad9d",
+            "3": "ba52fd1d51298926",
+            "4": "e96ad0d3cb1b3fbd",
+            "5": "27376de5e9fa5c64",
+            "6": "ccfa84197f93f75e",
+            "7": "8b37b3cb1ca287ad",
+            "8": "b1a11538911d7e48",
+            "9": "cf63fdbf5db8d3d8",
+            "10": "bc42bb02f7ecf72f",
+            "11": "04f0b5d0a41ec137",
+            "12": "031fa37f7d153b7b",
+            "13": "4b198dc9d49f7827",
+            "14": "fc155067251499a7",
+            "15": "f60ee9a8deac5ec4",
+            "16": "983f2f29dbf2eb37",
+            "17": "05b5359377e03e6a",
+            "18": "e6816085fcd697d7",
+            "19": "20cbce1379ea94c7",
+            "20": "2d7085e0c758026a",
+            "21": "a5ab790bf97f3e32"
+          },
+          "renumbered": [],
+          "dropped": {},
+          "kept": 0
+        }
+      ],
+      "patched": {
+        "fileName": "bible-chu.json",
+        "sha256": "c6d68058432efdd30effd4c5346f9f03d2cc340882153e0aac4505a53be74424",
+        "bytes": 4364671
+      }
+    },
     "NET": {
       "provider": {
         "id": "bible.com",

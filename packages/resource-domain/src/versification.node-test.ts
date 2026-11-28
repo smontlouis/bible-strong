@@ -358,8 +358,8 @@ const WITHOUT_EQUIVALENT: Readonly<Record<string, readonly string[]>> = {
 const ORG_WITHOUT_EQUIVALENT: Readonly<Record<string, readonly string[]>> = {
   // The published NET has no Jonah 1:17 (org 2:1, the great fish).
   'bs-net': ['32-2-1'],
-  // The published Chouraqui has no Psalm 119:8 ("Je veux garder tes statuts…") nor John 7:53.
-  'bs-chu': ['19-119-8', '43-7-53'],
+  // The published Chouraqui has no John 7:53. Its Psalm 119:8 keeps its number without text.
+  'bs-chu': ['43-7-53'],
   // The published SBLGNT leaves out John 7:53 and the doxology of Romans 16:25-27.
   'bs-sblgnt': ['43-7-53', '45-16-25', '45-16-26', '45-16-27'],
   // Crampon has no Joshua 21:36-37 (the cities of Reuben).

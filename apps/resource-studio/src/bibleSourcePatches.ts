@@ -15,8 +15,12 @@ type LegacyBible = Record<string, Record<string, Record<string, string>>>;
  * How a source writes the paragraph breaks of its provider. The current
  * generator ends a paragraph with a line break; earlier ones followed every
  * break but the last of a chapter with a space, or kept no break at all.
+ * `narrow-spaces` keeps no break and sets French spacing the way the
+ * Chouraqui source does: a narrow no-break space before `!`, `?` and `;` and
+ * inside guillemets, none added before a colon.
  */
-export type ProviderTextStyle = "provider" | "space-after-break" | "no-breaks";
+export type ProviderTextStyle =
+  "provider" | "space-after-break" | "no-breaks" | "narrow-spaces";
 
 /**
  * Another published edition of the same text, read for the chapters the
@@ -30,7 +34,16 @@ export type EditionProvider =
    * One page per book under `edition`. `labels` reads a verse number the page
    * misprints (`1O` for `10`); a label that is not a number fails otherwise.
    */
-  | { id: "levigilant.com"; edition: string; labels?: Record<string, number> };
+  | { id: "levigilant.com"; edition: string; labels?: Record<string, number> }
+  /**
+   * One page of a site that no longer answers, read from a capture of the
+   * Internet Archive: `capture` is its 14-digit timestamp. The capture is read
+   * as the site served it (`id_`), never as the archive rewrites it.
+   */
+  | { id: "web.archive.org"; capture: string; site: ArchivedEditionSite };
+
+/** Sites whose archived pages can be read, each with its own page reader. */
+export type ArchivedEditionSite = "nachouraqui.tripod.com";
 
 /** One chapter completed or replaced from the provider's answer. */
 export interface BibleSourcePatchChapter {
@@ -66,7 +79,11 @@ export interface BibleSourcePatchChapter {
 }
 
 export interface BibleSourcePatchSet {
-  provider: {
+  /**
+   * The provider of the set, on bible.com. Absent when the version is not
+   * there and every chapter names the edition it is read from.
+   */
+  provider?: {
     id: "bible.com";
     versionId: number;
     abbreviation: string;
@@ -143,6 +160,11 @@ export const bibleComChapterUrl = (versionId: number, reference: string) =>
 
 const EDITION_PATH = /^[\w-]+(?:\/[\w-]+)*$/u;
 const LEVIGILANT_REFERENCE = /^([\w-]+\.html)#([1-9]\d*)$/u;
+/** `<page>#<book heading>.<chapter>`: `id68.htm#Ioël.4`. */
+const ARCHIVED_REFERENCE = /^([\w-]+\.html?)#([^#.]+)\.([1-9]\d*)$/u;
+const ARCHIVED_SITES: readonly ArchivedEditionSite[] = [
+  "nachouraqui.tripod.com"
+];
 
 /**
  * The file a chapter of another edition is read from, and where it is kept
@@ -171,8 +193,48 @@ export function editionProviderFile(
       cachePath: `levigilant.com/${provider.edition}/${page}`
     };
   }
+  if (provider.id === "web.archive.org") {
+    const page = ARCHIVED_REFERENCE.exec(reference)?.[1];
+    if (
+      !/^\d{14}$/u.test(provider.capture) ||
+      !ARCHIVED_SITES.includes(provider.site) ||
+      !page
+    )
+      throw new Error(
+        `bible-provider-edition-invalid:${provider.capture}:${provider.site}:${reference}`
+      );
+    return {
+      url: `https://web.archive.org/web/${provider.capture}id_/http://${provider.site}/${page}`,
+      cachePath: `web.archive.org/${provider.capture}/${provider.site}/${page}`
+    };
+  }
   throw new Error(`bible-provider-unknown:${(provider as { id: string }).id}`);
 }
+
+/**
+ * Text of an answer from its bytes. The archived pages are Windows-1252, as
+ * browsers read their `iso8859-1` declaration; every other answer is UTF-8.
+ */
+export const decodeEditionAnswer = (
+  provider: EditionProvider | undefined,
+  bytes: Uint8Array
+) => {
+  if (provider?.id !== "web.archive.org")
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  // Node's decoder reads Windows-1252 as Latin-1: bytes 0x80 to 0x9f are
+  // mapped here. The five bytes the encoding leaves undefined fail.
+  return Array.from(bytes, (byte) => {
+    if (byte < 0x80 || byte > 0x9f) return String.fromCharCode(byte);
+    const character = WINDOWS_1252_HIGH[byte - 0x80]!;
+    if (character === "\u0000")
+      throw new Error(`bible-provider-byte-undefined:${byte.toString(16)}`);
+    return character;
+  }).join("");
+};
+
+/** Windows-1252 characters of bytes 0x80 to 0x9f; NUL where undefined. */
+const WINDOWS_1252_HIGH =
+  "\u20ac\u0000\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u0000\u017d\u0000\u0000\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u0000\u017e\u0178";
 
 // --- Provider chapter markup -------------------------------------------------
 
@@ -512,12 +574,130 @@ export function parseLevigilantChapter(
   return verses;
 }
 
+const LATIN1_ENTITY_NAMES =
+  "nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr " +
+  "deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest " +
+  "Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml " +
+  "ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig " +
+  "agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml " +
+  "eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml";
+const LATIN1_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  OElig: "\u0152",
+  oelig: "\u0153",
+  ...Object.fromEntries(
+    LATIN1_ENTITY_NAMES.split(" ").map((name, index) => [
+      name,
+      String.fromCodePoint(160 + index)
+    ])
+  )
+};
+
+/** Decodes the named and numeric entities of a page written in Latin-1. */
+const decodeLatin1Entities = (value: string) =>
+  value.replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/giu, (entity, body) => {
+    const name = String(body);
+    if (name.startsWith("#")) {
+      return String.fromCodePoint(
+        name[1] === "x" || name[1] === "X"
+          ? Number.parseInt(name.slice(2), 16)
+          : Number.parseInt(name.slice(1), 10)
+      );
+    }
+    const decoded = LATIN1_ENTITIES[name];
+    if (decoded === undefined)
+      throw new Error(`bible-provider-markup-entity-unsupported:${entity}`);
+    return decoded;
+  });
+
+/**
+ * Verse rows of one chapter of André Chouraqui's site, as archived: one
+ * `<div>` per line, headings in bold. A book opens with a bold heading whose
+ * names the soft hyphen separates (`Ioël ­ Ioël ­ Joël`), a chapter with a
+ * bold `Chapitre N.`; other bold lines are section titles and are left out.
+ * A verse is the line that begins with its number and the lines after it,
+ * kept one per line. A line that begins with another number than the next
+ * verse's, or a line before the first verse, fails.
+ */
+export function parseChouraquiChapter(
+  html: string,
+  heading: string,
+  chapter: number
+): Record<string, string> {
+  const fail = (code: string, detail: string | number): never => {
+    throw new Error(
+      `bible-provider-page-${code}:${heading}.${chapter}:${detail}`
+    );
+  };
+  const lines = [
+    ...html.matchAll(/<div>\s*<font\b[^>]*>([^]*?)<\/font>\s*<\/div>/giu)
+  ].map(([, body]) => ({
+    bold: /<b\b/iu.test(body!),
+    text: decodeLatin1Entities(body!.replace(/<[^>]*>/gu, ""))
+      .replace(/[\s\u00a0]+/gu, " ")
+      .trim()
+  }));
+  const books = lines.flatMap((line, index) =>
+    line.bold && line.text.includes("\u00ad")
+      ? [{ index, name: line.text.split("\u00ad")[0]!.trim() }]
+      : []
+  );
+  const book = books.filter((candidate) => candidate.name === heading);
+  if (book.length !== 1) fail("book-missing", book.length);
+  const end =
+    books.find((candidate) => candidate.index > book[0]!.index)?.index ??
+    lines.length;
+  const title = `Chapitre ${chapter}.`;
+  const starts = lines
+    .slice(book[0]!.index, end)
+    .flatMap((line, offset) =>
+      line.bold && line.text === title ? [book[0]!.index + offset] : []
+    );
+  if (starts.length !== 1) fail("chapter-missing", starts.length);
+  const verses: Record<string, string> = {};
+  let verse = 0;
+  for (const line of lines.slice(starts[0]! + 1, end)) {
+    if (line.bold) {
+      if (/^Chapitre \d+\.$/u.test(line.text)) break;
+      continue;
+    }
+    if (!line.text) continue;
+    const numbered = /^([1-9]\d*)\. (.+)$/u.exec(line.text);
+    if (numbered && Number(numbered[1]) !== verse + 1)
+      fail("verse-order", numbered[1]!);
+    if (numbered) {
+      verse += 1;
+      verses[verse] = numbered[2]!;
+      continue;
+    }
+    if (verse === 0) fail("verse-unreadable", line.text.length);
+    verses[verse] += `\n${line.text}`;
+  }
+  if (verse === 0) fail("chapter-empty", chapter);
+  return verses;
+}
+
 /** Writes the provider's rows of one chapter the way the source writes them. */
 export function styleProviderChapter(
   verses: Record<string, string>,
   style: ProviderTextStyle
 ): Record<string, string> {
   if (style === "provider") return { ...verses };
+  if (style === "narrow-spaces")
+    return Object.fromEntries(
+      Object.entries(verses).map(([verse, text]) => [
+        verse,
+        text
+          .replace(/\s+/gu, " ")
+          .trim()
+          .replace(/\s*([!?;])/gu, "\u202f$1")
+          .replace(/«\s*/gu, "«\u202f")
+          .replace(/\s*»/gu, "\u202f»")
+      ])
+    );
   const numbers = Object.keys(verses).map(Number);
   const last = String(Math.max(...numbers));
   return Object.fromEntries(
@@ -709,6 +889,10 @@ const readEditionChapter = (
   editionProviderFile(provider, reference);
   if (provider.id === "gratis-bible")
     return parseOsisChapter(response, reference);
+  if (provider.id === "web.archive.org") {
+    const [, , heading, chapter] = ARCHIVED_REFERENCE.exec(reference)!;
+    return parseChouraquiChapter(response, heading!, Number(chapter));
+  }
   return parseLevigilantChapter(
     response,
     Number(LEVIGILANT_REFERENCE.exec(reference)![2]),
@@ -759,10 +943,12 @@ export function applyBibleSourcePatch(options: {
     if (response === undefined) fail("response-missing", entry.reference);
     if (anchored && sha256Hex(response!) !== entry.response.sha256)
       fail("response-mismatch", entry.reference);
+    if (!entry.provider && !patch.provider)
+      fail("provider-missing", entry.chapter);
     const rows = entry.provider
       ? readEditionChapter(entry.provider, entry.reference, response!)
       : readProviderChapter(
-          patch.provider.versionId,
+          patch.provider!.versionId,
           entry.reference,
           response!
         );

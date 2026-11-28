@@ -102,6 +102,6 @@ export const RESOURCE_VERSIFICATIONS: Readonly<Record<string, VersificationId>> 
 export const KNOWN_COVERAGE_DIFFERENCES: Readonly<Record<string, readonly string[]>> = {
   S21: ['4-25'], // Numbers 25 ends at 18, as in English Bibles
   BDS: ['13-25'], // 1 Chronicles 25 ends with a merged verse
-  CHU: ['14-36', '29-4'], // 2 Chronicles 36 and Joel 4 are missing from the publication
+  CHU: ['14-36'], // 2 Chronicles 36 is missing from the publication
   LXX_FR: ['27-13', '27-14'], // Susanna and Bel are not translated
 }

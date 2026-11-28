@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "bibles": {
     "CHU": {
-      "sourceSha256": "168b2103d920b5928dfe8ee11df17c4f1471ad6c63b558eb46c3c8776f288ca9",
+      "sourceSha256": "c6d68058432efdd30effd4c5346f9f03d2cc340882153e0aac4505a53be74424",
       "repairs": [
         {
           "op": "move",
@@ -10,6 +10,22 @@
           "to": "16-7-65",
           "expect": "2abf1d8830f001dd",
           "evidence": "Esther 7 has ten verses; this row is the missing verse 65 of Nehemiah 7, between its verses 64 and 66."
+        },
+        {
+          "op": "move",
+          "ref": "19-119-8",
+          "to": "19-119-9",
+          "expect": "57ac935205bddf9a",
+          "evidence": "Psalm 119 has no row 9 and its row 8 opens the second strophe, which begins at verse 9. The site the source was read from prints an empty verse 8 and this text under number 8; the text of verse 8 is missing from both."
+        },
+        {
+          "op": "split",
+          "ref": "19-119-72",
+          "at": 79,
+          "marker": " ",
+          "expect": "93ae8f5dcb63fd9a",
+          "result": ["63191aaf2fb04983", "f4f7c8aa384c0eb9"],
+          "evidence": "Psalm 119 has no row 73: this row holds verse 72 and then verse 73, the first verse of the tenth strophe, which every edition begins at this sentence. The site the source was read from prints both under number 72."
         }
       ]
     },
