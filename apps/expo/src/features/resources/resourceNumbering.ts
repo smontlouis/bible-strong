@@ -14,7 +14,7 @@ import { compareText } from '~helpers/compareText'
 
 /**
  * A verse-keyed resource read beside a chapter of a Bible: the resource may number the chapter's
- * verses its own way (docs/research/versification-adr-draft.md). These helpers find the resource
+ * verses its own way (docs/adr/0120-name-every-versification-and-convert-verse-keys-through-org.md). These helpers find the resource
  * chapters a reader chapter maps to and bring the resource's verse numbers back into the reader's
  * numbering. When either numbering is unknown, or both are the same, nothing is converted.
  */

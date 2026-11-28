@@ -39,7 +39,7 @@ const limits = VERSE_STUDY_LIMITS.focus
 // The original Bible is read beside the verse, as the verse page quotes it (ADR-0088).
 const ORIGINAL_VERSION_ID = 'BHG'
 // Each resource numbers its verses its own way: keys are converted to and from the reader's
-// Bible (docs/research/versification-adr-draft.md).
+// Bible (docs/adr/0120-name-every-versification-and-convert-verse-keys-through-org.md).
 const TRESOR = 'cross-references:TRESOR'
 
 const versionName = (versionId: string) => {

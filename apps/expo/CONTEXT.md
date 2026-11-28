@@ -6,7 +6,11 @@
 
 **Bible resource kind** — The nature of a Bible version: translation, original-language text, or interlinear resource.
 
-**Verse key** — The canonical identifier of one verse, independent of how that verse is displayed.
+**Verse key** — The identifier of one verse, read in a named versification: the same key can name
+different verses in two Bibles that number them differently.
+
+**Versification** — How a Bible or a verse-keyed resource numbers its chapters and verses. Keys of
+two versifications are converted through `org` (ADR-0120).
 
 **Selected verses** — The current verse selection on which the reader can perform study actions.
 

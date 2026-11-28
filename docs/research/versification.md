@@ -30,7 +30,7 @@
 - `nave-fr-90bcd10e1eb04cfb57fb` et `nave-en-a3ca283196d0eb084276`
 - `acbc-fr-279d188d0459a1b82755`
 
-Le projet d'ADR qui accompagne ce document est [`versification-adr-draft.md`](./versification-adr-draft.md).
+L’ADR qui accompagne ce document est [ADR-0120](../adr/0120-name-every-versification-and-convert-verse-keys-through-org.md).
 
 ## Synthèse
 
@@ -434,7 +434,7 @@ Le dépôt est sous **GPL-3.0** (fichier `LICENSE` à la racine). J'ai vérifié
 
 ## 5. Proposition
 
-Le détail est dans le [projet d'ADR](./versification-adr-draft.md). En résumé :
+Le détail est dans l’[ADR-0120](../adr/0120-name-every-versification-and-convert-verse-keys-through-org.md). En résumé :
 
 1. **Le pivot est `org` de Paratext, tel que publié.** Trois raisons :
    - chaque table publique s'exprime vers `org`, en une étape ;

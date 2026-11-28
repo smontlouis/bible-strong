@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted
+Accepted. Amended on 2026-11-28 by [ADR-0120](./0120-name-every-versification-and-convert-verse-keys-through-org.md):
+the verse study is read under the `org` key with `numbering=org` and `reader=<versification>`, so
+Bibles that number a verse differently share it only when they share the reader's numbering.
 
 ## Context
 

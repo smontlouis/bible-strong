@@ -1,6 +1,6 @@
 /**
  * Verse numbering systems and the conversion of verse references between them, through the
- * Paratext `org` numbering as pivot (docs/research/versification-adr-draft.md).
+ * Paratext `org` numbering as pivot (docs/adr/0120-name-every-versification-and-convert-verse-keys-through-org.md).
  *
  * A versification is a Paratext table, optionally followed by Bible Strong overlays that list
  * only what differs. Only the 66 books of the Protestant canon are described for now: a verse

@@ -2,7 +2,10 @@
 
 ## Status
 
-Accepted
+Accepted. Amended on 2026-11-28 by [ADR-0120](./0120-name-every-versification-and-convert-verse-keys-through-org.md):
+BFC, FRC97 (`bs-bfc`), NFC (`bs-nfc`) and PDV2017 (`bs-pdv`) declare their own versification, and
+`bible-strong-catholic-extended-esther-daniel` names a table converted through `org` for books 1 to
+66.
 
 ## Context
 

@@ -1,5 +1,5 @@
 /**
- * Parallel reading and version comparison across numberings (docs/research/versification-adr-draft.md,
+ * Parallel reading and version comparison across numberings (docs/adr/0120-name-every-versification-and-convert-verse-keys-through-org.md,
  * « Clients convert before they read »): a column numbered differently from the main version
  * shows the verses that correspond to the main version's chapter, in its own numbering, and
  * its rows follow the versification table rather than the verse number.

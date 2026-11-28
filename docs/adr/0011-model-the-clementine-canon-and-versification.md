@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted
+Accepted. Amended on 2026-11-28 by [ADR-0120](./0120-name-every-versification-and-convert-verse-keys-through-org.md):
+`clementine-vulgate` now names a table, and references are converted to and from other versions
+through `org` for books 1 to 66. Comparison by numeric position ends.
 
 ## Context
 

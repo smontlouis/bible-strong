@@ -1,14 +1,13 @@
-# ADR-XXXX: Name every versification and convert verse keys through a published pivot
-
-<!-- Draft. Number it when it is accepted: 0119 is the last ADR on 2026-11-27 and another
-session may take the next number. Evidence: docs/research/versification.md. -->
+# ADR-0120: Name every versification and convert verse keys through a published pivot
 
 ## Status
 
-Proposed. Would amend the "no automatic conversion" clauses of
-[ADR-0011](../adr/0011-model-the-clementine-canon-and-versification.md) and
-[ADR-0012](../adr/0012-model-modern-catholic-bible-editions.md), and the part of
-[ADR-0115](../adr/0115-read-the-verse-study-of-a-language-in-one-read.md) that serves one verse
+Accepted on 2026-11-28. Evidence: [versification research](../research/versification.md).
+
+Amends the "no automatic conversion" clauses of
+[ADR-0011](./0011-model-the-clementine-canon-and-versification.md) and
+[ADR-0012](./0012-model-modern-catholic-bible-editions.md), and the part of
+[ADR-0115](./0115-read-the-verse-study-of-a-language-in-one-read.md) that serves one verse
 study per language whatever the Bible.
 
 ## Context
@@ -64,18 +63,20 @@ Bible Strong overlay that lists only its differences, like a Paratext `custom.vr
 | `bs-eng` with an overlay | as above, plus Revelation 12:17 / 13:1 or 2 Corinthians 13:13 | ESV, NIV, AMP; GW, CSB, NET |
 | `bs-kjv` | `bs-eng`, plus 3 John 14 and Revelation 12:17 / 13:1 | KJV, KJF, BSB, ASV, DARBY, RLT, RWEBSTER, RV1895, NKJV, NASB2020, NASB1995, TR1624, TR1894; EASY with its own overlay |
 | `bs-nrsv` | `eng`, with Psalm titles as verse 0, plus 2 Corinthians 13:13 | BHG and its interlinear indexes |
-
-Every numbering built on `eng` first applies the shared overlay `eng-fixes`, which corrects
-`eng.vrs` where our texts show it wrong or incomplete (Numbers 26:1, Isaiah 64:1, 1 Samuel 20:42,
-1 Kings 22:43, 1 Chronicles 12:4).
 | `bs-lau` | `bs-kjv`, plus Joel in four chapters and 3 John 15 | LAU (replaces `bible-strong-french-4-chapter-joel`) |
 | `bs-neg79`, `bs-ost`, `bs-fmar` | `org` with large overlays | NEG79, OST, FMAR |
 | `theotex-septuagint` | `lxx`, plus the ADR-0018 structure | LXX, LXX_FR |
 | `clementine-vulgate` | `vul`, plus an overlay | VUL |
 | `bible-strong-catholic-extended-esther-daniel` | `org`, plus Greek Esther and Daniel | BCC1923 |
 
-The ids fixed by ADR-0011, 0012 and 0018 are kept and now name a table. Books 67 to 77 have not been
-measured yet. Their overlays are written when they are.
+Every numbering built on `eng` first applies the shared overlay `eng-fixes`, which corrects
+`eng.vrs` where our texts show it wrong or incomplete (Numbers 26:1, Isaiah 64:1, 1 Samuel 20:42,
+1 Kings 22:43, 1 Chronicles 12:4).
+
+The ids fixed by ADR-0011, 0012 and 0018 are kept and now name a table. Only books 1 to 66 are
+converted (decided on 2026-11-28 for VUL, LXX, LXX_FR and BCC1923): a verse of books 67 to 77, or one
+a Paratext table moves to such a book (`DAN 3:24-90 = S3Y 1:1-67`), has no equivalent. Their
+overlays are written when those books are measured.
 
 In `bs-eng` and `bs-kjv`, a Psalm title belongs to verse 1. `org` 51:1-3 therefore maps to
 `bs-kjv` 51:1, marked as partial. An LSG reader of Psalm 51:1 or 51:2 receives what the Trésor keeps
@@ -221,9 +222,8 @@ of the Bible displayed (decided on 2026-11-27). Firestore is never rewritten.
   of the verse they read. The assistant's "numbering may differ" notice becomes accurate.
 - Each client pays a small lookup per read. The compiled tables only list exceptions, at a few
   hundred lines per versification.
-- Four new Bible Strong tables must be written and validated (NEG79, OST, FMAR, LAU). The Bible
-  annotée and Aquifer must be measured before they can be declared. Until then they are read
-  unconverted, which is today's behaviour.
+- The Bible annotée and Aquifer must be measured before they can be declared. Until then they are
+  read unconverted, as before this decision.
 - The Nave and commentary contracts keep refusing verse 0. Neither `org` nor `bs-kjv` needs it. Only
   BHG (`bs-nrsv`) has it, and its keys are converted before they reach those contracts.
 - The study workspace glossary entry **Verse key** ("independent of how that verse is displayed")
@@ -232,3 +232,20 @@ of the Bible displayed (decided on 2026-11-27). Firestore is never rewritten.
   derived table with attribution to Tyndale House and STEPBible.org and a record of the changes.
 - Comparison by numeric position (ADR-0011) ends. Existing users see aligned parallel columns where
   they saw shifted ones.
+
+## Implementation (2026-11-28)
+
+- The tables, overlays and functions are in `@bible-strong/resource-domain/versification`.
+  `BIBLE_VERSIFICATIONS` and `RESOURCE_VERSIFICATIONS` there declare the versification of every
+  Bible and of the measured resources (Trésor, both Nave languages, the commentaries, the
+  dictionary presences, the entities). Publication manifests still carry their old
+  `versification` field; moving the declaration into them is left for later.
+- The coverage check is a test, not yet a publication gate: `versification:coverage` snapshots the
+  last verse of every chapter of the 47 production Bibles into
+  `src/fixtures/bibleCoverageLastVerses.json`, and the test checks every table against it.
+- Writing the NEG79, OST, FMAR and LAU tables showed text errors rather than numbering differences:
+  a missing OST Psalm 40:17, FMAR verses merged against their own numbering, and Joel in three
+  chapters in BHS. Those texts were repaired and republished on 2026-11-28; BHS is now labelled
+  Leningrad Codex. The remaining gaps of CHU and NET are not repaired yet.
+- The Resource API, the site and the app convert as described. The study assistant's verse sheet
+  is the last client keyed in the reader's numbering.
