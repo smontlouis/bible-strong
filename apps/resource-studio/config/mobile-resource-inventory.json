@@ -527,7 +527,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/2e258f686d08968dcae552fba5c267fe2a11db9407ded65e56e098d596b033b7/bibles/bible-net.json.zip",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/2ff8807de3da1c388a98e703d4a2adca9f6e7b1fe904cd739f67f44747352403/bibles/bible-net.json.zip",
         "entry": "bible-net.json"
       }
     ],

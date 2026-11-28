@@ -1,7 +1,7 @@
 {
   "format": "bible-strong-mobile-resource-catalog",
   "schemaVersion": 1,
-  "generatedAt": "2026-11-28T17:43:47.853Z",
+  "generatedAt": "2026-11-28T18:04:33.011Z",
   "resourceCount": 120,
   "resources": {
     "bible-interlinear:BHG:en": {
@@ -1173,28 +1173,28 @@
     },
     "bible:NET": {
       "id": "bible:NET",
-      "url": "https://api.bible-strong.app/v1/offline-artifacts/bibles/bible-net.json.zip?sha256=2e258f686d08968dcae552fba5c267fe2a11db9407ded65e56e098d596b033b7",
+      "url": "https://api.bible-strong.app/v1/offline-artifacts/bibles/bible-net.json.zip?sha256=2ff8807de3da1c388a98e703d4a2adca9f6e7b1fe904cd739f67f44747352403",
       "file": "bibles/bible-net.json.zip",
       "entry": "bible-net.json",
       "entries": {
         "canonical": {
           "entry": "bible-net.json",
-          "sha256": "044626562b84fb586e932325a484863aa8694cb33186d983afa8e1cc703b99c1",
-          "bytes": 6933374
+          "sha256": "e1155abd77db7218965cb7d6527b9452f02a04f0f42ef728f5ffd4231e7d97f1",
+          "bytes": 6933563
         }
       },
-      "archiveSha256": "2e258f686d08968dcae552fba5c267fe2a11db9407ded65e56e098d596b033b7",
-      "archiveBytes": 1545469,
-      "contentSha256": "044626562b84fb586e932325a484863aa8694cb33186d983afa8e1cc703b99c1",
-      "contentBytes": 6933374,
-      "installedBytes": 8666718,
-      "peakInstallationBytes": 22707413,
+      "archiveSha256": "2ff8807de3da1c388a98e703d4a2adca9f6e7b1fe904cd739f67f44747352403",
+      "archiveBytes": 1545520,
+      "contentSha256": "e1155abd77db7218965cb7d6527b9452f02a04f0f42ef728f5ffd4231e7d97f1",
+      "contentBytes": 6933563,
+      "installedBytes": 8666954,
+      "peakInstallationBytes": 22708042,
       "strategy": "sqlite-import",
       "encryptedArchive": {
-        "url": "https://api.bible-strong.app/v1/offline-archives/bibles/bible-net.json.encrypted.zip?sha256=099ae05f96f0b485d4f95908d9b69077f623817dc14acf4c2a672ee27e6a3ac4",
+        "url": "https://api.bible-strong.app/v1/offline-archives/bibles/bible-net.json.encrypted.zip?sha256=12c867d9cf242997e83d638fa518b16e0b04544dcd7ab592d26cac2e9a2dc8cb",
         "file": "bibles/bible-net.json.encrypted.zip",
-        "sha256": "099ae05f96f0b485d4f95908d9b69077f623817dc14acf4c2a672ee27e6a3ac4",
-        "bytes": 1546695,
+        "sha256": "12c867d9cf242997e83d638fa518b16e0b04544dcd7ab592d26cac2e9a2dc8cb",
+        "bytes": 1546746,
         "keyVersion": 1
       }
     },

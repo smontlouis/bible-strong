@@ -252,8 +252,8 @@ of the Bible displayed (decided on 2026-11-27). Firestore is never rewritten.
   chapters in BHS. Those texts were repaired and republished on 2026-11-28; BHS is now labelled
   Leningrad Codex. CHU was republished the same day with Joel 4, taken from an archived copy of
   the site it comes from, and its Psalm 119 renumbered; 2 Chronicles 36, the text of Psalm 119:8
-  and John 7:53 are missing from that site too and stay absent. The missing NET Jonah 1:17 is not
-  repaired yet.
+  and John 7:53 are missing from that site too and stay absent. NET was republished with Jonah
+  1:17, read from the publisher's API, which serves a later revision: only that verse is taken.
 - The Resource API, the site and the app convert as described, timeline passages included.
 - The study assistant cannot import this package: its repository keeps an unchanged copy of the
   module, refreshed with `yarn vendor:versification` there (`--check` tells whether it is
