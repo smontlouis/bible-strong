@@ -238,16 +238,23 @@ of the Bible displayed (decided on 2026-11-27). Firestore is never rewritten.
 - The tables, overlays and functions are in `@bible-strong/resource-domain/versification`.
   `BIBLE_VERSIFICATIONS` and `RESOURCE_VERSIFICATIONS` there declare the versification of every
   Bible and of the measured resources (Trésor, both Nave languages, the commentaries, the
-  dictionary presences, the entities). Publication manifests still carry their old
-  `versification` field; moving the declaration into them is left for later.
-- The coverage check is a test, not yet a publication gate: `versification:coverage` snapshots the
+  dictionary presences, the entities, the timeline). A Bible publication writes its declared id
+  into the `versification` field of its manifest; the manifests published before 2026-11-28 keep
+  their old value until their next publication.
+- The coverage check is both a publication gate and a test. The Bible publication workflow refuses
+  a Bible whose chapters and last verses differ from its declared table, apart from the
+  differences listed for it (a chapter the source lacks). `versification:coverage` snapshots the
   last verse of every chapter of the 47 production Bibles into
-  `src/fixtures/bibleCoverageLastVerses.json`, and the test checks every table against it.
+  `src/fixtures/bibleCoverageLastVerses.json`, and the test checks every table against it; refresh
+  the snapshot after a Bible is republished.
 - Writing the NEG79, OST, FMAR and LAU tables showed text errors rather than numbering differences:
   a missing OST Psalm 40:17, FMAR verses merged against their own numbering, and Joel in three
   chapters in BHS. Those texts were repaired and republished on 2026-11-28; BHS is now labelled
-  Leningrad Codex. The remaining gaps of CHU and NET are not repaired yet.
-- The Resource API, the site and the app convert as described.
+  Leningrad Codex. CHU was republished the same day with Joel 4, taken from an archived copy of
+  the site it comes from, and its Psalm 119 renumbered; 2 Chronicles 36, the text of Psalm 119:8
+  and John 7:53 are missing from that site too and stay absent. The missing NET Jonah 1:17 is not
+  repaired yet.
+- The Resource API, the site and the app convert as described, timeline passages included.
 - The study assistant cannot import this package: its repository keeps an unchanged copy of the
   module, refreshed with `yarn vendor:versification` there (`--check` tells whether it is
   current). After a table changes here, copy it again before the assistant's next deployment.

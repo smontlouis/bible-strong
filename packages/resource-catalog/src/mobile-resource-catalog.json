@@ -1,7 +1,7 @@
 {
   "format": "bible-strong-mobile-resource-catalog",
   "schemaVersion": 1,
-  "generatedAt": "2026-11-28T06:52:00.127Z",
+  "generatedAt": "2026-11-28T17:43:47.853Z",
   "resourceCount": 120,
   "resources": {
     "bible-interlinear:BHG:en": {
@@ -606,28 +606,28 @@
     },
     "bible:CHU": {
       "id": "bible:CHU",
-      "url": "https://api.bible-strong.app/v1/offline-artifacts/bibles/bible-chu.json.zip?sha256=23b8318e6c71f1fbbd7fedd5d04869e0c8a6ecca88ff5f495910988af02521ff",
+      "url": "https://api.bible-strong.app/v1/offline-artifacts/bibles/bible-chu.json.zip?sha256=91d6b72c92674411af4770a4bb438ccb613e86e24a521f5080600ac7b05f5354",
       "file": "bibles/bible-chu.json.zip",
       "entry": "bible-chu.json",
       "entries": {
         "canonical": {
           "entry": "bible-chu.json",
-          "sha256": "028e5757034633f46b9578cc45c23a93517be526c6fe3f3d5af5b75f4572ebe4",
-          "bytes": 6459564
+          "sha256": "ff3d64f30b575426c416d48daa6f3bca5d046427594793130f307050ca1abb59",
+          "bytes": 6464143
         }
       },
-      "archiveSha256": "23b8318e6c71f1fbbd7fedd5d04869e0c8a6ecca88ff5f495910988af02521ff",
-      "archiveBytes": 1422660,
-      "contentSha256": "028e5757034633f46b9578cc45c23a93517be526c6fe3f3d5af5b75f4572ebe4",
-      "contentBytes": 6459564,
-      "installedBytes": 8074455,
-      "peakInstallationBytes": 21135868,
+      "archiveSha256": "91d6b72c92674411af4770a4bb438ccb613e86e24a521f5080600ac7b05f5354",
+      "archiveBytes": 1423630,
+      "contentSha256": "ff3d64f30b575426c416d48daa6f3bca5d046427594793130f307050ca1abb59",
+      "contentBytes": 6464143,
+      "installedBytes": 8080179,
+      "peakInstallationBytes": 21150807,
       "strategy": "sqlite-import",
       "encryptedArchive": {
-        "url": "https://api.bible-strong.app/v1/offline-archives/bibles/bible-chu.json.encrypted.zip?sha256=090491499776188c0c49eaba93ef4eab0dd70895bf6a7d5a8b3d351cc5db56d9",
+        "url": "https://api.bible-strong.app/v1/offline-archives/bibles/bible-chu.json.encrypted.zip?sha256=d7fc8924eeb0c8baa842f26fc89ee00cf206fbc980ef95be72fcb867b51a0a52",
         "file": "bibles/bible-chu.json.encrypted.zip",
-        "sha256": "090491499776188c0c49eaba93ef4eab0dd70895bf6a7d5a8b3d351cc5db56d9",
-        "bytes": 1423876,
+        "sha256": "d7fc8924eeb0c8baa842f26fc89ee00cf206fbc980ef95be72fcb867b51a0a52",
+        "bytes": 1424850,
         "keyVersion": 1
       }
     },

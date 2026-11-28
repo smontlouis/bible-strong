@@ -275,7 +275,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/23b8318e6c71f1fbbd7fedd5d04869e0c8a6ecca88ff5f495910988af02521ff/bibles/bible-chu.json.zip",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/91d6b72c92674411af4770a4bb438ccb613e86e24a521f5080600ac7b05f5354/bibles/bible-chu.json.zip",
         "entry": "bible-chu.json"
       }
     ],
