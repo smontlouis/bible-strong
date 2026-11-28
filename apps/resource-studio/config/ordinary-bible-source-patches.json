@@ -69,6 +69,28 @@
       "textStyle": "provider",
       "chapters": [
         {
+          "chapter": "32-1",
+          "reference": "Jonah 1",
+          "provider": {
+            "id": "labs.bible.org"
+          },
+          "evidence": "The source has no row for verse 17, the verse the Hebrew numbers 2:1; bible.com (107) lacks it too. The publisher's API serves it, from a later revision of the NET: 10 of the 16 other verses read the same and 6 differ in wording or punctuation, so only verse 17 is taken.",
+          "onlyVerses": [
+            17
+          ],
+          "response": {
+            "url": "https://labs.bible.org/api/?passage=Jonah%201&type=json",
+            "fetchedAt": "2026-11-28T17:34:35.059Z",
+            "sha256": "5d0170c3134d5442ec14476778a16f7f682b1ebe97d83af98cc7a94b9d5004f4"
+          },
+          "supplied": {
+            "17": "975ab85d7f078758"
+          },
+          "renumbered": [],
+          "dropped": {},
+          "kept": 16
+        },
+        {
           "chapter": "44-23",
           "reference": "ACT.23",
           "evidence": "The source has no row for verses 26 to 30, the letter to the governor. The provider serves them; the thirty other verses of the chapter are identical in both.",
@@ -91,8 +113,8 @@
       ],
       "patched": {
         "fileName": "bible-net.json",
-        "sha256": "19d2f1bd85d956584ce7643ae884ce35d3bc23537863a4dfc69ed4c5e60b1588",
-        "bytes": 4327863
+        "sha256": "31f5436d2aff4204ec0a3cfb04ec149a3a3e3f1777b21ec982379fd0f897a37f",
+        "bytes": 4327991
       }
     },
     "NFC": {

@@ -218,7 +218,9 @@ async function editionAnswer(options: {
           ? "<osisText"
           : provider.id === "web.archive.org"
             ? "Chapitre 1."
-            : '<a name="1">'
+            : provider.id === "labs.bible.org"
+              ? '"verse":"1"'
+              : '<a name="1">'
       ),
     decode: (bytes) => decodeEditionAnswer(provider, bytes),
     ...(options.fetcher ? { fetcher: options.fetcher } : {})
@@ -398,6 +400,7 @@ async function draft(root: string, draftPath: string, options: CliOptions) {
         reference: chapter.reference,
         ...(chapter.provider ? { provider: chapter.provider } : {}),
         evidence: chapter.evidence,
+        ...(chapter.onlyVerses ? { onlyVerses: chapter.onlyVerses } : {}),
         response: {
           url,
           fetchedAt,

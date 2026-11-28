@@ -40,7 +40,12 @@ export type EditionProvider =
    * Internet Archive: `capture` is its 14-digit timestamp. The capture is read
    * as the site served it (`id_`), never as the archive rewrites it.
    */
-  | { id: "web.archive.org"; capture: string; site: ArchivedEditionSite };
+  | { id: "web.archive.org"; capture: string; site: ArchivedEditionSite }
+  /**
+   * The NET Bible's publisher API, one chapter per answer (`Jonah 1`). It
+   * serves a later revision of the NET than bible.com: name `onlyVerses`.
+   */
+  | { id: "labs.bible.org" };
 
 /** Sites whose archived pages can be read, each with its own page reader. */
 export type ArchivedEditionSite = "nachouraqui.tripod.com";
@@ -58,6 +63,12 @@ export interface BibleSourcePatchChapter {
   provider?: EditionProvider;
   /** What the source lacks here and what the provider serves. No Bible text. */
   evidence: string;
+  /**
+   * The only verses taken from the provider, which the source lacks; every
+   * source row stays as it is. For a provider whose other verses read
+   * differently (another revision of the same text).
+   */
+  onlyVerses?: number[];
   /** The provider answer the patch was reviewed against. */
   response: { url: string; fetchedAt: string; sha256: string };
   /** Verses whose text comes from the provider, with the hash of that text. */
@@ -162,6 +173,8 @@ const EDITION_PATH = /^[\w-]+(?:\/[\w-]+)*$/u;
 const LEVIGILANT_REFERENCE = /^([\w-]+\.html)#([1-9]\d*)$/u;
 /** `<page>#<book heading>.<chapter>`: `id68.htm#Ioël.4`. */
 const ARCHIVED_REFERENCE = /^([\w-]+\.html?)#([^#.]+)\.([1-9]\d*)$/u;
+/** `<book> <chapter>` as labs.bible.org names it: `Jonah 1`, `1 Kings 2`. */
+const LABS_REFERENCE = /^((?:[1-3] )?[A-Za-z]+(?: [A-Za-z]+)*) ([1-9]\d*)$/u;
 const ARCHIVED_SITES: readonly ArchivedEditionSite[] = [
   "nachouraqui.tripod.com"
 ];
@@ -206,6 +219,14 @@ export function editionProviderFile(
     return {
       url: `https://web.archive.org/web/${provider.capture}id_/http://${provider.site}/${page}`,
       cachePath: `web.archive.org/${provider.capture}/${provider.site}/${page}`
+    };
+  }
+  if (provider.id === "labs.bible.org") {
+    if (!LABS_REFERENCE.test(reference))
+      throw new Error(`bible-provider-edition-invalid:${reference}`);
+    return {
+      url: `https://labs.bible.org/api/?passage=${encodeURIComponent(reference)}&type=json`,
+      cachePath: `labs.bible.org/${reference.replaceAll(" ", "_")}.json`
     };
   }
   throw new Error(`bible-provider-unknown:${(provider as { id: string }).id}`);
@@ -879,6 +900,74 @@ const readProviderChapter = (
   return parseProviderChapterHtml(answer.content);
 };
 
+/**
+ * Verse rows of one chapter from labs.bible.org: a JSON array of
+ * `{ bookname, chapter, verse, text }`, verses in order from 1, plain text.
+ */
+export function parseLabsChapter(
+  json: string,
+  reference: string
+): Record<string, string> {
+  const [, book, chapter] = LABS_REFERENCE.exec(reference) ?? [];
+  if (!book) throw new Error(`bible-provider-edition-invalid:${reference}`);
+  const rows = JSON.parse(json) as unknown;
+  if (!Array.isArray(rows) || rows.length === 0)
+    throw new Error(`bible-provider-chapter-empty:${reference}`);
+  const verses: Record<string, string> = {};
+  for (const [index, row] of rows.entries()) {
+    const {
+      bookname,
+      chapter: rowChapter,
+      verse,
+      text
+    } = (row ?? {}) as Record<string, unknown>;
+    if (
+      bookname !== book ||
+      rowChapter !== chapter ||
+      typeof text !== "string" ||
+      /[<>]/u.test(text) ||
+      text.trim() === ""
+    )
+      throw new Error(`bible-provider-row-invalid:${reference}:${index}`);
+    if (verse !== String(index + 1))
+      throw new Error(
+        `bible-provider-verse-order:${reference}:${String(verse)}`
+      );
+    verses[verse] = text;
+  }
+  return verses;
+}
+
+/**
+ * A source chapter completed with the listed verses of the provider only. The
+ * source must lack each of them; its own rows stay as they are.
+ */
+export function completeChapterFromProvider(options: {
+  base: Record<string, string> | undefined;
+  provider: Record<string, string>;
+  verses: readonly number[];
+}): AlignedChapter {
+  const base = options.base ?? {};
+  const verses: Record<string, string> = { ...base };
+  const supplied: Record<string, string> = {};
+  for (const verse of options.verses) {
+    const text = options.provider[verse];
+    if (text === undefined)
+      throw new Error(`bible-source-patch-verse-missing:${verse}`);
+    if (base[verse] !== undefined)
+      throw new Error(`bible-source-patch-verse-present:${verse}`);
+    verses[verse] = text;
+    supplied[verse] = hashVerseText(text);
+  }
+  return {
+    verses,
+    supplied,
+    renumbered: [],
+    dropped: {},
+    kept: Object.keys(base).length
+  };
+}
+
 /** Rows of one chapter in the file of another edition. */
 const readEditionChapter = (
   provider: EditionProvider,
@@ -889,6 +978,8 @@ const readEditionChapter = (
   editionProviderFile(provider, reference);
   if (provider.id === "gratis-bible")
     return parseOsisChapter(response, reference);
+  if (provider.id === "labs.bible.org")
+    return parseLabsChapter(response, reference);
   if (provider.id === "web.archive.org") {
     const [, , heading, chapter] = ARCHIVED_REFERENCE.exec(reference)!;
     return parseChouraquiChapter(response, heading!, Number(chapter));
@@ -957,7 +1048,13 @@ export function applyBibleSourcePatch(options: {
     if (Object.keys(provider).length === 0)
       fail("response-empty", entry.reference);
     const base = bible[book]?.[chapter];
-    const aligned = alignChapterWithProvider({ base, provider });
+    const aligned = entry.onlyVerses
+      ? completeChapterFromProvider({
+          base,
+          provider,
+          verses: entry.onlyVerses
+        })
+      : alignChapterWithProvider({ base, provider });
     if (
       anchored &&
       !(

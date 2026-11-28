@@ -7,11 +7,13 @@ import { describe, it } from "node:test";
 import {
   alignChapterWithProvider,
   applyBibleSourcePatch,
+  completeChapterFromProvider,
   assertPatchedSourceLoaded,
   bibleComChapterUrl,
   decodeEditionAnswer,
   editionProviderFile,
   parseChouraquiChapter,
+  parseLabsChapter,
   parseLevigilantChapter,
   parseOsisChapter,
   parseProviderChapterHeadingNotes,
@@ -846,5 +848,97 @@ describe("provider headings with notes", () => {
         }
       ]
     ]);
+  });
+});
+
+describe("labs.bible.org chapters", () => {
+  const answer = (rows: Array<[string, string, string, string]>) =>
+    JSON.stringify(
+      rows.map(([bookname, chapter, verse, text]) => ({
+        bookname,
+        chapter,
+        verse,
+        text
+      }))
+    );
+
+  it("reads the verses of one chapter, in order from 1", () => {
+    assert.deepEqual(
+      parseLabsChapter(
+        answer([
+          ["Jonah", "1", "1", "Un. "],
+          ["Jonah", "1", "2", "(2:1) Deux. "]
+        ]),
+        "Jonah 1"
+      ),
+      { "1": "Un. ", "2": "(2:1) Deux. " }
+    );
+  });
+
+  it("refuses another chapter, a gap, markup and an empty answer", () => {
+    assert.throws(
+      () => parseLabsChapter(answer([["Jonah", "2", "1", "Un."]]), "Jonah 1"),
+      /bible-provider-row-invalid/u
+    );
+    assert.throws(
+      () =>
+        parseLabsChapter(
+          answer([
+            ["Jonah", "1", "1", "Un."],
+            ["Jonah", "1", "3", "Trois."]
+          ]),
+          "Jonah 1"
+        ),
+      /bible-provider-verse-order/u
+    );
+    assert.throws(
+      () =>
+        parseLabsChapter(answer([["Jonah", "1", "1", "<b>Un</b>"]]), "Jonah 1"),
+      /bible-provider-row-invalid/u
+    );
+    assert.throws(() => parseLabsChapter("[]", "Jonah 1"), /chapter-empty/u);
+  });
+
+  it("names one chapter per answer", () => {
+    assert.deepEqual(
+      editionProviderFile({ id: "labs.bible.org" }, "1 Kings 2"),
+      {
+        url: "https://labs.bible.org/api/?passage=1%20Kings%202&type=json",
+        cachePath: "labs.bible.org/1_Kings_2.json"
+      }
+    );
+    assert.throws(
+      () => editionProviderFile({ id: "labs.bible.org" }, "Jonah 1:17"),
+      /bible-provider-edition-invalid/u
+    );
+  });
+
+  it("adds only the listed verses and keeps every source row", () => {
+    const completed = completeChapterFromProvider({
+      base: { "1": "Source un. ", "2": "Source deux. " },
+      provider: { "1": "Autre un. ", "2": "Autre deux. ", "3": "Trois. " },
+      verses: [3]
+    });
+    assert.deepEqual(completed, {
+      verses: { "1": "Source un. ", "2": "Source deux. ", "3": "Trois. " },
+      supplied: { "3": hashVerseText("Trois. ") },
+      renumbered: [],
+      dropped: {},
+      kept: 2
+    });
+    assert.throws(
+      () =>
+        completeChapterFromProvider({
+          base: { "1": "Source un. " },
+          provider: { "1": "Autre un. " },
+          verses: [1]
+        }),
+      /verse-present/u
+    );
+    assert.throws(
+      () =>
+        completeChapterFromProvider({ base: {}, provider: {}, verses: [4] }),
+      /verse-missing/u
+    );
   });
 });
