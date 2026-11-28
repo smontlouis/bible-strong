@@ -247,5 +247,9 @@ of the Bible displayed (decided on 2026-11-27). Firestore is never rewritten.
   a missing OST Psalm 40:17, FMAR verses merged against their own numbering, and Joel in three
   chapters in BHS. Those texts were repaired and republished on 2026-11-28; BHS is now labelled
   Leningrad Codex. The remaining gaps of CHU and NET are not repaired yet.
-- The Resource API, the site and the app convert as described. The study assistant's verse sheet
-  is the last client keyed in the reader's numbering.
+- The Resource API, the site and the app convert as described.
+- The study assistant cannot import this package: its repository keeps an unchanged copy of the
+  module, refreshed with `yarn vendor:versification` there (`--check` tells whether it is
+  current). After a table changes here, copy it again before the assistant's next deployment.
+  Its verse sheet is keyed in `org` and read in the LSG (French) or, converted, in the KJV
+  (English); no route serves it yet.
