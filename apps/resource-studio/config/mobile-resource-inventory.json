@@ -743,7 +743,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-abbott-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/f90ab31f8a408a7b66e0c5394f64772cbadfd811f25733f8a1308ff2ebf0fae7/commentaries/commentary-abbott-en.sqlite.zip",
         "entry": "commentary-abbott-en.sqlite"
       }
     ],
@@ -756,7 +756,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-acbc-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/0e901738b461e7c677be7f672781a4405e5efd6e145b8ef468799888908f232c/commentaries/commentary-acbc-en.sqlite.zip",
         "entry": "commentary-acbc-en.sqlite"
       }
     ],
@@ -769,7 +769,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-acbc-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/03fb4431f265bc0bffcecb6d05971c25e0bf100f0a8857cfb5ff49d79805b05a/commentaries/commentary-acbc-fr.sqlite.zip",
         "entry": "commentary-acbc-fr.sqlite"
       }
     ],
@@ -782,7 +782,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-aquifer-fr-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/5e87b1cade401b10c3c82580412cf3251f5b2df9452706b1ed8b6d139eb039c7/commentaries/commentary-aquifer-fr-en.sqlite.zip",
         "entry": "commentary-aquifer-fr-en.sqlite"
       }
     ],
@@ -795,7 +795,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-aquifer-fr-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/fc47ccc3d5e90118013de9aba55ffca4070d80beb9defe3e92ab6e3dc294c6ae/commentaries/commentary-aquifer-fr-fr.sqlite.zip",
         "entry": "commentary-aquifer-fr-fr.sqlite"
       }
     ],
@@ -808,7 +808,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-barnes-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/37b3d173018f5043ebe23d3a7124b035fd541e56cbd67475cf834943b843b771/commentaries/commentary-barnes-en.sqlite.zip",
         "entry": "commentary-barnes-en.sqlite"
       }
     ],
@@ -821,7 +821,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-barnes-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/a2260fad50e47cbdbe92e869257b9f8b62bfdac8d17a6caea0294c9c8135cae6/commentaries/commentary-barnes-fr.sqlite.zip",
         "entry": "commentary-barnes-fr.sqlite"
       }
     ],
@@ -834,7 +834,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-bible-annotee-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/f765851315161a1476fff23557bf11069b101df0331ccb5f1542a35ca8924bb8/commentaries/commentary-bible-annotee-fr.sqlite.zip",
         "entry": "commentary-bible-annotee-fr.sqlite"
       }
     ],
@@ -847,7 +847,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/dictionaries/dictionary-bost-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/f5e66b831c5b95f0033b69fa0eb44fe8dce2e5c2cae78e248bfd9636d4d659ca/dictionaries/dictionary-bost-fr.sqlite.zip",
         "entry": "dictionnaire.sqlite"
       }
     ],
@@ -860,7 +860,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-burkitt-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/764413f1374976f78b880a0e6c2a62187fcd123b05b0e8f9a0890a5eff1a2587/commentaries/commentary-burkitt-en.sqlite.zip",
         "entry": "commentary-burkitt-en.sqlite"
       }
     ],
@@ -873,7 +873,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/dictionaries/dictionary-calmet-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/b57a08ddb67427a8f8f7b3dc7c6ded800c148a76c4ce244bed0b768baf493ac7/dictionaries/dictionary-calmet-fr.sqlite.zip",
         "entry": "dictionnaire.sqlite"
       }
     ],
@@ -886,7 +886,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-calvin-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/f6f986e2907b582919a93054112822e2ef18aa16c8bfe2ad5f5eaf92d3b2b09a/commentaries/commentary-calvin-en.sqlite.zip",
         "entry": "commentary-calvin-en.sqlite"
       }
     ],
@@ -899,7 +899,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-catena-aurea-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/2148a3a6c000a8528fae7aded99d768fc4f9a390edb78cd1f2867cf2cd539108/commentaries/commentary-catena-aurea-en.sqlite.zip",
         "entry": "commentary-catena-aurea-en.sqlite"
       }
     ],
@@ -912,7 +912,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-darby-notes-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/90b78704d286afb66628105937407d7585424d12168855bf0635531e8c940bb9/commentaries/commentary-darby-notes-en.sqlite.zip",
         "entry": "commentary-darby-notes-en.sqlite"
       }
     ],
@@ -925,7 +925,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/databases/en/dictionnaire.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/7da622e2b6d11d0d41766a1f5aba9b091f157eed8161aa45be2ebc3981cb0621/databases/en/dictionnaire.sqlite.zip",
         "entry": "dictionnaire.sqlite"
       }
     ],
@@ -937,7 +937,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/databases/dictionnaire.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/b124243c601ba224b9907f7bd8c8cca104ae56acad1f2140164080e0e46ba09b/databases/dictionnaire.sqlite.zip",
         "entry": "dictionnaire.sqlite"
       }
     ],
@@ -949,7 +949,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-douay-rheims-notes-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/52c6e111f0335242693504d66108fdd50795f6c9953d9aff8a5b4880831f67f1/commentaries/commentary-douay-rheims-notes-en.sqlite.zip",
         "entry": "commentary-douay-rheims-notes-en.sqlite"
       }
     ],
@@ -962,7 +962,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/dictionaries/dictionary-easton-webster-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/a3f2ff0be3b191ab2ae98b7d156b2cf2ecec1c14a0d362a814e6206baa9dc2bb/dictionaries/dictionary-easton-webster-en.sqlite.zip",
         "entry": "dictionnaire.sqlite"
       }
     ],
@@ -975,7 +975,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-egw-writings-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/987af4605f7fc1ef8f4ccbae3e22802b6f01d6c575677ef2cfae6538311faca5/commentaries/commentary-egw-writings-en.sqlite.zip",
         "entry": "commentary-egw-writings-en.sqlite"
       }
     ],
@@ -988,7 +988,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-egw-writings-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/2fb3053bd40180fb80fdd97f13ef3cb7728e678fcfa8d2cc054c4f294f4cde77/commentaries/commentary-egw-writings-fr.sqlite.zip",
         "entry": "commentary-egw-writings-fr.sqlite"
       }
     ],
@@ -1001,7 +1001,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-family-notes-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/aae182195cdb0fcbff0e4fbd6b2bc0e85050768ade2ce26cdb9f085a12607b19/commentaries/commentary-family-notes-en.sqlite.zip",
         "entry": "commentary-family-notes-en.sqlite"
       }
     ],
@@ -1014,7 +1014,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-fourfold-gospel-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/e1c4c62ed446e52371239489a640300dc60feb27023d68eb15d073457e675fdb/commentaries/commentary-fourfold-gospel-en.sqlite.zip",
         "entry": "commentary-fourfold-gospel-en.sqlite"
       }
     ],
@@ -1027,7 +1027,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-fre-aug-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/559e3f1156c45fa25b5587d7f04e95e7b02d0f6441ad7c781c5339e68a895eab/commentaries/commentary-fre-aug-fr.sqlite.zip",
         "entry": "commentary-fre-aug-fr.sqlite"
       }
     ],
@@ -1040,7 +1040,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-fre-chry-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/cad240486db643d52a5a54cfa64ac2adc2a4a23ccecda57fd588f6571f301d07/commentaries/commentary-fre-chry-fr.sqlite.zip",
         "entry": "commentary-fre-chry-fr.sqlite"
       }
     ],
@@ -1053,7 +1053,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-geneva-notes-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/181bce55b137d6e35b285e4448027f352a32aa08179b160d2f693b9a29f7547e/commentaries/commentary-geneva-notes-en.sqlite.zip",
         "entry": "commentary-geneva-notes-en.sqlite"
       }
     ],
@@ -1066,7 +1066,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/dictionaries/dictionary-isbe-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/2717dd90faccdd95e71376265dbdcd134c7015f9c81d7bc6764f99c32236d847/dictionaries/dictionary-isbe-en.sqlite.zip",
         "entry": "dictionnaire.sqlite"
       }
     ],
@@ -1079,7 +1079,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-jfb-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/097d0d338aaa9a82faaedfde6d391ce6ac5703eebc5380ec02b08c3b1f6c2c17/commentaries/commentary-jfb-en.sqlite.zip",
         "entry": "commentary-jfb-en.sqlite"
       }
     ],
@@ -1092,7 +1092,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-kd-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/1f41e4ae60d104e1502b3c2b267236b54a36ef18bd8c8367205c93bf5bdd4208/commentaries/commentary-kd-en.sqlite.zip",
         "entry": "commentary-kd-en.sqlite"
       }
     ],
@@ -1105,7 +1105,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-king-comments-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/2aaf03e1d58168d8e40a9fb065e99aa673c10a20f50aedf863ad5a059836f170/commentaries/commentary-king-comments-en.sqlite.zip",
         "entry": "commentary-king-comments-en.sqlite"
       }
     ],
@@ -1118,7 +1118,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/dictionaries/dictionary-lelievre-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/a42ee7cabc37eb0247f6cf7c173048159d757b8bbdd270f88c8a698f6689cf73/dictionaries/dictionary-lelievre-fr.sqlite.zip",
         "entry": "dictionnaire.sqlite"
       }
     ],
@@ -1131,7 +1131,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-lightfoot-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/a9680b97a79772467ef4c9b56c82fc22a3cb496f916509b28e4ef643d979b16e/commentaries/commentary-lightfoot-en.sqlite.zip",
         "entry": "commentary-lightfoot-en.sqlite"
       }
     ],
@@ -1144,7 +1144,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-luther-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/793fd42de659c15b2019b62e0b27b3624b3f873eade1b4002faf0bc82cde3c17/commentaries/commentary-luther-en.sqlite.zip",
         "entry": "commentary-luther-en.sqlite"
       }
     ],
@@ -1157,7 +1157,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-mhc-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/55c6e3a2a4999ae9901bc757acef254360831a042953c0870ed754d071f6bce0/commentaries/commentary-mhc-en.sqlite.zip",
         "entry": "commentary-mhc-en.sqlite"
       }
     ],
@@ -1170,7 +1170,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-mhcc-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/6773f06a2109e8484d5eb8984408a488f3a42ba700b8cb633ce2d7a59f88a9e8/commentaries/commentary-mhcc-en.sqlite.zip",
         "entry": "commentary-mhcc-en.sqlite"
       }
     ],
@@ -1183,7 +1183,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-mhm-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/2093eee1c8a1ac4aef75bfaf2da43e2a916b33052ec4f4997676cacff93acac1/commentaries/commentary-mhm-en.sqlite.zip",
         "entry": "commentary-mhm-en.sqlite"
       }
     ],
@@ -1196,7 +1196,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/databases/commentaires-mhy.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/bccca83e4b13409791de56467ace5734835045056a7fa6b2ea2895584c076cef/databases/commentaires-mhy.sqlite.zip",
         "entry": "commentaires-mhy.sqlite"
       }
     ],
@@ -1209,7 +1209,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/databases/en/nave.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/0e94c41d69e852c0cfb1ca72431110e3f7e22a1ff31a78304258894296230ee1/databases/en/nave.sqlite.zip",
         "entry": "nave.sqlite"
       }
     ],
@@ -1221,7 +1221,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/databases/nave-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/b9c746a162fef5a95cd961603f72a9c7bce8300f246256a89fe50e2ddd1ab4b4/databases/nave-fr.sqlite.zip",
         "entry": "nave-fr.sqlite"
       }
     ],
@@ -1233,7 +1233,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-pnt-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/67bdf13e03329375706a658d721a673d34c93b5540d8bffc504ee25bf530ae9f/commentaries/commentary-pnt-en.sqlite.zip",
         "entry": "commentary-pnt-en.sqlite"
       }
     ],
@@ -1246,7 +1246,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-rashi-en-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/029918437ae04b92ecca29dfce1828fb65e3f33054b0570680e30b9a78da8b9a/commentaries/commentary-rashi-en-en.sqlite.zip",
         "entry": "commentary-rashi-en-en.sqlite"
       }
     ],
@@ -1259,7 +1259,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-rwp-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/400ceb8b356350f9f9d924653aa39c2f74e9c12dd815eb45bf23eacaaaab5797/commentaries/commentary-rwp-en.sqlite.zip",
         "entry": "commentary-rwp-en.sqlite"
       }
     ],
@@ -1272,7 +1272,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-scofield-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/456dff3c5937227bb74aa5c503dcbac2839f87d2c2ed63a4c7fccff5b630f126/commentaries/commentary-scofield-en.sqlite.zip",
         "entry": "commentary-scofield-en.sqlite"
       }
     ],
@@ -1285,7 +1285,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-sdabc-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/ef41897b13db4c10b7c8c339764ce96da5d3df01c53e791d8a35e352ce0524a7/commentaries/commentary-sdabc-en.sqlite.zip",
         "entry": "commentary-sdabc-en.sqlite"
       }
     ],
@@ -1298,7 +1298,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-sdabc-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/61f8a13567994f1d95312aa86d399687ccda8217efad6d6591192a13783fee2f/commentaries/commentary-sdabc-fr.sqlite.zip",
         "entry": "commentary-sdabc-fr.sqlite"
       }
     ],
@@ -1311,7 +1311,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/dictionaries/dictionary-smith-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/1fad8d7c24aa1c6c6c7020ff8ab853ee405d022e62381e3c721e3f362f13b054/dictionaries/dictionary-smith-en.sqlite.zip",
         "entry": "dictionnaire.sqlite"
       }
     ],
@@ -1324,7 +1324,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/databases/en/bible-timeline-events.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/3b8795a95a473924dd6674bcace464954cefea5252d2b02ded3624845ffa83ef/databases/en/bible-timeline-events.json.zip",
         "entry": "bible-timeline-events.json"
       }
     ],
@@ -1336,7 +1336,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/databases/bible-timeline-events.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/20c5775fbe62bd7bf8ad99214bf5be92147472302bfbb6856e665b8f6d58e68a/databases/bible-timeline-events.json.zip",
         "entry": "bible-timeline-events.json"
       }
     ],
@@ -1348,7 +1348,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-treasury-david-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/6e2d735701afc655b9a10b85cdcce9282688e076994a76e99c8bcae2c2bb3127/commentaries/commentary-treasury-david-en.sqlite.zip",
         "entry": "commentary-treasury-david-en.sqlite"
       }
     ],
@@ -1361,7 +1361,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/databases/commentaires-tresor.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/87c3195546ffbe6b5b4a2fde771732cbecf8bf33d5601d120ebd15a47302fd97/databases/commentaires-tresor.sqlite.zip",
         "entry": "commentaires-tresor.sqlite"
       }
     ],
@@ -1373,7 +1373,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/dictionaries/dictionary-unfoldingword-translation-words-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/c5285db5431cbd132b61af7c43a8f4c59cf6119dea157b6cfb2eeca2bfae0470/dictionaries/dictionary-unfoldingword-translation-words-en.sqlite.zip",
         "entry": "dictionnaire.sqlite"
       }
     ],
@@ -1386,7 +1386,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/commentaries/commentary-wesley-en.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/255b09d37162eae4ed85943904bc6f9aee0706db1e245c94a4ccb9001963d95d/commentaries/commentary-wesley-en.sqlite.zip",
         "entry": "commentary-wesley-en.sqlite"
       }
     ],
@@ -1399,7 +1399,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/dictionaries/dictionary-westphal-fr.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/f0136627d5dfc357246f0d28f3193594926d73367bf67bc87396d921a554df1c/dictionaries/dictionary-westphal-fr.sqlite.zip",
         "entry": "dictionnaire.sqlite"
       }
     ],
@@ -1412,7 +1412,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/dictionaries/dictionary-directory.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/d41aebc41e227c84d59c9d84ecbbae7ec880c15ada57b9e0b5a03da9d07a04f2/dictionaries/dictionary-directory.sqlite.zip",
         "entry": "dictionary-directory.sqlite"
       }
     ],
@@ -1492,7 +1492,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "https://assets.bible-strong.app/databases/study-links.sqlite",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/c3f9bcb61c93949d42872f9bd8caeed147649dd50633acec9148fb02fe64fd01/databases/study-links.sqlite.zip",
         "entry": "study-links.sqlite"
       }
     ],
