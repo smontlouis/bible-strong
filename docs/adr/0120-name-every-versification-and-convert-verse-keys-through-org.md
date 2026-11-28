@@ -254,6 +254,9 @@ of the Bible displayed (decided on 2026-11-27). Firestore is never rewritten.
   the site it comes from, and its Psalm 119 renumbered; 2 Chronicles 36, the text of Psalm 119:8
   and John 7:53 are missing from that site too and stay absent. NET was republished with Jonah
   1:17, read from the publisher's API, which serves a later revision: only that verse is taken.
+- KJF was the 2006 draft of the King James Française, its numbering mixed. It was republished on
+  2026-11-28 from its translator's site (Old Testament 2007, New Testament 2015) in `bs-kjv`, with
+  psalm titles as headings as in the KJV; `yarn resources:publication:kjf-source` rebuilds it.
 - The Resource API, the site and the app convert as described, timeline passages included.
 - The study assistant cannot import this package: its repository keeps an unchanged copy of the
   module, refreshed with `yarn vendor:versification` there (`--check` tells whether it is

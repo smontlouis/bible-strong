@@ -407,7 +407,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/fa4f193750f499198c4cbaf3a7a54c4ad1dc4036ea77bbd5a430768c478696c6/bibles/bible-kjf.json.zip",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/fb27a61d91e5c17b4d6ee21d8798ee38c3b4f912ff320f3e0b8af0a57ef54ee8/bibles/bible-kjf.json.zip",
         "entry": "bible-kjf.json"
       }
     ],
