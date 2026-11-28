@@ -198,7 +198,7 @@ the last converted verse, in `org` canonical order. Examples:
 
 - LSG Malachi 3:19-24 and KJF Malachi 4:1-6 share one sheet;
 - a Psalm title is left out of the key, whatever the numbering it is read in (decided on
-  2026-11-27): LSG Psalm 51:1-6, LSG 51:3-6 and KJF 51:1-4 (whose verse 1 holds the title) all give
+  2026-11-27): LSG Psalm 51:1-6, LSG 51:3-6 and KJF 51:1-4 (whose verse 1 takes in the title in the KJV numbering) all give
   `org` 51:3-6. A passage that is only a title keeps it. The rule is `passageKeyRange` in the
   shared module.
 

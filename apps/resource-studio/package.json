@@ -108,6 +108,7 @@
     "daily-readings:upload": "tsx workflows/daily-readings/scripts/upload.mts",
     "resources:timeline:paintings": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/timelinePaintingsCli.ts",
     "resources:audio": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/bibleAudioCli.ts",
+    "resources:publication:kjf-source": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/kingJamesFrancaiseSourceCli.ts",
     "resources:publication:bible-source-patches": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/bibleSourcePatchesCli.ts",
     "words-of-jesus": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/wordsOfJesusCli.ts",
     "resources:publication:r2": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/r2ArtifactSources.ts",

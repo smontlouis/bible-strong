@@ -157,7 +157,7 @@
     },
     "KJF": {
       "text": {
-        "sourceUrl": "https://assets.bible-strong.app/bibles/bible-kjf.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/a91da2fbafd57e1b3ff26c4ca71e4792c65ae1748f717b25ad20fc896f8d9919/bible-kjf.json",
         "entry": "bible-kjf.json"
       }
     },
