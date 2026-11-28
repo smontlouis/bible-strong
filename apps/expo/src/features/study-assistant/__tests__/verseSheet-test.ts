@@ -155,6 +155,21 @@ describe('fetchVerseSheet', () => {
     await expect(answer(422, 'SHEET_REFUSED')).resolves.toEqual({ status: 'unavailable' })
     await expect(answer(409, 'SHEET_IN_PROGRESS')).resolves.toEqual({ status: 'in-progress' })
     await expect(answer(429, 'DAILY_LIMIT')).resolves.toEqual({ status: 'daily-limit' })
+    // An account without Premium and without questions left: the paywall too.
+    mockFetch.mockResolvedValueOnce(
+      json(429, {
+        code: 'DAILY_LIMIT',
+        quota: {
+          kind: 'daily',
+          sheets: { limit: 0, remaining: 0 },
+          questions: { limit: 5, remaining: 0 },
+          resetsAt: '2026-11-29T00:00:00.000Z',
+        },
+      })
+    )
+    await expect(fetchVerseSheet(range, 'fr', new AbortController().signal)).resolves.toEqual({
+      status: 'premium-required',
+    })
     await expect(answer(401, 'UNAUTHORIZED')).rejects.toThrow('SIGN_IN_REQUIRED')
     await expect(answer(502, 'SHEET_FAILED')).rejects.toThrow('SHEET_FAILED')
   })

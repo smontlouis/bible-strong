@@ -102,6 +102,12 @@ export default function VerseSheetSheet({
     sheet.current?.dismissThen(() => pushRoute(route))
 
   const result: VerseSheetResult | undefined = query.data
+  // A sheet not written yet is Premium's: where Premium is sold, the paywall opens at once.
+  const toPaywall = result?.status === 'premium-required' && premiumVisible
+  useEffect(() => {
+    if (toPaywall) navigate({ pathname: '/premium', params: { from: 'verse-sheet' } })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toPaywall])
   const error =
     query.error instanceof Error ? query.error.message : query.error ? 'SHEET_FAILED' : ''
   const waiting = query.isPending || result?.status === 'in-progress'
@@ -153,21 +159,15 @@ export default function VerseSheetSheet({
             onAsk={askStrobi}
           />
         ) : result?.status === 'premium-required' ? (
-          <Notice
-            animation="idle"
-            title={t('verseSheet.premiumTitle')}
-            text={premiumVisible ? t('verseSheet.premiumText') : t('verseSheet.notYetText')}
-            action={
-              premiumVisible
-                ? {
-                    label: t('verseSheet.premiumAction'),
-                    onPress: () =>
-                      navigate({ pathname: '/premium', params: { from: 'verse-sheet' } }),
-                  }
-                : undefined
-            }
-            secondary={{ label: t('verseSheet.askInstead'), onPress: () => askStrobi() }}
-          />
+          // Where Premium is not sold, the sheet says it will come; elsewhere the paywall opened.
+          toPaywall ? null : (
+            <Notice
+              animation="idle"
+              title={t('verseSheet.premiumTitle')}
+              text={t('verseSheet.notYetText')}
+              secondary={{ label: t('verseSheet.askInstead'), onPress: () => askStrobi() }}
+            />
+          )
         ) : result?.status === 'daily-limit' ? (
           <Notice
             animation="sleeping"

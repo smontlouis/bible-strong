@@ -104,6 +104,11 @@ export async function fetchVerseSheet(
   if (response.status === 401) throw new Error('SIGN_IN_REQUIRED')
   if (response.status === 403 && body?.code === 'BETA_ACCESS_REQUIRED')
     throw new Error('AI_UNAVAILABLE')
+  // A daily limit without any free sheet is an account without Premium whose questions are
+  // spent: it too comes down to the paywall. Premium's own cap names its sheets.
+  const quota = body?.quota as { sheets?: { limit?: unknown } } | undefined
+  if (body?.code === 'DAILY_LIMIT' && quota?.sheets?.limit === 0)
+    return { status: 'premium-required' }
   const status = typeof body?.code === 'string' ? REFUSALS[body.code] : undefined
   if (status === 'sheet' || !status) throw new Error('SHEET_FAILED')
   return { status } as VerseSheetResult
