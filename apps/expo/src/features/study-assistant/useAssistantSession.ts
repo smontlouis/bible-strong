@@ -257,12 +257,18 @@ export function useAssistantSession({
     setCurrent(newConversation())
     setError('')
   }
-  /** Opens a new conversation pinned to a context, under a title (a verse meditation's). */
-  const startPinnedThread = (pin: ReadingContext, title: string) => {
+  /**
+   * Opens a new conversation pinned to a context, under a title (a verse meditation's), and sends
+   * `question` in it when there is one (a verse sheet's follow-up).
+   */
+  const startPinnedThread = (pin: ReadingContext, title: string, question?: string) => {
     if (working) return false
     onThreadSwitch?.()
-    setCurrent({ ...newConversation(), title, pinnedContext: pin })
+    const conversation = { ...newConversation(), title, pinnedContext: pin }
+    setCurrent(conversation)
     setError('')
+    // A follow-up of a verse sheet asks its question at once, about the pinned passage.
+    if (question) void send(question, conversation, pin)
     return true
   }
   const switchToThread = (id: string) => {

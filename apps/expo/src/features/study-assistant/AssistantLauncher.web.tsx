@@ -295,7 +295,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
   const startLaunch = useEffectEvent((request: AssistantLaunch) => {
     setLaunch(null)
     if (!signedIn || Date.now() - request.requestedAt > LAUNCH_TTL_MS) return
-    if (!session.startPinnedThread(request.context, request.title)) return
+    if (!session.startPinnedThread(request.context, request.title, request.question)) return
     changeOpen(true)
   })
   useEffect(() => {

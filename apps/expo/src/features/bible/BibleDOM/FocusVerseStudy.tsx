@@ -3,6 +3,7 @@ import { styled } from 'goober'
 import type { CSSProperties, ReactNode } from 'react'
 
 import ResourceIconDOM from '~common/icons/ResourceIconDOM'
+import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 import { radii } from '~common/ui/surfaces'
 import {
   getEntityAvatarRadius,
@@ -277,6 +278,38 @@ const FocusVerseStudy = ({
         </h2>
         {hasSeveralVerses && verseArrow('next', nextVerse)}
       </div>
+
+      {/* Strobi's sheet of the whole focus: nothing is written before the reader asks for it. */}
+      {translations.strobiSheet && (
+        <Pressable
+          type="button"
+          onClick={() => send({ kind: 'open-verse-sheet' })}
+          style={{
+            ...cardStyle,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            width: '100%',
+            padding: '10px 14px 10px 10px',
+            color: colors.default,
+          }}
+        >
+          <span style={{ display: 'grid', flex: 'none', width: 44, height: 44, placeItems: 'center' }}>
+            <StrobiAvatar animation="idle" size={44} settleAfterMs={2500} />
+          </span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>
+              {translations.strobiSheet}
+            </span>
+            {translations.strobiSheetHint && (
+              <span style={{ display: 'block', marginTop: 2, fontSize: 13, color: colors.grey }}>
+                {translations.strobiSheetHint}
+              </span>
+            )}
+          </span>
+          <ChevronRight color={colors.link} />
+        </Pressable>
+      )}
 
       {study.versions === undefined
         ? placeholder(4)

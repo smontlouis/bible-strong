@@ -192,6 +192,8 @@ export type StudyIntent =
   | { kind: 'study-verse'; verse: number }
   /** A resource of the verse studied, in the resource sheet. */
   | { kind: 'open-resource'; resource: StudyResource; verseKey: string }
+  /** Strobi's sheet of the verses in focus (2026-11-28). */
+  | { kind: 'open-verse-sheet' }
 
 export type ReaderIntent =
   | ReadingIntent

@@ -44,6 +44,9 @@ import {
   useEntityPortraitLocalHashes,
 } from '~features/lexique/entityPortraitPack'
 import { useFocusVerseStudy } from './focusStudy/useFocusVerseStudy'
+import { useAssistantAccessible } from '~features/study-assistant/assistantConfig'
+import { verseSheetRange } from '~features/study-assistant/verseSheet'
+import VerseSheetSheet, { type VerseSheetRequest } from '~features/study-assistant/VerseSheetSheet'
 import { type SheetRef } from '~common/sheet'
 import type { Bookmark } from '~common/types'
 import { BibleResource, SelectedCode, Verse, VerseIds } from '~common/types'
@@ -109,7 +112,7 @@ import {
   selectRelationCountsByEndpointIdentity,
 } from '~redux/selectors/bible'
 import { makeSelectBookmarksInChapter } from '~redux/selectors/bookmarks'
-import { selectIsLogged } from '~redux/selectors/user'
+import { selectIsLogged, selectUserLoginInfo } from '~redux/selectors/user'
 import type { AppDispatch } from '~redux/store'
 import { historyAtom } from '../../state/app'
 import {
@@ -808,7 +811,18 @@ const BibleViewer = ({
     studyVerses,
     version,
   })
+  // Strobi's sheet covers the whole focus, from its first to its last verse (2026-11-28): the
+  // door shows for whoever sees the assistant, when the passage fits a sheet.
+  const { id: accountId } = useSelector(selectUserLoginInfo)
+  const assistantShown = useAssistantAccessible(accountId)
+  const focusVerseKeys = studyVerses.map(verse => `${book.Numero}-${chapter}-${verse}`)
+  const sheetRange =
+    assistantShown && focusVerseKeys.length ? verseSheetRange(focusVerseKeys, version) : undefined
+  const [verseSheetRequest, setVerseSheetRequest] = useState<VerseSheetRequest | null>(null)
   const focusStudyTranslations = focusStudy && {
+    ...(sheetRange
+      ? { strobiSheet: t('verseSheet.button'), strobiSheetHint: t('verseSheet.buttonHint') }
+      : {}),
     title: t('bible.focusStudy.title', { reference: verseToReference([studyVerseKey]) }),
     versions: t('bible.focusStudy.versions'),
     compareAll: t('bible.focusStudy.compareAll'),
@@ -1563,6 +1577,15 @@ const BibleViewer = ({
         case 'studied-verse':
           setStudiedVerse(presentation.verse)
           return
+        case 'verse-sheet':
+          if (sheetRange)
+            setVerseSheetRequest({
+              range: sheetRange,
+              verseKeys: focusVerseKeys,
+              version,
+              reference: verseToReference(focusVerseKeys),
+            })
+          return
       }
     },
   }
@@ -1910,6 +1933,7 @@ const BibleViewer = ({
           onChangeVerse={changeResourceModalVerse}
         />
         <BibleParamsModal modalRef={bibleParamsModal.getRef()} />
+        <VerseSheetSheet request={verseSheetRequest} onClose={() => setVerseSheetRequest(null)} />
         <AddToStudyModal
           sheetRef={addToStudyModal.getRef()}
           onSelectStudy={handleSelectStudy}

@@ -87,7 +87,8 @@ export type ReaderSnapshot = {
 /**
  * What only `BibleViewer` holds: the text-mode sheets, the way on through a plan day, the Strong
  * sheet, the resources of a verse, the notes of the version's own text, the bookmark sheet, the
- * Word annotations of a verse in other versions, the tags of a verse and the verse a focus studies.
+ * Word annotations of a verse in other versions, the tags of a verse, the verse a focus studies
+ * and Strobi's sheet of the focus.
  */
 export type ReaderPresentation =
   | { kind: 'column-text-mode'; mode: 'strong' | 'interlinear'; column: number }
@@ -99,6 +100,8 @@ export type ReaderPresentation =
   | { kind: 'cross-version-annotations'; verseKey: string; versions: CrossVersionAnnotation[] }
   | { kind: 'verse-tags'; verseKey: string }
   | { kind: 'studied-verse'; verse: number }
+  /** Strobi's sheet of the verses in focus. */
+  | { kind: 'verse-sheet' }
 
 export type Reader = {
   now(): ReaderSnapshot

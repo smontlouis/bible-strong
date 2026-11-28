@@ -93,6 +93,7 @@ const getRefusal = (
       return getResourceRefusal(intent, context)
     case 'study-verse':
     case 'open-resource':
+    case 'open-verse-sheet':
       // The study shows the resources of a verse, never personal Bible data (ADR-0088).
       return undefined
     default:
@@ -133,6 +134,7 @@ const applyIntent = (
       return applyResourceIntent(intent, context)
     case 'study-verse':
     case 'open-resource':
+    case 'open-verse-sheet':
       return applyStudyIntent(intent, context)
     default:
       return applyReadingIntent(intent, context)

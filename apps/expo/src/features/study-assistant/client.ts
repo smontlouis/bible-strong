@@ -17,7 +17,7 @@ import { assistantAuthHeaders } from './assistantAuthHeaders'
 import { recordAssistantQuota } from './assistantQuota'
 import type { DictationConnection } from './dictationAdapter'
 /** AbortSignal.any/timeout are missing from the native runtime: one portable deadline instead. */
-function withDeadline(signal: AbortSignal, milliseconds: number) {
+export function withDeadline(signal: AbortSignal, milliseconds: number) {
   const controller = new AbortController()
   const abort = () => controller.abort()
   const timer = setTimeout(abort, milliseconds)
