@@ -318,7 +318,7 @@ describe('v1 verse study API', () => {
     chapterReads.length = 0
     // LSG Malachi 3:23 ("Je vous enverrai Élie") is KJV Malachi 4:5.
     const study = await read(
-      '/v1/verse-studies/fr/39-3-23?numbering=org&commentaries=barnes,aquifer-fr'
+      '/v1/verse-studies/fr/39-3-23?numbering=org&commentaries=barnes,bible-annotee'
     )
     assert.equal(study.status, 200, JSON.stringify(study.body))
     assert.equal(study.body.verseKey, '39-3-23')
@@ -328,7 +328,7 @@ describe('v1 verse study API', () => {
     assert.ok(partReads.includes('dictionary:39-3-23'))
     // Barnes numbers as the KJV; Aquifer is not measured and is read at the verse as given.
     assert.ok(partReads.includes('commentaries:barnes:39-4-5'))
-    assert.ok(partReads.includes('commentaries:aquifer-fr:39-3-23'))
+    assert.ok(partReads.includes('commentaries:bible-annotee:39-3-23'))
     assert.ok(chapterReads.some(entry => entry.endsWith(':39-3-23') || entry.endsWith(':39-3')))
     // The targets come back in the pivot numbering, the words they bear on kept.
     assert.deepEqual(study.body.crossReferences, ['Elijah.', '40-11-14', '19-38-19'])
@@ -341,7 +341,7 @@ describe('v1 verse study API', () => {
       study.body.commentaries.map(
         (section: { resource: { resourceId: string } }) => section.resource.resourceId
       ),
-      ['barnes', 'aquifer-fr']
+      ['barnes', 'bible-annotee']
     )
   })
 

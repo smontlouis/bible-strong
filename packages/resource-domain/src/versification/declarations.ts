@@ -83,6 +83,27 @@ export const RESOURCE_VERSIFICATIONS: Readonly<Record<string, VersificationId>> 
   'commentary:king-comments': 'bs-kjv',
   'commentary:treasury-david': 'bs-kjv',
   'commentary:rashi-en': 'org',
+  // Measured on 2026-11-28 from their published keys and their content where the numberings
+  // differ (Psalm titles, Malachi 4, Joel 3, 2 Corinthians 13, 3 John, Revelation 12/13).
+  'commentary:mhm': 'bs-kjv', // Psalm 51:3 is "my sin is ever before me", Malachi 4:5 Elijah
+  'commentary:pnt': 'bs-kjv', // 2 Corinthians 13:14 the blessing, 3 John 14 greets the friends
+  'commentary:family-notes': 'bs-kjv',
+  'commentary:fourfold-gospel': 'bs-kjv', // Acts 19:41 the assembly dismissed
+  'commentary:catena-aurea': 'bs-kjv', // the Gospels, where bs-kjv is org
+  'commentary:lightfoot': 'bs-kjv', // the Gospels, where bs-kjv is org
+  'commentary:burkitt': 'bs-kjv', // 2 Corinthians 13:14 the blessing, John on the shore at 13:1
+  'commentary:fre-chry': 'bs-kjv', // Genesis 32:1 the angels of Mahanaim; Psalms by chapter only
+  'commentary:abbott': 'bs-kjv', // publishes none of the verses where the numberings differ
+  'commentary:luther': 'bs-kjv', // publishes none of the verses where the numberings differ
+  // Both languages: 3 John 15 the farewell, Revelation 12:18 the shore, as in eng.
+  'commentary:aquifer-fr': 'bs-eng',
+  // 2 Corinthians 13:13 is the grace, as in the Greek text; 3 John 14 and Revelation 13:1 follow
+  // the KJV, a verse off in bs-nrsv, the least wrong of the tables.
+  'commentary:rwp': 'bs-nrsv',
+  // Not declared, read at the reader's verse: douay-rheims-notes (Vulgate Psalms, org New
+  // Testament), fre-aug (references of the Vulgate and the Septuagint in the Pentateuch),
+  // bible-annotee (close to bs-ost, but Micah, 1 Corinthians 3 and John 1 differ) and MHY (its
+  // sections follow Segond in some twenty chapters and the KJV elsewhere).
   // The STEPBible people and places: 2 Corinthians 13 in 14 verses, Revelation 12 in 17, a
   // Psalm title in verse 1 (Bathsheba in Psalm 51:1).
   'entities:tipnr': 'bs-kjv',

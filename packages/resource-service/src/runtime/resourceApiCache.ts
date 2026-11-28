@@ -40,7 +40,8 @@ const STRONG_LEXICON_ALL_IDENTITIES_RESPONSE_REVISION = 'strong-lexicon-browse-a
 const DICTIONARY_PASSAGE_DISCOVERY_RESPONSE_REVISION = 'dictionary-passage-discovery-directory-v1'
 // A verse study gathers the answers of several routes (ADR-0115): it carries the revisions of
 // those that have their own, so that bumping one of them renews the studies too.
-const VERSE_STUDY_RESPONSE_REVISION = 'verse-study-v1'
+// v2: twelve more commentaries declare their numbering (2026-11-28), so their sections move.
+const VERSE_STUDY_RESPONSE_REVISION = 'verse-study-v2'
 const DICTIONARY_TERM_RESPONSE_REVISION = 'dictionary-term-v1'
 
 type CatalogEntry = { contentSha256?: unknown; archiveSha256?: unknown }

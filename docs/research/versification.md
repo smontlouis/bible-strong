@@ -383,6 +383,12 @@ Pour les commentaires, je relève aussi, chapitre par chapitre, la première et 
 | Données de l'utilisateur (surlignages, notes, signets, relations) | position numérique ; la version de création est gardée si elle est connue | ADR-0011 ; `version?` facultatif sur les surlignages (`redux/modules/user/highlights`) |
 | Plans de lecture, verset du jour, enregistrements audio, bibliothèque de l'assistant | **non audités** | voir les suites à donner |
 
+**Mesure du 28 novembre 2026 (clés publiées et contenu aux versets décisifs) :** mhm, pnt, family-notes, fourfold-gospel, catena-aurea, lightfoot, burkitt, fre-chry, abbott et luther sont en `bs-kjv`. aquifer-fr (français et anglais) est en `bs-eng` : 3 Jn 15 et Ap 12:18. Ses clés Ps 3:9 ou Mal 3:19-24 viennent de sections de survol recopiées sur chaque verset. rwp est mixte : 2 Co 13:13 donne la grâce comme le grec, mais 3 Jn 14 et Ap 13:1 suivent la KJV. Il est déclaré `bs-nrsv`, le moins faux. Restent non déclarés, donc lus au verset du lecteur :
+- douay-rheims-notes : Psaumes de la Vulgate, Nouveau Testament en `org` ;
+- fre-aug : références de la Vulgate et des Septante dans le Pentateuque ;
+- bible-annotee : proche de `bs-ost`, mais Michée, 1 Co 3 et Jn 1 (52 versets) diffèrent ;
+- MHY : ses sections suivent Segond dans une vingtaine de chapitres (Mal 3:19-24, Joël 3:1-5, 1 R 5:15-23) et la KJV ailleurs.
+
 **Conclusion :** il n'y a pas une numérotation implicite unique, et l'erreur va dans les deux sens.
 - Le **côté anglais** regroupe le Trésor, la Nave, la plupart des commentaires, les entités, BHG (NRSV, différente de la KJV en 2 Co 13, 3 Jn et Ap 12) et les dictionnaires anglais.
 - Le **côté hébraïque ou Segond** regroupe Rachi, les dictionnaires français par présence (LSG), les citations de Westphal, et pour partie la Bible annotée.

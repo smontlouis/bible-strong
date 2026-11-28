@@ -68,7 +68,7 @@ describe('verse keys between Bibles and resources', () => {
     assert.deepEqual(bibleVerseKeyInResource('19-51-3', 'UNKNOWN', 'cross-references:TRESOR'), [
       '19-51-3',
     ])
-    assert.deepEqual(bibleVerseKeyInResource('19-51-3', 'LSG', 'commentary:aquifer-fr'), [
+    assert.deepEqual(bibleVerseKeyInResource('19-51-3', 'LSG', 'commentary:MHY'), [
       '19-51-3',
     ])
     assert.equal(convertVerseKeyToOne('not-a-key', 'org', 'bs-kjv'), 'not-a-key')
