@@ -229,7 +229,7 @@
     },
     "NET": {
       "text": {
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/19d2f1bd85d956584ce7643ae884ce35d3bc23537863a4dfc69ed4c5e60b1588/bible-net.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/31f5436d2aff4204ec0a3cfb04ec149a3a3e3f1777b21ec982379fd0f897a37f/bible-net.json",
         "entry": "bible-net.json"
       },
       "pericope": {

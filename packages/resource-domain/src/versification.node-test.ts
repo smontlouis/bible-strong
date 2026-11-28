@@ -356,8 +356,6 @@ const WITHOUT_EQUIVALENT: Readonly<Record<string, readonly string[]>> = {
 
 /** Org verses a numbering has no verse for, keyed by versification: verses its text lacks. */
 const ORG_WITHOUT_EQUIVALENT: Readonly<Record<string, readonly string[]>> = {
-  // The published NET has no Jonah 1:17 (org 2:1, the great fish).
-  'bs-net': ['32-2-1'],
   // The published Chouraqui has no John 7:53. Its Psalm 119:8 keeps its number without text.
   'bs-chu': ['43-7-53'],
   // The published SBLGNT leaves out John 7:53 and the doxology of Romans 16:25-27.
