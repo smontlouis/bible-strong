@@ -138,26 +138,28 @@ const VERSE_LINK_PATTERN =
 /**
  * A topic's HTML with its verse links in the numbering of the Bible they open in, so that the
  * link, its label and the verse preview all name the verse that Bible reads (Nave Malachi 4:5
- * is LSG Malachi 3:23). A link whose target does not change is kept as written; a changed one
- * is relabelled with the French book names both publications print; a link to verses without
- * an equivalent keeps its text, unlinked.
+ * is LSG Malachi 3:23). Both publications print French book names: in French a link whose
+ * target does not change is kept as written; a changed one, and every link of another language,
+ * is labelled with the book names of the topic's language. A link to verses without an
+ * equivalent keeps its text, unlinked.
  */
 export const naveHtmlInBible = (html: string, language: string, versionId: string): string => {
-  if (!numberingsOf(language, versionId)) return html
+  const relabelAll = language !== 'fr'
+  if (!relabelAll && !numberingsOf(language, versionId)) return html
   return html.replace(
     VERSE_LINK_PATTERN,
     (link, before: string, quote: string, value: string, after: string, label: string) => {
       const target = parseNaveVerseTarget(value)
       if (!target) return link
       const converted = naveTargetInBible(target, language, versionId)
-      if (sameTargets(converted, target)) return link
+      if (!relabelAll && sameTargets(converted, target)) return link
       if (!converted.length) return label
       return converted
         .map(
           ref =>
             `<a${before}href=${quote}v=${formatNaveVerseTarget(ref)}${quote}${after}>${verseToReference(
               { bookNum: ref.book, chapterNum: ref.chapter, verses: ref.verses },
-              { language: 'fr' }
+              { language }
             )}</a>`
         )
         .join('; ')

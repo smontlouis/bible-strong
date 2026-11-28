@@ -252,6 +252,16 @@ const DictionnaryDetailScreen = ({
     (entryId !== undefined
       ? source.id === entryId
       : source.word.trim().toLocaleLowerCase() === normalizedCurrentWord)
+  // A correspondence can hold several articles of one dictionary under different words
+  // (Easton + Webster's Grace and Favour): their chips then name the word too.
+  const sourceChipLabel = (source: (typeof correspondenceSources)[number]) =>
+    correspondenceSources.filter(
+      other =>
+        other.resource.work === source.resource.work &&
+        other.resource.language === source.resource.language
+    ).length > 1
+      ? `${source.abbreviation} · ${source.word}`
+      : source.abbreviation
   const setUnifiedTagsModal = useSetAtom(unifiedTagsModalAtom)
   const addHistory = useSetAtom(historyAtom)
 
@@ -626,7 +636,7 @@ const DictionnaryDetailScreen = ({
                                 selected && 'text-reverse font-semibold'
                               )}
                             >
-                              {source.abbreviation}
+                              {sourceChipLabel(source)}
                             </Text>
                           </TouchableBox>
                         )
@@ -704,7 +714,7 @@ const DictionnaryDetailScreen = ({
                             selected && 'text-reverse font-semibold'
                           )}
                         >
-                          {source.abbreviation}
+                          {sourceChipLabel(source)}
                         </Text>
                       </TouchableBox>
                     )

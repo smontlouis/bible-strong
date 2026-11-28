@@ -198,12 +198,16 @@ const getNaveTargetResult = (nave: NaveRow): RelationTargetResult => ({
   endpoint: createNaveEndpoint({ nameLower: nave.normalizedName, labelFallback: nave.name }),
 })
 
-const getDictionaryTargetResult = (dictionary: DictionaryRow): RelationTargetResult => ({
+/** `subtitle` is the resource's name in the app's language. */
+const getDictionaryTargetResult = (
+  dictionary: DictionaryRow,
+  subtitle: string
+): RelationTargetResult => ({
   id: getDictionaryTargetKey(dictionary),
   type: 'dictionary',
   iconType: 'dictionary',
   title: dictionary.word,
-  subtitle: 'Dictionnaire',
+  subtitle,
   endpoint: createDictionaryEndpoint({ word: dictionary.word, labelFallback: dictionary.word }),
 })
 
@@ -651,7 +655,7 @@ const SearchSelectionSheet = ({
     : []
   const dictionaryItems = itemFilters.dictionary
     ? dictionaryResults.map((dictionary, index) => ({
-        ...getDictionaryTargetResult(dictionary),
+        ...getDictionaryTargetResult(dictionary, t('Dictionnaire')),
         id: getDictionaryTargetKey(dictionary, index),
       }))
     : []

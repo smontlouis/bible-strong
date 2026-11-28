@@ -1,10 +1,12 @@
 import { naveHtmlInBible, naveTargetInBible, parseNaveVerseTarget } from '../naveBibleNumbering'
 
-jest.mock('~i18n', () => ({
-  __esModule: true,
-  default: { t: (key: string) => key },
-  t: (key: string) => key,
-}))
+jest.mock('~i18n', () => {
+  // Book names are keyed by their French name; English gets its own.
+  const english: Record<string, string> = { Matthieu: 'Matthew', Malachie: 'Malachi' }
+  const t = (key: string, options?: { lng?: string }) =>
+    options?.lng === 'en' ? (english[key] ?? key) : key
+  return { __esModule: true, default: { t }, t }
+})
 
 const target = (value: string) => parseNaveVerseTarget(value)!
 
@@ -52,8 +54,19 @@ describe('Nave verse links in the reader’s numbering', () => {
     expect(naveHtmlInBible(html, 'fr', 'LSG')).toBe(
       '<p><a href="v=40-4-17">Matthieu 4:17</a>; <a href="v=39-3-23,24">Malachie 3:23-24</a></p>'
     )
-    expect(naveHtmlInBible(html, 'en', 'KJV')).toBe(html)
     expect(naveHtmlInBible(html, 'fr', 'KJV')).toBe(html)
+  })
+
+  it('labels every link of an English topic with English book names', () => {
+    // The English publication prints French book names, as the French one does.
+    const html =
+      '<p><a href="v=40-4-17">Matthieu 4:17</a>; <a href="v=39-4-5,6">Malachie 4:5-6</a></p>'
+    expect(naveHtmlInBible(html, 'en', 'KJV')).toBe(
+      '<p><a href="v=40-4-17">Matthew 4:17</a>; <a href="v=39-4-5,6">Malachi 4:5-6</a></p>'
+    )
+    expect(naveHtmlInBible(html, 'en', 'LSG')).toBe(
+      '<p><a href="v=40-4-17">Matthew 4:17</a>; <a href="v=39-3-23,24">Malachi 3:23-24</a></p>'
+    )
   })
 
   it('converts once: a rewritten link is not read again as a Nave one', () => {

@@ -56,7 +56,7 @@ const RESOURCES_CONFIG: ResourceConfig[] = [
   },
   {
     id: 'TIMELINE',
-    labelKey: 'Chronologie',
+    labelKey: 'tabs.timeline',
     descriptionKey: 'resourceLanguage.timelineDesc',
     universe: 'timeline',
   },
