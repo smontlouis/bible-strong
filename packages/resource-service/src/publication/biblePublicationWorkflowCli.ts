@@ -13,6 +13,7 @@ import {
   type BiblePublicationWorkflowOperations,
 } from './biblePublicationWorkflow'
 import {
+  assertBibleFollowsVersification,
   assertCandidateCatalogChangesOnly,
   buildBiblePublicationOverlay,
   catalogResourceCount,
@@ -29,7 +30,7 @@ import {
   publishR2PublicationCatalog,
   validateR2PublicationCatalog,
 } from './r2ArtifactPublisher'
-import { validatePublicationBundle } from './publicationBundle'
+import { isBiblePublicationBundleManifest, validatePublicationBundle } from './publicationBundle'
 import { WranglerR2ArtifactStore } from './wranglerR2ArtifactStore'
 import { isNativeFirebaseAppId } from '../runtime/firebaseAppCheck'
 
@@ -393,6 +394,18 @@ const createOperations = (
       throw new Error(
         `BIBLE_PUBLICATION_OVERLAY_COUNT_MISMATCH:${state.overlay.bundlePaths.length}:${state.familyCatalogIds.length}`
       )
+    }
+    // A Bible published again must follow its declared versification; the other Bibles of the
+    // family keep the manifests they were published with.
+    for (const bundlePath of state.overlay.changedBundlePaths) {
+      const { manifest, canonical } = await validatePublicationBundle(bundlePath)
+      if (isBiblePublicationBundleManifest(manifest)) {
+        assertBibleFollowsVersification(
+          manifest.identity.versionId,
+          manifest.versification,
+          canonical
+        )
+      }
     }
     await mkdir(state.baselineSnapshotPath)
     const snapshotIndex: Record<string, string> = {}

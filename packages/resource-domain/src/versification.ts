@@ -17,8 +17,14 @@ import type {
 } from './versification/versificationSources'
 import compiledTables from './versification/tables.json'
 import type { VersificationId } from './versification/versificationIds'
+import { BIBLE_VERSIFICATIONS, RESOURCE_VERSIFICATIONS } from './versification/declarations'
 
 export { VERSIFICATION_ID_LIST, type VersificationId } from './versification/versificationIds'
+export {
+  BIBLE_VERSIFICATIONS,
+  KNOWN_COVERAGE_DIFFERENCES,
+  RESOURCE_VERSIFICATIONS,
+} from './versification/declarations'
 
 /** The numbering every conversion goes through, and the one new internal keys are written in. */
 export const PIVOT_VERSIFICATION = 'org' satisfies VersificationId
@@ -123,94 +129,28 @@ export const isVersificationId = (value: string): value is VersificationId =>
   Object.prototype.hasOwnProperty.call(DEFINITIONS, value)
 
 /**
- * The versification each published Bible follows, measured on its coverage. A Bible missing
- * here follows no described numbering yet, and its references are not converted.
+ * The chapters, keyed `book-chapter`, of books 1 to 66 where a Bible's last verse numbers differ
+ * from versification `id`: `lastVersesByBook` gives, for each book the Bible carries, the last
+ * verse of chapters 1, 2, … (a missing chapter is `undefined`). A chapter the table has and the
+ * Bible lacks counts as a difference.
  */
-export const BIBLE_VERSIFICATIONS: Readonly<Record<string, VersificationId>> = {
-  LSG: 'org',
-  NBS: 'org',
-  NVS78P: 'org',
-  DBY: 'org',
-  DBR: 'org',
-  S21: 'org',
-  BDS: 'org',
-  BHS: 'org',
-  NLT: 'bs-eng',
-  KJV: 'bs-kjv',
-  KJF: 'bs-kjv',
-  BSB: 'bs-kjv',
-  ASV: 'bs-kjv',
-  DARBY: 'bs-kjv',
-  RLT: 'bs-kjv',
-  RWEBSTER: 'bs-kjv',
-  RV1895: 'bs-kjv',
-  NKJV: 'bs-kjv',
-  NASB2020: 'bs-kjv',
-  NASB1995: 'bs-kjv',
-  TR1624: 'bs-kjv',
-  TR1894: 'bs-kjv',
-  BHG: 'bs-nrsv',
-  NEG79: 'bs-neg79',
-  OST: 'bs-ost',
-  FMAR: 'bs-fmar',
-  LAU: 'bs-lau',
-  ESV: 'bs-esv',
-  NIV: 'bs-niv',
-  AMP: 'bs-niv',
-  GW: 'bs-gw',
-  CSB: 'bs-csb',
-  NET: 'bs-net',
-  EASY: 'bs-easy',
-  BFC: 'bs-bfc',
-  FRC97: 'bs-bfc',
-  NFC: 'bs-nfc',
-  PDV2017: 'bs-pdv',
-  TLV: 'bs-tlv',
-  DEL: 'bs-del',
-  CHU: 'bs-chu',
-  SBLGNT: 'bs-sblgnt',
-  POV: 'bs-pov',
-  VUL: 'clementine-vulgate',
-  LXX: 'theotex-septuagint',
-  LXX_FR: 'theotex-septuagint',
-  BCC1923: 'bible-strong-catholic-extended-esther-daniel',
-}
-
-/**
- * The versification of the verse keys of each verse-keyed resource, keyed `kind:id`; a
- * commentary by its publication id. A resource missing here has not been measured: it is read
- * at the reader's verse, as before conversion.
- */
-export const RESOURCE_VERSIFICATIONS: Readonly<Record<string, VersificationId>> = {
-  'cross-references:TRESOR': 'bs-kjv',
-  'nave:fr': 'bs-kjv',
-  'nave:en': 'bs-kjv',
-  'commentary:acbc': 'bs-kjv',
-  'commentary:barnes': 'bs-kjv',
-  'commentary:mhcc': 'bs-kjv',
-  'commentary:jfb': 'bs-kjv',
-  'commentary:sdabc': 'bs-kjv',
-  'commentary:egw-writings': 'bs-kjv',
-  'commentary:kd': 'bs-kjv',
-  'commentary:wesley': 'bs-kjv',
-  'commentary:mhc': 'bs-kjv',
-  'commentary:calvin': 'bs-kjv',
-  'commentary:geneva-notes': 'bs-kjv',
-  'commentary:darby-notes': 'bs-kjv',
-  'commentary:scofield': 'bs-kjv',
-  'commentary:king-comments': 'bs-kjv',
-  'commentary:treasury-david': 'bs-kjv',
-  'commentary:rashi-en': 'org',
-  // The STEPBible people and places: 2 Corinthians 13 in 14 verses, Revelation 12 in 17, a
-  // Psalm title in verse 1 (Bathsheba in Psalm 51:1).
-  'entities:tipnr': 'bs-kjv',
-  // The timeline events cite their passages as an English Bible numbers them: Daniel 5:31,
-  // 1 Kings 5:1-18 for Hiram (LSG 5:15-32).
-  'timeline:fr': 'bs-kjv',
-  'timeline:en': 'bs-kjv',
-  // Dictionary verse presences are found in a reference Bible of each language.
-  'dictionary-presence:fr': 'org',
-  'dictionary-presence:en': 'bs-kjv',
+export const coverageDifferences = (
+  id: VersificationId,
+  lastVersesByBook: Readonly<Record<string, readonly (number | undefined)[]>>
+): string[] => {
+  const differences: string[] = []
+  for (const [bookKey, lastVerses] of Object.entries(lastVersesByBook)) {
+    const book = Number(bookKey)
+    if (!Number.isInteger(book) || book < 1 || book > 66) continue
+    let chapterCount = lastVerses.length
+    while (lastVerseOfChapter(id, book, chapterCount + 1) !== undefined) chapterCount++
+    for (let chapter = 1; chapter <= chapterCount; chapter++) {
+      if (lastVerses[chapter - 1] !== lastVerseOfChapter(id, book, chapter)) {
+        differences.push(`${book}-${chapter}`)
+      }
+    }
+  }
+  return differences
 }
 
 export const bibleVersification = (versionId: string): VersificationId | undefined =>
@@ -281,7 +221,7 @@ const buildIndex = (definition: VersificationDefinition): VersificationIndex => 
   type Pair = readonly [VrsVerse, VrsVerse | null]
   const pairsOf = (table: VrsTable): Pair[] => [
     ...table.mappings.flatMap(expandVrsMapping),
-    ...(table.unmapped ?? []).flatMap(([book, chapter, first, last]) =>
+    ...(table.unmapped ?? []).flatMap(([book, chapter, first, last]: readonly number[]) =>
       Array.from(
         { length: last - first + 1 },
         (_, offset) => [[book, chapter, first + offset] as VrsVerse, null] as const
@@ -473,8 +413,8 @@ const psalmTitles = (): Set<string> => {
     psalmTitleVerses = new Set(
       tables.paratext.eng.mappings
         .flatMap(expandVrsMapping)
-        .filter(([from]) => from[2] === 0)
-        .map(([, to]) => formatVerseKey(toRef(to)))
+        .filter(([from]: readonly [VrsVerse, VrsVerse]) => from[2] === 0)
+        .map(([, to]: readonly [VrsVerse, VrsVerse]) => formatVerseKey(toRef(to)))
     )
   }
   return psalmTitleVerses

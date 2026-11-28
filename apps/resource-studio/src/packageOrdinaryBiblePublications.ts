@@ -9,6 +9,7 @@ import {
   writeFile
 } from "node:fs/promises";
 import path from "node:path";
+import { BIBLE_VERSIFICATIONS } from "@bible-strong/resource-domain/versification-declarations";
 import { pathToFileURL } from "node:url";
 
 import {
@@ -97,46 +98,51 @@ type PublicationConfig = {
 const sha256 = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 
+/**
+ * The canon and the versification of an ordinary Bible. The versification is the one the shared
+ * module declares for it (ADR-0120); a Bible without one cannot be published.
+ */
 export const getOrdinaryBibleCanon = (versionId: string) => {
+  const versification = BIBLE_VERSIFICATIONS[versionId];
+  if (!versification)
+    throw new Error(`ordinary-bible-versification-undeclared:${versionId}`);
+  return { ...ordinaryBibleCanon(versionId), versification };
+};
+
+const ordinaryBibleCanon = (versionId: string) => {
   if (["BFC", "FRC97", "NFC", "PDV2017"].includes(versionId)) {
     return {
       id: "catholic-73",
-      orderedBooks: CATHOLIC_BOOKS,
-      versification: "bible-strong-default"
+      orderedBooks: CATHOLIC_BOOKS
     };
   }
   if (versionId === "BCC1923") {
     return {
       id: "catholic-73",
-      orderedBooks: CATHOLIC_BOOKS,
-      versification: "bible-strong-catholic-extended-esther-daniel"
+      orderedBooks: CATHOLIC_BOOKS
     };
   }
   if (versionId === "LXX") {
     return {
       id: "theotex-septuagint",
-      orderedBooks: THEOTEX_BOOKS,
-      versification: "theotex-septuagint"
+      orderedBooks: THEOTEX_BOOKS
     };
   }
   if (versionId === "VUL") {
     return {
       id: "clementine-vulgate",
-      orderedBooks: CLEMENTINE_BOOKS,
-      versification: "clementine-vulgate"
+      orderedBooks: CLEMENTINE_BOOKS
     };
   }
   if (versionId === "LAU") {
     return {
       id: "protestant-66",
-      orderedBooks: PROTESTANT_BOOKS,
-      versification: "bible-strong-french-4-chapter-joel"
+      orderedBooks: PROTESTANT_BOOKS
     };
   }
   return {
     id: "protestant-66",
-    orderedBooks: PROTESTANT_BOOKS,
-    versification: "bible-strong-default"
+    orderedBooks: PROTESTANT_BOOKS
   };
 };
 
@@ -260,7 +266,8 @@ export async function buildOrdinaryBiblePublications(options: {
         throw new Error(`ordinary-bible-publication-missing:${resourceId}`);
       let canonical: CanonicalBiblePublication;
       let offlineArtifact:
-        { path: string; catalogEntry: MobileResourceCatalogEntry } | undefined;
+        | { path: string; catalogEntry: MobileResourceCatalogEntry }
+        | undefined;
       const provenanceSources: BibleProvenanceSource[] = [];
       try {
         const [text, pericope, wordsOfJesus] = await Promise.all([

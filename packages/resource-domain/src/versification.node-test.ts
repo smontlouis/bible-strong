@@ -8,6 +8,8 @@ import coverage from './fixtures/bibleCoverageLastVerses.json'
 import {
   BIBLE_VERSIFICATIONS,
   convertRange,
+  coverageDifferences,
+  KNOWN_COVERAGE_DIFFERENCES,
   convertVerse,
   fromPivot,
   bibleVerseKeyInBible,
@@ -424,34 +426,14 @@ describe('every verse goes to org and back', () => {
  * Chapters, keyed `book-chapter`, where a declared Bible's last verse differs from its
  * versification: known source gaps or a numbering not yet described by an overlay.
  */
-const KNOWN_DIFFERENCES: Readonly<Record<string, readonly string[]>> = {
-  S21: ['4-25'], // Numbers 25 ends at 18, as in English Bibles
-  BDS: ['13-25'], // 1 Chronicles 25 ends with a merged verse
-  CHU: ['14-36', '29-4'], // 2 Chronicles 36 and Joel 4 are missing from the publication
-  LXX_FR: ['27-13', '27-14'], // Susanna and Bel are not translated
-}
-
 describe('every declared Bible matches its versification', () => {
   const bibles = (coverage as { bibles: Record<string, Record<string, number[]>> }).bibles
   for (const [versionId, id] of Object.entries(BIBLE_VERSIFICATIONS)) {
     test(`${versionId} follows ${id}`, () => {
       const published = bibles[versionId]
       assert.ok(published, `${versionId} is missing from the coverage snapshot`)
-      const differences: string[] = []
-      for (const [book, lastVerses] of Object.entries(published)) {
-        const chapterCount = Math.max(
-          lastVerses.length,
-          ...[...Array(200).keys()]
-            .filter(chapter => lastVerseOfChapter(id, Number(book), chapter + 1) !== undefined)
-            .map(chapter => chapter + 1)
-        )
-        for (let chapter = 1; chapter <= chapterCount; chapter++) {
-          if (lastVerses[chapter - 1] !== lastVerseOfChapter(id, Number(book), chapter)) {
-            differences.push(`${book}-${chapter}`)
-          }
-        }
-      }
-      assert.deepEqual(differences, KNOWN_DIFFERENCES[versionId] ?? [])
+      const differences = coverageDifferences(id, published)
+      assert.deepEqual(differences, KNOWN_COVERAGE_DIFFERENCES[versionId] ?? [])
     })
   }
 })

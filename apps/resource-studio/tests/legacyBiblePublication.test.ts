@@ -314,23 +314,15 @@ describe("ordinary Bible publication", () => {
     );
   });
 
-  it("uses the app's canonical versification identities for every known exception", async () => {
-    assert.equal(
-      getOrdinaryBibleCanon("LSG").versification,
-      "bible-strong-default"
-    );
-    assert.equal(
-      getOrdinaryBibleCanon("BFC").versification,
-      "bible-strong-default"
-    );
+  it("names the versification the shared module declares for each Bible", async () => {
+    assert.equal(getOrdinaryBibleCanon("LSG").versification, "org");
+    assert.equal(getOrdinaryBibleCanon("KJV").versification, "bs-kjv");
+    assert.equal(getOrdinaryBibleCanon("BFC").versification, "bs-bfc");
     assert.equal(
       getOrdinaryBibleCanon("BCC1923").versification,
       "bible-strong-catholic-extended-esther-daniel"
     );
-    assert.equal(
-      getOrdinaryBibleCanon("LAU").versification,
-      "bible-strong-french-4-chapter-joel"
-    );
+    assert.equal(getOrdinaryBibleCanon("LAU").versification, "bs-lau");
     assert.equal(
       getOrdinaryBibleCanon("LXX").versification,
       "theotex-septuagint"
@@ -338,6 +330,10 @@ describe("ordinary Bible publication", () => {
     assert.equal(
       getOrdinaryBibleCanon("VUL").versification,
       "clementine-vulgate"
+    );
+    assert.throws(
+      () => getOrdinaryBibleCanon("NEW"),
+      /ordinary-bible-versification-undeclared:NEW/
     );
 
     const lsg = JSON.parse(

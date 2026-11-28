@@ -6,7 +6,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import {
+  bibleVersification,
+  lastVerseOfChapter,
+  type VersificationId,
+} from '@bible-strong/resource-domain/versification'
+import {
+  assertBibleFollowsVersification,
   assertCandidateCatalogChangesOnly,
+  canonicalLastVerses,
   catalogResourceCount,
   firstCanonicalChapter,
   isBibleFamilyCatalogId,
@@ -253,5 +260,66 @@ describe('firstCanonicalChapter', () => {
   it('finds no chapter without verses', () => {
     assert.equal(firstCanonicalChapter({}), undefined)
     assert.equal(firstCanonicalChapter({ verses: {} }), undefined)
+  })
+})
+
+describe('a republished Bible follows its declared versification', () => {
+  // A whole Bible as `id` numbers it, verses nested as in Schema V4.
+  const bibleOf = (id: VersificationId, drop: readonly string[] = []) => {
+    const verses: Record<string, Record<string, Record<string, object>>> = {}
+    for (let book = 1; book <= 66; book++) {
+      for (let chapter = 1; lastVerseOfChapter(id, book, chapter) !== undefined; chapter++) {
+        if (drop.includes(`${book}-${chapter}`)) continue
+        const last = lastVerseOfChapter(id, book, chapter)!
+        const numbered: Record<string, object> = {}
+        for (let verse = 1; verse <= last; verse++) numbered[String(verse)] = {}
+        ;(verses[String(book)] ??= {})[String(chapter)] = numbered
+      }
+    }
+    return { verses }
+  }
+
+  it('accepts a Bible whose every chapter ends where its table says', () => {
+    assert.doesNotThrow(() => assertBibleFollowsVersification('LSG', 'org', bibleOf('org')))
+    assert.doesNotThrow(() => assertBibleFollowsVersification('KJV', 'bs-kjv', bibleOf('bs-kjv')))
+  })
+
+  it('refuses a missing chapter and a manifest without the declared versification', () => {
+    assert.throws(
+      () => assertBibleFollowsVersification('LSG', 'org', bibleOf('org', ['29-4'])),
+      /BIBLE_PUBLICATION_COVERAGE_MISMATCH:LSG:org:unexpected=29-4:/
+    )
+    assert.throws(
+      () => assertBibleFollowsVersification('LSG', 'bible-strong-default', bibleOf('org')),
+      /BIBLE_PUBLICATION_VERSIFICATION_MISMATCH:LSG:bible-strong-default:org/
+    )
+    assert.throws(
+      () => assertBibleFollowsVersification('NEW', 'org', bibleOf('org')),
+      /BIBLE_PUBLICATION_VERSIFICATION_UNDECLARED:NEW/
+    )
+  })
+
+  it('keeps a known difference true, and asks to drop it once repaired', () => {
+    const chu = bibleVersification('CHU')!
+    assert.doesNotThrow(() =>
+      assertBibleFollowsVersification('CHU', chu, bibleOf(chu, ['14-36', '29-4']))
+    )
+    assert.throws(
+      () => assertBibleFollowsVersification('CHU', chu, bibleOf(chu)),
+      /no-longer-different=14-36,29-4/
+    )
+  })
+
+  it('reads the last verses of a canonical list too', () => {
+    assert.deepEqual(
+      canonicalLastVerses({
+        verses: [
+          { book: 1, chapter: 1, verse: 1 },
+          { book: 1, chapter: 1, verse: 31 },
+          { book: 1, chapter: 3, verse: 24 },
+        ],
+      }),
+      { '1': [31, undefined, 24] }
+    )
   })
 })

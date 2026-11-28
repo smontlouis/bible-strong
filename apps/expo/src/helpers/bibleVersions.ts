@@ -3,6 +3,10 @@ import { getIfLocalResourceNeedsDownload } from '~features/resources/resourceAva
 import type { BibleCanonId } from './bibleBookCatalog'
 import type { StrongBibleDatasetId } from './strongBiblePublications'
 import { createOfflineCopyId } from './offlineCopyId'
+import {
+  bibleVersification,
+  type VersificationId,
+} from '@bible-strong/resource-domain/versification'
 
 export type BibleVersificationId =
   | 'bible-strong-default'
@@ -571,8 +575,14 @@ export const versions: Record<string, Version> = {
 export const getBibleVersionCanonId = (versionId: string): BibleCanonId =>
   versions[versionId]?.canonId ?? 'protestant-66'
 
-export const getBibleVersionVersificationId = (versionId: string): BibleVersificationId =>
-  versions[versionId]?.versificationId ?? 'bible-strong-default'
+/**
+ * The verse numbering of a Bible: the one the shared module declares for it (ADR-0120), else the
+ * name this catalog gave it before every Bible had a table.
+ */
+export const getBibleVersionVersificationId = (
+  versionId: string
+): VersificationId | BibleVersificationId =>
+  bibleVersification(versionId) ?? versions[versionId]?.versificationId ?? 'bible-strong-default'
 
 export const getVersions = () => {
   return versions

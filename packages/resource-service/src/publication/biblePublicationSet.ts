@@ -5,6 +5,11 @@ import {
   validatePublicationBundle,
 } from './publicationBundle'
 import { getPublicationIdentityProjection } from './publicationIdentity'
+import {
+  bibleVersification,
+  coverageDifferences,
+  KNOWN_COVERAGE_DIFFERENCES,
+} from '@bible-strong/resource-domain/versification'
 
 export type BiblePublicationSetEntry = {
   bundlePath: string
@@ -122,6 +127,65 @@ export const firstCanonicalChapter = (
   if (!book || !chapters || typeof chapters !== 'object') return undefined
   const chapter = byNumber(Object.keys(chapters))[0]
   return chapter ? { book: Number(book), chapter: Number(chapter) } : undefined
+}
+
+/**
+ * The last verse of every chapter of a canonical Bible, by book: `[book][chapter - 1]`, read
+ * from its verse numbers, as a list (`[{ book, chapter, verse }]`) or as Schema V4 nests them.
+ */
+export const canonicalLastVerses = (canonical: object): Record<string, (number | undefined)[]> => {
+  const last: Record<string, (number | undefined)[]> = {}
+  const note = (book: unknown, chapter: unknown, verse: unknown) => {
+    const [b, c, v] = [Number(book), Number(chapter), Number(verse)]
+    if (![b, c, v].every(Number.isInteger) || c < 1) return
+    const chapters = (last[String(b)] ??= [])
+    chapters[c - 1] = Math.max(chapters[c - 1] ?? v, v)
+  }
+  const verses = 'verses' in canonical ? canonical.verses : undefined
+  if (Array.isArray(verses)) {
+    for (const entry of verses as { book?: unknown; chapter?: unknown; verse?: unknown }[])
+      note(entry?.book, entry?.chapter, entry?.verse)
+  } else if (verses && typeof verses === 'object') {
+    for (const [book, chapters] of Object.entries(verses as Record<string, unknown>)) {
+      if (!chapters || typeof chapters !== 'object') continue
+      for (const [chapter, numbered] of Object.entries(chapters as Record<string, unknown>)) {
+        if (!numbered || typeof numbered !== 'object') continue
+        for (const verse of Object.keys(numbered)) note(book, chapter, verse)
+      }
+    }
+  }
+  // A chapter the Bible lacks is a hole; it becomes undefined.
+  for (const book of Object.keys(last)) last[book] = Array.from(last[book]!)
+  return last
+}
+
+/**
+ * Refuses a Bible text whose manifest does not name its declared versification, or whose
+ * coverage does not match it (ADR-0120): the last verse of every chapter of books 1 to 66 must be
+ * the table's, except the chapters `KNOWN_COVERAGE_DIFFERENCES` lists, and that list must still
+ * be true.
+ */
+export const assertBibleFollowsVersification = (
+  versionId: string,
+  versification: string,
+  canonical: object
+): void => {
+  const declared = bibleVersification(versionId)
+  if (!declared) throw new Error(`BIBLE_PUBLICATION_VERSIFICATION_UNDECLARED:${versionId}`)
+  if (versification !== declared) {
+    throw new Error(
+      `BIBLE_PUBLICATION_VERSIFICATION_MISMATCH:${versionId}:${versification}:${declared}`
+    )
+  }
+  const found = coverageDifferences(declared, canonicalLastVerses(canonical))
+  const known = KNOWN_COVERAGE_DIFFERENCES[versionId] ?? []
+  const unexpected = found.filter(chapter => !known.includes(chapter))
+  const repaired = known.filter(chapter => !found.includes(chapter))
+  if (unexpected.length || repaired.length) {
+    throw new Error(
+      `BIBLE_PUBLICATION_COVERAGE_MISMATCH:${versionId}:${declared}:unexpected=${unexpected.join(',')}:no-longer-different=${repaired.join(',')}`
+    )
+  }
 }
 
 export const describeBiblePublicationBundle = async (

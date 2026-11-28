@@ -22,7 +22,8 @@
     "./timeline-dates": "./src/timelineDates.ts",
     "./timeline-stage": "./src/timelineStage.ts",
     "./verse-study": "./src/verseStudy.ts",
-    "./versification": "./src/versification.ts"
+    "./versification": "./src/versification.ts",
+    "./versification-declarations": "./src/versification/declarations.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
