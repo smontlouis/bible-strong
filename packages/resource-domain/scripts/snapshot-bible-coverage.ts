@@ -3,7 +3,8 @@
 //
 //   yarn workspace @bible-strong/resource-domain versification:coverage [VERSION…]
 //
-// Without versions, the Bibles of the current snapshot are read again.
+// Without versions, the Bibles of the current snapshot are read again. With versions, only those
+// are read again and the other Bibles of the snapshot are kept as they are.
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,12 +36,13 @@ const lastVerses = (coverage: Coverage): Record<string, number[]> => {
   return books
 }
 
+const current = JSON.parse(await readFile(output, 'utf8')) as {
+  bibles: Record<string, Record<string, number[]>>
+}
 const versions =
-  process.argv.slice(2).length > 0
-    ? process.argv.slice(2)
-    : Object.keys(JSON.parse(await readFile(output, 'utf8')).bibles)
+  process.argv.slice(2).length > 0 ? process.argv.slice(2) : Object.keys(current.bibles)
 
-const bibles: Record<string, Record<string, number[]>> = {}
+const bibles: Record<string, Record<string, number[]>> = { ...current.bibles }
 for (const version of versions) {
   const response = await fetch(`${API}/v1/bibles/${encodeURIComponent(version)}/coverage`, {
     headers: { accept: 'application/json', 'user-agent': 'bible-strong-resource-domain' },
@@ -53,4 +55,6 @@ await writeFile(
   output,
   `${JSON.stringify({ source: `${API}/v1/bibles/:version/coverage`, capturedOn: new Date().toISOString().slice(0, 10), note: 'Last verse number of each chapter, books 1-66; chapters numbered from 1 in each array.', bibles })}\n`
 )
-console.log(`Wrote ${versions.length} Bibles to ${path.relative(process.cwd(), output)}`)
+console.log(
+  `Read ${versions.length} Bibles again; ${Object.keys(bibles).length} in ${path.relative(process.cwd(), output)}`
+)
