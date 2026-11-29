@@ -24,7 +24,8 @@ const catalogSettledAtom = atom(false)
 // One read per launch: a correction published today reaches the reader at the next launch.
 let refreshAttempted = false
 
-const refreshDailyCatalog = async () => {
+/** Reads the daily catalog once per launch; the app's start calls it when it is idle. */
+export const refreshDailyCatalog = async () => {
   if (refreshAttempted) return
   refreshAttempted = true
   const store = getDefaultStore()

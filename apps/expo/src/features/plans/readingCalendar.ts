@@ -178,7 +178,20 @@ export const getMeditationReadings = (plan: MeditationCollection): ReadingSlice[
 }
 
 /** Read-time projection: never rewrite cached publisher content or completion identifiers. */
+/**
+ * A collection normalized once per stored object: the home's day cards ask for it at every
+ * render, and its date index (meditationDateIndex) is kept on the object it returns.
+ */
+const normalizedCollections = new WeakMap<Plan, Plan>()
 export const normalizeMeditationCollection = (plan: Plan): Plan => {
+  const known = normalizedCollections.get(plan)
+  if (known) return known
+  const normalized = normalizeCollection(plan)
+  normalizedCollections.set(plan, normalized)
+  return normalized
+}
+
+const normalizeCollection = (plan: Plan): Plan => {
   if (getEditorialKind(plan) !== 'daily-meditation') return plan
   const readings = getMeditationReadings(plan)
   const groups = new Map<string, ReadingSlice[]>()
