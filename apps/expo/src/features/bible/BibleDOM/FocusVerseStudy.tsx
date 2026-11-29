@@ -295,7 +295,7 @@ const FocusVerseStudy = ({
           }}
         >
           <span style={{ display: 'grid', flex: 'none', width: 44, height: 44, placeItems: 'center' }}>
-            <StrobiAvatar animation="idle" size={44} settleAfterMs={2500} />
+            <StrobiAvatar animation="idle" size={44} face="inspecting" lookAt={[0.3, -0.7]} still />
           </span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>

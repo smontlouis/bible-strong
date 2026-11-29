@@ -92,7 +92,7 @@ function Introduction({ settings, label }: RootStyles & { label: string }) {
   const send = useReaderIntent()
   return (
     <IntroductionButton settings={settings} type="button" onClick={() => void send({ kind: 'open-chapter-intro' })}>
-      <StrobiAvatar animation="idle" size={28} settleAfterMs={2500} />
+      <StrobiAvatar animation="idle" size={28} face="happy" still />
       {label}
     </IntroductionButton>
   )

@@ -25,6 +25,9 @@ const Avatar = createAvatar(strobiDefinition)
  * on the UI thread (Bundle Mode forwards `@bible-strong/avatar-core` to it, see
  * babel.config.js); the frames stop while the app is not active.
  */
+/** A still Strobi reaches its face, then stops: paused from the start, it never draws it. */
+const STILL_AFTER_MS = 400
+
 export default function StrobiAvatar({
   animation,
   size,
@@ -33,6 +36,8 @@ export default function StrobiAvatar({
   pettable = false,
   onPet,
   lookAt = null,
+  face,
+  still = false,
   avatarRef,
 }: {
   /** An animation of its file, or a state of the catalogue the conversation uses. */
@@ -62,6 +67,10 @@ export default function StrobiAvatar({
    * smoothly, and back when null (2026-11-26).
    */
   lookAt?: readonly [number, number] | null
+  /** A face held whatever it plays: neutral, happy, surprised, sad, sleepy, squinted, calm, inspecting, confused. */
+  face?: string
+  /** Still: it reaches its face, then stops, for a mark repeated on every page (a button). */
+  still?: boolean
   /** Only the web follows the pointer; a phone has none. */
   followPointer?: boolean
   /** For a gesture laid over what it plays (`nod`, `bounce`, `spin`). */
@@ -77,7 +86,8 @@ export default function StrobiAvatar({
       accessibilityLabel="Strobi"
       muted={muted}
       paused={muted}
-      settleAfterMs={settleAfterMs}
+      face={face}
+      settleAfterMs={still ? STILL_AFTER_MS : settleAfterMs}
       lookAt={lookAt}
     />
   )
