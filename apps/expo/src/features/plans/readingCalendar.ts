@@ -75,16 +75,31 @@ export const getMeditationDateKey = (
   if (reading.calendarDate === null) return undefined
   if (reading.calendarDate !== undefined)
     return isCivilDate(`2024-${reading.calendarDate}`) ? reading.calendarDate : undefined
-  const title = (reading.title ?? '')
+  const title = reading.title ?? ''
+  if (!titleDateKeys.has(title)) titleDateKeys.set(title, dateKeyOfTitle(title))
+  return titleDateKeys.get(title)
+}
+
+// The month patterns, compiled once: a collection is 365 titles, read for several days.
+const monthPatterns = months.map(names => {
+  const monthPattern = names.join('|')
+  return {
+    dayFirst: new RegExp(`(?:^|[ ,])([0-9]{1,2})(?:er)? (${monthPattern})$`),
+    monthFirst: new RegExp(`(?:^|[ ,])(${monthPattern}) ([0-9]{1,2})$`),
+  }
+})
+
+/** The date a title names, once per title: the home's day cards ask for the same ones. */
+const titleDateKeys = new Map<string, string | undefined>()
+
+const dateKeyOfTitle = (rawTitle: string): string | undefined => {
+  const title = rawTitle
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim()
-  for (const [index, names] of months.entries()) {
-    const monthPattern = names.join('|')
-    const dayFirst = title.match(new RegExp(`(?:^|[ ,])([0-9]{1,2})(?:er)? (${monthPattern})$`))
-    const monthFirst = title.match(new RegExp(`(?:^|[ ,])(${monthPattern}) ([0-9]{1,2})$`))
-    const day = Number(dayFirst?.[1] ?? monthFirst?.[2])
+  for (const [index, { dayFirst, monthFirst }] of monthPatterns.entries()) {
+    const day = Number(title.match(dayFirst)?.[1] ?? title.match(monthFirst)?.[2])
     if (day && isCivilDate(`2024-${pad(index + 1)}-${pad(day)}`))
       return `${pad(index + 1)}-${pad(day)}`
   }
@@ -220,14 +235,29 @@ export const normalizeMeditationCollection = (plan: Plan): Plan => {
   return { ...plan, sections }
 }
 
+/**
+ * The readings of a collection by the day they are for (`MM-DD`), built once per collection
+ * object: finding a day is then one look-up instead of reading the 365 titles again.
+ */
+const dateIndexes = new WeakMap<MeditationCollection, Map<string, ReadingSlice[]>>()
+const meditationDateIndex = (plan: MeditationCollection) => {
+  const known = dateIndexes.get(plan)
+  if (known) return known
+  const index = new Map<string, ReadingSlice[]>()
+  for (const reading of getMeditationReadings(plan)) {
+    const key = getResolvedMeditationDate(plan, reading)
+    if (key) index.set(key, [...(index.get(key) ?? []), reading])
+  }
+  dateIndexes.set(plan, index)
+  return index
+}
+
 export const findMeditationForDate = (
   plan: MeditationCollection,
   date: string
 ): MeditationLookup => {
   if (!isCivilDate(date)) return { status: 'invalid-date' }
-  const matches = getMeditationReadings(plan).filter(
-    reading => getResolvedMeditationDate(plan, reading) === date.slice(5)
-  )
+  const matches = meditationDateIndex(plan).get(date.slice(5)) ?? []
   if (matches.length > 1) return { status: 'ambiguous' }
   return matches[0] ? { status: 'available', reading: matches[0] } : { status: 'missing' }
 }

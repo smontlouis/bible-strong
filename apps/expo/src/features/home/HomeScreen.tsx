@@ -6,7 +6,8 @@ import {
   WORKSPACE_SIDEBAR_BUTTON_HEIGHT,
 } from '~features/app-switcher/workspaceHeaderInset'
 import Color from 'color'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { runAfterInteractions } from '~helpers/runAfterInteractions'
 import type { ViewStyle } from 'react-native'
 import { useWidePage } from '~common/ui/useWidePage'
 import Box, { RightInsetCleared, TouchableBox, useRightInsetToClear } from '~common/ui/Box'
@@ -71,6 +72,13 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
   // Same clearance as HomeHeader: its greeting starts below the sidebar button.
   const headerClearance = useWorkspaceHeaderInset() ? WORKSPACE_SIDEBAR_BUTTON_HEIGHT : 20
   const sideStays = sideHeight > 0 && sideHeight <= page.height
+  // The first opening builds what the screen shows; the sections below it (Explorer, the word of
+  // the day, Aller plus loin) come once the home is on screen, so the tap does not wait for them.
+  const [showBelow, setShowBelow] = useState(false)
+  useEffect(() => {
+    const task = runAfterInteractions(() => setShowBelow(true))
+    return () => task.cancel()
+  }, [])
 
   const side = (
     <>
@@ -91,13 +99,17 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
   const flow = (
     <>
       <HomeResumeSection />
-      <HomeSectionTitle title={t('home.explore')} />
-      <HomeExploreGrid />
-      <HomeSubsectionTitle title={t('home.randomWord')} className="pt-[16px] pb-[4px]" />
-      <HomeDiscovery />
-      <HomeSectionTitle title={t('Aller plus loin')} />
-      <HomeGoFurther />
-      <HomeFooter />
+      {showBelow && (
+        <>
+          <HomeSectionTitle title={t('home.explore')} />
+          <HomeExploreGrid />
+          <HomeSubsectionTitle title={t('home.randomWord')} className="pt-[16px] pb-[4px]" />
+          <HomeDiscovery />
+          <HomeSectionTitle title={t('Aller plus loin')} />
+          <HomeGoFurther />
+          <HomeFooter />
+        </>
+      )}
     </>
   )
 
