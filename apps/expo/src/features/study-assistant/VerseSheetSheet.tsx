@@ -5,17 +5,21 @@ import { useTranslation } from 'react-i18next'
 import { ActivityIndicator } from 'react-native'
 import Sheet from '~common/ModalSheet'
 import { SheetHeader, SheetScrollView, type SheetRef } from '~common/sheet'
-import Box, { FadingBox, HStack, TouchableBox } from '~common/ui/Box'
+import { StreamdownText } from 'react-native-streamdown'
+import Box, { HStack, TouchableBox } from '~common/ui/Box'
 import Button from '~common/ui/Button'
 import { FeatherIcon } from '~common/ui/Icon'
-import SheetWell from '~common/ui/SheetWell'
 import Text from '~common/ui/Text'
-import { transliterationTextStyle } from '~common/ui/textTypography'
+import { getBibleViewRouteForStrongOsisReference } from '~features/lexique/strongReferenceNavigation'
 import { usePremiumVisible } from '~features/premium/premiumVisibility'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import useLanguage from '~helpers/useLanguage'
 import { useTheme } from '~themes/ThemeProvider'
 import { requestAssistantConversation } from './assistantLaunch'
+import { useAssistantMarkdownStyle } from './assistantMarkdownStyle'
+import BetaChip from './BetaChip'
+import { linkifyBibleReferences, passageOsisFromLink } from './linkifyBibleReferences'
+import { prepareMarkdown } from './markdown'
 import { passageContext } from './resourceContext'
 import StrobiAvatar from './StrobiAvatar'
 import {
@@ -118,6 +122,34 @@ export default function VerseSheetSheet({
   }
   const navigate = (route: Parameters<typeof pushRoute>[0]) =>
     sheet.current?.dismissThen(() => pushRoute(route))
+  // A key word opens its Strong page; a passage the text names opens in the reader's Bible.
+  const openLink = (url: string) => {
+    const code = strongCodeFromLink(url)
+    if (code) {
+      const shown =
+        peek.data?.status === 'sheet'
+          ? peek.data.sheet
+          : write.data?.status === 'sheet'
+            ? write.data.sheet
+            : undefined
+      const keyword = shown?.keywords.find(item => item.code === code)
+      if (keyword)
+        navigate({
+          pathname: '/strong',
+          params: {
+            identityKind: keyword.kind,
+            identityCode: keyword.code,
+            book: String(keyword.code.startsWith('G') ? 40 : 1),
+            reference: keyword.code,
+          },
+        })
+      return
+    }
+    const osis = passageOsisFromLink(url)
+    const route = osis ? getBibleViewRouteForStrongOsisReference(osis) : undefined
+    if (route && request)
+      navigate({ ...route, params: { ...route.params, version: request.version } })
+  }
 
   const result: VerseSheetResult | undefined = toWrite ? write.data : peek.data
   // Premium ended between the peek and the writing: where Premium is sold, the paywall opens.
@@ -138,12 +170,35 @@ export default function VerseSheetSheet({
       ref={sheet}
       snapPoints={[0.6, 1]}
       onDismiss={onClose}
-      header={<SheetHeader title={t('verseSheet.title')} subTitle={request?.reference} />}
+      header={
+        // The assistant's own header: its title, then the beta mark right after it.
+        <SheetHeader>
+          <Box className="min-h-[54px] justify-center px-5 py-2">
+            <HStack className="items-center gap-2">
+              <Text
+                accessibilityRole="header"
+                className="shrink text-[16px] font-bold"
+                numberOfLines={1}
+              >
+                {t('verseSheet.title')}
+              </Text>
+              <BetaChip />
+            </HStack>
+            {request ? <Text className="text-grey text-[13px]">{request.reference}</Text> : null}
+          </Box>
+        </SheetHeader>
+      }
     >
       <SheetScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 40 }}>
         {loading && !error ? (
           toWrite && draft ? (
-            <DraftContent draft={draft} />
+            <Box accessibilityLiveRegion="polite">
+              <SheetText parts={draft} streaming onLink={openLink} />
+              <HStack className="mt-4 items-center gap-2">
+                <StrobiAvatar animation="thinking" size={28} settleAfterMs={0} />
+                <ActivityIndicator />
+              </HStack>
+            </Box>
           ) : toWrite ? (
             <Notice animation="thinking" title={t('verseSheet.writing')} busy />
           ) : (
@@ -170,21 +225,7 @@ export default function VerseSheetSheet({
             }}
           />
         ) : result?.status === 'sheet' ? (
-          <SheetContent
-            sheet={result.sheet}
-            onOpenWord={keyword =>
-              navigate({
-                pathname: '/strong',
-                params: {
-                  identityKind: keyword.kind,
-                  identityCode: keyword.code,
-                  book: String(keyword.code.startsWith('G') ? 40 : 1),
-                  reference: keyword.code,
-                },
-              })
-            }
-            onAsk={askStrobi}
-          />
+          <SheetContent sheet={result.sheet} onLink={openLink} onAsk={askStrobi} />
         ) : notWritten ? (
           // Where Premium is sold the paywall opened instead of this sheet.
           toPaywall ? null : (
@@ -209,41 +250,6 @@ export default function VerseSheetSheet({
         ) : null}
       </SheetScrollView>
     </Sheet>
-  )
-}
-
-/** The blocks Strobi has written so far, each coming in as it starts, while the rest follows. */
-function DraftContent({ draft }: { draft: VerseSheetDraft }) {
-  const { t } = useTranslation()
-  const theme = useTheme()
-  const blocks = [
-    { key: 'essential', title: t('verseSheet.essential'), text: draft.essential },
-    { key: 'context', title: t('verseSheet.context'), text: draft.context },
-    { key: 'reflection', title: t('verseSheet.reflection'), text: draft.reflection },
-  ]
-  return (
-    <Box accessibilityLiveRegion="polite">
-      {blocks.map(block =>
-        block.text ? (
-          <FadingBox
-            key={block.key}
-            keyProp={block.key}
-            direction="top"
-            skipEntering={false}
-            className="mt-4"
-          >
-            <Text className="text-grey mx-1 mb-2 text-[13px]">{block.title}</Text>
-            <SheetWell className="px-4 py-3">
-              <Text className="text-[16px] leading-[24px]">{block.text}</Text>
-            </SheetWell>
-          </FadingBox>
-        ) : null
-      )}
-      <HStack className="mt-5 items-center justify-center gap-2">
-        <StrobiAvatar animation="thinking" size={28} settleAfterMs={0} />
-        <ActivityIndicator color={theme.colors.grey} />
-      </HStack>
-    </Box>
   )
 }
 
@@ -296,30 +302,77 @@ function Notice({
   )
 }
 
-/** The sheet itself: each block under its section title, in a well of the sheet's glass. */
+/** What the sheet's text shows: a whole sheet, or the blocks of one being written. */
+type SheetParts = Omit<VerseSheetDraft, 'reflection'> & {
+  reflection?: string | null
+  keywords?: VerseSheet['keywords']
+}
+
+const STRONG_LINK = 'strong:'
+const strongCodeFromLink = (url: string) =>
+  url.startsWith(STRONG_LINK) ? url.slice(STRONG_LINK.length) : undefined
+
+/** A text of the model put in Markdown as plain text: nothing in it reads as markup. */
+const plain = (text: string) => text.replace(/([\\`*_[\]<>#|~])/g, '\\$1')
+
+/**
+ * The sheet as Strobi's answers read: each block under a heading, the key words as a list whose
+ * word opens its Strong page. A sheet being written has its text blocks only, in the same places.
+ */
+function sheetMarkdown(parts: SheetParts, t: (key: string) => string) {
+  const blocks: string[] = []
+  const section = (title: string, body: string) => blocks.push(`### ${title}\n\n${body}`)
+  if (parts.essential) section(t('verseSheet.essential'), plain(parts.essential))
+  if (parts.context) section(t('verseSheet.context'), plain(parts.context))
+  if (parts.keywords?.length)
+    section(
+      t('verseSheet.keywords'),
+      parts.keywords
+        .map(keyword => {
+          const sound = keyword.transliteration ? ` *${plain(keyword.transliteration)}*` : ''
+          return `- [**${plain(keyword.word)}**](${STRONG_LINK}${keyword.code}) ${plain(keyword.original)}${sound} — ${plain(keyword.note)}`
+        })
+        .join('\n')
+    )
+  if (parts.reflection) section(t('verseSheet.reflection'), plain(parts.reflection))
+  return blocks.join('\n\n')
+}
+
+/** The sheet's text, in the Markdown of Strobi's answers. */
+function SheetText({
+  parts,
+  streaming,
+  onLink,
+}: {
+  parts: SheetParts
+  streaming?: boolean
+  onLink: (url: string) => void
+}) {
+  const { t } = useTranslation()
+  const markdownStyle = useAssistantMarkdownStyle()
+  return (
+    <StreamdownText
+      markdown={linkifyBibleReferences(prepareMarkdown(sheetMarkdown(parts, t)))}
+      flavor="github"
+      selectable={!streaming}
+      md4cFlags={{ latexMath: false }}
+      onLinkPress={({ url }) => onLink(url)}
+      markdownStyle={markdownStyle}
+    />
+  )
+}
+
+/** The sheet as an answer of Strobi, then where to go further with it. */
 function SheetContent({
   sheet,
-  onOpenWord,
+  onLink,
   onAsk,
 }: {
   sheet: VerseSheet
-  onOpenWord: (keyword: VerseSheet['keywords'][number]) => void
+  onLink: (url: string) => void
   onAsk: (question?: string) => void
 }) {
   const { t } = useTranslation()
-  const section = (title: string, body: React.ReactNode) => (
-    <Box className="mt-4">
-      <Text className="text-grey mx-1 mb-2 text-[13px]">{title}</Text>
-      {body}
-    </Box>
-  )
-  const paragraph = (text: string) => (
-    <SheetWell className="px-4 py-3">
-      <Text selectable className="text-[16px] leading-[24px]">
-        {text}
-      </Text>
-    </SheetWell>
-  )
   // As under an answer of the assistant: a question picked is asked at once, the last one opens
   // the composer.
   const follow = [
@@ -332,42 +385,14 @@ function SheetContent({
   ]
   return (
     <Box>
-      {section(t('verseSheet.essential'), paragraph(sheet.essential))}
-      {section(t('verseSheet.context'), paragraph(sheet.context))}
-      {sheet.keywords.length > 0 &&
-        section(
-          t('verseSheet.keywords'),
-          <SheetWell>
-            {sheet.keywords.map((keyword, index) => (
-              <TouchableBox
-                key={keyword.code}
-                accessibilityRole="button"
-                onPress={() => onOpenWord(keyword)}
-                className={`ml-4 py-3 pr-4 ${index ? 'border-separator border-t-[0.5px]' : ''}`}
-              >
-                <HStack className="flex-wrap items-baseline">
-                  <Text className="mr-2 text-[16px] font-semibold">{keyword.word}</Text>
-                  <Text className="mr-2 text-[17px]">{keyword.original}</Text>
-                  {keyword.transliteration ? (
-                    <Text className="text-grey mr-2 text-[14px]" style={transliterationTextStyle}>
-                      {keyword.transliteration}
-                    </Text>
-                  ) : null}
-                  <Text className="text-link text-[12px] font-semibold">{keyword.code}</Text>
-                </HStack>
-                <Text className="mt-1 text-[15px] leading-[22px]">{keyword.note}</Text>
-              </TouchableBox>
-            ))}
-          </SheetWell>
-        )}
-      {sheet.reflection ? section(t('verseSheet.reflection'), paragraph(sheet.reflection)) : null}
-      <Text className="text-grey mx-1 mt-3 text-[12px]">{t('verseSheet.disclaimer')}</Text>
+      <SheetText parts={sheet} onLink={onLink} />
+      <Text className="text-grey mt-3 text-[12px]">{t('verseSheet.disclaimer')}</Text>
       <Box
         className="mt-5 gap-2"
         accessibilityRole="list"
         accessibilityLabel={t('verseSheet.follow')}
       >
-        <Text className="text-grey mx-1 text-[13px]">{t('verseSheet.follow')}</Text>
+        <Text className="text-grey text-[13px]">{t('verseSheet.follow')}</Text>
         {follow.map(item => (
           <TouchableBox
             key={item.label}
