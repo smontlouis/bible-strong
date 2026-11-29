@@ -149,12 +149,12 @@ export default function VerseSheetSheet({
       surface: t(document?.kind === 'chapter' ? 'chapterIntro.surface' : 'verseSheet.surface'),
     })
     if (!context) return
-    sheet.current?.dismissThen(() =>
-      requestAssistantConversation(context, request.reference, question)
-    )
+    requestAssistantConversation(context, request.reference, question)
   }
-  const navigate = (route: Parameters<typeof pushRoute>[0]) =>
-    sheet.current?.dismissThen(() => pushRoute(route))
+  // A page opens above the sheet, which is still there when the reader comes back (2026-11-29:
+  // the Strong page, Strobi and the reader's verses, tried on iOS without the collision the
+  // sheet's dismissThen guards against).
+  const navigate = (route: Parameters<typeof pushRoute>[0]) => pushRoute(route)
   // A key word opens its Strong page, a moment of the chapter its verses, and a passage the text
   // names opens in the reader's Bible.
   const openLink = (url: string) => {
