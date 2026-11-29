@@ -8,6 +8,7 @@ import BottomTabBar from '~features/app-switcher/BottomTabBar/BottomTabBar'
 import { Home } from '~features/home/HomeScreen'
 import { More } from '~features/settings/MoreScreen'
 import { subscribeToHardwareBackPress } from '~helpers/hardwareBackPress'
+import { runAfterInteractions } from '~helpers/runAfterInteractions'
 import { tabsCountAtom } from '../../../state/tabs'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from '../CachedTabScreens'
@@ -23,6 +24,9 @@ export const TAB_PREVIEW_SCALE = 0.6
 
 const DRAWER_WIDTH_PERCENT = 0.95
 const MAX_DRAWER_WIDTH = 450
+
+/** How long after the start settles the home is built out of sight, clear of the Bible's load. */
+const HOME_PREBUILD_DELAY_MS = 1500
 
 const AppSwitcherScreen = ({ openHome, openMenu }: AppSwitcherScreenFuncs) => (
   <TabContextProvider>
@@ -51,6 +55,20 @@ const AppSwitcherScreenWrapper = () => {
   const position = useSharedValue(0)
 
   useEffect(() => () => setDrawer(null), [setDrawer])
+
+  // The home is built out of sight once the app has settled after its start, so the first tap on
+  // « Accueil » only slides a drawer that is ready, its carousel included (2026-11-29: building it
+  // at the tap made the slide stutter, even on a recent iPhone).
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const task = runAfterInteractions(() => {
+      timer = setTimeout(() => setHasOpenedHome(true), HOME_PREBUILD_DELAY_MS)
+    })
+    return () => {
+      task.cancel()
+      if (timer) clearTimeout(timer)
+    }
+  }, [])
 
   const openMenu = () => {
     setDrawer('menu')
