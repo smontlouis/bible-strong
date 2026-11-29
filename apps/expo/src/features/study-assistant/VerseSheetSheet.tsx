@@ -449,7 +449,7 @@ function introMarkdown(
           const next = movements[index + 1] && placeOf(movements[index + 1].start)
           const last = next && next.chapter === place?.chapter ? next.verse - 1 : place?.verse
           const where = place
-            ? ` ([${t('chapterIntro.verse')} ${place.label}](${MOMENT_LINK}${place.chapter}:${place.verse}-${Math.max(place.verse, last ?? place.verse)}))`
+            ? ` ([${place.label.includes(':') ? place.label : `${t('chapterIntro.verse')} ${place.label}`}](${MOMENT_LINK}${place.chapter}:${place.verse}-${Math.max(place.verse, last ?? place.verse)}))`
             : ''
           return `- **${plain(movement.title)}**${where}${movement.summary ? ` — ${plain(movement.summary)}` : ''}`
         })
