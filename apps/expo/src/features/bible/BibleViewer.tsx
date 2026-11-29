@@ -45,7 +45,14 @@ import {
 } from '~features/lexique/entityPortraitPack'
 import { useFocusVerseStudy } from './focusStudy/useFocusVerseStudy'
 import { useAssistantAccessible } from '~features/study-assistant/assistantConfig'
-import { verseSheetRange } from '~features/study-assistant/verseSheet'
+import {
+  fetchVerseSheet,
+  verseSheetLanguage,
+  verseSheetQueryKey,
+  verseSheetRange,
+  verseSheetStaleTime,
+} from '~features/study-assistant/verseSheet'
+import { usePremiumVisible } from '~features/premium/premiumVisibility'
 import VerseSheetSheet, { type VerseSheetRequest } from '~features/study-assistant/VerseSheetSheet'
 import { type SheetRef } from '~common/sheet'
 import type { Bookmark } from '~common/types'
@@ -78,7 +85,7 @@ import { createOfflineCopyDownloadItem } from '~helpers/downloadItemFactory'
 import type { CanonicalBibleNote } from '~helpers/canonicalBibleNotes'
 import generateUUID from '~helpers/generateUUID'
 import getVersesContent from '~helpers/getVersesContent'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { localQueryOptions, staticResourceQueryOptions } from '~helpers/queryOptions'
 import type { StrongSelection } from '~helpers/strongSelection'
 import useLanguage from '~helpers/useLanguage'
@@ -819,6 +826,41 @@ const BibleViewer = ({
   const sheetRange =
     assistantShown && focusVerseKeys.length ? verseSheetRange(focusVerseKeys, version) : undefined
   const [verseSheetRequest, setVerseSheetRequest] = useState<VerseSheetRequest | null>(null)
+  // What is stored for the passage is asked as soon as the door shows (a read, no writing), so
+  // the tap knows at once whether to show the sheet, have it written or open the paywall.
+  const queryClient = useQueryClient()
+  const premiumVisible = usePremiumVisible()
+  const sheetLanguage = verseSheetLanguage(lang)
+  const sheetPeek = (range: NonNullable<typeof sheetRange>) =>
+    queryOptions({
+      queryKey: verseSheetQueryKey(range, sheetLanguage),
+      queryFn: ({ signal }) => fetchVerseSheet(range, sheetLanguage, signal, { peek: true }),
+      staleTime: query => verseSheetStaleTime(query.state.data),
+      retry: false,
+    })
+  useQuery({
+    ...sheetPeek(sheetRange ?? { book: 1, chapter: 1, start: 1, end: 1 }),
+    enabled: Boolean(sheetRange && focusStudy),
+  })
+  const openVerseSheet = async (range: NonNullable<typeof sheetRange>) => {
+    const peek = sheetPeek(range)
+    const known = queryClient.getQueryData(peek.queryKey)
+    // A missing sheet is asked again at the tap: the reader may have subscribed meanwhile.
+    const result =
+      known?.status === 'sheet'
+        ? known
+        : await queryClient.fetchQuery({ ...peek, staleTime: 0 }).catch(() => undefined)
+    if (result?.status === 'missing' && !result.writable && premiumVisible) {
+      pushRouteOnce({ pathname: '/premium', params: { from: 'verse-sheet' } })
+      return
+    }
+    setVerseSheetRequest({
+      range,
+      verseKeys: focusVerseKeys,
+      version,
+      reference: verseToReference(focusVerseKeys),
+    })
+  }
   const focusStudyTranslations = focusStudy && {
     ...(sheetRange
       ? { strobiSheet: t('verseSheet.button'), strobiSheetHint: t('verseSheet.buttonHint') }
@@ -1578,13 +1620,7 @@ const BibleViewer = ({
           setStudiedVerse(presentation.verse)
           return
         case 'verse-sheet':
-          if (sheetRange)
-            setVerseSheetRequest({
-              range: sheetRange,
-              verseKeys: focusVerseKeys,
-              version,
-              reference: verseToReference(focusVerseKeys),
-            })
+          if (sheetRange) void openVerseSheet(sheetRange)
           return
       }
     },

@@ -120,7 +120,32 @@ describe('parseVerseSheet', () => {
 
 describe('fetchVerseSheet', () => {
   const json = (status: number, body: unknown) =>
-    ({ ok: status < 300, status, json: async () => body }) as unknown as Response
+    ({
+      ok: status < 300,
+      status,
+      headers: { get: () => 'application/json' },
+      json: async () => body,
+    }) as unknown as Response
+  /** A streamed answer cut in arbitrary pieces, as the network may deliver it. */
+  const streamed = (events: unknown[]) => {
+    const text = events.map(event => `data: ${JSON.stringify(event)}\n\n`).join('')
+    const bytes = new TextEncoder().encode(text)
+    const pieces = [bytes.slice(0, 7), bytes.slice(7, 40), bytes.slice(40)]
+    return {
+      ok: true,
+      status: 200,
+      headers: { get: () => 'text/event-stream; charset=utf-8' },
+      body: {
+        getReader: () => ({
+          read: async () =>
+            pieces.length
+              ? { value: pieces.shift(), done: false }
+              : { value: undefined, done: true },
+          cancel: async () => {},
+        }),
+      },
+    } as unknown as Response
+  }
   const range = { book: 43, chapter: 3, start: 16, end: 16 }
   const previous = process.env.EXPO_PUBLIC_AI_API_URL
   beforeAll(() => {
@@ -140,7 +165,49 @@ describe('fetchVerseSheet', () => {
     })
     const [url, init] = mockFetch.mock.calls[0]
     expect(url).toBe('https://assistant.test/v1/study-assistant/verse-sheet')
-    expect(JSON.parse(init.body)).toEqual({ ...range, language: 'fr' })
+    expect(JSON.parse(init.body)).toEqual({ ...range, language: 'fr', stream: true })
+  })
+
+  it('peeks at what is stored, without asking for any writing', async () => {
+    mockFetch.mockResolvedValueOnce(json(200, { missing: true, writable: false }))
+    await expect(
+      fetchVerseSheet(range, 'fr', new AbortController().signal, { peek: true })
+    ).resolves.toEqual({ status: 'missing', writable: false })
+    expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({
+      ...range,
+      language: 'fr',
+      peek: true,
+    })
+  })
+
+  it('shows the text of a sheet being written, then the whole sheet', async () => {
+    mockFetch.mockResolvedValueOnce(
+      streamed([
+        { type: 'draft', draft: { essential: 'Dieu' } },
+        { type: 'draft', draft: null },
+        { type: 'draft', draft: { essential: 'Dieu aime', context: 'Jésus', extra: 1 } },
+        { type: 'sheet', sheet, cached: false },
+      ])
+    )
+    const drafts: unknown[] = []
+    await expect(
+      fetchVerseSheet(range, 'fr', new AbortController().signal, {
+        onDraft: draft => drafts.push(draft),
+      })
+    ).resolves.toEqual({ status: 'sheet', sheet, cached: false })
+    expect(drafts).toEqual([
+      { essential: 'Dieu' },
+      null,
+      { essential: 'Dieu aime', context: 'Jésus' },
+    ])
+    mockFetch.mockResolvedValueOnce(streamed([{ type: 'error', code: 'SHEET_REFUSED' }]))
+    await expect(fetchVerseSheet(range, 'fr', new AbortController().signal)).resolves.toEqual({
+      status: 'unavailable',
+    })
+    mockFetch.mockResolvedValueOnce(streamed([{ type: 'draft', draft: { essential: 'D' } }]))
+    await expect(fetchVerseSheet(range, 'fr', new AbortController().signal)).rejects.toThrow(
+      'SHEET_FAILED'
+    )
   })
 
   it('turns the refusals into what the sheet shows', async () => {

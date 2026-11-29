@@ -1,11 +1,11 @@
 import type { VerseSheet, VerseSheetRange } from '@bible-strong/ai-contract/verse-sheet'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator } from 'react-native'
 import Sheet from '~common/ModalSheet'
 import { SheetHeader, SheetScrollView, type SheetRef } from '~common/sheet'
-import Box, { HStack, TouchableBox } from '~common/ui/Box'
+import Box, { FadingBox, HStack, TouchableBox } from '~common/ui/Box'
 import Button from '~common/ui/Button'
 import { FeatherIcon } from '~common/ui/Icon'
 import SheetWell from '~common/ui/SheetWell'
@@ -22,6 +22,9 @@ import {
   fetchVerseSheet,
   verseSheetLanguage,
   verseSheetQueryKey,
+  verseSheetStaleTime,
+  verseSheetWriteKey,
+  type VerseSheetDraft,
   type VerseSheetResult,
 } from './verseSheet'
 
@@ -39,14 +42,13 @@ export type VerseSheetRequest = {
 /** How often a sheet another request is writing is asked for again, and how many times. */
 const IN_PROGRESS_RETRY_MS = 3000
 const IN_PROGRESS_RETRIES = 10
-/** After this long, the reader is told a sheet being written takes a moment. */
-const SLOW_MS = 3000
 
 /**
  * Strobi's sheet of the passage in focus: the essential, the context, key words of the original
  * text and, when the passage lends itself to one, a question for personal reflection; then three
- * ways into Strobi about the same passage. A stored sheet shows at once for everyone; a missing
- * one is written for Premium, and opens the paywall for the others.
+ * ways into Strobi about the same passage. The reader opens it once a peek has said what is
+ * stored (BibleViewer): a stored sheet shows at once, a missing one is written for Premium, its
+ * text showing as Strobi writes it.
  */
 export default function VerseSheetSheet({
   request,
@@ -60,31 +62,47 @@ export default function VerseSheetSheet({
   const sheet = useRef<SheetRef>(null)
   const pushRoute = usePushRouteOnce()
   const premiumVisible = usePremiumVisible()
+  const queryClient = useQueryClient()
   useEffect(() => {
     if (request) sheet.current?.present()
   }, [request])
 
-  const retries = useRef(0)
-  const query = useQuery({
-    queryKey: request ? verseSheetQueryKey(request.range, language) : ['verse-sheet', 'none'],
-    queryFn: ({ signal }) => fetchVerseSheet(request!.range, language, signal),
+  const peekKey = request ? verseSheetQueryKey(request.range, language) : ['verse-sheet', 'none']
+  const peek = useQuery({
+    queryKey: peekKey,
+    queryFn: ({ signal }) => fetchVerseSheet(request!.range, language, signal, { peek: true }),
     enabled: Boolean(request),
     retry: false,
-    // A written sheet does not change; a refusal is asked again when the sheet opens again.
-    staleTime: current => (current.state.data?.status === 'sheet' ? Infinity : 0),
+    staleTime: current => verseSheetStaleTime(current.state.data),
+  })
+  const toWrite = peek.data?.status === 'missing' && peek.data.writable
+
+  const [draft, setDraft] = useState<VerseSheetDraft | null>(null)
+  const retries = useRef(0)
+  const write = useQuery({
+    queryKey: request
+      ? verseSheetWriteKey(request.range, language)
+      : ['verse-sheet', 'none', 'write'],
+    queryFn: async ({ signal }) => {
+      setDraft(null)
+      const written = await fetchVerseSheet(request!.range, language, signal, { onDraft: setDraft })
+      // Written once, the sheet is what every later peek of the passage finds.
+      if (written.status === 'sheet') queryClient.setQueryData(peekKey, written)
+      return written
+    },
+    enabled: Boolean(request) && toWrite,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
     refetchInterval: current =>
       current.state.data?.status === 'in-progress' && retries.current++ < IN_PROGRESS_RETRIES
         ? IN_PROGRESS_RETRY_MS
         : false,
   })
-  const [slow, setSlow] = useState(false)
   useEffect(() => {
-    setSlow(false)
     retries.current = 0
-    if (!query.isFetching) return
-    const timer = setTimeout(() => setSlow(true), SLOW_MS)
-    return () => clearTimeout(timer)
-  }, [query.isFetching, request])
+    setDraft(null)
+  }, [request])
 
   const askStrobi = (question?: string) => {
     if (!request) return
@@ -101,16 +119,19 @@ export default function VerseSheetSheet({
   const navigate = (route: Parameters<typeof pushRoute>[0]) =>
     sheet.current?.dismissThen(() => pushRoute(route))
 
-  const result: VerseSheetResult | undefined = query.data
-  // A sheet not written yet is Premium's: where Premium is sold, the paywall opens at once.
+  const result: VerseSheetResult | undefined = toWrite ? write.data : peek.data
+  // Premium ended between the peek and the writing: where Premium is sold, the paywall opens.
   const toPaywall = result?.status === 'premium-required' && premiumVisible
   useEffect(() => {
     if (toPaywall) navigate({ pathname: '/premium', params: { from: 'verse-sheet' } })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toPaywall])
-  const error =
-    query.error instanceof Error ? query.error.message : query.error ? 'SHEET_FAILED' : ''
-  const waiting = query.isPending || result?.status === 'in-progress'
+  const failure = toWrite ? write.error : peek.error
+  const error = failure instanceof Error ? failure.message : failure ? 'SHEET_FAILED' : ''
+  const loading =
+    peek.isPending || (toWrite && (write.isPending || result?.status === 'in-progress'))
+  const notWritten =
+    result?.status === 'premium-required' || (result?.status === 'missing' && !result.writable)
 
   return (
     <Sheet
@@ -120,13 +141,16 @@ export default function VerseSheetSheet({
       header={<SheetHeader title={t('verseSheet.title')} subTitle={request?.reference} />}
     >
       <SheetScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 40 }}>
-        {waiting && !error ? (
-          <Notice
-            animation="thinking"
-            title={t('verseSheet.writing')}
-            text={slow ? t('verseSheet.writingSlow') : undefined}
-            busy
-          />
+        {loading && !error ? (
+          toWrite && draft ? (
+            <DraftContent draft={draft} />
+          ) : toWrite ? (
+            <Notice animation="thinking" title={t('verseSheet.writing')} busy />
+          ) : (
+            <Box className="items-center pt-8">
+              <ActivityIndicator />
+            </Box>
+          )
         ) : error === 'SIGN_IN_REQUIRED' ? (
           <Notice
             animation="idle"
@@ -140,7 +164,10 @@ export default function VerseSheetSheet({
           <Notice
             animation="sleeping"
             title={t('verseSheet.failed')}
-            action={{ label: t('verseSheet.retry'), onPress: () => void query.refetch() }}
+            action={{
+              label: t('verseSheet.retry'),
+              onPress: () => void (toWrite ? write.refetch() : peek.refetch()),
+            }}
           />
         ) : result?.status === 'sheet' ? (
           <SheetContent
@@ -158,13 +185,12 @@ export default function VerseSheetSheet({
             }
             onAsk={askStrobi}
           />
-        ) : result?.status === 'premium-required' ? (
-          // Where Premium is not sold, the sheet says it will come; elsewhere the paywall opened.
+        ) : notWritten ? (
+          // Where Premium is sold the paywall opened instead of this sheet.
           toPaywall ? null : (
             <Notice
               animation="idle"
-              title={t('verseSheet.premiumTitle')}
-              text={t('verseSheet.notYetText')}
+              title={t('verseSheet.notYet')}
               secondary={{ label: t('verseSheet.askInstead'), onPress: () => askStrobi() }}
             />
           )
@@ -183,6 +209,41 @@ export default function VerseSheetSheet({
         ) : null}
       </SheetScrollView>
     </Sheet>
+  )
+}
+
+/** The blocks Strobi has written so far, each coming in as it starts, while the rest follows. */
+function DraftContent({ draft }: { draft: VerseSheetDraft }) {
+  const { t } = useTranslation()
+  const theme = useTheme()
+  const blocks = [
+    { key: 'essential', title: t('verseSheet.essential'), text: draft.essential },
+    { key: 'context', title: t('verseSheet.context'), text: draft.context },
+    { key: 'reflection', title: t('verseSheet.reflection'), text: draft.reflection },
+  ]
+  return (
+    <Box accessibilityLiveRegion="polite">
+      {blocks.map(block =>
+        block.text ? (
+          <FadingBox
+            key={block.key}
+            keyProp={block.key}
+            direction="top"
+            skipEntering={false}
+            className="mt-4"
+          >
+            <Text className="text-grey mx-1 mb-2 text-[13px]">{block.title}</Text>
+            <SheetWell className="px-4 py-3">
+              <Text className="text-[16px] leading-[24px]">{block.text}</Text>
+            </SheetWell>
+          </FadingBox>
+        ) : null
+      )}
+      <HStack className="mt-5 items-center justify-center gap-2">
+        <StrobiAvatar animation="thinking" size={28} settleAfterMs={0} />
+        <ActivityIndicator color={theme.colors.grey} />
+      </HStack>
+    </Box>
   )
 }
 
