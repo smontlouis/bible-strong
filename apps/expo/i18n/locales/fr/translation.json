@@ -3272,10 +3272,8 @@
   "verseSheet.keywords": "Mots clés",
   "verseSheet.reflection": "Réflexion personnelle",
   "verseSheet.disclaimer": "Écrit par Strobi, qui peut se tromper.",
-  "verseSheet.follow": "Aller plus loin avec Strobi",
-  "verseSheet.followLight": "Éclairer ce passage",
+  "verseSheet.follow": "Pour aller plus loin",
   "verseSheet.followLightQuestion": "Peux-tu m’éclairer ce passage ?",
-  "verseSheet.followContext": "Le contexte",
   "verseSheet.followContextQuestion": "Quel est le contexte de ce passage ?",
-  "verseSheet.followAsk": "Une question"
+  "verseSheet.followAsk": "Une autre question…"
 }

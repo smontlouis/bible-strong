@@ -3244,10 +3244,8 @@
   "verseSheet.keywords": "Key words",
   "verseSheet.reflection": "Personal reflection",
   "verseSheet.disclaimer": "Written by Strobi, who can make mistakes.",
-  "verseSheet.follow": "Go further with Strobi",
-  "verseSheet.followLight": "Shed light on this passage",
+  "verseSheet.follow": "Go further",
   "verseSheet.followLightQuestion": "Can you shed light on this passage for me?",
-  "verseSheet.followContext": "The context",
   "verseSheet.followContextQuestion": "What is the context of this passage?",
-  "verseSheet.followAsk": "Ask a question"
+  "verseSheet.followAsk": "Another question…"
 }

@@ -320,9 +320,14 @@ function SheetContent({
       </Text>
     </SheetWell>
   )
+  // As under an answer of the assistant: a question picked is asked at once, the last one opens
+  // the composer.
   const follow = [
-    { label: t('verseSheet.followLight'), question: t('verseSheet.followLightQuestion') },
-    { label: t('verseSheet.followContext'), question: t('verseSheet.followContextQuestion') },
+    { label: t('verseSheet.followLightQuestion'), question: t('verseSheet.followLightQuestion') },
+    {
+      label: t('verseSheet.followContextQuestion'),
+      question: t('verseSheet.followContextQuestion'),
+    },
     { label: t('verseSheet.followAsk'), question: undefined },
   ]
   return (
@@ -357,24 +362,24 @@ function SheetContent({
         )}
       {sheet.reflection ? section(t('verseSheet.reflection'), paragraph(sheet.reflection)) : null}
       <Text className="text-grey mx-1 mt-3 text-[12px]">{t('verseSheet.disclaimer')}</Text>
-      {section(
-        t('verseSheet.follow'),
-        <SheetWell>
-          {follow.map((item, index) => (
-            <TouchableBox
-              key={item.label}
-              accessibilityRole="button"
-              onPress={() => onAsk(item.question)}
-              className={`ml-4 py-3 pr-4 ${index ? 'border-separator border-t-[0.5px]' : ''}`}
-            >
-              <HStack className="items-center justify-between">
-                <Text className="text-link text-[16px]">{item.label}</Text>
-                <FeatherIcon name="chevron-right" size={18} color="grey" />
-              </HStack>
-            </TouchableBox>
-          ))}
-        </SheetWell>
-      )}
+      <Box
+        className="mt-5 gap-2"
+        accessibilityRole="list"
+        accessibilityLabel={t('verseSheet.follow')}
+      >
+        <Text className="text-grey mx-1 text-[13px]">{t('verseSheet.follow')}</Text>
+        {follow.map(item => (
+          <TouchableBox
+            key={item.label}
+            accessibilityRole="button"
+            onPress={() => onAsk(item.question)}
+            className="bg-light-grey flex-row items-center gap-3 rounded-[12px] px-4 py-3"
+          >
+            <FeatherIcon name="corner-down-right" size={15} color="grey" />
+            <Text className="flex-1 text-[15px] leading-[20px]">{item.label}</Text>
+          </TouchableBox>
+        ))}
+      </Box>
     </Box>
   )
 }
