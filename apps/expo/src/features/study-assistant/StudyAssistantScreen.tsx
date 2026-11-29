@@ -98,17 +98,6 @@ function PageHeader() {
         </Text>
         {!historyOpen && <BetaChip />}
       </HStack>
-      {!historyOpen && (
-        <TouchableBox
-          accessibilityRole="button"
-          accessibilityLabel={t('assistant.modal.history')}
-          disabled={busy}
-          onPress={() => setHistoryOpen(true)}
-          className="h-[44px] w-[44px] items-center justify-center"
-        >
-          <FeatherIcon name="clock" size={19} color={busy ? 'border' : 'default'} />
-        </TouchableBox>
-      )}
       <ThreadListPrimitive.New
         accessibilityLabel={t('assistant.new')}
         disabled={busy}
@@ -116,10 +105,21 @@ function PageHeader() {
       >
         <FeatherIcon name="plus" size={21} color={busy ? 'border' : 'default'} />
       </ThreadListPrimitive.New>
-      {/* Strobi's own options: its settings page, and its floating bubble. */}
+      {/* The conversations' history, then Strobi's own options: its settings page, and its
+          floating bubble. Only « + » stays in the header (2026-11-29). */}
       <MenuView
         accessibilityLabel={t('strobi.menu.label')}
         actions={[
+          ...(historyOpen
+            ? []
+            : [
+                {
+                  id: 'history',
+                  title: t('assistant.modal.history'),
+                  image: 'clock' as const,
+                  attributes: { disabled: busy },
+                },
+              ]),
           { id: 'settings', title: t('strobi.menu.settings'), image: 'gearshape' },
           {
             id: 'feedback',
@@ -131,6 +131,7 @@ function PageHeader() {
             : { id: 'hide', title: t('strobi.menu.hide'), image: 'xmark.circle' },
         ]}
         onPressAction={({ nativeEvent }) => {
+          if (nativeEvent.event === 'history') setHistoryOpen(true)
           if (nativeEvent.event === 'settings')
             navigate({ pathname: '/strobi', params: { from: 'assistant' } })
           if (nativeEvent.event === 'feedback')
