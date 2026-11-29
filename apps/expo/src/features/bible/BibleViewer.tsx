@@ -901,9 +901,7 @@ const BibleViewer = ({
     })
   }
   const focusStudyTranslations = focusStudy && {
-    ...(sheetRange
-      ? { strobiSheet: t('verseSheet.button'), strobiSheetHint: t('verseSheet.buttonHint') }
-      : {}),
+    ...(sheetRange ? { strobiSheet: t('verseSheet.button') } : {}),
     title: t('bible.focusStudy.title', { reference: verseToReference([studyVerseKey]) }),
     versions: t('bible.focusStudy.versions'),
     compareAll: t('bible.focusStudy.compareAll'),

@@ -1,9 +1,9 @@
 import { styled } from 'goober'
-import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 
 import type { RootStyles } from './BibleDOMWrapper'
 import { INTERFACE_FONT } from './interfaceFont'
 import { scaleFontSize } from './scaleFontSize'
+import StrobiPill from './StrobiPill'
 import { useReaderIntent } from './useReaderIntent'
 
 const PSALMS = 19
@@ -67,34 +67,19 @@ const Rule = styled('div')<RootStyles & { $spaceAfter?: boolean }>(
   })
 )
 
-// Strobi's introduction of the chapter: its head, then the word, under the opening.
-const IntroductionButton = styled('button')<RootStyles>(({ settings: { colors, theme } }) => ({
-  appearance: 'none',
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '8px',
-  margin: '18px auto 0',
-  padding: '5px 14px 5px 6px',
-  border: 0,
-  borderRadius: '999px',
-  background: colors[theme].surface,
-  color: colors[theme].default,
-  fontFamily: INTERFACE_FONT,
-  fontSize: '15px',
-  fontWeight: 600,
-  cursor: 'pointer',
-  WebkitTapHighlightColor: 'transparent',
-  transition: 'opacity 180ms ease-out',
-  '&:active': { opacity: 0.55 },
-}))
-
-function Introduction({ settings, label }: RootStyles & { label: string }) {
+// Strobi's introduction of the chapter, under the opening: on the page's white, the light grey.
+function Introduction({ settings: { colors, theme }, label }: RootStyles & { label: string }) {
   const send = useReaderIntent()
   return (
-    <IntroductionButton settings={settings} type="button" onClick={() => void send({ kind: 'open-chapter-intro' })}>
-      <StrobiAvatar animation="idle" size={28} face="happy" still />
-      {label}
-    </IntroductionButton>
+    <div style={{ marginTop: 18 }}>
+      <StrobiPill
+        label={label}
+        face="happy"
+        background={colors[theme].lightGrey}
+        color={colors[theme].default}
+        onClick={() => void send({ kind: 'open-chapter-intro' })}
+      />
+    </div>
   )
 }
 

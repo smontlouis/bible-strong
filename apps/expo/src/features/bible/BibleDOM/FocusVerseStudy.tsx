@@ -3,7 +3,7 @@ import { styled } from 'goober'
 import type { CSSProperties, ReactNode } from 'react'
 
 import ResourceIconDOM from '~common/icons/ResourceIconDOM'
-import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
+import StrobiPill from './StrobiPill'
 import { radii } from '~common/ui/surfaces'
 import {
   getEntityAvatarRadius,
@@ -279,36 +279,18 @@ const FocusVerseStudy = ({
         {hasSeveralVerses && verseArrow('next', nextVerse)}
       </div>
 
-      {/* Strobi's sheet of the whole focus: nothing is written before the reader asks for it. */}
+      {/* Strobi's explanation of the whole focus: nothing is written before the reader asks. */}
       {translations.strobiSheet && (
-        <Pressable
-          type="button"
-          onClick={() => send({ kind: 'open-verse-sheet' })}
-          style={{
-            ...cardStyle,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            width: '100%',
-            padding: '10px 14px 10px 10px',
-            color: colors.default,
-          }}
-        >
-          <span style={{ display: 'grid', flex: 'none', width: 44, height: 44, placeItems: 'center' }}>
-            <StrobiAvatar animation="idle" size={44} face="inspecting" lookAt={[0.3, -0.7]} still />
-          </span>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>
-              {translations.strobiSheet}
-            </span>
-            {translations.strobiSheetHint && (
-              <span style={{ display: 'block', marginTop: 2, fontSize: 13, color: colors.grey }}>
-                {translations.strobiSheetHint}
-              </span>
-            )}
-          </span>
-          <ChevronRight color={colors.link} />
-        </Pressable>
+        <div>
+          <StrobiPill
+            label={translations.strobiSheet}
+            face="inspecting"
+            lookAt={[0.3, -0.7]}
+            background={colors.surface}
+            color={colors.default}
+            onClick={() => send({ kind: 'open-verse-sheet' })}
+          />
+        </div>
       )}
 
       {study.versions === undefined
