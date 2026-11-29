@@ -39,6 +39,8 @@ export interface BibleDOMTranslations {
     psalm: string
     /** The book's title in a Hebrew, Greek or Latin version's own language. */
     originalTitle: { title: string; lang: string; dir: 'rtl' | 'ltr' } | null
+    /** Strobi's introduction of the chapter, when the reader sees the assistant. */
+    introduction?: string
   }
 }
 

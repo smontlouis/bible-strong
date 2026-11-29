@@ -6,7 +6,8 @@
   "exports": {
     "./contract": "./src/contract.ts",
     "./stream": "./src/stream.ts",
-    "./verse-sheet": "./src/verseSheet.ts"
+    "./verse-sheet": "./src/verseSheet.ts",
+    "./chapter-intro": "./src/chapterIntro.ts"
   },
   "dependencies": {
     "@babel/runtime": "^7.28.4"

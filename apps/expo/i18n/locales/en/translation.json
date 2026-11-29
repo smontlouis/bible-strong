@@ -3247,5 +3247,14 @@
   "verseSheet.follow": "Go further",
   "verseSheet.followLightQuestion": "Can you shed light on this passage for me?",
   "verseSheet.followContextQuestion": "What is the context of this passage?",
-  "verseSheet.followAsk": "Another question…"
+  "verseSheet.followAsk": "Another question…",
+  "chapterIntro.button": "Introduction",
+  "chapterIntro.title": "Introduction",
+  "chapterIntro.surface": "Strobi’s introduction",
+  "chapterIntro.before": "Where we are",
+  "chapterIntro.movements": "How the chapter unfolds",
+  "chapterIntro.notice": "Worth noticing",
+  "chapterIntro.verse": "v.",
+  "chapterIntro.followExplainQuestion": "Can you explain this chapter to me?",
+  "chapterIntro.followContextQuestion": "What is the context of this chapter?"
 }

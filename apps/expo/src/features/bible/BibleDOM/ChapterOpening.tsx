@@ -1,8 +1,10 @@
 import { styled } from 'goober'
+import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 
 import type { RootStyles } from './BibleDOMWrapper'
 import { INTERFACE_FONT } from './interfaceFont'
 import { scaleFontSize } from './scaleFontSize'
+import { useReaderIntent } from './useReaderIntent'
 
 const PSALMS = 19
 
@@ -65,6 +67,37 @@ const Rule = styled('div')<RootStyles & { $spaceAfter?: boolean }>(
   })
 )
 
+// Strobi's introduction of the chapter: its head, then the word, under the opening.
+const IntroductionButton = styled('button')<RootStyles>(({ settings: { colors, theme } }) => ({
+  appearance: 'none',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '8px',
+  margin: '18px auto 0',
+  padding: '5px 14px 5px 6px',
+  border: 0,
+  borderRadius: '999px',
+  background: colors[theme].surface,
+  color: colors[theme].default,
+  fontFamily: INTERFACE_FONT,
+  fontSize: '15px',
+  fontWeight: 600,
+  cursor: 'pointer',
+  WebkitTapHighlightColor: 'transparent',
+  transition: 'opacity 180ms ease-out',
+  '&:active': { opacity: 0.55 },
+}))
+
+function Introduction({ settings, label }: RootStyles & { label: string }) {
+  const send = useReaderIntent()
+  return (
+    <IntroductionButton settings={settings} type="button" onClick={() => void send({ kind: 'open-chapter-intro' })}>
+      <StrobiAvatar animation="idle" size={28} settleAfterMs={2500} />
+      {label}
+    </IntroductionButton>
+  )
+}
+
 /**
  * Opens a chapter: the book's name on its first chapter, the chapter number on the others.
  * A psalm is numbered as a psalm, and a book of one chapter shows its name alone.
@@ -77,6 +110,7 @@ export default function ChapterOpening({
   chapterLabel,
   psalmLabel,
   originalTitle,
+  introduction,
 }: RootStyles & {
   book: { Numero: number; Chapitres: number }
   chapter: number
@@ -84,7 +118,14 @@ export default function ChapterOpening({
   chapterLabel: string
   psalmLabel: string
   originalTitle?: { title: string; lang: string; dir: 'rtl' | 'ltr' } | null
+  /** The label of Strobi's introduction, when the reader sees the assistant. */
+  introduction?: string
 }) {
+  const opensIntroduction = introduction ? (
+    <div>
+      <Introduction settings={settings} label={introduction} />
+    </div>
+  ) : null
   const isPsalm = book.Numero === PSALMS
   const numberLabel = isPsalm ? psalmLabel : chapterLabel
 
@@ -99,6 +140,7 @@ export default function ChapterOpening({
         )}
         <Rule settings={settings} $spaceAfter={book.Chapitres > 1} />
         {book.Chapitres > 1 && <Label settings={settings}>{`${numberLabel} 1`}</Label>}
+        {opensIntroduction}
       </Opening>
     )
   }
@@ -110,6 +152,7 @@ export default function ChapterOpening({
         <ChapterNumber settings={settings}>{chapter}</ChapterNumber>
       </Title>
       <Rule settings={settings} />
+      {opensIntroduction}
     </Opening>
   )
 }

@@ -50,9 +50,12 @@ export function verseSheetRange(verseKeys: string[], version: string): VerseShee
 export const verseSheetLanguage = (language: string): VerseSheetLanguage =>
   language.startsWith('fr') ? 'fr' : 'en'
 
-/** What the service answered for a passage, as the sheet shows it. */
-export type VerseSheetResult =
-  | { status: 'sheet'; sheet: VerseSheet; cached: boolean }
+/**
+ * What the service answered for a document Strobi writes once for every reader (a verse sheet, a
+ * chapter introduction), as its sheet shows it.
+ */
+export type StudyDocumentResult<D> =
+  | { status: 'sheet'; sheet: D; cached: boolean }
   /** A peek found no stored sheet; `writable` when one would be written for this reader. */
   | { status: 'missing'; writable: boolean }
   /** No sheet is stored yet, and writing one is Premium's. */
@@ -64,8 +67,10 @@ export type VerseSheetResult =
   /** Another reader's request is writing it: ask again in a few seconds. */
   | { status: 'in-progress' }
 
+export type VerseSheetResult = StudyDocumentResult<VerseSheet>
+
 /** The codes of a refusal and what the sheet makes of them. */
-const REFUSALS: Record<string, VerseSheetResult['status']> = {
+const REFUSALS: Record<string, StudyDocumentResult<unknown>['status']> = {
   // An account without Premium writes no sheet: the address check and the question it would
   // cost both come down to the paywall.
   QUESTION_REQUIRED: 'premium-required',
@@ -81,6 +86,29 @@ const REFUSALS: Record<string, VerseSheetResult['status']> = {
 /** The text blocks of a sheet being written, as far as Strobi has written them. */
 export type VerseSheetDraft = { essential?: string; context?: string; reflection?: string }
 
+/** A document of the service: its route, its field in the answers, how it and its drafts are read. */
+export type StudyDocumentKind<D, Draft> = {
+  path: string
+  field: 'sheet' | 'intro'
+  parse: (value: unknown) => D
+  readDraft: (value: unknown) => Draft | null
+}
+
+const VERSE_SHEET: StudyDocumentKind<VerseSheet, VerseSheetDraft> = {
+  path: '/v1/study-assistant/verse-sheet',
+  field: 'sheet',
+  parse: parseVerseSheet,
+  readDraft: value => {
+    if (!value || typeof value !== 'object') return null
+    const draft: VerseSheetDraft = {}
+    for (const field of ['essential', 'context', 'reflection'] as const) {
+      const text = (value as Record<string, unknown>)[field]
+      if (typeof text === 'string' && text) draft[field] = text
+    }
+    return draft
+  },
+}
+
 /**
  * Asks the study assistant's service for the sheet of a passage. A stored sheet comes back at
  * once and costs nothing. A `peek` stops there: a missing sheet answers whether it would be
@@ -88,12 +116,20 @@ export type VerseSheetDraft = { essential?: string; context?: string; reflection
  * `onDraft` as it comes (null when Strobi starts it again). Throws SIGN_IN_REQUIRED,
  * AI_UNAVAILABLE or SHEET_FAILED.
  */
-export async function fetchVerseSheet(
+export const fetchVerseSheet = (
   range: VerseSheetRange,
   language: VerseSheetLanguage,
   signal: AbortSignal,
   options: { peek?: boolean; onDraft?: (draft: VerseSheetDraft | null) => void } = {}
-): Promise<VerseSheetResult> {
+) => fetchStudyDocument(VERSE_SHEET, { ...range, language }, signal, options)
+
+/** Asks for a document Strobi writes once for every reader, as `fetchVerseSheet` says. */
+export async function fetchStudyDocument<D, Draft>(
+  kind: StudyDocumentKind<D, Draft>,
+  request: Record<string, unknown>,
+  signal: AbortSignal,
+  options: { peek?: boolean; onDraft?: (draft: Draft | null) => void } = {}
+): Promise<StudyDocumentResult<D>> {
   const base = process.env.EXPO_PUBLIC_AI_API_URL,
     user = getCurrentAuthUser()
   if (!base) throw new Error('AI_UNAVAILABLE')
@@ -101,17 +137,17 @@ export async function fetchVerseSheet(
   const auth = await assistantAuthHeaders(user)
   const deadline = withDeadline(signal, options.peek ? 15000 : 90000)
   try {
-    const response = await expoFetch(`${base.replace(/\/$/, '')}/v1/study-assistant/verse-sheet`, {
+    const response = await expoFetch(`${base.replace(/\/$/, '')}${kind.path}`, {
       method: 'POST',
       signal: deadline.signal,
       headers: { ...auth, 'Content-Type': 'application/json' },
       body: JSON.stringify(
-        options.peek ? { ...range, language, peek: true } : { ...range, language, stream: true }
+        options.peek ? { ...request, peek: true } : { ...request, stream: true }
       ),
     })
     if (response.ok && response.headers.get('content-type')?.includes('text/event-stream'))
-      return await readSheetStream(response.body, options.onDraft)
-    return readAnswer(response, (await response.json().catch(() => null)) as Answer)
+      return await readDocumentStream(kind, response.body, options.onDraft)
+    return readAnswer(kind, response, (await response.json().catch(() => null)) as Answer)
   } finally {
     deadline.clear()
   }
@@ -119,12 +155,16 @@ export async function fetchVerseSheet(
 
 type Answer = Record<string, unknown> | null
 
-/** What a JSON answer of the service says: the sheet, a missing one, or a refusal. */
-function readAnswer(response: { ok: boolean; status: number }, body: Answer): VerseSheetResult {
+/** What a JSON answer of the service says: the document, a missing one, or a refusal. */
+function readAnswer<D>(
+  kind: StudyDocumentKind<D, unknown>,
+  response: { ok: boolean; status: number },
+  body: Answer
+): StudyDocumentResult<D> {
   if (response.ok && body?.missing === true)
     return { status: 'missing', writable: body.writable === true }
   if (response.ok)
-    return { status: 'sheet', sheet: parseVerseSheet(body?.sheet), cached: body?.cached === true }
+    return { status: 'sheet', sheet: kind.parse(body?.[kind.field]), cached: body?.cached === true }
   if (response.status === 401) throw new Error('SIGN_IN_REQUIRED')
   if (response.status === 403 && body?.code === 'BETA_ACCESS_REQUIRED')
     throw new Error('AI_UNAVAILABLE')
@@ -134,18 +174,19 @@ function readAnswer(response: { ok: boolean; status: number }, body: Answer): Ve
   if (body?.code === 'DAILY_LIMIT' && quota?.sheets?.limit === 0)
     return { status: 'premium-required' }
   const status = typeof body?.code === 'string' ? REFUSALS[body.code] : undefined
-  if (status === 'sheet' || !status) throw new Error('SHEET_FAILED')
-  return { status } as VerseSheetResult
+  if (status === 'sheet' || status === 'missing' || !status) throw new Error('SHEET_FAILED')
+  return { status }
 }
 
 /**
- * Reads a sheet sent as it is written: `draft` events carry its text so far, then `sheet` the
- * whole checked sheet or `error` why there is none.
+ * Reads a document sent as it is written: `draft` events carry its text so far, then the whole
+ * checked document (its field names the event) or `error` why there is none.
  */
-async function readSheetStream(
+async function readDocumentStream<D, Draft>(
+  kind: StudyDocumentKind<D, Draft>,
   body: ReadableStream<Uint8Array> | null,
-  onDraft?: (draft: VerseSheetDraft | null) => void
-): Promise<VerseSheetResult> {
+  onDraft?: (draft: Draft | null) => void
+): Promise<StudyDocumentResult<D>> {
   if (!body) throw new Error('SHEET_FAILED')
   const reader = body.getReader(),
     decoder = new TextDecoder()
@@ -165,10 +206,11 @@ async function readSheetStream(
           .join('\n')
         if (!data) continue
         const event = JSON.parse(data) as Record<string, any>
-        if (event.type === 'draft') onDraft?.(readDraft(event.draft))
-        else if (event.type === 'sheet' || event.type === 'error')
+        if (event.type === 'draft') onDraft?.(kind.readDraft(event.draft))
+        else if (event.type === kind.field || event.type === 'error')
           return readAnswer(
-            { ok: event.type === 'sheet', status: event.type === 'sheet' ? 200 : 0 },
+            kind,
+            { ok: event.type === kind.field, status: event.type === kind.field ? 200 : 0 },
             event
           )
       }
@@ -178,17 +220,6 @@ async function readSheetStream(
   } finally {
     await reader.cancel().catch(() => {})
   }
-}
-
-/** The text blocks of a draft event, strings only. */
-function readDraft(value: unknown): VerseSheetDraft | null {
-  if (!value || typeof value !== 'object') return null
-  const draft: VerseSheetDraft = {}
-  for (const field of ['essential', 'context', 'reflection'] as const) {
-    const text = (value as Record<string, unknown>)[field]
-    if (typeof text === 'string' && text) draft[field] = text
-  }
-  return draft
 }
 
 /**
@@ -203,5 +234,5 @@ export const verseSheetWriteKey = (range: VerseSheetRange, language: VerseSheetL
   [...verseSheetQueryKey(range, language), 'write'] as const
 
 /** How long a peek's answer is used again: a stored sheet never changes, a missing one may come. */
-export const verseSheetStaleTime = (result: VerseSheetResult | undefined) =>
+export const verseSheetStaleTime = (result: StudyDocumentResult<unknown> | undefined) =>
   result?.status === 'sheet' ? Infinity : 30000

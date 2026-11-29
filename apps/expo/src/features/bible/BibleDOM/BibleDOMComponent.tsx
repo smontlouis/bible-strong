@@ -1625,6 +1625,7 @@ const LoadedBibleContent = ({
                   chapterLabel={translations.chapterOpening.chapter}
                   psalmLabel={translations.chapterOpening.psalm}
                   originalTitle={translations.chapterOpening.originalTitle}
+                  introduction={translations.chapterOpening.introduction}
                 />
               </m.div>
             )}

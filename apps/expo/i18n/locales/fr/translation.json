@@ -3275,5 +3275,14 @@
   "verseSheet.follow": "Pour aller plus loin",
   "verseSheet.followLightQuestion": "Peux-tu m’éclairer ce passage ?",
   "verseSheet.followContextQuestion": "Quel est le contexte de ce passage ?",
-  "verseSheet.followAsk": "Une autre question…"
+  "verseSheet.followAsk": "Une autre question…",
+  "chapterIntro.button": "Introduction",
+  "chapterIntro.title": "Introduction",
+  "chapterIntro.surface": "Introduction de Strobi",
+  "chapterIntro.before": "Où l’on en est",
+  "chapterIntro.movements": "Le fil du chapitre",
+  "chapterIntro.notice": "À remarquer",
+  "chapterIntro.verse": "v.",
+  "chapterIntro.followExplainQuestion": "Peux-tu m’expliquer ce chapitre ?",
+  "chapterIntro.followContextQuestion": "Quel est le contexte de ce chapitre ?"
 }

@@ -25,6 +25,7 @@ export const decodeStudyIntent = (value: unknown): StudyIntent | undefined => {
         ? { kind: value.kind, verse: value.verse as number }
         : undefined
     case 'open-verse-sheet':
+    case 'open-chapter-intro':
       return { kind: value.kind }
     case 'open-resource':
       return typeof value.resource === 'string' &&
@@ -48,6 +49,9 @@ export const applyStudyIntent = (
       return
     case 'open-verse-sheet':
       reader.surface({ kind: 'verse-sheet' })
+      return
+    case 'open-chapter-intro':
+      reader.surface({ kind: 'chapter-intro' })
       return
     case 'open-resource':
       // The resource sheet reads the verse in the version of the reading.

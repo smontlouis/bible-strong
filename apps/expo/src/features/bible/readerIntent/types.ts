@@ -194,6 +194,8 @@ export type StudyIntent =
   | { kind: 'open-resource'; resource: StudyResource; verseKey: string }
   /** Strobi's sheet of the verses in focus (2026-11-28). */
   | { kind: 'open-verse-sheet' }
+  /** Strobi's introduction of the chapter, from the head of the chapter (2026-11-29). */
+  | { kind: 'open-chapter-intro' }
 
 export type ReaderIntent =
   | ReadingIntent

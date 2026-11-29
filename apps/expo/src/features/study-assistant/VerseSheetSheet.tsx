@@ -1,3 +1,4 @@
+import type { ChapterIntro } from '@bible-strong/ai-contract/chapter-intro'
 import type { VerseSheet, VerseSheetRange } from '@bible-strong/ai-contract/verse-sheet'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
@@ -12,12 +13,21 @@ import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import { getBibleViewRouteForStrongOsisReference } from '~features/lexique/strongReferenceNavigation'
 import { usePremiumVisible } from '~features/premium/premiumVisibility'
+import { getBook } from '~helpers/bibleBookCatalog'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import useLanguage from '~helpers/useLanguage'
 import { useTheme } from '~themes/ThemeProvider'
 import { requestAssistantConversation } from './assistantLaunch'
 import { useAssistantMarkdownStyle } from './assistantMarkdownStyle'
 import BetaChip from './BetaChip'
+import {
+  chapterIntroQueryKey,
+  chapterIntroWriteKey,
+  fetchChapterIntro,
+  movementPlace,
+  type ChapterIntroDraft,
+  type IntroChapter,
+} from './chapterIntro'
 import { linkifyBibleReferences, passageOsisFromLink } from './linkifyBibleReferences'
 import { prepareMarkdown } from './markdown'
 import { passageContext } from './resourceContext'
@@ -28,18 +38,24 @@ import {
   verseSheetQueryKey,
   verseSheetStaleTime,
   verseSheetWriteKey,
+  type StudyDocumentResult,
   type VerseSheetDraft,
-  type VerseSheetResult,
 } from './verseSheet'
 
-/** The passage a reader asked Strobi's sheet of, from the verses in focus. */
+/** What Strobi wrote for the reader: the sheet of the verses in focus, or a chapter's introduction. */
+export type StrobiDocument =
+  | { kind: 'verse'; range: VerseSheetRange }
+  /** `target` is the chapter in `org`; `book` and `chapter` are the reader's. */
+  | { kind: 'chapter'; target: IntroChapter; book: number; chapter: number }
+
+/** A document a reader asked for, with the passage it is about. */
 export type VerseSheetRequest = {
-  range: VerseSheetRange
-  /** The verses in focus, in the reader's numbering: Strobi's follow-ups are pinned to them. */
+  document: StrobiDocument
+  /** The verses it is about, in the reader's numbering: Strobi's follow-ups are pinned to them. */
   verseKeys: string[]
   /** The reader's Bible. */
   version: string
-  /** The passage as the reader's Bible names it: « Jean 3:16 ». */
+  /** The passage as the reader's Bible names it: « Jean 3:16 », « Jean 3 ». */
   reference: string
 }
 
@@ -47,12 +63,15 @@ export type VerseSheetRequest = {
 const IN_PROGRESS_RETRY_MS = 3000
 const IN_PROGRESS_RETRIES = 10
 
+type Parts = (VerseSheetDraft | ChapterIntroDraft) & Record<string, unknown>
+type Shown = VerseSheet | ChapterIntro
+
 /**
- * Strobi's sheet of the passage in focus: the essential, the context, key words of the original
- * text and, when the passage lends itself to one, a question for personal reflection; then three
- * ways into Strobi about the same passage. The reader opens it once a peek has said what is
- * stored (BibleViewer): a stored sheet shows at once, a missing one is written for Premium, its
- * text showing as Strobi writes it.
+ * What Strobi wrote once for every reader, read as one of its answers: the sheet of the passage
+ * in focus (the essential, the context, key words, a reflection) or the introduction of the
+ * chapter (where it stands, its moments, what to look at, a reflection); then three ways into
+ * Strobi about it. The reader opens it once a peek has said what is stored (BibleViewer): a stored
+ * one shows at once, a missing one is written for Premium, its text showing as Strobi writes it.
  */
 export default function VerseSheetSheet({
   request,
@@ -71,25 +90,39 @@ export default function VerseSheetSheet({
     if (request) sheet.current?.present()
   }, [request])
 
-  const peekKey = request ? verseSheetQueryKey(request.range, language) : ['verse-sheet', 'none']
+  const document = request?.document
+  const peekKey = !document
+    ? ['verse-sheet', 'none']
+    : document.kind === 'verse'
+      ? verseSheetQueryKey(document.range, language)
+      : chapterIntroQueryKey(document.target, language)
+  const fetchDocument = (
+    signal: AbortSignal,
+    options: { peek?: boolean; onDraft?: (draft: Parts | null) => void }
+  ): Promise<StudyDocumentResult<Shown>> =>
+    document!.kind === 'verse'
+      ? fetchVerseSheet(document!.range, language, signal, options)
+      : fetchChapterIntro(document!.target, language, signal, options)
   const peek = useQuery({
     queryKey: peekKey,
-    queryFn: ({ signal }) => fetchVerseSheet(request!.range, language, signal, { peek: true }),
+    queryFn: ({ signal }) => fetchDocument(signal, { peek: true }),
     enabled: Boolean(request),
     retry: false,
     staleTime: current => verseSheetStaleTime(current.state.data),
   })
   const toWrite = peek.data?.status === 'missing' && peek.data.writable
 
-  const [draft, setDraft] = useState<VerseSheetDraft | null>(null)
+  const [draft, setDraft] = useState<Parts | null>(null)
   const retries = useRef(0)
   const write = useQuery({
-    queryKey: request
-      ? verseSheetWriteKey(request.range, language)
-      : ['verse-sheet', 'none', 'write'],
+    queryKey: !document
+      ? ['verse-sheet', 'none', 'write']
+      : document.kind === 'verse'
+        ? verseSheetWriteKey(document.range, language)
+        : chapterIntroWriteKey(document.target, language),
     queryFn: async ({ signal }) => {
       setDraft(null)
-      const written = await fetchVerseSheet(request!.range, language, signal, { onDraft: setDraft })
+      const written = await fetchDocument(signal, { onDraft: setDraft })
       // Written once, the sheet is what every later peek of the passage finds.
       if (written.status === 'sheet') queryClient.setQueryData(peekKey, written)
       return written
@@ -113,7 +146,7 @@ export default function VerseSheetSheet({
     const context = passageContext({
       verses: request.verseKeys,
       version: request.version,
-      surface: t('verseSheet.surface'),
+      surface: t(document?.kind === 'chapter' ? 'chapterIntro.surface' : 'verseSheet.surface'),
     })
     if (!context) return
     sheet.current?.dismissThen(() =>
@@ -122,8 +155,27 @@ export default function VerseSheetSheet({
   }
   const navigate = (route: Parameters<typeof pushRoute>[0]) =>
     sheet.current?.dismissThen(() => pushRoute(route))
-  // A key word opens its Strong page; a passage the text names opens in the reader's Bible.
+  // A key word opens its Strong page, a moment of the chapter its verses, and a passage the text
+  // names opens in the reader's Bible.
   const openLink = (url: string) => {
+    const moment = momentFromLink(url)
+    if (moment && request) {
+      const [chapter, from, to] = moment
+      navigate({
+        pathname: '/bible-view',
+        params: {
+          contextDisplayMode: 'focused',
+          book: JSON.stringify(getBook(document?.kind === 'chapter' ? document.book : 1)),
+          chapter: String(chapter),
+          verse: String(from),
+          focusVerses: JSON.stringify(
+            Array.from({ length: to - from + 1 }, (_, index) => from + index)
+          ),
+          version: request.version,
+        },
+      })
+      return
+    }
     const code = strongCodeFromLink(url)
     if (code) {
       const shown =
@@ -132,7 +184,12 @@ export default function VerseSheetSheet({
           : write.data?.status === 'sheet'
             ? write.data.sheet
             : undefined
-      const keyword = shown?.keywords.find(item => item.code === code)
+      const keywords = !shown
+        ? []
+        : 'keywords' in shown
+          ? shown.keywords
+          : shown.notice.flatMap(item => (item.keyword ? [item.keyword] : []))
+      const keyword = keywords.find(item => item.code === code)
       if (keyword)
         navigate({
           pathname: '/strong',
@@ -151,11 +208,15 @@ export default function VerseSheetSheet({
       navigate({ ...route, params: { ...route.params, version: request.version } })
   }
 
-  const result: VerseSheetResult | undefined = toWrite ? write.data : peek.data
+  const result: StudyDocumentResult<Shown> | undefined = toWrite ? write.data : peek.data
   // Premium ended between the peek and the writing: where Premium is sold, the paywall opens.
   const toPaywall = result?.status === 'premium-required' && premiumVisible
   useEffect(() => {
-    if (toPaywall) navigate({ pathname: '/premium', params: { from: 'verse-sheet' } })
+    if (toPaywall)
+      navigate({
+        pathname: '/premium',
+        params: { from: document?.kind === 'chapter' ? 'chapter-intro' : 'verse-sheet' },
+      })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toPaywall])
   const failure = toWrite ? write.error : peek.error
@@ -164,6 +225,17 @@ export default function VerseSheetSheet({
     peek.isPending || (toWrite && (write.isPending || result?.status === 'in-progress'))
   const notWritten =
     result?.status === 'premium-required' || (result?.status === 'missing' && !result.writable)
+  // The text of the document, or of the one being written, in the Markdown of Strobi's answers.
+  const markdown = (parts: Parts | Shown) =>
+    document?.kind === 'chapter' && request
+      ? introMarkdown(parts as ChapterIntroDraft | ChapterIntro, t, start =>
+          movementPlace(document.book, document.target, start, request.version, document.chapter)
+        )
+      : sheetMarkdown(parts as SheetParts, t)
+  const follow =
+    document?.kind === 'chapter'
+      ? [t('chapterIntro.followExplainQuestion'), t('chapterIntro.followContextQuestion')]
+      : [t('verseSheet.followLightQuestion'), t('verseSheet.followContextQuestion')]
 
   return (
     <Sheet
@@ -180,7 +252,7 @@ export default function VerseSheetSheet({
                 className="shrink text-[16px] font-bold"
                 numberOfLines={1}
               >
-                {t('verseSheet.title')}
+                {t(document?.kind === 'chapter' ? 'chapterIntro.title' : 'verseSheet.title')}
               </Text>
               <BetaChip />
             </HStack>
@@ -193,7 +265,7 @@ export default function VerseSheetSheet({
         {loading && !error ? (
           toWrite && draft ? (
             <Box accessibilityLiveRegion="polite">
-              <SheetText parts={draft} streaming onLink={openLink} />
+              <SheetText markdown={markdown(draft)} streaming onLink={openLink} />
               <HStack className="mt-4 items-center gap-2">
                 <StrobiAvatar animation="thinking" size={28} settleAfterMs={0} />
                 <ActivityIndicator />
@@ -225,7 +297,12 @@ export default function VerseSheetSheet({
             }}
           />
         ) : result?.status === 'sheet' ? (
-          <SheetContent sheet={result.sheet} onLink={openLink} onAsk={askStrobi} />
+          <SheetContent
+            markdown={markdown(result.sheet)}
+            questions={follow}
+            onLink={openLink}
+            onAsk={askStrobi}
+          />
         ) : notWritten ? (
           // Where Premium is sold the paywall opened instead of this sheet.
           toPaywall ? null : (
@@ -312,8 +389,24 @@ const STRONG_LINK = 'strong:'
 const strongCodeFromLink = (url: string) =>
   url.startsWith(STRONG_LINK) ? url.slice(STRONG_LINK.length) : undefined
 
+/** A moment of a chapter: `moment:<chapter>:<first verse>-<last verse>` in the reader's Bible. */
+const MOMENT_LINK = 'moment:'
+const momentFromLink = (url: string) => {
+  const match = /^moment:(\d+):(\d+)-(\d+)$/.exec(url)
+  return match ? (match.slice(1).map(Number) as [number, number, number]) : undefined
+}
+
 /** A text of the model put in Markdown as plain text: nothing in it reads as markup. */
 const plain = (text: string) => text.replace(/([\\`*_[\]<>#|~])/g, '\\$1')
+
+/** A key word as the list shows it: the word (a link to its Strong page), the original, the note. */
+const keywordLine = (
+  keyword: { word: string; code: string; original: string; transliteration: string },
+  note: string
+) => {
+  const sound = keyword.transliteration ? ` *${plain(keyword.transliteration)}*` : ''
+  return `- [**${plain(keyword.word)}**](${STRONG_LINK}${keyword.code}) ${plain(keyword.original)}${sound} — ${plain(note)}`
+}
 
 /**
  * The sheet as Strobi's answers read: each block under a heading, the key words as a list whose
@@ -327,32 +420,67 @@ function sheetMarkdown(parts: SheetParts, t: (key: string) => string) {
   if (parts.keywords?.length)
     section(
       t('verseSheet.keywords'),
-      parts.keywords
-        .map(keyword => {
-          const sound = keyword.transliteration ? ` *${plain(keyword.transliteration)}*` : ''
-          return `- [**${plain(keyword.word)}**](${STRONG_LINK}${keyword.code}) ${plain(keyword.original)}${sound} — ${plain(keyword.note)}`
-        })
-        .join('\n')
+      parts.keywords.map(keyword => keywordLine(keyword, keyword.note)).join('\n')
     )
   if (parts.reflection) section(t('verseSheet.reflection'), plain(parts.reflection))
   return blocks.join('\n\n')
 }
 
-/** The sheet's text, in the Markdown of Strobi's answers. */
+/**
+ * The introduction as Strobi's answers read: where the chapter stands, its moments as a list (each
+ * with where it begins in the reader's Bible, a link to its verses), what to look at (a word as a
+ * key word), the reflection. One being written has what has come, in the same places.
+ */
+function introMarkdown(
+  parts: ChapterIntroDraft | ChapterIntro,
+  t: (key: string) => string,
+  placeOf: (start: number) => ReturnType<typeof movementPlace>
+) {
+  const blocks: string[] = []
+  const section = (title: string, body: string) => blocks.push(`### ${title}\n\n${body}`)
+  if (parts.before) section(t('chapterIntro.before'), plain(parts.before))
+  const movements = parts.movements ?? []
+  if (movements.length)
+    section(
+      t('chapterIntro.movements'),
+      movements
+        .map((movement, index) => {
+          const place = placeOf(movement.start)
+          const next = movements[index + 1] && placeOf(movements[index + 1].start)
+          const last = next && next.chapter === place?.chapter ? next.verse - 1 : place?.verse
+          const where = place
+            ? ` ([${t('chapterIntro.verse')} ${place.label}](${MOMENT_LINK}${place.chapter}:${place.verse}-${Math.max(place.verse, last ?? place.verse)}))`
+            : ''
+          return `- **${plain(movement.title)}**${where}${movement.summary ? ` — ${plain(movement.summary)}` : ''}`
+        })
+        .join('\n')
+    )
+  const notice = (parts.notice ?? []).map(item =>
+    typeof item === 'string'
+      ? `- ${plain(item)}`
+      : item.keyword
+        ? keywordLine(item.keyword, item.text)
+        : `- ${plain(item.text)}`
+  )
+  if (notice.length) section(t('chapterIntro.notice'), notice.join('\n'))
+  if (parts.reflection) section(t('verseSheet.reflection'), plain(parts.reflection))
+  return blocks.join('\n\n')
+}
+
+/** The document's text, in the Markdown of Strobi's answers. */
 function SheetText({
-  parts,
+  markdown,
   streaming,
   onLink,
 }: {
-  parts: SheetParts
+  markdown: string
   streaming?: boolean
   onLink: (url: string) => void
 }) {
-  const { t } = useTranslation()
   const markdownStyle = useAssistantMarkdownStyle()
   return (
     <StreamdownText
-      markdown={linkifyBibleReferences(prepareMarkdown(sheetMarkdown(parts, t)))}
+      markdown={linkifyBibleReferences(prepareMarkdown(markdown))}
       flavor="github"
       selectable={!streaming}
       md4cFlags={{ latexMath: false }}
@@ -362,13 +490,16 @@ function SheetText({
   )
 }
 
-/** The sheet as an answer of Strobi, then where to go further with it. */
+/** The document as an answer of Strobi, then where to go further with it. */
 function SheetContent({
-  sheet,
+  markdown,
+  questions,
   onLink,
   onAsk,
 }: {
-  sheet: VerseSheet
+  markdown: string
+  /** The two questions sent at once; a third entry opens the composer. */
+  questions: string[]
   onLink: (url: string) => void
   onAsk: (question?: string) => void
 }) {
@@ -376,16 +507,12 @@ function SheetContent({
   // As under an answer of the assistant: a question picked is asked at once, the last one opens
   // the composer.
   const follow = [
-    { label: t('verseSheet.followLightQuestion'), question: t('verseSheet.followLightQuestion') },
-    {
-      label: t('verseSheet.followContextQuestion'),
-      question: t('verseSheet.followContextQuestion'),
-    },
+    ...questions.map(question => ({ label: question, question })),
     { label: t('verseSheet.followAsk'), question: undefined },
   ]
   return (
     <Box>
-      <SheetText parts={sheet} onLink={onLink} />
+      <SheetText markdown={markdown} onLink={onLink} />
       <Text className="text-grey mt-3 text-[12px]">{t('verseSheet.disclaimer')}</Text>
       <Box
         className="mt-5 gap-2"

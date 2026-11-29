@@ -5,7 +5,7 @@ import {
   placeInlineCommentaries,
   summarizeInlineCommentaryChip,
 } from '~features/commentaries/inlineCommentaryPlacement'
-import { bibleVersification } from '@bible-strong/resource-domain/versification'
+import { bibleVersification, lastVerseOfChapter } from '@bible-strong/resource-domain/versification'
 import { loadReaderChapterEntities } from '~features/resources/resourceNumbering'
 import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import * as Sentry from '@sentry/react-native'
@@ -53,6 +53,13 @@ import {
   verseSheetStaleTime,
 } from '~features/study-assistant/verseSheet'
 import { usePremiumVisible } from '~features/premium/premiumVisibility'
+import {
+  chapterIntroQueryKey,
+  fetchChapterIntro,
+  introChapter,
+  type IntroChapter,
+} from '~features/study-assistant/chapterIntro'
+
 import VerseSheetSheet, { type VerseSheetRequest } from '~features/study-assistant/VerseSheetSheet'
 import { type SheetRef } from '~common/sheet'
 import type { Bookmark } from '~common/types'
@@ -855,10 +862,42 @@ const BibleViewer = ({
       return
     }
     setVerseSheetRequest({
-      range,
+      document: { kind: 'verse', range },
       verseKeys: focusVerseKeys,
       version,
       reference: verseToReference(focusVerseKeys),
+    })
+  }
+  // Strobi's introduction of the chapter read (2026-11-29): the button heads the chapter for
+  // whoever sees the assistant; the chapter is found in `org`, which every Bible's shares.
+  const introTarget = assistantShown ? introChapter(book.Numero, chapter, version) : undefined
+  const openChapterIntro = async (target: IntroChapter) => {
+    const query = {
+      queryKey: chapterIntroQueryKey(target, sheetLanguage),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        fetchChapterIntro(target, sheetLanguage, signal, { peek: true }),
+      retry: false,
+    }
+    const known = queryClient.getQueryData<Awaited<ReturnType<typeof fetchChapterIntro>>>(
+      query.queryKey
+    )
+    const result =
+      known?.status === 'sheet'
+        ? known
+        : await queryClient.fetchQuery({ ...query, staleTime: 0 }).catch(() => undefined)
+    if (result?.status === 'missing' && !result.writable && premiumVisible) {
+      pushRouteOnce({ pathname: '/premium', params: { from: 'chapter-intro' } })
+      return
+    }
+    const last = lastVerseOfChapter(bibleVersification(version) ?? 'org', book.Numero, chapter) ?? 1
+    setVerseSheetRequest({
+      document: { kind: 'chapter', target, book: book.Numero, chapter },
+      verseKeys: Array.from(
+        { length: last },
+        (_, index) => `${book.Numero}-${chapter}-${index + 1}`
+      ),
+      version,
+      reference: `${t(book.Nom)} ${chapter}`,
     })
   }
   const focusStudyTranslations = focusStudy && {
@@ -1622,6 +1661,9 @@ const BibleViewer = ({
         case 'verse-sheet':
           if (sheetRange) void openVerseSheet(sheetRange)
           return
+        case 'chapter-intro':
+          if (introTarget) void openChapterIntro(introTarget)
+          return
       }
     },
   }
@@ -1687,6 +1729,7 @@ const BibleViewer = ({
     chapterNewCards,
     focusStudy,
     focusStudyTranslations,
+    chapterIntroduction: introTarget ? t('chapterIntro.button') : undefined,
     chapterEntityModuleStatus,
     chapterEntityDownloadState,
     isFormSheet,

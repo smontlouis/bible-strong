@@ -239,6 +239,8 @@ export type WebViewProps = {
   /** What the reader gathers under the studied verse of a focus (ADR-0088). */
   focusStudy?: FocusVerseStudy
   focusStudyTranslations?: FocusStudyTranslations
+  /** The label of Strobi's introduction at the head of the chapter, for a reader who sees it. */
+  chapterIntroduction?: string
   chapterEntityModuleStatus: StrongLexiconModuleAvailability['status'] | null
   chapterEntityDownloadState: BibleDOMDownloadState
   error?: BibleError | null
@@ -346,6 +348,7 @@ export const BibleDOMWrapper = ({
   chapterNewCards,
   focusStudy,
   focusStudyTranslations,
+  chapterIntroduction,
   chapterEntityModuleStatus,
   chapterEntityDownloadState,
   isLoading,
@@ -494,6 +497,7 @@ export const BibleDOMWrapper = ({
       chapter: translateForReading('Chapitre', version),
       psalm: translateForReading('Psaume', version),
       originalTitle: getOriginalBookTitle(book.Numero, version),
+      introduction: chapterIntroduction,
     },
   }
   const chapterEntityTranslations = {

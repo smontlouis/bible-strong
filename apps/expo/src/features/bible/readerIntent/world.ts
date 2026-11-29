@@ -102,6 +102,8 @@ export type ReaderPresentation =
   | { kind: 'studied-verse'; verse: number }
   /** Strobi's sheet of the verses in focus. */
   | { kind: 'verse-sheet' }
+  /** Strobi's introduction of the chapter read. */
+  | { kind: 'chapter-intro' }
 
 export type Reader = {
   now(): ReaderSnapshot
