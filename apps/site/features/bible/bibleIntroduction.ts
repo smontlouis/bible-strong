@@ -15,13 +15,7 @@ const DESCRIPTION_LENGTH = 155
 
 /** The part of the Bible a book belongs to, whose colours open its introduction (as in the app). */
 export type BiblePart =
-  | 'pentateuch'
-  | 'history'
-  | 'poetry'
-  | 'prophets'
-  | 'gospels'
-  | 'letters'
-  | 'revelation'
+  'pentateuch' | 'history' | 'poetry' | 'prophets' | 'gospels' | 'letters' | 'revelation'
 
 export const bibleBookPart = (book: number): BiblePart => {
   if (book <= 5) return 'pentateuch'
@@ -154,6 +148,28 @@ export const outlineRanges = (
  * The events in the order of time, dated for the reader, with the time between two events
  * when it counts: a gap of 40 years or more on a long span, of a year or more on a short one.
  */
+const TIMELINE_ERAS: Record<ResourceLanguage, string[]> = {
+  fr: ['av. J.-C.', 'ap. J.-C.'],
+  en: ['BC', 'AD'],
+}
+
+/**
+ * The year or span of an event set apart from its era (« 27 » over « ap. J.-C. »), for the
+ * timeline's column. Dates of another shape stay whole.
+ */
+export const timelineDateParts = (
+  dates: string,
+  language: ResourceLanguage
+): { main: string; era?: string } => {
+  for (const era of TIMELINE_ERAS[language]) {
+    if (!dates.endsWith(` ${era}`)) continue
+    const main = dates.slice(0, -(era.length + 1))
+    if (TIMELINE_ERAS[language].some(other => main.includes(other))) break
+    return { main, era }
+  }
+  return { main: dates }
+}
+
 export const orderIntroductionEvents = (
   events: BookIntroductionDocument['events'],
   language: ResourceLanguage
@@ -331,7 +347,10 @@ export const buildBibleIntroductionView = ({
     who: {
       short: document.who.short,
       ...(views(document.who.views)
-        ? { views: views(document.who.views), ...(document.who.note ? { note: document.who.note } : {}) }
+        ? {
+            views: views(document.who.views),
+            ...(document.who.note ? { note: document.who.note } : {}),
+          }
         : { text: document.who.text ?? document.who.note ?? '' }),
     },
     forWhom: { short: document.forWhom.short, text: document.forWhom.text },
@@ -347,7 +366,9 @@ export const buildBibleIntroductionView = ({
                 language
               )} (${writing.title})`,
               ...(eventPath(writing.slug) ? { path: eventPath(writing.slug) } : {}),
-              ...(painting(writing.slug, 'w768') ? { picture: painting(writing.slug, 'w768') } : {}),
+              ...(painting(writing.slug, 'w768')
+                ? { picture: painting(writing.slug, 'w768') }
+                : {}),
             },
           }
         : {}),

@@ -5,6 +5,7 @@ import {
   orderIntroductionEvents,
   outlineRanges,
   type BibleIntroductionInput,
+  timelineDateParts,
 } from './bibleIntroduction'
 import { johnIntroduction } from './bibleIntroduction.fixture'
 import { bibleIntroductionAlternates, buildBibleIntroductionHead } from './bibleIntroductionHead'
@@ -321,5 +322,23 @@ describe('Book introduction head', () => {
       inLanguage: 'fr',
       about: { '@type': 'Book', name: 'Jean' },
     })
+  })
+})
+
+describe('the dates of the timeline', () => {
+  it('set the year or span apart from its era', () => {
+    expect(timelineDateParts('27 ap. J.-C.', 'fr')).toEqual({ main: '27', era: 'ap. J.-C.' })
+    expect(timelineDateParts('2298–2297 av. J.-C.', 'fr')).toEqual({
+      main: '2298–2297',
+      era: 'av. J.-C.',
+    })
+    expect(timelineDateParts('1446 BC', 'en')).toEqual({ main: '1446', era: 'BC' })
+  })
+
+  it('keep whole what has another shape', () => {
+    expect(timelineDateParts('4 av. J.-C. – 30 ap. J.-C.', 'fr')).toEqual({
+      main: '4 av. J.-C. – 30 ap. J.-C.',
+    })
+    expect(timelineDateParts('Futur', 'fr')).toEqual({ main: 'Futur' })
   })
 })

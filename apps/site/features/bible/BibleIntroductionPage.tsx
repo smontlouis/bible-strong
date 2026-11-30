@@ -1,7 +1,11 @@
 import SiteLink from '@/components/SiteLink'
 import type { ReactNode } from 'react'
 import ResourceShell from '../resources/ResourceShell'
-import type { BibleIntroductionChapter, BibleIntroductionPageData } from './bibleIntroduction'
+import {
+  timelineDateParts,
+  type BibleIntroductionChapter,
+  type BibleIntroductionPageData,
+} from './bibleIntroduction'
 import { bibleIntroductionBreadcrumbs } from './bibleIntroductionHead'
 import { BIBLE_INTRODUCTION_MESSAGES } from './bibleIntroductionMessages'
 import { buildBibleIntroductionPath, buildWebAppBibleIntroductionUrl } from './bibleRoutes'
@@ -82,6 +86,23 @@ const Question = ({
     <div className="bible-intro__answer">{children}</div>
   </details>
 )
+
+/** The year of an event in large, its era in small under it. */
+const TimelineDates = ({ dates, language }: { dates: string; language: 'fr' | 'en' }) => {
+  const { main, era } = timelineDateParts(dates, language)
+  return (
+    <span className="bible-intro__dates">
+      <b
+        className={
+          main.includes('–') ? 'bible-intro__year bible-intro__year--span' : 'bible-intro__year'
+        }
+      >
+        {main}
+      </b>
+      {era && <small className="bible-intro__era">{era}</small>}
+    </span>
+  )
+}
 
 const ChapterChip = ({ chapter }: { chapter: BibleIntroductionChapter }) =>
   chapter.path ? (
@@ -382,7 +403,7 @@ export default function BibleIntroductionPage({ page }: { page: BibleIntroductio
                 >
                   {event.gap && <p className="bible-intro__gap">{event.gap}</p>}
                   <div className="bible-intro__event">
-                    <span className="bible-intro__dates">{event.dates}</span>
+                    <TimelineDates dates={event.dates} language={language} />
                     <div className="bible-intro__event-card">
                       <SiteLink className="bible-intro__event-link" href={event.path}>
                         {event.picture && (
