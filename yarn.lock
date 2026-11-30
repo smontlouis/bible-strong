@@ -2637,6 +2637,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@bible-strong/avatar-web@npm:1.0.0":
+  version: 1.0.0
+  resolution: "@bible-strong/avatar-web@npm:1.0.0"
+  dependencies:
+    "@bible-strong/avatar-core": "npm:^1.0.0"
+  checksum: 10c0/61d5b5efec6c69935df668d032a8394406d1f98eea6410b5432cea57e50d7ba99b978e61281d39668adaeb40a4981818664e5de42e100371cb19a586acdb51a5
+  languageName: node
+  linkType: hard
+
 "@bible-strong/bible-reference-parser@workspace:*, @bible-strong/bible-reference-parser@workspace:packages/bible-reference-parser":
   version: 0.0.0-use.local
   resolution: "@bible-strong/bible-reference-parser@workspace:packages/bible-reference-parser"
@@ -3010,6 +3019,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@bible-strong/site@workspace:apps/site"
   dependencies:
+    "@bible-strong/avatar-web": "npm:1.0.0"
     "@bible-strong/bible-reference-parser": "workspace:*"
     "@bible-strong/biblical-map": "workspace:*"
     "@bible-strong/entity-cards": "workspace:*"

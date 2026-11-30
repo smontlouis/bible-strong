@@ -22,7 +22,6 @@ import useLanguage from '~helpers/useLanguage'
 import { useTheme } from '~themes/ThemeProvider'
 import { requestAssistantConversation } from './assistantLaunch'
 import { useAssistantMarkdownStyle } from './assistantMarkdownStyle'
-import BetaChip from './BetaChip'
 import {
   chapterIntroQueryKey,
   chapterIntroWriteKey,
@@ -289,7 +288,6 @@ export default function VerseSheetSheet({
               >
                 {t(document?.kind === 'chapter' ? 'chapterIntro.title' : 'verseSheet.title')}
               </Text>
-              <BetaChip />
             </HStack>
             {request ? <Text className="text-grey text-[13px]">{request.reference}</Text> : null}
           </Box>

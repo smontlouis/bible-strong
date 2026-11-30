@@ -21,6 +21,7 @@
     }
   },
   "dependencies": {
+    "@bible-strong/avatar-web": "1.0.0",
     "@bible-strong/bible-reference-parser": "workspace:*",
     "@bible-strong/biblical-map": "workspace:*",
     "@bible-strong/entity-cards": "workspace:*",

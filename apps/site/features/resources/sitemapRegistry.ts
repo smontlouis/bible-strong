@@ -9,6 +9,7 @@ import { BIBLE_VERSIONS, bibleVersionSlug } from '../bible/bibleVersions'
 import { listStrongIndexSitemapUrls, listStrongSitemapUrls } from '../strong/strongSitemap'
 import { TIMELINE_SITEMAPS } from '../timeline/timelineSitemap'
 import { DOWNLOAD_PATHS } from '../download/downloadMessages'
+import { STROBI_PATHS } from '../strobi/strobiMessages'
 import { absoluteSiteUrl, HOME_PATHS } from './publicSite'
 import { resourceSection } from './sections'
 import type { SitemapUrl } from './sitemap'
@@ -35,6 +36,7 @@ export const SITEMAPS: Record<string, () => Promise<SitemapUrl[]> | SitemapUrl[]
   'pages.xml': () => [
     ...alternatePages(HOME_PATHS),
     ...alternatePages(DOWNLOAD_PATHS),
+    ...alternatePages(STROBI_PATHS),
     ...alternatePages({ en: BIBLE_SECTION.path('en'), fr: BIBLE_SECTION.path('fr') }),
   ],
   // The books and chapters of each Bible; their chapters follow, one sitemap per reading mode.

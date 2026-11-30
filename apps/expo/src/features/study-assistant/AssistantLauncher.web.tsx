@@ -203,6 +203,16 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
     return () => window.removeEventListener(OPEN_ASSISTANT_EVENT, openWindow)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  // A link of the public site (its Strobi page) opens the window: `?strobi=open`, then dropped
+  // from the address so that a reload does not open it again.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('strobi') !== 'open') return
+    url.searchParams.delete('strobi')
+    window.history.replaceState(window.history.state, '', url)
+    changeOpen(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const pathname = usePathname()
   const premium = useAtomValue(premiumStatusAtom)
   const premiumVisible = usePremiumVisible()
@@ -539,7 +549,6 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
               <strong title={current.title || t('assistant.modal.newChat')}>
                 {current.title || t('assistant.modal.newChat')}
               </strong>
-              <span className="bs-assistant-beta">{t('assistant.beta')}</span>
             </button>
             {__DEV__ && signedIn && (
               <button
@@ -689,7 +698,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
                   !current.messages.length && (
                     <div className="bs-assistant-welcome">
                       <h2>{t('assistant.modal.welcome')}</h2>
-                      <p className="bs-assistant-beta-note">{t('assistant.betaNote')}</p>
+                      <p className="bs-assistant-welcome-note">{t('assistant.mistakesNote')}</p>
                     </div>
                   )
                 )}

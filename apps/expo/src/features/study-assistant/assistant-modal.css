@@ -147,17 +147,7 @@
 .bs-assistant-heading strong {
   min-width: 0;
 }
-.bs-assistant-beta {
-  flex-shrink: 0;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--as-soft);
-  color: var(--as-link);
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 14px;
-}
-.bs-assistant-beta-note {
+.bs-assistant-welcome-note {
   margin: -15px 0 22px;
   color: var(--as-muted);
   font-size: 13px;

@@ -19,6 +19,7 @@ import { Route as HowToDeleteDataRouteImport } from './routes/how-to-delete-data
 import { Route as PolitiqueDeConfidentialiteRouteImport } from './routes/politique-de-confidentialite'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StrobiRouteImport } from './routes/strobi'
 import { Route as DotwellKnownAppleAppSiteAssociationRouteImport } from './routes/[.]well-known.apple-app-site-association'
 import { Route as DotwellKnownAssetlinksDotjsonRouteImport } from './routes/[.]well-known.assetlinks[.]json'
 import { Route as AtlasLanguageRouteImport } from './routes/atlas.$language'
@@ -37,6 +38,7 @@ import { Route as FrGiveRouteImport } from './routes/fr.give'
 import { Route as FrHowToDeleteDataRouteImport } from './routes/fr.how-to-delete-data'
 import { Route as FrPolitiqueDeConfidentialiteRouteImport } from './routes/fr.politique-de-confidentialite'
 import { Route as FrPrivacyPolicyRouteImport } from './routes/fr.privacy-policy'
+import { Route as FrStrobiRouteImport } from './routes/fr.strobi'
 import { Route as NaveLanguageRouteImport } from './routes/nave.$language'
 import { Route as ShareCardSplatRouteImport } from './routes/share-card.$'
 import { Route as SitemapsNameRouteImport } from './routes/sitemaps.$name'
@@ -115,6 +117,11 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StrobiRoute = StrobiRouteImport.update({
+  id: '/strobi',
+  path: '/strobi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotwellKnownAppleAppSiteAssociationRoute =
@@ -208,6 +215,11 @@ const FrPolitiqueDeConfidentialiteRoute =
 const FrPrivacyPolicyRoute = FrPrivacyPolicyRouteImport.update({
   id: '/fr/privacy-policy',
   path: '/fr/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FrStrobiRoute = FrStrobiRouteImport.update({
+  id: '/fr/strobi',
+  path: '/fr/strobi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NaveLanguageRoute = NaveLanguageRouteImport.update({
@@ -372,6 +384,7 @@ export interface FileRoutesByFullPath {
   '/politique-de-confidentialite': typeof PolitiqueDeConfidentialiteRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/strobi': typeof StrobiRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/atlas/$language': typeof AtlasLanguageRoute
@@ -388,6 +401,7 @@ export interface FileRoutesByFullPath {
   '/fr/how-to-delete-data': typeof FrHowToDeleteDataRoute
   '/fr/politique-de-confidentialite': typeof FrPolitiqueDeConfidentialiteRoute
   '/fr/privacy-policy': typeof FrPrivacyPolicyRoute
+  '/fr/strobi': typeof FrStrobiRoute
   '/nave/$language': typeof NaveLanguageRoute
   '/share-card/$': typeof ShareCardSplatRoute
   '/sitemaps/$name': typeof SitemapsNameRoute
@@ -430,6 +444,7 @@ export interface FileRoutesByTo {
   '/politique-de-confidentialite': typeof PolitiqueDeConfidentialiteRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/strobi': typeof StrobiRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/atlas/$language': typeof AtlasLanguageRoute
@@ -446,6 +461,7 @@ export interface FileRoutesByTo {
   '/fr/how-to-delete-data': typeof FrHowToDeleteDataRoute
   '/fr/politique-de-confidentialite': typeof FrPolitiqueDeConfidentialiteRoute
   '/fr/privacy-policy': typeof FrPrivacyPolicyRoute
+  '/fr/strobi': typeof FrStrobiRoute
   '/nave/$language': typeof NaveLanguageRoute
   '/share-card/$': typeof ShareCardSplatRoute
   '/sitemaps/$name': typeof SitemapsNameRoute
@@ -488,6 +504,7 @@ export interface FileRoutesById {
   '/politique-de-confidentialite': typeof PolitiqueDeConfidentialiteRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/strobi': typeof StrobiRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/atlas/$language': typeof AtlasLanguageRoute
@@ -504,6 +521,7 @@ export interface FileRoutesById {
   '/fr/how-to-delete-data': typeof FrHowToDeleteDataRoute
   '/fr/politique-de-confidentialite': typeof FrPolitiqueDeConfidentialiteRoute
   '/fr/privacy-policy': typeof FrPrivacyPolicyRoute
+  '/fr/strobi': typeof FrStrobiRoute
   '/nave/$language': typeof NaveLanguageRoute
   '/share-card/$': typeof ShareCardSplatRoute
   '/sitemaps/$name': typeof SitemapsNameRoute
@@ -548,6 +566,7 @@ export interface FileRouteTypes {
     | '/politique-de-confidentialite'
     | '/privacy-policy'
     | '/sitemap.xml'
+    | '/strobi'
     | '/.well-known/apple-app-site-association'
     | '/.well-known/assetlinks.json'
     | '/atlas/$language'
@@ -564,6 +583,7 @@ export interface FileRouteTypes {
     | '/fr/how-to-delete-data'
     | '/fr/politique-de-confidentialite'
     | '/fr/privacy-policy'
+    | '/fr/strobi'
     | '/nave/$language'
     | '/share-card/$'
     | '/sitemaps/$name'
@@ -606,6 +626,7 @@ export interface FileRouteTypes {
     | '/politique-de-confidentialite'
     | '/privacy-policy'
     | '/sitemap.xml'
+    | '/strobi'
     | '/.well-known/apple-app-site-association'
     | '/.well-known/assetlinks.json'
     | '/atlas/$language'
@@ -622,6 +643,7 @@ export interface FileRouteTypes {
     | '/fr/how-to-delete-data'
     | '/fr/politique-de-confidentialite'
     | '/fr/privacy-policy'
+    | '/fr/strobi'
     | '/nave/$language'
     | '/share-card/$'
     | '/sitemaps/$name'
@@ -663,6 +685,7 @@ export interface FileRouteTypes {
     | '/politique-de-confidentialite'
     | '/privacy-policy'
     | '/sitemap.xml'
+    | '/strobi'
     | '/.well-known/apple-app-site-association'
     | '/.well-known/assetlinks.json'
     | '/atlas/$language'
@@ -679,6 +702,7 @@ export interface FileRouteTypes {
     | '/fr/how-to-delete-data'
     | '/fr/politique-de-confidentialite'
     | '/fr/privacy-policy'
+    | '/fr/strobi'
     | '/nave/$language'
     | '/share-card/$'
     | '/sitemaps/$name'
@@ -722,6 +746,7 @@ export interface RootRouteChildren {
   PolitiqueDeConfidentialiteRoute: typeof PolitiqueDeConfidentialiteRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  StrobiRoute: typeof StrobiRoute
   DotwellKnownAppleAppSiteAssociationRoute: typeof DotwellKnownAppleAppSiteAssociationRoute
   DotwellKnownAssetlinksDotjsonRoute: typeof DotwellKnownAssetlinksDotjsonRoute
   AtlasLanguageRoute: typeof AtlasLanguageRoute
@@ -738,6 +763,7 @@ export interface RootRouteChildren {
   FrHowToDeleteDataRoute: typeof FrHowToDeleteDataRoute
   FrPolitiqueDeConfidentialiteRoute: typeof FrPolitiqueDeConfidentialiteRoute
   FrPrivacyPolicyRoute: typeof FrPrivacyPolicyRoute
+  FrStrobiRoute: typeof FrStrobiRoute
   NaveLanguageRoute: typeof NaveLanguageRoute
   ShareCardSplatRoute: typeof ShareCardSplatRoute
   SitemapsNameRoute: typeof SitemapsNameRoute
@@ -838,6 +864,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/strobi': {
+      id: '/strobi'
+      path: '/strobi'
+      fullPath: '/strobi'
+      preLoaderRoute: typeof StrobiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/apple-app-site-association': {
@@ -964,6 +997,13 @@ declare module '@tanstack/react-router' {
       path: '/fr/privacy-policy'
       fullPath: '/fr/privacy-policy'
       preLoaderRoute: typeof FrPrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fr/strobi': {
+      id: '/fr/strobi'
+      path: '/fr/strobi'
+      fullPath: '/fr/strobi'
+      preLoaderRoute: typeof FrStrobiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nave/$language': {
@@ -1189,6 +1229,7 @@ const rootRouteChildren: RootRouteChildren = {
   PolitiqueDeConfidentialiteRoute: PolitiqueDeConfidentialiteRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  StrobiRoute: StrobiRoute,
   DotwellKnownAppleAppSiteAssociationRoute:
     DotwellKnownAppleAppSiteAssociationRoute,
   DotwellKnownAssetlinksDotjsonRoute: DotwellKnownAssetlinksDotjsonRoute,
@@ -1206,6 +1247,7 @@ const rootRouteChildren: RootRouteChildren = {
   FrHowToDeleteDataRoute: FrHowToDeleteDataRoute,
   FrPolitiqueDeConfidentialiteRoute: FrPolitiqueDeConfidentialiteRoute,
   FrPrivacyPolicyRoute: FrPrivacyPolicyRoute,
+  FrStrobiRoute: FrStrobiRoute,
   NaveLanguageRoute: NaveLanguageRoute,
   ShareCardSplatRoute: ShareCardSplatRoute,
   SitemapsNameRoute: SitemapsNameRoute,

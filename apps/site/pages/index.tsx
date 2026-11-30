@@ -19,6 +19,8 @@ import {
 import ExploreMenu from '../features/resources/ExploreMenu'
 import { RESOURCE_SECTIONS, resourceSection } from '../features/resources/sections'
 import LandingDownloadChoices from '../features/download/LandingDownloadChoices'
+import StrobiHomeSection from '../features/strobi/StrobiHomeSection'
+import { STROBI_PATHS } from '../features/strobi/strobiMessages'
 import { webAppUrl } from '../lib/app-links'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
@@ -116,6 +118,7 @@ function LandingHeader({
         <div className="landing-nav__links">
           <a href="#parcours">{t('home.nav.journey')}</a>
           <a href="#univers">{t('home.nav.tools')}</a>
+          <SiteLink href={STROBI_PATHS[locale === 'fr' ? 'fr' : 'en']}>Strobi</SiteLink>
           <ExploreMenu />
           <SiteLink className="support-link" href={supportPath}>
             {t('support')}
@@ -1026,6 +1029,8 @@ export default function Home() {
         </div>
       </section>
 
+      <StrobiHomeSection language={locale} />
+
       <section className="worlds-section" id="univers" style={worldsCarouselStyle}>
         <Reveal className="section-heading">
           <h2>
@@ -1138,6 +1143,7 @@ export default function Home() {
         <p>{t('home.footer.line')}</p>
         <div>
           <a href={webAppUrl}>{t('home.cta.openApp')}</a>
+          <SiteLink href={STROBI_PATHS[locale]}>Strobi</SiteLink>
           <SiteLink href={supportPath}>{t('support')}</SiteLink>
           <a href="https://github.com/smontlouis/bible-strong" target="_blank" rel="noreferrer">
             GitHub

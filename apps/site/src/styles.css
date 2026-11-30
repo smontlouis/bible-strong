@@ -8,6 +8,7 @@
 @import './commentary-pages.css';
 @import './timeline-pages.css';
 @import './atlas-pages.css';
+@import './strobi-pages.css';
 @import './bible-introduction-pages.css';
 @theme inline {
   --color-background: var(--background);

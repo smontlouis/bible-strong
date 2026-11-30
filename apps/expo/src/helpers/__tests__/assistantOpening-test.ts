@@ -2,7 +2,7 @@ import { getDefaultStore } from 'jotai/vanilla'
 
 import {
   assistantOpeningAtom,
-  closedOpening,
+  defaultOpening,
   hasOpeningAccess,
   parseBetaUids,
   publishAssistantOpening,
@@ -15,8 +15,9 @@ it('accepts only complete Firebase uids from the list', () => {
   expect([...parseBetaUids(` ${tester},invalid uid,,${other} `)]).toEqual([tester, other])
 })
 
-it('lets no one in until Remote Config answers', () => {
-  expect(hasOpeningAccess(closedOpening, tester)).toBe(false)
+it('lets every signed-in account in until Remote Config answers', () => {
+  expect(hasOpeningAccess(defaultOpening, other)).toBe(true)
+  expect(hasOpeningAccess(defaultOpening, null)).toBe(false)
 })
 
 it('lets only the exact uids of the beta list in while it is closed', () => {

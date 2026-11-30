@@ -7,7 +7,6 @@ import { Image } from 'expo-image'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import { premiumStatusAtom } from '~features/premium/premiumStatus'
 import { usePremiumVisible } from '~features/premium/premiumVisibility'
-import BetaChip from '~features/study-assistant/BetaChip'
 import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 import { useAssistantAccessible } from '~features/study-assistant/assistantConfig'
 import { memo, useRef, type ComponentPropsWithRef as UIComponentProps } from 'react'
@@ -210,7 +209,6 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
               }
               trailing={
                 <HStack className="items-center gap-2">
-                  <BetaChip />
                   <FeatherIcon name="chevron-right" size={18} color="grey" />
                 </HStack>
               }

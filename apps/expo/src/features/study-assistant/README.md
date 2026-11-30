@@ -178,16 +178,16 @@ through the authenticated app remains a manual check after backend rollout.
 Entry: `AssistantLauncher.web.tsx`, mounted in `FullAppRuntime.web.tsx`. Uses `@assistant-ui/react` 0.15.21 AssistantModal/Thread/Composer primitives with a custom external-store runtime and the existing authenticated Worker SSE client.
 
 The assistant shows when `EXPO_PUBLIC_AI_API_URL` is set and Firebase Remote Config lets the
-account in (`~helpers/assistantOpening`): `assistant_open` shows it, with Premium, to every
-signed-in account; while it is `false`, only the uids of `beta_uids` (comma-separated) see
-them. Both are edited in the Firebase console and reach a running app at once, with no build;
-until Remote Config answers on a first start, they are hidden. This only hides the launcher,
+account in (`~helpers/assistantOpening`). It is open to everyone since 2026-11-30, and so is
+Premium: `assistant_open` is `true` and is the default before Remote Config answers. Setting it
+to `false` in the Firebase console hides both again at once, with no build, except for the uids
+of `beta_uids` (comma-separated). This only hides the launcher,
 the settings entry and Premium: it is not an authorization boundary. The Worker independently
 authenticates Firebase Auth and App Check and counts each account's questions.
 
-Beta, actions and opinions (2026-11-24, both presentations). While the assistant opens country by
-country it says it is in beta: a mark beside the conversation's title and on More's Strobi row
-(`BetaChip`), and a sentence on an empty conversation. Under each finished answer sits
+Actions and opinions (2026-11-24, both presentations). The beta mark went when Strobi opened to
+everyone (2026-11-30); an empty conversation still says, in one sentence, that Strobi can make
+mistakes. Under each finished answer sits
 assistant-ui's action bar (`AnswerActions`): copy, share (native), write the last answer again, and
 two thumbs. Copy and share send the answer without the links that only work in the conversation
 (`answerText.ts`), which is why the web copy button is ours and not the library's. Writing again is

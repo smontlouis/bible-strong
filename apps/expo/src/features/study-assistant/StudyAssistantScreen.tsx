@@ -28,7 +28,6 @@ import {
 } from './assistantSheetContext'
 import AssistantThread from './AssistantThread'
 import AssistantVerifyEmailCard from './AssistantVerifyEmailCard'
-import BetaChip from './BetaChip'
 import SourceExcerptSheet from './SourceExcerptSheet'
 import { useStrobiBubble } from './strobiBubble'
 import { feedbackDraftAtom } from './useAssistantFeedback'
@@ -89,14 +88,12 @@ function PageHeader() {
           </TouchableBox>
         )
       )}
-      {/* The title takes what it needs, so that the beta mark sits right after it. */}
       <HStack className="flex-1 items-center gap-2 pl-1">
         <Text accessibilityRole="header" className="shrink text-[16px] font-bold" numberOfLines={1}>
           {historyOpen
             ? t('assistant.modal.history')
             : current.title || t('assistant.modal.newChat')}
         </Text>
-        {!historyOpen && <BetaChip />}
       </HStack>
       <ThreadListPrimitive.New
         accessibilityLabel={t('assistant.new')}
