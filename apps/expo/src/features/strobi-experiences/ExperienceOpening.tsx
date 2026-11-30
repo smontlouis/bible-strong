@@ -58,12 +58,13 @@ function PassageWell({ passage }: { passage: ExperiencePassage }) {
 
 /**
  * Strobi's first message in an experience, written by the app: it stands at the top of the
- * conversation, above the reader's answers, with the passage they chose once they have.
+ * conversation, above the reader's answers, with the verse a Lectio or a prayer is about.
  */
 export function ExperienceOpening({ context }: { context: ReadingContext }) {
   const { t } = useTranslation()
   const id = experienceOf(context)
-  const passage = chosenPassage(context)
+  // Only a Lectio or a prayer shows its verse here; elsewhere the reader's answer names it.
+  const passage = id && getStrobiExperience(id).chooser ? chosenPassage(context) : null
   const read = usePassageText(passage, experienceLanguage(context))
   if (!id) return null
   const keys = experienceKeys(id)
