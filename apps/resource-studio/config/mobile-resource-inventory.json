@@ -738,6 +738,19 @@
     "strategy": "sqlite-import"
   },
   {
+    "id": "book-introductions",
+    "artifactUrl": "https://assets.bible-strong.app/databases/book-introductions.sqlite.zip",
+    "sources": [
+      {
+        "role": "canonical",
+        "sourceUrl": "https://assets.bible-strong.app/databases/book-introductions.sqlite",
+        "entry": "book-introductions.sqlite"
+      }
+    ],
+    "strategy": "archive-extract",
+    "resourceRevision": "book-introductions-5b23ee1e72b87bbf4882"
+  },
+  {
     "id": "database:abbott:en",
     "artifactUrl": "https://assets.bible-strong.app/commentaries/commentary-abbott-en.sqlite.zip",
     "sources": [
