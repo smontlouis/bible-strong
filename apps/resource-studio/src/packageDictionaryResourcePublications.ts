@@ -27,6 +27,7 @@ import {
   validateDictionaryDirectoryResourcePublication
 } from "./packageDictionaryDirectoryResourcePublication.js";
 import { validateStudyLinksResourcePublication } from "./packageStudyLinksResourcePublication.js";
+import { validateBookIntroductionsResourcePublication } from "./packageBookIntroductionsResourcePublication.js";
 import {
   assertResourcePublicationArtifact,
   decodeResourcePublicationEnvelope,
@@ -1021,16 +1022,21 @@ export async function synchronizeDictionaryCatalogContracts(
       ) as { identity?: { kind?: string } };
       if (
         candidate.identity?.kind === "dictionary-directory" ||
-        candidate.identity?.kind === "study-links"
+        candidate.identity?.kind === "study-links" ||
+        candidate.identity?.kind === "book-introductions"
       ) {
-        const isDirectory = candidate.identity.kind === "dictionary-directory";
-        const manifest = isDirectory
-          ? await validateDictionaryDirectoryResourcePublication(bundleDir)
-          : await validateStudyLinksResourcePublication(bundleDir);
-        const id = candidate.identity.kind;
-        const file = isDirectory
-          ? "dictionaries/dictionary-directory.sqlite.zip"
-          : "databases/study-links.sqlite.zip";
+        const kind = candidate.identity.kind;
+        const manifest =
+          kind === "dictionary-directory"
+            ? await validateDictionaryDirectoryResourcePublication(bundleDir)
+            : kind === "study-links"
+              ? await validateStudyLinksResourcePublication(bundleDir)
+              : await validateBookIntroductionsResourcePublication(bundleDir);
+        const id = kind;
+        const file =
+          kind === "dictionary-directory"
+            ? "dictionaries/dictionary-directory.sqlite.zip"
+            : `databases/${kind}.sqlite.zip`;
         const contentBytes = await zipEntryBytes(
           path.join(bundleDir, manifest.offlineArtifact.path),
           manifest.offlineArtifact.entry

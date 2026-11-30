@@ -16,17 +16,20 @@ import type { ReaderIntent } from '../../readerIntent/types'
 import BookIntroductionPage from '../BookIntroductionPage'
 import { ReaderIntentProvider } from '../useReaderIntent'
 
-// The French introductions the resource publishes (ADR-0121).
-const documents = readFileSync(
-  path.join(
-    __dirname,
-    '../../../../../../resource-studio/workflows/book-introductions/documents/book-introductions.fr.jsonl'
-  ),
-  'utf8'
-)
-  .split('\n')
-  .filter(Boolean)
-  .map(line => JSON.parse(line) as BookIntroductionDocument)
+// The introductions the resource publishes, in French and in English (ADR-0121).
+const readDocuments = (language: 'fr' | 'en') =>
+  readFileSync(
+    path.join(
+      __dirname,
+      `../../../../../../resource-studio/workflows/book-introductions/documents/book-introductions.${language}.jsonl`
+    ),
+    'utf8'
+  )
+    .split('\n')
+    .filter(Boolean)
+    .map(line => JSON.parse(line) as BookIntroductionDocument)
+const documents = readDocuments('fr')
+const englishDocuments = readDocuments('en')
 
 const colors = {
   default: '#101b35',
@@ -114,6 +117,14 @@ describe('the page of a Book introduction', () => {
   it('draws every French introduction without failing', () => {
     expect(documents).toHaveLength(66)
     for (const document of documents) {
+      render(viewOf(document, 21))
+      expect(text()).toContain(document.lead.slice(0, 30).replace(/"/g, '\\"'))
+    }
+  })
+
+  it('draws every English introduction without failing', () => {
+    expect(englishDocuments).toHaveLength(66)
+    for (const document of englishDocuments) {
       render(viewOf(document, 21))
       expect(text()).toContain(document.lead.slice(0, 30).replace(/"/g, '\\"'))
     }

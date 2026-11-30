@@ -40,5 +40,8 @@ yarn workspace @bible-strong/resource-studio resources:publication:book-introduc
 - `database` refuse un document que le domaine refuse, et un livre absent dans une des langues.
   `--languages fr` construit une seule langue, pour essayer.
 - La révision est une empreinte du contenu.
+- `resources:publication:dictionary sync-catalog --root <dossier>` inscrit le paquet au catalogue,
+  à l’inventaire et aux identifiants requis ; `<dossier>` contient le paquet dans un sous-dossier
+  `book-introductions`.
 - La suite suit le skill `resource-publication`. Elle inclut le chiffrement : l’app de bureau
   n’installe que des copies chiffrées.
