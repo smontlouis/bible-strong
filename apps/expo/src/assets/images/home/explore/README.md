@@ -1,10 +1,12 @@
 # Home « Explorer » illustrations
 
-Style `bible-strong-univers-v1`. Generated on 2026-10-19 with Codex's built-in `image_gen` (imagegen skill, `codex exec`), then trimmed and exported to WebP with alpha (420 px max, quality 85, alpha quality 90: enough for a 3x screen at the displayed size). Version 2: drawn in the hand of the new-tab series (library-reader and notes-writer as references).
+Style `bible-strong-peinture-v1` (`docs/design/painted-scenes.md`) since 2026-11-30: painted square scenes, cropped by the card (`contentFit="cover"`, faces kept in the upper part). They replaced the flat cut-outs of 2026-10-19 so the home shows a single illustration style next to « Avec Strobi ».
 
-- `courses-videos.webp`: periwinkle reader with round glasses looking at a tablet with a coral play triangle, open book in the other hand (Cours & vidéos).
-- `timeline.webp`: sage-green reader with round glasses following a timeline drawn on an unrolled scroll (La Chronologie biblique).
-- `meditations.webp`: amber reader with grey hair and closed eyes holding an open booklet, pale sun behind the shoulder (Recueils de méditations).
-- `bible-project.webp`: coral reader with round glasses holding an open book with a ribbon bookmark and raising a card of three ticked lines (Plan BibleProject). Added on 2026-11-12 with the `codex-imagegen` CLI (`edit`, same two references): the backend no longer returns alpha, so it was drawn on a flat chroma green and keyed with the imagegen skill's `remove_chroma_key.py` (`--auto-key border --soft-matte --despill --edge-contract 1`), then trimmed and exported like the others. Master and prompt in `output/imagegen/home-explore-2026-11-12/`.
+Generated with `codex-imagegen edit` and the reference grid `~/Projects/bible-strong/portraits/decors/reference-grid.png`, exported at 720 px, WebP quality 80. Masters, prompts and the rejected proposals stay local in `output/imagegen/explore-peinture-2026-11-30/` (ignored by git); the exact prompts are in `prompts.md` here.
 
-The palettes are choices for these cards, not official feature colors. Exact prompts: `prompts.md` here; transparent PNG masters stay local in `output/imagegen/home-explore-2026-10-19/` (ignored by git). References: `apps/expo/src/assets/images/new-tab/library-reader.webp` (character drawing) and `apps/expo/src/assets/images/new-tab/notes-writer.webp` (hands and shirt loops). All are decorative (empty alt).
+- `courses-videos.webp`: over the shoulder of a woman with a silver bob, at her kitchen table in the morning, watching a video lesson on Paul's journeys on a tablet (Cours & vidéos).
+- `timeline.webp`: an Ethiopian grandfather and his granddaughter following a long painted scroll of Bible history across a table (La Chronologie biblique).
+- `bible-project.webp`: a still life of three study books on a sunlit table, the BibleProject logo on the top cover, painted in from the logo file the owner supplied (Plan BibleProject).
+- `meditations.webp`: an elderly man with a white beard on a rock above a misty lake at sunrise, eyes closed, a small booklet in his hands (Recueils de méditations).
+
+All are decorative (empty alt).

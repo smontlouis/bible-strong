@@ -17,8 +17,9 @@ sits in `surface` cards with no border and no shadow. The daily card and the eve
 the hub's large radius (24); the other cards take 16, tiles 8, buttons and chips the pill. Rows
 grouped in one card (plans, the six counts, « Aller plus loin » on a phone) are separated by
 hairlines. Only the floating close button carries `floatingShadow`.
-The event card stays a deliberate dark feature card, and the Explorer illustrations keep the
-light tint they were drawn on.
+The event card stays a deliberate dark feature card. The Explorer cards carry painted scenes
+(`docs/design/painted-scenes.md`), cropped to the top of the card, with the title on the card's
+surface below.
 
 1. **Header**: date, greeting, and the avatar to the profile. On the wide Web home the
    sidebar already shows the account, so the command-palette search (`HomeSearch.web.tsx`,
@@ -45,7 +46,7 @@ light tint they were drawn on.
    (`ProfileStats home`), then the card album (`HomeCardCollection`: the last cards collected in
    a fan, how many the reader holds, the way into `/cards`, ADR-0090), then the sign-in prompt.
    The profile keeps the six cards.
-5. **Explorer**, what the app offers: the four illustrated cards (`HomeExploreGrid`), their
+5. **Explorer**, what the app offers: the four painted cards (`HomeExploreGrid`), their
    title alone on screen and their hint read aloud; then the **Un mot au hasard** part with
    random Greek, Hebrew, Nave and dictionary entries (`HomeDiscovery`). The home carries no
    shortcut per tab type: the new tab and the search already open each scoped search
@@ -81,13 +82,12 @@ one that works. The space left on each side of a large window is deliberate.
 
 | Content width | Change                                                                          |
 | ------------- | ------------------------------------------------------------------------------- |
-| < 520         | Phone layout: history entries and random words scroll horizontally              |
-| ≥ 520         | History entries and random words two by two, since a mouse cannot swipe the row |
+| < 520         | Phone layout: history entries, Explorer and random words scroll horizontally    |
+| ≥ 520         | History, Explorer and random words two by two, since a mouse cannot swipe a row |
 
-The six counts stay on two rows of three and the Explorer cards two by two at every width. From
-520 the Explorer card changes form: the tint fills the whole card (96 points), the illustration
-sits on its left and the title in its bottom right corner, in the light themes' ink since the
-tints stay light in every theme. A phone keeps the title under the tint, on the card's surface. The random words change form
+The six counts stay on two rows of three at every width. The Explorer cards keep one form: the
+painting above (124 points on a phone, in cards of 168 points that scroll; 150 points from 520,
+two by two) and the title under it. The random words change form
 at the same width: low cards of 76 points, the resource mark on the left, the word above its
 category and gloss, the shuffle button on the right, where a phone keeps cards of 148 points.
 

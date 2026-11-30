@@ -1,24 +1,71 @@
-# Home « Explorer » cards, v2 — same hand as the new-tab illustrations
+# Home « Explorer » paintings, 2026-11-30
 
-Generated 2026-10-19 with Codex built-in `image_gen` (imagegen skill), via `codex exec`.
-References attached to every prompt:
-- Image 1: apps/expo/src/assets/images/new-tab/library-reader.webp — character drawing reference (head, glasses, hair, monochrome body, line weight, waist crop).
-- Image 2: apps/expo/src/assets/images/new-tab/notes-writer.webp — hands, object and shirt-loop reference.
-The shared block reuses the generation prompt of the new-tab illustrations (apps/expo/src/assets/images/new-tab/README.md). Palettes are brief-specific choices, not official feature colors.
+Each prompt was sent to `codex-imagegen edit` with the reference grid as the only image, except the BibleProject still life, edited afterwards with the logo (second prompt).
 
-## Shared
-Create one production transparent PNG illustration for the Bible Strong home screen. Style identifier bible-strong-univers-v1. Image 1 and Image 2 are the existing new-tab illustrations of the same series: match their drawing hand exactly — same head and face construction, same round glasses, same hair treatment in a darker shade of the body color, same generous rounded shoulders and torso, same thin midnight-blue detail lines with rounded ends, same small loop motif on the shirt. Do not copy their scene or pose. Large rounded flat color masses, symbolic monochromatic skin and clothing sharing one color family, expressive coherent hands, simple warm face, fine midnight-blue detail lines on hands/face/objects but NO systematic outer outline around the silhouette. Clean flat fills with no gradient, no 3D, no texture. Transparent background with genuine alpha, no checkerboard or baked-in white/black background, no scenery, text, labels, logo or watermark. Isolated waist-up character, one readable action, cream pages with sparse fine strokes only. Keep all hands, hair and objects within frame with 4% transparent margin; clean baseline crop at the waist is intentional. Square canvas.
+## cours-2
 
-## cours-videos
-A PERIWINKLE BLUE reader with short curly deep-blue hair and round glasses holds a small tablet up with one hand; the tablet screen is plain cream with one rounded coral play triangle, nothing else. The other hand rests on an open cream book against the chest. Curious, delighted expression looking at the screen.
+```text
+The attached image is a grid of character close-ups from one animated series. Use it only as a style reference for its painterly rendering, and create one single new image, not a grid: one painted frame from the same series.
 
-## chronologie
-A SAGE GREEN reader with dark green hair in a low ponytail and round glasses traces with one finger along a cream paper scroll unrolled in front of the torso; the scroll shows one gently curving line with four small ochre dots, no writing. The other hand holds the end of the scroll. Focused, pleased expression.
+The moment: Over-the-shoulder shot: a woman with a short silver bob and a green sweater, seen from behind, sits at a kitchen table in the morning watching a video lesson on a tablet propped against a teapot. The tablet screen shows a painted animated map of Paul's journeys across the Mediterranean with dotted sea routes and a thin progress bar at the bottom, no letters. An open Bible lies beside the tablet.
+
+Composition: a square frame with one clear subject in the central third of the image, readable even at thumbnail size: strong silhouettes, one large simple shape against a calmer background, real depth. Camera just behind the woman's left shoulder, her shoulder and hair large in the near right, the tablet in the centre.
+
+Rendering: match the reference. Sculpted, angular faces painted with clean graphic planes, strong stylized features, large expressive eyes with defined lids, thick graphic eyebrows, painted skin with subtle texture and colorized shadows, hair as large painted masses with a few selective strands. The scenery has bold graphic shapes and visible brushwork, like the background paintings of the same series, not a realistic matte painting. Light: soft morning daylight from a window, warm kitchen tones, cool screen glow. Atmospheric perspective gives depth.
+
+This is today's world, painted as if it were part of the series: plain contemporary clothes, no brands. Do not copy any character from the grid. Hands are relaxed, closed or partly hidden. No text, letters, inscriptions, logo, watermark or signature, no halo.
+```
+
+## chrono-2
+
+```text
+The attached image is a grid of character close-ups from one animated series. Use it only as a style reference for its painterly rendering, and create one single new image, not a grid: one painted frame from the same series.
+
+The moment: A grandfather of Ethiopian heritage with a grey beard and his young granddaughter lean over a very long cream parchment scroll unrolled across a big wooden table, from one end of the frame to the other. Along the scroll run small painted vignettes like a story strip: Noah's ark, the burning bush, the walls of Jericho, the temple, a manger, three crosses, an empty tomb, no letters. The girl follows the scroll with her finger, amazed; the grandfather smiles.
+
+Composition: a square frame with one clear subject in the central third of the image, readable even at thumbnail size: strong silhouettes, one large simple shape against a calmer background, real depth. Slightly high three-quarter view along the scroll receding into depth, the two faces in the centre third.
+
+Rendering: match the reference. Sculpted, angular faces painted with clean graphic planes, strong stylized features, large expressive eyes with defined lids, thick graphic eyebrows, painted skin with subtle texture and colorized shadows, hair as large painted masses with a few selective strands. The scenery has bold graphic shapes and visible brushwork, like the background paintings of the same series, not a realistic matte painting. Light: warm afternoon light from a side window, golden parchment, soft violet shadows. Atmospheric perspective gives depth.
+
+This is today's world, painted as if it were part of the series: plain contemporary clothes, no brands. Do not copy any character from the grid. Hands are relaxed, closed or partly hidden. No text, letters, inscriptions, logo, watermark or signature, no halo.
+```
+
+## bp-1
+
+```text
+The attached image is a grid of character close-ups from one animated series. Use it only as a style reference for its painterly rendering, and create one single new image, not a grid: one painted frame from the same series.
+
+The moment: A still life without people: on a sunlit wooden table lie a neat stack of three slim matching study books with plain matte covers in deep teal, cream and coral, each cover with one simple empty rounded white label area in the centre, no letters. Beside them an open book with handwritten notes in the margins, a pencil, reading glasses and a cup of coffee, a ribbon bookmark hanging over the edge of the table.
+
+Composition: a square frame with one clear subject in the central third of the image, readable even at thumbnail size: strong silhouettes, one large simple shape against a calmer background, real depth. Eye level, close three-quarter view of the stack of books in the centre third, the table edge in the foreground, a soft blurred room behind.
+
+Rendering: match the reference. The scenery has bold graphic shapes and visible brushwork, like the background paintings of the same series, not a realistic matte painting. Light: warm morning sun across the table, long soft shadows, cosy cream and teal tones. Atmospheric perspective gives depth.
+
+This is today's world, painted as if it were part of the series: plain contemporary clothes, no brands. No people in this frame. No text, letters, inscriptions, logo, watermark or signature, no halo.
+```
+
+## bp-logo
+
+```text
+Image 1 is a finished painting. Keep this painting exactly as it is: same table, same books, same colours, same light, same brushwork, same framing. Change one thing only.
+
+Image 2 is the official logo of The Bible Project: a light-blue block logo with the words "the BIBLE PROJECT" in white, in three rectangles, the bottom one with a speech-bubble tail.
+
+The change: on the deep teal cover of the top book of the stack, replace the empty rounded white label with the logo of Image 2, printed on the cover, following the cover's perspective and lying flat on it, about two thirds of the cover's width, centred. Copy the logo exactly: same shapes, same proportions, same lettering "the", "BIBLE", "PROJECT", light blue #22c0e0 blocks with white letters. Paint it with the same light and slight brush texture as the rest of the cover, so it looks printed on the book, not pasted on top. On the two books below, also replace each small empty white label on the spine with a tiny light-blue rectangle, no letters.
+
+Do not add any other text or letters anywhere.
+```
 
 ## meditations
-A WARM AMBER reader with a soft grey-white short bob and round glasses holds a small open cream booklet in both hands close to the chest, eyes gently closed, peaceful smile; a pale yellow rounded sun disk rises just behind one shoulder as the only other shape.
 
-## bible-project (2026-11-12, `codex-imagegen edit`)
-Shared block with the transparent background replaced by: « Background: one perfectly flat, uniform pure chroma green #00FF00 filling the whole canvas edge to edge, used only as a key to be removed afterwards: no shadow, no gradient, no texture, no green anywhere in the subject, crisp subject edges, » (keyed out afterwards).
+```text
+The attached image is a grid of character close-ups from one animated series. Use it only as a style reference for its painterly rendering, and create one single new image, not a grid: one painted frame from the same series.
 
-A WARM CORAL (terracotta-leaning) reader with short wavy dark-rust hair and round glasses holds a thick open cream book against the chest with one hand, a thin coral ribbon bookmark hanging from it. The other hand holds up, beside the head, a small cream card showing a reading plan: three short rows, each a small rounded check mark followed by one plain stroke, no writing. Encouraged, quietly happy expression looking at the card. The character leans slightly so the raised card sits on the right side of the frame, like a held-up tablet.
+The moment: An elderly Black man with a white beard and a flat cap sits on a large rock above a misty lake valley at sunrise, a small open booklet in his hands. His eyes are closed, his face lifted slightly toward the light, deeply peaceful.
+
+Composition: a square frame with one clear subject in the central third of the image, readable even at thumbnail size: strong silhouettes, one large simple shape against a calmer background, real depth. Eye level, a three-quarter view of the man on the rock in the centre third, the valley and lake opening wide behind him.
+
+Rendering: match the reference. Sculpted, angular faces painted with clean graphic planes, strong stylized features, large expressive eyes with defined lids, thick graphic eyebrows, painted skin with subtle texture and colorized shadows, hair as large painted masses with a few selective strands. The scenery has bold graphic shapes and visible brushwork, like the background paintings of the same series, not a realistic matte painting. Light: first sunrise light, pale gold sky over violet hills and silver mist on the lake. Atmospheric perspective gives depth.
+
+This is today's world, painted as if it were part of the series: plain contemporary clothes, no brands. Do not copy any character from the grid. Hands are relaxed, closed or partly hidden. No text, letters, inscriptions, logo, watermark or signature, no halo.
+```
