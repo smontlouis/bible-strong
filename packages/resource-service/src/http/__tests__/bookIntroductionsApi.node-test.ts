@@ -28,9 +28,10 @@ const document = {
   },
   outline: [{ start: { chapter: 1, verse: 1 }, title: 'Salut', summary: 'L’ancien salue Gaïus.' }],
   themes: [{ title: 'La vérité', text: 'Elle se voit.', chapters: [{ book: 64, chapter: 1 }] }],
-  people: ['Gaius@3Jn.1.1'],
+  people: [{ id: 'Gaius@3Jn.1.1', name: 'Gaïus' }],
   places: [],
   events: [],
+  writing: null,
   hero: null,
   reflection: null,
 }

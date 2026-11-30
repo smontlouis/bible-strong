@@ -7,8 +7,9 @@ import * as Schema from 'effect/Schema'
  *
  * One document per book and language. Verse positions (the outline's starts, the quote of the
  * book's own purpose) are in the `org` numbering, as every verse key the resources exchange; the
- * text itself numbers no verse. People, places and events are named by their identities (entity
- * uniqueNames, timeline slugs) and resolved by the reader, who hides an identity it does not know.
+ * text itself numbers no verse. People, places and events carry their identities (entity
+ * uniqueNames, timeline slugs), for their pictures and pages, and their names in the document's
+ * language, so that an introduction reads alone, offline as on the site.
  */
 export const BOOK_INTRODUCTION_VERSION = 'book-intro-1'
 
@@ -65,14 +66,23 @@ export const BookIntroductionDocument = Schema.Struct({
       chapters: Schema.Array(Schema.Struct({ book: BookNumber, chapter: Chapter })),
     })
   ),
-  /** Entity uniqueNames, most important first. */
-  people: Schema.Array(Text),
-  /** Entity uniqueNames of places. */
-  places: Schema.Array(Text),
-  /** Timeline event slugs, for the book's own time only (never a prophecy's dates). */
-  events: Schema.Array(Text),
+  /** People by entity uniqueName, with their name in the document's language, most important first. */
+  people: Schema.Array(Schema.Struct({ id: Text, name: Text })),
+  /** Places by entity uniqueName, with their name. */
+  places: Schema.Array(Schema.Struct({ id: Text, name: Text })),
+  /**
+   * Timeline events of the book's own time (never a prophecy's dates), in the timeline's order, with
+   * their title, their dates as the timeline writes them and the first chapter of the book they cite.
+   */
+  events: Schema.Array(
+    Schema.Struct({ slug: Text, title: Text, dates: Text, chapter: Chapter })
+  ),
+  /** The timeline's event dating the writing of the book, when it has one. */
+  writing: Schema.NullOr(Schema.Struct({ slug: Text, title: Text, dates: Text })),
   /** The painting that opens the page, or none (the page opens on the colour of its part). */
-  hero: Schema.NullOr(Schema.Struct({ kind: Schema.Literal('place', 'event'), id: Text })),
+  hero: Schema.NullOr(
+    Schema.Struct({ kind: Schema.Literal('place', 'event'), id: Text, label: Text })
+  ),
   reflection: Schema.NullOr(Text),
 })
 export type BookIntroductionDocument = typeof BookIntroductionDocument.Type

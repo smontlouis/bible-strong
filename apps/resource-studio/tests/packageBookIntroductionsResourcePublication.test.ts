@@ -47,9 +47,10 @@ const document = (book: number, language: "fr" | "en") => ({
       chapters: [{ book, chapter: 1 }]
     }
   ],
-  people: ["Gaius@3Jn.1.1"],
+  people: [{ id: "Gaius@3Jn.1.1", name: "Gaïus" }],
   places: [],
   events: [],
+  writing: null,
   hero: null,
   reflection: "Quelle place votre table peut-elle faire ?"
 });

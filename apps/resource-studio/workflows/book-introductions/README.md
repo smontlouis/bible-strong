@@ -8,7 +8,7 @@ L’introduction d’un livre se lit avant son premier chapitre (ADR-0121). Elle
 - les personnages, lieux et événements qui comptent ;
 - une question pour méditer.
 
-`data/book-introductions.<langue>.jsonl` contient un document par livre, au format
+`documents/book-introductions.<langue>.jsonl` contient un document par livre, au format
 `BookIntroductionDocument` de `@bible-strong/resource-domain`.
 
 ## D’où viennent les documents
@@ -30,7 +30,7 @@ qu’un ensemble complet : chaque livre dans chaque langue.
 
 ```bash
 yarn workspace @bible-strong/resource-studio resources:publication:book-introductions database \
-  --data "$PWD/apps/resource-studio/workflows/book-introductions/data" \
+  --data "$PWD/apps/resource-studio/workflows/book-introductions/documents" \
   --output "$PWD/apps/resource-studio/outputs/book-introductions/book-introductions.sqlite"
 yarn workspace @bible-strong/resource-studio resources:publication:book-introductions \
   --sqlite "$PWD/apps/resource-studio/outputs/book-introductions/book-introductions.sqlite" \

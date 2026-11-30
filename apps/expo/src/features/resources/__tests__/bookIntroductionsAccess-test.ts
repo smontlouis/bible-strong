@@ -21,6 +21,7 @@ const introduction = {
   people: [],
   places: [],
   events: [],
+  writing: null,
   hero: null,
   reflection: null,
 }
