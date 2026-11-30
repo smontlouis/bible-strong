@@ -14,6 +14,12 @@ import {
 } from '~features/bookIntroduction/bookIntroductionView'
 import type { ReaderIntent } from '../../readerIntent/types'
 import BookIntroductionPage from '../BookIntroductionPage'
+
+// Strobi's head is the app's avatar, drawn natively: the page only needs it to be there.
+jest.mock('~features/study-assistant/StrobiAvatar', () => ({
+  __esModule: true,
+  default: () => null,
+}))
 import { ReaderIntentProvider } from '../useReaderIntent'
 
 // The introductions the resource publishes, in French and in English (ADR-0121).
@@ -157,5 +163,25 @@ describe('the page of a Book introduction', () => {
     })
     await act(async () => buttons.at(-1)!.props.onClick())
     expect(intents).toContainEqual({ kind: 'next-chapter' })
+  })
+
+  it('lets « Pour méditer » open Strobi only for whoever sees the assistant', async () => {
+    const mark = documents.find(document => document.book === 41)!
+    expect(mark.reflection).toBeTruthy()
+    type Node = { children: (Node | string)[] }
+    const textOf = (node: Node): string =>
+      node.children.map(child => (typeof child === 'string' ? child : textOf(child))).join('')
+    const reflectionButton = () =>
+      renderer!.root
+        .findAllByType('button')
+        .find(button => textOf(button as unknown as Node).includes(mark.reflection!))
+
+    render(viewOf(mark, 16))
+    expect(reflectionButton()).toBeUndefined()
+
+    const view = viewOf(mark, 16)
+    render(view.status === 'ready' ? { ...view, askStrobi: true } : view)
+    await act(async () => reflectionButton()!.props.onClick())
+    expect(intents).toContainEqual({ kind: 'ask-book-reflection' })
   })
 })

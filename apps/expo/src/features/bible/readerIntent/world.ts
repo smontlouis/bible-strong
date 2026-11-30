@@ -106,6 +106,8 @@ export type ReaderPresentation =
   | { kind: 'verse-sheet' }
   /** Strobi's introduction of the chapter read. */
   | { kind: 'chapter-intro' }
+  /** Strobi on the question that ends a Book introduction. */
+  | { kind: 'book-reflection' }
 
 export type Reader = {
   now(): ReaderSnapshot

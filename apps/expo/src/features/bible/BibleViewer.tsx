@@ -67,6 +67,8 @@ import {
 } from '~features/study-assistant/chapterIntro'
 
 import VerseSheetSheet, { type VerseSheetRequest } from '~features/study-assistant/VerseSheetSheet'
+import { requestAssistantConversation } from '~features/study-assistant/assistantLaunch'
+import { bookReflectionContext } from '~features/bookIntroduction/bookReflectionContext'
 import { type SheetRef } from '~common/sheet'
 import type { Bookmark } from '~common/types'
 import { BibleResource, SelectedCode, Verse, VerseIds } from '~common/types'
@@ -1691,6 +1693,15 @@ const BibleViewer = ({
         case 'chapter-intro':
           if (introTarget) void openChapterIntro(introTarget)
           return
+        case 'book-reflection': {
+          // A conversation opens on the question, and the reader answers it: nothing is sent.
+          const context =
+            assistantShown && bookIntroductionView?.status === 'ready'
+              ? bookReflectionContext(bible, bookIntroductionView)
+              : null
+          if (context) requestAssistantConversation(context, context.label)
+          return
+        }
       }
     },
   }
@@ -1757,7 +1768,10 @@ const BibleViewer = ({
     focusStudy,
     focusStudyTranslations,
     chapterIntroduction: introTarget ? t('chapterIntro.button') : undefined,
-    bookIntroduction: bookIntroductionView,
+    bookIntroduction:
+      bookIntroductionView?.status === 'ready'
+        ? { ...bookIntroductionView, askStrobi: assistantShown }
+        : bookIntroductionView,
     chapterEntityModuleStatus,
     chapterEntityDownloadState,
     isFormSheet,

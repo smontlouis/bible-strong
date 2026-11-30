@@ -3280,6 +3280,7 @@
   "bookIntroduction.yearsLater": "about {{years}} years later",
   "bookIntroduction.themes": "Themes",
   "bookIntroduction.reflection": "To ponder",
+  "bookIntroduction.askStrobi": "Talk it over with Strobi",
   "bookIntroduction.start": "Start {{chapter}}",
   "bookIntroduction.failed": "The introduction could not be loaded.",
   "bookIntroduction.missing": "This book has no introduction yet.",

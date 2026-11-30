@@ -86,6 +86,7 @@ export const useBookIntroductionView = (
     yearsLater: t('bookIntroduction.yearsLater', { years: '{years}' }),
     themes: t('bookIntroduction.themes'),
     reflection: t('bookIntroduction.reflection'),
+    askStrobi: t('bookIntroduction.askStrobi'),
     start: t('bookIntroduction.start', { chapter: `${bookName} 1` }),
     retry: t('Réessayer'),
     failed: t('bookIntroduction.failed'),

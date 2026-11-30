@@ -5,6 +5,7 @@ import {
   getOutlineRanges,
   type BookIntroductionView,
 } from '~features/bookIntroduction/bookIntroductionView'
+import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 import type { RootStyles } from './BibleDOMWrapper'
 import { INTERFACE_FONT } from './interfaceFont'
 import { scaleFontSize } from './scaleFontSize'
@@ -15,6 +16,10 @@ type Theme = RootStyles['settings']['colors'][keyof RootStyles['settings']['colo
 
 // One vertical rhythm for the whole page; horizontal swipes stay the reader's, so nothing here
 // scrolls sideways (ADR-0121).
+// The reader's container keeps 15px on each side: a band that runs to the screen's edges goes out
+// by exactly that much, or the page grows wider than the screen and slides sideways.
+const BLEED = 15
+
 const Page = styled('article')({
   display: 'flex',
   flexDirection: 'column',
@@ -86,7 +91,7 @@ function Opening({ settings, view }: RootStyles & { view: ReadyView }) {
   const colors = settings.colors[settings.theme]
   const hero = view.hero
   return (
-    <header style={{ position: 'relative', margin: '0 -20px' }}>
+    <header style={{ position: 'relative', margin: `0 -${BLEED}px` }}>
       {hero?.picture ? (
         <div style={{ position: 'relative' }}>
           <Picture
@@ -101,21 +106,6 @@ function Opening({ settings, view }: RootStyles & { view: ReadyView }) {
               background: `linear-gradient(to bottom, transparent 40%, ${colors.reverse} 98%)`,
             }}
           />
-          <span
-            style={{
-              position: 'absolute',
-              right: 12,
-              top: 12,
-              fontFamily: INTERFACE_FONT,
-              fontSize: 11.5,
-              color: '#fff',
-              background: 'rgba(14, 21, 33, .45)',
-              padding: '3px 9px',
-              borderRadius: 999,
-            }}
-          >
-            {hero.caption}
-          </span>
         </div>
       ) : (
         <div style={{ height: 160, background: view.colors.ground }} />
@@ -124,7 +114,7 @@ function Opening({ settings, view }: RootStyles & { view: ReadyView }) {
         style={{
           position: 'relative',
           marginTop: hero?.picture ? -120 : -60,
-          padding: '0 20px',
+          padding: `0 ${BLEED}px`,
           display: 'grid',
           gap: 6,
         }}
@@ -787,8 +777,8 @@ function Timeline({
       style={{
         background: view.colors.ground,
         color: view.colors.ink,
-        margin: '0 -20px',
-        padding: '28px 20px 26px',
+        margin: `0 -${BLEED}px`,
+        padding: `28px ${BLEED}px 26px`,
       }}
     >
       <Label $color={view.colors.ink} $size={12}>
@@ -812,8 +802,8 @@ function Timeline({
             top: 'var(--header-height, 0px)',
             zIndex: 2,
             background: view.colors.ground,
-            margin: '14px -20px 0',
-            padding: '10px 20px',
+            margin: `14px -${BLEED}px 0`,
+            padding: `10px ${BLEED}px`,
             boxShadow: '0 10px 14px -14px rgba(0,0,0,.45)',
           }}
         >
@@ -992,9 +982,11 @@ function Timeline({
                     >
                       {event.title}
                     </span>
-                    <Chip color={colors.primary} background={colors.lightPrimary}>
-                      {`${view.bookName} ${event.chapter}`}
-                    </Chip>
+                    <span style={{ justifySelf: 'start' }}>
+                      <Chip color={colors.primary} background={colors.lightPrimary}>
+                        {`${view.bookName} ${event.chapter}`}
+                      </Chip>
+                    </span>
                   </span>
                 </button>
               </div>
@@ -1008,6 +1000,76 @@ function Timeline({
         </TextButton>
       </div>
     </section>
+  )
+}
+
+/**
+ * « Pour méditer »: the question that ends the introduction. For whoever sees the assistant, Strobi
+ * asks it, and the whole block opens a conversation on it; the reader writes the answer.
+ */
+function Reflection({
+  settings,
+  view,
+  question,
+}: RootStyles & { view: ReadyView; question: string }) {
+  const colors = settings.colors[settings.theme]
+  const send = useReaderIntent()
+  const content = (
+    <>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        {view.askStrobi && (
+          <StrobiAvatar animation="idle" size={26} face="happy" lookAt={null} still />
+        )}
+        <Label $color={colors.link} $size={12}>
+          {view.labels.reflection}
+        </Label>
+      </span>
+      <span
+        style={{
+          display: 'block',
+          fontFamily: settings.fontFamily,
+          fontSize: 18,
+          lineHeight: 1.6,
+          color: colors.default,
+        }}
+      >
+        {question}
+      </span>
+      {view.askStrobi && (
+        <span
+          style={{
+            justifySelf: 'start',
+            fontFamily: INTERFACE_FONT,
+            fontSize: 14,
+            fontWeight: 600,
+            color: colors.link,
+          }}
+        >
+          {view.labels.askStrobi} →
+        </span>
+      )}
+    </>
+  )
+  const style: React.CSSProperties = {
+    padding: 18,
+    display: 'grid',
+    gap: 10,
+    background: colors.lightPrimary,
+    borderRadius: 16,
+    border: 0,
+    textAlign: 'left',
+    width: '100%',
+  }
+  return view.askStrobi ? (
+    <button
+      type="button"
+      onClick={() => void send({ kind: 'ask-book-reflection' })}
+      style={{ ...style, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}
+    >
+      {content}
+    </button>
+  ) : (
+    <div style={style}>{content}</div>
   )
 }
 
@@ -1147,30 +1209,7 @@ export default function BookIntroductionPage({
       <Timeline settings={settings} view={view} timelineRef={timelineRef} onWhen={toWhen} />
       <Themes settings={settings} view={view} />
       {view.document.reflection && (
-        <div
-          style={{
-            padding: 18,
-            display: 'grid',
-            gap: 10,
-            background: colors.lightPrimary,
-            borderRadius: 16,
-          }}
-        >
-          <Label $color={colors.link} $size={12}>
-            {view.labels.reflection}
-          </Label>
-          <p
-            style={{
-              margin: 0,
-              fontFamily: settings.fontFamily,
-              fontSize: 18,
-              lineHeight: 1.6,
-              color: colors.default,
-            }}
-          >
-            {view.document.reflection}
-          </p>
-        </div>
+        <Reflection settings={settings} view={view} question={view.document.reflection} />
       )}
       <button
         type="button"

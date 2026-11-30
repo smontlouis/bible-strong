@@ -35,6 +35,7 @@ export type BookIntroductionLabels = {
   yearsLater: string
   themes: string
   reflection: string
+  askStrobi: string
   start: string
   retry: string
   failed: string
@@ -72,6 +73,8 @@ export type BookIntroductionView =
       quote: { text: string; reference: string } | null
       /** The first chapter, where the page leads: « Jean 1 ». */
       firstChapterLabel: string
+      /** « Pour méditer » opens Strobi on its question, for whoever sees the assistant. */
+      askStrobi?: boolean
     }
 
 /** The events of an introduction, in the order of time, dated for the reader. */

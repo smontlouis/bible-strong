@@ -3308,6 +3308,7 @@
   "bookIntroduction.yearsLater": "environ {{years}} ans plus tard",
   "bookIntroduction.themes": "Les thèmes",
   "bookIntroduction.reflection": "Pour méditer",
+  "bookIntroduction.askStrobi": "En parler avec Strobi",
   "bookIntroduction.start": "Commencer {{chapter}}",
   "bookIntroduction.failed": "L’introduction n’a pas pu être chargée.",
   "bookIntroduction.missing": "Ce livre n’a pas encore d’introduction.",

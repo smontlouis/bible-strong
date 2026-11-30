@@ -202,6 +202,11 @@ export type StudyIntent =
   | { kind: 'open-verse-sheet' }
   /** Strobi's introduction of the chapter, from the head of the chapter (2026-11-29). */
   | { kind: 'open-chapter-intro' }
+  /**
+   * Strobi on the question « Pour méditer » of a Book introduction (ADR-0121): a conversation opens
+   * on it, and the reader answers; nothing is sent for them.
+   */
+  | { kind: 'ask-book-reflection' }
 
 export type ReaderIntent =
   | ReadingIntent
