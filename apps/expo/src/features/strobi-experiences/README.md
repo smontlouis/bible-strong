@@ -1,17 +1,17 @@
 # « Avec Strobi »
 
 Eight preset Strobi conversations (2026-11-30), opened from painted cards: a row on the home,
-right under the day, and the catalogue « Tout voir » (`/strobi-experiences`). The shared spec,
+after the reader's library, and the catalogue « Tout voir » (`/strobi-experiences`). The shared spec,
 with the Worker, is `output/strobi-experiences/SPEC.md` (local); the validated prototype sits
 beside it.
 
-| id | Family | Opening answers |
-| --- | --- | --- |
-| `lectio-divina`, `pray-passage` | devotion | the verse chooser |
-| `encouragement` | devotion | three situations |
-| `compare-translations`, `debated-point` | study | three passages or questions |
-| `prepare-sermon`, `lead-group` | teaching | two passages, « Mon passage » |
-| `tell-children` | teaching | three stories with an age |
+| id                                      | Family   | Opening answers               |
+| --------------------------------------- | -------- | ----------------------------- |
+| `lectio-divina`, `pray-passage`         | devotion | the verse chooser             |
+| `encouragement`                         | devotion | three situations              |
+| `compare-translations`, `debated-point` | study    | three passages or questions   |
+| `prepare-sermon`, `lead-group`          | teaching | two passages, « Mon passage » |
+| `tell-children`                         | teaching | three stories with an age     |
 
 Ids are stable and never translated; the words live in i18n under `strobiExperiences.*`, the
 paintings in `~assets/images/strobi-experiences/` (README and prompts there).

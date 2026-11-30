@@ -19,7 +19,7 @@ const WIDE_ART_HEIGHT = 150
 export const STROBI_EXPERIENCES_PATH = '/strobi-experiences'
 
 /**
- * « Avec Strobi » on the home, right under the day: four experiences, then the way to all eight.
+ * « Avec Strobi » on the home, after the reader's library: four experiences, then the way to all eight.
  * Shown to the readers who see Strobi (Remote Config `assistant_open`, like the rest of Strobi).
  */
 export default function HomeStrobiExperiences() {

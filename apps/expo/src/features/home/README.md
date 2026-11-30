@@ -33,10 +33,6 @@ surface below.
    points at least, so the sections below move when a day needs more room. The wide Web home
    pages through the same days with previous/next buttons and dots and animates the card height
    (`HomeToday.web.tsx`, `AnimatedVerseHeight.web.tsx`).
-   Right under the day, **Avec Strobi** (`HomeStrobiExperiences`, `src/features/strobi-experiences/`):
-   four painted experience cards and a « Tout voir » tile in a row that scrolls, two by two from
-   520 points with the title's « Tout voir » alone; only for the readers who see Strobi
-   (`useAssistantAccessible`). On the wide Web home it stays in the left column, under the day.
 3. **Reprendre**, the work in progress, right after the day (`HomeResumeSection`): the latest
    History entries (« Tout voir » on the title opens the full History), then the **Mes plans**
    part (followed reading plans, or an invitation to the catalogue). While the history is
@@ -46,6 +42,11 @@ surface below.
    leads to the catalogue, not to all the reader's plans, so it keeps its own wording; it only
    joins real plans, since the invitation already opens the catalogue. Title actions are verbs,
    never a second noun beside the title.
+   Then **Avec Strobi** (`HomeStrobiExperiences`, `src/features/strobi-experiences/`), after
+   the reader's library on a phone and between Reprendre and Explorer in the scrolling column of
+   the wide Web home: four painted experience cards and a « Tout voir » tile in a row that
+   scrolls, two by two from 520 points with the title's « Tout voir » alone; only for the
+   readers who see Strobi (`useAssistantAccessible`).
 4. **Ma bibliothèque**, what belongs to the reader: the six counts in one card
    (`ProfileStats home`), then the card album (`HomeCardCollection`: the last cards collected in
    a fan, how many the reader holds, the way into `/cards`, ADR-0090), then the sign-in prompt.

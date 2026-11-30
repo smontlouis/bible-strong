@@ -91,8 +91,6 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
       {/* The day needs no title: the date of the header already says it. */}
       <Box className="h-[12px]" />
       <HomeToday />
-      {/* Strobi's experiences, right under the day, for the readers who see Strobi. */}
-      <HomeStrobiExperiences />
       <HomeSectionTitle title={t('home.myLibrary')} />
       <ProfileStats home />
       <HomeCardCollection />
@@ -102,6 +100,9 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
   const flow = (
     <>
       <HomeResumeSection />
+      {/* Strobi's experiences, after the reader's library and beside Explorer, for the readers
+          who see Strobi. In a wide window they sit in the scrolling column. */}
+      <HomeStrobiExperiences />
       {showBelow && (
         <>
           <HomeSectionTitle title={t('home.explore')} />

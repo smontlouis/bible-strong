@@ -29,7 +29,7 @@ it('holds the eight experiences of the spec, in three families', () => {
     'lectio-divina',
     'encouragement',
     'debated-point',
-    'prepare-sermon',
+    'tell-children',
   ])
   expect(FEATURED_EXPERIENCE_ID).toBe('lectio-divina')
   expect(isStrobiExperienceId('lectio-divina')).toBe(true)

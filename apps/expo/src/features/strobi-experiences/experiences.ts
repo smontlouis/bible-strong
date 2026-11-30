@@ -101,7 +101,7 @@ export const HOME_EXPERIENCE_IDS: readonly StrobiExperienceId[] = [
   'lectio-divina',
   'encouragement',
   'debated-point',
-  'prepare-sermon',
+  'tell-children',
 ]
 
 /** The catalogue's « À la une ». */
