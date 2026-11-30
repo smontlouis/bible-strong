@@ -18,8 +18,8 @@ export type AnswerPart =
   | { strong: string }
   | { verse: { book: number; chapter: number; verse: number; label: string } }
 
-/** What Strobi plays beside a card: a state of the avatars' catalogue. */
-export type StrobiCard = { state: string; title: string; body: string }
+/** One thing Strobi does, said in a label, and the state of the catalogue it plays for it. */
+export type StrobiScene = { state: string; label: string }
 
 type StrobiMessages = {
   meta: { title: string; description: string }
@@ -43,11 +43,11 @@ type StrobiMessages = {
     again: string
     caution: string
   }
-  abilities: { title: string; body: string; cards: StrobiCard[] }
+  abilities: { title: string; body: string; scenes: StrobiScene[] }
   reading: {
     title: string
     body: string
-    cards: StrobiCard[]
+    scenes: StrobiScene[]
     example: string
   }
   plans: {
@@ -102,63 +102,23 @@ const MESSAGES: Record<ResourceLanguage, StrobiMessages> = {
     abilities: {
       title: 'Il étudie avec vous',
       body: 'Strobi ne remplace pas votre lecture. Il l’accompagne, avec ce que Bible Strong contient.',
-      cards: [
-        {
-          state: 'searching',
-          title: 'Il cherche dans votre bibliothèque',
-          body: 'Dictionnaires, commentaires, thèmes et numéros Strong.',
-        },
-        {
-          state: 'reading',
-          title: 'Il cite votre Bible',
-          body: 'Le texte biblique qu’il cite vient toujours de votre version.',
-        },
-        {
-          state: 'approving',
-          title: 'Il montre ses sources',
-          body: 'Chaque réponse dit d’où elle vient, pour que vous puissiez vérifier.',
-        },
-        {
-          state: 'curious',
-          title: 'Il présente les compréhensions',
-          body: 'Sur les points débattus entre chrétiens, il expose les lectures sans trancher à votre place.',
-        },
-        {
-          state: 'listening',
-          title: 'Il vous écoute',
-          body: 'Écrivez ou dictez votre question, sur téléphone comme sur ordinateur.',
-        },
-        {
-          state: 'happy',
-          title: 'Il garde le fil',
-          body: 'Vos conversations vous suivent sur tous vos appareils.',
-        },
+      scenes: [
+        { state: 'searching', label: 'Il cherche dans les dictionnaires, les commentaires et les numéros Strong' },
+        { state: 'reading', label: 'Il cite le texte de votre Bible' },
+        { state: 'approving', label: 'Il montre d’où vient chaque réponse' },
+        { state: 'curious', label: 'Il présente les compréhensions sans trancher' },
+        { state: 'listening', label: 'Vous lui écrivez ou vous lui parlez' },
+        { state: 'happy', label: 'Vos conversations vous suivent partout' },
       ],
     },
     reading: {
       title: 'Strobi dans votre lecture',
       body: 'Il n’attend pas toujours vos questions : il a déjà préparé de quoi éclairer chaque page.',
-      cards: [
-        {
-          state: 'writing',
-          title: 'Une explication pour chaque verset',
-          body: 'Ouvrez un verset pour lire sa fiche, puis prolongez avec vos questions.',
-        },
-        {
-          state: 'reading',
-          title: 'Une introduction pour chaque chapitre',
-          body: 'En tête de chapitre, Strobi situe ce que vous allez lire.',
-        },
-        {
-          state: 'proud',
-          title: 'Une introduction pour chaque livre',
-          body: 'Auteur, date, plan et thèmes, avant le premier chapitre.',
-        },
-        {
-          state: 'thinking',
-          title: 'Des questions pour méditer',
-          body: 'La méditation du jour se termine par des questions à reprendre avec Strobi.',
-        },
+      scenes: [
+        { state: 'writing', label: 'Une explication pour chaque verset' },
+        { state: 'reading', label: 'Une introduction pour chaque chapitre' },
+        { state: 'proud', label: 'Une introduction pour chaque livre' },
+        { state: 'thinking', label: 'Des questions pour méditer chaque jour' },
       ],
       example: 'Lire l’introduction de l’Évangile selon Jean',
     },
@@ -229,63 +189,23 @@ const MESSAGES: Record<ResourceLanguage, StrobiMessages> = {
     abilities: {
       title: 'It studies with you',
       body: 'Strobi does not replace your reading. It goes along with it, with what Bible Strong holds.',
-      cards: [
-        {
-          state: 'searching',
-          title: 'It searches your library',
-          body: 'Dictionaries, commentaries, topics and Strong’s numbers.',
-        },
-        {
-          state: 'reading',
-          title: 'It quotes your Bible',
-          body: 'The Bible text it quotes always comes from your version.',
-        },
-        {
-          state: 'approving',
-          title: 'It shows its sources',
-          body: 'Each answer says where it comes from, so that you can check.',
-        },
-        {
-          state: 'curious',
-          title: 'It sets out the understandings',
-          body: 'On points Christians debate, it presents the readings without deciding for you.',
-        },
-        {
-          state: 'listening',
-          title: 'It listens',
-          body: 'Type or dictate your question, on your phone or your computer.',
-        },
-        {
-          state: 'happy',
-          title: 'It keeps the thread',
-          body: 'Your conversations follow you on all your devices.',
-        },
+      scenes: [
+        { state: 'searching', label: 'It searches the dictionaries, commentaries and Strong’s numbers' },
+        { state: 'reading', label: 'It quotes the text of your Bible' },
+        { state: 'approving', label: 'It shows where each answer comes from' },
+        { state: 'curious', label: 'It sets out the understandings without deciding' },
+        { state: 'listening', label: 'You type to it or you talk to it' },
+        { state: 'happy', label: 'Your conversations follow you everywhere' },
       ],
     },
     reading: {
       title: 'Strobi in your reading',
       body: 'It does not always wait for your questions: it has already prepared something to shed light on each page.',
-      cards: [
-        {
-          state: 'writing',
-          title: 'An explanation for every verse',
-          body: 'Open a verse to read its sheet, then go further with your questions.',
-        },
-        {
-          state: 'reading',
-          title: 'An introduction for every chapter',
-          body: 'At the head of a chapter, Strobi sets the scene of what you are about to read.',
-        },
-        {
-          state: 'proud',
-          title: 'An introduction for every book',
-          body: 'Author, date, outline and themes, before the first chapter.',
-        },
-        {
-          state: 'thinking',
-          title: 'Questions to ponder',
-          body: 'The daily meditation ends with questions to take up with Strobi.',
-        },
+      scenes: [
+        { state: 'writing', label: 'An explanation for every verse' },
+        { state: 'reading', label: 'An introduction for every chapter' },
+        { state: 'proud', label: 'An introduction for every book' },
+        { state: 'thinking', label: 'Questions to ponder every day' },
       ],
       example: 'Read the introduction to the Gospel of John',
     },

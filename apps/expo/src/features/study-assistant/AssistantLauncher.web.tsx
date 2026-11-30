@@ -63,7 +63,12 @@ import { AssistantMessage, UserMessage } from './MessageRenderer.web'
 import strobiDefinition from './strobi.avatar.json'
 import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
 import { createTabForAssistantAction } from './assistantActions'
-import { assistantLaunchAtom, launchOutcome, type AssistantLaunch } from './assistantLaunch'
+import {
+  assistantLaunchAtom,
+  LAUNCH_TTL_MS,
+  launchOutcome,
+  type AssistantLaunch,
+} from './assistantLaunch'
 import { bibleAudioPlayerOpenAtom } from '~features/bible-audio/atoms'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 
@@ -129,6 +134,13 @@ function Icon({
     </svg>
   )
 }
+/**
+ * Until when a link of the public site (its Strobi page, `?strobi=open`) asks for the window. The
+ * request outlives the first mount: a visitor's window mounts first, then the account the page
+ * restores mounts its own, which opens again.
+ */
+let openRequestedUntil = 0
+
 export default function AssistantLauncher() {
   const { id } = useSelector(selectUserLoginInfo)
   if (!useAssistantAccessible(id)) return null
@@ -203,14 +215,14 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
     return () => window.removeEventListener(OPEN_ASSISTANT_EVENT, openWindow)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  // A link of the public site (its Strobi page) opens the window: `?strobi=open`, then dropped
-  // from the address so that a reload does not open it again.
+  // A link of the public site opens the window; the parameter leaves the address, so that a
+  // reload does not open it again.
   useEffect(() => {
-    const url = new URL(window.location.href)
-    if (url.searchParams.get('strobi') !== 'open') return
-    url.searchParams.delete('strobi')
-    window.history.replaceState(window.history.state, '', url)
-    changeOpen(true)
+    if (new URLSearchParams(window.location.search).get('strobi') === 'open') {
+      openRequestedUntil = Date.now() + LAUNCH_TTL_MS
+      router.setParams({ strobi: undefined })
+    }
+    if (Date.now() < openRequestedUntil) changeOpen(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const pathname = usePathname()

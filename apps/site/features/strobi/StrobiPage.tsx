@@ -6,7 +6,8 @@ import { DOWNLOAD_PATHS } from '../download/downloadMessages'
 import ResourceShell from '../resources/ResourceShell'
 import StrobiCharacter from './StrobiCharacter'
 import StrobiConversation from './StrobiConversation'
-import { STROBI_PATHS, STROBI_WEB_APP_URL, strobiMessages, type StrobiCard } from './strobiMessages'
+import StrobiShowcase from './StrobiShowcase'
+import { STROBI_PATHS, STROBI_WEB_APP_URL, strobiMessages } from './strobiMessages'
 
 /** Where Strobi looks while the pointer rests on an element: from its own centre, -1 to 1. */
 const lookTowards = (from: Element | null, to: Element | null): [number, number] | null => {
@@ -19,7 +20,7 @@ const lookTowards = (from: Element | null, to: Element | null): [number, number]
   return [Math.max(-1, Math.min(1, dx / reach)), Math.max(-1, Math.min(1, -dy / reach))]
 }
 
-/** Seen once, the element says so: its Strobi plays what it stands for, then settles. */
+/** Seen once, the element says so: its Strobi greets the reader. */
 function useSeenOnce<T extends Element>() {
   const ref = useRef<T>(null)
   const [seen, setSeen] = useState(false)
@@ -36,40 +37,6 @@ function useSeenOnce<T extends Element>() {
     return () => observer.disconnect()
   }, [seen])
   return [ref, seen] as const
-}
-
-/** A card with a small Strobi, which plays the card's state when it is seen or pointed at. */
-function StrobiCardItem({ card, delay }: { card: StrobiCard; delay: number }) {
-  const [ref, seen] = useSeenOnce<HTMLLIElement>()
-  const [playing, setPlaying] = useState(false)
-  const [hovered, setHovered] = useState(false)
-  useEffect(() => {
-    if (!seen) return
-    const start = setTimeout(() => setPlaying(true), delay)
-    const stop = setTimeout(() => setPlaying(false), delay + 2600)
-    return () => {
-      clearTimeout(start)
-      clearTimeout(stop)
-    }
-  }, [seen, delay])
-  return (
-    <li
-      ref={ref}
-      className="strobi-card"
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-    >
-      <StrobiCharacter
-        size={72}
-        state={playing || hovered ? card.state : 'idle'}
-        settleAfterMs={1800}
-        label="Strobi"
-        className="strobi-card__avatar"
-      />
-      <h3>{card.title}</h3>
-      <p>{card.body}</p>
-    </li>
-  )
 }
 
 export default function StrobiPage() {
@@ -157,32 +124,18 @@ export default function StrobiPage() {
           <StrobiConversation language={language} />
         </section>
 
-        <section className="strobi-section">
-          <div className="strobi-section__head">
-            <h2>{t.abilities.title}</h2>
-            <p>{t.abilities.body}</p>
-          </div>
-          <ul className="strobi-cards">
-            {t.abilities.cards.map((card, index) => (
-              <StrobiCardItem key={card.title} card={card} delay={(index % 3) * 220} />
-            ))}
-          </ul>
-        </section>
+        <StrobiShowcase scenes={t.abilities.scenes} label={t.abilities.title}>
+          <h2>{t.abilities.title}</h2>
+          <p>{t.abilities.body}</p>
+        </StrobiShowcase>
 
-        <section className="strobi-section">
-          <div className="strobi-section__head">
-            <h2>{t.reading.title}</h2>
-            <p>{t.reading.body}</p>
-          </div>
-          <ul className="strobi-cards strobi-cards--four">
-            {t.reading.cards.map((card, index) => (
-              <StrobiCardItem key={card.title} card={card} delay={(index % 4) * 200} />
-            ))}
-          </ul>
-          <SiteLink className="strobi-link strobi-section__example" href={introduction}>
+        <StrobiShowcase scenes={t.reading.scenes} label={t.reading.title} mirrored>
+          <h2>{t.reading.title}</h2>
+          <p>{t.reading.body}</p>
+          <SiteLink className="strobi-link strobi-showcase__example" href={introduction}>
             {t.reading.example} <span aria-hidden="true">→</span>
           </SiteLink>
-        </section>
+        </StrobiShowcase>
 
         <section className="strobi-section strobi-plans">
           <div className="strobi-section__head">
