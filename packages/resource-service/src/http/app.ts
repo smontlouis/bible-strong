@@ -68,6 +68,14 @@ import {
   type StudyLinksRepositoryService,
 } from '../domain/studyLinks'
 import {
+  ActiveBookIntroductionsPublicationUnavailable,
+  BookIntroductionsRepository,
+  BookIntroductionsRepositoryFailure,
+  readBookIntroductionOf,
+  type BookIntroductionNotFound,
+  type BookIntroductionsRepositoryService,
+} from '../domain/bookIntroductions'
+import {
   ActiveStrongBiblePublicationUnavailable,
   readStrongBibleChapter,
   readStrongBibleCounts,
@@ -184,6 +192,9 @@ const toHttpProblem = (
     | DictionaryRepositoryFailure
     | ActiveStudyLinksPublicationUnavailable
     | StudyLinksRepositoryFailure
+    | ActiveBookIntroductionsPublicationUnavailable
+    | BookIntroductionNotFound
+    | BookIntroductionsRepositoryFailure
     | UnsupportedStrongBibleVersion
     | ActiveStrongBiblePublicationUnavailable
     | StrongBibleChapterNotFound
@@ -238,6 +249,7 @@ const toHttpProblem = (
     case 'NaveRepositoryFailure':
     case 'DictionaryRepositoryFailure':
     case 'StudyLinksRepositoryFailure':
+    case 'BookIntroductionsRepositoryFailure':
     case 'StrongBibleRepositoryFailure':
     case 'InterlinearBibleRepositoryFailure':
     case 'StrongLexiconRepositoryFailure':
@@ -317,6 +329,19 @@ const toHttpProblem = (
         status: 503,
         code: 'STUDY_LINKS_PUBLICATION_INACTIVE',
         retryAfterSeconds: 30,
+      })
+    case 'ActiveBookIntroductionsPublicationUnavailable':
+      return new ResourceUnavailableProblem({
+        ...problemFields(requestId, 'The book introductions are temporarily unavailable.'),
+        status: 503,
+        code: 'BOOK_INTRODUCTIONS_PUBLICATION_INACTIVE',
+        retryAfterSeconds: 30,
+      })
+    case 'BookIntroductionNotFound':
+      return new ResourceNotFoundProblem({
+        ...problemFields(requestId, 'This book has no introduction in this language.'),
+        status: 404,
+        code: 'BOOK_INTRODUCTION_NOT_FOUND',
       })
     case 'ActiveDictionaryPublicationUnavailable':
       return new ResourceUnavailableProblem({
@@ -1241,6 +1266,16 @@ const StudyLinksApiLive = HttpApiBuilder.group(ResourceApi, 'studyLinks', handle
   })
 )
 
+const BookIntroductionsApiLive = HttpApiBuilder.group(ResourceApi, 'bookIntroductions', handlers =>
+  handlers.handle('readBookIntroduction', ({ path, request }) => {
+    const requestId = requestIdFrom(request.headers['x-request-id'])
+    return readBookIntroductionOf({ book: path.book, language: path.language }).pipe(
+      Effect.tap(() => addResponseHeaders({ 'x-request-id': requestId })),
+      Effect.mapError(cause => toHttpProblem(cause, requestId))
+    )
+  })
+)
+
 const VerseStudyApiLive = HttpApiBuilder.group(ResourceApi, 'verseStudies', handlers =>
   handlers.handle('readVerseStudy', ({ path, urlParams, request }) => {
     const requestId = requestIdFrom(request.headers['x-request-id'])
@@ -1272,6 +1307,7 @@ export const ResourceApiLive = HttpApiBuilder.api(ResourceApi).pipe(
   Layer.provide(SupplementaryApiLive),
   Layer.provide(TimelineApiLive),
   Layer.provide(StudyLinksApiLive),
+  Layer.provide(BookIntroductionsApiLive),
   Layer.provide(VerseStudyApiLive)
 )
 
@@ -1307,6 +1343,10 @@ const unavailableNaveRepository: NaveRepositoryService = {
 
 const unavailableStudyLinksRepository: StudyLinksRepositoryService = {
   findLinks: () => Effect.fail(new ActiveStudyLinksPublicationUnavailable()),
+}
+
+const unavailableBookIntroductionsRepository: BookIntroductionsRepositoryService = {
+  findIntroduction: () => Effect.fail(new ActiveBookIntroductionsPublicationUnavailable()),
 }
 
 const unavailableDictionaryRepository: DictionaryRepositoryService = {
@@ -1448,7 +1488,8 @@ export const provideResourceRepositories = (
   timelineRepository: TimelineRepositoryService = unavailableTimelineRepository,
   bibleSearchRepository: BibleSearchRepositoryService = unavailableBibleSearchRepository,
   searchAnalyticsSink: SearchAnalyticsSinkService = noOpSearchAnalyticsSink,
-  studyLinksRepository: StudyLinksRepositoryService = unavailableStudyLinksRepository
+  studyLinksRepository: StudyLinksRepositoryService = unavailableStudyLinksRepository,
+  bookIntroductionsRepository: BookIntroductionsRepositoryService = unavailableBookIntroductionsRepository
 ) =>
   ResourceApiLive.pipe(
     Layer.provide(
@@ -1463,6 +1504,7 @@ export const provideResourceRepositories = (
         Layer.succeed(SupplementaryRepository, supplementaryRepository),
         Layer.succeed(TimelineRepository, timelineRepository),
         Layer.succeed(StudyLinksRepository, studyLinksRepository),
+        Layer.succeed(BookIntroductionsRepository, bookIntroductionsRepository),
         Layer.succeed(SearchAnalyticsSink, searchAnalyticsSink)
       )
     )
@@ -1487,7 +1529,8 @@ export const makeResourceWebHandler = (
         overrides.timeline ?? unavailableTimelineRepository,
         overrides.bibleSearch ?? unavailableBibleSearchRepository,
         overrides.searchAnalytics ?? noOpSearchAnalyticsSink,
-        overrides.studyLinks ?? unavailableStudyLinksRepository
+        overrides.studyLinks ?? unavailableStudyLinksRepository,
+        overrides.bookIntroductions ?? unavailableBookIntroductionsRepository
       ),
       HttpServer.layerContext
     )
@@ -1535,6 +1578,7 @@ export type ResourceRepositoryOverrides = {
   timeline?: TimelineRepositoryService
   searchAnalytics?: SearchAnalyticsSinkService
   studyLinks?: StudyLinksRepositoryService
+  bookIntroductions?: BookIntroductionsRepositoryService
 }
 
 export type ResourceWebHandlerOptions = {
@@ -1570,6 +1614,10 @@ export const makeResourceRequestServices = (
     ),
     Context.add(TimelineRepository, overrides.timeline ?? unavailableTimelineRepository),
     Context.add(StudyLinksRepository, overrides.studyLinks ?? unavailableStudyLinksRepository),
+    Context.add(
+      BookIntroductionsRepository,
+      overrides.bookIntroductions ?? unavailableBookIntroductionsRepository
+    ),
     Context.add(SearchAnalyticsSink, overrides.searchAnalytics ?? noOpSearchAnalyticsSink)
   )
 

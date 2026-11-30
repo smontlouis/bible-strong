@@ -26,6 +26,8 @@ import { makeKyselyStrongLexiconRepository } from '../repositories/strongLexicon
 import { makeKyselySupplementaryRepository } from '../repositories/supplementaryRepository'
 import { makeKyselyTimelineRepository } from '../repositories/timelineRepository'
 import { makeKyselyStudyLinksRepository } from '../repositories/studyLinksRepository'
+import { makeKyselyBookIntroductionsRepository } from '../repositories/bookIntroductionsRepository'
+import { BookIntroductionsRepository } from '../domain/bookIntroductions'
 import { StudyLinksRepository } from '../domain/studyLinks'
 import { makeHttpTopicEmbeddingProvider } from '../search/topicEmbedding'
 import {
@@ -74,6 +76,7 @@ const RepositoryLive = Layer.mergeAll(
   Layer.succeed(SupplementaryRepository, makeKyselySupplementaryRepository(database)),
   Layer.succeed(TimelineRepository, makeKyselyTimelineRepository(database)),
   Layer.succeed(StudyLinksRepository, makeKyselyStudyLinksRepository(database)),
+  Layer.succeed(BookIntroductionsRepository, makeKyselyBookIntroductionsRepository(database)),
   Layer.succeed(SearchAnalyticsSink, noOpSearchAnalyticsSink)
 )
 const ApiLive = ResourceApiLive.pipe(Layer.provide(RepositoryLive))

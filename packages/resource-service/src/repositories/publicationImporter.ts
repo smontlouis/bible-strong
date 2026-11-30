@@ -16,6 +16,8 @@ import {
   isDictionaryPublicationBundleManifest,
   isDictionaryDirectoryPublicationBundleManifest,
   isStudyLinksPublicationBundleManifest,
+  isBookIntroductionsPublicationBundleManifest,
+  readBookIntroductionRows,
   isCommentaryPublicationBundleManifest,
   isCrossReferencePublicationBundleManifest,
   isTimelinePublicationBundleManifest,
@@ -534,7 +536,8 @@ export const importPublicationBundle = (
                 offline_entry: manifest.offlineArtifact.entry,
               }
             : isDictionaryDirectoryPublicationBundleManifest(manifest) ||
-                isStudyLinksPublicationBundleManifest(manifest)
+                isStudyLinksPublicationBundleManifest(manifest) ||
+                isBookIntroductionsPublicationBundleManifest(manifest)
               ? {
                   resource_id: manifest.identity.resourceId,
                   language: manifest.identity.language,
@@ -650,6 +653,13 @@ export const importPublicationBundle = (
                       resourceIdentity,
                       revision: manifest.revision,
                       itemCount: manifest.counts.links,
+                    }
+                : isBookIntroductionsPublicationBundleManifest(manifest)
+                  ? {
+                      status,
+                      resourceIdentity,
+                      revision: manifest.revision,
+                      itemCount: manifest.counts.documents,
                     }
                 : isCommentaryPublicationBundleManifest(manifest)
                   ? {
@@ -933,6 +943,23 @@ export const importPublicationBundle = (
                 'study_links',
                 graph.links.map(link => ({ publication_id: publication.id, ...link }))
               )
+            } else if (canonical.format === 'bible-strong-canonical-book-introductions') {
+              const SQL = await initSqlJs()
+              const offline = new SQL.Database(offlineContent)
+              try {
+                await insertChunks(
+                  transaction,
+                  'book_introductions',
+                  readBookIntroductionRows(offline).map(row => ({
+                    publication_id: publication.id,
+                    book: row.book,
+                    language: row.language,
+                    document: row.document as unknown as Record<string, unknown>,
+                  }))
+                )
+              } finally {
+                offline.close()
+              }
             } else if (canonical.format === 'bible-strong-canonical-commentary') {
               const commentaryCanonical = canonical as CanonicalCommentaryPublication
               const commentaryDocuments =

@@ -1,5 +1,6 @@
 import {
   isBiblePublicationBundleManifest,
+  isBookIntroductionsPublicationBundleManifest,
   isCommentaryPublicationBundleManifest,
   isCrossReferencePublicationBundleManifest,
   isDictionaryPublicationBundleManifest,
@@ -17,6 +18,8 @@ export const getPublicationIdentityProjection = (
 ): { resourceIdentity: string; mobileCatalogId: string } =>
   isStudyLinksPublicationBundleManifest(manifest)
     ? { resourceIdentity: 'study-links', mobileCatalogId: 'study-links' }
+    : isBookIntroductionsPublicationBundleManifest(manifest)
+    ? { resourceIdentity: 'book-introductions', mobileCatalogId: 'book-introductions' }
     : isBiblePublicationBundleManifest(manifest)
     ? {
         resourceIdentity: `bible-text:${manifest.identity.versionId}`,

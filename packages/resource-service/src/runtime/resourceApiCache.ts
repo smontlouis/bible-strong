@@ -99,6 +99,7 @@ const catalogResourceIdsFrom = (request: Request): string[] => {
     ]
   }
   if (pathname.startsWith('/v1/study-links/')) return ['study-links']
+  if (pathname.startsWith('/v1/book-introductions/')) return ['book-introductions']
   const database = match(/^\/v1\/(naves|timelines)\/([^/]+)\//)
   if (database) {
     const names = { naves: 'NAVE', timelines: 'TIMELINE' }
@@ -253,6 +254,7 @@ const LONG_LIVED_PATHS = [
   /^\/v1\/cross-references\/[^/]+\/verses\/[^/]+$/,
   /^\/v1\/timelines\/[^/]+\/events\/[^/]+$/,
   /^\/v1\/study-links\/[^/]+\/[^/]+$/,
+  /^\/v1\/book-introductions\/[^/]+\/\d+$/,
   /^\/v1\/verse-studies\/[^/]+\/[^/]+$/,
   /^\/v1\/dictionaries\/terms\/[^/]+$/,
   // Lists and their pages: their keys name the content they read like those of reads.

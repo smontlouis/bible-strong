@@ -12,6 +12,10 @@ different verses in two Bibles that number them differently.
 **Versification** — How a Bible or a verse-keyed resource numbers its chapters and verses. Keys of
 two versifications are converted through `org` (ADR-0120).
 
+**Book introduction** — The page before the first chapter of a book: what the book is, who wrote it, for whom, when and why, its outline, themes, people, places and events. A reader position, not a chapter: no verse belongs to it (ADR-0121).
+
+**Chapter introduction** — Strobi's introduction at the head of one chapter. Not to be confused with a Book introduction.
+
 **Selected verses** — The current verse selection on which the reader can perform study actions.
 
 **Reader intent** — What the reader asks of the study workspace from the Bible text (open a study object, select verses, annotate words, change chapter, install a Bible version), independent of the gesture that expressed it and of how the text is drawn.
@@ -102,6 +106,7 @@ two versifications are converted through `org` (ADR-0120).
 
 ## Avoid
 
+- Use **Book introduction**, not “chapter 0”, for the page before the first chapter: no data names a chapter 0.
 - Use **Offline copy**, not “offline cache”, for a deliberately installed complete resource.
 - Use **History**, not “recently viewed content”, for the list of consulted chapters and entries.
 - Use **Strong entry**, not “Strong word”, when referring to the lexical object.

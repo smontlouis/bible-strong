@@ -1,0 +1,125 @@
+import * as Schema from 'effect/Schema'
+
+/**
+ * The introduction of a book of the Bible, read before its first chapter: what it is, who wrote it,
+ * for whom, when and why (with the several understandings where Christians disagree), its outline,
+ * its themes, the people, places and timeline events worth knowing, and a question to meditate.
+ *
+ * One document per book and language. Verse positions (the outline's starts, the quote of the
+ * book's own purpose) are in the `org` numbering, as every verse key the resources exchange; the
+ * text itself numbers no verse. People, places and events are named by their identities (entity
+ * uniqueNames, timeline slugs) and resolved by the reader, who hides an identity it does not know.
+ */
+export const BOOK_INTRODUCTION_VERSION = 'book-intro-1'
+
+export const BookIntroductionLanguage = Schema.Literal('fr', 'en')
+export type BookIntroductionLanguage = typeof BookIntroductionLanguage.Type
+
+const Text = Schema.NonEmptyString
+const BookNumber = Schema.Int.pipe(Schema.between(1, 66))
+const Chapter = Schema.Int.pipe(Schema.between(1, 150))
+const Verse = Schema.Int.pipe(Schema.between(1, 176))
+
+export const BookIntroductionView = Schema.Struct({ claim: Text, detail: Text })
+
+export const BookIntroductionDocument = Schema.Struct({
+  version: Schema.Literal(BOOK_INTRODUCTION_VERSION),
+  book: BookNumber,
+  language: BookIntroductionLanguage,
+  /** Two or three sentences on what the book is. */
+  lead: Text,
+  /** Plain author: `text`. Debated: `note` (what the book says of itself) and `views`. */
+  who: Schema.Struct({
+    short: Text,
+    text: Schema.NullOr(Text),
+    note: Schema.NullOr(Text),
+    views: Schema.NullOr(
+      Schema.Array(Schema.Struct({ claim: Text, grounds: Text })).pipe(Schema.minItems(2))
+    ),
+  }),
+  forWhom: Schema.Struct({ short: Text, text: Text }),
+  /** `story`: the time the book tells; `views`: when it was written, several when debated. */
+  when: Schema.Struct({
+    short: Text,
+    story: Text,
+    views: Schema.Array(BookIntroductionView).pipe(Schema.minItems(1)),
+  }),
+  /** `setting`: the historical situation that called for the book; `quote`: its own stated purpose. */
+  why: Schema.Struct({
+    short: Text,
+    text: Text,
+    setting: Text,
+    quote: Schema.NullOr(Schema.Struct({ chapter: Chapter, start: Verse, end: Verse })),
+  }),
+  outline: Schema.Array(
+    Schema.Struct({
+      start: Schema.Struct({ chapter: Chapter, verse: Verse }),
+      title: Text,
+      summary: Text,
+    })
+  ).pipe(Schema.minItems(1)),
+  themes: Schema.Array(
+    Schema.Struct({
+      title: Text,
+      text: Text,
+      chapters: Schema.Array(Schema.Struct({ book: BookNumber, chapter: Chapter })),
+    })
+  ),
+  /** Entity uniqueNames, most important first. */
+  people: Schema.Array(Text),
+  /** Entity uniqueNames of places. */
+  places: Schema.Array(Text),
+  /** Timeline event slugs, for the book's own time only (never a prophecy's dates). */
+  events: Schema.Array(Text),
+  /** The painting that opens the page, or none (the page opens on the colour of its part). */
+  hero: Schema.NullOr(Schema.Struct({ kind: Schema.Literal('place', 'event'), id: Text })),
+  reflection: Schema.NullOr(Text),
+})
+export type BookIntroductionDocument = typeof BookIntroductionDocument.Type
+
+export const decodeBookIntroductionDocument = Schema.decodeUnknownSync(BookIntroductionDocument)
+
+/**
+ * Why a document cannot be published, beyond its shape: it must belong to the given book and
+ * language, its outline must start at the book's first verse and go forward, its quote must not
+ * run backwards. Returns nothing when it can.
+ */
+export const bookIntroductionProblem = (
+  document: BookIntroductionDocument,
+  book: number,
+  language: BookIntroductionLanguage
+): string | undefined => {
+  if (document.book !== book || document.language !== language) return 'BOOK_INTRODUCTION_IDENTITY'
+  const [first, ...rest] = document.outline
+  if (!first || first.start.chapter !== 1 || first.start.verse !== 1)
+    return 'BOOK_INTRODUCTION_OUTLINE_START'
+  let previous = first.start
+  for (const stage of rest) {
+    if (
+      stage.start.chapter < previous.chapter ||
+      (stage.start.chapter === previous.chapter && stage.start.verse <= previous.verse)
+    )
+      return 'BOOK_INTRODUCTION_OUTLINE_ORDER'
+    previous = stage.start
+  }
+  if (document.why.quote && document.why.quote.end < document.why.quote.start)
+    return 'BOOK_INTRODUCTION_QUOTE'
+  if (!document.who.text && !document.who.views?.length) return 'BOOK_INTRODUCTION_WHO'
+  return undefined
+}
+
+export class BookIntroductionPath extends Schema.Class<BookIntroductionPath>(
+  'BookIntroductionPath'
+)({
+  language: BookIntroductionLanguage,
+  book: Schema.NumberFromString.pipe(Schema.int(), Schema.between(1, 66)),
+}) {}
+
+export class BookIntroductionResponseDto extends Schema.Class<BookIntroductionResponseDto>(
+  'BookIntroductionResponseDto'
+)({
+  book: BookNumber,
+  language: BookIntroductionLanguage,
+  revision: Text,
+  introduction: BookIntroductionDocument,
+}) {}

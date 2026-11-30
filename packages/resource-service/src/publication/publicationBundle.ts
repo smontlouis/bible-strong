@@ -2,6 +2,11 @@ import {
   getStrongModuleSchema,
   isStandaloneStrongModule,
 } from '@bible-strong/resource-domain/strong-lexicon'
+import {
+  bookIntroductionProblem,
+  decodeBookIntroductionDocument,
+  type BookIntroductionLanguage,
+} from '@bible-strong/resource-domain/contracts/bookIntroductionContract'
 import { COMMENTARY_READING_INDEX_VERSION } from '@bible-strong/resource-domain/contracts/commentaryReadingContract'
 import {
   buildCommentaryReadingSections,
@@ -239,6 +244,27 @@ const StudyLinksPublicationBundleManifestSchema = Schema.Struct({
   }),
 })
 
+const BookIntroductionsPublicationBundleManifestSchema = Schema.Struct({
+  ...PublicationBundleCommonFields,
+  canonical: Schema.Struct({
+    ...PublicationBundleCommonFields.canonical.fields,
+    schemaVersion: Schema.Literal(1),
+  }),
+  offlineArtifact: Schema.Struct({
+    ...PublicationBundleCommonFields.offlineArtifact.fields,
+    entry: Schema.Literal('book-introductions.sqlite'),
+  }),
+  identity: Schema.Struct({
+    kind: Schema.Literal('book-introductions'),
+    resourceId: Schema.Literal('BOOK_INTRODUCTIONS'),
+    language: Schema.Literal('mul'),
+  }),
+  counts: Schema.Struct({
+    books: Schema.NonNegativeInt,
+    documents: Schema.NonNegativeInt,
+  }),
+})
+
 const CommentaryPublicationBundleManifestSchema = Schema.Struct({
   ...PublicationBundleCommonFields,
   canonical: Schema.Struct({
@@ -417,6 +443,7 @@ const PublicationBundleManifestSchema = Schema.Union(
   DictionaryPublicationBundleManifestSchema,
   DictionaryDirectoryPublicationBundleManifestSchema,
   StudyLinksPublicationBundleManifestSchema,
+  BookIntroductionsPublicationBundleManifestSchema,
   CommentaryPublicationBundleManifestSchema,
   CrossReferencePublicationBundleManifestSchema,
   TimelinePublicationBundleManifestSchema,
@@ -433,6 +460,8 @@ export type DictionaryDirectoryPublicationBundleManifest =
   typeof DictionaryDirectoryPublicationBundleManifestSchema.Type
 export type StudyLinksPublicationBundleManifest =
   typeof StudyLinksPublicationBundleManifestSchema.Type
+export type BookIntroductionsPublicationBundleManifest =
+  typeof BookIntroductionsPublicationBundleManifestSchema.Type
 export type CommentaryPublicationBundleManifest =
   typeof CommentaryPublicationBundleManifestSchema.Type
 export type CrossReferencePublicationBundleManifest =
@@ -450,6 +479,7 @@ export type PublicationBundleManifest =
   | DictionaryPublicationBundleManifest
   | DictionaryDirectoryPublicationBundleManifest
   | StudyLinksPublicationBundleManifest
+  | BookIntroductionsPublicationBundleManifest
   | CommentaryPublicationBundleManifest
   | CrossReferencePublicationBundleManifest
   | TimelinePublicationBundleManifest
@@ -477,6 +507,11 @@ export const isDictionaryDirectoryPublicationBundleManifest = (
 export const isStudyLinksPublicationBundleManifest = (
   manifest: PublicationBundleManifest
 ): manifest is StudyLinksPublicationBundleManifest => manifest.identity.kind === 'study-links'
+
+export const isBookIntroductionsPublicationBundleManifest = (
+  manifest: PublicationBundleManifest
+): manifest is BookIntroductionsPublicationBundleManifest =>
+  manifest.identity.kind === 'book-introductions'
 
 export const isCommentaryPublicationBundleManifest = (
   manifest: PublicationBundleManifest
@@ -611,6 +646,18 @@ export type CanonicalStudyLinksPublication = {
   counts: {
     nodes: number
     links: number
+  }
+}
+
+/** The introductions of the books, one document per book and language, in one SQLite artifact. */
+export type CanonicalBookIntroductionsPublication = {
+  format: 'bible-strong-canonical-book-introductions'
+  schemaVersion: 1
+  revision: string
+  contentSha256: string
+  counts: {
+    books: number
+    documents: number
   }
 }
 
@@ -765,6 +812,7 @@ export type CanonicalPublication =
   | CanonicalDictionaryPublication
   | CanonicalDictionaryDirectoryPublication
   | CanonicalStudyLinksPublication
+  | CanonicalBookIntroductionsPublication
   | CanonicalCommentaryPublication
   | CanonicalCrossReferencePublication
   | CanonicalTimelinePublication
@@ -802,7 +850,8 @@ export const derivePublicationRevision = (manifest: PublicationBundleManifest): 
       : manifest.identity.kind === 'dictionary'
         ? `dictionary-${manifest.identity.work}-${manifest.identity.language}`
         : manifest.identity.kind === 'dictionary-directory' ||
-            manifest.identity.kind === 'study-links'
+            manifest.identity.kind === 'study-links' ||
+            manifest.identity.kind === 'book-introductions'
           ? manifest.identity.kind
           : manifest.identity.kind === 'commentary'
             ? `commentary-${manifest.identity.resourceId.toLowerCase()}-${manifest.identity.language}`
@@ -931,6 +980,14 @@ export const decodePublicationBundleManifest = (value: unknown): PublicationBund
     (manifest.offlineArtifact.entry !== 'study-links.sqlite' ||
       manifest.counts.nodes === 0 ||
       manifest.counts.links === 0)
+  ) {
+    throw new Error('PUBLICATION_BUNDLE_MANIFEST_INVALID')
+  }
+  if (
+    isBookIntroductionsPublicationBundleManifest(manifest) &&
+    (manifest.offlineArtifact.entry !== 'book-introductions.sqlite' ||
+      manifest.counts.books === 0 ||
+      manifest.counts.documents < manifest.counts.books)
   ) {
     throw new Error('PUBLICATION_BUNDLE_MANIFEST_INVALID')
   }
@@ -1212,6 +1269,28 @@ export const decodeCanonicalDictionaryDirectory = (
     throw new Error('CANONICAL_DICTIONARY_DIRECTORY_INVALID')
   }
   return candidate as CanonicalDictionaryDirectoryPublication
+}
+
+export const decodeCanonicalBookIntroductions = (
+  value: unknown
+): CanonicalBookIntroductionsPublication => {
+  if (!value || typeof value !== 'object') throw new Error('CANONICAL_BOOK_INTRODUCTIONS_INVALID')
+  const candidate = value as Partial<CanonicalBookIntroductionsPublication>
+  const counts = candidate.counts
+  if (
+    candidate.format !== 'bible-strong-canonical-book-introductions' ||
+    candidate.schemaVersion !== 1 ||
+    !isNonEmptyString(candidate.revision) ||
+    !/^[a-f0-9]{64}$/u.test(candidate.contentSha256 ?? '') ||
+    !counts ||
+    !isNonNegativeInteger(counts.books) ||
+    !isNonNegativeInteger(counts.documents) ||
+    counts.books === 0 ||
+    counts.documents < counts.books
+  ) {
+    throw new Error('CANONICAL_BOOK_INTRODUCTIONS_INVALID')
+  }
+  return candidate as CanonicalBookIntroductionsPublication
 }
 
 export const decodeCanonicalStudyLinks = (value: unknown): CanonicalStudyLinksPublication => {
@@ -2168,6 +2247,59 @@ const validateDictionaryDirectoryOfflineParity = async (
       requireSqliteInteger(metadata?.entries_count) !== canonical.counts.entries ||
       requireSqliteInteger(metadata?.correspondences_count) !== canonical.counts.correspondences ||
       requireSqliteInteger(metadata?.passage_anchors_count) !== canonical.counts.passageAnchors
+    ) {
+      throw new Error('OFFLINE_ARTIFACT_CONTENT_MISMATCH')
+    }
+  } catch (cause) {
+    if (cause instanceof Error && cause.message.startsWith('OFFLINE_ARTIFACT_')) throw cause
+    throw new Error('OFFLINE_ARTIFACT_SCHEMA_INVALID', { cause })
+  } finally {
+    database?.close()
+  }
+}
+
+/**
+ * The rows of a book-introductions artifact: one document per book and language, each one a valid
+ * introduction of that book in that language.
+ */
+export const readBookIntroductionRows = (database: Database) =>
+  readSqliteRows(
+    database,
+    'SELECT book, language, document FROM book_introductions ORDER BY book, language'
+  ).map(row => {
+    const book = requireSqliteInteger(row.book)
+    const language = requireSqliteString(row.language) as BookIntroductionLanguage
+    const document = decodeBookIntroductionDocument(JSON.parse(requireSqliteString(row.document)))
+    const problem = bookIntroductionProblem(document, book, language)
+    if (problem) throw new Error(`OFFLINE_ARTIFACT_CONTENT_MISMATCH:${problem}:${book}:${language}`)
+    return { book, language, document }
+  })
+
+const validateBookIntroductionsOfflineParity = async (
+  offlineContent: Uint8Array,
+  canonical: CanonicalBookIntroductionsPublication
+) => {
+  const SQL = await initSqlJs()
+  let database: Database | undefined
+  try {
+    database = new SQL.Database(offlineContent)
+    const integrity = readSqliteRows(database, 'PRAGMA integrity_check')
+    if (integrity.length !== 1 || Object.values(integrity[0] ?? {}).some(value => value !== 'ok')) {
+      throw new Error('OFFLINE_ARTIFACT_INTEGRITY_INVALID')
+    }
+    const metadataRows = readSqliteRows(
+      database,
+      'SELECT revision, books_count, documents_count FROM RESOURCE_METADATA'
+    )
+    const metadata = metadataRows[0]
+    const rows = readBookIntroductionRows(database)
+    if (
+      metadataRows.length !== 1 ||
+      requireSqliteString(metadata?.revision) !== canonical.revision ||
+      requireSqliteInteger(metadata?.books_count) !== canonical.counts.books ||
+      requireSqliteInteger(metadata?.documents_count) !== canonical.counts.documents ||
+      new Set(rows.map(row => row.book)).size !== canonical.counts.books ||
+      rows.length !== canonical.counts.documents
     ) {
       throw new Error('OFFLINE_ARTIFACT_CONTENT_MISMATCH')
     }
@@ -3535,6 +3667,7 @@ export const validatePublicationBundle = async (bundlePath: string) => {
       isDictionaryPublicationBundleManifest(manifest) ||
       isDictionaryDirectoryPublicationBundleManifest(manifest) ||
       isStudyLinksPublicationBundleManifest(manifest) ||
+      isBookIntroductionsPublicationBundleManifest(manifest) ||
       isCommentaryPublicationBundleManifest(manifest) ||
       isCrossReferencePublicationBundleManifest(manifest) ||
       isStrongBiblePublicationBundleManifest(manifest) ||
@@ -3689,6 +3822,16 @@ export const validatePublicationBundle = async (bundlePath: string) => {
       throw new Error('PUBLICATION_BUNDLE_IDENTITY_MISMATCH')
     }
     await validateStudyLinksOfflineParity(offlineContent, canonical)
+  } else if (isBookIntroductionsPublicationBundleManifest(manifest)) {
+    canonical = decodeCanonicalBookIntroductions(canonicalValue)
+    if (
+      canonical.revision !== manifest.revision ||
+      canonical.contentSha256 !== manifest.offlineArtifact.contentSha256 ||
+      JSON.stringify(canonical.counts) !== JSON.stringify(manifest.counts)
+    ) {
+      throw new Error('PUBLICATION_BUNDLE_IDENTITY_MISMATCH')
+    }
+    await validateBookIntroductionsOfflineParity(offlineContent, canonical)
   } else if (isCommentaryPublicationBundleManifest(manifest)) {
     const commentaryCanonical = decodeCanonicalCommentary(canonicalValue)
     canonical = commentaryCanonical

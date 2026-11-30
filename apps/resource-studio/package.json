@@ -41,6 +41,7 @@
     "study-links:build": "node workflows/study-links/scripts/build-links.mjs",
     "study-links:database": "node workflows/study-links/scripts/build-database.mjs",
     "study-links:test": "node --test workflows/study-links/scripts/*.test.mjs",
+    "resources:publication:book-introductions": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/packageBookIntroductionsResourcePublication.ts",
     "resources:publication:study-links": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/packageStudyLinksResourcePublication.ts",
     "dictionaries:serve": "node workflows/dictionaries/scripts/serve.mjs",
     "dictionaries:normalize": "node workflows/dictionaries/scripts/normalize-library.mjs",

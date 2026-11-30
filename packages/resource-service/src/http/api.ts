@@ -41,6 +41,10 @@ import {
   StudyLinksResponseDto,
 } from '@bible-strong/resource-domain/contracts/studyLinksContract'
 import {
+  BookIntroductionPath,
+  BookIntroductionResponseDto,
+} from '@bible-strong/resource-domain/contracts/bookIntroductionContract'
+import {
   DictionaryCatalogQuery,
   DictionaryCatalogResponseDto,
   DictionaryDirectoryQuery,
@@ -738,6 +742,16 @@ const StudyLinksApi = HttpApiGroup.make('studyLinks').add(
     .addError(ResourceInternalProblem, { status: 500 })
 )
 
+const BookIntroductionsApi = HttpApiGroup.make('bookIntroductions').add(
+  HttpApiEndpoint.get('readBookIntroduction', '/v1/book-introductions/:language/:book')
+    .setPath(BookIntroductionPath)
+    .addSuccess(BookIntroductionResponseDto)
+    .addError(InvalidResourceRequestProblem, { status: 400 })
+    .addError(ResourceNotFoundProblem, { status: 404 })
+    .addError(ResourceUnavailableProblem, { status: 503 })
+    .addError(ResourceInternalProblem, { status: 500 })
+)
+
 export class ResourceApi extends HttpApi.make('resource-api')
   .add(SystemApi)
   .add(SearchAnalyticsApi)
@@ -750,4 +764,5 @@ export class ResourceApi extends HttpApi.make('resource-api')
   .add(SupplementaryApi)
   .add(TimelineApi)
   .add(StudyLinksApi)
+  .add(BookIntroductionsApi)
   .add(VerseStudyApi) {}

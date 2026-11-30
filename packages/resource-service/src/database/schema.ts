@@ -684,6 +684,25 @@ export const studyLinks = pgTable(
   ]
 )
 
+/** One introduction per book and language: the document is the domain's BookIntroductionDocument. */
+export const bookIntroductions = pgTable(
+  'book_introductions',
+  {
+    publication_id: integer('publication_id')
+      .notNull()
+      .references(() => resourcePublications.id, { onDelete: 'cascade' }),
+    book: integer('book').notNull(),
+    language: text('language').notNull(),
+    document: jsonb('document').$type<Record<string, unknown>>().notNull(),
+  },
+  table => [
+    primaryKey({
+      name: 'book_introductions_primary',
+      columns: [table.publication_id, table.book, table.language],
+    }),
+  ]
+)
+
 export const strongBibleVerses = pgTable(
   'strong_bible_verses',
   {

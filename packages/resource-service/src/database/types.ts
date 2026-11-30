@@ -28,6 +28,7 @@ import type {
   resourcePublications,
   studyLinkNodes,
   studyLinks,
+  bookIntroductions,
   strongBibleIdentities,
   strongBibleLexemes,
   strongBibleSpanIdentities,
@@ -73,6 +74,7 @@ export type DictionaryDirectoryVersePresenceRow = Kyselify<typeof dictionaryDire
 export type DictionaryVerseLinkRow = Kyselify<typeof dictionaryVerseLinks>
 export type StudyLinkNodeRow = Kyselify<typeof studyLinkNodes>
 export type StudyLinkEdgeRow = Kyselify<typeof studyLinks>
+export type BookIntroductionRow = Kyselify<typeof bookIntroductions>
 export type StrongBibleVerseRow = Kyselify<typeof strongBibleVerses>
 export type StrongBibleLexemeRow = Kyselify<typeof strongBibleLexemes>
 export type StrongBibleIdentityRow = Kyselify<typeof strongBibleIdentities>
@@ -124,6 +126,7 @@ export type ResourceDatabase = {
   dictionary_verse_links: DictionaryVerseLinkRow
   study_link_nodes: StudyLinkNodeRow
   study_links: StudyLinkEdgeRow
+  book_introductions: BookIntroductionRow
   strong_bible_verses: StrongBibleVerseRow
   strong_bible_lexemes: StrongBibleLexemeRow
   strong_bible_identities: StrongBibleIdentityRow

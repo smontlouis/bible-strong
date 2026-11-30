@@ -36,7 +36,8 @@ export class ResourceNotFoundProblem extends Schema.TaggedError<ResourceNotFound
       'STRONG_LEXICON_ENTRY_NOT_FOUND',
       'STRONG_LEXICON_ENTITY_NOT_FOUND',
       'SUPPLEMENTARY_CONTENT_NOT_FOUND',
-      'TIMELINE_EVENT_NOT_FOUND'
+      'TIMELINE_EVENT_NOT_FOUND',
+      'BOOK_INTRODUCTION_NOT_FOUND'
     ),
   }
 ) {}
@@ -55,7 +56,8 @@ export class ResourceUnavailableProblem extends Schema.TaggedError<ResourceUnava
       'STRONG_LEXICON_PUBLICATION_INACTIVE',
       'SUPPLEMENTARY_PUBLICATION_INACTIVE',
       'TIMELINE_PUBLICATION_INACTIVE',
-  'STUDY_LINKS_PUBLICATION_INACTIVE'
+  'STUDY_LINKS_PUBLICATION_INACTIVE',
+      'BOOK_INTRODUCTIONS_PUBLICATION_INACTIVE'
     ),
     retryAfterSeconds: Schema.Int.pipe(Schema.positive()),
   }
