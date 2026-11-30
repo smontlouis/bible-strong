@@ -12,11 +12,14 @@ type Props = ComponentProps<typeof MenuView> & {
   bookNumber: number
   chapter: number
   version: string
+  /** The inline commentaries apply to a chapter: a Book introduction does not offer them. */
+  withInlineCommentaries?: boolean
 }
 export default function BibleOptionsMenu({
   bookNumber: _book,
   chapter: _chapter,
   version: _version,
+  withInlineCommentaries = true,
   actions,
   onPressAction,
   ...props
@@ -27,7 +30,7 @@ export default function BibleOptionsMenu({
   const action = useInlineCommentaryMenuAction()
   const manage = () => manageSheet.current?.present()
   const menuActions = [...actions]
-  menuActions.splice(1, 0, action)
+  if (withInlineCommentaries) menuActions.splice(1, 0, action)
   return (
     <>
       <MenuView

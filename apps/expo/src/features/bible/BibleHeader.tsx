@@ -652,6 +652,7 @@ const Header = ({
               bookNumber={bookNumber}
               chapter={chapter}
               version={version}
+              withInlineCommentaries={!isIntroduction}
               accessibilityLabel={t('accessibility.bibleOptions')}
               actions={getPassagePreviewMenuActions(mainMenuActions)}
               onPressAction={({ nativeEvent }) => handleMenuAction(nativeEvent.event)}
@@ -758,6 +759,7 @@ const Header = ({
                   bookNumber={bookNumber}
                   chapter={chapter}
                   version={version}
+                  withInlineCommentaries={!isIntroduction}
                   accessibilityLabel={t('accessibility.bibleOptions')}
                   actions={chapterMenuActions}
                   onPressAction={({ nativeEvent }) => handleMenuAction(nativeEvent.event)}

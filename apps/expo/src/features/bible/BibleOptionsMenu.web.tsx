@@ -26,11 +26,14 @@ type Props = ComponentProps<typeof MenuView> & {
   bookNumber: number
   chapter: number
   version: string
+  /** The inline commentaries apply to a chapter: a Book introduction does not offer them. */
+  withInlineCommentaries?: boolean
 }
 export default function BibleOptionsMenu({
   bookNumber,
   chapter,
   version,
+  withInlineCommentaries = true,
   actions: suppliedActions,
   onPressAction,
   children,
@@ -39,7 +42,7 @@ export default function BibleOptionsMenu({
   const { t } = useTranslation()
   const inlineAction = useInlineCommentaryMenuAction()
   const actions = [...suppliedActions]
-  actions.splice(1, 0, inlineAction)
+  if (withInlineCommentaries) actions.splice(1, 0, inlineAction)
   const [commentaryDetails, setCommentaryDetails] = useState<CommentaryProjection>()
   const bookmarkPanel = useBibleBookmarkScreens(bookNumber, chapter, version)
   const icons = {
