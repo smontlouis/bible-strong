@@ -911,7 +911,7 @@ const TimelineYear = ({
       </b>
       {era && (
         <small
-          style={{ fontFamily: INTERFACE_FONT, fontSize: inline ? 14 : 12.5, fontWeight: 600 }}
+          style={{ fontFamily: INTERFACE_FONT, fontSize: inline ? 16 : 15, fontWeight: 600 }}
         >
           {era}
         </small>

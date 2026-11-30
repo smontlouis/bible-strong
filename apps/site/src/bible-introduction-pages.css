@@ -544,7 +544,7 @@ a.bible-intro__stage:hover .font-semibold {
 .bible-intro__era {
   color: var(--resource-muted);
   font-family: 'Pulp-Display', 'Pulp-Display Fallback', ui-sans-serif, system-ui, sans-serif;
-  font-size: 0.82rem;
+  font-size: 0.95rem;
   font-weight: 500;
   letter-spacing: 0.02em;
 }
@@ -629,7 +629,7 @@ a.bible-intro__stage:hover .font-semibold {
   }
 
   .bible-intro__era {
-    font-size: 0.9rem;
+    font-size: 1.05rem;
   }
 
   .bible-intro__timeline .bible-intro__gap {
