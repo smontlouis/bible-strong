@@ -148,27 +148,7 @@ export const outlineRanges = (
  * The events in the order of time, dated for the reader, with the time between two events
  * when it counts: a gap of 40 years or more on a long span, of a year or more on a short one.
  */
-const TIMELINE_ERAS: Record<ResourceLanguage, string[]> = {
-  fr: ['av. J.-C.', 'ap. J.-C.'],
-  en: ['BC', 'AD'],
-}
-
-/**
- * The year or span of an event set apart from its era (« 27 » over « ap. J.-C. »), for the
- * timeline's column. Dates of another shape stay whole.
- */
-export const timelineDateParts = (
-  dates: string,
-  language: ResourceLanguage
-): { main: string; era?: string } => {
-  for (const era of TIMELINE_ERAS[language]) {
-    if (!dates.endsWith(` ${era}`)) continue
-    const main = dates.slice(0, -(era.length + 1))
-    if (TIMELINE_ERAS[language].some(other => main.includes(other))) break
-    return { main, era }
-  }
-  return { main: dates }
-}
+export { timelineDateParts } from '@bible-strong/resource-domain/timeline-dates'
 
 export const orderIntroductionEvents = (
   events: BookIntroductionDocument['events'],

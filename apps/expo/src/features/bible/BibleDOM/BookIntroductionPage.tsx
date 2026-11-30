@@ -1,5 +1,6 @@
 import { styled } from 'goober'
 import { LayoutGroup } from 'motion/react'
+import { timelineDateParts } from '@bible-strong/resource-domain/timeline-dates'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import {
@@ -866,6 +867,77 @@ function Videos({ settings, view }: RootStyles & { view: ReadyView }) {
  * the colour of the book's part. The head stays at the top while the timeline is read, with the
  * year of the event in view and a ruler of the whole span.
  */
+const DATES_COLUMN = 66
+const DATES_GAP = 22
+
+/** An event's year in Pulp Display, large and bold, its era small under it (or beside it). */
+const TimelineYear = ({
+  dates,
+  language,
+  color,
+  inline = false,
+}: {
+  dates: string
+  language: 'fr' | 'en'
+  color: string
+  inline?: boolean
+}) => {
+  const { main, era } = timelineDateParts(dates, language)
+  const span = main.includes('–')
+  return (
+    <span
+      style={{
+        display: inline ? 'inline-flex' : 'grid',
+        alignItems: 'baseline',
+        alignContent: 'start',
+        justifyItems: 'end',
+        gap: inline ? 5 : 2,
+        color,
+        textAlign: 'right',
+        whiteSpace: inline ? 'nowrap' : undefined,
+        overflowWrap: 'anywhere',
+      }}
+    >
+      <b
+        style={{
+          fontFamily: INTERFACE_FONT,
+          fontWeight: 700,
+          fontSize: inline ? 26 : span ? 13.5 : 22,
+          lineHeight: span && !inline ? 1.15 : 1,
+          fontVariantNumeric: 'tabular-nums',
+        }}
+      >
+        {main}
+      </b>
+      {era && (
+        <small
+          style={{ fontFamily: INTERFACE_FONT, fontSize: inline ? 12 : 10.5, fontWeight: 600 }}
+        >
+          {era}
+        </small>
+      )}
+    </span>
+  )
+}
+
+/** A screen wide enough to set an event's chapter at the right of its card, as on the site. */
+const WIDE_TIMELINE = '(min-width: 640px)'
+
+const useWideTimeline = () => {
+  const [wide, setWide] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia?.(WIDE_TIMELINE).matches === true
+  )
+  useEffect(() => {
+    const query = window.matchMedia?.(WIDE_TIMELINE)
+    if (!query) return
+    const update = () => setWide(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return wide
+}
+
 function Timeline({
   settings,
   view,
@@ -879,7 +951,9 @@ function Timeline({
   const colors = settings.colors[settings.theme]
   const send = useReaderIntent()
   const openChapter = useOpenChapter(view.book)
+  const wide = useWideTimeline()
   const { events } = view
+  const language = view.document.language
   const [current, setCurrent] = useState(0)
   const itemsRef = useRef<(HTMLDivElement | null)[]>([])
   useEffect(() => {
@@ -933,10 +1007,10 @@ function Timeline({
       </Label>
       <h2
         style={{
-          margin: '4px 0 6px',
-          fontFamily: settings.fontFamily,
-          fontWeight: 400,
-          fontSize: scaleFontSize(24, settings.fontSizeScale),
+          margin: '6px 0 6px',
+          fontFamily: INTERFACE_FONT,
+          fontWeight: 700,
+          fontSize: scaleFontSize(21, settings.fontSizeScale),
           lineHeight: 1.25,
         }}
       >
@@ -956,16 +1030,12 @@ function Timeline({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, minWidth: 0 }}>
-            <span
-              style={{
-                fontFamily: settings.fontFamily,
-                fontSize: 26,
-                color: view.colors.accent,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {shown.dates}
-            </span>
+            <TimelineYear
+              dates={shown.dates}
+              language={language}
+              color={view.colors.accent}
+              inline
+            />
             <span
               style={{
                 fontFamily: INTERFACE_FONT,
@@ -1051,12 +1121,26 @@ function Timeline({
         {events.map((event, index) => {
           const isFirst = index === 0
           const gap = yearSpan(index)
+          // On a wide screen the chapter sits at the right of its event, as on the site.
+          const chipAtRight = wide && !isFirst
+          const chip = (
+            <Chip
+              color={colors.primary}
+              background={colors.lightPrimary}
+              onClick={clickEvent => {
+                clickEvent.stopPropagation()
+                openChapter(event.chapter)
+              }}
+            >
+              {`${view.bookName} ${event.chapter}`}
+            </Chip>
+          )
           return (
             <div key={event.slug}>
               {gap && (
                 <div
                   style={{
-                    margin: '-6px 0 12px 84px',
+                    margin: `-6px 0 12px ${DATES_COLUMN + DATES_GAP}px`,
                     fontFamily: INTERFACE_FONT,
                     fontSize: 12.5,
                     fontStyle: 'italic',
@@ -1073,23 +1157,17 @@ function Timeline({
                 data-index={index}
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: '58px 1fr',
-                  gap: 26,
+                  gridTemplateColumns: `${DATES_COLUMN}px 1fr`,
+                  gap: DATES_GAP,
                   paddingBottom: isFirst ? 26 : 12,
                 }}
               >
-                <div
-                  style={{
-                    textAlign: 'right',
-                    fontFamily: settings.fontFamily,
-                    fontSize: 15,
-                    lineHeight: 1.2,
-                    color: view.colors.accent,
-                    paddingTop: isFirst ? 0 : 8,
-                    overflowWrap: 'anywhere',
-                  }}
-                >
-                  {event.dates}
+                <div style={{ paddingTop: isFirst ? 0 : 8 }}>
+                  <TimelineYear
+                    dates={event.dates}
+                    language={language}
+                    color={view.colors.accent}
+                  />
                 </div>
                 {/* The card opens the event; its chapter, a tap target of its own inside it, the
                     chapter: a button cannot hold another, so the card is a role="button". */}
@@ -1105,9 +1183,15 @@ function Timeline({
                   }}
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: isFirst || !event.picture ? '1fr' : '72px 1fr',
+                    gridTemplateColumns: [
+                      isFirst || !event.picture ? null : `${wide ? 112 : 88}px`,
+                      'minmax(0, 1fr)',
+                      chipAtRight ? 'auto' : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' '),
                     gap: isFirst ? 8 : 12,
-                    alignItems: 'start',
+                    alignItems: chipAtRight ? 'center' : 'start',
                     padding: 8,
                     border: 0,
                     borderRadius: radii.card,
@@ -1140,26 +1224,16 @@ function Timeline({
                     >
                       {event.title}
                     </span>
-                    <span style={{ justifySelf: 'start' }}>
-                      <Chip
-                        color={colors.primary}
-                        background={colors.lightPrimary}
-                        onClick={clickEvent => {
-                          clickEvent.stopPropagation()
-                          openChapter(event.chapter)
-                        }}
-                      >
-                        {`${view.bookName} ${event.chapter}`}
-                      </Chip>
-                    </span>
+                    {!chipAtRight && <span style={{ justifySelf: 'start' }}>{chip}</span>}
                   </span>
+                  {chipAtRight && <span style={{ paddingRight: 6 }}>{chip}</span>}
                 </div>
               </div>
             </div>
           )
         })}
       </div>
-      <div style={{ marginLeft: 84 }}>
+      <div style={{ marginLeft: DATES_COLUMN + DATES_GAP }}>
         <TextButton color={colors.link} onClick={onWhen}>
           {view.labels.timelineBackToWhen} ↑
         </TextButton>

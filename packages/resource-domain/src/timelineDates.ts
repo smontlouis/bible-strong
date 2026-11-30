@@ -137,3 +137,21 @@ export const formatTimelineDates = (value: string, language: TimelineLanguage): 
   if (start < 0 === end < 0) return `${Math.abs(start)}–${Math.abs(end)} ${era(start)}`
   return `${withEra(start)} – ${withEra(end)}`
 }
+
+/**
+ * Formatted dates set apart from their era (« 27 » over « ap. J.-C. »), for a timeline that
+ * draws the year large. Dates of another shape, two eras or none, stay whole.
+ */
+export const timelineDateParts = (
+  formatted: string,
+  language: TimelineLanguage
+): { main: string; era?: string } => {
+  const eras = [LABELS[language].BC, LABELS[language].AD]
+  for (const era of eras) {
+    if (!formatted.endsWith(` ${era}`)) continue
+    const main = formatted.slice(0, -(era.length + 1))
+    if (eras.some(other => main.includes(other))) break
+    return { main, era }
+  }
+  return { main: formatted }
+}

@@ -6,6 +6,7 @@ import {
   formatTimelineYear,
   formatTimelineYearNumber,
   parseTimelineDates,
+  timelineDateParts,
   timelineDatesRank,
   timelineYearSpan,
 } from './timelineDates'
@@ -115,5 +116,23 @@ describe('Timeline datings', () => {
     assert.equal(formatTimelineYearNumber(31), '31')
     assert.equal(formatTimelineYearNumber(0), '1')
     assert.equal(formatTimelineYearNumber(2500), '')
+  })
+})
+
+describe('timelineDateParts', () => {
+  it('sets the year or span apart from its era', () => {
+    assert.deepEqual(timelineDateParts('27 ap. J.-C.', 'fr'), { main: '27', era: 'ap. J.-C.' })
+    assert.deepEqual(timelineDateParts('2298–2297 av. J.-C.', 'fr'), {
+      main: '2298–2297',
+      era: 'av. J.-C.',
+    })
+    assert.deepEqual(timelineDateParts('1446 BC', 'en'), { main: '1446', era: 'BC' })
+  })
+
+  it('keeps whole what has another shape', () => {
+    assert.deepEqual(timelineDateParts('4 av. J.-C. – 30 ap. J.-C.', 'fr'), {
+      main: '4 av. J.-C. – 30 ap. J.-C.',
+    })
+    assert.deepEqual(timelineDateParts('Futur', 'fr'), { main: 'Futur' })
   })
 })
