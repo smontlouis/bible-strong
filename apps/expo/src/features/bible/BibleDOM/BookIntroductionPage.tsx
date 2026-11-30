@@ -867,7 +867,7 @@ function Videos({ settings, view }: RootStyles & { view: ReadyView }) {
  * the colour of the book's part. The head stays at the top while the timeline is read, with the
  * year of the event in view and a ruler of the whole span.
  */
-const DATES_COLUMN = 66
+const DATES_COLUMN = 80
 const DATES_GAP = 22
 
 /** An event's year in Pulp Display, large and bold, its era small under it (or beside it). */
@@ -902,7 +902,7 @@ const TimelineYear = ({
         style={{
           fontFamily: INTERFACE_FONT,
           fontWeight: 700,
-          fontSize: inline ? 26 : span ? 13.5 : 22,
+          fontSize: inline ? 34 : span ? 15.5 : 32,
           lineHeight: span && !inline ? 1.15 : 1,
           fontVariantNumeric: 'tabular-nums',
         }}
@@ -911,7 +911,7 @@ const TimelineYear = ({
       </b>
       {era && (
         <small
-          style={{ fontFamily: INTERFACE_FONT, fontSize: inline ? 12 : 10.5, fontWeight: 600 }}
+          style={{ fontFamily: INTERFACE_FONT, fontSize: inline ? 14 : 12.5, fontWeight: 600 }}
         >
           {era}
         </small>
@@ -1191,7 +1191,7 @@ function Timeline({
                       .filter(Boolean)
                       .join(' '),
                     gap: isFirst ? 8 : 12,
-                    alignItems: chipAtRight ? 'center' : 'start',
+                    alignItems: 'start',
                     padding: 8,
                     border: 0,
                     borderRadius: radii.card,
@@ -1226,7 +1226,7 @@ function Timeline({
                     </span>
                     {!chipAtRight && <span style={{ justifySelf: 'start' }}>{chip}</span>}
                   </span>
-                  {chipAtRight && <span style={{ paddingRight: 6 }}>{chip}</span>}
+                  {chipAtRight && <span style={{ padding: '2px 6px 0 0' }}>{chip}</span>}
                 </div>
               </div>
             </div>

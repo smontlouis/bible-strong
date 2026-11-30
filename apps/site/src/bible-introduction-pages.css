@@ -491,7 +491,7 @@ a.bible-intro__stage:hover .font-semibold {
   position: absolute;
   top: 6px;
   bottom: 6px;
-  left: 97px;
+  left: 101px;
   width: 2px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--resource-accent) 30%, transparent);
@@ -500,15 +500,15 @@ a.bible-intro__stage:hover .font-semibold {
 .bible-intro__event {
   position: relative;
   display: grid;
-  grid-template-columns: 84px 1fr;
+  grid-template-columns: 88px 1fr;
   gap: 28px;
 }
 
 .bible-intro__event::before {
   content: '';
   position: absolute;
-  top: 12px;
-  left: 93px;
+  top: 14px;
+  left: 97px;
   width: 10px;
   height: 10px;
   border: 2px solid var(--resource-accent);
@@ -529,7 +529,7 @@ a.bible-intro__stage:hover .font-semibold {
 /* The year in Pulp Display, bold and large; a span of years a little smaller to fit. */
 .bible-intro__year {
   font-family: 'Pulp-Display', 'Pulp-Display Fallback', ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.5rem;
+  font-size: 2rem;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -537,14 +537,14 @@ a.bible-intro__stage:hover .font-semibold {
 }
 
 .bible-intro__year--span {
-  font-size: 1rem;
+  font-size: 1.05rem;
   line-height: 1.15;
 }
 
 .bible-intro__era {
   color: var(--resource-muted);
   font-family: 'Pulp-Display', 'Pulp-Display Fallback', ui-sans-serif, system-ui, sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 500;
   letter-spacing: 0.02em;
 }
@@ -607,6 +607,35 @@ a.bible-intro__stage:hover .font-semibold {
 
 /* On a wide screen, the chapter sits at the right of its event, on the same row. */
 @media (min-width: 640px) {
+  .bible-intro__timeline::before {
+    left: 125px;
+  }
+
+  .bible-intro__event {
+    grid-template-columns: 112px 1fr;
+  }
+
+  .bible-intro__event::before {
+    left: 121px;
+    top: 16px;
+  }
+
+  .bible-intro__year {
+    font-size: 2.6rem;
+  }
+
+  .bible-intro__year--span {
+    font-size: 1.35rem;
+  }
+
+  .bible-intro__era {
+    font-size: 0.9rem;
+  }
+
+  .bible-intro__timeline .bible-intro__gap {
+    margin-left: 152px;
+  }
+
   .bible-intro__event-link {
     grid-template-columns: 112px 1fr;
   }
@@ -617,11 +646,19 @@ a.bible-intro__stage:hover .font-semibold {
 
   .bible-intro__event-card {
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
+    align-items: start;
+  }
+
+  .bible-intro__event-link {
+    align-items: start;
+  }
+
+  .bible-intro__event-link .font-serif {
+    padding-top: 2px;
   }
 
   .bible-intro__event-card > .resource-chip {
-    margin: 0 6px 0 0;
+    margin: 2px 6px 0 0;
   }
 
   .bible-intro__event--first .bible-intro__event-link {
@@ -642,7 +679,7 @@ a.bible-intro__stage:hover .font-semibold {
 }
 
 .bible-intro__gap {
-  margin: 0 0 4px 124px;
+  margin: 0 0 4px 128px;
   color: var(--resource-muted);
   font-size: 0.8rem;
   font-style: italic;
