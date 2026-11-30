@@ -353,11 +353,13 @@ const Views = ({
             style={{ width: 8, height: 8, borderRadius: 4, background: accent, marginTop: 9 }}
           />
           <div>
+            {/* The claim reads as the title of its understanding; what it rests on is text. */}
             <div
               style={{
-                fontFamily: settings.fontFamily,
-                fontSize: 16,
-                lineHeight: 1.5,
+                fontFamily: INTERFACE_FONT,
+                fontWeight: 600,
+                fontSize: 15.5,
+                lineHeight: 1.4,
                 color: colors.default,
               }}
             >
@@ -365,11 +367,11 @@ const Views = ({
             </div>
             <div
               style={{
-                fontFamily: INTERFACE_FONT,
-                fontSize: 14,
-                lineHeight: 1.5,
-                color: colors.tertiary,
-                marginTop: 2,
+                fontFamily: settings.fontFamily,
+                fontSize: 15,
+                lineHeight: 1.55,
+                color: colors.default,
+                marginTop: 3,
               }}
             >
               {view.detail}

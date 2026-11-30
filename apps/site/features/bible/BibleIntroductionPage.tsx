@@ -37,8 +37,9 @@ const Views = ({ views }: { views: readonly { claim: string; detail: string }[] 
   <ul className="bible-intro__views">
     {views.map(view => (
       <li key={view.claim}>
-        <p className="font-serif">{view.claim}</p>
-        <p className="resource-muted text-sm">{view.detail}</p>
+        {/* The claim reads as the title of its understanding; what it rests on is text. */}
+        <p className="font-semibold">{view.claim}</p>
+        <p className="resource-prose text-[0.98rem]">{view.detail}</p>
       </li>
     ))}
   </ul>
