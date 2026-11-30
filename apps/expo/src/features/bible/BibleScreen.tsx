@@ -102,6 +102,7 @@ export const BibleRouteScreen = ({
     annotationId,
     planEndChapter,
     planEntity,
+    bookIntro,
   } = input
   const defaultVersion = useDefaultBibleVersion()
   const resources = useResourceAccess()
@@ -190,6 +191,7 @@ export const BibleRouteScreen = ({
       annotationId={annotationId}
       planEndChapter={planEndChapter}
       planEntity={planEntity}
+      bookIntro={bookIntro}
       routeNavigation={routeNavigation}
     />
   )

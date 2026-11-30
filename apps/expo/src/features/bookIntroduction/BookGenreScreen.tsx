@@ -124,6 +124,7 @@ export default function BookGenreScreen() {
                       onPress={() => openIntroduction(number)}
                       activeOpacity={0.6}
                       accessibilityRole="button"
+                      accessibilityLabel={t(books[number - 1]!.Nom)}
                       accessibilityHint={t('bookGenre.openIntroduction')}
                     >
                       <Text
