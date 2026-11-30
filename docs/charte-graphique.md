@@ -7,8 +7,11 @@ These guidelines document the visual identity shared by the Bible Strong public 
 | Style                                                                | Reusable identifier       | Usage                                                      | Reference                                              |
 | -------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------- | ------------------------------------------------------ |
 | **Bible Strong Illustrated Worlds** (Univers illustrés Bible Strong) | `bible-strong-univers-v1` | Feature introductions, onboarding, and educational support | [Rules, gallery, and prompts](design/illustrations.md) |
+| **Bible Strong Painted Scenes** (Scènes peintes Bible Strong) | `bible-strong-peinture-v1` | Every picture of people, places and moments: home cards, Strobi's experiences, meditations, portraits, places, Timeline | [Rules and recipe](design/painted-scenes.md) |
 
-This style depicts people reading, comparing, connecting, or exploring Scripture. Large colored shapes, monochromatic characters, and fine detail lines make each gesture readable. The tone is warm, human, and thoughtful.
+**Which style where.** The painted style shows people, places and moments; the flat style explains a feature of the app at work. The two never share a screen: where they would meet, the painted style wins. The full rule is in [Painted Scenes](design/painted-scenes.md#which-style-where).
+
+The Illustrated Worlds style depicts people reading, comparing, connecting, or exploring Scripture. Large colored shapes, monochromatic characters, and fine detail lines make each gesture readable. The tone is warm, human, and thoughtful.
 
 To request an illustration:
 
@@ -16,7 +19,7 @@ To request an illustration:
 
 The style identifier is a documentation shortcut: provide the guide and reference images to the generator. It is not a trained model or a preset automatically loaded by an image tool.
 
-The repository skill [`bible-strong-illustrations`](../.claude/skills/bible-strong-illustrations/SKILL.md) reads the guide, selects references, and uses `imagegen`. Example:
+The repository skill [`bible-strong-illustrations`](../.claude/skills/bible-strong-illustrations/SKILL.md) picks the style for the use, reads its guide, selects references, and generates through the `codex-imagegen` skill. Example:
 
 > Use $bible-strong-illustrations to create a square illustration of someone taking notes, on a transparent background.
 

@@ -1,11 +1,20 @@
 ---
 name: bible-strong-illustrations
-description: Create or adapt Bible Strong illustrations in the house style of flat colors, monochromatic characters, and fine detail lines. Use for Illustrated Worlds, Univers illustrés, bible-strong-univers-v1, or scenes matching the site and onboarding illustrations. Not for interface mockups, logos, or UI icons.
+description: Create or adapt any Bible Strong illustration, in one of its two house styles - Painted Scenes (bible-strong-peinture-v1, painted frames of people, places and moments, for home cards, Strobi's experiences, meditations, portraits, Timeline) or Illustrated Worlds (bible-strong-univers-v1, flat colors explaining an app feature on the site, onboarding, new tab). Picks the style from the use. Not for interface mockups, logos, or UI icons.
 ---
 
 # Bible Strong Illustrations
 
-Produce a scene consistent with **Bible Strong Illustrated Worlds**, respecting the requested subject and usage. This skill provides art direction; the `imagegen` skill provides the generation and editing workflow.
+Produce an image consistent with one of Bible Strong's two illustration styles, respecting the requested subject and usage. This skill provides art direction; the `codex-imagegen` skill provides the generation and editing workflow.
+
+## Pick the Style First
+
+Read the rule in [`docs/charte-graphique.md`](../../../docs/charte-graphique.md) and [`docs/design/painted-scenes.md`](../../../docs/design/painted-scenes.md#which-style-where):
+
+- **Painted Scenes** (`bible-strong-peinture-v1`) for every picture of people, places and moments, from the Bible or from today: home cards, Strobi's experiences, meditations, portraits, places, Timeline. Follow [`painted-scenes.md`](../../../docs/design/painted-scenes.md) for the reference grid, the prompt template, Strobi's construction and the checks; the rest of this skill (flat references, transparent background) does not apply to it.
+- **Illustrated Worlds** (`bible-strong-univers-v1`) only to explain a feature of the app at work, in a tool screen: public site feature sections, onboarding, new tab, empty states. The rest of this skill describes that style.
+
+The two styles never share a screen. If the request would put a flat drawing beside painted pictures, say so and propose the painted style.
 
 ## Load the Reference
 
@@ -35,11 +44,11 @@ Adapt the guide's master prompt to the subject. Explicit user choices override d
 
 ## Generate, Check, and Deliver
 
-To create or edit an image, load the available `imagegen` skill and use its built-in tool by default. Do not switch to an API, CLI, or another model without an explicit request. If the tool is unavailable, explain the limitation; do not silently substitute SVG or an HTML mockup. A request for a prompt or analysis alone does not trigger generation.
+To create or edit an image, load the `codex-imagegen` skill and generate with the `codex-imagegen` CLI. Do not switch to a paid API or another model without an explicit request. If the tool is unavailable, explain the limitation; do not silently substitute SVG or an HTML mockup. A request for a prompt or analysis alone does not trigger generation.
 
 Compare the output with the references: shapes and lines, dominant color, action, anatomy, readability at the target size, transparency, and clean edges on light and dark backgrounds. Correct concrete deviations while preserving satisfactory elements. Attached references improve consistency but do not guarantee identical results.
 
-Follow `imagegen` save rules. For project-bound deliverables, keep the final file in the repository with the exact prompt, reference filenames, and `bible-strong-univers-v1` identifier. Preserve originals and keep alpha when exporting PNG or WebP.
+Follow the `codex-imagegen` save rules. For project-bound deliverables, keep the final file in the repository with the exact prompt, reference filenames, and the style identifier. Preserve originals and keep alpha when exporting PNG or WebP.
 
 Creating an illustration does not imply replacing existing assets, changing the interface, or publishing the site. Integrate the image only when requested. Show the result and its path, noting any validation limitations.
 
