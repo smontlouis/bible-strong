@@ -10,6 +10,7 @@ import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 import type { ResolvedPassageMedia } from '../passageMedia'
 import type { RootStyles } from './BibleDOMWrapper'
 import { floatingShadow, radii } from '~common/ui/surfaces'
+import { getPlacePlaceholderUri } from './chapterEntityAvatar'
 import { addDOMScrollListener, getDOMScrollTarget, scrollDOMTo } from './domScroll'
 import { INTERFACE_FONT } from './interfaceFont'
 import PassageMediaImage from './PassageMediaImage'
@@ -111,19 +112,28 @@ const Picture = ({
   ground,
   style,
   loading = 'lazy',
+  fallback,
 }: {
   src: string | null
   ground: string
   style?: React.CSSProperties
   /** The painting at the head of the page shows at once; those further down wait to be near. */
   loading?: 'lazy' | 'eager'
+  /** What shows when there is no picture, or it cannot be loaded. */
+  fallback?: string
 }) => (
   <div style={{ position: 'relative', overflow: 'hidden', background: ground, ...style }}>
-    {src && (
+    {(src ?? fallback) && (
       <img
-        src={src}
+        src={src ?? fallback}
         alt=""
         loading={loading}
+        onError={event => {
+          // The attribute, not `src`, which is absolute: a fallback that fails must not load again.
+          if (fallback && event.currentTarget.getAttribute('src') !== fallback) {
+            event.currentTarget.src = fallback
+          }
+        }}
         style={{
           position: 'absolute',
           inset: 0,
@@ -656,8 +666,9 @@ function Gallery({ settings, view }: RootStyles & { view: ReadyView }) {
               >
                 <Picture
                   src={place.picture}
+                  fallback={getPlacePlaceholderUri(place.id)}
                   ground={view.colors.ground}
-                  style={{ aspectRatio: place.picture ? '1' : '2 / 1' }}
+                  style={{ aspectRatio: '1' }}
                 />
                 <span
                   style={{
@@ -666,10 +677,8 @@ function Gallery({ settings, view }: RootStyles & { view: ReadyView }) {
                     display: 'flex',
                     alignItems: 'flex-end',
                     padding: '10px 12px',
-                    background: place.picture
-                      ? 'linear-gradient(to top, rgba(10,14,24,.72), transparent 55%)'
-                      : undefined,
-                    color: place.picture ? '#fff' : view.colors.ink,
+                    background: 'linear-gradient(to top, rgba(10,14,24,.72), transparent 55%)',
+                    color: '#fff',
                     fontFamily: INTERFACE_FONT,
                     fontWeight: 600,
                     fontSize: 15,

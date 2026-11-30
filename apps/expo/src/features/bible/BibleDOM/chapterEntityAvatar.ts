@@ -22,6 +22,10 @@ const getChapterEntityPlaceholderUri = (entity: StrongLexiconChapterEntity) => {
   )
 }
 
+/** The grey clay figure of a place without a portrait (ADR-0089), as an address the DOM can load. */
+export const getPlacePlaceholderUri = (uniqueName: string) =>
+  resolveRasterAssetUri(getStrongEntityPlaceholderSource('place', '', uniqueName))
+
 /**
  * The portrait of a chapter's entity, or its placeholder (ADR-0089). The image falls back to the
  * placeholder when the portrait cannot be loaded.

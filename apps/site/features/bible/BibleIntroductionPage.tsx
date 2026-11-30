@@ -7,6 +7,9 @@ import { BIBLE_INTRODUCTION_MESSAGES } from './bibleIntroductionMessages'
 import { buildBibleIntroductionPath, buildWebAppBibleIntroductionUrl } from './bibleRoutes'
 import { defaultBibleVersionId } from './bibleVersions'
 
+/** The figure of a place without a portrait (ADR-0089), the app's own. */
+const PLACE_PLACEHOLDER = '/images/entity-avatars/place-1.webp'
+
 // Outline icons of the four questions, drawn like Lucide's (pen, people, clock, target).
 const ICONS = {
   who: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',
@@ -317,13 +320,15 @@ export default function BibleIntroductionPage({ page }: { page: BibleIntroductio
             <ul className="bible-intro__places">
               {page.places.map(place => (
                 <li key={place.path}>
-                  <SiteLink
-                    href={place.path}
-                    className={`bible-intro__place${place.picture ? '' : ' bible-intro__place--plain'}`}
-                  >
-                    {place.picture && (
-                      <img src={place.picture} alt="" width={768} height={768} loading="lazy" />
-                    )}
+                  <SiteLink href={place.path} className="bible-intro__place">
+                    {/* A place without a portrait shows the grey clay figure, as in the app. */}
+                    <img
+                      src={place.picture ?? PLACE_PLACEHOLDER}
+                      alt=""
+                      width={768}
+                      height={768}
+                      loading="lazy"
+                    />
                     <span>{place.name}</span>
                   </SiteLink>
                 </li>

@@ -16,6 +16,10 @@ import type { ReaderIntent } from '../../readerIntent/types'
 import BookIntroductionPage from '../BookIntroductionPage'
 
 // Strobi's head is the app's avatar, drawn natively: the page only needs it to be there.
+jest.mock('~features/lexique/strongEntityAvatars', () => ({
+  getStrongEntityPlaceholderSource: () => ({ uri: '/assets/place-1.webp' }),
+}))
+
 jest.mock('~features/study-assistant/StrobiAvatar', () => ({
   __esModule: true,
   default: () => null,
@@ -207,6 +211,15 @@ describe('the page of a Book introduction', () => {
     const images = renderer!.root.findAllByType('img')
     expect(images[0]!.props.src).toBe('https://media.test/hero.webp')
     expect(images[0]!.props.loading).toBe('eager')
+  })
+
+  it('shows the clay figure of a place without a portrait, in a square like the others', () => {
+    const john = documents.find(document => document.book === 43)!
+    render(viewOf(john, 21))
+    const placeImages = renderer!.root
+      .findAllByType('img')
+      .filter(image => image.props.src === '/assets/place-1.webp')
+    expect(placeImages).toHaveLength(john.places.length)
   })
 
   it('offers to read a failed introduction again, and to start the book anyway', async () => {
