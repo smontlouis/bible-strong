@@ -61,7 +61,10 @@ export const useBookIntroductionView = (
   const bookName = t(book.Nom)
   const labels: BookIntroductionLabels = {
     kicker: t('bookIntroduction.kicker'),
-    chapters: t('bookIntroduction.chapters', { count: book.Chapitres }),
+    // Hermes has no Intl.PluralRules: the form is chosen here, as elsewhere in the app.
+    chapters: t(`bookIntroduction.chapters_${book.Chapitres === 1 ? 'one' : 'other'}`, {
+      count: book.Chapitres,
+    }),
     who: t('bookIntroduction.who'),
     forWhom: t('bookIntroduction.forWhom'),
     when: t('bookIntroduction.when'),
@@ -73,7 +76,9 @@ export const useBookIntroductionView = (
     writing: t('bookIntroduction.writing'),
     people: t('bookIntroduction.people'),
     places: t('bookIntroduction.places'),
-    outline: t('bookIntroduction.outline', { count: document?.outline.length ?? 0 }),
+    outline: t(`bookIntroduction.outline_${document?.outline.length === 1 ? 'one' : 'other'}`, {
+      count: document?.outline.length ?? 0,
+    }),
     watch: t('bookIntroduction.watch'),
     timeline: t('bookIntroduction.timeline'),
     timelineSubtitle: t('bookIntroduction.timelineSubtitle'),

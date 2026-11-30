@@ -1405,6 +1405,17 @@ const LoadedBibleContent = ({
     // A focus opened from lower in the chapter comes back to the top too.
   }, [chapter, scrollTargetVerse, hasVerses, verseNavigationRequest, contextDisplayMode, focusKey])
 
+  // A Book introduction leads to its first chapter without changing the chapter number (ADR-0121):
+  // leaving it opens the chapter at its top, not where the introduction was scrolled.
+  const isIntroduction = Boolean(bookIntroduction)
+  const wasIntroduction = useRef(isIntroduction)
+  useEffect(() => {
+    if (wasIntroduction.current && !isIntroduction) {
+      scrollDOMTo(getDOMScrollTarget(containerRef.current), { top: 0 })
+    }
+    wasIntroduction.current = isIntroduction
+  }, [isIntroduction])
+
   useEffect(() => {
     if (!scrollTargetVerse || !hasVerses) return
 
