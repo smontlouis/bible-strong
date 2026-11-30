@@ -1,7 +1,7 @@
 {
   "format": "bible-strong-mobile-resource-catalog",
   "schemaVersion": 1,
-  "generatedAt": "2026-11-30T07:30:58.073Z",
+  "generatedAt": "2026-11-30T09:07:20.684Z",
   "resourceCount": 122,
   "resources": {
     "bible-interlinear:BHG:en": {
@@ -1687,29 +1687,29 @@
     },
     "chapter-introductions": {
       "id": "chapter-introductions",
-      "url": "https://api.bible-strong.app/v1/offline-artifacts/databases/chapter-introductions.sqlite.zip?sha256=2b751cff6bd7a00c4319db819f2eea44e752b13ede851caa79ec034183f1acbf",
+      "url": "https://api.bible-strong.app/v1/offline-artifacts/databases/chapter-introductions.sqlite.zip?sha256=b5ac71b8654082b493ebd76c3a20168829d708981b3534ad3f7fcd83867ea2df",
       "file": "databases/chapter-introductions.sqlite.zip",
       "entry": "chapter-introductions.sqlite",
       "entries": {
         "canonical": {
           "entry": "chapter-introductions.sqlite",
-          "sha256": "7cdfcfe82219316de997b6b21502379de090d2c7f93d324c0b03a642fbf6fc63",
-          "bytes": 10977280
+          "sha256": "9d18001d5def17a6b6af6aab3e5ba2139198c14b605a3ca1e1393d163b5fa60e",
+          "bytes": 5963776
         }
       },
-      "archiveSha256": "2b751cff6bd7a00c4319db819f2eea44e752b13ede851caa79ec034183f1acbf",
-      "archiveBytes": 1895879,
-      "contentSha256": "7cdfcfe82219316de997b6b21502379de090d2c7f93d324c0b03a642fbf6fc63",
-      "contentBytes": 10977280,
-      "resourceRevision": "chapter-introductions-5e03604baf6a2abe3541",
-      "installedBytes": 10977280,
-      "peakInstallationBytes": 14804133,
+      "archiveSha256": "b5ac71b8654082b493ebd76c3a20168829d708981b3534ad3f7fcd83867ea2df",
+      "archiveBytes": 1684816,
+      "contentSha256": "9d18001d5def17a6b6af6aab3e5ba2139198c14b605a3ca1e1393d163b5fa60e",
+      "contentBytes": 5963776,
+      "resourceRevision": "chapter-introductions-58f5c231f57876df8057",
+      "installedBytes": 5963776,
+      "peakInstallationBytes": 8795881,
       "strategy": "archive-extract",
       "encryptedArchive": {
-        "url": "https://api.bible-strong.app/v1/offline-archives/databases/chapter-introductions.sqlite.encrypted.zip?sha256=cbed5114bc1306f11f5a7245b7f4f29640c43ea157346aafe3fc3e0e046579e3",
+        "url": "https://api.bible-strong.app/v1/offline-archives/databases/chapter-introductions.sqlite.encrypted.zip?sha256=2e9ba0c6eeb4bcf37d2c50ed804528a01d387336be1b171163b78ffb8e19a77a",
         "file": "databases/chapter-introductions.sqlite.encrypted.zip",
-        "sha256": "cbed5114bc1306f11f5a7245b7f4f29640c43ea157346aafe3fc3e0e046579e3",
-        "bytes": 1899116,
+        "sha256": "2e9ba0c6eeb4bcf37d2c50ed804528a01d387336be1b171163b78ffb8e19a77a",
+        "bytes": 1688858,
         "keyVersion": 1
       }
     },
