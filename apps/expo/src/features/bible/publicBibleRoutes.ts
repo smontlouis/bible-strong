@@ -149,10 +149,16 @@ export const parsePublicBibleRoute = (
   }
   if (segments.length < position + 2 || segments.length > position + 3) return undefined
 
+  const normalizedGlossLanguage =
+    interlinearLanguage ??
+    (presentation === 'reverse-interlinear' && (glossLanguage === 'fr' || glossLanguage === 'en')
+      ? glossLanguage
+      : undefined)
+
   const book = booksByAlias.get(normalizeSlug(segments[position] ?? ''))
   if (
     book &&
-    segments[position + 1] === BOOK_INTRODUCTION_SEGMENT &&
+    segments[position + 1]?.toLocaleLowerCase() === BOOK_INTRODUCTION_SEGMENT &&
     segments.length === position + 2 &&
     book.Numero <= 66
   ) {
@@ -162,7 +168,7 @@ export const parsePublicBibleRoute = (
       book,
       chapter: 1,
       bookIntro: true,
-      ...(interlinearLanguage ? { glossLanguage: interlinearLanguage } : {}),
+      ...(normalizedGlossLanguage ? { glossLanguage: normalizedGlossLanguage } : {}),
     }
   }
   const chapter = parsePositiveInteger(segments[position + 1])
@@ -171,12 +177,6 @@ export const parsePublicBibleRoute = (
   const passageSegment = segments[position + 2]
   const passage = parsePassage(passageSegment)
   if (passageSegment && !passage) return undefined
-
-  const normalizedGlossLanguage =
-    interlinearLanguage ??
-    (presentation === 'reverse-interlinear' && (glossLanguage === 'fr' || glossLanguage === 'en')
-      ? glossLanguage
-      : undefined)
 
   return {
     version,
@@ -217,8 +217,7 @@ export const buildPublicBiblePath = ({
     bookSlug,
     bookIntro ? BOOK_INTRODUCTION_SEGMENT : String(chapter),
   ]
-  if (bookIntro) return `/${segments.join('/')}`
-  if (passage) {
+  if (passage && !bookIntro) {
     const { startVerse, endVerse } = passage
     if (
       !Number.isSafeInteger(startVerse) ||

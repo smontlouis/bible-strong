@@ -1,5 +1,9 @@
 import books from '~assets/bible_versions/books-desc'
-import { applyBookChapterSelection } from '../bookSelectorSelection'
+import {
+  applyBookChapterSelection,
+  applyBookIntroductionSelection,
+  getChapterTiles,
+} from '../bookSelectorSelection'
 
 const genesis = books.find(book => book.Numero === 1)!
 const psalms = books.find(book => book.Numero === 19)!
@@ -46,5 +50,64 @@ describe('applyBookChapterSelection', () => {
     expect(dependencies.actions.setTempSelectedVerse).not.toHaveBeenCalled()
     expect(dependencies.actions.validateTempSelected).not.toHaveBeenCalled()
     expect(dependencies.dismissBookSelector).not.toHaveBeenCalled()
+  })
+})
+
+describe('the introduction of a book in the selector (ADR-0121)', () => {
+  const john = books.find(book => book.Numero === 43)!
+  const reading = (bookIntro: boolean) => ({ bookNumber: 43, chapter: 1, bookIntro })
+
+  it('opens the introduction of the chosen book, without asking for a verse', () => {
+    const calls: string[] = []
+    const actions = {
+      setTempSelectedBook: jest.fn(() => calls.push('book')),
+      setTempSelectedBookIntro: jest.fn(() => calls.push('introduction')),
+      validateTempSelected: jest.fn(() => calls.push('validate')),
+    }
+
+    applyBookIntroductionSelection(john, actions)
+
+    expect(actions.setTempSelectedBook).toHaveBeenCalledWith(john)
+    expect(calls).toEqual(['book', 'introduction', 'validate'])
+  })
+
+  it('comes before the chapters, selected while the reader shows it', () => {
+    const tiles = getChapterTiles({
+      book: john,
+      chapters: [1, 2],
+      reading: reading(true),
+      bookIntroductions: true,
+    })
+
+    expect(tiles).toEqual([
+      { kind: 'introduction', selected: true },
+      { kind: 'chapter', chapter: 1, selected: false },
+      { kind: 'chapter', chapter: 2, selected: false },
+    ])
+    expect(
+      getChapterTiles({
+        book: john,
+        chapters: [1],
+        reading: reading(false),
+        bookIntroductions: true,
+      })
+    ).toEqual([
+      { kind: 'introduction', selected: false },
+      { kind: 'chapter', chapter: 1, selected: true },
+    ])
+  })
+
+  it('is not offered without introductions, nor outside the 66 books', () => {
+    expect(getChapterTiles({ book: john, chapters: [1], reading: reading(false) })).toEqual([
+      { kind: 'chapter', chapter: 1, selected: true },
+    ])
+    expect(
+      getChapterTiles({
+        book: { Numero: 67 },
+        chapters: [1],
+        reading: reading(false),
+        bookIntroductions: true,
+      }).map(tile => tile.kind)
+    ).toEqual(['chapter'])
   })
 })

@@ -51,6 +51,12 @@ it('keeps form sheets outside page transitions', () => {
   expect(start).not.toHaveBeenCalled()
   expect(navigate).toHaveBeenCalledTimes(1)
 })
+it('keeps the genre of a book, opened from its introduction, a form sheet', () => {
+  const navigate = jest.fn()
+  navigateWithPageTransition('/book-genre?book=45', navigate)
+  expect(start).not.toHaveBeenCalled()
+  expect(navigate).toHaveBeenCalledTimes(1)
+})
 it('navigates normally when the browser has no view transitions', () => {
   Object.defineProperty(document, 'startViewTransition', { value: undefined })
   const navigate = jest.fn()

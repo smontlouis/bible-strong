@@ -21,6 +21,19 @@ describe('public route normalization', () => {
     ).toEqual({ pathname: '/bible/lsg/john/3' })
   })
 
+  it('keeps a Book introduction, which the History reopens (ADR-0121)', () => {
+    const introduction = (chapter: string, book = '43') => ({
+      pathname: '/bible-view',
+      params: { book, chapter, verse: '1', version: 'LSG', bookIntro: 'true' },
+    })
+    expect(normalizePublicRoute(introduction('1'), 'LSG')).toEqual({
+      pathname: '/bible/lsg/john/introduction',
+    })
+    expect(normalizePublicRoute(introduction('3'), 'LSG')).toEqual({
+      pathname: '/bible/lsg/john/3',
+    })
+  })
+
   it('normalizes focused Strong and reverse-interlinear passages', () => {
     expect(
       normalizePublicRoute(

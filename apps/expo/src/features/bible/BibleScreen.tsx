@@ -233,6 +233,7 @@ const BibleScreen = () => {
     planId?: string
     readingSliceId?: string
     entitySliceId?: string
+    bookIntro?: string
   }>()
 
   // Parse params from URL strings
@@ -267,6 +268,7 @@ const BibleScreen = () => {
         annotationId,
         planEndChapter,
         planEntity,
+        ...(params.bookIntro === 'true' ? { bookIntro: true } : {}),
       }}
     />
   )

@@ -5,6 +5,8 @@ import Border from '~common/ui/Border'
 import Box, { TouchableBox } from '~common/ui/Box'
 import Text from '~common/ui/Text'
 import { FeatherIcon } from '~common/ui/Icon'
+import { getBookIntroductionSearchItem } from '~features/bookIntroduction/bookIntroductionSearch'
+import { useBookIntroductionsAvailable } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { usePassageBrowser, type PassageBrowserProps } from './usePassageBrowser'
 
 export default function PassageBrowser({
@@ -24,6 +26,7 @@ export default function PassageBrowser({
     setSelectedBook,
     chapterResult,
   } = usePassageBrowser(version)
+  const bookIntroductionsAvailable = useBookIntroductionsAvailable()
 
   if (!book) {
     return (
@@ -68,6 +71,17 @@ export default function PassageBrowser({
         </Text>
       </TouchableBox>
       <Box className="flex-row flex-wrap gap-2 px-5 pb-8">
+        {/* The Book introduction, before chapter 1: the standard « info » sign (ADR-0121). */}
+        {bookIntroductionsAvailable && !selectedChapter && !requireVerse && book.Numero <= 66 && (
+          <TouchableBox
+            className="h-12 w-12 items-center justify-center rounded-[8px] bg-opacity5"
+            accessibilityRole="button"
+            accessibilityLabel={`${t(book.Nom)}, ${t('bookIntroduction.title')}`}
+            onPress={() => onSelect(getBookIntroductionSearchItem(book, version, t))}
+          >
+            <FeatherIcon name="info" size={20} />
+          </TouchableBox>
+        )}
         {(selectedChapter ? verses : chapters).map(number => (
           <TouchableBox
             key={number}

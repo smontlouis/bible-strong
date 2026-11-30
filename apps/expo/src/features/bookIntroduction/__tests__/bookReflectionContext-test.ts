@@ -1,4 +1,4 @@
-import { bookReflectionContext } from '../bookReflectionContext'
+import { bookIntroductionContext, bookReflectionContext } from '../bookReflectionContext'
 
 jest.mock('~features/study-assistant/resourceContext', () => ({
   bibleContext: () => ({ key: 'bible', label: 'Romains' }),
@@ -43,5 +43,29 @@ describe('the conversation of « Pour méditer »', () => {
     expect(bookReflectionContext({} as never, view('en', 'Why not?'))!.content).toContain(
       'Why? Why not? To prepare'
     )
+  })
+})
+
+describe('Strobi on a Book introduction (ADR-0121)', () => {
+  const labels = { who: 'Who wrote it?', forWhom: 'For whom?', when: 'When?', why: 'Why?' }
+  const { document } = view('en', 'To unite') as unknown as {
+    document: Parameters<typeof bookIntroductionContext>[1]
+  }
+
+  it('carries the introduction the reader has in front of them, without a question', () => {
+    const context = bookIntroductionContext({} as never, document, 'Romans', labels)
+
+    expect(context).toMatchObject({ key: 'bible', label: 'Romains' })
+    expect(context).not.toHaveProperty('opening')
+    expect(context.content).toMatch(/^Introduction of the book of Romans:\nA letter\./)
+    expect(context.content).toContain('Who wrote it? Paul')
+    expect(context.content).toContain('Grace: A gift.')
+    expect(context.content).not.toContain('Opening question')
+    expect(context.content).not.toContain('What does grace change')
+  })
+
+  it('stays within what a reading context may carry', () => {
+    const long = { ...document, lead: 'x'.repeat(20000) }
+    expect(bookIntroductionContext({} as never, long, 'Romans', labels).content).toHaveLength(12000)
   })
 })

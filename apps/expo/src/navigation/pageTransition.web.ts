@@ -3,6 +3,7 @@ import { getCurrentRouteInfo } from './currentRouteInfo'
 // Opening and closing form-sheet routes retain their own panel animation.
 const panelPaths = new Set([
   'bible-view',
+  'book-genre',
   'concordance',
   'concordance-by-book',
   'dictionnary-detail',

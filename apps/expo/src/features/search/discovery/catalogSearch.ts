@@ -11,7 +11,8 @@ export type CatalogResult = {
   id: string
   title: string
   subtitle?: string
-  type: CatalogScope
+  /** `passages`: a Book introduction (ADR-0121), listed with the Bible references. */
+  type: CatalogScope | 'passages'
   tab: TabWithoutId<TabItem>
 }
 

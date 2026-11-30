@@ -90,6 +90,8 @@ type BibleScreenProps = {
   version?: VersionCode
   strongMode?: 'visible' | 'hidden'
   annotationId?: string
+  /** The Book introduction, before chapter 1 (ADR-0121). */
+  bookIntro?: boolean
 }
 
 type CompareVersesScreenProps = {

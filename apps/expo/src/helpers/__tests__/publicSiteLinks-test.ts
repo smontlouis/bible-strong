@@ -1,4 +1,9 @@
-import { getChapterShareUrl, getStrongShareUrl, getVersesShareUrl } from '../publicSiteLinks'
+import {
+  getBookIntroductionShareUrl,
+  getChapterShareUrl,
+  getStrongShareUrl,
+  getVersesShareUrl,
+} from '../publicSiteLinks'
 
 describe('public site links', () => {
   it('opens a single verse and a run of verses as a passage', () => {
@@ -29,6 +34,18 @@ describe('public site links', () => {
     expect(getVersesShareUrl(['1-1-1'], 'UNKNOWN')).toBeUndefined()
     expect(getVersesShareUrl([], 'LSG')).toBeUndefined()
     expect(getChapterShareUrl(1, 1, 'UNKNOWN')).toBeUndefined()
+  })
+
+  it('opens the introduction of a book, as the site writes it', () => {
+    expect(getBookIntroductionShareUrl(43, 'LSG')).toBe(
+      'https://bible-strong.app/bible/lsg/john/introduction'
+    )
+    expect(getBookIntroductionShareUrl(1, 'LXX_FR')).toBe(
+      'https://bible-strong.app/bible/lxx-fr/gen/introduction'
+    )
+    expect(getBookIntroductionShareUrl(43, 'UNKNOWN')).toBeUndefined()
+    expect(getBookIntroductionShareUrl(67, 'LSG')).toBeUndefined()
+    expect(getBookIntroductionShareUrl(0, 'LSG')).toBeUndefined()
   })
 
   it('opens a chapter', () => {

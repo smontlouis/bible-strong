@@ -49,6 +49,24 @@ describe('the recent passages of the menu', () => {
     expect(parseRecentPassageId('LSG:x:3')).toBeUndefined()
     expect(parseRecentPassageId('')).toBeUndefined()
   })
+
+  it('lists a Book introduction apart from its first chapter, and reopens it (ADR-0121)', () => {
+    const history = [
+      reading(1, 43, 1),
+      { ...reading(2, 43, 1), bookIntro: true } as HistoryItem,
+      { ...reading(3, 43, 1, 'NBS'), bookIntro: true } as HistoryItem,
+    ]
+    const passages = recentPassages(history, 0)
+    expect(passages).toEqual([
+      { version: 'NBS', book: 43, chapter: 1, bookIntro: true, date: 3 },
+      { version: 'LSG', book: 43, chapter: 1, date: 1 },
+    ])
+    const introduction = { version: 'NBS', book: 43, chapter: 1, bookIntro: true as const }
+    expect(recentPassageId(introduction)).toBe('NBS:43:1:introduction')
+    expect(parseRecentPassageId(recentPassageId(introduction))).toEqual(introduction)
+    expect(parseRecentPassageId('NBS:43:1')).not.toHaveProperty('bookIntro')
+    expect(parseRecentPassageId('NBS:43:1:other')).toBeUndefined()
+  })
 })
 
 describe('the menu state', () => {

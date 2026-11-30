@@ -18,6 +18,11 @@ import SearchSourceFiltersSheet from './SearchSourceFiltersSheet'
 import { FilterHeaderButtonContent } from '~common/FilterHeaderButton'
 import HeaderAction from '~common/ContextualPanel/HeaderAction'
 import { useCatalogSearch } from './discovery/useCatalogSearch'
+import {
+  findBookIntroductions,
+  getBookIntroductionSearchItem,
+} from '~features/bookIntroduction/bookIntroductionSearch'
+import { useBookIntroductionsAvailable } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { SheetHeader, type SheetRef } from '~common/sheet'
 import Sheet from '~common/ContextualPanel/ContextualSheet'
 import InlineSheetContent from '~common/ContextualPanel/InlineSheetContent'
@@ -336,6 +341,7 @@ const SearchSelectionSheet = ({
   const resultsListRef = useRef<FlatList<RelationTargetSection>>(null)
   const resources = useResourceAccess()
   const defaultBibleVersion = useDefaultBibleVersion()
+  const bookIntroductionsAvailable = useBookIntroductionsAvailable()
   const resourcesLanguage = useAtomValue(resourcesLanguageAtom)
   const enabledItemTypes = allowedSources ?? getAllowedSearchItemTypes(allowedTypes)
   const allowedTypesKey = `${enabledItemTypes.join('|')}:${initialSource ?? ''}`
@@ -631,10 +637,21 @@ const SearchSelectionSheet = ({
   }
 
   const immediateReferenceResults = searchReferenceAndStrongTargets(searchValue, passageVersion)
+  // In the command palette, a book named alone also offers its introduction (ADR-0121).
+  const bookIntroductionItems =
+    browsePassages && !requirePassageVerse && bookIntroductionsAvailable && isAllowed('verse')
+      ? findBookIntroductions(searchValue, t).map(book =>
+          getBookIntroductionSearchItem(book, passageVersion, t)
+        )
+      : []
   const referenceItems = isAllowed('verse')
-    ? getReferenceSearchItems(searchValue, { mode: 'navigation', version: passageVersion }).filter(
-        isSelectableVersePassage
-      )
+    ? [
+        ...bookIntroductionItems,
+        ...getReferenceSearchItems(searchValue, {
+          mode: 'navigation',
+          version: passageVersion,
+        }).filter(isSelectableVersePassage),
+      ]
     : []
   const passageItems = [...referenceItems, ...getPassageSearchItems(passageSearch.passages)]
   const meaningItems = getPassageSearchItems(passageSearch.meaningPassages, { idPrefix: 'meaning' })

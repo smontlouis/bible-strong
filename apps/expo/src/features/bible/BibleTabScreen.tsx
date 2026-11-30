@@ -1,5 +1,5 @@
 import { useAssistantResourceContext } from '~features/study-assistant/useAssistantResourceContext'
-import { bibleContext } from '~features/study-assistant/resourceContext'
+import { useBibleReadingContext } from '~features/bookIntroduction/useBibleReadingContext'
 import { produce } from 'immer'
 import React, { useEffect } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
@@ -41,7 +41,7 @@ const BibleTabScreen = ({
   routeNavigation,
 }: BibleTabScreenProps) => {
   const [bible, setBible] = useAtom(bibleAtom)
-  useAssistantResourceContext(isInTab ? `tab:${bible.id}` : 'panel', bibleContext(bible))
+  useAssistantResourceContext(isInTab ? `tab:${bible.id}` : 'panel', useBibleReadingContext(bible))
   const selectedVersion = bible.data.selectedVersion
   const strongMode = bible.data.strongMode
   const interlinearMode = bible.data.interlinearMode

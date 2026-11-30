@@ -24,6 +24,30 @@ describe('public Bible routes', () => {
     expect(parsePublicBibleRoute(['lsg', 'john', 'introduction', '3'])).toBeUndefined()
   })
 
+  it('reads the introduction segment whatever its case, and writes it in lowercase', () => {
+    const route = parsePublicBibleRoute(['lsg', 'john', 'Introduction'])
+    expect(route).toMatchObject({ book: getBook(43), chapter: 1, bookIntro: true })
+    expect(route && buildPublicBiblePath(route)).toBe('/bible/lsg/john/introduction')
+    expect(parsePublicBibleRoute(['lsg', 'john', 'INTRODUCTION'])?.bookIntro).toBe(true)
+  })
+
+  it('keeps the gloss language of an introduction read in an interlinear mode', () => {
+    const reverse = parsePublicBibleRoute('lsg/reverse-interlinear/john/introduction', 'en')
+    expect(reverse).toMatchObject({
+      presentation: 'reverse-interlinear',
+      bookIntro: true,
+      glossLanguage: 'en',
+    })
+    expect(reverse && buildPublicBiblePath(reverse)).toBe(
+      '/bible/lsg/reverse-interlinear/john/introduction?gloss=en'
+    )
+    const direct = parsePublicBibleRoute('bhg/interlinear/en/john/introduction')
+    expect(direct).toMatchObject({ presentation: 'interlinear', glossLanguage: 'en' })
+    expect(direct && buildPublicBiblePath(direct)).toBe(
+      '/bible/bhg/interlinear/en/john/introduction'
+    )
+  })
+
   it('parses an OSIS chapter route', () => {
     expect(parsePublicBibleRoute(['lsg', 'john', '3'])).toEqual({
       version: 'LSG',

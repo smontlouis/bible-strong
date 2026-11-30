@@ -68,6 +68,8 @@ type SearchLoadingState = {
 
 type SearchResultsModelInput = {
   catalogResults?: SearchEntityResult[]
+  /** The Book introductions the query names (ADR-0121), listed before the Bible references. */
+  bookIntroductionResults?: SearchEntityResult[]
   catalogError?: boolean
   query: string
   debouncedQuery: string
@@ -146,6 +148,7 @@ export const getSectionsForFacet = (sections: SQLiteSearchResultSection[], facet
 
 export const getSearchResultsModel = ({
   catalogResults = [],
+  bookIntroductionResults = [],
   catalogError = false,
   query,
   debouncedQuery,
@@ -167,7 +170,9 @@ export const getSearchResultsModel = ({
   t,
 }: SearchResultsModelInput) => {
   const meaningEnabled = itemFilters.meaning ?? itemFilters.passages
-  const referenceItems = itemFilters.passages ? getReferenceSearchItems(debouncedQuery) : []
+  const referenceItems = itemFilters.passages
+    ? [...bookIntroductionResults, ...getReferenceSearchItems(debouncedQuery)]
+    : []
   const noteItems = itemFilters.notes ? noteResults : []
   const linkItems = itemFilters.links ? linkResults : []
   const studyItems = itemFilters.studies ? studyResults : []

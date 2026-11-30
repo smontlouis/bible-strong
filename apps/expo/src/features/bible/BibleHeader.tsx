@@ -47,7 +47,7 @@ import {
 import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
 import BookmarkModal from '~features/bookmarks/BookmarkModal'
 import generateUUID from '~helpers/generateUUID'
-import { getChapterShareUrl } from '~helpers/publicSiteLinks'
+import { getBookIntroductionShareUrl, getChapterShareUrl } from '~helpers/publicSiteLinks'
 import { SHARE_LINK_ACTION, shareResourceLink } from '~features/share/resourceShare'
 import truncate from '~helpers/truncate'
 import useDimensions from '~helpers/useDimensions'
@@ -279,6 +279,7 @@ const Header = ({
       data={getDefaultStore().get(bibleAtom).data}
       actions={actions}
       coverage={coverage}
+      bookIntroductions={bookIntroductionsAvailable}
       className={bookTriggerClassName}
       onPress={() => {
         openBookSelector({
@@ -343,9 +344,10 @@ const Header = ({
     },
   ]
 
-  // The chapter as the public site shows it; a version the site does not serve has no link.
+  // The chapter, or the book's introduction, as the public site shows it; a version the site does
+  // not serve has no link.
   const chapterShareUrl = isIntroduction
-    ? undefined
+    ? getBookIntroductionShareUrl(bookNumber, version)
     : getChapterShareUrl(bookNumber, chapter, version)
 
   // Parallel display sits in the header, unless a back button leaves no room on a phone

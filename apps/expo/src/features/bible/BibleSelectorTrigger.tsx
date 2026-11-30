@@ -7,12 +7,15 @@ export type BibleSelectorTriggerProps = ComponentProps<typeof TouchableBox> & {
   data: BibleTab['data']
   actions: BibleTabActions
   coverage?: BibleVersionCoverage
+  /** The book selector offers each book's introduction before its chapters (ADR-0121). */
+  bookIntroductions?: boolean
 }
 export default function BibleSelectorTrigger({
   kind: _kind,
   data: _data,
   actions: _actions,
   coverage: _coverage,
+  bookIntroductions: _bookIntroductions,
   ...props
 }: BibleSelectorTriggerProps) {
   return <TouchableBox {...props} />

@@ -155,7 +155,13 @@ const DesktopShell = () => {
     if (!passage || !book) return
     actions.current.openInTab({
       kind: 'bible',
-      route: { version: passage.version, presentation: 'text', book, chapter: passage.chapter },
+      route: {
+        version: passage.version,
+        presentation: 'text',
+        book,
+        chapter: passage.chapter,
+        ...(passage.bookIntro && book.Numero <= 66 ? { bookIntro: true } : {}),
+      },
     })
   }
 

@@ -79,6 +79,14 @@ export const useHistoryEntryText = (item: HistoryItem): { title: string; subtitl
   const liveTitle = useLiveTitle(item)
   switch (item.type) {
     case 'verse': {
+      // « Jean · Introduction », as the reader's header names a Book introduction (ADR-0121).
+      if (item.bookIntro) {
+        const book = getBook(Number(item.book))
+        return {
+          title: `${book ? t(book.Nom) : item.book} · ${t('bookIntroduction.title')}`,
+          subtitle: item.version,
+        }
+      }
       // Verse 1 makes the reference read as the chapter, which is the identity of the entry.
       const { title } = formatVerseContent([
         { Livre: Number(item.book), Chapitre: Number(item.chapter), Verset: 1 },
@@ -150,6 +158,7 @@ export const HistoryEntryLink = ({ item, ...props }: HistoryEntryLinkProps) => {
             chapter: Number(item.chapter),
             verse: Number(item.verse),
             version: item.version as VersionCode,
+            ...(item.bookIntro ? { bookIntro: true } : {}),
           }}
         />
       )

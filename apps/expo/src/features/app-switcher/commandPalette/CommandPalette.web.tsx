@@ -11,6 +11,11 @@ import { paletteScopes, isPassageScope, type PaletteScope } from './scopes'
 import CatalogSuggestions from './CatalogSuggestions.web'
 import PassageSuggestions from './PassageSuggestions.web'
 import { getReferenceSearchItemsFromSegments } from '~features/search/shared/searchItems'
+import {
+  findBookIntroductions,
+  getBookIntroductionSearchItem,
+} from '~features/bookIntroduction/bookIntroductionSearch'
+import { useBookIntroductionsAvailable } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import ContentSuggestions from './ContentSuggestions.web'
 import { getTabForSearchResult } from './searchResultTab'
 import { createPreviewSearchFilters } from '~features/search/searchPreview'
@@ -88,6 +93,7 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
   const { triggerSlideNewTab } = useSlideNewTab()
   const openInNewTab = useOpenInNewTab()
   const defaultVersion = useDefaultBibleVersion()
+  const bookIntroductionsAvailable = useBookIntroductionsAvailable()
   const [query, setQuery] = useState('')
   const [actionMode, setActionMode] = useState(initialScope === TAB_ACTIONS_SCOPE)
   const [scope, setScope] = useState<PaletteScope | undefined>(() =>
@@ -126,6 +132,13 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
   const scopedPassages = referenceInput.isExact
     ? getReferenceSearchItemsFromSegments(referenceInput.segments)
     : []
+  // A book named alone offers its introduction, read in the reader (ADR-0121), never compared.
+  const introductions =
+    bookIntroductionsAvailable && scope?.type !== 'compare'
+      ? findBookIntroductions(query, t).map(book =>
+          getBookIntroductionSearchItem(book, defaultVersion, t)
+        )
+      : []
   const openTab = (tab: TabItem) => {
     if (tabAtom) {
       const previous = store.get(tabAtom)
@@ -296,14 +309,16 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
                 ))}
               </Command.Group>
             )}
-            {(!scope || isPassageScope(scope)) && scopedPassages.length > 0 && (
-              <PassageSuggestions
-                items={scopedPassages}
-                version={defaultVersion}
-                compare={scope?.type === 'compare'}
-                onSelect={openTab}
-              />
-            )}
+            {(!scope || isPassageScope(scope)) &&
+              (scopedPassages.length > 0 || introductions.length > 0) && (
+                <PassageSuggestions
+                  items={scopedPassages}
+                  introductions={introductions}
+                  version={defaultVersion}
+                  compare={scope?.type === 'compare'}
+                  onSelect={openTab}
+                />
+              )}
             {isPassageScope(scope) && !query.trim() && (
               <PassageBrowser
                 key={scope.type}
@@ -315,9 +330,12 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
                 }}
               />
             )}
-            {isPassageScope(scope) && !scopedPassages.length && !!query.trim() && (
-              <div className="bs-command-status">{t('commandPalette.passagePlaceholder')}</div>
-            )}
+            {isPassageScope(scope) &&
+              !scopedPassages.length &&
+              !introductions.length &&
+              !!query.trim() && (
+                <div className="bs-command-status">{t('commandPalette.passagePlaceholder')}</div>
+              )}
             {!scope && tabs.length > 0 && (
               <Command.Group
                 heading={t(query.trim() ? 'commandPalette.tabs' : 'commandPalette.recentTabs')}

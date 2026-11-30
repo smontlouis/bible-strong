@@ -1287,19 +1287,23 @@ const BibleViewer = ({
     })
   }, [book.Numero, chapter, isPassageLoaded, verse, version])
 
+  // A Book introduction is recorded once its page shows, as an entry of its own (ADR-0121).
+  const isIntroductionShown = isIntroduction && bookIntroductionView?.status === 'ready'
   useEffect(() => {
-    // An introduction is not a chapter read (ADR-0121).
-    if (!isPassageLoaded || !isViewerOnScreen || isIntroduction) return
-    const historyKey = `${version}:${book.Numero}:${chapter}:${verse}`
+    if (!isViewerOnScreen || !(isIntroduction ? isIntroductionShown : isPassageLoaded)) return
+    const historyKey = isIntroduction
+      ? `${version}:${book.Numero}:introduction`
+      : `${version}:${book.Numero}:${chapter}:${verse}`
     if (recordedHistoryKeyRef.current === historyKey) return
     recordedHistoryKeyRef.current = historyKey
 
     addHistory({
       book: book.Numero,
-      chapter,
-      verse,
+      chapter: isIntroduction ? 1 : chapter,
+      verse: isIntroduction ? 1 : verse,
       version,
       type: 'verse',
+      ...(isIntroduction ? { bookIntro: true as const } : {}),
       date: Date.now(),
     })
   }, [
@@ -1307,6 +1311,7 @@ const BibleViewer = ({
     book.Numero,
     chapter,
     isIntroduction,
+    isIntroductionShown,
     isPassageLoaded,
     isViewerOnScreen,
     verse,

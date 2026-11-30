@@ -7,6 +7,11 @@ import { getTabForSearchResult } from '~features/app-switcher/commandPalette/sea
 import PassageActionButtons from './discovery/PassageActionButtons'
 import { useCatalogSearch } from './discovery/useCatalogSearch'
 import { useSelectCatalogResult } from './discovery/useSelectCatalogResult'
+import {
+  findBookIntroductions,
+  getBookIntroductionSearchItem,
+} from '~features/bookIntroduction/bookIntroductionSearch'
+import { useBookIntroductionsAvailable } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { normalizeSearchItemFilters } from '~state/searchFilters'
 import generateUUID from '~helpers/generateUUID'
 import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
@@ -152,6 +157,7 @@ const SQLiteSearchScreen = ({
   const resources = useResourceAccess()
   const isConnected = useConnection()
   const defaultBibleVersion = useDefaultBibleVersion()
+  const bookIntroductionsAvailable = useBookIntroductionsAvailable()
   const resourcesLanguage = useAtomValue(resourcesLanguageAtom)
   const notes = useSelector((state: RootState) => state.user.bible.notes)
   const links = useSelector((state: RootState) => state.user.bible.links)
@@ -520,8 +526,15 @@ const SQLiteSearchScreen = ({
     iconType: item.type,
     catalogResult: item,
   }))
+  // A book named alone also offers its introduction, with the Bible references (ADR-0121).
+  const bookIntroductionResults = bookIntroductionsAvailable
+    ? findBookIntroductions(searchValue, t).map(book =>
+        getBookIntroductionSearchItem(book, defaultBibleVersion, t)
+      )
+    : []
   const currentSearchModel = getSearchResultsModel({
     catalogResults,
+    bookIntroductionResults,
     catalogError: catalog.error,
     query: searchValue,
     debouncedQuery: searchValue,

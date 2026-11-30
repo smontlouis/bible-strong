@@ -144,6 +144,12 @@ describe('createIncomingLinkTab', () => {
     expect(tab.data).toEqual(expect.objectContaining({ selectedChapter: 1, bookIntro: true }))
     expect(tab.title).toBe('Jean · bookIntroduction.title')
     expect(tabFor('/bible/lsg/john/1').title).not.toContain('bookIntroduction.title')
+    expect((tabFor('/bible/lsg/john/Introduction') as BibleTab).data).toEqual(
+      expect.objectContaining({ selectedChapter: 1, bookIntro: true })
+    )
+    expect(
+      (tabFor('/bible/lsg/reverse-interlinear/john/introduction?gloss=en') as BibleTab).data
+    ).toEqual(expect.objectContaining({ bookIntro: true, interlinearLocale: 'en' }))
   })
 
   it('gives each resource the data its route screen reads', () => {

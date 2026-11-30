@@ -100,6 +100,31 @@ describe('searchResultsModel', () => {
     expect(model.sections[0].items).toEqual([noteResult])
   })
 
+  it('lists the Book introductions a query names with the Bible references (ADR-0121)', () => {
+    const introduction: SearchEntityResult = {
+      id: 'book-introduction:43',
+      type: 'passages',
+      iconType: 'passages',
+      title: 'Jean · Introduction',
+    }
+    const model = getSearchResultsModel({
+      ...baseInput,
+      query: 'Jean',
+      debouncedQuery: 'Jean',
+      bookIntroductionResults: [introduction],
+    })
+
+    expect(model.sections[0]).toEqual(
+      expect.objectContaining({ id: 'reference', items: [introduction] })
+    )
+    const withoutPassages = getSearchResultsModel({
+      ...baseInput,
+      itemFilters: { ...allFilters, passages: false },
+      bookIntroductionResults: [introduction],
+    })
+    expect(withoutPassages.sections.map(section => section.id)).not.toContain('reference')
+  })
+
   it('displays and opens the matched STEP Strong identity', () => {
     const model = getSearchResultsModel({
       ...baseInput,

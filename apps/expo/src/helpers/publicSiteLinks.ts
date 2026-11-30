@@ -34,6 +34,18 @@ export const getChapterShareUrl = (
 }
 
 /**
+ * The page of a Book introduction on the site, `/bible/:version/:book/introduction` (ADR-0121):
+ * one address per version, whatever the reading mode. Only the 66 books have one.
+ */
+export const getBookIntroductionShareUrl = (book: number, version: string): string | undefined => {
+  const bookSlug = book >= 1 && book <= 66 ? getSupportedOsisBookId(book)?.toLowerCase() : undefined
+  if (!bookSlug || !onlineVersions.has(version)) return undefined
+  return `${PUBLIC_SITE_URL}/bible/${version
+    .toLowerCase()
+    .replaceAll('_', '-')}/${bookSlug}/introduction`
+}
+
+/**
  * The page of the site showing shared verses (`book-chapter-verse` keys): their passage
  * when they follow each other, otherwise the chapter of the first one. Verses of a version
  * the site does not serve have no page.

@@ -70,6 +70,25 @@ describe('historyModel', () => {
     expect(result.map(item => item.date)).toEqual([12, 10])
   })
 
+  it('keeps a Book introduction apart from its first chapter (ADR-0121)', () => {
+    const introduction = addHistoryItem([], verse(10, { book: 43, bookIntro: true }))
+    const both = addHistoryItem(introduction, verse(11, { book: 43 }))
+
+    expect(both).toHaveLength(2)
+    expect(both[0]).not.toHaveProperty('bookIntro')
+    expect(both[1]).toMatchObject({ book: 43, chapter: 1, bookIntro: true })
+    expect(migrateHistoryItems(both)).toHaveLength(2)
+    expect(addHistoryItem(both, verse(12, { book: 43, bookIntro: true }))).toHaveLength(2)
+  })
+
+  it('keeps the introduction mark only where a book has one', () => {
+    const [onChapter2] = migrateHistoryItems([verse(10, { chapter: 2, bookIntro: true })])
+    const [outsideTheCanon] = migrateHistoryItems([verse(10, { book: 67, bookIntro: true })])
+
+    expect(onChapter2).not.toHaveProperty('bookIntro')
+    expect(outsideTheCanon).not.toHaveProperty('bookIntro')
+  })
+
   it('distinguishes dictionary entries with the same label from different resources', () => {
     const base: Extract<HistoryItemInput, { type: 'word' }> = {
       type: 'word',

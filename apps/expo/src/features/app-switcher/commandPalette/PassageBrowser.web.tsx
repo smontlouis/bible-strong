@@ -1,6 +1,8 @@
 import { Command } from 'cmdk'
 import { useTranslation } from 'react-i18next'
 import { usePassageBrowser, type PassageBrowserProps } from '~features/search/usePassageBrowser'
+import { getBookIntroductionSearchItem } from '~features/bookIntroduction/bookIntroductionSearch'
+import { useBookIntroductionsAvailable } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 
 export default function PassageBrowser({
   version,
@@ -18,6 +20,15 @@ export default function PassageBrowser({
     setSelectedBook,
     chapterResult,
   } = usePassageBrowser(version)
+  // Before the chapters, the book's introduction, as the book selector offers it (ADR-0121).
+  const introduction =
+    useBookIntroductionsAvailable() &&
+    !requireVerse &&
+    book &&
+    !selectedChapter &&
+    book.Numero <= 66
+      ? getBookIntroductionSearchItem(book, version, t)
+      : undefined
   return (
     <Command.Group
       heading={book ? `${t(book.Nom)}${selectedChapter ? ` ${selectedChapter}` : ''}` : t('Livres')}
@@ -30,6 +41,14 @@ export default function PassageBrowser({
           >
             ← {t(selectedChapter ? 'Chapitres' : 'Livres')}
           </Command.Item>
+          {introduction && (
+            <Command.Item
+              value={`passage:${introduction.id}`}
+              onSelect={() => onSelect(introduction)}
+            >
+              {introduction.title}
+            </Command.Item>
+          )}
           {(selectedChapter ? verses : chapters).map(number => (
             <Command.Item
               key={`${book.Numero}:${selectedChapter ?? 0}:${number}`}

@@ -25,12 +25,17 @@ import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
 import generateUUID from '~helpers/generateUUID'
 import { bookSelectorVersesAtom, bookSelectorSortAtom } from './BookSelectorSheet/atom'
 import { getTestamentGroups } from './BookSelectorSheet/bookListRows'
+import {
+  applyBookIntroductionSelection,
+  getChapterTiles,
+} from './BookSelectorSheet/bookSelectorSelection'
 import TestamentTitle from './BookSelectorSheet/TestamentTitle'
 import { useVersionCatalog, VersionCatalogList } from './VersionCatalogView'
 import VersionSelectorItem from './VersionSelectorItem'
 import BibleOfflineDetailsSheet from './VersionSelectorSheet/BibleOfflineDetailsSheet'
 import type { BibleSelectorTriggerProps } from './BibleSelectorTrigger'
 import { chapterReading } from '~state/tabs'
+import { isBookIntroduction } from '~state/bibleTabRecipes'
 import type { PanelScreen } from '~common/ContextualPanel/types'
 import type { Version } from '~helpers/bibleVersions'
 import { compareText } from '~helpers/compareText'
@@ -175,7 +180,8 @@ export function useBookPanelScreens({
   coverage,
   forceVerses,
   onLongSelect,
-}: Pick<BibleSelectorTriggerProps, 'data' | 'coverage'> & {
+  bookIntroductions = false,
+}: Pick<BibleSelectorTriggerProps, 'data' | 'coverage' | 'bookIntroductions'> & {
   actions?: BibleSelectorTriggerProps['actions']
   forceVerses?: boolean
   onLongSelect?: (
@@ -219,6 +225,38 @@ export function useBookPanelScreens({
     actions.setTempSelectedVerse(verse)
     actions.validateTempSelected()
   }
+  // The book's introduction, as the native selector's « i » opens it (ADR-0121).
+  const selectIntroduction = () => {
+    if (actions) applyBookIntroductionSelection(book, actions)
+  }
+  const openIntroductionInNewTab = () =>
+    openTab(
+      {
+        id: 'bible-' + generateUUID(),
+        title: t('Bible'),
+        type: 'bible',
+        isRemovable: true,
+        data: {
+          ...data,
+          ...chapterReading,
+          selectedBook: book,
+          selectedChapter: 1,
+          selectedVerse: 1,
+          bookIntro: true,
+        },
+      },
+      { autoRedirect: true }
+    )
+  const tiles = getChapterTiles({
+    book,
+    chapters,
+    reading: {
+      bookNumber: data.selectedBook.Numero,
+      chapter: data.selectedChapter,
+      bookIntro: isBookIntroduction(data),
+    },
+    bookIntroductions,
+  })
   const longSelect = (chapterNumber: number, verse: number) => {
     if (onLongSelect) return onLongSelect(book, chapterNumber, verse)
     return openTab(
@@ -297,9 +335,35 @@ export function useBookPanelScreens({
             testID="bible-selector-number-grid"
             className="flex-row flex-wrap gap-[10px] p-[10px]"
           >
-            {chapters.map(value => {
-              const isCurrent =
-                book.Numero === data.selectedBook.Numero && value === data.selectedChapter
+            {tiles.map(tile => {
+              const isCurrent = tile.selected
+              if (tile.kind === 'introduction')
+                return (
+                  <TouchableBox
+                    key="introduction"
+                    className="w-[48px] h-[48px] rounded-[8px] items-center justify-center"
+                    style={{
+                      backgroundColor: isCurrent
+                        ? colorWithOpacity(theme.colors.primary, 0.12)
+                        : theme.colors.opacity5,
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('bookIntroduction.title')}
+                    accessibilityState={{ selected: isCurrent }}
+                    onPress={() => {
+                      selectIntroduction()
+                      nav.close()
+                    }}
+                    onLongPress={() => {
+                      openIntroductionInNewTab()
+                      nav.close()
+                    }}
+                  >
+                    {/* The Book introduction, before chapter 1: the standard « info » sign. */}
+                    <FeatherIcon name="info" size={20} color={isCurrent ? 'link' : 'default'} />
+                  </TouchableBox>
+                )
+              const value = tile.chapter
               return (
                 <TouchableBox
                   key={value}

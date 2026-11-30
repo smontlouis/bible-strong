@@ -4,6 +4,7 @@ import {
 } from '@bible-strong/resource-domain/contracts/studyLinksContract'
 import { getStudyLinksDbPath } from '~helpers/databases'
 import { openSQLiteDatabase } from '~helpers/sqlite'
+import { isMalformedDatabaseError } from '~helpers/sqliteErrors'
 import { offlineResourceRegistry } from './resourceAvailability'
 import type { StudyLinksAccess } from './studyLinksAccess'
 
@@ -26,6 +27,12 @@ const LINKS_OF_A_SUBJECT = `
 export const isStudyLinksInstalled = async () =>
   (await offlineResourceRegistry.getAvailability(identity)).status === 'available'
 
+/**
+ * The links from the installed copy. Any failure throws, so that the hybrid access asks the API
+ * instead; only a file SQLite cannot read is marked corrupt, to be installed again. A busy database
+ * or a missing table (a later format) leaves the copy as it is: marking it would download it again
+ * at every read.
+ */
 export const localStudyLinksAccess: StudyLinksAccess = {
   load: async ({ kind, key }, language) => {
     const databasePath = getStudyLinksDbPath()
@@ -41,7 +48,7 @@ export const localStudyLinksAccess: StudyLinksAccess = {
       ])
       return readStudyLinks(kind, language, rows)
     } catch (error) {
-      offlineResourceRegistry.markCorrupt(identity)
+      if (isMalformedDatabaseError(error)) offlineResourceRegistry.markCorrupt(identity)
       throw error
     } finally {
       await database.closeAsync()

@@ -10,8 +10,13 @@ export type DesktopMenuState = {
   recents: { id: string; label: string }[]
 }
 
-/** A recent passage: one chapter of the Bible, in the version it was last read in. */
-export type RecentPassage = { version: string; book: number; chapter: number }
+/**
+ * A recent passage: one chapter of the Bible, or the introduction of a book (ADR-0121), in the
+ * version it was last read in.
+ */
+export type RecentPassage = { version: string; book: number; chapter: number; bookIntro?: true }
+
+const INTRODUCTION = 'introduction'
 
 const RECENT_PASSAGES = 10
 // A menu item is one line: a long tab title is cut, as the system cuts a window title.
@@ -20,12 +25,18 @@ const MAX_TITLE_LENGTH = 60
 const shorten = (title: string) =>
   title.length > MAX_TITLE_LENGTH ? `${title.slice(0, MAX_TITLE_LENGTH - 1).trimEnd()}…` : title
 
-export const recentPassageId = ({ version, book, chapter }: RecentPassage) =>
-  `${version}:${book}:${chapter}`
+export const recentPassageId = ({ version, book, chapter, bookIntro }: RecentPassage) =>
+  `${version}:${book}:${chapter}${bookIntro ? `:${INTRODUCTION}` : ''}`
 
 export const parseRecentPassageId = (id: string): RecentPassage | undefined => {
-  const [version, book, chapter] = id.split(':')
-  const passage = { version, book: Number(book), chapter: Number(chapter) }
+  const [version, book, chapter, introduction, ...rest] = id.split(':')
+  if (rest.length || (introduction !== undefined && introduction !== INTRODUCTION)) return undefined
+  const passage: RecentPassage = {
+    version,
+    book: Number(book),
+    chapter: Number(chapter),
+    ...(introduction ? { bookIntro: true as const } : {}),
+  }
   return version && Number.isSafeInteger(passage.book) && Number.isSafeInteger(passage.chapter)
     ? passage
     : undefined
@@ -42,13 +53,15 @@ export const recentPassages = (history: readonly HistoryItem[], clearedAt: numbe
     .filter((item): item is HistoryVerseItem => item.type === 'verse' && item.date > clearedAt)
     .sort((left, right) => right.date - left.date)
   for (const item of readings) {
-    const passage = {
+    const passage: RecentPassage = {
       version: item.version,
       book: Number(item.book),
       chapter: Number(item.chapter),
+      ...(item.bookIntro ? { bookIntro: true as const } : {}),
     }
     if (!parseRecentPassageId(recentPassageId(passage))) continue
-    const chapter = `${passage.book}:${passage.chapter}`
+    // A book's introduction is listed apart from its first chapter.
+    const chapter = `${passage.book}:${passage.bookIntro ? INTRODUCTION : passage.chapter}`
     if (seen.has(chapter)) continue
     seen.add(chapter)
     passages.push({ ...passage, date: item.date })

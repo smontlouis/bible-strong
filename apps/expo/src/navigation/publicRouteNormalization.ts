@@ -94,6 +94,16 @@ const normalizeLegacyBibleRoute = (
   const shouldFocus =
     firstString(params.contextDisplayMode) === 'focused' ||
     firstString(params.isReadOnly) === 'true'
+  // The introduction of a book has its own address, before chapter 1 (ADR-0121).
+  if (firstString(params.bookIntro) === 'true' && chapter === 1 && book.Numero <= 66) {
+    try {
+      return {
+        pathname: buildPublicBiblePath({ version, presentation, book, chapter, bookIntro: true }),
+      }
+    } catch {
+      return route
+    }
+  }
   const verse = parsePositiveInteger(params.verse)
   const passage = shouldFocus
     ? contiguousPassage(focusVerses?.length ? focusVerses : verse !== undefined ? [verse] : [])

@@ -27,6 +27,8 @@ export type HistoryVerseItem = BaseHistoryItem & {
   chapter: string | number
   verse: string | number
   version: string
+  /** The Book introduction, before chapter 1 (ADR-0121): chapter 1 and verse 1 then. */
+  bookIntro?: true
 }
 
 export type HistoryWordItem = BaseHistoryItem & {
@@ -173,7 +175,10 @@ export const matchesHistoryFilter = (item: HistoryItem, filter: HistoryFilter): 
 export const getHistoryItemKey = (item: HistoryItem | HistoryItemInput): string => {
   switch (item.type) {
     case 'verse':
-      return `verse:${Number(item.book)}:${Number(item.chapter)}`
+      // The introduction of a book is an entry of its own, apart from its first chapter.
+      return item.bookIntro
+        ? `verse:${Number(item.book)}:introduction`
+        : `verse:${Number(item.book)}:${Number(item.chapter)}`
     case 'strong': {
       const reference = getHistoryStrongReference(item)
       return reference
@@ -225,7 +230,17 @@ const normalizeHistoryItem = (value: unknown, index = 0): HistoryItem | null => 
       const verse = Number(value.verse)
       const version = optionalString(value.version)
       if (![book, chapter, verse].every(isPositiveInteger) || !version) return null
-      return metadata({ type: 'verse', book, chapter, verse, version, date })
+      // Only the 66 books have an introduction, read as chapter 1.
+      const bookIntro = value.bookIntro === true && chapter === 1 && book <= 66
+      return metadata({
+        type: 'verse',
+        book,
+        chapter,
+        verse,
+        version,
+        ...(bookIntro ? { bookIntro: true as const } : {}),
+        date,
+      })
     }
     case 'strong': {
       const book = Number(value.book)

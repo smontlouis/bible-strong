@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 
 import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import { appLogger } from '~helpers/agentObservability'
+import { getBook } from '~helpers/bibleBookCatalog'
 import formatVerseContent from '~helpers/formatVerseContent'
+import i18n from '~i18n'
 import { historyBaseAtom } from '~state/app'
 import { activeGroupAtom } from '~state/tabs'
 
@@ -34,8 +36,11 @@ const sendMenu = (state: DesktopMenuState) => {
     )
 }
 
-/** « Jean 3 · LSG », as the History names a reading. */
-const passageLabel = ({ version, book, chapter }: RecentPassage) => {
+/** « Jean 3 · LSG », or « Jean · Introduction · LSG », as the History names a reading. */
+const passageLabel = ({ version, book, chapter, bookIntro }: RecentPassage) => {
+  const bookEntry = bookIntro ? getBook(book) : undefined
+  if (bookEntry)
+    return `${i18n.t(bookEntry.Nom)} · ${i18n.t('bookIntroduction.title')} · ${version}`
   const { title } = formatVerseContent([{ Livre: book, Chapitre: chapter, Verset: 1 }])
   return `${title.replace(/:1$/u, '')} · ${version}`
 }
