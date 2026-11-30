@@ -18,6 +18,7 @@ import { useAiConsent } from './aiConsent'
 import { useAssistantFeedback } from './useAssistantFeedback'
 import AssistantFeedbackSheet from './AssistantFeedbackSheet'
 import { useAssistantAccessible } from './assistantConfig'
+import BetaChip from './BetaChip'
 import { returnToAssistant } from './returnToAssistant'
 import StrobiAvatar from './StrobiAvatar'
 import { useStrobiBubble } from './strobiBubble'
@@ -127,6 +128,7 @@ export default function StrobiSettingsScreen() {
                 onPress={() => feedback.openDraft({ kind: 'general', from: 'settings' })}
                 trailing={
                   <HStack className="items-center gap-2">
+                    <BetaChip />
                     <FeatherIcon name="chevron-right" size={18} color="grey" />
                   </HStack>
                 }

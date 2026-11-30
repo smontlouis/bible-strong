@@ -561,6 +561,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
               <strong title={current.title || t('assistant.modal.newChat')}>
                 {current.title || t('assistant.modal.newChat')}
               </strong>
+              <span className="bs-assistant-beta">{t('assistant.beta')}</span>
             </button>
             {__DEV__ && signedIn && (
               <button
@@ -710,7 +711,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
                   !current.messages.length && (
                     <div className="bs-assistant-welcome">
                       <h2>{t('assistant.modal.welcome')}</h2>
-                      <p className="bs-assistant-welcome-note">{t('assistant.mistakesNote')}</p>
+                      <p className="bs-assistant-beta-note">{t('assistant.betaNote')}</p>
                     </div>
                   )
                 )}

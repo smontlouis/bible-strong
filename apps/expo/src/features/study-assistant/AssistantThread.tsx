@@ -145,7 +145,7 @@ function Welcome() {
       <Text className="text-grey mt-2 text-[15px]">
         {t(session.context ? 'assistant.modal.contextIntro' : 'assistant.modal.intro')}
       </Text>
-      <Text className="text-grey mt-3 text-[13px]">{t('assistant.mistakesNote')}</Text>
+      <Text className="text-grey mt-3 text-[13px]">{t('assistant.betaNote')}</Text>
     </Box>
   )
 }

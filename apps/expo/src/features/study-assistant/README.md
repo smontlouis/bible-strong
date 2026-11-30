@@ -185,9 +185,9 @@ of `beta_uids` (comma-separated). This only hides the launcher,
 the settings entry and Premium: it is not an authorization boundary. The Worker independently
 authenticates Firebase Auth and App Check and counts each account's questions.
 
-Actions and opinions (2026-11-24, both presentations). The beta mark went when Strobi opened to
-everyone (2026-11-30); an empty conversation still says, in one sentence, that Strobi can make
-mistakes. Under each finished answer sits
+Beta, actions and opinions (2026-11-24, both presentations). Strobi is open to everyone since
+2026-11-30 and still says it is in beta: a mark beside the conversation's title and on More's
+Strobi row (`BetaChip`), and a sentence on an empty conversation. Under each finished answer sits
 assistant-ui's action bar (`AnswerActions`): copy, share (native), write the last answer again, and
 two thumbs. Copy and share send the answer without the links that only work in the conversation
 (`answerText.ts`), which is why the web copy button is ours and not the library's. Writing again is
