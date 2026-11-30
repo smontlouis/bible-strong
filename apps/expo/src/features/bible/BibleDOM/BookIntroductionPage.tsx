@@ -150,13 +150,14 @@ function Opening({ settings, view }: RootStyles & { view: ReadyView }) {
           <Picture
             src={hero.picture}
             ground={view.colors.ground}
-            style={{ aspectRatio: '4 / 5' }}
+            // A glimpse of the painting, half the height it had: the page starts on its text.
+            style={{ aspectRatio: '8 / 5' }}
           />
           <div
             style={{
               position: 'absolute',
               inset: 0,
-              background: `linear-gradient(to bottom, transparent 40%, ${colors.reverse} 98%)`,
+              background: `linear-gradient(to bottom, transparent 35%, ${colors.reverse} 98%)`,
             }}
           />
         </div>
@@ -166,7 +167,7 @@ function Opening({ settings, view }: RootStyles & { view: ReadyView }) {
       <div
         style={{
           position: 'relative',
-          marginTop: hero?.picture ? -120 : -60,
+          marginTop: hero?.picture ? -64 : -60,
           padding: `0 ${BLEED}px`,
           display: 'grid',
           gap: 6,
