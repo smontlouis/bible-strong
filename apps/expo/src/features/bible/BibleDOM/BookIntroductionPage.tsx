@@ -383,6 +383,15 @@ const Views = ({
   )
 }
 
+/** The sign that a row opens: a chevron down, turned up while the row is open. */
+const Chevron = styled('span')({
+  display: 'grid',
+  placeItems: 'center',
+  transition: 'transform .2s ease-out',
+  'details[open] > summary &': { transform: 'rotate(180deg)' },
+  '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+})
+
 /** The four short answers, folded; each opens on its detail and, where debated, its understandings. */
 function Essentials({
   settings,
@@ -429,7 +438,7 @@ function Essentials({
         style={{
           listStyle: 'none',
           display: 'grid',
-          gridTemplateColumns: '40px 1fr',
+          gridTemplateColumns: '40px 1fr auto',
           gap: 12,
           alignItems: 'center',
           padding: '14px 16px',
@@ -471,6 +480,9 @@ function Essentials({
             {short}
           </span>
         </span>
+        <Chevron aria-hidden="true">
+          <Icon path="M6 9l6 6 6-6" color={colors.tertiary} />
+        </Chevron>
       </summary>
       <div style={{ padding: '0 16px 16px 68px', display: 'grid', gap: 12 }}>{body}</div>
     </details>
