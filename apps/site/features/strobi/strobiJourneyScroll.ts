@@ -26,6 +26,9 @@ const UNIT_OF_HEIGHT = 0.5
 const easeMove = (time: number) =>
   time < 0.5 ? 2 * time * time : 1 - Math.pow(-2 * time + 2, 2) / 2
 
+/** Where each pinned journey last stood, for a component that starts listening late. */
+export const strobiJourneyPositions = new WeakMap<HTMLElement, StrobiJourneyPosition>()
+
 /** How to reach a scene of a pinned journey: the steps beside Strobi scroll there. */
 export const strobiJourneyJumps = new WeakMap<HTMLElement, (scene: number) => void>()
 
@@ -55,6 +58,7 @@ export function pinStrobiJourney(root: HTMLElement, { top = 0 }: { top?: number 
     const key = `${position.scene}:${Math.round(position.progress * 200)}`
     if (key === told) return
     told = key
+    strobiJourneyPositions.set(root, position)
     root.dispatchEvent(new CustomEvent(STROBI_JOURNEY_EVENT, { detail: position }))
   }
 

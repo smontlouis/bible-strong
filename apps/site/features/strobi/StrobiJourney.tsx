@@ -9,6 +9,7 @@ import {
   STROBI_JOURNEY_EVENT,
   STROBI_JOURNEY_MEDIA,
   strobiJourneyJumps,
+  strobiJourneyPositions,
   type StrobiJourneyPosition,
 } from './strobiJourneyScroll'
 import {
@@ -143,11 +144,14 @@ export default function StrobiJourney({
   useEffect(() => {
     const root = rootRef.current
     if (!root || !pinned) return
-    const listen = (event: Event) => {
-      const position = (event as CustomEvent<StrobiJourneyPosition>).detail
+    const show = (position: StrobiJourneyPosition) => {
       setActive(position.scene)
       setProgresses(progressesAt(position))
     }
+    const listen = (event: Event) => show((event as CustomEvent<StrobiJourneyPosition>).detail)
+    // The page may have pinned it, and placed it, before this listens (a reload mid-way).
+    const last = strobiJourneyPositions.get(root)
+    if (last) show(last)
     root.addEventListener(STROBI_JOURNEY_EVENT, listen)
     return () => root.removeEventListener(STROBI_JOURNEY_EVENT, listen)
   }, [pinned])
@@ -190,6 +194,9 @@ export default function StrobiJourney({
       frames.forEach(frame => cancelAnimationFrame(frame))
     }
   }, [pinned])
+
+  // A line pointed at holds Strobi's state only within its scene.
+  useEffect(() => setPointed(null), [active])
 
   const jump = (scene: number) => {
     const root = rootRef.current

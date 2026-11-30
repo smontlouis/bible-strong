@@ -113,8 +113,8 @@ const MESSAGES: Record<ResourceLanguage, StrobiMessages> = {
       caution: 'Strobi peut se tromper : vérifiez dans le texte.',
       sourcesTitle: 'Chaque réponse montre ses sources',
       sources: [
-        { strong: 'H1893', word: 'הֶבֶל', transliteration: 'Hevel', meaning: 'Abel, fils d’Adam et Ève' },
-        { strong: 'H1892', word: 'הֶבֶל', transliteration: 'hevel', meaning: 'souffle, vapeur, vanité' },
+        { strong: 'H1893', word: 'הֶ֫בֶל', transliteration: 'Hebel', meaning: 'Abel, second fils d’Adam et Ève' },
+        { strong: 'H1892', word: 'הֶ֫בֶל', transliteration: 'hebel', meaning: 'vapeur, souffle ; vanité' },
         {
           verse: { ...ECCLESIASTES_1_2, label: 'Ecclésiaste 1:2' },
           text: 'Vanité des vanités, dit l’Ecclésiaste, vanité des vanités, tout est vanité.',
@@ -203,8 +203,8 @@ const MESSAGES: Record<ResourceLanguage, StrobiMessages> = {
       caution: 'Strobi can make mistakes: check against the text.',
       sourcesTitle: 'Each answer shows its sources',
       sources: [
-        { strong: 'H1893', word: 'הֶבֶל', transliteration: 'Hebel', meaning: 'Abel, son of Adam and Eve' },
-        { strong: 'H1892', word: 'הֶבֶל', transliteration: 'hebel', meaning: 'breath, vapour, vanity' },
+        { strong: 'H1893', word: 'הֶ֫בֶל', transliteration: 'Hebel', meaning: 'Abel, the son of Adam' },
+        { strong: 'H1892', word: 'הֶ֫בֶל', transliteration: 'hebel', meaning: 'emptiness or vanity, something transitory' },
         {
           verse: { ...ECCLESIASTES_1_2, label: 'Ecclesiastes 1:2' },
           text: 'Vanity of vanities, saith the Preacher, vanity of vanities; all is vanity.',

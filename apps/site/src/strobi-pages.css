@@ -539,7 +539,8 @@
   .strobi-journey {
     --strobi-companion: min(300px, 24vw);
     height: 100svh;
-    overflow: hidden;
+    /* clip, not hidden: focusing a link of a scene off stage must not scroll the box. */
+    overflow: clip;
   }
   .strobi-page .strobi-journey {
     height: calc(100svh - 64px);
