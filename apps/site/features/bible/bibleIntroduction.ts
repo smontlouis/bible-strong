@@ -43,6 +43,8 @@ export type BibleIntroductionPageData = {
   kind: 'introduction'
   versionId: string
   language: ResourceLanguage
+  /** The interlinear's gloss language, when the page is read from it. */
+  gloss?: ResourceLanguage
   book: number
   bookName: string
   originalTitle?: OriginalBookTitle
@@ -112,6 +114,8 @@ export type BibleIntroductionPageData = {
 export type BibleIntroductionInput = {
   versionId: string
   language: ResourceLanguage
+  /** Read from the interlinear: the page links into it, with these glosses. */
+  gloss?: ResourceLanguage
   book: number
   document: BookIntroductionDocument
   /** The chapters of the book in the version, in its numbering. */
@@ -179,6 +183,7 @@ export const orderIntroductionEvents = (
 export const buildBibleIntroductionView = ({
   versionId,
   language,
+  gloss,
   book,
   document,
   chapters,
@@ -195,13 +200,17 @@ export const buildBibleIntroductionView = ({
   const firstChapter = chapters[0] ?? 1
   const lastChapter = chapters[chapters.length - 1] ?? 1
   const hasOneChapter = chapters.length <= 1
+  // A chapter or another introduction, in the reading the page was opened from.
+  const reading = gloss ? { presentation: 'interlinear' as const, gloss } : {}
+  const introductionPath = (other: number) =>
+    buildBibleIntroductionPath({ versionId, book: other, gloss })
 
   /** A position of the document, linked in the version when it has its chapter. */
   const chapterLink = (position: BookPosition, label?: string): BibleIntroductionChapter => {
     const page = toPage(position)
     const shown = label ?? `${bookName} ${page?.chapter ?? position.chapter}`
     if (!page || !carried.has(page.chapter)) return { label: shown }
-    const path = buildBiblePath({ versionId, book, chapter: page.chapter })
+    const path = buildBiblePath({ versionId, ...reading, book, chapter: page.chapter })
     return { label: shown, path: page.verse > 1 ? `${path}#v${page.verse}` : path }
   }
 
@@ -283,7 +292,7 @@ export const buildBibleIntroductionView = ({
       : {
           book: other,
           name: bibleBookName(other, language),
-          path: buildBibleIntroductionPath({ versionId, book: other }),
+          path: introductionPath(other),
         }
   }
 
@@ -294,6 +303,7 @@ export const buildBibleIntroductionView = ({
     kind: 'introduction',
     versionId,
     language,
+    ...(gloss ? { gloss } : {}),
     book,
     bookName,
     ...(originalBookTitle(book) ? { originalTitle: originalBookTitle(book) } : {}),
@@ -320,7 +330,7 @@ export const buildBibleIntroductionView = ({
               name: bibleBookName(other, language),
               current: other === book,
               ...(other !== book && hasBibleIntroduction(other) && books.includes(other)
-                ? { path: buildBibleIntroductionPath({ versionId, book: other }) }
+                ? { path: introductionPath(other) }
                 : {}),
             })),
           },
@@ -403,7 +413,7 @@ export const buildBibleIntroductionView = ({
     ...(document.reflection ? { reflection: document.reflection } : {}),
     start: {
       label: fill(messages.start, { chapter: `${bookName} ${firstChapter}` }),
-      path: buildBiblePath({ versionId, book, chapter: firstChapter }),
+      path: buildBiblePath({ versionId, ...reading, book, chapter: firstChapter }),
     },
     ...(neighbour(-1) ? { previous: neighbour(-1) } : {}),
     ...(neighbour(1) ? { next: neighbour(1) } : {}),

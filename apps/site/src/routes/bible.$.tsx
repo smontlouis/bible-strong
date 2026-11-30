@@ -8,6 +8,7 @@ import { resourcePageHeaders } from '@/features/resources/pageHeaders'
 import { validateBibleSearch } from '@/features/bible/bibleCommentaries'
 import { buildBibleHead } from '@/features/bible/bibleHead'
 import {
+  bibleIntroductionGloss,
   buildBibleIntroductionPath,
   buildBiblePath,
   parseBibleIntroductionRoute,
@@ -29,7 +30,11 @@ export const Route = createFileRoute('/bible/$')({
     // Any other spelling of a valid passage is redirected to its canonical path. An introduction
     // is the same in every reading mode: its address is the one read as text.
     const canonical = introduction
-      ? buildBibleIntroductionPath({ versionId: introduction.version.id, book: introduction.book })
+      ? buildBibleIntroductionPath({
+          versionId: introduction.version.id,
+          book: introduction.book,
+          gloss: bibleIntroductionGloss(introduction),
+        })
       : buildBiblePath({ ...route!, versionId: route!.version.id })
     if (`/bible/${params._splat}` !== canonical) {
       throw redirect({

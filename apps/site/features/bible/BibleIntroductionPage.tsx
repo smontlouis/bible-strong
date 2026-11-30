@@ -119,11 +119,13 @@ export default function BibleIntroductionPage({ page }: { page: BibleIntroductio
 
   return (
     <ResourceShell
-      // The same introduction in the other language, in the reference Bible of that language.
-      alternatePath={buildBibleIntroductionPath({
-        versionId: defaultBibleVersionId(otherLanguage),
-        book,
-      })}
+      // The same introduction in the other language: in the interlinear, with the other glosses;
+      // otherwise in the reference Bible of that language.
+      alternatePath={
+        page.gloss
+          ? buildBibleIntroductionPath({ versionId, book, gloss: otherLanguage })
+          : buildBibleIntroductionPath({ versionId: defaultBibleVersionId(otherLanguage), book })
+      }
       appUrl={buildWebAppBibleIntroductionUrl({ versionId, book })}
       section="bible"
       breadcrumbs={bibleIntroductionBreadcrumbs(page)}

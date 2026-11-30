@@ -2,6 +2,7 @@ import { ONLINE_BIBLE_VERSION_IDS } from '@bible-strong/resource-catalog/ordinar
 import { describe, expect, it } from 'vitest'
 import { bibleBookName, bibleBookSlug, findBibleBook } from './bibleBooks'
 import {
+  bibleIntroductionGloss,
   bibleVersionAids,
   buildBibleIntroductionPath,
   buildBiblePath,
@@ -31,7 +32,10 @@ describe('Bible versions', () => {
 
   it('links a book only to versions expected to carry it', () => {
     const covers = (id: string, book: number) =>
-      bibleVersionCoversBook(BIBLE_VERSIONS.find(version => version.id === id)!, book)
+      bibleVersionCoversBook(
+        BIBLE_VERSIONS.find(version => version.id === id)!,
+        book
+      )
     expect(covers('LSG', 1)).toBe(true)
     expect(covers('SBLGNT', 1)).toBe(false)
     expect(covers('SBLGNT', 40)).toBe(true)
@@ -147,11 +151,17 @@ describe('Bible public routes', () => {
       'https://web.bible-strong.app/bible/lsg/gen/1'
     )
     expect(
-      buildWebAppBibleUrl({ versionId: 'BHG', presentation: 'interlinear', book: 1, chapter: 1, gloss: 'en' })
+      buildWebAppBibleUrl({
+        versionId: 'BHG',
+        presentation: 'interlinear',
+        book: 1,
+        chapter: 1,
+        gloss: 'en',
+      })
     ).toBe('https://web.bible-strong.app/bible/bhg/interlinear/en/gen/1')
-    expect(() => buildBiblePath({ versionId: 'S21', presentation: 'strong', book: 1, chapter: 1 })).toThrow(
-      'BIBLE_ROUTE_INVALID'
-    )
+    expect(() =>
+      buildBiblePath({ versionId: 'S21', presentation: 'strong', book: 1, chapter: 1 })
+    ).toThrow('BIBLE_ROUTE_INVALID')
   })
 })
 
@@ -231,5 +241,22 @@ describe('Book introduction routes', () => {
     expect(() => buildBibleIntroductionPath({ versionId: 'BCC1923', book: 67 })).toThrow(
       'BIBLE_ROUTE_INVALID'
     )
+  })
+  it('keeps the interlinear and its glosses, the language of the page', () => {
+    expect(buildBibleIntroductionPath({ versionId: 'BHG', book: 43, gloss: 'en' })).toBe(
+      '/bible/bhg/interlinear/en/john/introduction'
+    )
+    expect(buildBibleIntroductionPath({ versionId: 'BHG', book: 43 })).toBe(
+      '/bible/bhg/john/introduction'
+    )
+    // Only the interlinear has glosses: any other version keeps its one address.
+    expect(buildBibleIntroductionPath({ versionId: 'LSG', book: 43, gloss: 'en' })).toBe(
+      '/bible/lsg/john/introduction'
+    )
+    const interlinear = parseBibleIntroductionRoute('bhg/interlinear/en/john/introduction')!
+    expect(bibleIntroductionGloss(interlinear)).toBe('en')
+    expect(
+      bibleIntroductionGloss(parseBibleIntroductionRoute('kjv/strong/john/introduction')!)
+    ).toBe(undefined)
   })
 })

@@ -8,7 +8,7 @@ import { defaultBibleVersionId } from './bibleVersions'
 
 /** Bible › version › the introduction of the book. */
 export const bibleIntroductionBreadcrumbs = (
-  page: Pick<BibleIntroductionPageData, 'versionId' | 'language' | 'book' | 'bookName'>
+  page: Pick<BibleIntroductionPageData, 'versionId' | 'language' | 'gloss' | 'book' | 'bookName'>
 ): Breadcrumb[] => [
   ...bibleVersionBreadcrumbs(page.versionId, page.language),
   {

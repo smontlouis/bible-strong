@@ -200,7 +200,11 @@ export default function BiblePage({ page }: { page: BiblePageData }) {
             introduction={
               chapter === 1 && hasBibleIntroduction(book)
                 ? {
-                    path: buildBibleIntroductionPath({ versionId, book }),
+                    path: buildBibleIntroductionPath({
+                      versionId,
+                      book,
+                      gloss: presentation === 'interlinear' ? gloss : undefined,
+                    }),
                     label: t('bible.introduction'),
                   }
                 : undefined
@@ -233,7 +237,9 @@ export default function BiblePage({ page }: { page: BiblePageData }) {
                   <SiteLink
                     id={`v${verse.number}`}
                     className="bible-verse-number"
-                    href={keep(buildBibleVersePath({ versionId, book, chapter, verse: verse.number }))}
+                    href={keep(
+                      buildBibleVersePath({ versionId, book, chapter, verse: verse.number })
+                    )}
                     aria-label={`${bookName} ${chapter}:${verse.number}`}
                   >
                     {verse.number}

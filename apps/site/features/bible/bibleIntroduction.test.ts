@@ -351,3 +351,14 @@ describe('the dates of the timeline', () => {
     expect(timelineDateParts('Futur', 'fr')).toEqual({ main: 'Futur' })
   })
 })
+
+describe('a book introduction read from the interlinear', () => {
+  it('links into the interlinear, with the glosses of the page', () => {
+    const page = view({ versionId: 'BHG', language: 'en', gloss: 'en', quote: undefined })
+    expect(page.gloss).toBe('en')
+    expect(page.start.path).toBe('/bible/bhg/interlinear/en/john/1')
+    expect(page.themes.flatMap(theme => theme.chapters)[0]?.path).toMatch(
+      /^\/bible\/bhg\/interlinear\/en\/john\/\d+/
+    )
+  })
+})

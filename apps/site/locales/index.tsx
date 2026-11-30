@@ -1,5 +1,9 @@
 import { useRouterState } from '@tanstack/react-router'
-import { parseBibleRoute } from '../features/bible/bibleRoutes'
+import {
+  bibleIntroductionGloss,
+  parseBibleIntroductionRoute,
+  parseBibleRoute,
+} from '../features/bible/bibleRoutes'
 import { bibleVersionPageLanguage, findBibleVersion } from '../features/bible/bibleVersions'
 import en from './en'
 import fr from './fr'
@@ -23,6 +27,11 @@ export function useCurrentLocale(): Locale {
       const path = pathname.slice('/bible/'.length)
       const bibleRoute = parseBibleRoute(path)
       if (bibleRoute) return bibleVersionPageLanguage(bibleRoute.version, bibleRoute.gloss)
+      // A book's introduction, in the language of the interlinear's glosses when read from it.
+      const introduction = parseBibleIntroductionRoute(path)
+      if (introduction) {
+        return bibleVersionPageLanguage(introduction.version, bibleIntroductionGloss(introduction))
+      }
       // `/bible/:version`, the books of a version.
       const version = findBibleVersion(path.split('/')[0])
       if (version) return bibleVersionPageLanguage(version)

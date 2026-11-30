@@ -20,7 +20,7 @@ import {
   type BibleIntroductionPageData,
   type BookPosition,
 } from './bibleIntroduction'
-import { parseBibleIntroductionRoute } from './bibleRoutes'
+import { bibleIntroductionGloss, parseBibleIntroductionRoute } from './bibleRoutes'
 import { hasVerseText, quoteVerseText } from './bibleVerseRules'
 import { bibleVersionPageLanguage, defaultBibleVersionId } from './bibleVersions'
 
@@ -59,7 +59,9 @@ export const loadBibleIntroductionPage = createServerFn({ method: 'GET' })
     if (!route) throw notFound()
     const { version, book } = route
     // The introduction is read as text: an address in a study mode is sent to it beforehand.
-    const language = bibleVersionPageLanguage(version)
+    // In the interlinear, it is read in the language of the glosses, and links into them.
+    const gloss = bibleIntroductionGloss(route)
+    const language = bibleVersionPageLanguage(version, gloss)
 
     const reads = createPageReads()
     const [coverage, introduction] = await Promise.all([
@@ -121,6 +123,7 @@ export const loadBibleIntroductionPage = createServerFn({ method: 'GET' })
     return buildBibleIntroductionView({
       versionId: version.id,
       language,
+      ...(gloss ? { gloss } : {}),
       book,
       document,
       chapters,
@@ -151,4 +154,3 @@ export const loadBibleIntroductionPage = createServerFn({ method: 'GET' })
       incomplete: reads.incomplete,
     })
   })
-

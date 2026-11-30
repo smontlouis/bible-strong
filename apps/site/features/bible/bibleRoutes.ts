@@ -57,7 +57,9 @@ const parsePassage = (value: string): BiblePassage | undefined => {
   if (endVerse !== undefined && (endVerse < startVerse || endVerse > MAX_VERSE_NUMBER)) {
     return undefined
   }
-  return endVerse === undefined || endVerse === startVerse ? { startVerse } : { startVerse, endVerse }
+  return endVerse === undefined || endVerse === startVerse
+    ? { startVerse }
+    : { startVerse, endVerse }
 }
 
 export const isBiblePresentationSupported = (
@@ -194,19 +196,30 @@ export const parseBibleIntroductionRoute = (
 
 /**
  * The address of a book's introduction in a version. An introduction is the same in every
- * reading mode, so it has one address per version: the text one.
+ * reading mode, so it has one address per version: the text one. The interlinear is the
+ * exception: its glosses give the language of the page, so its introduction has one address
+ * per gloss language, read in that language and linked into the same interlinear.
  */
 export const buildBibleIntroductionPath = ({
   versionId,
   book,
+  gloss,
 }: {
   versionId: string
   book: number
+  gloss?: ResourceLanguage
 }): string => {
   const bookSlug = bibleBookSlug(book)
   if (!bookSlug || !hasBibleIntroduction(book)) throw new Error('BIBLE_ROUTE_INVALID')
-  return `/bible/${bibleVersionSlug(versionId)}/${bookSlug}/${BIBLE_INTRODUCTION_SEGMENT}`
+  const mode = gloss && versionId === INTERLINEAR_VERSION_ID ? `/interlinear/${gloss}` : ''
+  return `/bible/${bibleVersionSlug(versionId)}${mode}/${bookSlug}/${BIBLE_INTRODUCTION_SEGMENT}`
 }
+
+/** The gloss language an introduction address keeps: the interlinear's, and none otherwise. */
+export const bibleIntroductionGloss = (route: {
+  presentation: BiblePresentation
+  gloss?: ResourceLanguage
+}): ResourceLanguage | undefined => (route.presentation === 'interlinear' ? route.gloss : undefined)
 
 export const buildBiblePath = ({
   versionId,
