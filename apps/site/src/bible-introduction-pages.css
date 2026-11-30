@@ -359,8 +359,7 @@
   text-align: center;
 }
 
-.bible-intro__person img,
-.bible-intro__initial {
+.bible-intro__person img {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 20px;
@@ -370,16 +369,7 @@
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.bible-intro__initial {
-  display: grid;
-  place-items: center;
-  color: var(--resource-accent-ink);
-  font-family: 'Literata Reading', ui-serif, Georgia, serif;
-  font-size: 2rem;
-}
-
-.bible-intro__person:hover img,
-.bible-intro__person:hover .bible-intro__initial {
+.bible-intro__person:hover img {
   transform: translateY(-2px);
 }
 

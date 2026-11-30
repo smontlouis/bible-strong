@@ -8,6 +8,7 @@ import {
   timelineDateParts,
 } from './bibleIntroduction'
 import { johnIntroduction } from './bibleIntroduction.fixture'
+import { personPlaceholder } from './entityPlaceholders'
 import { bibleIntroductionAlternates, buildBibleIntroductionHead } from './bibleIntroductionHead'
 
 const JOHN_CHAPTERS = Array.from({ length: 21 }, (_, index) => index + 1)
@@ -92,7 +93,7 @@ describe('Book introduction page', () => {
     ).toEqual({ text: 'Mais ces choses', reference: 'Jean 20:31 (LSG)' })
   })
 
-  it('links people and places to the atlas, with their portraits when they have one', () => {
+  it('links people and places to the atlas, with their portraits or the clay figure', () => {
     const page = view()
     expect(page.people).toEqual([
       {
@@ -100,8 +101,16 @@ describe('Book introduction page', () => {
         path: '/atlas/fr/Jesus@Isa.7.14-Rev',
         picture: 'https://media.example/Jesus@Isa.7.14-Rev/w256.webp',
       },
-      { name: 'Nicodème', path: '/atlas/fr/Nicodemus@Jhn.3.1-' },
+      {
+        name: 'Nicodème',
+        path: '/atlas/fr/Nicodemus@Jhn.3.1-',
+        picture: personPlaceholder('Nicodemus@Jhn.3.1-'),
+      },
     ])
+    // The same name always picks the same of the five figures, as in the app.
+    expect(personPlaceholder('Nicodemus@Jhn.3.1-')).toMatch(
+      /^\/images\/entity-avatars\/male-[1-5]\.webp$/
+    )
     expect(page.places[0]?.picture).toBe('https://media.example/Jerusalem@Gen.14.18-Rev/w768.webp')
   })
 

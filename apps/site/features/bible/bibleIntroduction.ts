@@ -8,6 +8,7 @@ import type { TimelinePaintingSize } from '../timeline/timelinePaintings'
 import { buildTimelineEventPath, isTimelineSlug } from '../timeline/timelineRoutes'
 import { bibleBookName } from './bibleBooks'
 import { BIBLE_INTRODUCTION_MESSAGES } from './bibleIntroductionMessages'
+import { personPlaceholder, PLACE_PLACEHOLDER } from './entityPlaceholders'
 import { originalBookTitle, type OriginalBookTitle } from './bibleOriginalTitles'
 import { buildBibleIntroductionPath, buildBiblePath, hasBibleIntroduction } from './bibleRoutes'
 
@@ -72,8 +73,9 @@ export type BibleIntroductionPageData = {
     setting: string
     quote?: { text: string; reference: string; path?: string }
   }
-  people: { name: string; path: string; picture?: string }[]
-  places: { name: string; path: string; picture?: string }[]
+  /** Each with its portrait, or the clay figure of its kind. */
+  people: { name: string; path: string; picture: string }[]
+  places: { name: string; path: string; picture: string }[]
   outline: {
     title: string
     summary: string
@@ -379,12 +381,12 @@ export const buildBibleIntroductionView = ({
     people: document.people.map(person => ({
       name: person.name,
       path: buildAtlasEntityPath(language, person.id),
-      ...(portrait(person.id, 'w256') ? { picture: portrait(person.id, 'w256') } : {}),
+      picture: portrait(person.id, 'w256') ?? personPlaceholder(person.id),
     })),
     places: document.places.map(place => ({
       name: place.name,
       path: buildAtlasEntityPath(language, place.id),
-      ...(portrait(place.id, 'w768') ? { picture: portrait(place.id, 'w768') } : {}),
+      picture: portrait(place.id, 'w768') ?? PLACE_PLACEHOLDER,
     })),
     outline,
     outlineTitle: fill(outline.length === 1 ? messages.outlineOne : messages.outlineOther, {

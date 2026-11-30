@@ -22,6 +22,13 @@ const getChapterEntityPlaceholderUri = (entity: StrongLexiconChapterEntity) => {
   )
 }
 
+/**
+ * The grey clay figure of a person without a portrait (ADR-0089). A Book introduction does not
+ * say a person's gender: such a person is drawn as a man.
+ */
+export const getPersonPlaceholderUri = (uniqueName: string) =>
+  resolveRasterAssetUri(getStrongEntityPlaceholderSource('person', 'male', uniqueName))
+
 /** The grey clay figure of a place without a portrait (ADR-0089), as an address the DOM can load. */
 export const getPlacePlaceholderUri = (uniqueName: string) =>
   resolveRasterAssetUri(getStrongEntityPlaceholderSource('place', '', uniqueName))

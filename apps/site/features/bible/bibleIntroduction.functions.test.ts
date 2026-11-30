@@ -129,7 +129,7 @@ describe('loadBibleIntroductionPage', () => {
     expect(page.people[0]?.picture).toBe(
       'https://media.bible-strong.app/entity-images/Jesus%40Isa.7.14-Rev/abcdef12/w256.webp'
     )
-    expect(page.people[1]?.picture).toBeUndefined()
+    expect(page.people[1]?.picture).toMatch(/\/entity-avatars\/male-[1-5]\.webp$/)
     expect(page.incomplete).toBeUndefined()
     expect(page.hero?.picture.src).toBe(
       'https://media.bible-strong.app/timeline-paintings/washing-the-disciples-feet/0123456789/w1254.webp'
@@ -180,7 +180,7 @@ describe('loadBibleIntroductionPage', () => {
     vi.mocked(readAtlasPortraitCatalog).mockRejectedValue(new Error('unreachable'))
     const page = await load('s21/john/introduction')
     expect(page.why.quote).toBeUndefined()
-    expect(page.people[0]?.picture).toBeUndefined()
+    expect(page.people[0]?.picture).toMatch(/\/entity-avatars\/male-[1-5]\.webp$/)
     expect(page.incomplete).toBe(true)
   })
 

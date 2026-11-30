@@ -11,7 +11,7 @@ import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 import type { ResolvedPassageMedia } from '../passageMedia'
 import type { RootStyles } from './BibleDOMWrapper'
 import { floatingShadow, radii } from '~common/ui/surfaces'
-import { getPlacePlaceholderUri } from './chapterEntityAvatar'
+import { getPersonPlaceholderUri, getPlacePlaceholderUri } from './chapterEntityAvatar'
 import { addDOMScrollListener, getDOMScrollTarget, scrollDOMTo } from './domScroll'
 import { INTERFACE_FONT } from './interfaceFont'
 import PassageMediaImage from './PassageMediaImage'
@@ -641,6 +641,7 @@ function Gallery({ settings, view }: RootStyles & { view: ReadyView }) {
               >
                 <Picture
                   src={person.picture}
+                  fallback={getPersonPlaceholderUri(person.id)}
                   ground={colors.lightPrimary}
                   style={{ aspectRatio: '1', borderRadius: 16 }}
                 />
