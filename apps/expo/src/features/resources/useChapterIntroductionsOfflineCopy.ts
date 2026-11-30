@@ -11,6 +11,7 @@ import { useOfflineResourceRegistry } from './useOfflineResourceRegistry'
  * Keeps Strobi's chapter introductions on the device for whoever sees the assistant. The queue
  * waits for a network, and a failure retries at launch.
  */
+// Mounted on iOS, Android and the desktop: wherever Offline copies are installed (ADR-0122).
 export const useChapterIntroductionsOfflineCopy = () => {
   const { id: accountId } = useSelector(selectUserLoginInfo)
   const assistantShown = useAssistantAccessible(accountId)

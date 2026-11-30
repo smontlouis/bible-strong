@@ -28,6 +28,7 @@ const SHARED_ON_DESKTOP = new Set([
   'src/features/commentaries/CommentaryManageButton',
   'src/features/home/ResourceDownloadWidget',
   'src/features/resources/ResourceUnavailableView',
+  'src/features/resources/chapterIntroductionsLocal',
   'src/features/resources/resourceAccess',
   'src/features/settings/DownloadsScreen',
   'src/helpers/biblesDb',

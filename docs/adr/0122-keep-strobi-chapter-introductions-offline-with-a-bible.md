@@ -25,9 +25,11 @@ exported (`bible-strong-ai`, `export-chapter-intros.mjs`).
 
 - The resource is offline only. It has no Resource API route and no Neon table; an import records
   its publication without content. Online, the app keeps asking the study assistant.
-- On iOS and Android, the copy follows any installed Bible, with no Download row, for a reader who
-  sees the assistant: only that reader is offered the pill. It follows the catalog, and leaves with
-  the last Bible. The web and the desktop do not take it: they read from the service.
+- On iOS, Android and the desktop, the copy follows any installed Bible, with no Download row, for a
+  reader who sees the assistant: only that reader is offered the pill. It follows the catalog, and
+  leaves with the last Bible; the desktop installs its encrypted archive and reads it through the
+  shared reader (`SHARED_ON_DESKTOP`, ADR-0107). The web, which installs no Offline copy, reads from
+  the service.
 - The app reads the installed copy first, online too, then the service. Reading the copy needs no
   account: these introductions are free and the same for every reader.
 
