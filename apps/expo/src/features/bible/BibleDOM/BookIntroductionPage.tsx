@@ -130,6 +130,8 @@ const Picture = ({
           width: '100%',
           height: '100%',
           objectFit: 'cover',
+          // The head of a painting holds its faces: it stays in view when the frame crops it.
+          objectPosition: '50% 0',
         }}
       />
     )}
@@ -614,7 +616,7 @@ function Gallery({ settings, view }: RootStyles & { view: ReadyView }) {
                 <Picture
                   src={person.picture}
                   ground={colors.lightPrimary}
-                  style={{ aspectRatio: '1', borderRadius: 16, backgroundPosition: '50% 0' }}
+                  style={{ aspectRatio: '1', borderRadius: 16 }}
                 />
                 <b
                   style={{
