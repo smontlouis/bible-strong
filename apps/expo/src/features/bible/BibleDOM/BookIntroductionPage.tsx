@@ -958,14 +958,20 @@ function Timeline({
   useEffect(() => {
     const items = itemsRef.current.filter((item): item is HTMLDivElement => Boolean(item))
     if (items.length < 2) return
-    const observer = new IntersectionObserver(
-      entries =>
-        entries.forEach(entry => {
-          if (entry.isIntersecting) setCurrent(Number((entry.target as HTMLElement).dataset.index))
-        }),
-      { rootMargin: '-30% 0px -50% 0px' }
-    )
+    // The event in view is the last one whose top has passed the middle of the screen, the
+    // first one until any has: the head never shows the end of the book before its start.
+    const update = () => {
+      const middle = window.innerHeight / 2
+      let index = 0
+      items.forEach((item, itemIndex) => {
+        if (item.getBoundingClientRect().top < middle) index = itemIndex
+      })
+      setCurrent(index)
+    }
+    // Any event crossing the middle of the screen calls for a new reading.
+    const observer = new IntersectionObserver(update, { rootMargin: '0px 0px -50% 0px' })
     items.forEach(item => observer.observe(item))
+    update()
     return () => observer.disconnect()
   }, [events.length])
   if (!events.length) return null

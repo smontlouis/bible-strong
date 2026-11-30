@@ -192,7 +192,14 @@ describe('the page of a Book introduction', () => {
 
   it('opens at the top of what scrolls it, found from the page itself', () => {
     const john = documents.find(document => document.book === 43)!
-    const nodeOf = { createNodeMock: (element: { type: unknown }) => ({ tag: element.type }) }
+    // An element with its tag, and a place on screen for the timeline's reading.
+    class NodeMock {
+      constructor(readonly tag: unknown) {}
+      getBoundingClientRect() {
+        return { top: 0 }
+      }
+    }
+    const nodeOf = { createNodeMock: (element: { type: unknown }) => new NodeMock(element.type) }
     mockScrolled.length = 0
     mockContainers.length = 0
     render(viewOf(john, 21), nodeOf)
@@ -252,12 +259,12 @@ describe('the page of a Book introduction', () => {
       const byEvents = [...documents].sort((a, b) => b.events.length - a.events.length)
       const many = byEvents[0]!
       const few = byEvents.find(document => document.events.length === 2)!
-      // The events are elements the observer watches.
-      render(viewOf(many, 21), { createNodeMock: () => ({}) })
-      const last = many.events.length - 1
-      act(() =>
-        observers.at(-1)!([{ isIntersecting: true, target: { dataset: { index: String(last) } } }])
-      )
+      // The events are elements the observer watches, all of them past the middle of the screen:
+      // the head shows the last one.
+      render(viewOf(many, 21), {
+        createNodeMock: () => ({ getBoundingClientRect: () => ({ top: -1 }) }),
+      })
+      act(() => observers.at(-1)!([]))
       // The reader moves on to a book with fewer events, the page kept as it was.
       act(() =>
         renderer!.update(
