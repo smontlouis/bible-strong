@@ -1,4 +1,5 @@
 import { styled } from 'goober'
+import { LayoutGroup } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import {
@@ -6,8 +7,11 @@ import {
   type BookIntroductionView,
 } from '~features/bookIntroduction/bookIntroductionView'
 import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
+import type { ResolvedPassageMedia } from '../passageMedia'
 import type { RootStyles } from './BibleDOMWrapper'
 import { INTERFACE_FONT } from './interfaceFont'
+import PassageMediaImage from './PassageMediaImage'
+import PassageMediaOverlay from './PassageMediaOverlay'
 import { scaleFontSize } from './scaleFontSize'
 import { useReaderIntent } from './useReaderIntent'
 
@@ -27,7 +31,45 @@ const Page = styled('article')({
   paddingBottom: '40px',
   userSelect: 'none',
   WebkitUserSelect: 'none',
+  // Every tap target dims while the finger is on it, so a tap that opens a sheet is seen before
+  // the sheet rises. The iOS web view gives no `:active` during a touch: `usePressFeedback`
+  // marks the target pressed instead.
+  '& :is(button, [role="button"], summary)': {
+    WebkitTapHighlightColor: 'transparent',
+    transition: 'opacity 180ms ease-out',
+  },
+  '& [data-pressed]': { opacity: 0.55, transition: 'none' },
 })
+
+const TAP_TARGET = 'button, [role="button"], summary'
+
+/**
+ * Marks the tap target under the finger as pressed (`data-pressed`) until the finger lifts, leaves
+ * it or the page starts to scroll, which cancels the pointer.
+ */
+const usePressFeedback = () => {
+  const pressed = useRef<HTMLElement | null>(null)
+  const release = () => {
+    pressed.current?.removeAttribute('data-pressed')
+    pressed.current = null
+  }
+  useEffect(() => {
+    window.addEventListener('scroll', release, { passive: true })
+    return () => window.removeEventListener('scroll', release)
+  }, [])
+  return {
+    onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+      release()
+      const target = (event.target as HTMLElement).closest<HTMLElement>(TAP_TARGET)
+      if (!target || !event.currentTarget.contains(target)) return
+      target.setAttribute('data-pressed', '')
+      pressed.current = target
+    },
+    onPointerUp: release,
+    onPointerCancel: release,
+    onPointerLeave: release,
+  }
+}
 
 const Label = styled('p')<{ $color: string; $size: number }>(({ $color, $size }) => ({
   margin: 0,
@@ -86,6 +128,17 @@ const Picture = ({
     )}
   </div>
 )
+
+/** A chapter of the book, opened in the reading sheet over the page: the Tab stays here. */
+const useOpenChapter = (book: number) => {
+  const send = useReaderIntent()
+  return (chapter: number) =>
+    void send({
+      kind: 'open',
+      origin: 'book-introduction',
+      target: { kind: 'chapter-sheet', book, chapter },
+    })
+}
 
 function Opening({ settings, view }: RootStyles & { view: ReadyView }) {
   const colors = settings.colors[settings.theme]
@@ -171,7 +224,7 @@ const Chip = ({
   children: ReactNode
   color: string
   background: string
-  onClick?: () => void
+  onClick?: (event: React.MouseEvent) => void
 }) => (
   <span
     role={onClick ? 'button' : undefined}
@@ -567,7 +620,7 @@ function Gallery({ settings, view }: RootStyles & { view: ReadyView }) {
 
 function Outline({ settings, view }: RootStyles & { view: ReadyView }) {
   const colors = settings.colors[settings.theme]
-  const send = useReaderIntent()
+  const openChapter = useOpenChapter(view.book)
   const ranges = getOutlineRanges(view.document.outline, view.chapters)
   const label = (index: number) => {
     const { from, to } = ranges[index]!
@@ -602,7 +655,7 @@ function Outline({ settings, view }: RootStyles & { view: ReadyView }) {
           <button
             key={`${stage.start.chapter}:${stage.start.verse}`}
             type="button"
-            onClick={() => void send({ kind: 'open-chapter', chapter: stage.start.chapter })}
+            onClick={() => openChapter(stage.start.chapter)}
             style={{
               display: 'grid',
               gridTemplateColumns: '56px 1fr',
@@ -660,61 +713,73 @@ function Outline({ settings, view }: RootStyles & { view: ReadyView }) {
 
 function Videos({ settings, view }: RootStyles & { view: ReadyView }) {
   const colors = settings.colors[settings.theme]
-  const send = useReaderIntent()
+  // A video plays in the reader's own player, over the page, as at the head of a chapter.
+  const [playing, setPlaying] = useState<ResolvedPassageMedia | null>(null)
   if (!view.videos.length) return null
   return (
-    <section>
-      <Heading settings={settings}>{view.labels.watch}</Heading>
-      <Well $color={colors.lightGrey}>
-        {view.videos.map((video, index) => (
-          <button
-            key={video.url}
-            type="button"
-            onClick={() =>
-              void send({
-                kind: 'open',
-                origin: 'book-introduction',
-                target: { kind: 'media-source', url: video.url },
-              })
-            }
-            style={{
-              display: 'flex',
-              gap: 12,
-              alignItems: 'center',
-              width: '100%',
-              padding: 10,
-              border: 0,
-              borderTop: index ? `1px solid ${colors.border}` : undefined,
-              background: 'none',
-              textAlign: 'left',
-              cursor: 'pointer',
-            }}
-          >
-            <Picture
-              src={video.thumbnail ?? null}
-              ground={view.colors.ground}
-              style={{ flex: 'none', width: 116, aspectRatio: '16 / 9', borderRadius: 8 }}
-            />
-            <span style={{ minWidth: 0 }}>
-              <b
-                style={{
-                  display: 'block',
-                  fontFamily: INTERFACE_FONT,
-                  fontWeight: 600,
-                  fontSize: 15,
-                  color: colors.default,
-                }}
-              >
-                {video.title}
-              </b>
-              <small style={{ fontFamily: INTERFACE_FONT, fontSize: 12.5, color: colors.tertiary }}>
-                {video.detail}
-              </small>
-            </span>
-          </button>
-        ))}
-      </Well>
-    </section>
+    <LayoutGroup>
+      <section>
+        <Heading settings={settings}>{view.labels.watch}</Heading>
+        <Well $color={colors.lightGrey}>
+          {view.videos.map((video, index) => (
+            <button
+              key={video.media.editionId}
+              type="button"
+              onClick={() => setPlaying(video.media)}
+              style={{
+                display: 'flex',
+                gap: 12,
+                alignItems: 'center',
+                width: '100%',
+                padding: 10,
+                border: 0,
+                borderTop: index ? `1px solid ${colors.border}` : undefined,
+                background: 'none',
+                textAlign: 'left',
+                cursor: 'pointer',
+              }}
+            >
+              <PassageMediaImage
+                item={video.media}
+                layoutId={video.media.editionId}
+                loading="lazy"
+                style={{ flex: 'none', width: 116, aspectRatio: '16 / 9', borderRadius: 8 }}
+              />
+              <span style={{ minWidth: 0 }}>
+                <b
+                  style={{
+                    display: 'block',
+                    fontFamily: INTERFACE_FONT,
+                    fontWeight: 600,
+                    fontSize: 15,
+                    color: colors.default,
+                  }}
+                >
+                  {video.title}
+                </b>
+                <small
+                  style={{ fontFamily: INTERFACE_FONT, fontSize: 12.5, color: colors.tertiary }}
+                >
+                  {video.detail}
+                </small>
+              </span>
+            </button>
+          ))}
+        </Well>
+      </section>
+      <PassageMediaOverlay
+        colors={colors}
+        placement="inline"
+        items={view.videos.map(video => video.media)}
+        sections={[]}
+        showSections={false}
+        sourceItemIds={playing ? [playing.editionId] : []}
+        mode={playing ? 'playing' : 'closed'}
+        selectedItem={playing}
+        onSelect={setPlaying}
+        onClose={() => setPlaying(null)}
+      />
+    </LayoutGroup>
   )
 }
 
@@ -735,6 +800,7 @@ function Timeline({
 }) {
   const colors = settings.colors[settings.theme]
   const send = useReaderIntent()
+  const openChapter = useOpenChapter(view.book)
   const { events } = view
   const [current, setCurrent] = useState(0)
   const itemsRef = useRef<(HTMLDivElement | null)[]>([])
@@ -942,9 +1008,18 @@ function Timeline({
                 >
                   {event.dates}
                 </div>
-                <button
-                  type="button"
+                {/* The card opens the event; its chapter, a tap target of its own inside it, the
+                    chapter: a button cannot hold another, so the card is a role="button". */}
+                <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => open(event.slug)}
+                  onKeyDown={keyEvent => {
+                    if (keyEvent.key === 'Enter' || keyEvent.key === ' ') {
+                      keyEvent.preventDefault()
+                      open(event.slug)
+                    }
+                  }}
                   style={{
                     display: 'grid',
                     gridTemplateColumns: isFirst || !event.picture ? '1fr' : '72px 1fr',
@@ -983,12 +1058,19 @@ function Timeline({
                       {event.title}
                     </span>
                     <span style={{ justifySelf: 'start' }}>
-                      <Chip color={colors.primary} background={colors.lightPrimary}>
+                      <Chip
+                        color={colors.primary}
+                        background={colors.lightPrimary}
+                        onClick={clickEvent => {
+                          clickEvent.stopPropagation()
+                          openChapter(event.chapter)
+                        }}
+                      >
                         {`${view.bookName} ${event.chapter}`}
                       </Chip>
                     </span>
                   </span>
-                </button>
+                </div>
               </div>
             </div>
           )
@@ -1075,7 +1157,7 @@ function Reflection({
 
 function Themes({ settings, view }: RootStyles & { view: ReadyView }) {
   const colors = settings.colors[settings.theme]
-  const send = useReaderIntent()
+  const openChapter = useOpenChapter(view.book)
   if (!view.document.themes.length) return null
   return (
     <section>
@@ -1120,7 +1202,7 @@ function Themes({ settings, view }: RootStyles & { view: ReadyView }) {
                     key={chapter.chapter}
                     color={colors.primary}
                     background={colors.lightPrimary}
-                    onClick={() => void send({ kind: 'open-chapter', chapter: chapter.chapter })}
+                    onClick={() => openChapter(chapter.chapter)}
                   >
                     {`${view.bookName} ${chapter.chapter}`}
                   </Chip>
@@ -1142,6 +1224,7 @@ export default function BookIntroductionPage({
   const send = useReaderIntent()
   const whenRef = useRef<HTMLDetailsElement | null>(null)
   const timelineRef = useRef<HTMLElement | null>(null)
+  const pressFeedback = usePressFeedback()
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -1184,7 +1267,7 @@ export default function BookIntroductionPage({
     timelineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   return (
-    <Page>
+    <Page {...pressFeedback}>
       <Opening settings={settings} view={view} />
       <p
         style={{

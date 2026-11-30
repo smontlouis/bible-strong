@@ -1,6 +1,7 @@
 // Shared by the native reader and the Bible DOM: no React Native import here.
 import type { BookIntroductionDocument } from '@bible-strong/resource-domain/contracts/bookIntroductionContract'
 import { formatTimelineDates, timelineYearSpan } from '@bible-strong/resource-domain/timeline-dates'
+import type { ResolvedPassageMedia } from '~features/bible/passageMedia'
 
 /** A picture the page shows, or none: offline, or without a painting, it keeps its colour. */
 export type BookIntroductionPicture = string | null
@@ -10,6 +11,8 @@ export type BookIntroductionVideo = {
   detail: string
   thumbnail?: string
   url: string
+  /** The video as the reader's player plays it, over the page. */
+  media: ResolvedPassageMedia
 }
 
 export type BookIntroductionLabels = {

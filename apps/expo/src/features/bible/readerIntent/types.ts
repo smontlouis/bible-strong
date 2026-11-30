@@ -89,6 +89,11 @@ export type OpenTarget =
   | { kind: 'media-source'; url: string }
   /** An event of the timeline, by slug. */
   | { kind: 'timeline-event'; slug: string }
+  /**
+   * A chapter in the reading sheet, over the page (a Book introduction's outline, themes and
+   * timeline): the Tab stays where it is.
+   */
+  | { kind: 'chapter-sheet'; book: number; chapter: number }
   /** A resource of the verse touched, in its sheet. */
   | { kind: 'verse-resource'; resource: 'strong' }
   /** An article of one dictionary: the dictionary endpoint names a word, not where it is read. */

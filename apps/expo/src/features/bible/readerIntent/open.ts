@@ -187,6 +187,14 @@ const decodeTarget = (value: unknown): OpenTarget | undefined => {
       return isText(value.url) ? { kind: value.kind, url: value.url } : undefined
     case 'timeline-event':
       return isText(value.slug) ? { kind: value.kind, slug: value.slug } : undefined
+    case 'chapter-sheet':
+      return Number.isSafeInteger(value.book) &&
+        (value.book as number) >= 1 &&
+        (value.book as number) <= 66 &&
+        Number.isSafeInteger(value.chapter) &&
+        (value.chapter as number) >= 1
+        ? { kind: value.kind, book: value.book as number, chapter: value.chapter as number }
+        : undefined
     case 'verse-resource':
       return value.resource === 'strong'
         ? { kind: value.kind, resource: value.resource }
@@ -569,6 +577,17 @@ export const applyOpenIntent = async (intent: OpenIntent, context: OpenContext) 
       return
     case 'timeline-event':
       world.navigate({ pathname: '/event', params: { slug: target.slug } })
+      return
+    case 'chapter-sheet':
+      // The chapter opens in the reading sheet, in the version of the reading.
+      world.navigate({
+        pathname: '/bible-view',
+        params: {
+          book: String(target.book),
+          chapter: String(target.chapter),
+          version: data.selectedVersion,
+        },
+      })
       return
     case 'pericopes':
       world.navigate({

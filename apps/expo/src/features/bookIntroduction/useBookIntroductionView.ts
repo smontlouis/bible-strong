@@ -155,6 +155,7 @@ export const useBookIntroductionView = (
       detail: `${media.attributionLabel} · ${Math.round(media.durationSeconds / 60)} min`,
       thumbnail: media.thumbnailUrl,
       url: media.sourceUrl,
+      media,
     })),
     quote:
       quote && quoteVerses.length

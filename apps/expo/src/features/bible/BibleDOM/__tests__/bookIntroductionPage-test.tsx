@@ -20,6 +20,11 @@ jest.mock('~features/study-assistant/StrobiAvatar', () => ({
   __esModule: true,
   default: () => null,
 }))
+// The reader's video player is drawn over the page: the page only opens it.
+jest.mock('../PassageMediaOverlay', () => ({
+  __esModule: true,
+  default: ({ mode }: { mode: string }) => mode,
+}))
 import { ReaderIntentProvider } from '../useReaderIntent'
 
 // The introductions the resource publishes, in French and in English (ADR-0121).
@@ -146,7 +151,7 @@ describe('the page of a Book introduction', () => {
     expect(page).toContain(john.events[0]!.title)
   })
 
-  it('opens a chapter of its outline and leads on to the first chapter', async () => {
+  it('opens a chapter of its outline in the reading sheet and leads on to the first chapter', async () => {
     const john = documents.find(document => document.book === 43)!
     render(viewOf(john, 21))
     const buttons = renderer!.root.findAllByType('button')
@@ -158,8 +163,9 @@ describe('the page of a Book introduction', () => {
     )!
     await act(async () => outlineStage.props.onClick())
     expect(intents).toContainEqual({
-      kind: 'open-chapter',
-      chapter: john.outline[1]!.start.chapter,
+      kind: 'open',
+      origin: 'book-introduction',
+      target: { kind: 'chapter-sheet', book: 43, chapter: john.outline[1]!.start.chapter },
     })
     await act(async () => buttons.at(-1)!.props.onClick())
     expect(intents).toContainEqual({ kind: 'next-chapter' })
