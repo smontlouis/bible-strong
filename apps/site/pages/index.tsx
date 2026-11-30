@@ -19,7 +19,8 @@ import {
 import ExploreMenu from '../features/resources/ExploreMenu'
 import { RESOURCE_SECTIONS, resourceSection } from '../features/resources/sections'
 import LandingDownloadChoices from '../features/download/LandingDownloadChoices'
-import StrobiHomeSection from '../features/strobi/StrobiHomeSection'
+import StrobiJourney from '../features/strobi/StrobiJourney'
+import { pinStrobiJourney } from '../features/strobi/strobiJourneyScroll'
 import { STROBI_PATHS } from '../features/strobi/strobiMessages'
 import { webAppUrl } from '../lib/app-links'
 
@@ -118,7 +119,7 @@ function LandingHeader({
         <div className="landing-nav__links">
           <a href="#parcours">{t('home.nav.journey')}</a>
           <a href="#univers">{t('home.nav.tools')}</a>
-          <SiteLink href={STROBI_PATHS[locale === 'fr' ? 'fr' : 'en']}>Strobi</SiteLink>
+          <a href="#strobi">Strobi</a>
           <ExploreMenu />
           <SiteLink className="support-link" href={supportPath}>
             {t('support')}
@@ -718,6 +719,11 @@ export default function Home() {
               })
             })
 
+            // Strobi's journey comes after the journey through Abel, and before the worlds: its pin
+            // is made in that order, so that each section starts where the one above ends.
+            const strobiJourney = rootRef.current?.querySelector<HTMLElement>('.strobi-journey')
+            if (strobiJourney) pinStrobiJourney(strobiJourney)
+
             const track = rootRef.current?.querySelector<HTMLElement>('.worlds-track')
             const worldsSection = rootRef.current?.querySelector<HTMLElement>('.worlds-section')
             const progress = rootRef.current?.querySelector<HTMLElement>('.worlds-progress span')
@@ -1029,7 +1035,7 @@ export default function Home() {
         </div>
       </section>
 
-      <StrobiHomeSection language={locale} />
+      <StrobiJourney language={locale} id="strobi" moreLink ctaClassName="button" />
 
       <section className="worlds-section" id="univers" style={worldsCarouselStyle}>
         <Reveal className="section-heading">

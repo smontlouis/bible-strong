@@ -1,9 +1,22 @@
 /*
- * Strobi, the study assistant: its page (`/strobi`, `/fr/strobi`) and its section of the home
- * page. Both read the same local tokens, taken from the page's palette: the resource pages'
- * on the page, the landing page's on the home.
+ * Strobi, the study assistant: its journey (on the home page and on its own page) and its page
+ * (`/strobi`, `/fr/strobi`). Everything reads local tokens taken from the palette of the page it
+ * sits in: the landing page's on the home, the resource pages' on Strobi's page.
  */
 
+.landing-shell .strobi-journey {
+  --s-canvas: var(--landing-canvas);
+  --s-surface: var(--landing-surface);
+  --s-ink: var(--landing-ink);
+  --s-muted: var(--landing-muted);
+  --s-line: var(--landing-line);
+  --s-accent: var(--landing-accent);
+  --s-accent-soft: var(--landing-accent-soft);
+  --s-accent-ink: var(--landing-accent-ink);
+  /* On the brand blue, a label in midnight ink, in both themes. */
+  --s-cta: var(--landing-accent);
+  --s-cta-ink: #0e1521;
+}
 .strobi-page {
   --s-canvas: var(--resource-canvas);
   --s-surface: var(--resource-surface);
@@ -15,16 +28,6 @@
   --s-accent-ink: var(--resource-accent-ink);
   --s-cta: var(--resource-cta);
   --s-cta-ink: var(--resource-cta-ink);
-}
-.strobi-home {
-  --s-canvas: var(--landing-canvas);
-  --s-surface: var(--landing-surface);
-  --s-ink: var(--landing-ink);
-  --s-muted: var(--landing-muted);
-  --s-line: var(--landing-line);
-  --s-accent: var(--landing-accent);
-  --s-accent-soft: var(--landing-accent-soft);
-  --s-accent-ink: var(--landing-accent-ink);
 }
 
 /* ---------- Strobi himself ---------- */
@@ -63,8 +66,21 @@
   outline: 3px solid var(--s-accent);
   outline-offset: 6px;
 }
+.strobi-journey__halo {
+  position: absolute;
+  width: 128%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--s-accent) 22%, transparent) 0%,
+    color-mix(in srgb, var(--s-accent) 8%, transparent) 46%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
 
-/* ---------- Words ---------- */
+/* ---------- Words and actions ---------- */
 
 .strobi-eyebrow {
   margin: 0 0 12px;
@@ -76,37 +92,6 @@
   line-height: 20px;
   text-transform: uppercase;
 }
-.strobi-page h1,
-.strobi-page h2 {
-  margin: 0;
-  color: var(--s-ink);
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-.strobi-page h1 {
-  font-size: clamp(2.6rem, 6vw, 4.4rem);
-  line-height: 1.08;
-}
-.strobi-page h2 {
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.15;
-}
-.strobi-page h3 {
-  margin: 0;
-  color: var(--s-ink);
-  font-family: var(--font-sans);
-  font-size: 1.06rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.strobi-muted {
-  color: var(--s-muted);
-  font-size: 0.95rem;
-}
-
-/* ---------- Actions ---------- */
-
 .strobi-actions {
   display: flex;
   flex-wrap: wrap;
@@ -114,10 +99,8 @@
   gap: 16px 24px;
   margin-top: 32px;
 }
-.strobi-actions--center {
-  justify-content: center;
-}
-.strobi-button {
+.strobi-page .strobi-button,
+.strobi-journey .strobi-button {
   display: inline-flex;
   min-height: 52px;
   align-items: center;
@@ -132,15 +115,11 @@
   text-decoration: none;
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.strobi-button:hover {
+.strobi-page .strobi-button:hover {
   transform: translateY(-2px);
 }
-.strobi-button:focus-visible,
-.strobi-link:focus-visible {
-  outline: 3px solid var(--s-accent);
-  outline-offset: 3px;
-}
-.strobi-link {
+.strobi-page .strobi-link,
+.strobi-journey .strobi-link {
   color: var(--s-accent-ink);
   font-family: var(--font-sans);
   font-weight: 600;
@@ -153,191 +132,224 @@
 .strobi-link:hover span {
   transform: translateX(3px);
 }
-
-/* ---------- The page ---------- */
-
-.strobi-page {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 20px;
-  color: var(--s-ink);
+.strobi-button:focus-visible,
+.strobi-link:focus-visible,
+.strobi-steps button:focus-visible {
+  outline: 3px solid var(--s-accent);
+  outline-offset: 3px;
 }
 
-.strobi-hero {
-  display: grid;
-  min-height: calc(100svh - 64px);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  align-items: center;
-  gap: 32px;
-  padding: 32px 0 48px;
-}
-.strobi-hero__intro {
-  max-width: 520px;
-  margin: 24px 0 0;
-  color: var(--s-ink);
-  font-family: var(--font-serif);
-  font-size: 1.2rem;
-  line-height: 1.7;
-}
-.strobi-hero__stage {
+/* ---------- The journey: one scene after the other, down the page ---------- */
+
+.strobi-journey {
+  --strobi-companion: 88px;
   position: relative;
+  color: var(--s-ink);
+}
+.strobi-journey__inner {
   display: grid;
-  min-height: min(460px, 90vw);
+  width: min(1180px, calc(100% - 48px));
+  margin-inline: auto;
+}
+.landing-shell .strobi-journey__inner {
+  border-top: 1px solid var(--s-line);
+}
+/* A small Strobi floats at the bottom right while the scenes go by, as its bubble does in the
+   app, and comes to rest at the end of the journey. */
+.strobi-journey__companion {
+  position: sticky;
+  z-index: 2;
+  bottom: 16px;
+  order: 2;
+  height: 0;
+}
+.strobi-journey__strobi {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
   place-items: center;
 }
-.strobi-hero__halo {
-  position: absolute;
-  width: min(440px, 92vw);
-  aspect-ratio: 1;
-  border-radius: 999px;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--s-accent) 22%, transparent) 0%,
-    color-mix(in srgb, var(--s-accent) 8%, transparent) 48%,
-    transparent 70%
-  );
+.strobi-steps {
+  display: none;
 }
-.strobi-hero__character {
-  z-index: 1;
+.strobi-journey__track {
+  display: flex;
+  flex-direction: column;
 }
-.strobi-hero__shadow {
-  position: absolute;
-  bottom: calc(50% - min(200px, 43vw));
-  width: min(180px, 38vw);
-  height: 18px;
-  border-radius: 999px;
-  background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--s-ink) 16%, transparent),
-    transparent 70%
-  );
+.strobi-panel {
+  padding: 72px 0 24px;
+}
+.strobi-panel:first-child {
+  padding-top: 96px;
+}
+.strobi-panel:last-child {
+  padding-bottom: calc(var(--strobi-companion) + 72px);
 }
 
-.strobi-section {
-  padding: 96px 0 0;
+/* What the scenes hold */
+
+.strobi-journey h2.strobi-panel__headline {
+  max-width: 620px;
+  margin: 0;
+  color: var(--s-ink);
+  font-family: var(--font-sans);
+  font-size: clamp(2.4rem, 4.6vw, 4.4rem);
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
 }
-.strobi-section__head {
-  max-width: 640px;
-  margin-bottom: 40px;
+.strobi-page .strobi-journey h2.strobi-panel__headline {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
 }
-.strobi-section__head p,
-.strobi-demo__copy p,
-.strobi-trust p,
-.strobi-closing p {
-  margin: 16px 0 0;
+.strobi-panel__title {
+  margin: 0 0 24px;
+  color: var(--s-ink);
+  font-family: var(--font-sans);
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.strobi-panel__body {
+  max-width: 520px;
+  margin: 20px 0 0;
   color: var(--s-ink);
   font-family: var(--font-serif);
-  font-size: 1.1rem;
+  font-size: 1.12rem;
   line-height: 1.7;
 }
-.strobi-section__example {
+.strobi-panel__plans {
+  margin: 12px 0 0;
+  color: var(--s-muted);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+}
+.strobi-panel__example {
   display: inline-block;
   margin-top: 24px;
 }
 
-/* The conversation */
-
-.strobi-demo {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 48px;
-}
-.strobi-chat {
-  display: flex;
-  min-height: 480px;
-  flex-direction: column;
-  padding: 24px;
+.strobi-verse {
+  max-width: 560px;
+  margin: 28px 0 20px;
+  padding: 20px 24px;
   border: 1px solid var(--s-line);
   border-radius: 20px;
   background: var(--s-surface);
-  font-family: var(--font-sans);
 }
-.strobi-chat__head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--s-line);
-}
-.strobi-chat__name {
+.strobi-verse blockquote {
   margin: 0;
-  font-weight: 600;
+  color: var(--s-ink);
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  line-height: 1.75;
 }
-.strobi-chat__context {
-  margin: 0;
+.strobi-verse mark {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--s-mark, #fff1b8);
+  color: var(--s-ink);
+}
+/* The highlight of the dark theme, under ink text (design tokens: mark). */
+@media (prefers-color-scheme: dark) {
+  .landing-shell:not([data-landing-theme='light']) .strobi-journey,
+  .resource-shell:not([data-theme='light']) .strobi-page {
+    --s-mark: #5b4a12;
+  }
+}
+.landing-shell[data-landing-theme='dark'] .strobi-journey,
+.resource-shell[data-theme='dark'] .strobi-page {
+  --s-mark: #5b4a12;
+}
+.strobi-verse figcaption {
+  margin-top: 8px;
   color: var(--s-muted);
+  font-family: var(--font-sans);
   font-size: 0.85rem;
 }
-.strobi-chat__thread {
+
+.strobi-composer {
   display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 16px;
-  padding: 20px 0;
+  max-width: 560px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 18px;
+  border: 1px solid var(--s-line);
+  border-radius: 999px;
+  background: var(--s-surface);
+  font-family: var(--font-sans);
 }
-.strobi-bubble {
-  margin: 0;
-  animation: strobi-rise 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.strobi-composer__text {
+  flex: 1;
+  color: var(--s-ink);
+}
+.strobi-composer__rest {
+  visibility: hidden;
+}
+.strobi-composer__send {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--s-line);
+  color: var(--s-muted);
+  transition:
+    background 180ms ease-out,
+    color 180ms ease-out,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.strobi-composer.is-sent .strobi-composer__send {
+  background: var(--s-cta);
+  color: var(--s-cta-ink);
+  transform: scale(1.06);
+}
+.strobi-composer__send svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.strobi-chat {
+  display: flex;
+  max-width: 600px;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--font-sans);
 }
 .strobi-bubble--reader {
   max-width: 80%;
   align-self: flex-end;
+  margin: 0;
   padding: 10px 16px;
   border-radius: 20px 20px 6px 20px;
   background: var(--s-accent-soft);
   color: var(--s-accent-ink);
 }
-.strobi-bubble--strobi {
-  max-width: 100%;
-}
-.strobi-bubble__label {
-  margin: 0 0 6px;
-  color: var(--s-muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.strobi-bubble__text {
-  margin: 0;
-  color: var(--s-ink);
-  font-family: var(--font-serif);
-  font-size: 1.06rem;
-  line-height: 1.75;
-}
-.strobi-ref {
-  display: inline-block;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--s-accent-soft);
-  color: var(--s-accent-ink);
-  font-family: var(--font-sans);
-  font-size: 0.82em;
-  font-weight: 600;
-  line-height: 1.7;
-  text-decoration: none;
-  vertical-align: 0.08em;
-  animation: strobi-rise 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  transition: background 180ms ease;
-}
-.strobi-ref:hover {
-  background: color-mix(in srgb, var(--s-accent) 24%, var(--s-accent-soft));
-}
-.strobi-caret {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-left: 4px;
-  border-radius: 999px;
-  background: var(--s-accent);
-  vertical-align: 0.1em;
-}
 .strobi-chat__status {
   display: flex;
+  height: 0;
   align-items: center;
   gap: 10px;
   margin: 0;
+  overflow: hidden;
   color: var(--s-muted);
   font-size: 0.9rem;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.strobi-chat__status.is-visible {
+  height: 22px;
+  opacity: 1;
 }
 .strobi-dots {
   display: inline-flex;
@@ -356,147 +368,155 @@
 .strobi-dots i:nth-child(3) {
   animation-delay: 300ms;
 }
-.strobi-chat__sources {
-  animation: strobi-rise 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.strobi-answer {
+  margin: 0;
+  padding: 18px 22px;
+  border: 1px solid var(--s-line);
+  border-radius: 20px;
+  background: var(--s-surface);
+  color: var(--s-ink);
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  line-height: 1.8;
 }
-.strobi-chat__sources p {
-  margin: 0 0 8px;
+.strobi-answer__label {
+  display: block;
+  margin-bottom: 4px;
   color: var(--s-muted);
+  font-family: var(--font-sans);
   font-size: 0.8rem;
   font-weight: 600;
 }
-.strobi-chat__sources ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.strobi-answer .is-pending {
+  opacity: 0;
 }
-.strobi-composer {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 8px 8px 18px;
-  border: 1px solid var(--s-line);
-  border-radius: 999px;
-  background: var(--s-canvas);
+.strobi-answer .is-shown {
+  opacity: 1;
+  transition: opacity 160ms ease-out;
 }
-.strobi-composer__text {
-  flex: 1;
-  color: var(--s-ink);
-}
-.strobi-composer__send {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--s-cta);
-  color: var(--s-cta-ink);
-  cursor: pointer;
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.strobi-composer__send:hover {
-  transform: scale(1.08);
-}
-.strobi-composer__send:focus-visible,
-.strobi-again:focus-visible {
-  outline: 3px solid var(--s-accent);
-  outline-offset: 3px;
-}
-.strobi-composer__send svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-.strobi-chat__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 16px;
-  border-top: 1px solid var(--s-line);
-}
-.strobi-chat__foot p {
+.strobi-chat__caution {
   margin: 0;
   color: var(--s-muted);
   font-size: 0.85rem;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
 }
-.strobi-again {
-  padding: 6px 14px;
-  border: 0;
+.strobi-chat__caution.is-visible {
+  opacity: 1;
+}
+.strobi-journey .strobi-ref {
+  display: inline-block;
+  padding: 0 8px;
   border-radius: 999px;
   background: var(--s-accent-soft);
   color: var(--s-accent-ink);
   font-family: var(--font-sans);
-  font-size: 0.85rem;
+  font-size: 0.8em;
   font-weight: 600;
-  cursor: pointer;
-}
-
-/* Showcases: one large Strobi plays what each label says */
-
-.strobi-showcase {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
-  align-items: center;
-  gap: 48px;
-  padding: 112px 0 0;
-}
-.strobi-showcase--mirrored .strobi-showcase__words {
-  order: 2;
-}
-.strobi-showcase__words > p {
-  max-width: 560px;
-  margin: 16px 0 0;
-  color: var(--s-ink);
-  font-family: var(--font-serif);
-  font-size: 1.1rem;
   line-height: 1.7;
+  text-decoration: none;
+  vertical-align: 0.08em;
+  transition: background 180ms ease;
 }
-.strobi-showcase__list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 32px 0 0;
+.strobi-journey .strobi-ref:hover {
+  background: color-mix(in srgb, var(--s-accent) 24%, var(--s-accent-soft));
+}
+
+.strobi-sources {
+  display: grid;
+  max-width: 640px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.strobi-showcase__item {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding: 12px 0 14px;
-  border: 0;
-  background: none;
+.strobi-sources li {
+  transition:
+    opacity 320ms ease-out,
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.strobi-sources li.is-pending {
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+}
+.strobi-journey .strobi-source {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid var(--s-line);
+  border-radius: 20px;
+  background: var(--s-surface);
+  color: var(--s-ink);
+  text-decoration: none;
+  transition:
+    border-color 180ms ease,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.strobi-journey .strobi-source:hover {
+  border-color: color-mix(in srgb, var(--s-accent) 50%, var(--s-line));
+  transform: translateY(-2px);
+}
+.strobi-source__code {
+  align-self: flex-start;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--s-accent-soft);
+  color: var(--s-accent-ink);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.7;
+}
+.strobi-source__word {
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+.strobi-source__translit {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+.strobi-source__meaning {
   color: var(--s-muted);
   font-family: var(--font-sans);
-  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-size: 0.9rem;
+}
+.strobi-source__text {
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.strobi-list {
+  display: flex;
+  max-width: 600px;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.strobi-list li {
+  position: relative;
+  padding: 14px 0 16px;
+  color: var(--s-muted);
+  font-family: var(--font-sans);
+  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
   font-weight: 600;
   line-height: 1.3;
-  text-align: left;
-  cursor: pointer;
+  cursor: default;
   transition: color 180ms ease-out;
 }
-.strobi-showcase__item[aria-pressed='true'],
-.strobi-showcase__item:hover {
+.strobi-list li.is-current,
+.strobi-list li.is-done,
+.strobi-list li:hover {
   color: var(--s-ink);
 }
-.strobi-showcase__item:focus-visible {
-  border-radius: 8px;
-  outline: 3px solid var(--s-accent);
-  outline-offset: 2px;
-}
-.strobi-showcase__progress {
+.strobi-list__bar {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -506,43 +526,179 @@
   border-radius: 999px;
   background: var(--s-line);
 }
-.strobi-showcase__progress i {
+.strobi-list__bar i {
   display: block;
   height: 100%;
-  border-radius: inherit;
   background: var(--s-accent);
   transform-origin: left;
-  animation: strobi-fill linear both;
 }
-.strobi-showcase__item[aria-pressed='true'] .strobi-showcase__progress:empty {
-  background: var(--s-accent);
+
+/* ---------- The journey, pinned: the scroll slides the scenes past Strobi ---------- */
+
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .strobi-journey {
+    --strobi-companion: min(300px, 24vw);
+    height: 100svh;
+    overflow: hidden;
+  }
+  .strobi-page .strobi-journey {
+    height: calc(100svh - 64px);
+  }
+  .strobi-journey__inner {
+    height: 100%;
+    grid-template-columns: minmax(260px, 0.34fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(32px, 4vw, 64px);
+  }
+  .strobi-journey__companion {
+    position: relative;
+    bottom: auto;
+    order: 0;
+    display: flex;
+    height: auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+  }
+  .strobi-journey__strobi {
+    position: relative;
+    right: auto;
+    bottom: auto;
+  }
+  .strobi-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .strobi-steps button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--s-muted);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: color 180ms ease-out;
+  }
+  .strobi-steps button span {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--s-line);
+    transition:
+      background 180ms ease-out,
+      transform 180ms ease-out;
+  }
+  .strobi-steps button.is-done span {
+    background: color-mix(in srgb, var(--s-accent) 55%, var(--s-line));
+  }
+  .strobi-steps button.is-current {
+    color: var(--s-ink);
+    font-weight: 600;
+  }
+  .strobi-steps button.is-current span {
+    background: var(--s-accent);
+    transform: scale(1.35);
+  }
+  .strobi-steps button:hover {
+    color: var(--s-ink);
+  }
+  /* A scene that has played leaves at the track's left edge, never behind Strobi; the next one
+     shows at the right, up to the window's edge. */
+  .strobi-journey__viewport {
+    min-width: 0;
+    clip-path: inset(-50vh -100vw -50vh 0);
+  }
+  .strobi-journey__track {
+    flex-direction: row;
+    gap: clamp(48px, 6vw, 96px);
+    will-change: transform;
+  }
+  .strobi-panel,
+  .strobi-panel:first-child,
+  .strobi-panel:last-child {
+    flex: 0 0 min(640px, 52vw);
+    padding: 0;
+    opacity: 0.28;
+    transition: opacity 360ms ease-out;
+  }
+  .strobi-panel.is-active {
+    opacity: 1;
+  }
 }
-.strobi-showcase__stage {
+
+/* ---------- Strobi's page ---------- */
+
+.strobi-page {
+  color: var(--s-ink);
+}
+.strobi-hero,
+.strobi-section {
+  width: min(1120px, calc(100% - 40px));
+  margin-inline: auto;
+}
+.strobi-hero {
+  display: grid;
+  min-height: calc(100svh - 64px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 32px;
+  padding: 32px 0 48px;
+}
+.strobi-page h1,
+.strobi-section h2 {
+  margin: 0;
+  color: var(--s-ink);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.strobi-page h1 {
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  line-height: 1.08;
+}
+.strobi-section h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.15;
+}
+.strobi-hero__intro {
+  max-width: 520px;
+  margin: 24px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+.strobi-hero__stage {
   position: relative;
   display: grid;
-  min-height: min(440px, 86vw);
+  min-height: min(460px, 90vw);
   place-items: center;
 }
-.strobi-showcase__example {
-  display: inline-block;
-  margin-top: 24px;
+.strobi-section {
+  padding: 96px 0 0;
 }
-@keyframes strobi-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+.strobi-section:last-child {
+  padding-bottom: 96px;
 }
-
-/* Plans */
-
+.strobi-section > p {
+  max-width: 680px;
+  margin: 16px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
 .strobi-plans__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  margin-bottom: 20px;
+  margin: 32px 0 20px;
 }
 .strobi-plan {
   padding: 28px;
@@ -552,43 +708,24 @@
 }
 .strobi-plan--premium {
   border-color: color-mix(in srgb, var(--s-accent) 40%, var(--s-line));
-  background: linear-gradient(
-    160deg,
-    var(--s-accent-soft),
-    var(--s-surface) 70%
-  );
+  background: linear-gradient(160deg, var(--s-accent-soft), var(--s-surface) 70%);
+}
+.strobi-plan h3 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1.06rem;
+  font-weight: 600;
 }
 .strobi-plan p {
   margin: 8px 0 0;
-  color: var(--s-ink);
   font-family: var(--font-sans);
   line-height: 1.55;
 }
-
-.strobi-trust {
-  max-width: 680px;
+.strobi-muted {
+  color: var(--s-muted);
+  font-size: 0.95rem;
 }
 
-.strobi-closing {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 120px 0 96px;
-  text-align: center;
-}
-.strobi-closing__character {
-  margin-bottom: 20px;
-}
-.strobi-closing p {
-  max-width: 520px;
-}
-
-@keyframes strobi-rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
 @keyframes strobi-dot {
   0%,
   100% {
@@ -602,12 +739,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .strobi-bubble,
-  .strobi-ref,
-  .strobi-chat__sources,
-  .strobi-dots i,
-  .strobi-showcase__progress i {
+  .strobi-dots i {
     animation: none;
+  }
+  .strobi-sources li,
+  .strobi-answer .is-shown,
+  .strobi-chat__caution {
+    transition: none;
   }
 }
 
@@ -629,124 +767,16 @@
   .strobi-hero .strobi-actions {
     justify-content: center;
   }
-  .strobi-demo {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-  .strobi-showcase {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding-top: 80px;
-  }
-  .strobi-showcase__stage {
-    order: -1;
-    min-height: min(320px, 76vw);
-  }
-  .strobi-showcase--mirrored .strobi-showcase__words {
-    order: 0;
-  }
-  .strobi-section {
-    padding-top: 72px;
-  }
 }
 @media (max-width: 560px) {
-  .strobi-plans__grid {
-    grid-template-columns: 1fr;
+  .strobi-journey {
+    --strobi-companion: 72px;
   }
-  .strobi-chat {
-    min-height: 440px;
-    padding: 18px;
-  }
-  .strobi-composer__text {
-    font-size: 0.92rem;
-  }
-}
-
-/* ---------- The home page section ---------- */
-
-.strobi-home {
-  display: grid;
-  width: min(1180px, calc(100% - 48px));
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(40px, 7vw, 110px);
-  margin-inline: auto;
-  padding: 125px 0;
-  border-top: 1px solid var(--s-line);
-}
-/* The headings and text of the landing page's sections. */
-.strobi-home h2 {
-  max-width: 560px;
-  margin: 0;
-  font-size: clamp(3rem, 5.4vw, 5.4rem);
-  font-weight: 650;
-  letter-spacing: -0.06em;
-  line-height: 0.95;
-}
-.strobi-home__copy > p:not(.strobi-eyebrow) {
-  max-width: 520px;
-  margin: 25px 0 0;
-  color: var(--s-muted);
-  font-size: 1.16rem;
-  line-height: 1.65;
-}
-.strobi-home__stage {
-  position: relative;
-  display: grid;
-  min-height: 460px;
-  place-items: center;
-  border-radius: 28px;
-  background: radial-gradient(
-      circle at 50% 46%,
-      color-mix(in srgb, var(--s-accent) 20%, transparent),
-      transparent 62%
-    ),
-    var(--s-accent-soft);
-}
-.strobi-home__question {
-  position: absolute;
-  top: 28px;
-  left: 28px;
-  max-width: min(260px, 70%);
-  margin: 0;
-  padding: 10px 16px;
-  border-radius: 20px 20px 20px 6px;
-  background: var(--s-surface);
-  color: var(--s-ink);
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  line-height: 1.4;
-}
-.landing-shell .strobi-home .strobi-home__meet {
-  display: inline-block;
-  margin-top: 28px;
-  color: var(--s-accent-ink);
-  font-weight: 600;
-}
-.strobi-home__meet span {
-  display: inline-block;
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.strobi-home__meet:hover span {
-  transform: translateX(3px);
-}
-@media (max-width: 900px) {
-  .strobi-home {
-    grid-template-columns: 1fr;
-    padding: 90px 0;
-  }
-  .strobi-home__copy {
-    order: -1;
-  }
-  .strobi-home__stage {
-    min-height: 360px;
-  }
-}
-@media (max-width: 760px) {
-  .strobi-home {
+  .strobi-journey__inner {
     width: min(100% - 32px, 1180px);
   }
-  .strobi-home h2 {
-    font-size: clamp(2.65rem, 13vw, 4rem);
+  .strobi-sources,
+  .strobi-plans__grid {
+    grid-template-columns: 1fr;
   }
 }
