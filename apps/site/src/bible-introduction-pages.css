@@ -538,8 +538,8 @@ a.bible-intro__stage:hover .font-semibold {
 
 .bible-intro__event-link {
   display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 12px;
+  grid-template-columns: 80px 1fr;
+  gap: 14px;
   align-items: center;
   width: 100%;
 }
@@ -550,9 +550,9 @@ a.bible-intro__stage:hover .font-semibold {
 }
 
 .bible-intro__event-link img {
-  width: 64px;
+  width: 80px;
   aspect-ratio: 1;
-  border-radius: 14px;
+  border-radius: 16px;
   object-fit: cover;
   object-position: 50% 0;
   background: var(--resource-accent-soft);
@@ -580,6 +580,42 @@ a.bible-intro__stage:hover .font-semibold {
 
 .bible-intro__event-card > .resource-chip {
   margin-left: 4px;
+}
+
+/* On a wide screen, the chapter sits at the right of its event, on the same row. */
+@media (min-width: 640px) {
+  .bible-intro__event-link {
+    grid-template-columns: 112px 1fr;
+  }
+
+  .bible-intro__event-link img {
+    width: 112px;
+  }
+
+  .bible-intro__event-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .bible-intro__event-card > .resource-chip {
+    margin: 0 6px 0 0;
+  }
+
+  .bible-intro__event--first .bible-intro__event-link {
+    grid-template-columns: 1fr;
+  }
+
+  .bible-intro__event--first .bible-intro__event-link img {
+    width: 100%;
+  }
+
+  .bible-intro__event--first .bible-intro__event-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bible-intro__event--first .bible-intro__event-card > .resource-chip {
+    margin: 0 0 0 4px;
+  }
 }
 
 .bible-intro__gap {
