@@ -79,4 +79,13 @@ export const RETIRED_OFFLINE_ARTIFACTS: readonly RetiredOfflineArtifact[] = [
       sha256: '88ac56a8782abbfc22d7e9a67c4b3819ede2e7ca6500853c84be04afd6497140',
     },
   },
+  // Entities before the corrections readers reported (2026-11-30), compiled in 28.3.8 and earlier.
+  {
+    file: 'databases/bible_entities.production.sqlite.zip',
+    archiveSha256: 'bce53b5ec770d44c94809aa3e659d53c266b19b9c7b465aad4c1b524cb76ba3e',
+    encryptedArchive: {
+      file: 'databases/bible_entities.production.sqlite.encrypted.zip',
+      sha256: 'a2ff519249e09aed18ebda9c41991484c2eaeca06152ef5ea1e22676cfacdb55',
+    },
+  },
 ]

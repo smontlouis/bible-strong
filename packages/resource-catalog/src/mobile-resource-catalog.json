@@ -3220,30 +3220,30 @@
     },
     "strong-lexicon:entities": {
       "id": "strong-lexicon:entities",
-      "url": "https://api.bible-strong.app/v1/offline-artifacts/databases/bible_entities.production.sqlite.zip?sha256=bce53b5ec770d44c94809aa3e659d53c266b19b9c7b465aad4c1b524cb76ba3e",
+      "url": "https://api.bible-strong.app/v1/offline-artifacts/databases/bible_entities.production.sqlite.zip?sha256=7dd3ab6fa2a0833ae95b01f07e913fef8b663d99ffd60ddcbd657568a55f09f8",
       "file": "databases/bible_entities.production.sqlite.zip",
       "entry": "bible_entities.production.sqlite",
       "entries": {
         "canonical": {
           "entry": "bible_entities.production.sqlite",
-          "sha256": "af8d175ecb00f2fdad5f20d9a0214957eb0475cd249239b799a0b2710be1d754",
-          "bytes": 19873792
+          "sha256": "ff35c8c8cd30f188a6a618c6b3f543d8c79d20609831df9e86ce14dc8815a47d",
+          "bytes": 19869696
         }
       },
-      "archiveSha256": "bce53b5ec770d44c94809aa3e659d53c266b19b9c7b465aad4c1b524cb76ba3e",
-      "archiveBytes": 5369901,
-      "contentSha256": "af8d175ecb00f2fdad5f20d9a0214957eb0475cd249239b799a0b2710be1d754",
-      "contentBytes": 19873792,
-      "installedBytes": 19873792,
-      "peakInstallationBytes": 29030247,
+      "archiveSha256": "7dd3ab6fa2a0833ae95b01f07e913fef8b663d99ffd60ddcbd657568a55f09f8",
+      "archiveBytes": 5369068,
+      "contentSha256": "ff35c8c8cd30f188a6a618c6b3f543d8c79d20609831df9e86ce14dc8815a47d",
+      "contentBytes": 19869696,
+      "installedBytes": 19869696,
+      "peakInstallationBytes": 29024579,
       "strategy": "archive-extract",
-      "resourceRevision": "strong-lexicon-entities-5ef3a982d252bad828ea3cc0",
+      "resourceRevision": "strong-lexicon-entities-80dcc630ed8cde929cf14752",
       "coreRevision": "strong-lexicon-core-3fb2dba66a58e4b46d2a36ea",
       "encryptedArchive": {
-        "url": "https://api.bible-strong.app/v1/offline-archives/databases/bible_entities.production.sqlite.encrypted.zip?sha256=a2ff519249e09aed18ebda9c41991484c2eaeca06152ef5ea1e22676cfacdb55",
+        "url": "https://api.bible-strong.app/v1/offline-archives/databases/bible_entities.production.sqlite.encrypted.zip?sha256=5c7de5fa89de780ad82b3c0064432186fbe58155c37a2ea064f3cc146b07322e",
         "file": "databases/bible_entities.production.sqlite.encrypted.zip",
-        "sha256": "a2ff519249e09aed18ebda9c41991484c2eaeca06152ef5ea1e22676cfacdb55",
-        "bytes": 5342942,
+        "sha256": "5c7de5fa89de780ad82b3c0064432186fbe58155c37a2ea064f3cc146b07322e",
+        "bytes": 5342134,
         "keyVersion": 1
       }
     },
