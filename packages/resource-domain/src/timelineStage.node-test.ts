@@ -140,7 +140,8 @@ describe('placeTimelineEvents', () => {
       { key: 'short', startYear: -150, endYear: -140, card: true },
     ])
     assert.equal(placements.get('life')?.left, 400)
-    assert.equal(placements.get('life')?.width, 600)
+    // Through the end of its last year.
+    assert.equal(placements.get('life')?.width, 700)
     assert.equal(placements.get('day')?.width, TIMELINE_CARD_WIDTH)
     assert.equal(placements.get('short')?.width, TIMELINE_CARD_WIDTH)
   })
@@ -154,6 +155,16 @@ describe('placeTimelineEvents', () => {
     ])
     assert.ok((placements.get('evening')?.left ?? 0) > (placements.get('morning')?.left ?? 0))
     assert.equal(placements.get('crowded too')?.left, placements.get('crowded')?.left)
+  })
+
+  it('runs a life past the events spread over its last year', () => {
+    const { placements } = placeTimelineEvents(bands, [
+      { key: 'life', startYear: 2, endYear: 11, card: true },
+      { key: 'early', startYear: 11, endYear: 11, card: false, pillWidth: 80 },
+      { key: 'late', startYear: 11, endYear: 11, card: false, pillWidth: 80 },
+    ])
+    const life = placements.get('life')!
+    assert.ok((placements.get('late')?.left ?? Infinity) < life.left + life.width)
   })
 
   it('places every event drawn by the study workspace without any overlap', () => {

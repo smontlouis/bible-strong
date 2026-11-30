@@ -206,7 +206,10 @@ export const placeTimelineEvents = (
   const measured = inputs
     .map((input, order) => {
       const left = timelineYearToX(bands, spread.get(input.key) ?? input.startYear)
-      const span = timelineYearToX(bands, input.endYear) - left
+      // An event that lasts several years runs to the end of its last one: the events of that
+      // year may be spread over it, and a life must not end before what happens in it.
+      const end = input.endYear > input.startYear ? input.endYear + 1 : input.endYear
+      const span = timelineYearToX(bands, end) - left
       const width = input.card
         ? input.fixedWidth
           ? TIMELINE_CARD_WIDTH
