@@ -3,10 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { bibleBookName, bibleBookSlug, findBibleBook } from './bibleBooks'
 import {
   bibleVersionAids,
+  buildBibleIntroductionPath,
   buildBiblePath,
   buildBibleVersePath,
+  buildWebAppBibleIntroductionUrl,
   buildWebAppBibleUrl,
   closestBiblePresentation,
+  hasBibleIntroduction,
+  parseBibleIntroductionRoute,
   parseBibleRoute,
   supportedBiblePresentations,
 } from './bibleRoutes'
@@ -158,6 +162,74 @@ describe('Verse page of a verse', () => {
     )
     expect(buildBibleVersePath({ versionId: 'BHG', book: 1, chapter: 1, verse: 1 })).toBe(
       '/bible/bhg/gen/1/1'
+    )
+  })
+})
+
+describe('Book introduction routes', () => {
+  it('parses the introduction of a book in a version', () => {
+    expect(parseBibleIntroductionRoute('lsg/john/introduction')).toMatchObject({
+      version: { id: 'LSG' },
+      presentation: 'text',
+      book: 43,
+    })
+    expect(parseBibleIntroductionRoute('kjv/gen/introduction')?.book).toBe(1)
+    expect(parseBibleIntroductionRoute('lxx-fr/ps/introduction')?.version.id).toBe('LXX_FR')
+  })
+
+  it('reads the address the study workspace writes after a reading mode', () => {
+    expect(parseBibleIntroductionRoute('kjv/strong/john/introduction')).toMatchObject({
+      presentation: 'strong',
+      book: 43,
+    })
+    expect(parseBibleIntroductionRoute('bhg/interlinear/en/gen/introduction')).toMatchObject({
+      presentation: 'interlinear',
+      gloss: 'en',
+      book: 1,
+    })
+    // Another spelling is read, and the route sends it to the canonical address.
+    expect(parseBibleIntroductionRoute('LSG/John/Introduction')?.book).toBe(43)
+  })
+
+  it('is not a chapter, and a chapter is not an introduction', () => {
+    expect(parseBibleRoute('lsg/john/introduction')).toBeUndefined()
+    expect(parseBibleRoute('lsg/john/introduction/1')).toBeUndefined()
+    expect(parseBibleIntroductionRoute('lsg/john/1')).toBeUndefined()
+  })
+
+  it('exists for the 66 books of the Protestant canon only', () => {
+    expect(hasBibleIntroduction(1)).toBe(true)
+    expect(hasBibleIntroduction(66)).toBe(true)
+    expect(hasBibleIntroduction(67)).toBe(false)
+    expect(parseBibleIntroductionRoute('bcc1923/tob/introduction')).toBeUndefined()
+  })
+
+  it('rejects malformed introduction paths', () => {
+    for (const path of [
+      'lsg/introduction',
+      'nope/john/introduction',
+      'lsg/jean/introduction',
+      'lsg/john/intro',
+      'lsg/john/introduction/3',
+      's21/strong/john/introduction',
+      'bhg/interlinear/john/introduction',
+    ]) {
+      expect(parseBibleIntroductionRoute(path), path).toBeUndefined()
+    }
+  })
+
+  it('has one address per version, the one read as text', () => {
+    expect(buildBibleIntroductionPath({ versionId: 'LSG', book: 43 })).toBe(
+      '/bible/lsg/john/introduction'
+    )
+    expect(buildBibleIntroductionPath({ versionId: 'LXX_FR', book: 1 })).toBe(
+      '/bible/lxx-fr/gen/introduction'
+    )
+    expect(buildWebAppBibleIntroductionUrl({ versionId: 'KJV', book: 1 })).toBe(
+      'https://web.bible-strong.app/bible/kjv/gen/introduction'
+    )
+    expect(() => buildBibleIntroductionPath({ versionId: 'BCC1923', book: 67 })).toThrow(
+      'BIBLE_ROUTE_INVALID'
     )
   })
 })

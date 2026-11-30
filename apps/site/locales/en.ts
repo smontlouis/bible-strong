@@ -180,6 +180,8 @@ export default {
   'strong.transliteration': 'Transliteration',
   'bible.readChapter': 'Read all of {chapter}',
   'bible.chapterNav': 'Previous and next chapters',
+  'bible.introduction': 'Book introduction',
+  'bible.version.introduction': 'Introduction',
   'bible.chapter': 'Chapter',
   'bible.psalm': 'Psalm',
   'strong.concordance.all': 'See every occurrence',

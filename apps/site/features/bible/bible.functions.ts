@@ -136,6 +136,9 @@ const readCoverage = (versionId: string): Promise<BibleVersionCoverageDto | unde
     readResource<BibleVersionCoverageDto>(`/v1/bibles/${versionId}/coverage`)
   )
 
+/** The books and chapters a version carries, read once per hour and server instance. */
+export const readBibleCoverage = readCoverage
+
 const orderedChapters = (coverage: BibleVersionCoverageDto): BibleChapterRef[] => {
   const covered = new Set(coverage.books)
   return coverage.canon.orderedBooks

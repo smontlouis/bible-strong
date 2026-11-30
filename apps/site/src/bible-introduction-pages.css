@@ -1,0 +1,628 @@
+/*
+ * Styles of the Book introduction pages (ADR-0121). Shared styles live in resource-pages.css.
+ *
+ * The opening takes the colours of the book's part of the Bible, as the cover of its chapters in
+ * the app's audio player and the app's own introduction (`bible-part-*` in tokens.json): its
+ * ground behind the title when there is no painting, its ink on the part chip, its accent on the
+ * rule. Nothing else on the page is tinted by them.
+ */
+.bible-intro[data-part='pentateuch'] {
+  --intro-ground: #f4e7d0;
+  --intro-ink: #3a2914;
+  --intro-accent: #c17f24;
+}
+.bible-intro[data-part='history'] {
+  --intro-ground: #f7ded4;
+  --intro-ink: #4a1f14;
+  --intro-accent: #c4553c;
+}
+.bible-intro[data-part='poetry'] {
+  --intro-ground: #e9e0fb;
+  --intro-ink: #2a1c4e;
+  --intro-accent: #7457d1;
+}
+.bible-intro[data-part='prophets'] {
+  --intro-ground: #d7f0ea;
+  --intro-ink: #0e3a34;
+  --intro-accent: #1f9384;
+}
+.bible-intro[data-part='gospels'] {
+  --intro-ground: #dfe9ff;
+  --intro-ink: #101b35;
+  --intro-accent: #5983f0;
+}
+.bible-intro[data-part='letters'] {
+  --intro-ground: #ffe3de;
+  --intro-ink: #4a1621;
+  --intro-accent: #d24a5c;
+}
+.bible-intro[data-part='revelation'] {
+  --intro-ground: #fff0c8;
+  --intro-ink: #1b1630;
+  --intro-accent: #c98f0f;
+}
+
+@media (prefers-color-scheme: dark) {
+  .resource-shell:not([data-theme='light']) .bible-intro[data-part='pentateuch'] {
+    --intro-ground: #2b2214;
+    --intro-ink: #f4e7d0;
+    --intro-accent: #e3a64c;
+  }
+  .resource-shell:not([data-theme='light']) .bible-intro[data-part='history'] {
+    --intro-ground: #2e1a15;
+    --intro-ink: #f7ded4;
+    --intro-accent: #e57e62;
+  }
+  .resource-shell:not([data-theme='light']) .bible-intro[data-part='poetry'] {
+    --intro-ground: #221b38;
+    --intro-ink: #e9e0fb;
+    --intro-accent: #a48df2;
+  }
+  .resource-shell:not([data-theme='light']) .bible-intro[data-part='prophets'] {
+    --intro-ground: #11261f;
+    --intro-ink: #d7f0ea;
+    --intro-accent: #4cc3b2;
+  }
+  .resource-shell:not([data-theme='light']) .bible-intro[data-part='gospels'] {
+    --intro-ground: #16213a;
+    --intro-ink: #dfe9ff;
+    --intro-accent: #7e9cf2;
+  }
+  .resource-shell:not([data-theme='light']) .bible-intro[data-part='letters'] {
+    --intro-ground: #2e1719;
+    --intro-ink: #ffe3de;
+    --intro-accent: #ee7383;
+  }
+  .resource-shell:not([data-theme='light']) .bible-intro[data-part='revelation'] {
+    --intro-ground: #1b1630;
+    --intro-ink: #fff0c8;
+    --intro-accent: #e8b53a;
+  }
+}
+
+.resource-shell[data-theme='dark'] .bible-intro[data-part='pentateuch'] {
+  --intro-ground: #2b2214;
+  --intro-ink: #f4e7d0;
+  --intro-accent: #e3a64c;
+}
+.resource-shell[data-theme='dark'] .bible-intro[data-part='history'] {
+  --intro-ground: #2e1a15;
+  --intro-ink: #f7ded4;
+  --intro-accent: #e57e62;
+}
+.resource-shell[data-theme='dark'] .bible-intro[data-part='poetry'] {
+  --intro-ground: #221b38;
+  --intro-ink: #e9e0fb;
+  --intro-accent: #a48df2;
+}
+.resource-shell[data-theme='dark'] .bible-intro[data-part='prophets'] {
+  --intro-ground: #11261f;
+  --intro-ink: #d7f0ea;
+  --intro-accent: #4cc3b2;
+}
+.resource-shell[data-theme='dark'] .bible-intro[data-part='gospels'] {
+  --intro-ground: #16213a;
+  --intro-ink: #dfe9ff;
+  --intro-accent: #7e9cf2;
+}
+.resource-shell[data-theme='dark'] .bible-intro[data-part='letters'] {
+  --intro-ground: #2e1719;
+  --intro-ink: #ffe3de;
+  --intro-accent: #ee7383;
+}
+.resource-shell[data-theme='dark'] .bible-intro[data-part='revelation'] {
+  --intro-ground: #1b1630;
+  --intro-ink: #fff0c8;
+  --intro-accent: #e8b53a;
+}
+
+.bible-intro__opening {
+  position: relative;
+}
+
+/* The painting runs to the edges of the column on a phone, and keeps its corners beyond. */
+.bible-intro__hero {
+  position: relative;
+  margin: 0 -20px;
+  overflow: hidden;
+  background: var(--intro-ground);
+  aspect-ratio: 8 / 5;
+}
+
+.bible-intro__hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bible-intro__hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, var(--resource-canvas) 98%);
+}
+
+.bible-intro__hero figcaption {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--resource-canvas) 82%, transparent);
+  color: var(--resource-muted);
+  font-size: 0.75rem;
+}
+
+.bible-intro__band {
+  height: 140px;
+  margin: 0 -20px;
+  background: var(--intro-ground);
+}
+
+@media (min-width: 800px) {
+  .bible-intro__hero,
+  .bible-intro__band {
+    margin: 0;
+    border-radius: 20px;
+  }
+}
+
+.bible-intro__titles {
+  position: relative;
+  margin-top: -56px;
+}
+
+.bible-intro__titles h1::after {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 2px;
+  margin-top: 16px;
+  border-radius: 999px;
+  background: var(--intro-accent);
+}
+
+.bible-intro__original {
+  margin-top: 8px;
+  color: var(--resource-muted);
+  font-size: 1.25rem;
+  text-align: left;
+}
+
+.bible-intro__part-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--intro-ground);
+  color: var(--intro-ink);
+  font-size: 0.85rem;
+}
+
+.bible-intro__part-chip:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bible-intro__lead {
+  font-size: 1.15rem;
+}
+
+/* The four questions, then the genre: rows that open on their answer. */
+.bible-intro__essentials {
+  overflow: hidden;
+}
+
+.bible-intro__question + .bible-intro__question {
+  border-top: 1px solid var(--resource-line);
+}
+
+.bible-intro__question > summary,
+.bible-intro__genre > summary {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 18px;
+}
+
+.bible-intro__genre > summary {
+  grid-template-columns: 1fr auto;
+}
+
+.bible-intro__question > summary:hover,
+.bible-intro__genre > summary:hover {
+  background: color-mix(in srgb, var(--resource-accent-soft) 45%, transparent);
+}
+
+.bible-intro__icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--resource-accent-soft);
+  color: var(--resource-accent-ink);
+}
+
+.bible-intro__answer {
+  display: grid;
+  gap: 12px;
+  padding: 0 18px 18px 70px;
+}
+
+.bible-intro__genre .bible-intro__answer {
+  padding-left: 18px;
+}
+
+@media (max-width: 520px) {
+  .bible-intro__answer {
+    padding-left: 18px;
+  }
+}
+
+.bible-intro__answer .resource-prose {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.bible-intro__sublabel {
+  margin-top: 4px;
+  color: var(--resource-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.bible-intro__views {
+  display: grid;
+  gap: 12px;
+}
+
+.bible-intro__views li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.bible-intro__views li::before {
+  content: '';
+  position: absolute;
+  top: 0.6em;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--resource-accent);
+}
+
+.bible-intro__views li p:first-child {
+  line-height: 1.5;
+}
+
+.bible-intro__views li p + p {
+  margin-top: 2px;
+  line-height: 1.5;
+}
+
+.bible-intro__read {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.2em;
+  list-style: decimal;
+}
+
+.bible-intro__read li::marker {
+  color: var(--resource-muted);
+  font-family: 'Pulp Reading', ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.85em;
+}
+
+.bible-intro__writing {
+  display: grid;
+  gap: 6px;
+}
+
+.bible-intro__writing img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  object-fit: cover;
+  background: var(--resource-accent-soft);
+}
+
+.bible-intro__quote {
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+/* People and places, by their portraits. */
+.bible-intro__people {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+
+@media (min-width: 640px) {
+  .bible-intro__people {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.bible-intro__person {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+
+.bible-intro__person img,
+.bible-intro__initial {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 20px;
+  background: var(--resource-accent-soft);
+  object-fit: cover;
+  object-position: 50% 0;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bible-intro__initial {
+  display: grid;
+  place-items: center;
+  color: var(--resource-accent-ink);
+  font-family: 'Literata Reading', ui-serif, Georgia, serif;
+  font-size: 2rem;
+}
+
+.bible-intro__person:hover img,
+.bible-intro__person:hover .bible-intro__initial {
+  transform: translateY(-2px);
+}
+
+.bible-intro__person:hover > span:last-child {
+  color: var(--resource-accent-ink);
+}
+
+.bible-intro__places {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .bible-intro__places {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.bible-intro__place {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--resource-accent-soft);
+  aspect-ratio: 1;
+}
+
+.bible-intro__place img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bible-intro__place:hover img {
+  transform: scale(1.03);
+}
+
+.bible-intro__place > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 10px 14px;
+  background: linear-gradient(to top, rgb(10 14 24 / 72%), transparent 55%);
+  color: #f9fbff;
+  font-weight: 600;
+}
+
+.bible-intro__place--plain {
+  aspect-ratio: 2 / 1;
+}
+
+.bible-intro__place--plain > span {
+  background: none;
+  color: var(--resource-accent-ink);
+}
+
+/* The outline: a bar of the book's parts, then each part with its chapters. */
+.bible-intro__bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin-bottom: 14px;
+}
+
+.bible-intro__bar i {
+  flex-basis: 0;
+  border-radius: 999px;
+  background: var(--resource-accent);
+  opacity: 0.6;
+}
+
+.bible-intro__bar i:nth-child(even) {
+  opacity: 0.3;
+}
+
+.bible-intro__outline {
+  overflow: hidden;
+}
+
+.bible-intro__outline > li + li {
+  border-top: 1px solid var(--resource-line);
+}
+
+.bible-intro__stage {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+a.bible-intro__stage:hover {
+  background: color-mix(in srgb, var(--resource-accent-soft) 45%, transparent);
+}
+
+a.bible-intro__stage:hover .font-semibold {
+  color: var(--resource-accent-ink);
+}
+
+.bible-intro__range {
+  color: var(--resource-accent-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The timeline of the book's own time, on one axis. */
+.bible-intro__timeline {
+  position: relative;
+  display: grid;
+  gap: 12px;
+}
+
+.bible-intro__timeline::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 85px;
+  width: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--resource-accent) 30%, transparent);
+}
+
+.bible-intro__event {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 28px;
+}
+
+.bible-intro__event::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 81px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--resource-accent);
+  border-radius: 999px;
+  background: var(--resource-canvas);
+}
+
+.bible-intro__dates {
+  padding-top: 6px;
+  color: var(--resource-accent-ink);
+  font-family: 'Literata Reading', ui-serif, Georgia, serif;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.bible-intro__event-card {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 10px;
+  border: 1px solid var(--resource-line);
+  border-radius: 20px;
+  background: var(--resource-surface);
+}
+
+.bible-intro__event-link {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+}
+
+.bible-intro__event-link:not(:has(img)) {
+  grid-template-columns: 1fr;
+  padding: 2px 4px 0;
+}
+
+.bible-intro__event-link img {
+  width: 64px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  object-fit: cover;
+  background: var(--resource-accent-soft);
+}
+
+.bible-intro__event-link:hover .font-serif {
+  color: var(--resource-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bible-intro__event--first .bible-intro__event-link {
+  grid-template-columns: 1fr;
+}
+
+.bible-intro__event--first .bible-intro__event-link img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+
+.bible-intro__event--first .bible-intro__event-link .font-serif {
+  padding: 0 4px;
+  font-size: 1.1rem;
+}
+
+.bible-intro__event-card > .resource-chip {
+  margin-left: 4px;
+}
+
+.bible-intro__gap {
+  margin: 0 0 4px 112px;
+  color: var(--resource-muted);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+/* Themes, the question to ponder, then the way into the first chapter. */
+.bible-intro__themes {
+  overflow: hidden;
+}
+
+.bible-intro__themes > li {
+  padding: 16px 18px;
+}
+
+.bible-intro__themes > li + li {
+  border-top: 1px solid var(--resource-line);
+}
+
+.bible-intro__reflection {
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: var(--resource-accent-soft);
+}
+
+.bible-intro__start {
+  display: block;
+  padding: 16px 20px;
+  color: var(--resource-accent-ink);
+  font-weight: 600;
+  text-align: center;
+}
+
+.bible-intro__neighbours {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}

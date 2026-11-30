@@ -104,6 +104,26 @@ export const closestBiblePresentation = (
 const isPresentationSegment = (value: string | undefined): value is BiblePresentation =>
   value !== 'text' && (BIBLE_PRESENTATIONS as readonly string[]).includes(value ?? '')
 
+type BibleRoutePrefix = {
+  version: BibleVersion
+  presentation: BiblePresentation
+  gloss?: ResourceLanguage
+  /** Where the book segment stands. */
+  position: number
+}
+
+/** `:version[/:presentation[/:language]]`, the part every Bible path starts with. */
+const parseBibleRoutePrefix = (segments: readonly string[]): BibleRoutePrefix | undefined => {
+  const version = findBibleVersion(segments[0])
+  if (!version) return undefined
+  const presentation: BiblePresentation = isPresentationSegment(segments[1]) ? segments[1] : 'text'
+  if (!isBiblePresentationSupported(version.id, presentation)) return undefined
+  const gloss = presentation === 'interlinear' ? segments[2]?.toLowerCase() : undefined
+  if (presentation === 'interlinear' && !isResourceLanguage(gloss)) return undefined
+  const position = presentation === 'text' ? 1 : presentation === 'interlinear' ? 3 : 2
+  return { version, presentation, position, ...(isResourceLanguage(gloss) ? { gloss } : {}) }
+}
+
 /**
  * Parses the grammar of ADR-0053:
  *
@@ -115,15 +135,9 @@ const isPresentationSegment = (value: string | undefined): value is BiblePresent
  */
 export const parseBibleRoute = (path: string | undefined): BibleRoute | undefined => {
   const segments = (path ?? '').split('/').filter(Boolean)
-  const version = findBibleVersion(segments[0])
-  if (!version) return undefined
-
-  const presentation: BiblePresentation = isPresentationSegment(segments[1]) ? segments[1] : 'text'
-  if (!isBiblePresentationSupported(version.id, presentation)) return undefined
-  const gloss = presentation === 'interlinear' ? segments[2]?.toLowerCase() : undefined
-  if (presentation === 'interlinear' && !isResourceLanguage(gloss)) return undefined
-
-  const position = presentation === 'text' ? 1 : presentation === 'interlinear' ? 3 : 2
+  const prefix = parseBibleRoutePrefix(segments)
+  if (!prefix) return undefined
+  const { version, presentation, gloss, position } = prefix
   if (segments.length < position + 2 || segments.length > position + 3) return undefined
 
   const book = findBibleBook(segments[position])
@@ -140,8 +154,58 @@ export const parseBibleRoute = (path: string | undefined): BibleRoute | undefine
     book,
     chapter,
     ...(passage ? { passage } : {}),
-    ...(isResourceLanguage(gloss) ? { gloss } : {}),
+    ...(gloss ? { gloss } : {}),
   }
+}
+
+/** The segment that stands for the chapter in the address of a Book introduction (ADR-0121). */
+export const BIBLE_INTRODUCTION_SEGMENT = 'introduction'
+
+/** The books that have an introduction: the 66 books of the Protestant canon. */
+export const hasBibleIntroduction = (book: number): boolean =>
+  Number.isInteger(book) && book >= 1 && book <= 66
+
+export type BibleIntroductionRoute = {
+  version: BibleVersion
+  /** The reading mode the address was written in; the page itself is the same in every mode. */
+  presentation: BiblePresentation
+  book: number
+  gloss?: ResourceLanguage
+}
+
+/**
+ * Parses the address of a Book introduction, `/bible/:version/:book/introduction`. The study
+ * workspace also writes it after a reading mode (`/bible/kjv/strong/john/introduction`); such
+ * an address is read too, and leads to the one the site serves.
+ */
+export const parseBibleIntroductionRoute = (
+  path: string | undefined
+): BibleIntroductionRoute | undefined => {
+  const segments = (path ?? '').split('/').filter(Boolean)
+  const prefix = parseBibleRoutePrefix(segments)
+  if (!prefix) return undefined
+  const { version, presentation, gloss, position } = prefix
+  if (segments.length !== position + 2) return undefined
+  if (segments[position + 1]?.toLowerCase() !== BIBLE_INTRODUCTION_SEGMENT) return undefined
+  const book = findBibleBook(segments[position])
+  if (!book || !hasBibleIntroduction(book)) return undefined
+  return { version, presentation, book, ...(gloss ? { gloss } : {}) }
+}
+
+/**
+ * The address of a book's introduction in a version. An introduction is the same in every
+ * reading mode, so it has one address per version: the text one.
+ */
+export const buildBibleIntroductionPath = ({
+  versionId,
+  book,
+}: {
+  versionId: string
+  book: number
+}): string => {
+  const bookSlug = bibleBookSlug(book)
+  if (!bookSlug || !hasBibleIntroduction(book)) throw new Error('BIBLE_ROUTE_INVALID')
+  return `/bible/${bibleVersionSlug(versionId)}/${bookSlug}/${BIBLE_INTRODUCTION_SEGMENT}`
 }
 
 export const buildBiblePath = ({
@@ -193,3 +257,9 @@ export const buildBibleVersionPath = (versionId: string): string =>
 /** The study workspace shares this grammar, so the same path opens the same reading. */
 export const buildWebAppBibleUrl = (location: BibleLocation): string =>
   `${WEB_APP_ORIGIN}${buildBiblePath(location)}`
+
+/** The same introduction in the study workspace, which opens it before chapter 1. */
+export const buildWebAppBibleIntroductionUrl = (location: {
+  versionId: string
+  book: number
+}): string => `${WEB_APP_ORIGIN}${buildBibleIntroductionPath(location)}`

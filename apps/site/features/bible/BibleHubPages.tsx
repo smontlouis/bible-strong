@@ -8,8 +8,10 @@ import { bibleBookName } from './bibleBooks'
 import { bibleVersionBreadcrumbs } from './bibleBreadcrumbs'
 import {
   bibleVersionAids,
+  buildBibleIntroductionPath,
   buildBiblePath,
   buildBibleVersionPath,
+  hasBibleIntroduction,
   INTERLINEAR_VERSION_ID,
   supportedBiblePresentations,
   type BiblePresentation,
@@ -219,6 +221,15 @@ export function BibleVersionPage({ page }: { page: BibleVersionPageData }) {
                             )}
                       </span>
                     </summary>
+                    {hasBibleIntroduction(entry.book) && (
+                      <SiteLink
+                        className="resource-chip mb-3"
+                        href={buildBibleIntroductionPath({ versionId, book: entry.book })}
+                        aria-label={`${t('bible.introduction')} – ${bibleBookName(entry.book, language)}`}
+                      >
+                        {t('bible.version.introduction')}
+                      </SiteLink>
+                    )}
                     <ul className="bible-nav__grid pb-4">
                       {entry.chapters.map(chapter => (
                         <li key={chapter}>

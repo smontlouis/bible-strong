@@ -12,10 +12,12 @@ import BibleNavBar from './BibleNavBar'
 import BibleNotePopover from './BibleNotePopover'
 import BibleVerseDetails from './BibleVerseDetails'
 import {
+  buildBibleIntroductionPath,
   buildBiblePath,
   buildBibleVersePath,
   buildWebAppBibleUrl,
   closestBiblePresentation,
+  hasBibleIntroduction,
 } from './bibleRoutes'
 import { bibleVersionName, findBibleVersion } from './bibleVersions'
 
@@ -39,6 +41,7 @@ const ChapterOpening = ({
   isPsalm,
   hasOneChapter,
   versionName,
+  introduction,
 }: {
   bookName: string
   chapter: number
@@ -46,6 +49,8 @@ const ChapterOpening = ({
   isPsalm: boolean
   hasOneChapter: boolean
   versionName: string
+  /** The introduction of the book, read before its first chapter (ADR-0121). */
+  introduction?: { path: string; label: string }
 }) => (
   <header className="select-none text-center">
     {chapter === 1 ? (
@@ -66,6 +71,11 @@ const ChapterOpening = ({
       </h1>
     )}
     <p className="resource-muted mt-4 text-sm">{versionName}</p>
+    {introduction && (
+      <SiteLink className="resource-chip mt-4" href={introduction.path}>
+        {introduction.label} →
+      </SiteLink>
+    )}
   </header>
 )
 
@@ -187,6 +197,14 @@ export default function BiblePage({ page }: { page: BiblePageData }) {
             // A book of one chapter goes straight on to the next book
             hasOneChapter={chapter === 1 && page.next?.book !== book}
             versionName={versionName}
+            introduction={
+              chapter === 1 && hasBibleIntroduction(book)
+                ? {
+                    path: buildBibleIntroductionPath({ versionId, book }),
+                    label: t('bible.introduction'),
+                  }
+                : undefined
+            }
           />
         )}
 
