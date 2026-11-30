@@ -10,6 +10,7 @@ import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 import type { ResolvedPassageMedia } from '../passageMedia'
 import type { RootStyles } from './BibleDOMWrapper'
 import { floatingShadow, radii } from '~common/ui/surfaces'
+import { addDOMScrollListener, getDOMScrollTarget, scrollDOMTo } from './domScroll'
 import { INTERFACE_FONT } from './interfaceFont'
 import PassageMediaImage from './PassageMediaImage'
 import PassageMediaOverlay from './PassageMediaOverlay'
@@ -46,18 +47,20 @@ const TAP_TARGET = 'button, [role="button"], summary'
 
 /**
  * Marks the tap target under the finger as pressed (`data-pressed`) until the finger lifts, leaves
- * it or the page starts to scroll, which cancels the pointer.
+ * it or the page starts to scroll, which cancels the pointer. The page scrolls the window in the
+ * app's web view, an ancestor on the web: the one that scrolls is known once the page is drawn.
  */
-const usePressFeedback = () => {
+const usePressFeedback = (pageRef: React.RefObject<HTMLElement | null>, ready: boolean) => {
   const pressed = useRef<HTMLElement | null>(null)
   const release = () => {
     pressed.current?.removeAttribute('data-pressed')
     pressed.current = null
   }
   useEffect(() => {
-    window.addEventListener('scroll', release, { passive: true })
-    return () => window.removeEventListener('scroll', release)
-  }, [])
+    if (!ready) return
+    return addDOMScrollListener(getDOMScrollTarget(pageRef.current), release)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready])
   return {
     onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
       release()
@@ -72,10 +75,10 @@ const usePressFeedback = () => {
   }
 }
 
-const Label = styled('p')<{ $color: string; $size: number }>(({ $color, $size }) => ({
+const Label = styled('p')<{ $color: string; $size: number | string }>(({ $color, $size }) => ({
   margin: 0,
   fontFamily: INTERFACE_FONT,
-  fontSize: `${$size}px`,
+  fontSize: typeof $size === 'number' ? `${$size}px` : $size,
   fontWeight: 600,
   letterSpacing: '0.14em',
   textTransform: 'uppercase',
@@ -107,17 +110,20 @@ const Picture = ({
   src,
   ground,
   style,
+  loading = 'lazy',
 }: {
   src: string | null
   ground: string
   style?: React.CSSProperties
+  /** The painting at the head of the page shows at once; those further down wait to be near. */
+  loading?: 'lazy' | 'eager'
 }) => (
   <div style={{ position: 'relative', overflow: 'hidden', background: ground, ...style }}>
     {src && (
       <img
         src={src}
         alt=""
-        loading="lazy"
+        loading={loading}
         style={{
           position: 'absolute',
           inset: 0,
@@ -152,10 +158,12 @@ function Opening({ settings, view }: RootStyles & { view: ReadyView }) {
           <Picture
             src={hero.picture}
             ground={view.colors.ground}
+            loading="eager"
             // A glimpse of the painting, half the height it had: the page starts on its text.
             style={{ aspectRatio: '8 / 5' }}
           />
           <div
+            aria-hidden="true"
             style={{
               position: 'absolute',
               inset: 0,
@@ -260,11 +268,23 @@ const Chip = ({
   children: ReactNode
   color: string
   background: string
-  onClick?: (event: React.MouseEvent) => void
+  onClick?: (event: React.SyntheticEvent) => void
 }) => (
   <span
     role={onClick ? 'button' : undefined}
+    tabIndex={onClick ? 0 : undefined}
     onClick={onClick}
+    onKeyDown={
+      onClick
+        ? event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return
+            event.preventDefault()
+            // A chip inside a card is a target of its own: the card does not open too.
+            event.stopPropagation()
+            onClick(event)
+          }
+        : undefined
+    }
     style={{
       display: 'inline-flex',
       alignItems: 'center',
@@ -291,7 +311,15 @@ const ICONS = {
 }
 
 const Icon = ({ path, color }: { path: string; color: string }) => (
-  <svg viewBox="0 0 24 24" width={19} height={19} fill="none" stroke={color} strokeWidth={1.8}>
+  <svg
+    viewBox="0 0 24 24"
+    width={19}
+    height={19}
+    fill="none"
+    stroke={color}
+    strokeWidth={1.8}
+    aria-hidden="true"
+  >
     <path d={path} strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
@@ -306,7 +334,10 @@ const Views = ({
     <>
       {views.map(view => (
         <div key={view.claim} style={{ display: 'grid', gridTemplateColumns: '8px 1fr', gap: 10 }}>
-          <i style={{ width: 8, height: 8, borderRadius: 4, background: accent, marginTop: 9 }} />
+          <i
+            aria-hidden="true"
+            style={{ width: 8, height: 8, borderRadius: 4, background: accent, marginTop: 9 }}
+          />
           <div>
             <div
               style={{
@@ -670,7 +701,7 @@ function Outline({ settings, view }: RootStyles & { view: ReadyView }) {
     <section>
       <Heading settings={settings}>{view.labels.outline}</Heading>
       {view.chapters > 1 && (
-        <div style={{ marginBottom: 14 }}>
+        <div aria-hidden="true" style={{ marginBottom: 14 }}>
           <div style={{ display: 'flex', gap: 3, height: 10 }}>
             {ranges.map((range, index) => (
               <i
@@ -854,6 +885,9 @@ function Timeline({
     return () => observer.disconnect()
   }, [events.length])
   if (!events.length) return null
+  // The event in view, within the events of the book shown.
+  const currentIndex = Math.min(current, events.length - 1)
+  const shown = events[currentIndex]!
   const first = events[0]!.year
   const last = events[events.length - 1]!.year
   const position = (year: number) => (last === first ? 0 : ((year - first) / (last - first)) * 100)
@@ -919,7 +953,7 @@ function Timeline({
                 whiteSpace: 'nowrap',
               }}
             >
-              {events[current]!.dates}
+              {shown.dates}
             </span>
             <span
               style={{
@@ -930,10 +964,10 @@ function Timeline({
                 textOverflow: 'ellipsis',
               }}
             >
-              {events[current]!.title}
+              {shown.title}
             </span>
           </div>
-          <div style={{ position: 'relative', height: 18, margin: '8px 8px 0' }}>
+          <div aria-hidden="true" style={{ position: 'relative', height: 18, margin: '8px 8px 0' }}>
             <span
               style={{
                 position: 'absolute',
@@ -951,7 +985,7 @@ function Timeline({
                 left: 0,
                 top: 8,
                 height: 2,
-                width: `${position(events[current]!.year)}%`,
+                width: `${position(shown.year)}%`,
                 background: view.colors.accent,
                 transition: 'width .3s ease-out',
               }}
@@ -968,7 +1002,7 @@ function Timeline({
                   marginLeft: -4,
                   borderRadius: 4,
                   boxSizing: 'border-box',
-                  background: index <= current ? view.colors.accent : view.colors.ground,
+                  background: index <= currentIndex ? view.colors.accent : view.colors.ground,
                   border: `2px solid ${view.colors.accent}`,
                 }}
               />
@@ -977,7 +1011,7 @@ function Timeline({
               style={{
                 position: 'absolute',
                 top: 1,
-                left: `${position(events[current]!.year)}%`,
+                left: `${position(shown.year)}%`,
                 width: 16,
                 height: 16,
                 marginLeft: -8,
@@ -1140,7 +1174,7 @@ function Reflection({
         {view.askStrobi && (
           <StrobiAvatar animation="idle" size={26} face="happy" lookAt={null} still />
         )}
-        <Label $color={colors.link} $size={12}>
+        <Label $color={colors.link} $size={scaleFontSize(12, settings.fontSizeScale)}>
           {view.labels.reflection}
         </Label>
       </span>
@@ -1148,7 +1182,7 @@ function Reflection({
         style={{
           display: 'block',
           fontFamily: settings.fontFamily,
-          fontSize: 18,
+          fontSize: scaleFontSize(18, settings.fontSizeScale),
           lineHeight: 1.6,
           color: colors.default,
         }}
@@ -1160,7 +1194,7 @@ function Reflection({
           style={{
             justifySelf: 'start',
             fontFamily: INTERFACE_FONT,
-            fontSize: 14,
+            fontSize: scaleFontSize(14, settings.fontSizeScale),
             fontWeight: 600,
             color: colors.link,
           }}
@@ -1183,13 +1217,16 @@ function Reflection({
   return view.askStrobi ? (
     <button
       type="button"
+      data-print-hide
       onClick={() => void send({ kind: 'ask-book-reflection' })}
       style={{ ...style, cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}
     >
       {content}
     </button>
   ) : (
-    <div style={style}>{content}</div>
+    <div data-print-hide style={style}>
+      {content}
+    </div>
   )
 }
 
@@ -1260,17 +1297,24 @@ export default function BookIntroductionPage({
 }: RootStyles & { view: BookIntroductionView }) {
   const colors = settings.colors[settings.theme] as Theme
   const send = useReaderIntent()
+  const pageRef = useRef<HTMLElement | null>(null)
   const whenRef = useRef<HTMLDetailsElement | null>(null)
   const timelineRef = useRef<HTMLElement | null>(null)
-  const pressFeedback = usePressFeedback()
+  const pressFeedback = usePressFeedback(pageRef, view.status === 'ready')
+  // « Commencer » always opens the first chapter of the book, out of the introduction.
+  const start = () => void send({ kind: 'open-chapter', chapter: 1 })
 
+  // The page opens at its top: the reader's container mounts it again for each book.
   useEffect(() => {
-    window.scrollTo({ top: 0 })
-  }, [view.bookName])
+    scrollDOMTo(getDOMScrollTarget(pageRef.current), { top: 0 })
+  }, [])
 
   if (view.status !== 'ready') {
     return (
-      <div style={{ padding: '40px 0', textAlign: 'center', display: 'grid', gap: 14 }}>
+      <div
+        ref={pageRef as React.Ref<HTMLDivElement>}
+        style={{ padding: '40px 0', textAlign: 'center', display: 'grid', gap: 14 }}
+      >
         <h1
           style={{
             margin: 0,
@@ -1287,8 +1331,16 @@ export default function BookIntroductionPage({
             {view.status === 'failed' ? view.labels.failed : view.labels.missing}
           </p>
         )}
+        {view.status === 'failed' && (
+          <TextButton
+            color={colors.link}
+            onClick={() => void send({ kind: 'retry-book-introduction' })}
+          >
+            {view.labels.retry}
+          </TextButton>
+        )}
         {view.status !== 'loading' && (
-          <TextButton color={colors.link} onClick={() => void send({ kind: 'next-chapter' })}>
+          <TextButton color={colors.link} onClick={start}>
             {view.labels.start}
           </TextButton>
         )}
@@ -1305,7 +1357,7 @@ export default function BookIntroductionPage({
     timelineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   return (
-    <Page {...pressFeedback}>
+    <Page ref={pageRef as React.Ref<HTMLElement>} {...pressFeedback}>
       <Opening settings={settings} view={view} />
       <p
         style={{
@@ -1334,7 +1386,8 @@ export default function BookIntroductionPage({
       )}
       <button
         type="button"
-        onClick={() => void send({ kind: 'next-chapter' })}
+        data-print-hide
+        onClick={start}
         style={{
           border: 0,
           borderRadius: 999,

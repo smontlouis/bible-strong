@@ -50,13 +50,14 @@ const refreshTimelinePaintings = async () => {
 /**
  * The paintings known to this device, refreshed from the media host once a day. `known` stays
  * false until a catalog has arrived or failed: an event then waits rather than flash its old image.
+ * Without `refresh`, it reads the copy kept on the device only (a page that may not show them).
  */
-export const useTimelinePaintings = () => {
+export const useTimelinePaintings = ({ refresh = true }: { refresh?: boolean } = {}) => {
   const state = useAtomValue(timelinePaintingsAtom)
   const settled = useAtomValue(catalogSettledAtom)
   useEffect(() => {
-    refreshTimelinePaintings()
-  }, [])
+    if (refresh) refreshTimelinePaintings()
+  }, [refresh])
   return { paintings: state?.paintings, known: Boolean(state) || settled }
 }
 

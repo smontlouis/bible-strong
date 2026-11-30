@@ -14,8 +14,13 @@ export type ReadingIntent =
   | { kind: 'hide-controls' }
   | { kind: 'show-controls' }
   | { kind: 'plan-day-step' }
-  /** A chapter of the book on screen, from its introduction (ADR-0121). */
+  /**
+   * A chapter of the book on screen, from its introduction (ADR-0121): the reader leaves the
+   * introduction for it, whatever a focus or a plan holds.
+   */
   | { kind: 'open-chapter'; chapter: number }
+  /** The introduction on screen failed to load: it is read again. */
+  | { kind: 'retry-book-introduction' }
   /** Column 0 is the main version, n the n-th parallel version. */
   | { kind: 'choose-column-version'; column: number }
   | { kind: 'open-column-text-mode'; mode: 'strong' | 'interlinear'; column: number }

@@ -1,9 +1,10 @@
 import type { ChapterIntro } from '@bible-strong/ai-contract/chapter-intro'
 import type { VerseSheet, VerseSheetRange } from '@bible-strong/ai-contract/verse-sheet'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAtomValue } from 'jotai'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator } from 'react-native'
+import { AccessibilityInfo, ActivityIndicator } from 'react-native'
 import Sheet from '~common/ModalSheet'
 import { SheetHeader, SheetScrollView, type SheetRef } from '~common/sheet'
 import { StreamdownText } from 'react-native-streamdown'
@@ -12,9 +13,11 @@ import Button from '~common/ui/Button'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import { getBibleViewRouteForStrongOsisReference } from '~features/lexique/strongReferenceNavigation'
+import { premiumStatusAtom } from '~features/premium/premiumStatus'
 import { usePremiumVisible } from '~features/premium/premiumVisibility'
 import { getBook } from '~helpers/bibleBookCatalog'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
+import { isLikelyOfflineAfterFailure } from '~helpers/useConnection'
 import useLanguage from '~helpers/useLanguage'
 import { useTheme } from '~themes/ThemeProvider'
 import { requestAssistantConversation } from './assistantLaunch'
@@ -24,6 +27,7 @@ import {
   chapterIntroQueryKey,
   chapterIntroWriteKey,
   fetchChapterIntro,
+  movementEnd,
   movementPlace,
   type ChapterIntroDraft,
   type IntroChapter,
@@ -32,12 +36,16 @@ import { linkifyBibleReferences, passageOsisFromLink } from './linkifyBibleRefer
 import { prepareMarkdown } from './markdown'
 import { passageContext } from './resourceContext'
 import StrobiAvatar from './StrobiAvatar'
+import { studyDocumentView } from './studyDocumentView'
 import {
+  draftBatcher,
   fetchVerseSheet,
+  studyDocumentWriteQuery,
   verseSheetLanguage,
   verseSheetQueryKey,
   verseSheetStaleTime,
   verseSheetWriteKey,
+  writeStudyDocument,
   type StudyDocumentResult,
   type VerseSheetDraft,
 } from './verseSheet'
@@ -59,10 +67,6 @@ export type VerseSheetRequest = {
   reference: string
 }
 
-/** How often a sheet another request is writing is asked for again, and how many times. */
-const IN_PROGRESS_RETRY_MS = 3000
-const IN_PROGRESS_RETRIES = 10
-
 type Parts = (VerseSheetDraft | ChapterIntroDraft) & Record<string, unknown>
 type Shown = VerseSheet | ChapterIntro
 
@@ -70,8 +74,9 @@ type Shown = VerseSheet | ChapterIntro
  * What Strobi wrote once for every reader, read as one of its answers: the sheet of the passage
  * in focus (the essential, the context, key words, a reflection) or the introduction of the
  * chapter (where it stands, its moments, what to look at, a reflection); then three ways into
- * Strobi about it. The reader opens it once a peek has said what is stored (BibleViewer): a stored
- * one shows at once, a missing one is written for Premium, its text showing as Strobi writes it.
+ * Strobi about it. It opens at the reader's tap and asks what is stored: a stored one shows at
+ * once, a missing one is written for Premium, its text showing as Strobi writes it, and where
+ * Premium is sold the paywall opens over it for anyone else.
  */
 export default function VerseSheetSheet({
   request,
@@ -91,55 +96,73 @@ export default function VerseSheetSheet({
   }, [request])
 
   const document = request?.document
+  // A chapter's introduction says so in its own words; a verse sheet is an explanation.
+  const copy = (key: string) =>
+    t(`${document?.kind === 'chapter' ? 'chapterIntro' : 'verseSheet'}.${key}`)
   const peekKey = !document
     ? ['verse-sheet', 'none']
     : document.kind === 'verse'
       ? verseSheetQueryKey(document.range, language)
       : chapterIntroQueryKey(document.target, language)
-  const fetchDocument = (
+  // A failure without a connection says so (a chapter's introduction is read from an installed
+  // copy first, offline too).
+  const fetchDocument = async (
     signal: AbortSignal,
     options: { peek?: boolean; onDraft?: (draft: Parts | null) => void }
-  ): Promise<StudyDocumentResult<Shown>> =>
-    document!.kind === 'verse'
-      ? fetchVerseSheet(document!.range, language, signal, options)
-      : fetchChapterIntro(document!.target, language, signal, options)
+  ): Promise<StudyDocumentResult<Shown>> => {
+    try {
+      return await (document!.kind === 'verse'
+        ? fetchVerseSheet(document!.range, language, signal, options)
+        : fetchChapterIntro(document!.target, language, signal, options))
+    } catch (error) {
+      const code = error instanceof Error ? error.message : ''
+      if (code === 'SIGN_IN_REQUIRED' || code === 'AI_UNAVAILABLE' || signal.aborted) throw error
+      if (await isLikelyOfflineAfterFailure()) throw new Error('OFFLINE')
+      throw error
+    }
+  }
   const peek = useQuery({
     queryKey: peekKey,
     queryFn: ({ signal }) => fetchDocument(signal, { peek: true }),
     enabled: Boolean(request),
     retry: false,
     staleTime: current => verseSheetStaleTime(current.state.data),
+    // Asked when the sheet opens, not each time the app comes back to the foreground.
+    refetchOnWindowFocus: false,
   })
   const toWrite = peek.data?.status === 'missing' && peek.data.writable
 
+  // The drafts show a few times a second, not at every word the stream brings.
   const [draft, setDraft] = useState<Parts | null>(null)
-  const retries = useRef(0)
+  const [drafts] = useState(() => draftBatcher<Parts>(setDraft))
+  const writeKey = !document
+    ? ['verse-sheet', 'none', 'write']
+    : document.kind === 'verse'
+      ? verseSheetWriteKey(document.range, language)
+      : chapterIntroWriteKey(document.target, language)
   const write = useQuery({
-    queryKey: !document
-      ? ['verse-sheet', 'none', 'write']
-      : document.kind === 'verse'
-        ? verseSheetWriteKey(document.range, language)
-        : chapterIntroWriteKey(document.target, language),
-    queryFn: async ({ signal }) => {
-      setDraft(null)
-      const written = await fetchDocument(signal, { onDraft: setDraft })
-      // Written once, the sheet is what every later peek of the passage finds.
-      if (written.status === 'sheet') queryClient.setQueryData(peekKey, written)
-      return written
-    },
+    ...studyDocumentWriteQuery(writeKey, async signal => {
+      drafts.push(null)
+      try {
+        const written = await writeStudyDocument(fetchDocument, signal, drafts.push)
+        // Written once, the sheet is what every later peek of the passage finds.
+        if (written.status === 'sheet') {
+          queryClient.setQueryData(peekKey, written)
+          // The text came in under the eyes of a screen reader, which hears once that it is there.
+          AccessibilityInfo.announceForAccessibility(copy('ready'))
+        }
+        return written
+      } finally {
+        drafts.cancel()
+      }
+    }),
     enabled: Boolean(request) && toWrite,
-    retry: false,
-    staleTime: 0,
-    gcTime: 0,
-    refetchInterval: current =>
-      current.state.data?.status === 'in-progress' && retries.current++ < IN_PROGRESS_RETRIES
-        ? IN_PROGRESS_RETRY_MS
-        : false,
   })
   useEffect(() => {
-    retries.current = 0
+    drafts.cancel()
     setDraft(null)
-  }, [request])
+  }, [request, drafts])
+  useEffect(() => () => drafts.cancel(), [drafts])
 
   const askStrobi = (question?: string) => {
     if (!request) return
@@ -209,27 +232,39 @@ export default function VerseSheetSheet({
   }
 
   const result: StudyDocumentResult<Shown> | undefined = toWrite ? write.data : peek.data
-  // Premium ended between the peek and the writing: where Premium is sold, the paywall opens.
-  const toPaywall = result?.status === 'premium-required' && premiumVisible
+  const view = studyDocumentView({ peek, write, premiumVisible })
+  // Not written for this reader, or Premium ended before the writing: where Premium is sold, the
+  // paywall opens over the sheet, which says so when the reader comes back without it.
+  const toPaywall = view.kind === 'not-yet' && view.paywall
+  // Once for each sheet opened: a peek asked again does not open it a second time.
+  const paywallShownFor = useRef<VerseSheetRequest | null>(null)
   useEffect(() => {
-    if (toPaywall)
-      navigate({
-        pathname: '/premium',
-        params: { from: document?.kind === 'chapter' ? 'chapter-intro' : 'verse-sheet' },
-      })
+    if (!toPaywall || paywallShownFor.current === request) return
+    paywallShownFor.current = request
+    navigate({
+      pathname: '/premium',
+      params: { from: document?.kind === 'chapter' ? 'chapter-intro' : 'verse-sheet' },
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toPaywall])
-  const failure = toWrite ? write.error : peek.error
-  const error = failure instanceof Error ? failure.message : failure ? 'SHEET_FAILED' : ''
-  const loading =
-    peek.isPending || (toWrite && (write.isPending || result?.status === 'in-progress'))
-  const notWritten =
-    result?.status === 'premium-required' || (result?.status === 'missing' && !result.writable)
+  }, [toPaywall, request])
+  // Tried again from the start, the query shows its loading state rather than its failure.
+  const retry = () =>
+    void queryClient.resetQueries({ queryKey: toWrite ? writeKey : peekKey, exact: true })
+  // Premium taken over a sheet it was missing for (its paywall, another page): asked again.
+  const premium = useAtomValue(premiumStatusAtom).kind
+  useEffect(() => {
+    if (request && premium === 'active' && view.kind === 'not-yet') retry()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [premium])
   // The text of the document, or of the one being written, in the Markdown of Strobi's answers.
   const markdown = (parts: Parts | Shown) =>
     document?.kind === 'chapter' && request
-      ? introMarkdown(parts as ChapterIntroDraft | ChapterIntro, t, start =>
-          movementPlace(document.book, document.target, start, request.version, document.chapter)
+      ? introMarkdown(
+          parts as ChapterIntroDraft | ChapterIntro,
+          t,
+          start =>
+            movementPlace(document.book, document.target, start, request.version, document.chapter),
+          (place, next) => movementEnd(document.book, document.target, place, next, request.version)
         )
       : sheetMarkdown(parts as SheetParts, t)
   const follow =
@@ -262,66 +297,71 @@ export default function VerseSheetSheet({
       }
     >
       <SheetScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 40 }}>
-        {loading && !error ? (
-          toWrite && draft ? (
-            <Box accessibilityLiveRegion="polite">
+        {view.kind === 'loading' ? (
+          <Box className="items-center pt-8">
+            <ActivityIndicator />
+          </Box>
+        ) : view.kind === 'writing' ? (
+          draft ? (
+            <Box>
               <SheetText markdown={markdown(draft)} streaming onLink={openLink} />
+              {/* A screen reader hears this line once, not every draft of the text. */}
               <HStack className="mt-4 items-center gap-2">
                 <StrobiAvatar animation="thinking" size={28} settleAfterMs={0} />
                 <ActivityIndicator />
+                <Text accessibilityLiveRegion="polite" className="text-grey shrink text-[13px]">
+                  {copy('writing')}
+                </Text>
               </HStack>
             </Box>
-          ) : toWrite ? (
-            <Notice animation="thinking" title={t('verseSheet.writing')} busy />
           ) : (
-            <Box className="items-center pt-8">
-              <ActivityIndicator />
-            </Box>
+            <Notice animation="thinking" title={copy('writing')} busy />
           )
-        ) : error === 'SIGN_IN_REQUIRED' ? (
+        ) : view.kind === 'sign-in' ? (
           <Notice
             animation="idle"
-            title={t('verseSheet.signIn')}
+            title={copy('signIn')}
             action={{
               label: t('verseSheet.signInAction'),
               onPress: () => navigate({ pathname: '/login' }),
             }}
           />
-        ) : error ? (
+        ) : view.kind === 'failed' ? (
           <Notice
             animation="sleeping"
-            title={t('verseSheet.failed')}
-            action={{
-              label: t('verseSheet.retry'),
-              onPress: () => void (toWrite ? write.refetch() : peek.refetch()),
-            }}
+            title={copy(view.offline ? 'offline' : 'failed')}
+            action={{ label: t('verseSheet.retry'), onPress: retry }}
           />
-        ) : result?.status === 'sheet' ? (
+        ) : view.kind === 'busy' ? (
+          <Notice
+            animation="sleeping"
+            title={t('verseSheet.busy')}
+            action={{ label: t('verseSheet.retry'), onPress: retry }}
+          />
+        ) : view.kind === 'document' && result?.status === 'sheet' ? (
           <SheetContent
             markdown={markdown(result.sheet)}
             questions={follow}
             onLink={openLink}
             onAsk={askStrobi}
           />
-        ) : notWritten ? (
-          // Where Premium is sold the paywall opened instead of this sheet.
-          toPaywall ? null : (
-            <Notice
-              animation="idle"
-              title={t('verseSheet.notYet')}
-              secondary={{ label: t('verseSheet.askInstead'), onPress: () => askStrobi() }}
-            />
-          )
-        ) : result?.status === 'daily-limit' ? (
-          <Notice
-            animation="sleeping"
-            title={t('verseSheet.dailyLimit')}
-            secondary={{ label: t('verseSheet.askInstead'), onPress: () => askStrobi() }}
-          />
-        ) : result?.status === 'unavailable' ? (
+        ) : view.kind === 'not-yet' ? (
+          // Shown under the paywall too, for a reader who comes back without Premium.
           <Notice
             animation="idle"
-            title={t('verseSheet.unavailable')}
+            title={copy('notYet')}
+            secondary={{ label: t('verseSheet.askInstead'), onPress: () => askStrobi() }}
+          />
+        ) : view.kind === 'daily-limit' ? (
+          <Notice
+            animation="sleeping"
+            title={copy('dailyLimit')}
+            secondary={{ label: t('verseSheet.askInstead'), onPress: () => askStrobi() }}
+          />
+        ) : view.kind === 'unavailable' ? (
+          <Notice
+            animation="idle"
+            title={copy('unavailable')}
             secondary={{ label: t('verseSheet.askInstead'), onPress: () => askStrobi() }}
           />
         ) : null}
@@ -434,7 +474,11 @@ function sheetMarkdown(parts: SheetParts, t: (key: string) => string) {
 function introMarkdown(
   parts: ChapterIntroDraft | ChapterIntro,
   t: (key: string) => string,
-  placeOf: (start: number) => ReturnType<typeof movementPlace>
+  placeOf: (start: number) => ReturnType<typeof movementPlace>,
+  endOf: (
+    place: NonNullable<ReturnType<typeof movementPlace>>,
+    next: ReturnType<typeof movementPlace>
+  ) => number
 ) {
   const blocks: string[] = []
   const section = (title: string, body: string) => blocks.push(`### ${title}\n\n${body}`)
@@ -447,9 +491,9 @@ function introMarkdown(
         .map((movement, index) => {
           const place = placeOf(movement.start)
           const next = movements[index + 1] && placeOf(movements[index + 1].start)
-          const last = next && next.chapter === place?.chapter ? next.verse - 1 : place?.verse
+          // The last moment, or one whose next begins in another chapter, runs to its end.
           const where = place
-            ? ` ([${place.label.includes(':') ? place.label : `${t('chapterIntro.verse')} ${place.label}`}](${MOMENT_LINK}${place.chapter}:${place.verse}-${Math.max(place.verse, last ?? place.verse)}))`
+            ? ` ([${place.label.includes(':') ? place.label : `${t('chapterIntro.verse')} ${place.label}`}](${MOMENT_LINK}${place.chapter}:${place.verse}-${endOf(place, next)}))`
             : ''
           return `- **${plain(movement.title)}**${where}${movement.summary ? ` — ${plain(movement.summary)}` : ''}`
         })

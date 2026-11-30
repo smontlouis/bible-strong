@@ -22,9 +22,13 @@ export type BibleChapterLocation = { book: Book; chapter: number; bookIntro?: bo
 export const hasBookIntroduction = (book: Pick<Book, 'Numero'>) =>
   book.Numero >= 1 && book.Numero <= 66
 
-/** The reader shows a Book introduction, before the first chapter of its book (ADR-0121). */
-export const isBookIntroduction = (data: Pick<BibleTabData, 'bookIntro' | 'selectedBook'>) =>
-  data.bookIntro === true && hasBookIntroduction(data.selectedBook)
+/**
+ * The reader shows a Book introduction, before the first chapter of its book (ADR-0121). The flag
+ * holds only on that first chapter: a build without introductions changes chapter and keeps it.
+ */
+export const isBookIntroduction = (
+  data: Pick<BibleTabData, 'bookIntro' | 'selectedBook' | 'selectedChapter'>
+) => data.bookIntro === true && data.selectedChapter === 1 && hasBookIntroduction(data.selectedBook)
 
 export const getBibleContextDisplayMode = (data: {
   contextDisplayMode?: BibleContextDisplayMode

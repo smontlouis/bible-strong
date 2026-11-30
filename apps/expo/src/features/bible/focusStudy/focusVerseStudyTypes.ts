@@ -64,6 +64,8 @@ export type FocusVerseStudy = {
 export type FocusStudyTranslations = {
   /** The door to Strobi's sheet of the focus, when the passage fits one (2026-11-28). */
   strobiSheet?: string
+  /** Its accessible name, which says it is Strobi's. */
+  strobiSheetLabel?: string
   title: string
   versions: string
   compareAll: string

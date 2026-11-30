@@ -54,15 +54,23 @@ jest.mock('../BasicFooter', () => {
 
 const book = { Numero: 49, Nom: 'Éphésiens', Chapitres: 6 }
 
-const renderFooter = (props: { isInTab: boolean }) => {
-  const bibleAtom = atom({ id: 'bible-tab', data: { parallelVersions: [] } } as unknown as BibleTab)
+const renderFooter = (props: {
+  isInTab: boolean
+  data?: Partial<BibleTab['data']>
+  book?: typeof book
+  chapter?: number
+}) => {
+  const bibleAtom = atom({
+    id: 'bible-tab',
+    data: { parallelVersions: [], ...props.data },
+  } as unknown as BibleTab)
   let renderer: ReturnType<typeof create>
   act(() => {
     renderer = create(
       <BibleFooter
         bibleAtom={bibleAtom}
-        book={book}
-        chapter={2}
+        book={props.book ?? book}
+        chapter={props.chapter ?? 2}
         goToPrevChapter={jest.fn()}
         goToNextChapter={jest.fn()}
         version="LSG"
@@ -152,6 +160,22 @@ describe('BibleFooter', () => {
 
     expect(mockPlay).toHaveBeenCalled()
     expect(mockOpenPlayer).toHaveBeenCalled()
+  })
+
+  it('leads from an introduction to its first chapter, even at the end of a plan', () => {
+    const philemon = { Numero: 57, Nom: 'Philémon', Chapitres: 1 }
+    const planPassage = { book: 57, startChapter: 1, endChapter: 1 }
+    const footerOn = (bookIntro: boolean) =>
+      renderFooter({
+        isInTab: false,
+        book: philemon,
+        chapter: 1,
+        data: { selectedBook: philemon, selectedChapter: 1, planPassage, bookIntro },
+      }).root.find(node => String(node.type) === 'BasicFooter')
+
+    expect(footerOn(true).props.onNextChapter).toBeDefined()
+    // On the chapter itself, the plan holds the reader.
+    expect(footerOn(false).props.onNextChapter).toBeUndefined()
   })
 
   it('draws nothing in a tab that is not the current one', () => {

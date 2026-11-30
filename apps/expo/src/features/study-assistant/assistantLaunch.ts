@@ -31,3 +31,13 @@ export const requestAssistantConversation = (
 
 /** A request older than this is dropped: the reader has moved on. */
 export const LAUNCH_TTL_MS = 10_000
+
+/**
+ * What the launcher does with a request: drops it when the reader has moved on, offers a visitor
+ * to sign in (Strobi's page or window says how), otherwise starts the conversation.
+ */
+export const launchOutcome = (
+  request: Pick<AssistantLaunch, 'requestedAt'>,
+  { now, signedIn }: { now: number; signedIn: boolean }
+): 'expired' | 'sign-in' | 'start' =>
+  now - request.requestedAt > LAUNCH_TTL_MS ? 'expired' : signedIn ? 'start' : 'sign-in'

@@ -47,7 +47,12 @@ export type BookIntroductionLabels = {
 
 /** What the page of a Book introduction draws (ADR-0121), its pictures already resolved. */
 export type BookIntroductionView =
-  | { status: 'loading' | 'failed' | 'missing'; labels: BookIntroductionLabels; bookName: string }
+  | {
+      status: 'loading' | 'failed' | 'missing'
+      labels: BookIntroductionLabels
+      bookName: string
+      book: number
+    }
   | {
       status: 'ready'
       labels: BookIntroductionLabels
@@ -104,3 +109,30 @@ export const getOutlineRanges = (outline: BookIntroductionDocument['outline'], c
     const to = next ? (next.verse === 1 ? next.chapter - 1 : next.chapter) : chapters
     return { from: stage.start.chapter, to: Math.max(to, stage.start.chapter) }
   })
+
+/**
+ * The overviews of a book open its introduction, which the reader goes through between two books:
+ * its first chapter then keeps them small (ADR-0121). With the introductions turned off between
+ * books, the first chapter still shows them in full.
+ */
+export const keepsBookOverviewsSmall = ({
+  bookIntroductions,
+  book,
+  chapter,
+}: {
+  bookIntroductions: boolean
+  book: number
+  chapter: number
+}) => bookIntroductions && chapter === 1 && book >= 1 && book <= 66
+
+/** What the chapter menu offers that a Book introduction is not: a bookmark and an export. */
+const CHAPTER_ONLY_MENU_ACTIONS = new Set(['bookmark', 'export'])
+
+/** The chapter menu, without what acts on a chapter while an introduction is shown (ADR-0121). */
+export const getBookIntroductionMenuActions = <Action extends { id?: string }>(
+  isIntroduction: boolean,
+  actions: Action[]
+): Action[] =>
+  isIntroduction
+    ? actions.filter(action => !action.id || !CHAPTER_ONLY_MENU_ACTIONS.has(action.id))
+    : actions

@@ -130,6 +130,22 @@ export const createTabGroupsSyncIntent = (
 }
 
 /**
+ * A Book introduction stands on the first chapter of its book (ADR-0121). An application older
+ * than introductions changes chapter without clearing the flag, and syncs the whole data: a Tab it
+ * moved to another chapter loses the flag here.
+ */
+export const withoutStaleBookIntro = (data: BibleTab['data']): BibleTab['data'] => {
+  const staleData = data.bookIntro !== undefined && data.selectedChapter !== 1
+  const staleTemp = data.temp?.bookIntro !== undefined && data.temp.selectedChapter !== 1
+  if (!staleData && !staleTemp) return data
+  const { bookIntro: _bookIntro, ...rest } = data
+  const kept = staleData ? rest : data
+  if (!staleTemp) return kept
+  const { bookIntro: _tempBookIntro, ...temp } = data.temp
+  return { ...kept, temp }
+}
+
+/**
  * Transform Firestore data back to local TabGroup format
  * Preserves local-only state if available
  */
@@ -141,7 +157,12 @@ export function hydrateTabGroup(
     // A tab written by an application older than per-column modes keeps what its columns showed.
     const firestoreTab =
       remoteTab.type === 'bible'
-        ? { ...remoteTab, data: materializeParallelTextModes(remoteTab.data as BibleTab['data']) }
+        ? {
+            ...remoteTab,
+            data: withoutStaleBookIntro(
+              materializeParallelTextModes(remoteTab.data as BibleTab['data'])
+            ),
+          }
         : remoteTab
     // Preserve state that is intentionally local-only and therefore absent
     // from (or cleared in) the Firestore representation.

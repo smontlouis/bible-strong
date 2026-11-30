@@ -66,6 +66,8 @@ export type StudyDocumentResult<D> =
   | { status: 'unavailable' }
   /** Another reader's request is writing it: ask again in a few seconds. */
   | { status: 'in-progress' }
+  /** Strobi takes no new writing for the moment (too many requests, its counters unreachable). */
+  | { status: 'busy' }
 
 export type VerseSheetResult = StudyDocumentResult<VerseSheet>
 
@@ -81,6 +83,8 @@ const REFUSALS: Record<string, StudyDocumentResult<unknown>['status']> = {
   SHEET_UNAVAILABLE: 'unavailable',
   PASSAGE_NOT_FOUND: 'unavailable',
   SHEET_IN_PROGRESS: 'in-progress',
+  RATE_LIMITED: 'busy',
+  BUDGET_UNAVAILABLE: 'busy',
 }
 
 /** The text blocks of a sheet being written, as far as Strobi has written them. */
@@ -233,6 +237,104 @@ export const verseSheetQueryKey = (range: VerseSheetRange, language: VerseSheetL
 export const verseSheetWriteKey = (range: VerseSheetRange, language: VerseSheetLanguage) =>
   [...verseSheetQueryKey(range, language), 'write'] as const
 
-/** How long a peek's answer is used again: a stored sheet never changes, a missing one may come. */
+/**
+ * How long a peek's answer is used again: a stored sheet never changes; a missing one that would
+ * be written for this reader holds a while (the writing finds a sheet stored meanwhile); one that
+ * would not is asked again each time, since the reader may have taken Premium since.
+ */
 export const verseSheetStaleTime = (result: StudyDocumentResult<unknown> | undefined) =>
-  result?.status === 'sheet' ? Infinity : 30000
+  result?.status === 'sheet'
+    ? Infinity
+    : result?.status === 'missing' && result.writable
+      ? 30000
+      : 0
+
+/** How often a document another request is writing is looked for again, and how many times. */
+export const IN_PROGRESS_RETRY_MS = 3000
+export const IN_PROGRESS_POLLS = 10
+
+type FetchDocument<D, Draft> = (
+  signal: AbortSignal,
+  options: { peek?: boolean; onDraft?: (draft: Draft | null) => void }
+) => Promise<StudyDocumentResult<D>>
+
+const pause = (milliseconds: number, signal: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal.aborted) return reject(new Error('ABORTED'))
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', stop)
+      resolve()
+    }, milliseconds)
+    const stop = () => {
+      clearTimeout(timer)
+      reject(new Error('ABORTED'))
+    }
+    signal.addEventListener('abort', stop, { once: true })
+  })
+
+/**
+ * Has a missing document written for this reader: one writing request. When another request is
+ * already writing it, a peek (which admits and claims nothing) looks for it every few seconds
+ * until it is stored; after the last one the writing failed, and the reader may try again.
+ */
+export async function writeStudyDocument<D, Draft>(
+  fetchDocument: FetchDocument<D, Draft>,
+  signal: AbortSignal,
+  onDraft?: (draft: Draft | null) => void,
+  { pollMs = IN_PROGRESS_RETRY_MS, polls = IN_PROGRESS_POLLS } = {}
+): Promise<StudyDocumentResult<D>> {
+  const written = await fetchDocument(signal, { onDraft })
+  if (written.status !== 'in-progress') return written
+  for (let poll = 0; poll < polls; poll++) {
+    await pause(pollMs, signal)
+    const found = await fetchDocument(signal, { peek: true })
+    if (found.status !== 'missing' && found.status !== 'in-progress') return found
+  }
+  throw new Error('SHEET_FAILED')
+}
+
+/**
+ * The query of a document being written for this reader. It runs once: neither the app coming
+ * back to the foreground nor the network coming back asks for a new writing.
+ */
+export const studyDocumentWriteQuery = <D>(
+  queryKey: readonly unknown[],
+  write: (signal: AbortSignal) => Promise<StudyDocumentResult<D>>
+) => ({
+  queryKey,
+  queryFn: ({ signal }: { signal: AbortSignal }) => write(signal),
+  retry: false as const,
+  staleTime: Infinity,
+  gcTime: 0,
+  refetchOnWindowFocus: false as const,
+  refetchOnReconnect: false as const,
+})
+
+/**
+ * Shows the drafts of a document being written at most every `delayMs`: the stream sends one for
+ * every few words. A restart (null) shows at once.
+ */
+export function draftBatcher<Draft>(show: (draft: Draft | null) => void, delayMs = 100) {
+  let pending: Draft | null = null
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const cancel = () => {
+    if (timer !== null) clearTimeout(timer)
+    timer = null
+  }
+  return {
+    push: (draft: Draft | null) => {
+      if (draft === null) {
+        cancel()
+        show(null)
+        return
+      }
+      pending = draft
+      if (timer === null)
+        timer = setTimeout(() => {
+          timer = null
+          show(pending)
+        }, delayMs)
+    },
+    cancel,
+  }
+}

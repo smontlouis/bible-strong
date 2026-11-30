@@ -20,6 +20,7 @@ import {
 } from '~helpers/bibleCoverage'
 import type { BibleVersionCoverage } from '~helpers/biblesDb'
 import { getBibleVersionCanonId } from '~helpers/bibleVersions'
+import { isBookIntroduction } from '~state/bibleTabRecipes'
 import { BibleTab, useIsCurrentTab, VersionCode } from '~state/tabs'
 import { canGoToNextPlanChapter, canGoToPreviousPlanChapter } from '../planPassage'
 import BasicFooter from './BasicFooter'
@@ -72,15 +73,17 @@ const BibleFooter = ({
   const canonId = resolveBibleCoverageCanonId(coverage, getBibleVersionCanonId(version))
   const location = { book: book.Numero, chapter }
   // A Book introduction stands before the first chapter of its book (ADR-0121).
-  const isIntroduction = bibleTab.data.bookIntro === true && book.Numero <= 66
+  const isIntroduction = isBookIntroduction(bibleTab.data)
   const previousLocation = getPreviousAvailableChapterLocation(book, chapter, coverage, canonId)
   const hasPreviousChapter =
     canGoToPreviousPlanChapter(planPassage, location) &&
     // Before Genesis 1 comes its introduction.
     (!!previousLocation || (!isIntroduction && bookIntroductions && book.Numero <= 66))
+  // An introduction always leads on to its first chapter, as « Commencer » does.
   const hasNextChapter =
-    canGoToNextPlanChapter(planPassage, location) &&
-    (isIntroduction || !!getNextAvailableChapterLocation(book, chapter, coverage, canonId))
+    isIntroduction ||
+    (canGoToNextPlanChapter(planPassage, location) &&
+      !!getNextAvailableChapterLocation(book, chapter, coverage, canonId))
 
   const shown = { version, book, chapter }
   const isShownPassage = !!passage && isSamePassage(passage, shown)

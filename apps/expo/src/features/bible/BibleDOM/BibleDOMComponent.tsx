@@ -1553,12 +1553,19 @@ const LoadedBibleContent = ({
         <div ref={readerSurfaceRef} style={{ width: '100%' }}>
           <Container
             ref={containerRef}
+            // Printed without the room kept for the header and the footer (print.css)
+            data-print-flush
             rtl={false}
             settings={settings}
             isParallelVerse={false}
             headerHeight={headerHeight}
           >
-            <BookIntroductionPage settings={settings} view={bookIntroduction} />
+            {/* Each book's page starts afresh: its timeline, its scroll, its pressed target. */}
+            <BookIntroductionPage
+              key={bookIntroduction.book}
+              settings={settings}
+              view={bookIntroduction}
+            />
           </Container>
         </div>
       </TranslationsProvider>

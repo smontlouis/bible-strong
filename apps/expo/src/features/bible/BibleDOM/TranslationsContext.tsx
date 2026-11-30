@@ -41,6 +41,8 @@ export interface BibleDOMTranslations {
     originalTitle: { title: string; lang: string; dir: 'rtl' | 'ltr' } | null
     /** Strobi's introduction of the chapter, when the reader sees the assistant. */
     introduction?: string
+    /** Its accessible name, which says it is Strobi's. */
+    introductionLabel?: string
   }
 }
 

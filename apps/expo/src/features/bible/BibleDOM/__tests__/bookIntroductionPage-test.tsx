@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { setup } from 'goober'
 import React from 'react'
-import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { act, create, type ReactTestRenderer, type TestRendererOptions } from 'react-test-renderer'
 
 import type { BookIntroductionDocument } from '@bible-strong/resource-domain/contracts/bookIntroductionContract'
 import {
@@ -24,6 +24,17 @@ jest.mock('~features/study-assistant/StrobiAvatar', () => ({
 jest.mock('../PassageMediaOverlay', () => ({
   __esModule: true,
   default: ({ mode }: { mode: string }) => mode,
+}))
+// The page scrolls the window here; in the web workspace an ancestor (domScroll).
+const mockScrolled: unknown[] = []
+const mockContainers: unknown[] = []
+jest.mock('../domScroll', () => ({
+  getDOMScrollTarget: (container: unknown) => {
+    mockContainers.push(container)
+    return 'scroll-target'
+  },
+  scrollDOMTo: (target: unknown, options: unknown) => void mockScrolled.push({ target, options }),
+  addDOMScrollListener: () => () => {},
 }))
 import { ReaderIntentProvider } from '../useReaderIntent'
 
@@ -99,7 +110,6 @@ describe('the page of a Book introduction', () => {
       observe() {}
       disconnect() {}
     }
-    window.scrollTo = () => {}
   })
 
   afterEach(() => {
@@ -107,7 +117,7 @@ describe('the page of a Book introduction', () => {
     intents.length = 0
   })
 
-  const render = (view: BookIntroductionView) =>
+  const render = (view: BookIntroductionView, options?: TestRendererOptions) =>
     act(() => {
       renderer = create(
         <ReaderIntentProvider
@@ -119,7 +129,8 @@ describe('the page of a Book introduction', () => {
           onPageSignal={() => {}}
         >
           <BookIntroductionPage settings={settings} view={view} />
-        </ReaderIntentProvider>
+        </ReaderIntentProvider>,
+        options
       )
     })
 
@@ -167,8 +178,91 @@ describe('the page of a Book introduction', () => {
       origin: 'book-introduction',
       target: { kind: 'chapter-sheet', book: 43, chapter: john.outline[1]!.start.chapter },
     })
-    await act(async () => buttons.at(-1)!.props.onClick())
-    expect(intents).toContainEqual({ kind: 'next-chapter' })
+    // « Commencer » opens the first chapter, out of the introduction, and is not printed.
+    const start = buttons.at(-1)!
+    expect(start.props['data-print-hide']).toBe(true)
+    await act(async () => start.props.onClick())
+    expect(intents).toContainEqual({ kind: 'open-chapter', chapter: 1 })
+    expect(intents).not.toContainEqual({ kind: 'next-chapter' })
+  })
+
+  it('opens at the top of what scrolls it, found from the page itself', () => {
+    const john = documents.find(document => document.book === 43)!
+    const nodeOf = { createNodeMock: (element: { type: unknown }) => ({ tag: element.type }) }
+    mockScrolled.length = 0
+    mockContainers.length = 0
+    render(viewOf(john, 21), nodeOf)
+    expect(mockScrolled).toEqual([{ target: 'scroll-target', options: { top: 0 } }])
+    // The page's own element, for the scroll to the top and the pressed target alike.
+    expect(mockContainers).toEqual([{ tag: 'article' }, { tag: 'article' }])
+
+    mockContainers.length = 0
+    render({ status: 'failed', labels, bookName: 'Jean', book: 43 }, nodeOf)
+    expect(mockContainers).toEqual([{ tag: 'div' }])
+  })
+
+  it('shows its painting at once, the others when they come near', () => {
+    const john = documents.find(document => document.book === 43)!
+    render(viewOf(john, 21))
+    const images = renderer!.root.findAllByType('img')
+    expect(images[0]!.props.src).toBe('https://media.test/hero.webp')
+    expect(images[0]!.props.loading).toBe('eager')
+  })
+
+  it('offers to read a failed introduction again, and to start the book anyway', async () => {
+    render({ status: 'failed', labels, bookName: 'Jean', book: 43 })
+    const buttons = renderer!.root.findAllByType('button')
+    expect(buttons.map(button => button.props.children)).toEqual(['label:retry', 'label:start'])
+    await act(async () => buttons[0]!.props.onClick())
+    expect(intents).toEqual([{ kind: 'retry-book-introduction' }])
+    await act(async () => buttons[1]!.props.onClick())
+    expect(intents).toContainEqual({ kind: 'open-chapter', chapter: 1 })
+
+    render({ status: 'missing', labels, bookName: 'Jean', book: 43 })
+    expect(renderer!.root.findAllByType('button').map(button => button.props.children)).toEqual([
+      'label:start',
+    ])
+  })
+
+  it('keeps the year in view within the events of the book shown', () => {
+    const observers: ((entries: unknown[]) => void)[] = []
+    const previous = (globalThis as unknown as { IntersectionObserver: unknown })
+      .IntersectionObserver
+    ;(globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver = class {
+      constructor(callback: (entries: unknown[]) => void) {
+        observers.push(callback)
+      }
+      observe() {}
+      disconnect() {}
+    }
+    try {
+      const byEvents = [...documents].sort((a, b) => b.events.length - a.events.length)
+      const many = byEvents[0]!
+      const few = byEvents.find(document => document.events.length === 2)!
+      // The events are elements the observer watches.
+      render(viewOf(many, 21), { createNodeMock: () => ({}) })
+      const last = many.events.length - 1
+      act(() =>
+        observers.at(-1)!([{ isIntersecting: true, target: { dataset: { index: String(last) } } }])
+      )
+      // The reader moves on to a book with fewer events, the page kept as it was.
+      act(() =>
+        renderer!.update(
+          <ReaderIntentProvider
+            tabId="tab"
+            onReaderIntent={async () => ({ status: 'done' })}
+            onPageSignal={() => {}}
+          >
+            <BookIntroductionPage settings={settings} view={viewOf(few, 21)} />
+          </ReaderIntentProvider>
+        )
+      )
+      const view = viewOf(few, 21)
+      const lastEvent = view.status === 'ready' ? view.events.at(-1)! : undefined
+      expect(text()).toContain(lastEvent!.title.replace(/"/g, '\\"'))
+    } finally {
+      ;(globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver = previous
+    }
   })
 
   it('names the genre of the book and opens its page', async () => {
@@ -184,6 +278,16 @@ describe('the page of a Book introduction', () => {
       origin: 'book-introduction',
       target: { kind: 'book-genre', book: 45 },
     })
+
+    // The keyboard reaches it too, without opening what holds it.
+    intents.length = 0
+    expect(genreChip.props.tabIndex).toBe(0)
+    const keyEvent = { key: 'Enter', preventDefault: jest.fn(), stopPropagation: jest.fn() }
+    await act(async () => genreChip.props.onKeyDown(keyEvent))
+    expect(keyEvent.stopPropagation).toHaveBeenCalled()
+    expect(intents).toEqual([
+      { kind: 'open', origin: 'book-introduction', target: { kind: 'book-genre', book: 45 } },
+    ])
   })
 
   it('lets « Pour méditer » open Strobi only for whoever sees the assistant', async () => {
@@ -202,6 +306,8 @@ describe('the page of a Book introduction', () => {
 
     const view = viewOf(mark, 16)
     render(view.status === 'ready' ? { ...view, askStrobi: true } : view)
+    // An invitation to talk is not printed.
+    expect(reflectionButton()!.props['data-print-hide']).toBe(true)
     await act(async () => reflectionButton()!.props.onClick())
     expect(intents).toContainEqual({ kind: 'ask-book-reflection' })
   })

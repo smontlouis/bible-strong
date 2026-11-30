@@ -45,10 +45,8 @@ import {
 } from '~features/lexique/entityPortraitPack'
 import { useFocusVerseStudy } from './focusStudy/useFocusVerseStudy'
 import { useBookIntroductionView } from '~features/bookIntroduction/useBookIntroductionView'
-import {
-  useBookIntroductionsAvailable,
-  useBookIntroductionsBetweenBooks,
-} from '~features/bookIntroduction/useBookIntroductionsAvailable'
+import { useBookIntroductionsBetweenBooks } from '~features/bookIntroduction/useBookIntroductionsAvailable'
+import { keepsBookOverviewsSmall } from '~features/bookIntroduction/bookIntroductionView'
 import { isBookIntroduction } from '~state/bibleTabRecipes'
 import { useAssistantAccessible } from '~features/study-assistant/assistantConfig'
 import {
@@ -58,13 +56,8 @@ import {
   verseSheetRange,
   verseSheetStaleTime,
 } from '~features/study-assistant/verseSheet'
-import { usePremiumVisible } from '~features/premium/premiumVisibility'
-import {
-  chapterIntroQueryKey,
-  fetchChapterIntro,
-  introChapter,
-  type IntroChapter,
-} from '~features/study-assistant/chapterIntro'
+import { introChapter, type IntroChapter } from '~features/study-assistant/chapterIntro'
+import { useLingered } from '~features/study-assistant/useLingered'
 
 import VerseSheetSheet, { type VerseSheetRequest } from '~features/study-assistant/VerseSheetSheet'
 import { requestAssistantConversation } from '~features/study-assistant/assistantLaunch'
@@ -100,7 +93,7 @@ import { createOfflineCopyDownloadItem } from '~helpers/downloadItemFactory'
 import type { CanonicalBibleNote } from '~helpers/canonicalBibleNotes'
 import generateUUID from '~helpers/generateUUID'
 import getVersesContent from '~helpers/getVersesContent'
-import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 import { localQueryOptions, staticResourceQueryOptions } from '~helpers/queryOptions'
 import type { StrongSelection } from '~helpers/strongSelection'
 import useLanguage from '~helpers/useLanguage'
@@ -400,7 +393,6 @@ const BibleViewer = ({
   // Buttons, swipes and audio all change chapter through these three: plan mode bounds them here.
   const planLocation = { book: book.Numero, chapter }
   // Between two books, the reader goes through the second one's introduction (ADR-0121).
-  const bookIntroductionsAvailable = useBookIntroductionsAvailable()
   const bookIntroductions = useBookIntroductionsBetweenBooks()
   const isIntroduction = isBookIntroduction(bible.data)
   const bookIntroductionView = useBookIntroductionView(book, version, isIntroduction)
@@ -409,7 +401,8 @@ const BibleViewer = ({
       actions.goToPrevChapter(coverageData, { bookIntroductions })
   }
   const goToNextAvailableChapter = () => {
-    if (canGoToNextPlanChapter(planPassage, planLocation))
+    // An introduction always leads on to its first chapter, whatever the plan holds.
+    if (isIntroduction || canGoToNextPlanChapter(planPassage, planLocation))
       actions.goToNextChapter(coverageData, { bookIntroductions })
   }
   const goToChapter: typeof actions.goToChapter = target => {
@@ -442,15 +435,20 @@ const BibleViewer = ({
   })
   const mainResult = mainReadingQuery.data
   const mainChapterData = mainResult?.success ? mainResult.data : undefined
-  const chapterAccessibilityKey = `${book.Numero}:${chapter}:${version}`
+  const chapterAccessibilityKey = `${book.Numero}:${isIntroduction ? 'intro' : chapter}:${version}`
+  // A Book introduction is announced as such, once its page shows.
   useChapterAccessibilityAnnouncement({
-    announcement: t('accessibility.chapterLoaded', {
-      book: t(book.Nom),
-      chapter,
-      version,
-    }),
+    announcement: isIntroduction
+      ? `${t(book.Nom)}, ${t('bookIntroduction.title')}`
+      : t('accessibility.chapterLoaded', {
+          book: t(book.Nom),
+          chapter,
+          version,
+        }),
     locationKey: chapterAccessibilityKey,
-    ready: !mainReadingQuery.isPlaceholderData && Boolean(mainChapterData),
+    ready: isIntroduction
+      ? !!bookIntroductionView && bookIntroductionView.status !== 'loading'
+      : !mainReadingQuery.isPlaceholderData && Boolean(mainChapterData),
   })
 
   const verses = mainChapterData?.verses ?? EMPTY_VERSES
@@ -855,10 +853,9 @@ const BibleViewer = ({
   const sheetRange =
     assistantShown && focusVerseKeys.length ? verseSheetRange(focusVerseKeys, version) : undefined
   const [verseSheetRequest, setVerseSheetRequest] = useState<VerseSheetRequest | null>(null)
-  // What is stored for the passage is asked as soon as the door shows (a read, no writing), so
-  // the tap knows at once whether to show the sheet, have it written or open the paywall.
-  const queryClient = useQueryClient()
-  const premiumVisible = usePremiumVisible()
+  // What is stored for the passage is asked once the reader lingers on it (a read, no writing),
+  // not for every verse run through: a stored sheet then shows at once. The tap opens the sheet
+  // without waiting, which asks for itself what a quick tap has not asked yet.
   const sheetLanguage = verseSheetLanguage(lang)
   const sheetPeek = (range: NonNullable<typeof sheetRange>) =>
     queryOptions({
@@ -866,23 +863,17 @@ const BibleViewer = ({
       queryFn: ({ signal }) => fetchVerseSheet(range, sheetLanguage, signal, { peek: true }),
       staleTime: query => verseSheetStaleTime(query.state.data),
       retry: false,
+      refetchOnWindowFocus: false,
     })
+  const sheetLingered = useLingered(
+    sheetRange && focusStudy ? verseSheetQueryKey(sheetRange, sheetLanguage).join(':') : undefined
+  )
   useQuery({
     ...sheetPeek(sheetRange ?? { book: 1, chapter: 1, start: 1, end: 1 }),
-    enabled: Boolean(sheetRange && focusStudy),
+    enabled: Boolean(sheetRange && focusStudy) && sheetLingered,
   })
-  const openVerseSheet = async (range: NonNullable<typeof sheetRange>) => {
-    const peek = sheetPeek(range)
-    const known = queryClient.getQueryData(peek.queryKey)
-    // A missing sheet is asked again at the tap: the reader may have subscribed meanwhile.
-    const result =
-      known?.status === 'sheet'
-        ? known
-        : await queryClient.fetchQuery({ ...peek, staleTime: 0 }).catch(() => undefined)
-    if (result?.status === 'missing' && !result.writable && premiumVisible) {
-      pushRouteOnce({ pathname: '/premium', params: { from: 'verse-sheet' } })
-      return
-    }
+  // The sheet decides, in its loading state: the sheet, its writing, or the paywall.
+  const openVerseSheet = (range: NonNullable<typeof sheetRange>) => {
     setVerseSheetRequest({
       document: { kind: 'verse', range },
       verseKeys: focusVerseKeys,
@@ -893,24 +884,7 @@ const BibleViewer = ({
   // Strobi's introduction of the chapter read (2026-11-29): the button heads the chapter for
   // whoever sees the assistant; the chapter is found in `org`, which every Bible's shares.
   const introTarget = assistantShown ? introChapter(book.Numero, chapter, version) : undefined
-  const openChapterIntro = async (target: IntroChapter) => {
-    const query = {
-      queryKey: chapterIntroQueryKey(target, sheetLanguage),
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        fetchChapterIntro(target, sheetLanguage, signal, { peek: true }),
-      retry: false,
-    }
-    const known = queryClient.getQueryData<Awaited<ReturnType<typeof fetchChapterIntro>>>(
-      query.queryKey
-    )
-    const result =
-      known?.status === 'sheet'
-        ? known
-        : await queryClient.fetchQuery({ ...query, staleTime: 0 }).catch(() => undefined)
-    if (result?.status === 'missing' && !result.writable && premiumVisible) {
-      pushRouteOnce({ pathname: '/premium', params: { from: 'chapter-intro' } })
-      return
-    }
+  const openChapterIntro = (target: IntroChapter) => {
     const last = lastVerseOfChapter(bibleVersification(version) ?? 'org', book.Numero, chapter) ?? 1
     setVerseSheetRequest({
       document: { kind: 'chapter', target, book: book.Numero, chapter },
@@ -923,7 +897,12 @@ const BibleViewer = ({
     })
   }
   const focusStudyTranslations = focusStudy && {
-    ...(sheetRange ? { strobiSheet: t('verseSheet.button') } : {}),
+    ...(sheetRange
+      ? {
+          strobiSheet: t('verseSheet.button'),
+          strobiSheetLabel: t('verseSheet.accessibilityLabel'),
+        }
+      : {}),
     title: t('bible.focusStudy.title', { reference: verseToReference([studyVerseKey]) }),
     versions: t('bible.focusStudy.versions'),
     compareAll: t('bible.focusStudy.compareAll'),
@@ -984,10 +963,13 @@ const BibleViewer = ({
       })
     : EMPTY_PASSAGE_MEDIA
   // The overviews of a book open its introduction: its first chapter keeps them small (ADR-0121).
-  const passageMedia =
-    bookIntroductionsAvailable && displayedChapter === 1 && displayedBook <= 66
-      ? { ...chapterPassageMedia, isIntroductionStartChapter: false }
-      : chapterPassageMedia
+  const passageMedia = keepsBookOverviewsSmall({
+    bookIntroductions,
+    book: displayedBook,
+    chapter: displayedChapter,
+  })
+    ? { ...chapterPassageMedia, isIntroductionStartChapter: false }
+    : chapterPassageMedia
 
   // Handler for exiting annotation mode
   const handleExitAnnotationMode = useCallback(() => {
@@ -1695,10 +1677,10 @@ const BibleViewer = ({
           setStudiedVerse(presentation.verse)
           return
         case 'verse-sheet':
-          if (sheetRange) void openVerseSheet(sheetRange)
+          if (sheetRange) openVerseSheet(sheetRange)
           return
         case 'chapter-intro':
-          if (introTarget) void openChapterIntro(introTarget)
+          if (introTarget) openChapterIntro(introTarget)
           return
         case 'book-reflection': {
           // A conversation opens on the question, and the reader answers it: nothing is sent.

@@ -4,6 +4,7 @@ import { isFullScreenBibleAtom } from '~state/app'
 import {
   getAdjacentChapter,
   getBibleContextDisplayMode,
+  isBookIntroduction,
   openAdjacentChapter,
   setParallelColumnVersion,
 } from '~state/bibleTabRecipes'
@@ -28,6 +29,7 @@ export const decodeReadingIntent = (value: unknown): ReadingIntent | undefined =
     case 'hide-controls':
     case 'show-controls':
     case 'plan-day-step':
+    case 'retry-book-introduction':
       return { kind: value.kind }
     case 'open-chapter':
       return typeof value.chapter === 'number' &&
@@ -68,6 +70,8 @@ export const getReadingRefusal = (
     case 'next-chapter':
     case 'previous-chapter': {
       const data = world.store.get(snapshot.tabAtom).data
+      // An introduction always leads on to its first chapter, whatever holds a chapter (ADR-0121).
+      if (intent.kind === 'next-chapter' && isBookIntroduction(data)) return undefined
       if (getBibleContextDisplayMode(data) === 'focused') return 'focus'
       if (snapshot.annotationMode) return 'annotation-mode'
       const location = { book: data.selectedBook.Numero, chapter: data.selectedChapter }
@@ -91,11 +95,12 @@ export const getReadingRefusal = (
     }
     case 'choose-column-version':
     case 'open-column-text-mode':
+    case 'retry-book-introduction':
       return undefined
   }
 }
 
-export const applyReadingIntent = (
+export const applyReadingIntent = async (
   intent: ReadingIntent,
   { reader, snapshot, world }: ReadingContext
 ) => {
@@ -141,6 +146,12 @@ export const applyReadingIntent = (
           openAdjacentChapter(draft.data, { book, chapter: intent.chapter })
         })
       )
+      return
+    }
+    case 'retry-book-introduction': {
+      // Every language of the book's introduction: the page shows the one of the reader.
+      const { selectedBook } = store.get(tabAtom).data
+      await world.refetch(['book-introduction', selectedBook.Numero])
       return
     }
     case 'choose-column-version':

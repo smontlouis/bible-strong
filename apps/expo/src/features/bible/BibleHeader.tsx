@@ -5,6 +5,8 @@ import DisplayModeTrigger from './DisplayModeTrigger'
 import BibleSelectorTrigger from './BibleSelectorTrigger'
 import BibleBookmarkTrigger from '~features/bookmarks/BibleBookmarkTrigger'
 import { useBookIntroductionsAvailable } from '~features/bookIntroduction/useBookIntroductionsAvailable'
+import { getBookIntroductionMenuActions } from '~features/bookIntroduction/bookIntroductionView'
+import { isBookIntroduction } from '~state/bibleTabRecipes'
 import BibleOptionsMenu from './BibleOptionsMenu'
 import { PAGE_CONTENT_MAX_WIDTH } from '~common/ui/PageContent'
 import { useEffect, useRef } from 'react'
@@ -192,15 +194,14 @@ const Header = ({
       )
     : ''
   useEffect(() => {
-    const { selectedBook, selectedChapter, selectedVersion, focusVerses, bookIntro } = bible.data
-    const ref =
-      bookIntro && selectedBook.Numero <= 66
-        ? `${t(selectedBook.Nom)} · ${t('bookIntroduction.title')}`
-        : verseToReference({
-            bookNum: selectedBook.Numero,
-            chapterNum: selectedChapter,
-            verses: focusVerses,
-          })
+    const { selectedBook, selectedChapter, selectedVersion, focusVerses } = bible.data
+    const ref = isBookIntroduction(bible.data)
+      ? `${t(selectedBook.Nom)} · ${t('bookIntroduction.title')}`
+      : verseToReference({
+          bookNum: selectedBook.Numero,
+          chapterNum: selectedChapter,
+          verses: focusVerses,
+        })
     actions.setTitle(`${ref} - ${selectedVersion}`)
   }, [actions, bible, t])
 
@@ -264,7 +265,7 @@ const Header = ({
     </>
   )
   // A Book introduction reads « Jean · Introduction » wherever the chapter would (ADR-0121).
-  const isIntroduction = bible.data.bookIntro === true && bookNumber <= 66
+  const isIntroduction = isBookIntroduction(bible.data)
   const positionLabel = isIntroduction
     ? `${bookName} · ${t('bookIntroduction.title')}`
     : `${bookName} ${chapter}`
@@ -343,13 +344,15 @@ const Header = ({
   ]
 
   // The chapter as the public site shows it; a version the site does not serve has no link.
-  const chapterShareUrl =
-    bible.data.bookIntro === true ? undefined : getChapterShareUrl(bookNumber, chapter, version)
+  const chapterShareUrl = isIntroduction
+    ? undefined
+    : getChapterShareUrl(bookNumber, chapter, version)
 
   // Parallel display sits in the header, unless a back button leaves no room on a phone
   const hasParallelButton = !planPassage && (isParallel || !(hasBackButton && isSmall))
 
-  const mainMenuActions: MenuAction[] = [
+  // A Book introduction is no chapter: it is neither bookmarked nor exported (ADR-0121).
+  const mainMenuActions = getBookIntroductionMenuActions<MenuAction>(isIntroduction, [
     ...(!hasParallelButton
       ? [
           {
@@ -385,7 +388,7 @@ const Header = ({
       title: t('tab.openInNewTab'),
       image: 'arrow.up.forward.square',
     },
-  ]
+  ])
 
   // Plan mode keeps the chapter header, bound to its passage: no parallel display.
   const chapterMenuActions = planPassage

@@ -17,7 +17,7 @@ import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { selectUserLoginInfo } from '~redux/selectors/user'
 import { premiumStatusAtom } from '~features/premium/premiumStatus'
 import { createTabForAssistantAction } from './assistantActions'
-import { assistantLaunchAtom, LAUNCH_TTL_MS, type AssistantLaunch } from './assistantLaunch'
+import { assistantLaunchAtom, launchOutcome, type AssistantLaunch } from './assistantLaunch'
 import { useAssistantAccessible } from './assistantConfig'
 import { nextQuotaReset } from './assistantQuota'
 import AssistantLauncherButton from './AssistantLauncherButton'
@@ -79,6 +79,20 @@ function GuestAssistant() {
   const bubble = useStrobiBubble()
   const [asleep, setAsleep] = useState(false)
   const [dragged, setDragged] = useState(false)
+  // A page asked Strobi for a conversation (a meditation, a sheet's follow-up): a visitor is shown
+  // Strobi's page, which offers to sign in.
+  const launch = useAtomValue(assistantLaunchAtom)
+  const setLaunch = useSetAtom(assistantLaunchAtom)
+  const offerSignIn = useEffectEvent((request: AssistantLaunch) => {
+    setLaunch(null)
+    if (launchOutcome(request, { now: Date.now(), signedIn: false }) !== 'sign-in') return
+    if (!open) router.push(ASSISTANT_PATH)
+  })
+  useEffect(() => {
+    if (!launch || pathname === DAILY_STORY_PATH) return
+    const timer = setTimeout(() => offerSignIn(launch), 450)
+    return () => clearTimeout(timer)
+  }, [launch, pathname])
   return (
     <AboveSheets>
       <AssistantLauncherButton
@@ -193,8 +207,12 @@ function AccountAssistant({ account }: { account: string }) {
   const setLaunch = useSetAtom(assistantLaunchAtom)
   const startLaunch = useEffectEvent((request: AssistantLaunch) => {
     setLaunch(null)
-    if (Date.now() - request.requestedAt > LAUNCH_TTL_MS) return
-    if (!session.startPinnedThread(request.context, request.title, request.question)) return
+    if (launchOutcome(request, { now: Date.now(), signedIn: true }) !== 'start') return
+    // Strobi is still answering: the reader hears so, rather than nothing happening.
+    if (!session.startPinnedThread(request.context, request.title, request.question)) {
+      toast(t('assistant.launchBusy'))
+      return
+    }
     if (!open) router.push(ASSISTANT_PATH)
   })
   useEffect(() => {

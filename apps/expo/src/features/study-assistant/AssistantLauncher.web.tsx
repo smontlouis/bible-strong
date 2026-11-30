@@ -63,7 +63,7 @@ import { AssistantMessage, UserMessage } from './MessageRenderer.web'
 import strobiDefinition from './strobi.avatar.json'
 import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
 import { createTabForAssistantAction } from './assistantActions'
-import { assistantLaunchAtom, LAUNCH_TTL_MS, type AssistantLaunch } from './assistantLaunch'
+import { assistantLaunchAtom, launchOutcome, type AssistantLaunch } from './assistantLaunch'
 import { bibleAudioPlayerOpenAtom } from '~features/bible-audio/atoms'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 
@@ -289,13 +289,22 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
     noteOpening(open)
   }, [open])
   // A page asked for a new conversation on its question (a verse meditation): the meditation
-  // closes first, then the window opens on that conversation.
+  // closes first, then the window opens on that conversation; for a visitor, on its offer to sign
+  // in.
   const launch = useAtomValue(assistantLaunchAtom)
   const setLaunch = useSetAtom(assistantLaunchAtom)
   const startLaunch = useEffectEvent((request: AssistantLaunch) => {
     setLaunch(null)
-    if (!signedIn || Date.now() - request.requestedAt > LAUNCH_TTL_MS) return
-    if (!session.startPinnedThread(request.context, request.title, request.question)) return
+    const outcome = launchOutcome(request, { now: Date.now(), signedIn })
+    if (outcome === 'expired') return
+    // Strobi is still answering: the reader hears so, rather than nothing happening.
+    if (
+      outcome === 'start' &&
+      !session.startPinnedThread(request.context, request.title, request.question)
+    ) {
+      toast(t('assistant.launchBusy'))
+      return
+    }
     changeOpen(true)
   })
   useEffect(() => {

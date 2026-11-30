@@ -284,6 +284,7 @@ const FocusVerseStudy = ({
         <div>
           <StrobiPill
             label={translations.strobiSheet}
+            accessibilityLabel={translations.strobiSheetLabel}
             face="inspecting"
             lookAt={[0.3, -0.7]}
             background={colors.surface}

@@ -4,6 +4,7 @@ import type { RootStyles } from './BibleDOMWrapper'
 import { INTERFACE_FONT } from './interfaceFont'
 import { scaleFontSize } from './scaleFontSize'
 import StrobiPill from './StrobiPill'
+import { useTranslations } from './TranslationsContext'
 import { useReaderIntent } from './useReaderIntent'
 
 const PSALMS = 19
@@ -70,10 +71,12 @@ const Rule = styled('div')<RootStyles & { $spaceAfter?: boolean }>(
 // Strobi's introduction of the chapter, under the opening: on the page's white, the light grey.
 function Introduction({ settings: { colors, theme }, label }: RootStyles & { label: string }) {
   const send = useReaderIntent()
+  const { chapterOpening } = useTranslations()
   return (
     <div style={{ marginTop: 18 }}>
       <StrobiPill
         label={label}
+        accessibilityLabel={chapterOpening.introductionLabel}
         face="happy"
         background={colors[theme].lightGrey}
         color={colors[theme].default}

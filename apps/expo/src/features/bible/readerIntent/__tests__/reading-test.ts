@@ -123,6 +123,7 @@ const setup = ({
   }
   return {
     store,
+    world,
     tab: () => store.get(tabAtom),
     surfaced,
     versionSelectors,
@@ -239,6 +240,64 @@ describe.each(['ios', 'web'] as const)('reading intents (%s)', platform => {
       await expect(reader.send({ kind: 'next-chapter' })).resolves.toEqual({ status: 'done' })
       expect(routes.openChapter).toHaveBeenCalledWith(genesis, 2)
       expect(reader.tab()).toBe(tab)
+    })
+  })
+
+  describe('book introduction', () => {
+    const philemon = getBook(57)!
+    const onIntroduction = (data: Partial<BibleTab['data']> = {}) =>
+      createTab({
+        selectedBook: philemon,
+        selectedChapter: 1,
+        selectedVerse: 1,
+        bookIntro: true,
+        temp: { selectedBook: philemon, selectedChapter: 1, selectedVerse: 1, bookIntro: true },
+        ...data,
+      })
+
+    it('starts the book on its first chapter, out of the introduction', async () => {
+      const reader = setup({ platform, tab: onIntroduction() })
+
+      await expect(reader.send({ kind: 'open-chapter', chapter: 1 })).resolves.toEqual({
+        status: 'done',
+      })
+      expect(reader.tab().data).toMatchObject({ selectedBook: philemon, selectedChapter: 1 })
+      expect(reader.tab().data.bookIntro).toBeUndefined()
+      expect(reader.tab().data.temp.bookIntro).toBeUndefined()
+    })
+
+    it('starts the book whatever a plan or a focus holds, on « Commencer » or the next arrow', async () => {
+      const held = {
+        planPassage: { book: 57, startChapter: 1, endChapter: 1 },
+        contextDisplayMode: 'focused' as const,
+      }
+      for (const intent of [{ kind: 'open-chapter', chapter: 1 }, { kind: 'next-chapter' }]) {
+        const reader = setup({ platform, tab: onIntroduction(held) })
+        await expect(reader.send(intent)).resolves.toEqual({ status: 'done' })
+        expect(reader.tab().data.selectedChapter).toBe(1)
+        expect(reader.tab().data.bookIntro).toBeUndefined()
+      }
+    })
+
+    it('leaves the introduction through the route of a public Bible page', async () => {
+      const routes = createRoutes()
+      const tab = onIntroduction()
+      const reader = setup({ platform, tab, routes })
+
+      await expect(reader.send({ kind: 'open-chapter', chapter: 1 })).resolves.toEqual({
+        status: 'done',
+      })
+      expect(routes.openChapter).toHaveBeenCalledWith(philemon, 1)
+      expect(reader.tab()).toBe(tab)
+    })
+
+    it('reads the introduction again after a failure', async () => {
+      const reader = setup({ platform, tab: onIntroduction() })
+
+      await expect(reader.send({ kind: 'retry-book-introduction' })).resolves.toEqual({
+        status: 'done',
+      })
+      expect(reader.world.refetch).toHaveBeenCalledWith(['book-introduction', 57])
     })
   })
 

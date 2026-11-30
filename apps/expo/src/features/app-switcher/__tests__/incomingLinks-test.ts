@@ -11,6 +11,11 @@ jest.mock('~i18n', () => ({ __esModule: true, default: { t: (key: string) => key
 jest.mock('~state/tabs', () => ({
   getBibleContextDisplayMode: (data: { contextDisplayMode?: string; isReadOnly?: boolean }) =>
     data.contextDisplayMode ?? (data.isReadOnly ? 'focused' : 'fullChapter'),
+  isBookIntroduction: (data: {
+    bookIntro?: boolean
+    selectedChapter: number
+    selectedBook: { Numero: number }
+  }) => data.bookIntro === true && data.selectedChapter === 1 && data.selectedBook.Numero <= 66,
   getDefaultBibleTab: (version: string) => ({
     id: 'bible-default',
     isRemovable: true,
@@ -134,6 +139,13 @@ describe('createIncomingLinkTab', () => {
     expect(tab.data.strongMode).toBe('hidden')
   })
 
+  it('opens a Book introduction, named as the reader names it', () => {
+    const tab = tabFor('/bible/lsg/john/introduction') as BibleTab
+    expect(tab.data).toEqual(expect.objectContaining({ selectedChapter: 1, bookIntro: true }))
+    expect(tab.title).toBe('Jean · bookIntroduction.title')
+    expect(tabFor('/bible/lsg/john/1').title).not.toContain('bookIntroduction.title')
+  })
+
   it('gives each resource the data its route screen reads', () => {
     expect(tabFor('/strong/g26')).toEqual(
       expect.objectContaining({
@@ -176,6 +188,14 @@ describe('isSameTabContent', () => {
     const tab = tabFor('/bible/nasb2020/strong/jer/32/17') as BibleTab
     const parallel = { ...tab, data: { ...tab.data, parallelVersions: ['LSG' as const] } }
     expect(isSameTabContent(parallel, link)).toBe(false)
+  })
+
+  it('tells a Book introduction from its first chapter', () => {
+    const introduction = tabFor('/bible/lsg/john/introduction')
+    const firstChapter = tabFor('/bible/lsg/john/1')
+    expect(isSameTabContent(introduction, firstChapter)).toBe(false)
+    expect(isSameTabContent(firstChapter, introduction)).toBe(false)
+    expect(isSameTabContent(tabFor('/bible/lsg/john/introduction'), introduction)).toBe(true)
   })
 
   it('ignores where the reader scrolled in a whole chapter', () => {

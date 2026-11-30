@@ -49,6 +49,14 @@ describe('book introductions between books (ADR-0121)', () => {
     expect(shown(getAdjacentChapter(at(43, 1, true), 'next'))).toBe('43:1')
   })
 
+  it('holds an introduction only on the first chapter of its book', () => {
+    // A tab moved to John 5 by a build without introductions keeps the flag it had.
+    expect(isBookIntroduction(at(43, 5, true))).toBe(false)
+    expect(isBookIntroduction(at(43, 1, true))).toBe(true)
+    expect(shown(getAdjacentChapter(at(43, 5, true), 'next', undefined, on))).toBe('43:6')
+    expect(shown(getAdjacentChapter(at(43, 5, true), 'previous', undefined, on))).toBe('43:4')
+  })
+
   it('opens a position with or without the introduction, and clears it on the next chapter', () => {
     const data = {
       ...at(42, 24),

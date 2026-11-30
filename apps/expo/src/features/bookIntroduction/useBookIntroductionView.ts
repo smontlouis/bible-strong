@@ -45,7 +45,8 @@ export const useBookIntroductionView = (
   const query = useBookIntroduction(book.Numero, language, enabled)
   const portraitCatalog = useEntityPortraitCatalog()
   const localPortraitHashes = useEntityPortraitLocalHashes()
-  const { paintings } = useTimelinePaintings()
+  // The catalog of paintings is read again only while an introduction is shown.
+  const { paintings } = useTimelinePaintings({ refresh: enabled })
   const document = query.data ?? undefined
   const quote = document?.why.quote
   // Only the verses quoted, in the reader's Bible: a few verses, not their chapter.
@@ -93,13 +94,16 @@ export const useBookIntroductionView = (
     reflection: t('bookIntroduction.reflection'),
     askStrobi: t('bookIntroduction.askStrobi'),
     start: t('bookIntroduction.start', { chapter: `${bookName} 1` }),
-    retry: t('Réessayer'),
+    retry: t('bible.error.retry'),
     failed: t('bookIntroduction.failed'),
     missing: t('bookIntroduction.missing'),
   }
-  if (query.isPending) return { status: 'loading', labels, bookName }
-  if (query.isError) return { status: 'failed', labels, bookName }
-  if (!document) return { status: 'missing', labels, bookName }
+  const bookNumber = book.Numero
+  // A retry shows the page loading again, not the failure it answers.
+  if (query.isPending || (query.isError && query.isFetching))
+    return { status: 'loading', labels, bookName, book: bookNumber }
+  if (query.isError) return { status: 'failed', labels, bookName, book: bookNumber }
+  if (!document) return { status: 'missing', labels, bookName, book: bookNumber }
 
   const portrait = (uniqueName: string, size: 'w256' | 'w768' | 'w1254') => {
     const entry = portraitCatalog?.entities[uniqueName]

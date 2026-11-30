@@ -254,6 +254,50 @@ describe('tabGroupsFirestoreSync', () => {
     ])
   })
 
+  it('drops the introduction of a tab an older application moved to another chapter', () => {
+    const john = { Numero: 43, Nom: 'Jean', Chapitres: 21 }
+    const synced = (selectedChapter: number, tempChapter = selectedChapter): BibleTab => ({
+      ...makeBibleTab(),
+      data: {
+        ...makeBibleTab().data,
+        selectedBook: john,
+        selectedChapter,
+        bookIntro: true,
+        temp: {
+          selectedBook: john,
+          selectedChapter: tempChapter,
+          selectedVerse: 1,
+          bookIntro: true,
+        },
+      },
+    })
+    const hydrate = (tab: BibleTab) =>
+      hydrateTabGroup({
+        id: 'group-1',
+        name: 'Group',
+        isDefault: false,
+        tabs: [tab],
+        createdAt: 1,
+        updatedAt: 10,
+      }).tabs[0] as BibleTab
+
+    // Synced on John's introduction, then moved to John 5 by a build without introductions.
+    const moved = hydrate(synced(5))
+    expect(moved.data.bookIntro).toBeUndefined()
+    expect(moved.data.temp.bookIntro).toBeUndefined()
+    expect(moved.data.selectedChapter).toBe(5)
+
+    // Still on the introduction: it stays.
+    const kept = hydrate(synced(1))
+    expect(kept.data.bookIntro).toBe(true)
+    expect(kept.data.temp.bookIntro).toBe(true)
+
+    // The book selector left on another chapter keeps the tab's introduction.
+    const selector = hydrate(synced(1, 3))
+    expect(selector.data.bookIntro).toBe(true)
+    expect(selector.data.temp.bookIntro).toBeUndefined()
+  })
+
   it('clamps the local active tab index when the active tab was deleted remotely', () => {
     const local = makeGroup([makeTab('a'), makeTab('b'), makeTab('c')], 2)
     const remote: FirestoreTabGroup = {

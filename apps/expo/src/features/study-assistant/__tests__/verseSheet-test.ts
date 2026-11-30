@@ -1,6 +1,16 @@
 import { parseVerseSheet } from '@bible-strong/ai-contract/verse-sheet'
 import { decodeStudyIntent } from '~features/bible/readerIntent/study'
-import { fetchVerseSheet, verseSheetLanguage, verseSheetRange } from '../verseSheet'
+import { focusManager, onlineManager, QueryClient, QueryObserver } from '@tanstack/react-query'
+import {
+  draftBatcher,
+  fetchVerseSheet,
+  studyDocumentWriteQuery,
+  verseSheetLanguage,
+  verseSheetRange,
+  verseSheetStaleTime,
+  writeStudyDocument,
+  type VerseSheetResult,
+} from '../verseSheet'
 
 const mockFetch = jest.fn()
 jest.mock('expo/fetch', () => ({ fetch: (...args: unknown[]) => mockFetch(...args) }))
@@ -237,6 +247,9 @@ describe('fetchVerseSheet', () => {
     await expect(fetchVerseSheet(range, 'fr', new AbortController().signal)).resolves.toEqual({
       status: 'premium-required',
     })
+    // Strobi taking no writing for the moment says so, rather than a failure.
+    await expect(answer(409, 'RATE_LIMITED')).resolves.toEqual({ status: 'busy' })
+    await expect(answer(503, 'BUDGET_UNAVAILABLE')).resolves.toEqual({ status: 'busy' })
     await expect(answer(401, 'UNAUTHORIZED')).rejects.toThrow('SIGN_IN_REQUIRED')
     await expect(answer(502, 'SHEET_FAILED')).rejects.toThrow('SHEET_FAILED')
   })
@@ -248,5 +261,105 @@ describe('the reader intent', () => {
     expect(decodeStudyIntent({ kind: 'open-verse-sheet', range: 'x' })).toEqual({
       kind: 'open-verse-sheet',
     })
+  })
+})
+
+describe('a sheet another request is writing', () => {
+  const stored = { status: 'sheet', sheet: {}, cached: true } as unknown as VerseSheetResult
+  const signal = () => new AbortController().signal
+
+  it('is written by one request, then looked for with peeks until it is stored', async () => {
+    const fetchDocument = jest
+      .fn()
+      .mockResolvedValueOnce({ status: 'in-progress' })
+      .mockResolvedValueOnce({ status: 'missing', writable: true })
+      .mockResolvedValueOnce(stored)
+    await expect(
+      writeStudyDocument(fetchDocument, signal(), undefined, { pollMs: 1 })
+    ).resolves.toBe(stored)
+    expect(fetchDocument.mock.calls.map(call => Boolean(call[1].peek))).toEqual([false, true, true])
+  })
+
+  it('fails after the last peek instead of waiting for ever', async () => {
+    const fetchDocument = jest
+      .fn()
+      .mockResolvedValueOnce({ status: 'in-progress' })
+      .mockResolvedValue({ status: 'missing', writable: true })
+    await expect(
+      writeStudyDocument(fetchDocument, signal(), undefined, { pollMs: 1, polls: 3 })
+    ).rejects.toThrow('SHEET_FAILED')
+    expect(fetchDocument).toHaveBeenCalledTimes(4)
+  })
+
+  it('stops waiting when the sheet is closed', async () => {
+    const controller = new AbortController()
+    const fetchDocument = jest.fn().mockResolvedValue({ status: 'in-progress' })
+    const writing = writeStudyDocument(fetchDocument, controller.signal, undefined, {
+      pollMs: 60000,
+    })
+    await Promise.resolve()
+    controller.abort()
+    await expect(writing).rejects.toThrow('ABORTED')
+    expect(fetchDocument).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the writing query', () => {
+  afterEach(() => {
+    focusManager.setFocused(undefined)
+    onlineManager.setOnline(true)
+  })
+
+  it('asks for no new writing when the app comes back or the network returns', async () => {
+    const client = new QueryClient()
+    const write = jest.fn(async () => ({ status: 'missing', writable: true }) as VerseSheetResult)
+    const observer = new QueryObserver(client, studyDocumentWriteQuery(['write'], write))
+    const unsubscribe = observer.subscribe(() => {})
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(write).toHaveBeenCalledTimes(1)
+    focusManager.setFocused(false)
+    focusManager.setFocused(true)
+    onlineManager.setOnline(false)
+    onlineManager.setOnline(true)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(write).toHaveBeenCalledTimes(1)
+    unsubscribe()
+    client.clear()
+  })
+})
+
+describe('the drafts of a sheet being written', () => {
+  beforeEach(() => jest.useFakeTimers())
+  afterEach(() => jest.useRealTimers())
+
+  it('show the last draft a few times a second, and a restart at once', () => {
+    const shown: unknown[] = []
+    const drafts = draftBatcher<{ essential: string }>(draft => shown.push(draft), 100)
+    drafts.push({ essential: 'D' })
+    drafts.push({ essential: 'Di' })
+    drafts.push({ essential: 'Dieu' })
+    expect(shown).toEqual([])
+    jest.advanceTimersByTime(100)
+    expect(shown).toEqual([{ essential: 'Dieu' }])
+    drafts.push({ essential: 'Dieu a' })
+    drafts.push(null)
+    expect(shown).toEqual([{ essential: 'Dieu' }, null])
+    jest.advanceTimersByTime(200)
+    expect(shown).toEqual([{ essential: 'Dieu' }, null])
+    drafts.push({ essential: 'Dieu aime' })
+    drafts.cancel()
+    jest.advanceTimersByTime(200)
+    expect(shown).toHaveLength(2)
+  })
+})
+
+describe('how long a peek is used again', () => {
+  it('trusts a stored sheet for ever, a missing one this reader may have written a while', () => {
+    expect(verseSheetStaleTime({ status: 'sheet', sheet: {}, cached: true } as never)).toBe(
+      Infinity
+    )
+    expect(verseSheetStaleTime({ status: 'missing', writable: true })).toBe(30000)
+    // The reader may have taken Premium since.
+    expect(verseSheetStaleTime({ status: 'missing', writable: false })).toBe(0)
   })
 })

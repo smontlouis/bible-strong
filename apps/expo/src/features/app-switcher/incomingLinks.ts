@@ -22,7 +22,12 @@ import generateUUID from '~helpers/generateUUID'
 import type { StrongIdentity } from '~helpers/strongIdentities'
 import verseToReference from '~helpers/verseToReference'
 import i18n from '~i18n'
-import { getBibleContextDisplayMode, type TabGroup, type TabItem } from '~state/tabs'
+import {
+  getBibleContextDisplayMode,
+  isBookIntroduction,
+  type TabGroup,
+  type TabItem,
+} from '~state/tabs'
 
 /** The public resource an Incoming link names, when a Tab can show it. */
 export type IncomingLinkTarget =
@@ -102,11 +107,14 @@ export const createIncomingLinkTab = (target: IncomingLinkTarget): TabItem => {
       const input = bibleRouteInputFromPublicRoute(target.route)
       return {
         ...createBibleRouteTab(input),
-        title: verseToReference({
-          bookNum: target.route.book.Numero,
-          chapterNum: target.route.chapter,
-          ...(input.focusVerses ? { verses: input.focusVerses } : {}),
-        }),
+        // « Jean · Introduction », as the reader's header names it (ADR-0121).
+        title: target.route.bookIntro
+          ? `${i18n.t(target.route.book.Nom)} · ${i18n.t('bookIntroduction.title')}`
+          : verseToReference({
+              bookNum: target.route.book.Numero,
+              chapterNum: target.route.chapter,
+              ...(input.focusVerses ? { verses: input.focusVerses } : {}),
+            }),
       }
     }
     case 'strong':
@@ -194,6 +202,8 @@ export const isSameTabContent = (left: TabItem, right: TabItem): boolean => {
       a.selectedVersion === b.selectedVersion &&
       a.selectedBook.Numero === b.selectedBook.Numero &&
       a.selectedChapter === b.selectedChapter &&
+      // A Book introduction is not its first chapter.
+      isBookIntroduction(a) === isBookIntroduction(b) &&
       displayMode === getBibleContextDisplayMode(b) &&
       (displayMode === 'fullChapter' ||
         versesSignature(a.focusVerses) === versesSignature(b.focusVerses)) &&

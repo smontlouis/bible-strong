@@ -4,6 +4,7 @@ import {
   bibleVersification,
   convertVerse,
   isPsalmTitleVerse,
+  lastVerseOfChapter,
 } from '@bible-strong/resource-domain/versification'
 import { loadInstalledChapterIntro } from '~features/resources/chapterIntroductionsLocal'
 import { fetchStudyDocument, type StudyDocumentKind, type StudyDocumentResult } from './verseSheet'
@@ -72,9 +73,12 @@ export const chapterIntroQueryKey = (
 export const chapterIntroWriteKey = (target: IntroChapter, language: VerseSheetLanguage) =>
   [...chapterIntroQueryKey(target, language), 'write'] as const
 
+const introChapters = new Map<string, IntroChapter | undefined>()
+
 /**
- * The `org` chapter whose introduction a chapter of the reader's Bible shows: the one its first
- * verse belongs to. KJV Malachi 4 shows the introduction of org Malachi 3.
+ * The `org` chapter whose introduction a chapter of the reader's Bible shows: the one that holds
+ * most of its verses, the chapter of its first verse when two hold as many. KJV Malachi 4 shows
+ * the introduction of org Malachi 3, KJV Exodus 8 (4 verses in org 7, 28 in org 8) that of org 8.
  */
 export function introChapter(
   book: number,
@@ -82,8 +86,28 @@ export function introChapter(
   version: string
 ): IntroChapter | undefined {
   const numbering = bibleVersification(version) ?? 'org'
-  const first = convertVerse(numbering, 'org', { book, chapter, verse: 1 }).verses[0]
-  return first ? { book, chapter: first.chapter } : undefined
+  const key = `${numbering}:${book}:${chapter}`
+  if (introChapters.has(key)) return introChapters.get(key)
+  const last = lastVerseOfChapter(numbering, book, chapter) ?? 0
+  // Insertion order puts the first verse's chapter first, which wins a tie.
+  const counts = new Map<number, number>()
+  for (let verse = 1; verse <= last; verse++) {
+    const chapters = new Set(
+      convertVerse(numbering, 'org', { book, chapter, verse }).verses.flatMap(ref =>
+        ref.book === book ? [ref.chapter] : []
+      )
+    )
+    for (const held of chapters) counts.set(held, (counts.get(held) ?? 0) + 1)
+  }
+  let found: IntroChapter | undefined
+  let most = 0
+  for (const [held, count] of counts)
+    if (count > most) {
+      most = count
+      found = { book, chapter: held }
+    }
+  introChapters.set(key, found)
+  return found
 }
 
 /**
@@ -112,4 +136,35 @@ export function movementPlace(
     label:
       place.chapter === readerChapter ? String(place.verse) : `${place.chapter}:${place.verse}`,
   }
+}
+
+/**
+ * The last verse of a moment in the reader's Bible: the verse before the next moment when it
+ * begins in the same chapter, else the end of the introduced chapter, as far as it runs in the
+ * chapter where the moment begins. A moment of org Exodus 7 that begins at KJV 8:1 ends at 8:4.
+ */
+export function movementEnd(
+  book: number,
+  target: IntroChapter,
+  place: { chapter: number; verse: number },
+  next: { chapter: number; verse: number } | undefined,
+  version: string
+): number {
+  if (next && next.chapter === place.chapter && next.verse > place.verse) return next.verse - 1
+  const numbering = bibleVersification(version) ?? 'org'
+  const readerLast = lastVerseOfChapter(numbering, book, place.chapter) ?? place.verse
+  const orgLast = lastVerseOfChapter('org', book, target.chapter)
+  const end = orgLast
+    ? convertVerse('org', numbering, { book, chapter: target.chapter, verse: orgLast }).verses.at(
+        -1
+      )
+    : undefined
+  const last = !end
+    ? readerLast
+    : end.chapter === place.chapter
+      ? end.verse
+      : end.chapter > place.chapter
+        ? readerLast
+        : place.verse
+  return Math.max(place.verse, last)
 }

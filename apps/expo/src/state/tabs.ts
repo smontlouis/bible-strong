@@ -41,6 +41,7 @@ import { setSelectedVersesVersion } from './bibleSelectionVersion'
 import {
   clearVerseSelection,
   getAdjacentChapter,
+  isBookIntroduction,
   openAdjacentChapter,
   selectVerse,
   setParallelColumnVersion,
@@ -76,7 +77,7 @@ export type BibleContextDisplayMode = 'focused' | 'fullChapter'
 
 export { getSelectedVersesVersion } from './bibleSelectionVersion'
 
-export { getBibleContextDisplayMode } from './bibleTabRecipes'
+export { getBibleContextDisplayMode, isBookIntroduction } from './bibleTabRecipes'
 
 /** A reading-plan passage: one book, from a first to a last chapter. */
 export type BiblePlanPassage = {
@@ -1068,7 +1069,8 @@ export const useBibleTabActions = (tabAtom: PrimitiveAtom<BibleTab>) => {
         draft.data.temp.selectedBook = draft.data.selectedBook
         draft.data.temp.selectedChapter = draft.data.selectedChapter
         draft.data.temp.selectedVerse = draft.data.selectedVerse
-        if (draft.data.bookIntro) draft.data.temp.bookIntro = true
+        // A flag an older build left on another chapter is no introduction.
+        if (isBookIntroduction(draft.data)) draft.data.temp.bookIntro = true
         else delete draft.data.temp.bookIntro
       })
     )

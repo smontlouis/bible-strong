@@ -502,6 +502,7 @@ export const BibleDOMWrapper = ({
       psalm: translateForReading('Psaume', version),
       originalTitle: getOriginalBookTitle(book.Numero, version),
       introduction: chapterIntroduction,
+      introductionLabel: chapterIntroduction ? t('chapterIntro.accessibilityLabel') : undefined,
     },
   }
   const chapterEntityTranslations = {

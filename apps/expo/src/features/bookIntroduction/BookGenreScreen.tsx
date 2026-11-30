@@ -14,13 +14,20 @@ import { STUDY_CARD_INSET, StudyCardBody, StudyRowsCard } from '~common/ui/Study
 import Text from '~common/ui/Text'
 import { buildPublicBiblePath } from '~features/bible/publicBibleRoutes'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
+import { resourceFailureFromAccessError } from '~features/resources/resourceFailure'
+import { versions } from '~helpers/bibleVersions'
 import { IS_FORM_SHEET } from '~helpers/constants'
+import { getDefaultBibleVersion } from '~helpers/languageUtils'
 import useLanguage from '~helpers/useLanguage'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import { useBookIntroduction } from './useBookIntroduction'
 
 const firstString = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value
+
+/** The Bible the introductions open in: the one named, if the app knows it, else the default. */
+export const resolveBookGenreVersion = (version: string | undefined, language: 'fr' | 'en') =>
+  version && versions[version] ? version : getDefaultBibleVersion(language)
 
 /**
  * The page of a book's genre (« Lettre de Paul »), opened from its Book introduction (ADR-0121):
@@ -33,15 +40,30 @@ export default function BookGenreScreen() {
   const router = useRouter()
   const params = useLocalSearchParams<{ book?: string; version?: string }>()
   const book = Number(firstString(params.book))
-  const version = firstString(params.version) || 'LSG'
   const language = useLanguage() === 'fr' ? 'fr' : 'en'
+  const version = resolveBookGenreVersion(firstString(params.version), language)
   const valid = Number.isInteger(book) && book >= 1 && book <= 66
   const query = useBookIntroduction(valid ? book : 1, language, valid)
   const hasBackButton = useCanGoBackInStack()
   const bottomInset = usePageBottomInset()
   const genre = query.data?.genre
 
-  if (valid && query.isPending) return <Loading />
+  // A retry shows the page loading again, not the failure it answers.
+  if (valid && (query.isPending || (query.isError && query.isFetching))) return <Loading />
+  if (valid && query.isError) {
+    const failure = resourceFailureFromAccessError(query.error)
+    return (
+      <ResourceUnavailableView
+        title={t('bookGenre.unavailable')}
+        failure={
+          failure.recoveries.includes('retry')
+            ? failure
+            : { ...failure, recoveries: ['retry', ...failure.recoveries] }
+        }
+        onRetry={() => void query.refetch()}
+      />
+    )
+  }
   if (!genre) {
     return (
       <ResourceUnavailableView
@@ -97,9 +119,7 @@ export default function BookGenreScreen() {
                 <StudyRowsCard>
                   {genre.views.map(view => (
                     <StudyCardBody key={view.claim} className="gap-[4px]">
-                      <Text className="text-[15px] font-semibold leading-[22px]">
-                        {view.claim}
-                      </Text>
+                      <Text className="text-[15px] font-semibold leading-[22px]">{view.claim}</Text>
                       <Text className="text-[14px] text-grey leading-[21px]">{view.grounds}</Text>
                     </StudyCardBody>
                   ))}
@@ -109,10 +129,9 @@ export default function BookGenreScreen() {
 
             <Box>
               <ListSectionTitle>
-                {t(
-                  genre.books.length === 1 ? 'bookGenre.books_one' : 'bookGenre.books_other',
-                  { count: genre.books.length }
-                )}
+                {t(genre.books.length === 1 ? 'bookGenre.books_one' : 'bookGenre.books_other', {
+                  count: genre.books.length,
+                })}
               </ListSectionTitle>
               <StudyRowsCard inset={STUDY_CARD_INSET}>
                 {genre.books.map(number => {
@@ -129,7 +148,9 @@ export default function BookGenreScreen() {
                     >
                       <Text
                         className={
-                          isCurrent ? 'flex-[1] text-[15px] text-link font-semibold' : 'flex-[1] text-[15px]'
+                          isCurrent
+                            ? 'flex-[1] text-[15px] text-link font-semibold'
+                            : 'flex-[1] text-[15px]'
                         }
                       >
                         {t(books[number - 1]!.Nom)}

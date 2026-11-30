@@ -23,10 +23,12 @@ const Pill = styled('button')({
 
 /**
  * A door to something Strobi wrote, in the Bible text: its still head with a face of its own,
- * then one word, in a pill. `background` is a ground that stands out from where it sits.
+ * then one word, in a pill. `background` is a ground that stands out from where it sits;
+ * `accessibilityLabel` names the door in full, the word alone being vague.
  */
 export default function StrobiPill({
   label,
+  accessibilityLabel,
   face,
   lookAt,
   background,
@@ -34,6 +36,7 @@ export default function StrobiPill({
   onClick,
 }: {
   label: string
+  accessibilityLabel?: string
   face: string
   lookAt?: readonly [number, number]
   background: string
@@ -41,7 +44,12 @@ export default function StrobiPill({
   onClick: () => void
 }) {
   return (
-    <Pill type="button" onClick={onClick} style={{ background, color }}>
+    <Pill
+      type="button"
+      aria-label={accessibilityLabel}
+      onClick={onClick}
+      style={{ background, color }}
+    >
       <StrobiAvatar animation="idle" size={28} face={face} lookAt={lookAt ?? null} still />
       {label}
     </Pill>
