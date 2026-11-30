@@ -415,7 +415,9 @@ export default function BibleIntroductionPage({ page }: { page: BibleIntroductio
                             loading="lazy"
                           />
                         )}
-                        <span className="font-serif">{event.title}</span>
+                        <span className="bible-intro__event-title font-semibold">
+                          {event.title}
+                        </span>
                       </SiteLink>
                       <ChapterChip chapter={event.chapter} />
                     </div>

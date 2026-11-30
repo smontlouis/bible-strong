@@ -581,7 +581,7 @@ a.bible-intro__stage:hover .font-semibold {
   background: var(--resource-accent-soft);
 }
 
-.bible-intro__event-link:hover .font-serif {
+.bible-intro__event-link:hover .bible-intro__event-title {
   color: var(--resource-accent-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -596,7 +596,7 @@ a.bible-intro__stage:hover .font-semibold {
   aspect-ratio: 16 / 10;
 }
 
-.bible-intro__event--first .bible-intro__event-link .font-serif {
+.bible-intro__event--first .bible-intro__event-link .bible-intro__event-title {
   padding: 0 4px;
   font-size: 1.1rem;
 }
@@ -653,7 +653,7 @@ a.bible-intro__stage:hover .font-semibold {
     align-items: start;
   }
 
-  .bible-intro__event-link .font-serif {
+  .bible-intro__event-link .bible-intro__event-title {
     padding-top: 2px;
   }
 

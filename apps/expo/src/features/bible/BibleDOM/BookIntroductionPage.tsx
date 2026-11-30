@@ -91,9 +91,10 @@ const Heading = ({ settings, children }: RootStyles & { children: ReactNode }) =
   <h2
     style={{
       margin: '0 0 14px',
-      fontFamily: settings.fontFamily,
-      fontWeight: 400,
-      fontSize: scaleFontSize(24, settings.fontSizeScale),
+      // Titles are set in the interface face; only running text is in the reading font.
+      fontFamily: INTERFACE_FONT,
+      fontWeight: 700,
+      fontSize: scaleFontSize(21, settings.fontSizeScale),
       lineHeight: 1.25,
       color: settings.colors[settings.theme].default,
     }}
@@ -910,9 +911,7 @@ const TimelineYear = ({
         {main}
       </b>
       {era && (
-        <small
-          style={{ fontFamily: INTERFACE_FONT, fontSize: inline ? 16 : 15, fontWeight: 600 }}
-        >
+        <small style={{ fontFamily: INTERFACE_FONT, fontSize: inline ? 16 : 15, fontWeight: 600 }}>
           {era}
         </small>
       )}
@@ -1217,7 +1216,8 @@ function Timeline({
                   >
                     <span
                       style={{
-                        fontFamily: settings.fontFamily,
+                        fontFamily: INTERFACE_FONT,
+                        fontWeight: 600,
                         fontSize: isFirst ? 17 : 15,
                         lineHeight: 1.35,
                       }}
