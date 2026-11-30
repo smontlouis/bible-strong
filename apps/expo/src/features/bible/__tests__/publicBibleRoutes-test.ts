@@ -11,6 +11,19 @@ jest.mock('~helpers/bibleVersions', () => ({
 }))
 
 describe('public Bible routes', () => {
+  it('parses and builds the introduction of a book (ADR-0121)', () => {
+    const route = parsePublicBibleRoute(['lsg', 'jean', 'introduction'])
+    expect(route).toEqual({
+      version: 'LSG',
+      presentation: 'text',
+      book: getBook(43),
+      chapter: 1,
+      bookIntro: true,
+    })
+    expect(route && buildPublicBiblePath(route)).toBe('/bible/lsg/john/introduction')
+    expect(parsePublicBibleRoute(['lsg', 'john', 'introduction', '3'])).toBeUndefined()
+  })
+
   it('parses an OSIS chapter route', () => {
     expect(parsePublicBibleRoute(['lsg', 'john', '3'])).toEqual({
       version: 'LSG',

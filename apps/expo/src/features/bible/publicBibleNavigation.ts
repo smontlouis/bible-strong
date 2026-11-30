@@ -25,11 +25,27 @@ export const createPublicBibleNavigation = (
   current: PublicBibleRoute,
   router: PublicBibleRouter
 ): BibleRouteNavigationAdapter => ({
-  openChapter: (book, chapter) => {
-    router.push(buildPublicBiblePath({ ...current, book, chapter, passage: undefined }))
+  openChapter: (book, chapter, options) => {
+    router.push(
+      buildPublicBiblePath({
+        ...current,
+        book,
+        chapter,
+        passage: undefined,
+        bookIntro: options?.bookIntro,
+      })
+    )
   },
-  replaceWithChapter: (book, chapter) => {
-    router.replace(buildPublicBiblePath({ ...current, book, chapter, passage: undefined }))
+  replaceWithChapter: (book, chapter, options) => {
+    router.replace(
+      buildPublicBiblePath({
+        ...current,
+        book,
+        chapter,
+        passage: undefined,
+        bookIntro: options?.bookIntro,
+      })
+    )
   },
   changeVersion: (version, options) => {
     if (options?.interlinear && isPublicBiblePresentationSupported(version, 'interlinear')) {

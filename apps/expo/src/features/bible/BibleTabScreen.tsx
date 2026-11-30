@@ -128,6 +128,12 @@ const BibleTabScreen = ({
           draft.data.interlinearMode = resolvedData.interlinearMode
           draft.data.interlinearLocale = resolvedData.interlinearLocale
           draft.data.parallelVersions = resolvedData.parallelVersions
+          // An introduction stays where its book stays (ADR-0121).
+          if (
+            resolvedData.selectedBook.Numero !== draft.data.selectedBook.Numero ||
+            resolvedData.selectedChapter !== draft.data.selectedChapter
+          )
+            delete draft.data.bookIntro
           draft.data.selectedBook = resolvedData.selectedBook
           draft.data.selectedChapter = resolvedData.selectedChapter
           draft.data.selectedVerse = resolvedData.selectedVerse
@@ -135,6 +141,7 @@ const BibleTabScreen = ({
             selectedBook: resolvedData.selectedBook,
             selectedChapter: resolvedData.selectedChapter,
             selectedVerse: resolvedData.selectedVerse,
+            ...(draft.data.bookIntro ? { bookIntro: true } : {}),
           }
         })
       )

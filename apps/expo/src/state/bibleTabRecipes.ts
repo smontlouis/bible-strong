@@ -16,7 +16,15 @@ import type { BibleContextDisplayMode, BibleTab, VersionCode } from './tabs'
  */
 type BibleTabData = BibleTab['data']
 
-export type BibleChapterLocation = { book: Book; chapter: number }
+export type BibleChapterLocation = { book: Book; chapter: number; bookIntro?: boolean }
+
+/** The books that have an introduction: those of the 66-book canon. */
+export const hasBookIntroduction = (book: Pick<Book, 'Numero'>) =>
+  book.Numero >= 1 && book.Numero <= 66
+
+/** The reader shows a Book introduction, before the first chapter of its book (ADR-0121). */
+export const isBookIntroduction = (data: Pick<BibleTabData, 'bookIntro' | 'selectedBook'>) =>
+  data.bookIntro === true && hasBookIntroduction(data.selectedBook)
 
 export const getBibleContextDisplayMode = (data: {
   contextDisplayMode?: BibleContextDisplayMode
@@ -24,11 +32,17 @@ export const getBibleContextDisplayMode = (data: {
 }): BibleContextDisplayMode =>
   data.contextDisplayMode ?? (data.isReadOnly ? 'focused' : 'fullChapter')
 
-/** The chapter before or after the one on screen, among those the version holds. */
+/**
+ * The position before or after the one on screen, among the chapters the version holds. With
+ * `bookIntroductions`, the introduction of a book stands between the last chapter of the book
+ * before and its first chapter: Luke 24, then the introduction of John, then John 1 (ADR-0121).
+ * The chapter lists themselves never hold it, so audio goes on from Luke 24 to John 1.
+ */
 export const getAdjacentChapter = (
-  data: Pick<BibleTabData, 'selectedBook' | 'selectedChapter' | 'selectedVersion'>,
+  data: Pick<BibleTabData, 'selectedBook' | 'selectedChapter' | 'selectedVersion' | 'bookIntro'>,
   direction: 'previous' | 'next',
-  coverage?: BibleVersionCoverage
+  coverage?: BibleVersionCoverage,
+  { bookIntroductions = false }: { bookIntroductions?: boolean } = {}
 ): BibleChapterLocation | undefined => {
   const canonId = resolveBibleCoverageCanonId(
     coverage,
@@ -36,22 +50,44 @@ export const getAdjacentChapter = (
   )
   const getLocation =
     direction === 'next' ? getNextAvailableChapterLocation : getPreviousAvailableChapterLocation
-  return getLocation(data.selectedBook, data.selectedChapter, coverage, canonId) ?? undefined
+  const step = () =>
+    getLocation(data.selectedBook, data.selectedChapter, coverage, canonId) ?? undefined
+  // On an introduction, its book's first chapter is next; before it comes the book before.
+  if (isBookIntroduction(data)) {
+    return direction === 'next'
+      ? { book: data.selectedBook, chapter: data.selectedChapter }
+      : step()
+  }
+  const target = step()
+  if (!bookIntroductions) return target
+  const introduction = { book: data.selectedBook, chapter: data.selectedChapter, bookIntro: true }
+  if (direction === 'previous') {
+    const leavesTheBook = !target || target.book.Numero !== data.selectedBook.Numero
+    return leavesTheBook && hasBookIntroduction(data.selectedBook) ? introduction : target
+  }
+  return target &&
+    target.book.Numero !== data.selectedBook.Numero &&
+    hasBookIntroduction(target.book)
+    ? { ...target, bookIntro: true }
+    : target
 }
 
 /** A chapter reached from the one before or after opens at its first verse, out of any focus. */
 export const openAdjacentChapter = (
   data: BibleTabData,
-  { book, chapter }: BibleChapterLocation
+  { book, chapter, bookIntro }: BibleChapterLocation
 ) => {
   data.selectedBook = book
   data.selectedChapter = chapter
   data.selectedVerse = 1
   data.focusVerses = undefined
+  if (bookIntro) data.bookIntro = true
+  else delete data.bookIntro
   data.temp = {
     selectedBook: book,
     selectedChapter: chapter,
     selectedVerse: 1,
+    ...(bookIntro ? { bookIntro: true } : {}),
   }
 }
 

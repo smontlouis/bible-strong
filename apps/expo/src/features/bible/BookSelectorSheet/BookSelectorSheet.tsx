@@ -78,6 +78,7 @@ const BookSelectorSheet = ({ sheetRef }: BookSelectorSheetProps) => {
     actions: bookSelectorActions,
     data: bookSelectorData,
     coverage: providedCoverage,
+    bookIntroductions,
   } = bookSelectorState
   const openInNewTab = useOpenInNewTab()
   const verseSheetRef = useRef<SheetRef>(null)
@@ -105,6 +106,38 @@ const BookSelectorSheet = ({ sheetRef }: BookSelectorSheetProps) => {
     const handleSelection = (event: SelectionEvent) => {
       const { type, book, chapter } = event
       if (!bookSelectorActions || !bookSelectorData) {
+        return
+      }
+      // The « i » before the chapters opens the book's introduction (ADR-0121).
+      if (chapter === 0) {
+        sheetRef.current?.dismiss()
+        if (type === 'select') {
+          bookSelectorActions.setTempSelectedBook(book)
+          bookSelectorActions.setTempSelectedBookIntro()
+          bookSelectorActions.validateTempSelected()
+          return
+        }
+        if (openInNewTabTimer) clearTimeout(openInNewTabTimer)
+        openInNewTabTimer = setTimeout(() => {
+          openInNewTab(
+            {
+              id: `bible-${generateUUID()}`,
+              title: t('tabs.new'),
+              isRemovable: true,
+              type: 'bible',
+              data: {
+                ...bookSelectorData,
+                ...chapterReading,
+                selectionMode: bookSelectorData?.selectionMode || 'list',
+                selectedBook: book,
+                selectedChapter: 1,
+                selectedVerse: 1,
+                bookIntro: true,
+              },
+            },
+            { autoRedirect: true }
+          )
+        }, 200)
         return
       }
 
@@ -140,6 +173,7 @@ const BookSelectorSheet = ({ sheetRef }: BookSelectorSheetProps) => {
                 selectedBook: book,
                 selectedChapter: chapter,
                 selectedVerse: 1,
+                bookIntro: undefined,
               },
             },
             { autoRedirect: true }
@@ -362,6 +396,7 @@ const BookSelectorSheet = ({ sheetRef }: BookSelectorSheetProps) => {
           initialScrollOffset={initialScrollOffset}
           expandedBook={expandedBook}
           bookSelectorData={bookSelectorData}
+          bookIntroductions={Boolean(bookIntroductions)}
           flatListRef={flatListRef}
           listMetrics={listMetrics}
           chaptersByBook={coverageData?.chaptersByBook}

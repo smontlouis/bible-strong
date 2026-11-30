@@ -98,6 +98,11 @@ export interface BibleTab extends TabBase {
     selectedBook: Book
     selectedChapter: number
     selectedVerse: number
+    /**
+     * The reader shows the introduction of the selected book, before its first chapter (ADR-0121).
+     * `selectedChapter` stays the first chapter, so a build without introductions opens it.
+     */
+    bookIntro?: boolean
     parallelVersions: VersionCode[]
     /** Parallel reading: the Strong and interlinear modes of each parallel version, by position. */
     parallelTextModes?: BibleColumnTextModes[]
@@ -105,6 +110,8 @@ export interface BibleTab extends TabBase {
       selectedBook: Book
       selectedChapter: number
       selectedVerse: number
+      /** The book selector chose the introduction of `selectedBook`. */
+      bookIntro?: boolean
     }
     selectedVerses: SelectedVerses
     /** Parallel reading: the version the verses were selected in. Absent: the main version. */
@@ -941,6 +948,7 @@ export const useBibleTabActions = (tabAtom: PrimitiveAtom<BibleTab>) => {
     setBibleTab(
       produce(draft => {
         draft.data.selectedBook = selectedBook
+        delete draft.data.bookIntro
       })
     )
 
@@ -948,6 +956,7 @@ export const useBibleTabActions = (tabAtom: PrimitiveAtom<BibleTab>) => {
     setBibleTab(
       produce(draft => {
         draft.data.selectedChapter = selectedChapter
+        delete draft.data.bookIntro
       })
     )
 
@@ -1032,6 +1041,17 @@ export const useBibleTabActions = (tabAtom: PrimitiveAtom<BibleTab>) => {
     setBibleTab(
       produce(draft => {
         draft.data.temp.selectedChapter = selectedChapter
+        delete draft.data.temp.bookIntro
+      })
+    )
+
+  /** The book selector chose the introduction of the book it shows (ADR-0121). */
+  const setTempSelectedBookIntro = () =>
+    setBibleTab(
+      produce(draft => {
+        draft.data.temp.selectedChapter = 1
+        draft.data.temp.selectedVerse = 1
+        draft.data.temp.bookIntro = true
       })
     )
 
@@ -1048,19 +1068,27 @@ export const useBibleTabActions = (tabAtom: PrimitiveAtom<BibleTab>) => {
         draft.data.temp.selectedBook = draft.data.selectedBook
         draft.data.temp.selectedChapter = draft.data.selectedChapter
         draft.data.temp.selectedVerse = draft.data.selectedVerse
+        if (draft.data.bookIntro) draft.data.temp.bookIntro = true
+        else delete draft.data.temp.bookIntro
       })
     )
 
   const validateTempSelected = () => {
     if (routeNavigation) {
       const current = getDefaultStore().get(tabAtom).data.temp
-      return routeNavigation.openChapter(current.selectedBook, current.selectedChapter)
+      return current.bookIntro
+        ? routeNavigation.openChapter(current.selectedBook, current.selectedChapter, {
+            bookIntro: true,
+          })
+        : routeNavigation.openChapter(current.selectedBook, current.selectedChapter)
     }
     setBibleTab(
       produce(draft => {
         draft.data.selectedBook = draft.data.temp.selectedBook
         draft.data.selectedChapter = draft.data.temp.selectedChapter
         draft.data.selectedVerse = draft.data.temp.selectedVerse
+        if (draft.data.temp.bookIntro) draft.data.bookIntro = true
+        else delete draft.data.bookIntro
         Object.assign(draft.data, chapterReading)
       })
     )
@@ -1200,24 +1228,40 @@ export const useBibleTabActions = (tabAtom: PrimitiveAtom<BibleTab>) => {
       })
     )
 
-  const goToAdjacentChapter = (direction: 'previous' | 'next', coverage?: BibleVersionCoverage) => {
+  const goToAdjacentChapter = (
+    direction: 'previous' | 'next',
+    coverage?: BibleVersionCoverage,
+    options?: { bookIntroductions?: boolean }
+  ) => {
     if (routeNavigation) {
-      const target = getAdjacentChapter(getDefaultStore().get(tabAtom).data, direction, coverage)
-      if (target) routeNavigation.openChapter(target.book, target.chapter)
+      const target = getAdjacentChapter(
+        getDefaultStore().get(tabAtom).data,
+        direction,
+        coverage,
+        options
+      )
+      if (target?.bookIntro)
+        routeNavigation.openChapter(target.book, target.chapter, { bookIntro: true })
+      else if (target) routeNavigation.openChapter(target.book, target.chapter)
       return
     }
     setBibleTab(
       produce(draft => {
-        const target = getAdjacentChapter(draft.data, direction, coverage)
+        const target = getAdjacentChapter(draft.data, direction, coverage, options)
         if (target) openAdjacentChapter(draft.data, target)
       })
     )
   }
 
-  const goToPrevChapter = (coverage?: BibleVersionCoverage) =>
-    goToAdjacentChapter('previous', coverage)
+  const goToPrevChapter = (
+    coverage?: BibleVersionCoverage,
+    options?: { bookIntroductions?: boolean }
+  ) => goToAdjacentChapter('previous', coverage, options)
 
-  const goToNextChapter = (coverage?: BibleVersionCoverage) => goToAdjacentChapter('next', coverage)
+  const goToNextChapter = (
+    coverage?: BibleVersionCoverage,
+    options?: { bookIntroductions?: boolean }
+  ) => goToAdjacentChapter('next', coverage, options)
 
   const goToChapter = ({ book, chapter }: { book: Book; chapter: number }) => {
     if (routeNavigation) return routeNavigation.openChapter(book, chapter)
@@ -1226,6 +1270,7 @@ export const useBibleTabActions = (tabAtom: PrimitiveAtom<BibleTab>) => {
         draft.data.selectedBook = book
         draft.data.selectedChapter = chapter
         draft.data.selectedVerse = 1
+        delete draft.data.bookIntro
         draft.data.temp = {
           selectedBook: book,
           selectedChapter: 1,
@@ -1252,6 +1297,7 @@ export const useBibleTabActions = (tabAtom: PrimitiveAtom<BibleTab>) => {
         draft.data.selectedBook = selected.book
         draft.data.selectedChapter = selected.chapter
         draft.data.selectedVerse = selected.verse
+        delete draft.data.bookIntro
       })
     )
   }
@@ -1272,6 +1318,7 @@ export const useBibleTabActions = (tabAtom: PrimitiveAtom<BibleTab>) => {
 
     setTempSelectedBook,
     setTempSelectedChapter,
+    setTempSelectedBookIntro,
     setTempSelectedVerse,
     resetTempSelected,
     validateTempSelected,

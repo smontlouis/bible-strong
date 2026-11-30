@@ -24,7 +24,11 @@ export type PublicBibleRoute = {
   chapter: number
   passage?: PublicBiblePassage
   glossLanguage?: 'fr' | 'en'
+  /** The introduction of the book, before its first chapter: `…/john/introduction` (ADR-0121). */
+  bookIntro?: boolean
 }
+
+const BOOK_INTRODUCTION_SEGMENT = 'introduction'
 
 // The direct interlinear names the language of its glosses in the path (ADR-0053).
 const DEFAULT_INTERLINEAR_LANGUAGE = 'fr'
@@ -146,6 +150,21 @@ export const parsePublicBibleRoute = (
   if (segments.length < position + 2 || segments.length > position + 3) return undefined
 
   const book = booksByAlias.get(normalizeSlug(segments[position] ?? ''))
+  if (
+    book &&
+    segments[position + 1] === BOOK_INTRODUCTION_SEGMENT &&
+    segments.length === position + 2 &&
+    book.Numero <= 66
+  ) {
+    return {
+      version,
+      presentation,
+      book,
+      chapter: 1,
+      bookIntro: true,
+      ...(interlinearLanguage ? { glossLanguage: interlinearLanguage } : {}),
+    }
+  }
   const chapter = parsePositiveInteger(segments[position + 1])
   if (!book || !chapter || chapter > book.Chapitres) return undefined
 
@@ -176,6 +195,7 @@ export const buildPublicBiblePath = ({
   chapter,
   passage,
   glossLanguage,
+  bookIntro,
 }: PublicBibleRoute): string => {
   const bookSlug = bookSlugsById.get(book.Numero)
   if (
@@ -195,8 +215,9 @@ export const buildPublicBiblePath = ({
     ...(presentation === 'text' ? [] : [presentation]),
     ...(presentation === 'interlinear' ? [glossLanguage ?? DEFAULT_INTERLINEAR_LANGUAGE] : []),
     bookSlug,
-    String(chapter),
+    bookIntro ? BOOK_INTRODUCTION_SEGMENT : String(chapter),
   ]
+  if (bookIntro) return `/${segments.join('/')}`
   if (passage) {
     const { startVerse, endVerse } = passage
     if (

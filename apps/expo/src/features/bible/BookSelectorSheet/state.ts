@@ -5,4 +5,6 @@ export const bookSelectorDataAtom = atom<{
   actions?: BibleTabActions
   data?: BibleTab['data']
   coverage?: BibleVersionCoverage
+  /** The Bible reader offers each book's introduction before its chapters (ADR-0121). */
+  bookIntroductions?: boolean
 }>({})

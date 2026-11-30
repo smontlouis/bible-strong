@@ -47,6 +47,7 @@ const ORIGINS: readonly OpenOrigin[] = [
   'focus-study',
   'inline-commentary',
   'passage-media',
+  'book-introduction',
 ]
 
 /** Only YouTube is a passage media source the reader leaves for. */
@@ -184,6 +185,8 @@ const decodeTarget = (value: unknown): OpenTarget | undefined => {
     }
     case 'media-source':
       return isText(value.url) ? { kind: value.kind, url: value.url } : undefined
+    case 'timeline-event':
+      return isText(value.slug) ? { kind: value.kind, slug: value.slug } : undefined
     case 'verse-resource':
       return value.resource === 'strong'
         ? { kind: value.kind, resource: value.resource }
@@ -563,6 +566,9 @@ export const applyOpenIntent = async (intent: OpenIntent, context: OpenContext) 
       return
     case 'tag':
       world.navigate({ pathname: '/tag', params: { tagId: target.tagId } })
+      return
+    case 'timeline-event':
+      world.navigate({ pathname: '/event', params: { slug: target.slug } })
       return
     case 'pericopes':
       world.navigate({

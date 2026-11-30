@@ -30,6 +30,7 @@ export const SET_DEFAULT_STRONG_BIBLE_VERSION = 'user/SET_DEFAULT_STRONG_BIBLE_V
 export const SET_SETTINGS_RED_WORDS_DISPLAY = 'user/SET_SETTINGS_RED_WORDS_DISPLAY'
 export const SET_SETTINGS_CARD_COLLECTION = 'user/SET_SETTINGS_CARD_COLLECTION'
 export const SET_SETTINGS_FOOTER_AUDIO = 'user/SET_SETTINGS_FOOTER_AUDIO'
+export const SET_SETTINGS_BOOK_INTRODUCTIONS = 'user/SET_SETTINGS_BOOK_INTRODUCTIONS'
 export const SET_SETTINGS_CONTEXTUAL_INFORMATION_DISPLAY =
   'user/SET_SETTINGS_CONTEXTUAL_INFORMATION_DISPLAY'
 export const SET_SETTINGS_COMMENTARY_SELECTION = 'user/SET_SETTINGS_COMMENTARY_SELECTION'
@@ -187,6 +188,15 @@ export const setSettingsFooterAudio = createAction(
 
 /** On unless the reader turned it off. */
 export const isFooterAudioEnabled = (value?: boolean): boolean => value !== false
+
+/** Whether moving from one book to the next goes through its introduction (ADR-0121). */
+export const setSettingsBookIntroductions = createAction(
+  SET_SETTINGS_BOOK_INTRODUCTIONS,
+  (payload: boolean) => ({ payload })
+)
+
+/** On unless the reader turned it off. */
+export const isBookIntroductionsBetweenBooksEnabled = (value?: boolean): boolean => value !== false
 
 export const setSettingsInlineCommentaries = createAction<string[]>(
   'user/SET_SETTINGS_INLINE_COMMENTARIES'

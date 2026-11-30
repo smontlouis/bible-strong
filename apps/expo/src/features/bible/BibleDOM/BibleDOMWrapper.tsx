@@ -62,6 +62,7 @@ import { BibleDOMTranslations } from './TranslationsContext'
 import AndroidWebViewWarningModal from '../AndroidWebViewWarningModal'
 import { useDownloadItemStatus } from '~helpers/useDownloadQueue'
 import type { ResolvedPassageMediaChapter } from '../passageMedia'
+import type { BookIntroductionView } from '~features/bookIntroduction/bookIntroductionView'
 import useConnection from '~helpers/useConnection'
 import { getOriginalBookTitle } from '~helpers/originalBookTitles'
 import { getReadingBookName, translateForReading } from '~helpers/readingLanguage'
@@ -241,6 +242,8 @@ export type WebViewProps = {
   focusStudyTranslations?: FocusStudyTranslations
   /** The label of Strobi's introduction at the head of the chapter, for a reader who sees it. */
   chapterIntroduction?: string
+  /** The page of the Book introduction, drawn in place of the verses (ADR-0121). */
+  bookIntroduction?: BookIntroductionView
   chapterEntityModuleStatus: StrongLexiconModuleAvailability['status'] | null
   chapterEntityDownloadState: BibleDOMDownloadState
   error?: BibleError | null
@@ -349,6 +352,7 @@ export const BibleDOMWrapper = ({
   focusStudy,
   focusStudyTranslations,
   chapterIntroduction,
+  bookIntroduction,
   chapterEntityModuleStatus,
   chapterEntityDownloadState,
   isLoading,
@@ -708,6 +712,7 @@ export const BibleDOMWrapper = ({
         chapterEntitiesLoaded={chapterEntitiesLoaded}
         chapterEntityPortraits={chapterEntityPortraits}
         chapterNewCards={chapterNewCards}
+        bookIntroduction={bookIntroduction}
         focusStudy={focusStudy}
         focusStudyTranslations={focusStudyTranslations}
         chapterEntityModuleStatus={chapterEntityModuleStatus}

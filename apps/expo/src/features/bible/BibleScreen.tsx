@@ -46,6 +46,7 @@ const BibleScreenContent = ({
   annotationId,
   planEndChapter,
   planEntity,
+  bookIntro,
   routeNavigation,
 }: BibleScreenContentRouteProps) => {
   // Always create an on-the-fly atom for this screen
@@ -64,6 +65,7 @@ const BibleScreenContent = ({
         interlinearLocale,
         planEndChapter,
         planEntity,
+        bookIntro,
       })
     )
   )

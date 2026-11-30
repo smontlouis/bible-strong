@@ -1,0 +1,150 @@
+/**
+ * @jest-environment jsdom
+ */
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { setup } from 'goober'
+import React from 'react'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+
+import type { BookIntroductionDocument } from '@bible-strong/resource-domain/contracts/bookIntroductionContract'
+import {
+  orderBookIntroductionEvents,
+  type BookIntroductionView,
+} from '~features/bookIntroduction/bookIntroductionView'
+import type { ReaderIntent } from '../../readerIntent/types'
+import BookIntroductionPage from '../BookIntroductionPage'
+import { ReaderIntentProvider } from '../useReaderIntent'
+
+// The French introductions the resource publishes (ADR-0121).
+const documents = readFileSync(
+  path.join(
+    __dirname,
+    '../../../../../../resource-studio/workflows/book-introductions/documents/book-introductions.fr.jsonl'
+  ),
+  'utf8'
+)
+  .split('\n')
+  .filter(Boolean)
+  .map(line => JSON.parse(line) as BookIntroductionDocument)
+
+const colors = {
+  default: '#101b35',
+  reverse: '#ffffff',
+  border: '#e5e9f2',
+  lightGrey: '#f4f7ff',
+  tertiary: '#58657a',
+  primary: '#5983f0',
+  lightPrimary: '#e6edff',
+  link: '#3f63cf',
+}
+const settings = {
+  fontFamily: 'Literata',
+  fontSizeScale: 0,
+  theme: 'default',
+  colors: { default: colors },
+} as never
+
+const labels = new Proxy({} as BookIntroductionView['labels'], {
+  get: (_target, key) => (key === 'yearsLater' ? '{years} ans plus tard' : `label:${String(key)}`),
+})
+
+const viewOf = (document: BookIntroductionDocument, chapters: number): BookIntroductionView => ({
+  status: 'ready',
+  labels,
+  bookName: 'Jean',
+  book: document.book,
+  chapters,
+  originalTitle: { title: 'Κατὰ Ἰωάννην', lang: 'grc', dir: 'ltr' },
+  partLabel: 'Évangiles',
+  colors: { ground: '#DFE9FF', ink: '#101B35', accent: '#5983F0' },
+  hero: document.hero
+    ? { picture: 'https://media.test/hero.webp', caption: document.hero.label }
+    : null,
+  document,
+  people: document.people.map(person => ({ ...person, picture: null })),
+  places: document.places.map(place => ({ ...place, picture: null })),
+  events: orderBookIntroductionEvents(document.events, 'fr', () => null),
+  writing: null,
+  videos: [],
+  quote: null,
+  firstChapterLabel: 'Jean 1',
+})
+
+setup(React.createElement)
+
+describe('the page of a Book introduction', () => {
+  let renderer: ReactTestRenderer | undefined
+  const intents: ReaderIntent[] = []
+
+  beforeAll(() => {
+    ;(
+      globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+    ).IS_REACT_ACT_ENVIRONMENT = true
+    ;(globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver = class {
+      observe() {}
+      disconnect() {}
+    }
+    window.scrollTo = () => {}
+  })
+
+  afterEach(() => {
+    act(() => renderer?.unmount())
+    intents.length = 0
+  })
+
+  const render = (view: BookIntroductionView) =>
+    act(() => {
+      renderer = create(
+        <ReaderIntentProvider
+          tabId="tab"
+          onReaderIntent={async message => {
+            intents.push((message as unknown as { intent: ReaderIntent }).intent)
+            return { status: 'done' }
+          }}
+          onPageSignal={() => {}}
+        >
+          <BookIntroductionPage settings={settings} view={view} />
+        </ReaderIntentProvider>
+      )
+    })
+
+  const text = () => JSON.stringify(renderer!.toJSON())
+
+  it('draws every French introduction without failing', () => {
+    expect(documents).toHaveLength(66)
+    for (const document of documents) {
+      render(viewOf(document, 21))
+      expect(text()).toContain(document.lead.slice(0, 30).replace(/"/g, '\\"'))
+    }
+  })
+
+  it('draws the introduction of John: its outline, its timeline and its four questions', () => {
+    const john = documents.find(document => document.book === 43)!
+    render(viewOf(john, 21))
+    const page = text()
+    expect(page).toContain(john.who.short)
+    expect(page).toContain(john.outline[0]!.title)
+    expect(page).toContain('label:timeline')
+    expect(page).toContain(john.events[0]!.title)
+  })
+
+  it('opens a chapter of its outline and leads on to the first chapter', async () => {
+    const john = documents.find(document => document.book === 43)!
+    render(viewOf(john, 21))
+    const buttons = renderer!.root.findAllByType('button')
+    type Node = { children: (Node | string)[] }
+    const textOf = (node: Node): string =>
+      node.children.map(child => (typeof child === 'string' ? child : textOf(child))).join('')
+    const outlineStage = buttons.find(button =>
+      textOf(button as unknown as Node).includes(john.outline[1]!.title)
+    )!
+    await act(async () => outlineStage.props.onClick())
+    expect(intents).toContainEqual({
+      kind: 'open-chapter',
+      chapter: john.outline[1]!.start.chapter,
+    })
+    await act(async () => buttons.at(-1)!.props.onClick())
+    expect(intents).toContainEqual({ kind: 'next-chapter' })
+  })
+})

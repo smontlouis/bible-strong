@@ -87,6 +87,7 @@ const VerseSheet = ({ sheetRef, bookSelectorRef, actions, data }: VerseSheetProp
             selectedBook: tempSelectedBook,
             selectedChapter: tempSelectedChapter,
             selectedVerse: Number(verse.Verset),
+            bookIntro: undefined,
           },
         },
         { autoRedirect: true }

@@ -34,6 +34,8 @@ type BibleFooterProps = {
   bibleAtom: PrimitiveAtom<BibleTab>
   coverage?: BibleVersionCoverage
   isInTab?: boolean
+  /** Moving from one book to the next goes through its introduction (ADR-0121). */
+  bookIntroductions?: boolean
 }
 
 /**
@@ -51,6 +53,7 @@ const BibleFooter = ({
   version,
   coverage,
   isInTab = true,
+  bookIntroductions = false,
 }: BibleFooterProps) => {
   const store = useStore()
   const bibleTab = useAtomValue(bibleAtom)
@@ -68,12 +71,16 @@ const BibleFooter = ({
   const planPassage = bibleTab.data.planPassage
   const canonId = resolveBibleCoverageCanonId(coverage, getBibleVersionCanonId(version))
   const location = { book: book.Numero, chapter }
+  // A Book introduction stands before the first chapter of its book (ADR-0121).
+  const isIntroduction = bibleTab.data.bookIntro === true && book.Numero <= 66
+  const previousLocation = getPreviousAvailableChapterLocation(book, chapter, coverage, canonId)
   const hasPreviousChapter =
     canGoToPreviousPlanChapter(planPassage, location) &&
-    !!getPreviousAvailableChapterLocation(book, chapter, coverage, canonId)
+    // Before Genesis 1 comes its introduction.
+    (!!previousLocation || (!isIntroduction && bookIntroductions && book.Numero <= 66))
   const hasNextChapter =
     canGoToNextPlanChapter(planPassage, location) &&
-    !!getNextAvailableChapterLocation(book, chapter, coverage, canonId)
+    (isIntroduction || !!getNextAvailableChapterLocation(book, chapter, coverage, canonId))
 
   const shown = { version, book, chapter }
   const isShownPassage = !!passage && isSamePassage(passage, shown)
@@ -101,6 +108,7 @@ const BibleFooter = ({
   return (
     <BasicFooter
       isParallel={Boolean(bibleTab.data.parallelVersions?.length)}
+      hidesAudio={isIntroduction}
       onPlay={onPlay}
       onPrevChapter={hasPreviousChapter ? goToPrevChapter : undefined}
       onNextChapter={hasNextChapter ? goToNextChapter : undefined}

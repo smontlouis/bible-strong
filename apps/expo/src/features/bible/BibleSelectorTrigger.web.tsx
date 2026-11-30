@@ -233,6 +233,7 @@ export function useBookPanelScreens({
           selectedBook: book,
           selectedChapter: chapterNumber,
           selectedVerse: verse,
+          bookIntro: undefined,
         },
       },
       { autoRedirect: true }

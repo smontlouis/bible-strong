@@ -30,10 +30,12 @@ import {
   decreaseSettingsFontSizeScale,
   increaseSettingsFontSizeScale,
   isCardCollectionEnabled,
+  isBookIntroductionsBetweenBooksEnabled,
   isContextualInformationDisplayEnabled,
   isFooterAudioEnabled,
   setSettingsAlignContent,
   setSettingsCardCollection,
+  setSettingsBookIntroductions,
   setSettingsContextualInformationDisplay,
   setSettingsFooterAudio,
   setSettingsLineHeight,
@@ -48,6 +50,7 @@ import {
 } from '~redux/modules/user'
 import { colorPickerModalAtom } from '~state/app'
 import TouchableIcon from './TouchableIcon'
+import { useBookIntroductionsAvailable } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { themeSwatches } from '~themes/themeSwatches'
 import TouchableSvgIcon from './TouchableSvgIcon'
 
@@ -232,6 +235,11 @@ const BibleParamsModal = ({
   const footerAudio = useSelector((state: RootState) =>
     isFooterAudioEnabled(state.user.bible.settings.footerAudio)
   )
+  const bookIntroductions = useSelector((state: RootState) =>
+    isBookIntroductionsBetweenBooksEnabled(state.user.bible.settings.bookIntroductions)
+  )
+  // The setting shows once the introductions exist (ADR-0121).
+  const bookIntroductionsAvailable = useBookIntroductionsAvailable()
   const contextualInformationDisplay = useSelector((state: RootState) =>
     isContextualInformationDisplayEnabled(state.user.bible.settings.contextualInformationDisplay)
   )
@@ -536,6 +544,22 @@ const BibleParamsModal = ({
               onPress={() => dispatch(setSettingsCardCollection(!cardCollection))}
             />
           </HalfContainer>
+          {bookIntroductionsAvailable && (
+            <HalfContainer border>
+              <Text className={inline ? 'flex-[5] text-[14px]' : 'flex-[5]'}>
+                {t('bible.settings.bookIntroductions')}
+              </Text>
+              <Text className="ml-[5px] text-[12px] font-bold">
+                {bookIntroductions ? t('Activé') : t('Désactivé')}
+              </Text>
+              <TouchableIcon
+                accessibilityLabel={t('bible.settings.bookIntroductions')}
+                isSelected={bookIntroductions}
+                name="book-open"
+                onPress={() => dispatch(setSettingsBookIntroductions(!bookIntroductions))}
+              />
+            </HalfContainer>
+          )}
           <HalfContainer border>
             <Text className={inline ? 'flex-[5] text-[14px]' : 'flex-[5]'}>
               {t('bible.settings.footerAudio')}

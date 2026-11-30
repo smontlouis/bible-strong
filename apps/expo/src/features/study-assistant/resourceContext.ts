@@ -133,13 +133,17 @@ export function pickReadingContext({
 export function bibleContext(tab: import('~state/tabs').BibleTab): ReadingContext {
   const data = tab.data,
     keys = Object.keys(data.selectedVerses || {})
+  // On a Book introduction the reader is in the book, before any chapter (ADR-0121).
+  const isIntroduction = data.bookIntro === true && data.selectedBook.Numero <= 66
   const label = keys.length
     ? verseToReference(keys)
-    : verseToReference({
-        bookNum: data.selectedBook.Numero,
-        chapterNum: data.selectedChapter,
-        verses: data.focusVerses,
-      })
+    : isIntroduction
+      ? `${i18n.t(data.selectedBook.Nom)} · ${i18n.t('bookIntroduction.title')}`
+      : verseToReference({
+          bookNum: data.selectedBook.Numero,
+          chapterNum: data.selectedChapter,
+          verses: data.focusVerses,
+        })
   const detail = `${label} · ${data.selectedVersion}`.slice(0, 500)
   return {
     key: `${tab.id}:${detail}`,
@@ -151,7 +155,7 @@ export function bibleContext(tab: import('~state/tabs').BibleTab): ReadingContex
       kind: 'passage',
       bibleVersion: data.selectedVersion,
       book: data.selectedBook.Numero,
-      chapter: data.selectedChapter,
+      ...(isIntroduction ? {} : { chapter: data.selectedChapter }),
     },
   }
 }

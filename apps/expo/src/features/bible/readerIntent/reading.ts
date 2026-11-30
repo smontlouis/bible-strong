@@ -29,6 +29,12 @@ export const decodeReadingIntent = (value: unknown): ReadingIntent | undefined =
     case 'show-controls':
     case 'plan-day-step':
       return { kind: value.kind }
+    case 'open-chapter':
+      return typeof value.chapter === 'number' &&
+        Number.isInteger(value.chapter) &&
+        value.chapter > 0
+        ? { kind: value.kind, chapter: value.chapter }
+        : undefined
     case 'choose-column-version':
       return isColumn(value.column) ? { kind: value.kind, column: value.column } : undefined
     case 'open-column-text-mode':
@@ -48,7 +54,8 @@ const getChapterTarget = (
   return getAdjacentChapter(
     data,
     intent.kind === 'next-chapter' ? 'next' : 'previous',
-    snapshot.coverage
+    snapshot.coverage,
+    { bookIntroductions: snapshot.bookIntroductions }
   )
 }
 
@@ -78,6 +85,10 @@ export const getReadingRefusal = (
       return snapshot.isFormSheet ? 'form-sheet' : undefined
     case 'plan-day-step':
       return snapshot.hasPlanDayStep ? undefined : 'no-plan-day-step'
+    case 'open-chapter': {
+      const data = world.store.get(snapshot.tabAtom).data
+      return intent.chapter <= data.selectedBook.Chapitres ? undefined : 'no-chapter'
+    }
     case 'choose-column-version':
     case 'open-column-text-mode':
       return undefined
@@ -96,7 +107,9 @@ export const applyReadingIntent = (
       const target = getChapterTarget(intent, { snapshot, world })
       if (!target) return
       if (world.routes) {
-        world.routes.openChapter(target.book, target.chapter)
+        if (target.bookIntro)
+          world.routes.openChapter(target.book, target.chapter, { bookIntro: true })
+        else world.routes.openChapter(target.book, target.chapter)
         return
       }
       store.set(
@@ -116,6 +129,20 @@ export const applyReadingIntent = (
     case 'plan-day-step':
       reader.surface({ kind: 'plan-day-step' })
       return
+    case 'open-chapter': {
+      const { selectedBook: book } = store.get(tabAtom).data
+      if (world.routes) {
+        world.routes.openChapter(book, intent.chapter)
+        return
+      }
+      store.set(
+        tabAtom,
+        produce(draft => {
+          openAdjacentChapter(draft.data, { book, chapter: intent.chapter })
+        })
+      )
+      return
+    }
     case 'choose-column-version':
       world.openVersionSelector({
         actions: {

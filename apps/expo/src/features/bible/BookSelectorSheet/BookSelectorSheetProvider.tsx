@@ -18,6 +18,7 @@ interface BookSelectorContextType {
     actions: BibleTabActions
     data: BibleTab['data']
     coverage?: BibleVersionCoverage
+    bookIntroductions?: boolean
   }) => void
   openVersionSelector: ({
     actions,
@@ -50,12 +51,14 @@ export const BookSelectorSheetProvider = ({ children }: { children: React.ReactN
     actions,
     data,
     coverage,
+    bookIntroductions,
   }: {
     actions: BibleTabActions
     data: BibleTab['data']
     coverage?: BibleVersionCoverage
+    bookIntroductions?: boolean
   }) => {
-    setBookSelectorData({ actions, data, coverage })
+    setBookSelectorData({ actions, data, coverage, bookIntroductions })
     bookSheetRef.current?.present()
   }
 

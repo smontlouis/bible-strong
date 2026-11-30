@@ -25,6 +25,8 @@ interface BookSelectorListProps {
   /** The books by testament, as `getTestamentGroups` sorts them. */
   groups: TestamentGroup[]
   bookSelectorData?: BibleTab['data']
+  /** Each book of the canon offers its introduction, an « i » before its chapters (ADR-0121). */
+  bookIntroductions?: boolean
   flatListRef: React.RefObject<FlatList | null>
   listMetrics: React.RefObject<BookListMetrics>
   chaptersByBook?: Record<number, number[]>
@@ -39,6 +41,7 @@ export const BookSelectorList = ({
   initialScrollOffset,
   expandedBook,
   bookSelectorData,
+  bookIntroductions = false,
   flatListRef,
   listMetrics,
   chaptersByBook,
@@ -48,6 +51,21 @@ export const BookSelectorList = ({
   gridBook,
   onGridBookSelect,
 }: BookSelectorListProps) => {
+  // In the selector only, 0 stands for the introduction: it leaves it as `bookIntro`.
+  const chaptersOf = (book: Book) =>
+    bookIntroductions && book.Numero <= 66
+      ? [
+          0,
+          ...(chaptersByBook?.[book.Numero] ??
+            Array.from({ length: book.Chapitres }, (_, i) => i + 1)),
+        ]
+      : chaptersByBook?.[book.Numero]
+  const selectedChapterOf = (book: Book) =>
+    book.Numero !== bookSelectorData?.selectedBook.Numero
+      ? undefined
+      : bookSelectorData.bookIntro
+        ? 0
+        : bookSelectorData.selectedChapter
   const insets = useSafeAreaInsets()
   const selectionMode = useAtomValue(bookSelectorSelectionModeAtom)
   const rows = getBookListRows(groups)
@@ -62,9 +80,9 @@ export const BookSelectorList = ({
       <BookItem
         book={book}
         bookName={getReadingBookName(book, bookSelectorData?.selectedVersion)}
-        chapters={chaptersByBook?.[book.Numero]}
+        chapters={chaptersOf(book)}
         isSelected={isSelected}
-        selectedChapter={isSelected ? bookSelectorData?.selectedChapter : undefined}
+        selectedChapter={isSelected ? selectedChapterOf(book) : undefined}
         onBookSelect={onBookSelect}
         expandedBook={expandedBook}
         shouldRenderChapters={renderedChapterBookNumbers.includes(book.Numero)}
@@ -99,12 +117,8 @@ export const BookSelectorList = ({
       return (
         <ChapterGrid
           book={gridBook}
-          chapters={chaptersByBook?.[gridBook.Numero]}
-          selectedChapter={
-            gridBook.Numero === bookSelectorData?.selectedBook.Numero
-              ? bookSelectorData.selectedChapter
-              : undefined
-          }
+          chapters={chaptersOf(gridBook)}
+          selectedChapter={selectedChapterOf(gridBook)}
         />
       )
     }

@@ -70,6 +70,7 @@ import ChapterEntities from './ChapterEntities'
 import FocusVerseStudy from './FocusVerseStudy'
 import ReadingPositionKeeper from './ReadingPositionKeeper'
 import ChapterOpening from './ChapterOpening'
+import BookIntroductionPage from './BookIntroductionPage'
 import { getOverlayLayoutTransition } from './overlayStagger'
 import PlanDayStepCard, { type PlanDayStepView } from './PlanDayStepCard'
 import PassageMediaThumbnails from './PassageMediaThumbnails'
@@ -192,6 +193,7 @@ type Props = Pick<
   | 'chapterEntitiesLoaded'
   | 'chapterEntityPortraits'
   | 'chapterNewCards'
+  | 'bookIntroduction'
   | 'focusStudy'
   | 'focusStudyTranslations'
   | 'chapterEntityModuleStatus'
@@ -699,6 +701,7 @@ const LoadedBibleContent = ({
   chapterEntityTranslations,
   inPlan,
   planDayStep,
+  bookIntroduction,
   annotationMode,
   clearSelectionTrigger,
   applyAnnotationTrigger,
@@ -1529,6 +1532,27 @@ const LoadedBibleContent = ({
     sectionTitles: translations.passageMediaSections,
   })
   const passageMediaGalleryItems = getPassageMediaGalleryItems(passageMediaGallerySections)
+
+  // The Book introduction takes the place of the verses, in the same container: the reader's
+  // swipes and signals stay those of a chapter (ADR-0121).
+  if (bookIntroduction) {
+    return (
+      <TranslationsProvider translations={translations}>
+        <GlobalStyles />
+        <div ref={readerSurfaceRef} style={{ width: '100%' }}>
+          <Container
+            ref={containerRef}
+            rtl={false}
+            settings={settings}
+            isParallelVerse={false}
+            headerHeight={headerHeight}
+          >
+            <BookIntroductionPage settings={settings} view={bookIntroduction} />
+          </Container>
+        </div>
+      </TranslationsProvider>
+    )
+  }
 
   return (
     <TranslationsProvider translations={translations}>

@@ -43,6 +43,8 @@ export type ReaderSnapshot = {
   tabAtom: PrimitiveAtom<BibleTab>
   /** The chapters the main version holds, once loaded: chapter changes follow them. */
   coverage?: BibleVersionCoverage
+  /** Moving from one book to the next goes through its introduction (ADR-0121). */
+  bookIntroductions?: boolean
   /** Annotation mode, as far as the reader shows personal Bible data. */
   annotationMode: boolean
   /** The annotation session of the reader: the mode, the words selected, the annotation picked. */

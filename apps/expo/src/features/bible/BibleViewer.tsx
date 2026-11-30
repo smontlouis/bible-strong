@@ -44,6 +44,12 @@ import {
   useEntityPortraitLocalHashes,
 } from '~features/lexique/entityPortraitPack'
 import { useFocusVerseStudy } from './focusStudy/useFocusVerseStudy'
+import { useBookIntroductionView } from '~features/bookIntroduction/useBookIntroductionView'
+import {
+  useBookIntroductionsAvailable,
+  useBookIntroductionsBetweenBooks,
+} from '~features/bookIntroduction/useBookIntroductionsAvailable'
+import { isBookIntroduction } from '~state/bibleTabRecipes'
 import { useAssistantAccessible } from '~features/study-assistant/assistantConfig'
 import {
   fetchVerseSheet,
@@ -391,11 +397,18 @@ const BibleViewer = ({
   })
   // Buttons, swipes and audio all change chapter through these three: plan mode bounds them here.
   const planLocation = { book: book.Numero, chapter }
+  // Between two books, the reader goes through the second one's introduction (ADR-0121).
+  const bookIntroductionsAvailable = useBookIntroductionsAvailable()
+  const bookIntroductions = useBookIntroductionsBetweenBooks()
+  const isIntroduction = isBookIntroduction(bible.data)
+  const bookIntroductionView = useBookIntroductionView(book, version, isIntroduction)
   const goToPrevAvailableChapter = () => {
-    if (canGoToPreviousPlanChapter(planPassage, planLocation)) actions.goToPrevChapter(coverageData)
+    if (canGoToPreviousPlanChapter(planPassage, planLocation))
+      actions.goToPrevChapter(coverageData, { bookIntroductions })
   }
   const goToNextAvailableChapter = () => {
-    if (canGoToNextPlanChapter(planPassage, planLocation)) actions.goToNextChapter(coverageData)
+    if (canGoToNextPlanChapter(planPassage, planLocation))
+      actions.goToNextChapter(coverageData, { bookIntroductions })
   }
   const goToChapter: typeof actions.goToChapter = target => {
     if (isInPlanPassage(planPassage, { book: target.book.Numero, chapter: target.chapter }))
@@ -954,13 +967,18 @@ const BibleViewer = ({
     displayedVersion,
     ...displayedParallelVerses.map(parallel => parallel.id),
   ])
-  const passageMedia = contextualInformationDisplay
+  const chapterPassageMedia = contextualInformationDisplay
     ? getPassageMediaForChapter({
         book: displayedBook,
         chapter: displayedChapter,
         language: lang,
       })
     : EMPTY_PASSAGE_MEDIA
+  // The overviews of a book open its introduction: its first chapter keeps them small (ADR-0121).
+  const passageMedia =
+    bookIntroductionsAvailable && displayedChapter === 1 && displayedBook <= 66
+      ? { ...chapterPassageMedia, isIntroductionStartChapter: false }
+      : chapterPassageMedia
 
   // Handler for exiting annotation mode
   const handleExitAnnotationMode = useCallback(() => {
@@ -1279,7 +1297,8 @@ const BibleViewer = ({
   }, [book.Numero, chapter, isPassageLoaded, verse, version])
 
   useEffect(() => {
-    if (!isPassageLoaded || !isViewerOnScreen) return
+    // An introduction is not a chapter read (ADR-0121).
+    if (!isPassageLoaded || !isViewerOnScreen || isIntroduction) return
     const historyKey = `${version}:${book.Numero}:${chapter}:${verse}`
     if (recordedHistoryKeyRef.current === historyKey) return
     recordedHistoryKeyRef.current = historyKey
@@ -1292,7 +1311,16 @@ const BibleViewer = ({
       type: 'verse',
       date: Date.now(),
     })
-  }, [addHistory, book.Numero, chapter, isPassageLoaded, isViewerOnScreen, verse, version])
+  }, [
+    addHistory,
+    book.Numero,
+    chapter,
+    isIntroduction,
+    isPassageLoaded,
+    isViewerOnScreen,
+    verse,
+    version,
+  ])
 
   const prevBook = usePrevious(book.Numero)
   const prevChapter = usePrevious(chapter)
@@ -1600,6 +1628,7 @@ const BibleViewer = ({
       tabId: bible.id,
       tabAtom: bibleAtom,
       coverage: coverageData,
+      bookIntroductions,
       annotationMode: viewerPersonalData.annotationMode ?? false,
       annotationSession: annotationMode.session,
       // The verses of each column, the main version's first, as the page holds them
@@ -1728,6 +1757,7 @@ const BibleViewer = ({
     focusStudy,
     focusStudyTranslations,
     chapterIntroduction: introTarget ? t('chapterIntro.button') : undefined,
+    bookIntroduction: bookIntroductionView,
     chapterEntityModuleStatus,
     chapterEntityDownloadState,
     isFormSheet,
@@ -1991,6 +2021,7 @@ const BibleViewer = ({
               goToNextChapter={goToNextAvailableChapter}
               version={version}
               isInTab={isInTab}
+              bookIntroductions={bookIntroductions}
             />
           </FooterInSheetProvider>
         )}

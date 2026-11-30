@@ -30,6 +30,7 @@ const showPassage = (data: BibleTab['data'], passage: BibleAudioPassage): BibleT
   next.selectedBook = passage.book
   next.selectedChapter = passage.chapter
   next.selectedVerse = 1
+  delete next.bookIntro
   next.temp = { selectedBook: passage.book, selectedChapter: passage.chapter, selectedVerse: 1 }
   // A plan passage bounds the reader: the audio may have gone past it.
   if (!isInPlanPassage(next.planPassage, { book: passage.book.Numero, chapter: passage.chapter }))

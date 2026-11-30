@@ -4,6 +4,7 @@ import { ONBOARDING_IDS } from '~features/feature-onboarding/onboardingConfig'
 import DisplayModeTrigger from './DisplayModeTrigger'
 import BibleSelectorTrigger from './BibleSelectorTrigger'
 import BibleBookmarkTrigger from '~features/bookmarks/BibleBookmarkTrigger'
+import { useBookIntroductionsAvailable } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import BibleOptionsMenu from './BibleOptionsMenu'
 import { PAGE_CONTENT_MAX_WIDTH } from '~common/ui/PageContent'
 import { useEffect, useRef } from 'react'
@@ -140,6 +141,7 @@ const Header = ({
   // The frame of the reading speaks the main version's language
   const readingLanguage = getReadingLanguage(version)
   const bookName = getReadingBookName(book, version)
+  const bookIntroductionsAvailable = useBookIntroductionsAvailable()
   const isParallel = parallelVersions.length > 0
   const displayVerses = focusVerses
 
@@ -190,14 +192,17 @@ const Header = ({
       )
     : ''
   useEffect(() => {
-    const { selectedBook, selectedChapter, selectedVersion, focusVerses } = bible.data
-    const ref = verseToReference({
-      bookNum: selectedBook.Numero,
-      chapterNum: selectedChapter,
-      verses: focusVerses,
-    })
+    const { selectedBook, selectedChapter, selectedVersion, focusVerses, bookIntro } = bible.data
+    const ref =
+      bookIntro && selectedBook.Numero <= 66
+        ? `${t(selectedBook.Nom)} · ${t('bookIntroduction.title')}`
+        : verseToReference({
+            bookNum: selectedBook.Numero,
+            chapterNum: selectedChapter,
+            verses: focusVerses,
+          })
     actions.setTitle(`${ref} - ${selectedVersion}`)
-  }, [actions, bible])
+  }, [actions, bible, t])
 
   const { addParallelVersion, removeParallelVersion, removeAllParallelVersions } = actions
   // The first time, the columns are explained once they are drawn.
@@ -258,8 +263,13 @@ const Header = ({
       </AnimatedText>
     </>
   )
+  // A Book introduction reads « Jean · Introduction » wherever the chapter would (ADR-0121).
+  const isIntroduction = bible.data.bookIntro === true && bookNumber <= 66
+  const positionLabel = isIntroduction
+    ? `${bookName} · ${t('bookIntroduction.title')}`
+    : `${bookName} ${chapter}`
   const bookTriggerContent = renderBookTriggerContent(
-    isSmall ? truncate(`${bookName} ${chapter}`, 10) : `${bookName} ${chapter}`
+    isSmall ? truncate(positionLabel, 10) : positionLabel
   )
   // The book selector the chapter header opens; a passage chosen in it ends the focus.
   const renderBookTrigger = (label: string, accessibilityReference: string) => (
@@ -273,6 +283,7 @@ const Header = ({
         openBookSelector({
           actions,
           data: getDefaultStore().get(bibleAtom).data,
+          bookIntroductions: bookIntroductionsAvailable,
         })
       }}
       accessibilityRole="button"
@@ -332,7 +343,8 @@ const Header = ({
   ]
 
   // The chapter as the public site shows it; a version the site does not serve has no link.
-  const chapterShareUrl = getChapterShareUrl(bookNumber, chapter, version)
+  const chapterShareUrl =
+    bible.data.bookIntro === true ? undefined : getChapterShareUrl(bookNumber, chapter, version)
 
   // Parallel display sits in the header, unless a back button leaves no room on a phone
   const hasParallelButton = !planPassage && (isParallel || !(hasBackButton && isSmall))
@@ -653,16 +665,13 @@ const Header = ({
               <HStack className="overflow-hidden border-continuous">
                 {planPassage ? (
                   // The plan bounds the reading, so the passage reads as a label, not a selector.
-                  <Box
-                    className={bookTriggerClassName}
-                    accessibilityLabel={`${bookName} ${chapter}`}
-                  >
+                  <Box className={bookTriggerClassName} accessibilityLabel={positionLabel}>
                     {bookTriggerContent}
                   </Box>
                 ) : (
                   renderBookTrigger(
-                    isSmall ? truncate(`${bookName} ${chapter}`, 10) : `${bookName} ${chapter}`,
-                    `${bookName} ${chapter}`
+                    isSmall ? truncate(positionLabel, 10) : positionLabel,
+                    positionLabel
                   )
                 )}
               </HStack>
@@ -793,7 +802,7 @@ const Header = ({
         chapterNumber={chapter}
         version={version}
       />
-      {currentChapterBookmark && (
+      {currentChapterBookmark && !isIntroduction && (
         <Box className="overflow-hidden border-continuous absolute right-[24px] bottom-[-18px]">
           <BibleBookmarkTrigger
             book={bookNumber}

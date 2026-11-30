@@ -33,6 +33,8 @@ export type BibleRouteInput = {
   planEndChapter?: number
   /** The element of a plan day the passage is. */
   planEntity?: BiblePlanPassage['entity']
+  /** The introduction of the book, before its first chapter (ADR-0121). */
+  bookIntro?: boolean
 }
 
 /** What a public Bible address asks of the reader (ADR-0053). */
@@ -55,6 +57,7 @@ export const bibleRouteInputFromPublicRoute = (route: PublicBibleRoute): BibleRo
     version: route.version,
     book: route.book,
     chapter: route.chapter,
+    ...(route.bookIntro ? { bookIntro: true } : {}),
     verse: passage?.startVerse,
     focusVerses,
     contextDisplayMode: passage ? 'focused' : 'fullChapter',
@@ -78,6 +81,7 @@ export const createBibleRouteTab = ({
   interlinearLocale,
   planEndChapter,
   planEntity,
+  bookIntro,
 }: BibleRouteInput): BibleTab =>
   produce(getDefaultBibleTab(version as VersionCode), draft => {
     draft.id = `bible-${generateUUID()}`
@@ -87,6 +91,15 @@ export const createBibleRouteTab = ({
         : (book as Book)
 
     if (chapter) draft.data.selectedChapter = chapter
+    if (bookIntro) {
+      draft.data.bookIntro = true
+      draft.data.temp = {
+        selectedBook: draft.data.selectedBook,
+        selectedChapter: draft.data.selectedChapter,
+        selectedVerse: 1,
+        bookIntro: true,
+      }
+    }
     if (verse !== undefined) draft.data.selectedVerse = verse
     if (focusVerses) draft.data.focusVerses = focusVerses
     if (isSelectionMode) draft.data.isSelectionMode = isSelectionMode as StudyNavigateBibleType

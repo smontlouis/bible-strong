@@ -1,0 +1,1194 @@
+import { styled } from 'goober'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+
+import {
+  getOutlineRanges,
+  type BookIntroductionView,
+} from '~features/bookIntroduction/bookIntroductionView'
+import type { RootStyles } from './BibleDOMWrapper'
+import { INTERFACE_FONT } from './interfaceFont'
+import { scaleFontSize } from './scaleFontSize'
+import { useReaderIntent } from './useReaderIntent'
+
+type ReadyView = Extract<BookIntroductionView, { status: 'ready' }>
+type Theme = RootStyles['settings']['colors'][keyof RootStyles['settings']['colors']]
+
+// One vertical rhythm for the whole page; horizontal swipes stay the reader's, so nothing here
+// scrolls sideways (ADR-0121).
+const Page = styled('article')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '34px',
+  paddingBottom: '40px',
+  userSelect: 'none',
+  WebkitUserSelect: 'none',
+})
+
+const Label = styled('p')<{ $color: string; $size: number }>(({ $color, $size }) => ({
+  margin: 0,
+  fontFamily: INTERFACE_FONT,
+  fontSize: `${$size}px`,
+  fontWeight: 600,
+  letterSpacing: '0.14em',
+  textTransform: 'uppercase',
+  color: $color,
+}))
+
+const Heading = ({ settings, children }: RootStyles & { children: ReactNode }) => (
+  <h2
+    style={{
+      margin: '0 0 14px',
+      fontFamily: settings.fontFamily,
+      fontWeight: 400,
+      fontSize: scaleFontSize(24, settings.fontSizeScale),
+      lineHeight: 1.25,
+      color: settings.colors[settings.theme].default,
+    }}
+  >
+    {children}
+  </h2>
+)
+
+const Well = styled('div')<{ $color: string }>(({ $color }) => ({
+  background: $color,
+  borderRadius: '16px',
+  overflow: 'hidden',
+}))
+
+const Picture = ({
+  src,
+  ground,
+  style,
+}: {
+  src: string | null
+  ground: string
+  style?: React.CSSProperties
+}) => (
+  <div style={{ position: 'relative', overflow: 'hidden', background: ground, ...style }}>
+    {src && (
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+        }}
+      />
+    )}
+  </div>
+)
+
+function Opening({ settings, view }: RootStyles & { view: ReadyView }) {
+  const colors = settings.colors[settings.theme]
+  const hero = view.hero
+  return (
+    <header style={{ position: 'relative', margin: '0 -20px' }}>
+      {hero?.picture ? (
+        <div style={{ position: 'relative' }}>
+          <Picture
+            src={hero.picture}
+            ground={view.colors.ground}
+            style={{ aspectRatio: '4 / 5' }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: `linear-gradient(to bottom, transparent 40%, ${colors.reverse} 98%)`,
+            }}
+          />
+          <span
+            style={{
+              position: 'absolute',
+              right: 12,
+              top: 12,
+              fontFamily: INTERFACE_FONT,
+              fontSize: 11.5,
+              color: '#fff',
+              background: 'rgba(14, 21, 33, .45)',
+              padding: '3px 9px',
+              borderRadius: 999,
+            }}
+          >
+            {hero.caption}
+          </span>
+        </div>
+      ) : (
+        <div style={{ height: 160, background: view.colors.ground }} />
+      )}
+      <div
+        style={{
+          position: 'relative',
+          marginTop: hero?.picture ? -120 : -60,
+          padding: '0 20px',
+          display: 'grid',
+          gap: 6,
+        }}
+      >
+        <Label $color={colors.tertiary} $size={12}>
+          {view.labels.kicker}
+        </Label>
+        <h1
+          style={{
+            margin: 0,
+            fontFamily: settings.fontFamily,
+            fontWeight: 400,
+            fontSize: scaleFontSize(44, settings.fontSizeScale),
+            lineHeight: 1.1,
+            color: colors.default,
+          }}
+        >
+          {view.bookName}
+        </h1>
+        {view.originalTitle && (
+          <p
+            lang={view.originalTitle.lang}
+            dir={view.originalTitle.dir}
+            style={{
+              margin: 0,
+              textAlign: 'left',
+              fontFamily: settings.fontFamily,
+              fontSize: scaleFontSize(20, settings.fontSizeScale),
+              color: colors.tertiary,
+            }}
+          >
+            {view.originalTitle.title}
+          </p>
+        )}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+          <Chip color={colors.primary} background={colors.lightPrimary}>
+            {view.labels.chapters}
+          </Chip>
+          <Chip color={view.colors.ink} background={view.colors.ground}>
+            {view.partLabel}
+          </Chip>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+const Chip = ({
+  children,
+  color,
+  background,
+  onClick,
+}: {
+  children: ReactNode
+  color: string
+  background: string
+  onClick?: () => void
+}) => (
+  <span
+    role={onClick ? 'button' : undefined}
+    onClick={onClick}
+    style={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      borderRadius: 999,
+      padding: '3px 10px',
+      fontFamily: INTERFACE_FONT,
+      fontSize: 13,
+      whiteSpace: 'nowrap',
+      color,
+      background,
+      cursor: onClick ? 'pointer' : undefined,
+    }}
+  >
+    {children}
+  </span>
+)
+
+const ICONS = {
+  who: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',
+  forWhom:
+    'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  when: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20M12 6v6l4 2',
+  why: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20M12 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12M12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4',
+}
+
+const Icon = ({ path, color }: { path: string; color: string }) => (
+  <svg viewBox="0 0 24 24" width={19} height={19} fill="none" stroke={color} strokeWidth={1.8}>
+    <path d={path} strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+const Views = ({
+  settings,
+  views,
+  accent,
+}: RootStyles & { views: readonly { claim: string; detail: string }[]; accent: string }) => {
+  const colors = settings.colors[settings.theme]
+  return (
+    <>
+      {views.map(view => (
+        <div key={view.claim} style={{ display: 'grid', gridTemplateColumns: '8px 1fr', gap: 10 }}>
+          <i style={{ width: 8, height: 8, borderRadius: 4, background: accent, marginTop: 9 }} />
+          <div>
+            <div
+              style={{
+                fontFamily: settings.fontFamily,
+                fontSize: 16,
+                lineHeight: 1.5,
+                color: colors.default,
+              }}
+            >
+              {view.claim}
+            </div>
+            <div
+              style={{
+                fontFamily: INTERFACE_FONT,
+                fontSize: 14,
+                lineHeight: 1.5,
+                color: colors.tertiary,
+                marginTop: 2,
+              }}
+            >
+              {view.detail}
+            </div>
+          </div>
+        </div>
+      ))}
+    </>
+  )
+}
+
+/** The four short answers, folded; each opens on its detail and, where debated, its understandings. */
+function Essentials({
+  settings,
+  view,
+  whenRef,
+  onTimeline,
+}: RootStyles & {
+  view: ReadyView
+  whenRef: React.RefObject<HTMLDetailsElement | null>
+  onTimeline?: () => void
+}) {
+  const colors = settings.colors[settings.theme]
+  const { document: intro, labels } = view
+  const paragraph = (text: string) => (
+    <p
+      style={{
+        margin: 0,
+        fontFamily: settings.fontFamily,
+        fontSize: 16,
+        lineHeight: 1.6,
+        color: colors.default,
+      }}
+    >
+      {text}
+    </p>
+  )
+  const subLabel = (text: string) => (
+    <Label $color={colors.tertiary} $size={11.5}>
+      {text}
+    </Label>
+  )
+  const row = (
+    key: keyof typeof ICONS,
+    question: string,
+    short: string,
+    body: ReactNode,
+    ref?: React.Ref<HTMLDetailsElement>
+  ) => (
+    <details
+      ref={ref}
+      style={{ borderTop: key === 'who' ? undefined : `1px solid ${colors.border}` }}
+    >
+      <summary
+        style={{
+          listStyle: 'none',
+          display: 'grid',
+          gridTemplateColumns: '40px 1fr',
+          gap: 12,
+          alignItems: 'center',
+          padding: '14px 16px',
+          cursor: 'pointer',
+        }}
+      >
+        <span
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            background: view.colors.ground,
+            display: 'grid',
+            placeItems: 'center',
+          }}
+        >
+          <Icon path={ICONS[key]} color={view.colors.accent} />
+        </span>
+        <span>
+          <span
+            style={{
+              display: 'block',
+              fontFamily: INTERFACE_FONT,
+              fontSize: 12.5,
+              color: colors.tertiary,
+            }}
+          >
+            {question}
+          </span>
+          <span
+            style={{
+              display: 'block',
+              fontFamily: settings.fontFamily,
+              fontSize: 16.5,
+              lineHeight: 1.35,
+              color: colors.default,
+            }}
+          >
+            {short}
+          </span>
+        </span>
+      </summary>
+      <div style={{ padding: '0 16px 16px 68px', display: 'grid', gap: 12 }}>{body}</div>
+    </details>
+  )
+  const whoViews = intro.who.views?.map(item => ({ claim: item.claim, detail: item.grounds }))
+  return (
+    <Well $color={colors.lightGrey}>
+      {row(
+        'who',
+        labels.who,
+        intro.who.short,
+        whoViews?.length ? (
+          <>
+            {intro.who.note && paragraph(intro.who.note)}
+            <Views settings={settings} views={whoViews} accent={view.colors.accent} />
+          </>
+        ) : (
+          paragraph(intro.who.text ?? '')
+        )
+      )}
+      {row('forWhom', labels.forWhom, intro.forWhom.short, paragraph(intro.forWhom.text))}
+      {row(
+        'when',
+        labels.when,
+        intro.when.short,
+        <>
+          {view.writing && (
+            <div style={{ display: 'grid', gap: 6 }}>
+              {view.writing.picture && (
+                <Picture
+                  src={view.writing.picture}
+                  ground={view.colors.ground}
+                  style={{ aspectRatio: '16 / 9', borderRadius: 14 }}
+                />
+              )}
+              <span style={{ fontFamily: INTERFACE_FONT, fontSize: 13.5, color: colors.tertiary }}>
+                {`${labels.writing} : ${view.writing.dates} (${view.writing.title})`}
+              </span>
+            </div>
+          )}
+          {intro.when.views.length > 1 ? (
+            <>
+              {subLabel(labels.understandings)}
+              <Views settings={settings} views={intro.when.views} accent={view.colors.accent} />
+            </>
+          ) : (
+            paragraph(`${intro.when.views[0]!.claim}. ${intro.when.views[0]!.detail}`)
+          )}
+          {subLabel(labels.storyTime)}
+          {paragraph(intro.when.story)}
+          {onTimeline && (
+            <TextButton color={colors.link} onClick={onTimeline}>
+              {labels.timeline} ↓
+            </TextButton>
+          )}
+        </>,
+        whenRef
+      )}
+      {row(
+        'why',
+        labels.why,
+        intro.why.short,
+        <>
+          {paragraph(intro.why.text)}
+          {subLabel(labels.setting)}
+          {paragraph(intro.why.setting)}
+          {view.quote && (
+            <>
+              {subLabel(labels.ownWords)}
+              <p
+                style={{
+                  margin: 0,
+                  fontFamily: settings.fontFamily,
+                  fontSize: 17,
+                  lineHeight: 1.6,
+                  color: colors.default,
+                }}
+              >
+                {`« ${view.quote.text} »`}
+              </p>
+              <span style={{ fontFamily: INTERFACE_FONT, fontSize: 13.5, color: colors.tertiary }}>
+                {view.quote.reference}
+              </span>
+            </>
+          )}
+        </>
+      )}
+    </Well>
+  )
+}
+
+const TextButton = ({
+  children,
+  color,
+  onClick,
+}: {
+  children: ReactNode
+  color: string
+  onClick: () => void
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    style={{
+      border: 0,
+      background: 'none',
+      padding: 0,
+      cursor: 'pointer',
+      color,
+      fontFamily: INTERFACE_FONT,
+      fontWeight: 600,
+      fontSize: 14,
+      textAlign: 'left',
+      justifySelf: 'start',
+    }}
+  >
+    {children}
+  </button>
+)
+
+function Gallery({ settings, view }: RootStyles & { view: ReadyView }) {
+  const colors = settings.colors[settings.theme]
+  const send = useReaderIntent()
+  const open = (entityKey: string) =>
+    void send({
+      kind: 'open',
+      origin: 'book-introduction',
+      target: { kind: 'biblical-entity', entityKey },
+    })
+  return (
+    <>
+      {view.people.length > 0 && (
+        <section>
+          <Heading settings={settings}>{view.labels.people}</Heading>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+              gap: '14px 10px',
+            }}
+          >
+            {view.people.map(person => (
+              <button
+                key={person.id}
+                type="button"
+                onClick={() => open(person.id)}
+                style={{
+                  border: 0,
+                  background: 'none',
+                  padding: 0,
+                  display: 'grid',
+                  gap: 6,
+                  textAlign: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                <Picture
+                  src={person.picture}
+                  ground={colors.lightPrimary}
+                  style={{ aspectRatio: '1', borderRadius: 16, backgroundPosition: '50% 0' }}
+                />
+                <b
+                  style={{
+                    fontFamily: INTERFACE_FONT,
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    color: colors.default,
+                  }}
+                >
+                  {person.name}
+                </b>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {view.places.length > 0 && (
+        <section>
+          <Heading settings={settings}>{view.labels.places}</Heading>
+          <div
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}
+          >
+            {view.places.map(place => (
+              <button
+                key={place.id}
+                type="button"
+                onClick={() => open(place.id)}
+                style={{
+                  border: 0,
+                  padding: 0,
+                  position: 'relative',
+                  borderRadius: 16,
+                  overflow: 'hidden',
+                  cursor: 'pointer',
+                  background: view.colors.ground,
+                }}
+              >
+                <Picture
+                  src={place.picture}
+                  ground={view.colors.ground}
+                  style={{ aspectRatio: place.picture ? '1' : '2 / 1' }}
+                />
+                <span
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    alignItems: 'flex-end',
+                    padding: '10px 12px',
+                    background: place.picture
+                      ? 'linear-gradient(to top, rgba(10,14,24,.72), transparent 55%)'
+                      : undefined,
+                    color: place.picture ? '#fff' : view.colors.ink,
+                    fontFamily: INTERFACE_FONT,
+                    fontWeight: 600,
+                    fontSize: 15,
+                    textAlign: 'left',
+                  }}
+                >
+                  {place.name}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  )
+}
+
+function Outline({ settings, view }: RootStyles & { view: ReadyView }) {
+  const colors = settings.colors[settings.theme]
+  const send = useReaderIntent()
+  const ranges = getOutlineRanges(view.document.outline, view.chapters)
+  const label = (index: number) => {
+    const { from, to } = ranges[index]!
+    if (view.chapters === 1) {
+      const start = view.document.outline[index]!.start
+      return `${start.chapter}:${start.verse}`
+    }
+    return from === to ? `${from}` : `${from}–${to}`
+  }
+  return (
+    <section>
+      <Heading settings={settings}>{view.labels.outline}</Heading>
+      {view.chapters > 1 && (
+        <div style={{ marginBottom: 14 }}>
+          <div style={{ display: 'flex', gap: 3, height: 10 }}>
+            {ranges.map((range, index) => (
+              <i
+                key={index}
+                style={{
+                  flex: range.to - range.from + 1,
+                  borderRadius: 999,
+                  background: view.colors.accent,
+                  opacity: index % 2 ? 0.35 : 0.6,
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+      <Well $color={colors.lightGrey}>
+        {view.document.outline.map((stage, index) => (
+          <button
+            key={`${stage.start.chapter}:${stage.start.verse}`}
+            type="button"
+            onClick={() => void send({ kind: 'open-chapter', chapter: stage.start.chapter })}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '56px 1fr',
+              gap: 12,
+              width: '100%',
+              padding: '14px 16px',
+              border: 0,
+              borderTop: index ? `1px solid ${colors.border}` : undefined,
+              background: 'none',
+              textAlign: 'left',
+              cursor: 'pointer',
+            }}
+          >
+            <span
+              style={{
+                fontFamily: INTERFACE_FONT,
+                fontWeight: 600,
+                fontSize: 15,
+                color: colors.link,
+              }}
+            >
+              {label(index)}
+            </span>
+            <span>
+              <span
+                style={{
+                  display: 'block',
+                  fontFamily: INTERFACE_FONT,
+                  fontWeight: 600,
+                  fontSize: 15.5,
+                  color: colors.default,
+                }}
+              >
+                {stage.title}
+              </span>
+              <span
+                style={{
+                  display: 'block',
+                  marginTop: 3,
+                  fontFamily: settings.fontFamily,
+                  fontSize: 15,
+                  lineHeight: 1.55,
+                  color: colors.default,
+                }}
+              >
+                {stage.summary}
+              </span>
+            </span>
+          </button>
+        ))}
+      </Well>
+    </section>
+  )
+}
+
+function Videos({ settings, view }: RootStyles & { view: ReadyView }) {
+  const colors = settings.colors[settings.theme]
+  const send = useReaderIntent()
+  if (!view.videos.length) return null
+  return (
+    <section>
+      <Heading settings={settings}>{view.labels.watch}</Heading>
+      <Well $color={colors.lightGrey}>
+        {view.videos.map((video, index) => (
+          <button
+            key={video.url}
+            type="button"
+            onClick={() =>
+              void send({
+                kind: 'open',
+                origin: 'book-introduction',
+                target: { kind: 'media-source', url: video.url },
+              })
+            }
+            style={{
+              display: 'flex',
+              gap: 12,
+              alignItems: 'center',
+              width: '100%',
+              padding: 10,
+              border: 0,
+              borderTop: index ? `1px solid ${colors.border}` : undefined,
+              background: 'none',
+              textAlign: 'left',
+              cursor: 'pointer',
+            }}
+          >
+            <Picture
+              src={video.thumbnail ?? null}
+              ground={view.colors.ground}
+              style={{ flex: 'none', width: 116, aspectRatio: '16 / 9', borderRadius: 8 }}
+            />
+            <span style={{ minWidth: 0 }}>
+              <b
+                style={{
+                  display: 'block',
+                  fontFamily: INTERFACE_FONT,
+                  fontWeight: 600,
+                  fontSize: 15,
+                  color: colors.default,
+                }}
+              >
+                {video.title}
+              </b>
+              <small style={{ fontFamily: INTERFACE_FONT, fontSize: 12.5, color: colors.tertiary }}>
+                {video.detail}
+              </small>
+            </span>
+          </button>
+        ))}
+      </Well>
+    </section>
+  )
+}
+
+/**
+ * The timeline of the book's own time: its first event large, the others compact, on one axis in
+ * the colour of the book's part. The head stays at the top while the timeline is read, with the
+ * year of the event in view and a ruler of the whole span.
+ */
+function Timeline({
+  settings,
+  view,
+  timelineRef,
+  onWhen,
+}: RootStyles & {
+  view: ReadyView
+  timelineRef: React.RefObject<HTMLElement | null>
+  onWhen: () => void
+}) {
+  const colors = settings.colors[settings.theme]
+  const send = useReaderIntent()
+  const { events } = view
+  const [current, setCurrent] = useState(0)
+  const itemsRef = useRef<(HTMLDivElement | null)[]>([])
+  useEffect(() => {
+    const items = itemsRef.current.filter((item): item is HTMLDivElement => Boolean(item))
+    if (items.length < 2) return
+    const observer = new IntersectionObserver(
+      entries =>
+        entries.forEach(entry => {
+          if (entry.isIntersecting) setCurrent(Number((entry.target as HTMLElement).dataset.index))
+        }),
+      { rootMargin: '-30% 0px -50% 0px' }
+    )
+    items.forEach(item => observer.observe(item))
+    return () => observer.disconnect()
+  }, [events.length])
+  if (!events.length) return null
+  const first = events[0]!.year
+  const last = events[events.length - 1]!.year
+  const position = (year: number) => (last === first ? 0 : ((year - first) / (last - first)) * 100)
+  const card = colors.reverse
+  const open = (slug: string) =>
+    void send({
+      kind: 'open',
+      origin: 'book-introduction',
+      target: { kind: 'timeline-event', slug },
+    })
+  const yearSpan = (index: number) => {
+    const previous = events[index - 1]
+    if (!previous) return null
+    const gap = events[index]!.year - previous.year
+    if (gap < 40 && last - first >= 40) return null
+    if (gap < 1) return null
+    const years = gap >= 100 ? Math.round(gap / 10) * 10 : gap
+    return `≈ ${view.labels.yearsLater.replace('{years}', String(years))}`
+  }
+  return (
+    <section
+      ref={timelineRef as React.Ref<HTMLElement>}
+      style={{
+        background: view.colors.ground,
+        color: view.colors.ink,
+        margin: '0 -20px',
+        padding: '28px 20px 26px',
+      }}
+    >
+      <Label $color={view.colors.ink} $size={12}>
+        {view.labels.timelineSubtitle}
+      </Label>
+      <h2
+        style={{
+          margin: '4px 0 6px',
+          fontFamily: settings.fontFamily,
+          fontWeight: 400,
+          fontSize: scaleFontSize(24, settings.fontSizeScale),
+          lineHeight: 1.25,
+        }}
+      >
+        {view.labels.timeline}
+      </h2>
+      {events.length > 1 && (
+        <div
+          style={{
+            position: 'sticky',
+            top: 'var(--header-height, 0px)',
+            zIndex: 2,
+            background: view.colors.ground,
+            margin: '14px -20px 0',
+            padding: '10px 20px',
+            boxShadow: '0 10px 14px -14px rgba(0,0,0,.45)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, minWidth: 0 }}>
+            <span
+              style={{
+                fontFamily: settings.fontFamily,
+                fontSize: 26,
+                color: view.colors.accent,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {events[current]!.dates}
+            </span>
+            <span
+              style={{
+                fontFamily: INTERFACE_FONT,
+                fontSize: 13.5,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {events[current]!.title}
+            </span>
+          </div>
+          <div style={{ position: 'relative', height: 18, margin: '8px 8px 0' }}>
+            <span
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: 8,
+                height: 2,
+                background: view.colors.accent,
+                opacity: 0.25,
+              }}
+            />
+            <span
+              style={{
+                position: 'absolute',
+                left: 0,
+                top: 8,
+                height: 2,
+                width: `${position(events[current]!.year)}%`,
+                background: view.colors.accent,
+                transition: 'width .3s ease-out',
+              }}
+            />
+            {events.map((event, index) => (
+              <i
+                key={event.slug}
+                style={{
+                  position: 'absolute',
+                  top: 5,
+                  left: `${position(event.year)}%`,
+                  width: 8,
+                  height: 8,
+                  marginLeft: -4,
+                  borderRadius: 4,
+                  background: index <= current ? view.colors.accent : view.colors.ground,
+                  boxShadow: `inset 0 0 0 2px ${view.colors.accent}`,
+                }}
+              />
+            ))}
+            <b
+              style={{
+                position: 'absolute',
+                top: 1,
+                left: `${position(events[current]!.year)}%`,
+                width: 16,
+                height: 16,
+                marginLeft: -8,
+                borderRadius: 8,
+                background: view.colors.accent,
+                transition: 'left .3s ease-out',
+              }}
+            />
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              fontFamily: INTERFACE_FONT,
+              fontSize: 11.5,
+              opacity: 0.75,
+              marginTop: 3,
+            }}
+          >
+            <span>{events[0]!.dates}</span>
+            <span>{events[events.length - 1]!.dates}</span>
+          </div>
+        </div>
+      )}
+      <div style={{ position: 'relative', display: 'grid', marginTop: 20 }}>
+        {events.map((event, index) => {
+          const isFirst = index === 0
+          const gap = yearSpan(index)
+          return (
+            <div key={event.slug}>
+              {gap && (
+                <div
+                  style={{
+                    margin: '-6px 0 12px 84px',
+                    fontFamily: INTERFACE_FONT,
+                    fontSize: 12.5,
+                    fontStyle: 'italic',
+                    opacity: 0.8,
+                  }}
+                >
+                  {gap}
+                </div>
+              )}
+              <div
+                ref={item => {
+                  itemsRef.current[index] = item
+                }}
+                data-index={index}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '58px 1fr',
+                  gap: 26,
+                  paddingBottom: isFirst ? 26 : 12,
+                }}
+              >
+                <div
+                  style={{
+                    textAlign: 'right',
+                    fontFamily: settings.fontFamily,
+                    fontSize: 15,
+                    lineHeight: 1.2,
+                    color: view.colors.accent,
+                    paddingTop: isFirst ? 0 : 8,
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {event.dates}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => open(event.slug)}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: isFirst || !event.picture ? '1fr' : '72px 1fr',
+                    gap: isFirst ? 8 : 12,
+                    alignItems: 'start',
+                    padding: 8,
+                    border: 0,
+                    borderRadius: 18,
+                    background: card,
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    color: colors.default,
+                  }}
+                >
+                  {event.picture && (
+                    <Picture
+                      src={event.picture}
+                      ground={view.colors.ground}
+                      style={{ aspectRatio: isFirst ? '16 / 10' : '1', borderRadius: 12 }}
+                    />
+                  )}
+                  <span
+                    style={{
+                      display: 'grid',
+                      gap: 5,
+                      padding: isFirst ? '0 6px 4px' : '0 4px 0 0',
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontFamily: settings.fontFamily,
+                        fontSize: isFirst ? 17 : 15,
+                        lineHeight: 1.35,
+                      }}
+                    >
+                      {event.title}
+                    </span>
+                    <Chip color={colors.primary} background={colors.lightPrimary}>
+                      {`${view.bookName} ${event.chapter}`}
+                    </Chip>
+                  </span>
+                </button>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <div style={{ marginLeft: 84 }}>
+        <TextButton color={colors.link} onClick={onWhen}>
+          {view.labels.timelineBackToWhen} ↑
+        </TextButton>
+      </div>
+    </section>
+  )
+}
+
+function Themes({ settings, view }: RootStyles & { view: ReadyView }) {
+  const colors = settings.colors[settings.theme]
+  const send = useReaderIntent()
+  if (!view.document.themes.length) return null
+  return (
+    <section>
+      <Heading settings={settings}>{view.labels.themes}</Heading>
+      <Well $color={colors.lightGrey}>
+        {view.document.themes.map((theme, index) => (
+          <div
+            key={theme.title}
+            style={{
+              padding: '14px 16px',
+              display: 'grid',
+              gap: 6,
+              borderTop: index ? `1px solid ${colors.border}` : undefined,
+            }}
+          >
+            <b
+              style={{
+                fontFamily: INTERFACE_FONT,
+                fontWeight: 600,
+                fontSize: 15.5,
+                color: colors.default,
+              }}
+            >
+              {theme.title}
+            </b>
+            <p
+              style={{
+                margin: 0,
+                fontFamily: settings.fontFamily,
+                fontSize: 15,
+                lineHeight: 1.55,
+                color: colors.default,
+              }}
+            >
+              {theme.text}
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {theme.chapters
+                .filter(chapter => chapter.book === view.book)
+                .map(chapter => (
+                  <Chip
+                    key={chapter.chapter}
+                    color={colors.primary}
+                    background={colors.lightPrimary}
+                    onClick={() => void send({ kind: 'open-chapter', chapter: chapter.chapter })}
+                  >
+                    {`${view.bookName} ${chapter.chapter}`}
+                  </Chip>
+                ))}
+            </div>
+          </div>
+        ))}
+      </Well>
+    </section>
+  )
+}
+
+/** The page shown in place of a chapter's verses while the reader stands on a Book introduction. */
+export default function BookIntroductionPage({
+  settings,
+  view,
+}: RootStyles & { view: BookIntroductionView }) {
+  const colors = settings.colors[settings.theme] as Theme
+  const send = useReaderIntent()
+  const whenRef = useRef<HTMLDetailsElement | null>(null)
+  const timelineRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [view.bookName])
+
+  if (view.status !== 'ready') {
+    return (
+      <div style={{ padding: '40px 0', textAlign: 'center', display: 'grid', gap: 14 }}>
+        <h1
+          style={{
+            margin: 0,
+            fontFamily: settings.fontFamily,
+            fontWeight: 400,
+            fontSize: 32,
+            color: colors.default,
+          }}
+        >
+          {view.bookName}
+        </h1>
+        {view.status !== 'loading' && (
+          <p style={{ margin: 0, fontFamily: INTERFACE_FONT, color: colors.tertiary }}>
+            {view.status === 'failed' ? view.labels.failed : view.labels.missing}
+          </p>
+        )}
+        {view.status !== 'loading' && (
+          <TextButton color={colors.link} onClick={() => void send({ kind: 'next-chapter' })}>
+            {view.labels.start}
+          </TextButton>
+        )}
+      </div>
+    )
+  }
+
+  const toWhen = () => {
+    if (!whenRef.current) return
+    whenRef.current.open = true
+    whenRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+  const toTimeline = () =>
+    timelineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+  return (
+    <Page>
+      <Opening settings={settings} view={view} />
+      <p
+        style={{
+          margin: 0,
+          fontFamily: settings.fontFamily,
+          fontSize: scaleFontSize(17.5, settings.fontSizeScale),
+          lineHeight: 1.75,
+          color: colors.default,
+        }}
+      >
+        {view.document.lead}
+      </p>
+      <Essentials
+        settings={settings}
+        view={view}
+        whenRef={whenRef}
+        onTimeline={view.events.length ? toTimeline : undefined}
+      />
+      <Gallery settings={settings} view={view} />
+      <Outline settings={settings} view={view} />
+      <Videos settings={settings} view={view} />
+      <Timeline settings={settings} view={view} timelineRef={timelineRef} onWhen={toWhen} />
+      <Themes settings={settings} view={view} />
+      {view.document.reflection && (
+        <div
+          style={{
+            padding: 18,
+            display: 'grid',
+            gap: 10,
+            background: colors.lightPrimary,
+            borderRadius: 16,
+          }}
+        >
+          <Label $color={colors.link} $size={12}>
+            {view.labels.reflection}
+          </Label>
+          <p
+            style={{
+              margin: 0,
+              fontFamily: settings.fontFamily,
+              fontSize: 18,
+              lineHeight: 1.6,
+              color: colors.default,
+            }}
+          >
+            {view.document.reflection}
+          </p>
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={() => void send({ kind: 'next-chapter' })}
+        style={{
+          border: 0,
+          borderRadius: 999,
+          background: colors.primary,
+          color: colors.reverse,
+          padding: '15px 18px',
+          fontFamily: INTERFACE_FONT,
+          fontWeight: 600,
+          fontSize: 16,
+          cursor: 'pointer',
+        }}
+      >
+        {view.labels.start}
+      </button>
+    </Page>
+  )
+}

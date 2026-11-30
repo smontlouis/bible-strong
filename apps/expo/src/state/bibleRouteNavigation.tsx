@@ -6,8 +6,9 @@ import type { InterlinearMode } from '~helpers/interlinearDisplayMode'
 import type { StrongMode } from '~helpers/strongBiblePublications'
 
 export type BibleRouteNavigationAdapter = {
-  openChapter: (book: Book, chapter: number) => void
-  replaceWithChapter: (book: Book, chapter: number) => void
+  /** With `bookIntro`, the introduction of the book, before `chapter`, its first (ADR-0121). */
+  openChapter: (book: Book, chapter: number, options?: { bookIntro?: boolean }) => void
+  replaceWithChapter: (book: Book, chapter: number, options?: { bookIntro?: boolean }) => void
   /** With `interlinear`, the version opens in its interlinear presentation when it has one. */
   changeVersion: (
     version: string,

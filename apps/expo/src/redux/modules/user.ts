@@ -108,6 +108,7 @@ import {
   setSettingsPress,
   setSettingsRedWordsDisplay,
   setSettingsCardCollection,
+  setSettingsBookIntroductions,
   setSettingsFooterAudio,
   setSettingsRelationsDisplay,
   setSettingsTagsDisplay,
@@ -568,6 +569,8 @@ export interface UserState {
       cardCollection?: boolean
       /** The play and music block under the text; absent means on. */
       footerAudio?: boolean
+      /** Moving from one book to the next goes through its introduction (ADR-0121); absent means on. */
+      bookIntroductions?: boolean
       redWordsDisplay: boolean
       shareVerses: {
         hasVerseNumbers: boolean
@@ -1356,6 +1359,9 @@ const userSlice = createSlice({
     })
     builder.addCase(setSettingsCardCollection, (state, action) => {
       state.bible.settings.cardCollection = action.payload
+    })
+    builder.addCase(setSettingsBookIntroductions, (state, action) => {
+      state.bible.settings.bookIntroductions = action.payload
     })
     builder.addCase(setSettingsFooterAudio, (state, action) => {
       state.bible.settings.footerAudio = action.payload

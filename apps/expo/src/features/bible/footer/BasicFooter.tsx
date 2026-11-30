@@ -34,6 +34,8 @@ export interface BasicFooterProps {
   onPrevChapter?: () => void
   onNextChapter?: () => void
   type?: 'url' | 'tts'
+  /** No audio: a Book introduction has no text to hear (ADR-0121). */
+  hidesAudio?: boolean
 }
 
 const BasicFooter = ({
@@ -46,6 +48,7 @@ const BasicFooter = ({
   onPrevChapter,
   onNextChapter,
   type,
+  hidesAudio = false,
 }: BasicFooterProps) => {
   const { bottomBarHeight, miniPlayerHeight } = useBottomBarHeightInTab()
   const isWide = useResponsiveWorkspace()
@@ -54,9 +57,10 @@ const BasicFooter = ({
   const isFullScreenBible = useFooterFullScreen()
   const isBibleOverlayOpen = useAtomValue(isBibleOverlayOpenAtom)
   // The reader can hide the play and music block in the Bible settings; the chapter arrows stay.
-  const showAudio = useSelector((state: RootState) =>
+  const audioSetting = useSelector((state: RootState) =>
     isFooterAudioEnabled(state.user.bible.settings.footerAudio)
   )
+  const showAudio = audioSetting && !hidesAudio
 
   // In full screen the tab bar, with the small audio player in it, slides away: the chapter
   // buttons leave the screen and the play button comes down where the bar was.

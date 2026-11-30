@@ -14,6 +14,8 @@ export type ReadingIntent =
   | { kind: 'hide-controls' }
   | { kind: 'show-controls' }
   | { kind: 'plan-day-step' }
+  /** A chapter of the book on screen, from its introduction (ADR-0121). */
+  | { kind: 'open-chapter'; chapter: number }
   /** Column 0 is the main version, n the n-th parallel version. */
   | { kind: 'choose-column-version'; column: number }
   | { kind: 'open-column-text-mode'; mode: 'strong' | 'interlinear'; column: number }
@@ -38,6 +40,8 @@ export type OpenOrigin =
   | 'inline-commentary'
   /** The media of the passage, in their overlay. */
   | 'passage-media'
+  /** The introduction of the book (ADR-0121). */
+  | 'book-introduction'
 
 /** The Relation an object is opened from: its fallbacks need it. */
 export type OpenedRelation = {
@@ -83,6 +87,8 @@ export type OpenTarget =
   | { kind: 'canonical-note'; note: CanonicalBibleNote }
   /** The page a passage media comes from. */
   | { kind: 'media-source'; url: string }
+  /** An event of the timeline, by slug. */
+  | { kind: 'timeline-event'; slug: string }
   /** A resource of the verse touched, in its sheet. */
   | { kind: 'verse-resource'; resource: 'strong' }
   /** An article of one dictionary: the dictionary endpoint names a word, not where it is read. */

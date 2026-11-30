@@ -97,7 +97,9 @@ const ChapterGrid = ({ book, chapters: availableChapters, selectedChapter }: Cha
             className="overflow-hidden border-continuous items-center rounded-[8px] justify-center"
             key={chapter}
             testID={`book-selector-chapter-${book.Numero}-${chapter}`}
-            accessibilityLabel={`${t('Chapitre')} ${chapter}`}
+            accessibilityLabel={
+              chapter === 0 ? t('bookIntroduction.title') : `${t('Chapitre')} ${chapter}`
+            }
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             activeOpacity={0.7}
@@ -118,7 +120,7 @@ const ChapterGrid = ({ book, chapters: availableChapters, selectedChapter }: Cha
                   'text-center'
                 )}
               >
-                {chapter}
+                {chapter === 0 ? 'i' : chapter}
               </Text>
             </Box>
           </TouchableBox>

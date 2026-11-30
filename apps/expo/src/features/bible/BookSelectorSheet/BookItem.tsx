@@ -148,7 +148,9 @@ const BookItem = memo(
                 return (
                   <TouchableOpacity
                     key={chapter}
-                    accessibilityLabel={`${t('Chapitre')} ${chapter}`}
+                    accessibilityLabel={
+                      chapter === 0 ? t('bookIntroduction.title') : `${t('Chapitre')} ${chapter}`
+                    }
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelectedChapter }}
                     onPress={() => handleChapterSelect(chapter)}
@@ -178,7 +180,7 @@ const BookItem = memo(
                           )}
                           style={{ width: ITEM_WIDTH }}
                         >
-                          {chapter}
+                          {chapter === 0 ? 'i' : chapter}
                         </Text>
                       </Box>
                     </Box>
