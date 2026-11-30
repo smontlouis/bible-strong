@@ -171,6 +171,21 @@ describe('the page of a Book introduction', () => {
     expect(intents).toContainEqual({ kind: 'next-chapter' })
   })
 
+  it('names the genre of the book and opens its page', async () => {
+    const romans = documents.find(document => document.book === 45)!
+    expect(romans.genre?.name).toBe('Lettre de Paul')
+    render(viewOf(romans, 16))
+    const genreChip = renderer!.root
+      .findAll(node => node.type === 'span' && node.props.role === 'button')
+      .find(node => [node.props.children].flat().includes('Lettre de Paul'))!
+    await act(async () => genreChip.props.onClick())
+    expect(intents).toContainEqual({
+      kind: 'open',
+      origin: 'book-introduction',
+      target: { kind: 'book-genre', book: 45 },
+    })
+  })
+
   it('lets « Pour méditer » open Strobi only for whoever sees the assistant', async () => {
     const mark = documents.find(document => document.book === 41)!
     expect(mark.reflection).toBeTruthy()

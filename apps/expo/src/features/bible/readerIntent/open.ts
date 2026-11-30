@@ -187,6 +187,12 @@ const decodeTarget = (value: unknown): OpenTarget | undefined => {
       return isText(value.url) ? { kind: value.kind, url: value.url } : undefined
     case 'timeline-event':
       return isText(value.slug) ? { kind: value.kind, slug: value.slug } : undefined
+    case 'book-genre':
+      return Number.isSafeInteger(value.book) &&
+        (value.book as number) >= 1 &&
+        (value.book as number) <= 66
+        ? { kind: value.kind, book: value.book as number }
+        : undefined
     case 'chapter-sheet':
       return Number.isSafeInteger(value.book) &&
         (value.book as number) >= 1 &&
@@ -577,6 +583,13 @@ export const applyOpenIntent = async (intent: OpenIntent, context: OpenContext) 
       return
     case 'timeline-event':
       world.navigate({ pathname: '/event', params: { slug: target.slug } })
+      return
+    case 'book-genre':
+      // Its books open their introductions in the version of the reading.
+      world.navigate({
+        pathname: '/book-genre',
+        params: { book: String(target.book), version: data.selectedVersion },
+      })
       return
     case 'chapter-sheet':
       // The chapter opens in the reading sheet, in the version of the reading.

@@ -94,6 +94,8 @@ export type OpenTarget =
    * timeline): the Tab stays where it is.
    */
   | { kind: 'chapter-sheet'; book: number; chapter: number }
+  /** The genre of a book (« Lettre de Paul »), from its introduction: what it is, its books. */
+  | { kind: 'book-genre'; book: number }
   /** A resource of the verse touched, in its sheet. */
   | { kind: 'verse-resource'; resource: 'strong' }
   /** An article of one dictionary: the dictionary endpoint names a word, not where it is read. */

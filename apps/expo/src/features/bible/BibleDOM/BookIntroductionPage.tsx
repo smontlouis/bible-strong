@@ -9,6 +9,7 @@ import {
 import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 import type { ResolvedPassageMedia } from '../passageMedia'
 import type { RootStyles } from './BibleDOMWrapper'
+import { floatingShadow, radii } from '~common/ui/surfaces'
 import { INTERFACE_FONT } from './interfaceFont'
 import PassageMediaImage from './PassageMediaImage'
 import PassageMediaOverlay from './PassageMediaOverlay'
@@ -142,6 +143,7 @@ const useOpenChapter = (book: number) => {
 
 function Opening({ settings, view }: RootStyles & { view: ReadyView }) {
   const colors = settings.colors[settings.theme]
+  const send = useReaderIntent()
   const hero = view.hero
   return (
     <header style={{ position: 'relative', margin: `0 -${BLEED}px` }}>
@@ -207,9 +209,42 @@ function Opening({ settings, view }: RootStyles & { view: ReadyView }) {
           <Chip color={colors.primary} background={colors.lightPrimary}>
             {view.labels.chapters}
           </Chip>
-          <Chip color={view.colors.ink} background={view.colors.ground}>
-            {view.partLabel}
-          </Chip>
+          {/* The book's genre (« Lettre de Paul ») opens its page; before genres, its part. */}
+          {view.document.genre ? (
+            <Chip
+              color={view.colors.ink}
+              background={view.colors.ground}
+              onClick={() =>
+                void send({
+                  kind: 'open',
+                  origin: 'book-introduction',
+                  target: { kind: 'book-genre', book: view.book },
+                })
+              }
+            >
+              {view.document.genre.name}
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                style={{ marginLeft: 4, opacity: 0.7 }}
+              >
+                <path
+                  d="M9 6l6 6-6 6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Chip>
+          ) : (
+            <Chip color={view.colors.ink} background={view.colors.ground}>
+              {view.partLabel}
+            </Chip>
+          )}
         </div>
       </div>
     </header>
@@ -358,7 +393,7 @@ function Essentials({
           style={{
             width: 40,
             height: 40,
-            borderRadius: 20,
+            borderRadius: '50%',
             background: view.colors.ground,
             display: 'grid',
             placeItems: 'center',
@@ -421,7 +456,7 @@ function Essentials({
                 <Picture
                   src={view.writing.picture}
                   ground={view.colors.ground}
-                  style={{ aspectRatio: '16 / 9', borderRadius: 14 }}
+                  style={{ aspectRatio: '16 / 9', borderRadius: radii.control }}
                 />
               )}
               <span style={{ fontFamily: INTERFACE_FONT, fontSize: 13.5, color: colors.tertiary }}>
@@ -871,7 +906,8 @@ function Timeline({
             background: view.colors.ground,
             margin: `14px -${BLEED}px 0`,
             padding: `10px ${BLEED}px`,
-            boxShadow: '0 10px 14px -14px rgba(0,0,0,.45)',
+            // The head floats over the events that scroll under it.
+            ...floatingShadow,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, minWidth: 0 }}>
@@ -931,8 +967,9 @@ function Timeline({
                   height: 8,
                   marginLeft: -4,
                   borderRadius: 4,
+                  boxSizing: 'border-box',
                   background: index <= current ? view.colors.accent : view.colors.ground,
-                  boxShadow: `inset 0 0 0 2px ${view.colors.accent}`,
+                  border: `2px solid ${view.colors.accent}`,
                 }}
               />
             ))}
@@ -1028,7 +1065,7 @@ function Timeline({
                     alignItems: 'start',
                     padding: 8,
                     border: 0,
-                    borderRadius: 18,
+                    borderRadius: radii.card,
                     background: card,
                     textAlign: 'left',
                     cursor: 'pointer',

@@ -79,6 +79,26 @@ describe('book introductions', () => {
     assert.equal(bookIntroductionProblem(none, 64, 'fr'), 'BOOK_INTRODUCTION_WHO')
   })
 
+  it('takes a genre that holds its book, and keeps the first documents without one', () => {
+    const genre = {
+      id: 'general-letter',
+      name: 'Lettre générale',
+      lead: 'Une lettre adressée largement.',
+      read: ['Cherchez à qui elle parle.'],
+      views: null,
+      books: [62, 63, 64, 65],
+    }
+    assert.equal(
+      bookIntroductionProblem(decodeBookIntroductionDocument(document({ genre })), 64, 'fr'),
+      undefined
+    )
+    assert.equal(
+      bookIntroductionProblem(document({ genre: { ...genre, books: [62] } }), 64, 'fr'),
+      'BOOK_INTRODUCTION_GENRE_BOOKS'
+    )
+    assert.equal(decodeBookIntroductionDocument(document()).genre, undefined)
+  })
+
   it('rejects a verse number outside the Bible and an unknown version', () => {
     assert.throws(() => decodeBookIntroductionDocument({ ...document(), version: 'book-intro-0' }))
     assert.throws(() =>

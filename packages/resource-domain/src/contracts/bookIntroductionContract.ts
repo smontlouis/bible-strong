@@ -84,6 +84,23 @@ export const BookIntroductionDocument = Schema.Struct({
     Schema.Struct({ kind: Schema.Literal('place', 'event'), id: Text, label: Text })
   ),
   reflection: Schema.NullOr(Text),
+  /**
+   * The genre of the book (« Lettre de Paul »): what such a book is, how to read it, the books of
+   * the genre, and several understandings where Christians disagree about it. Optional: the first
+   * publication had none.
+   */
+  genre: Schema.optional(
+    Schema.Struct({
+      id: Text,
+      name: Text,
+      lead: Text,
+      read: Schema.Array(Text).pipe(Schema.minItems(1)),
+      views: Schema.NullOr(
+        Schema.Array(Schema.Struct({ claim: Text, grounds: Text })).pipe(Schema.minItems(2))
+      ),
+      books: Schema.Array(BookNumber).pipe(Schema.minItems(1)),
+    })
+  ),
 })
 export type BookIntroductionDocument = typeof BookIntroductionDocument.Type
 
@@ -115,6 +132,8 @@ export const bookIntroductionProblem = (
   if (document.why.quote && document.why.quote.end < document.why.quote.start)
     return 'BOOK_INTRODUCTION_QUOTE'
   if (!document.who.text && !document.who.views?.length) return 'BOOK_INTRODUCTION_WHO'
+  if (document.genre && !document.genre.books.includes(document.book))
+    return 'BOOK_INTRODUCTION_GENRE_BOOKS'
   return undefined
 }
 

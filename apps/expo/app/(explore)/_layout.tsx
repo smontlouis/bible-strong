@@ -29,6 +29,7 @@ const ExploreLayout = () => {
         <Stack.Screen name="entity-relations" />
         <Stack.Screen name="tag" />
         <Stack.Screen name="event" />
+        <Stack.Screen name="book-genre" />
         <Stack.Screen name="pericope" />
         <Stack.Screen name="passage-media-player" />
         <Stack.Screen name="passage-resources" />
