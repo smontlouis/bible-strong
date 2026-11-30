@@ -1,6 +1,7 @@
 import { decodeBookIntroductionDocument } from '@bible-strong/resource-domain/contracts/bookIntroductionContract'
 import { getBookIntroductionsDbPath } from '~helpers/databases'
 import { openSQLiteDatabase } from '~helpers/sqlite'
+import { isMalformedDatabaseError } from '~helpers/sqliteErrors'
 import type { BookIntroductionsAccess } from './bookIntroductionsAccess'
 import { offlineResourceRegistry } from './resourceAvailability'
 
@@ -9,6 +10,12 @@ const identity = { kind: 'book-introductions' as const }
 export const isBookIntroductionsInstalled = async () =>
   (await offlineResourceRegistry.getAvailability(identity)).status === 'available'
 
+/**
+ * The introduction from the installed copy. Any failure throws, so that the hybrid access asks the
+ * API instead; only a file SQLite cannot read is marked corrupt, to be installed again. A document
+ * this build cannot decode (a later format) or a busy database leaves the copy as it is: marking it
+ * would download it again at every read.
+ */
 export const localBookIntroductionsAccess: BookIntroductionsAccess = {
   load: async (book, language) => {
     const databasePath = getBookIntroductionsDbPath()
@@ -22,7 +29,7 @@ export const localBookIntroductionsAccess: BookIntroductionsAccess = {
       )
       return row ? decodeBookIntroductionDocument(JSON.parse(row.document)) : null
     } catch (error) {
-      offlineResourceRegistry.markCorrupt(identity)
+      if (isMalformedDatabaseError(error)) offlineResourceRegistry.markCorrupt(identity)
       throw error
     } finally {
       await database.closeAsync()

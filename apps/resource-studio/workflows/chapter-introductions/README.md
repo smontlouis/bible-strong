@@ -25,7 +25,10 @@ yarn workspace @bible-strong/resource-studio resources:publication:chapter-intro
   --output-dir "$PWD/apps/resource-studio/outputs/chapter-introductions/bundle"
 ```
 
-- La ressource n’existe que hors ligne : ni route d’API ni table Neon. En ligne, l’app interroge
+- La ressource n’existe que hors ligne : ni route d’API ni table Neon. L’app lit d’abord la copie
+  installée, en ligne aussi ; sans copie (le web, un lecteur sans Bible), elle interroge
   l’assistant.
+- La base est une table à rowid sur des pages de 16 Ko (environ 6 Mo installés pour 2 378
+  documents) ; `PRAGMA page_size` sur la sortie doit répondre 16384.
 - `resources:publication:dictionary sync-catalog --root <dossier>` l’inscrit au catalogue ; la suite
   suit le skill `resource-publication`, chiffrement compris.

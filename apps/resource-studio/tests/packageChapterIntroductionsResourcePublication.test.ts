@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
+import { promisify } from "node:util";
 
 import {
   buildChapterIntroductionsDatabase,
@@ -26,6 +28,12 @@ const document = (chapter: number, language: "fr" | "en") => ({
   model: "anthropic/claude-sonnet-5-5",
   createdAt: "2026-11-29T00:00:00.000Z"
 });
+
+const execFileAsync = promisify(execFile);
+const sqlite = async (databasePath: string, sql: string) =>
+  JSON.parse(
+    (await execFileAsync("sqlite3", ["-json", databasePath, sql])).stdout || "[]"
+  ) as Array<Record<string, unknown>>;
 
 const writeData = async (
   directory: string,
@@ -63,6 +71,39 @@ describe("chapter introductions publication", () => {
       await validateChapterIntroductionsResourcePublication(
         path.join(directory, "bundle")
       );
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("writes a rowid table on 16 KB pages that answers the app's query", async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), "chapter-introductions-"));
+    try {
+      await writeData(directory, {
+        fr: [document(63, "fr"), document(64, "fr")],
+        en: [document(63, "en"), document(64, "en")]
+      });
+      const { outputPath } = await buildChapterIntroductionsDatabase({
+        dataDir: directory,
+        outputPath: path.join(directory, "chapter-introductions.sqlite")
+      });
+      assert.deepEqual(await sqlite(outputPath, "PRAGMA page_size"), [
+        { page_size: 16384 }
+      ]);
+      const [table] = await sqlite(
+        outputPath,
+        "SELECT sql FROM sqlite_master WHERE name = 'chapter_introductions'"
+      );
+      assert.match(String(table?.sql), /PRIMARY KEY \(book, chapter, language\)/);
+      assert.doesNotMatch(String(table?.sql), /WITHOUT ROWID/i);
+      const rows = await sqlite(
+        outputPath,
+        "SELECT document FROM chapter_introductions WHERE book = 43 AND chapter = 64 AND language = 'en'"
+      );
+      assert.equal(rows.length, 1);
+      const stored = JSON.parse(String(rows[0]?.document));
+      assert.equal(stored.chapter, 64);
+      assert.equal(stored.language, "en");
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

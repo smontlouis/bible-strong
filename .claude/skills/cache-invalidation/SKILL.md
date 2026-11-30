@@ -61,6 +61,9 @@ API identities are catalog identities, or `cross-references:fr|en`:
   an entity changed (its name, its portrait), and say so to the user first
 - `study-links` — `/atlas`, `/nave`, `/dictionary` and `/timeline`: every page that shows study
   links
+- `book-introductions` — the pages `/bible/<version>/<book>/introduction` of every version; no
+  folder holds only them, so name `/bible/<version>/<book>` for the books whose introduction
+  changed, or `/bible` (every chapter page too) after a full republication
 - `bible-interlinear:BHG:<language>` — `/bible/bhg/interlinear` (the folder holds both languages)
 - `database:<work>:<language>` — a commentary (`/commentary/<language>/<slug>`), a dictionary
   (`/dictionary/<language>/<work>`), `database:NAVE:<language>` (`/nave/<language>`),

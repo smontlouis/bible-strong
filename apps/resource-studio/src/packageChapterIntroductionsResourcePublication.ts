@@ -31,8 +31,14 @@ import { commitResourcePublicationBundle } from "./resourcePublicationCommit.js"
 
 const execFileAsync = promisify(execFile);
 const archiveEntry = "chapter-introductions.sqlite" as const;
-/** The shape of this resource's SQLite, in its revision: the documents keep their own version. */
-const CHAPTER_INTRODUCTIONS_SCHEMA = "chapter-introductions-1";
+/**
+ * The shape of this resource's SQLite, in its revision: the documents keep their own version.
+ * 2: a rowid table on 16 KB pages, about half the size of 1 (a `WITHOUT ROWID` table on 4 KB
+ * pages, whose 2.3 KB rows left most of each page empty).
+ */
+const CHAPTER_INTRODUCTIONS_SCHEMA = "chapter-introductions-2";
+/** Large pages hold several documents each; set before the first table is written. */
+const CHAPTER_INTRODUCTIONS_PAGE_SIZE = 16384;
 
 export type ChapterIntroductionsCounts = {
   chapters: number;
@@ -205,6 +211,7 @@ export async function buildChapterIntroductionsDatabase(options: {
   await runSqlite(
     options.outputPath,
     [
+      `PRAGMA page_size=${CHAPTER_INTRODUCTIONS_PAGE_SIZE};`,
       "PRAGMA journal_mode=DELETE;",
       "BEGIN;",
       `CREATE TABLE chapter_introductions (
@@ -213,7 +220,7 @@ export async function buildChapterIntroductionsDatabase(options: {
          language TEXT NOT NULL,
          document TEXT NOT NULL,
          PRIMARY KEY (book, chapter, language)
-       ) WITHOUT ROWID;`,
+       );`,
       content,
       `CREATE TABLE RESOURCE_METADATA (
          resource_id TEXT NOT NULL,

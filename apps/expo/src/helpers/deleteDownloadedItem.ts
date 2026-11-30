@@ -1,4 +1,5 @@
 import * as FileSystem from 'expo-file-system/legacy'
+import { getDefaultStore } from 'jotai/vanilla'
 
 import { isVersionInstalled, removeBibleVersion } from './biblesDb'
 import { type DatabaseId, type ResourceLanguage } from './databaseTypes'
@@ -23,6 +24,8 @@ import {
 import { offlineResourceRegistry } from '~features/resources/resourceAvailability'
 import { holdsPageWithStudyLinks } from '~features/resources/studyLinksOfflineCopy'
 import { holdsBible } from '~features/resources/bookIntroductionsOfflineCopy'
+import { downloadItemStatesAtom } from '~state/downloadQueue'
+import { downloadManager } from './downloadManager'
 
 interface DeleteDownloadedItemOptions {
   bibleMode?: 'remove' | 'replace'
@@ -142,9 +145,27 @@ const forgetUnreadStudyLinks = async (): Promise<void> => {
   await invalidateAndForgetPublication({ kind: 'study-links' })
 }
 
+/**
+ * A copy that follows a Bible may be queued, downloading or waiting for a retry when the last
+ * Bible leaves: its download is cancelled first, or it would install once no Bible holds it.
+ */
+const cancelPendingDownload = (identity: OfflineCopyIdentity): void => {
+  const itemId = createOfflineCopyId(identity)
+  const status = getDefaultStore().get(downloadItemStatesAtom).get(itemId)?.status
+  if (
+    status === 'queued' ||
+    status === 'downloading' ||
+    status === 'inserting' ||
+    status === 'failed'
+  ) {
+    downloadManager.cancel(itemId)
+  }
+}
+
 /** The introductions leave with the last Bible (ADR-0121). */
 const forgetUnreadBookIntroductions = async (): Promise<void> => {
   if (holdsBible(offlineResourceRegistry.getSnapshot())) return
+  cancelPendingDownload({ kind: 'book-introductions' })
   await FileSystem.deleteAsync(getBookIntroductionsDbPath(), { idempotent: true })
   await invalidateAndForgetPublication({ kind: 'book-introductions' })
 }
@@ -152,6 +173,7 @@ const forgetUnreadBookIntroductions = async (): Promise<void> => {
 /** Strobi's chapter introductions leave with the last Bible too (ADR-0122). */
 const forgetUnreadChapterIntroductions = async (): Promise<void> => {
   if (holdsBible(offlineResourceRegistry.getSnapshot())) return
+  cancelPendingDownload({ kind: 'chapter-introductions' })
   await FileSystem.deleteAsync(getChapterIntroductionsDbPath(), { idempotent: true })
   await invalidateAndForgetPublication({ kind: 'chapter-introductions' })
 }

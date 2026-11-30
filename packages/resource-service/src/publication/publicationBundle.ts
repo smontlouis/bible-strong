@@ -12,6 +12,7 @@ import {
   decodeChapterIntroductionDocument,
   type ChapterIntroductionLanguage,
 } from '@bible-strong/resource-domain/contracts/chapterIntroductionContract'
+import { lastVerseOfChapter } from '@bible-strong/resource-domain/versification'
 import { COMMENTARY_READING_INDEX_VERSION } from '@bible-strong/resource-domain/contracts/commentaryReadingContract'
 import {
   buildCommentaryReadingSections,
@@ -2413,6 +2414,29 @@ export const readChapterIntroductionRows = (database: Database) =>
     return { book, chapter, language, document }
   })
 
+/**
+ * Every chapter introduced exists in its book (`org` numbering) and is introduced in every
+ * language the artifact holds: the reader finds the same chapters whatever its language.
+ */
+const assertChapterIntroductionsCoverage = (
+  rows: readonly { book: number; chapter: number; language: ChapterIntroductionLanguage }[]
+) => {
+  const languages = [...new Set(rows.map(row => row.language))]
+  const languagesByChapter = new Map<string, Set<ChapterIntroductionLanguage>>()
+  for (const { book, chapter, language } of rows) {
+    if (lastVerseOfChapter('org', book, chapter) === undefined)
+      throw new Error(`OFFLINE_ARTIFACT_CONTENT_MISMATCH:CHAPTER_OUT_OF_BOOK:${book}:${chapter}`)
+    const key = `${book}:${chapter}`
+    const chapterLanguages = languagesByChapter.get(key) ?? new Set()
+    chapterLanguages.add(language)
+    languagesByChapter.set(key, chapterLanguages)
+  }
+  for (const [key, chapterLanguages] of languagesByChapter)
+    for (const language of languages)
+      if (!chapterLanguages.has(language))
+        throw new Error(`OFFLINE_ARTIFACT_CONTENT_MISMATCH:LANGUAGE_MISSING:${key}:${language}`)
+}
+
 const validateChapterIntroductionsOfflineParity = async (
   offlineContent: Uint8Array,
   canonical: CanonicalChapterIntroductionsPublication
@@ -2441,6 +2465,7 @@ const validateChapterIntroductionsOfflineParity = async (
     ) {
       throw new Error('OFFLINE_ARTIFACT_CONTENT_MISMATCH')
     }
+    assertChapterIntroductionsCoverage(rows)
   } catch (cause) {
     if (cause instanceof Error && cause.message.startsWith('OFFLINE_ARTIFACT_')) throw cause
     throw new Error('OFFLINE_ARTIFACT_SCHEMA_INVALID', { cause })

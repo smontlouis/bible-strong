@@ -34,7 +34,8 @@ jest.mock('../databases', () => ({
   getDictionaryDirectoryDbPath: () => 'file:///documents/SQLite/shared/dictionary-directory.sqlite',
   getStudyLinksDbPath: () => 'file:///documents/SQLite/shared/study-links.sqlite',
   getBookIntroductionsDbPath: () => 'file:///documents/SQLite/shared/book-introductions.sqlite',
-  getChapterIntroductionsDbPath: () => 'file:///documents/SQLite/shared/chapter-introductions.sqlite',
+  getChapterIntroductionsDbPath: () =>
+    'file:///documents/SQLite/shared/chapter-introductions.sqlite',
 }))
 
 jest.mock('~features/resources/resourceAvailability', () => ({
@@ -93,7 +94,14 @@ jest.mock('../resourcePublication', () => ({
   },
 }))
 
+jest.mock('../downloadManager', () => ({
+  downloadManager: { cancel: jest.fn() },
+}))
+
 import * as FileSystem from 'expo-file-system/legacy'
+import { getDefaultStore } from 'jotai/vanilla'
+import { downloadItemStatesAtom, type DownloadItemState } from '~state/downloadQueue'
+import { downloadManager } from '../downloadManager'
 import { isVersionInstalled, removeBibleVersion } from '../biblesDb'
 import { createDownloadedItemDeletionPlan, deleteDownloadedItem } from '../deleteDownloadedItem'
 import { dbManager } from '../sqlite'
@@ -162,6 +170,69 @@ describe('deleteDownloadedItem', () => {
     await deleteDownloadedItem(createDownloadedItemDeletionPlan('bible:DBY'))
     expect(mockDeleteAsync).not.toHaveBeenCalledWith(introductions, { idempotent: true })
     expect(mockDeleteAsync).not.toHaveBeenCalledWith(chapterIntroductions, { idempotent: true })
+  })
+
+  it('cancels a pending introductions download with the last Bible, and keeps it for another one', async () => {
+    const store = getDefaultStore()
+    const state = (id: string, status: DownloadItemState['status']) =>
+      [id, { item: { id }, status, downloadProgress: 0, insertProgress: 0 }] as const
+    store.set(
+      downloadItemStatesAtom,
+      new Map([
+        state('book-introductions', 'queued'),
+        state('chapter-introductions', 'downloading'),
+        state('bible:LSG', 'completed'),
+      ]) as never
+    )
+    try {
+      await deleteDownloadedItem(createDownloadedItemDeletionPlan('bible:DBY'))
+      expect(downloadManager.cancel).toHaveBeenCalledWith('book-introductions')
+      expect(downloadManager.cancel).toHaveBeenCalledWith('chapter-introductions')
+      expect(jest.mocked(downloadManager.cancel).mock.invocationCallOrder[1]).toBeLessThan(
+        mockDeleteAsync.mock.invocationCallOrder.at(-1)!
+      )
+
+      jest.mocked(downloadManager.cancel).mockClear()
+      mockGetResourceSnapshot.mockReturnValue({
+        resources: new Map([
+          [
+            'bible:LSG',
+            {
+              resource: { kind: 'bible', versionId: 'LSG' },
+              availability: { status: 'available' },
+            },
+          ],
+        ]),
+      } as never)
+      await deleteDownloadedItem(createDownloadedItemDeletionPlan('bible:DBY'))
+      expect(downloadManager.cancel).not.toHaveBeenCalled()
+    } finally {
+      store.set(downloadItemStatesAtom, new Map())
+    }
+  })
+
+  it('leaves a finished introductions download as it is', async () => {
+    const store = getDefaultStore()
+    store.set(
+      downloadItemStatesAtom,
+      new Map([
+        [
+          'book-introductions',
+          {
+            item: { id: 'book-introductions' },
+            status: 'completed',
+            downloadProgress: 1,
+            insertProgress: 1,
+          },
+        ],
+      ]) as never
+    )
+    try {
+      await deleteDownloadedItem(createDownloadedItemDeletionPlan('bible:DBY'))
+      expect(downloadManager.cancel).not.toHaveBeenCalled()
+    } finally {
+      store.set(downloadItemStatesAtom, new Map())
+    }
   })
 
   it('keeps the book introductions while a Bible is replaced by its new copy', async () => {

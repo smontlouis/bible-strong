@@ -24,18 +24,24 @@ documents are those the service stores, each one passed through the service's im
 exported (`bible-strong-ai`, `export-chapter-intros.mjs`).
 
 - The resource is offline only. It has no Resource API route and no Neon table; an import records
-  its publication without content. Online, the app keeps asking the study assistant.
+  its publication without content. Without an installed copy (the web, or a reader with no Bible),
+  the app asks the study assistant, online.
 - On iOS, Android and the desktop, the copy follows any installed Bible, with no Download row, for a
   reader who sees the assistant: only that reader is offered the pill. It follows the catalog, and
   leaves with the last Bible; the desktop installs its encrypted archive and reads it through the
   shared reader (`SHARED_ON_DESKTOP`, ADR-0107). The web, which installs no Offline copy, reads from
   the service.
-- The app reads the installed copy first, online too, then the service. Reading the copy needs no
-  account: these introductions are free and the same for every reader.
+- The app reads the installed copy first, online too, and asks the service only when the copy
+  holds no introduction or cannot be read. Reading the copy needs no account: these introductions
+  are free and the same for every reader. A document the installed app cannot decode (a later
+  format) is not read as a broken copy: only a file SQLite cannot read is installed again.
 
 ## Consequences
 
 - An introduction corrected in the service's store reaches installed copies at the next
   publication of the resource.
-- The copy weighs about 1.9 MB to download and 11 MB installed.
+- The copy weighs about 1.7 MB to download and 6 MB installed: a rowid table on 16 KB pages
+  (`chapter-introductions-2`), where the first publication's `WITHOUT ROWID` table on 4 KB pages
+  took 11 MB for 2,378 documents of about 2.3 KB.
+- Its download is cancelled when the last Bible leaves, so that it does not install afterwards.
 - Verse sheets stay online: there are 31,000 per language, and a new one is written for Premium.
