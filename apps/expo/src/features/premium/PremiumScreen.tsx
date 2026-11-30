@@ -85,6 +85,9 @@ const PremiumScreen = () => {
 
   const [offer, setOffer] = useState<PremiumOffer | null>(null)
   const [offerFailed, setOfferFailed] = useState(false)
+  // In the iOS sheet the scroll view runs under the fixed footer: its content keeps the
+  // footer's height at its end, so the last row scrolls above it.
+  const [footerHeight, setFooterHeight] = useState(0)
   const [choice, setChoice] = useState<PlanChoice>('annual')
   const [busy, setBusy] = useState<'buy' | 'restore' | null>(null)
   const [welcome, setWelcome] = useState(false)
@@ -228,6 +231,7 @@ const PremiumScreen = () => {
 
   const offerReady =
     !active && isLogged && canSell && !!offer && !!(offer.annual || offer.monthly) && !offerFailed
+  const footerRoom = IS_FORM_SHEET && offerReady ? footerHeight : 0
   const canAsk = useAssistantAccessible(user?.id)
 
   const benefits = (
@@ -382,7 +386,11 @@ const PremiumScreen = () => {
     // closes it, and its bottom clears the home indicator itself. Android keeps a page.
     <PremiumPage reserveBottom={offerReady}>
       <Header hasBackButton={!IS_FORM_SHEET} />
-      <ScrollView backgroundColor="canvas">
+      <ScrollView
+        backgroundColor="canvas"
+        contentContainerStyle={footerRoom ? { paddingBottom: 10 + footerRoom } : undefined}
+        scrollIndicatorInsets={{ bottom: footerRoom }}
+      >
         <PremiumHero
           animation={strobi}
           title={t('premiumPlan.headline')}
@@ -421,6 +429,7 @@ const PremiumScreen = () => {
 
       {offerReady ? (
         <Box
+          onLayout={event => setFooterHeight(event.nativeEvent.layout.height)}
           className="bg-canvas border-separator px-[20px] pt-[12px]"
           style={{
             borderTopWidth: StyleSheet.hairlineWidth,
