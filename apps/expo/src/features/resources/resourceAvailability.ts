@@ -8,6 +8,7 @@ import {
   getDictionaryDbPath,
   getDictionaryDirectoryDbPath,
   getStudyLinksDbPath,
+  getBookIntroductionsDbPath,
   initLanguageDirs,
 } from '~helpers/databases'
 import { dbManager, initSQLiteDir, openSQLiteDatabase } from '~helpers/sqlite'
@@ -270,6 +271,34 @@ export const probeLocalResourceAvailability = async (
       : { status: 'corrupt', resource, reason: 'integrity-check-failed' }
   }
 
+  if (resource.kind === 'book-introductions') {
+    const expectedPath = getBookIntroductionsDbPath()
+    await dependencies.restoreBackup?.(expectedPath)
+    const file = await dependencies.getFileInfo(expectedPath)
+    if (!file.exists) return { status: 'missing', resource, expectedPath }
+    const fileName = expectedPath.split('/').pop()!
+    const directory = expectedPath.slice(0, -(fileName.length + 1))
+    try {
+      const database = await openSQLiteDatabase(fileName, { useNewConnection: true }, directory)
+      try {
+        const integrity = await database.getFirstAsync<{ quick_check: string }>(
+          'PRAGMA quick_check'
+        )
+        const tables = await database.getAllAsync<{ name: string }>(
+          `SELECT name FROM sqlite_schema WHERE type = 'table'`
+        )
+        const tableNames = new Set(tables.map(table => table.name.toLowerCase()))
+        return integrity?.quick_check === 'ok' && tableNames.has('book_introductions')
+          ? { status: 'available', resource }
+          : { status: 'corrupt', resource, reason: 'integrity-check-failed' }
+      } finally {
+        await database.closeAsync()
+      }
+    } catch {
+      return { status: 'corrupt', resource, reason: 'integrity-check-failed' }
+    }
+  }
+
   if (resource.kind === 'study-links') {
     const expectedPath = getStudyLinksDbPath()
     await dependencies.restoreBackup?.(expectedPath)
@@ -422,6 +451,7 @@ const parseRegistryResourceId = (
 ): LocalResourceRef | undefined => {
   if (id === 'dictionary-directory') return { kind: 'dictionary-directory' }
   if (id === 'study-links') return { kind: 'study-links' }
+  if (id === 'book-introductions') return { kind: 'book-introductions' }
   const parts = id.split(':')
   const language = parts.at(-1) as ResourceLanguage
   if (parts[0] === 'bible' && parts[1]) return { kind: 'bible', versionId: parts[1] }

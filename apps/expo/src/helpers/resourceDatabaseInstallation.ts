@@ -16,6 +16,7 @@ import type {
   DictionaryDownloadItem,
   DictionaryDirectoryDownloadItem,
   StudyLinksDownloadItem,
+  BookIntroductionsDownloadItem,
   InterlinearIndexDownloadItem,
   StrongBibleIndexDownloadItem,
   StrongLexiconModuleDownloadItem,
@@ -45,6 +46,7 @@ const downloadFile = async (
     | DictionaryDownloadItem
     | DictionaryDirectoryDownloadItem
     | StudyLinksDownloadItem
+    | BookIntroductionsDownloadItem
     | CommentaryDownloadItem,
   callbacks: ResourceInstallationCallbacks,
   destinationPath = item.destinationPath!
@@ -95,6 +97,7 @@ const installDatabase = async (
     | DictionaryDownloadItem
     | DictionaryDirectoryDownloadItem
     | StudyLinksDownloadItem
+    | BookIntroductionsDownloadItem
     | CommentaryDownloadItem,
   callbacks: ResourceInstallationCallbacks
 ) => {
@@ -105,7 +108,9 @@ const installDatabase = async (
         ? 'DICTIONARY_DIRECTORY'
         : item.type === 'study-links'
           ? 'STUDY_LINKS'
-          : item.resourceId
+          : item.type === 'book-introductions'
+            ? 'BOOK_INTRODUCTIONS'
+            : item.resourceId
   const lang = 'lang' in item ? item.lang : 'shared'
   const destinationPath = item.destinationPath
   const destinationFileName = destinationPath.split('/').pop()!
@@ -165,19 +170,21 @@ const installDatabase = async (
         if (
           (item.type === 'study-links'
             ? ['study_link_nodes', 'study_links']
-            : item.type === 'dictionary-directory'
-              ? [
-                  'dictionary_works',
-                  'dictionary_entries',
-                  'dictionary_correspondences',
-                  'dictionary_correspondence_members',
-                  'dictionary_passage_anchors',
-                ]
-              : item.type === 'dictionary'
-                ? ['dictionnaire']
-                : item.type === 'commentary'
-                  ? getCommentaryRequiredTables(tableNames)
-                  : resourceDatabaseRequiredTables[dbId as DatabaseId]
+            : item.type === 'book-introductions'
+              ? ['book_introductions']
+              : item.type === 'dictionary-directory'
+                ? [
+                    'dictionary_works',
+                    'dictionary_entries',
+                    'dictionary_correspondences',
+                    'dictionary_correspondence_members',
+                    'dictionary_passage_anchors',
+                  ]
+                : item.type === 'dictionary'
+                  ? ['dictionnaire']
+                  : item.type === 'commentary'
+                    ? getCommentaryRequiredTables(tableNames)
+                    : resourceDatabaseRequiredTables[dbId as DatabaseId]
           )?.some(table => !tableNames.has(table.toLowerCase()))
         ) {
           throw new Error(`RESOURCE_DATABASE_SCHEMA_MISMATCH:${dbId}:${lang}`)
@@ -284,6 +291,8 @@ export const installResourceDatabaseItem = async (
     case 'dictionary-directory':
       return installDatabase(item, callbacks)
     case 'study-links':
+      return installDatabase(item, callbacks)
+    case 'book-introductions':
       return installDatabase(item, callbacks)
     case 'commentary':
       return installDatabase(item, callbacks)

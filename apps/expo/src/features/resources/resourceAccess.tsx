@@ -1,5 +1,15 @@
 import { isStudyLinksInstalled, localStudyLinksAccess } from './studyLinksLocal'
 import {
+  isBookIntroductionsInstalled,
+  localBookIntroductionsAccess,
+} from './bookIntroductionsLocal'
+import {
+  createHttpBookIntroductionsAccess,
+  createHybridBookIntroductionsAccess,
+  type BookIntroductionsAccess,
+  unavailableBookIntroductionsAccess,
+} from './bookIntroductionsAccess'
+import {
   createHttpStudyLinksAccess,
   createHybridStudyLinksAccess,
   type StudyLinksAccess,
@@ -127,6 +137,7 @@ export type ResourceAccessRegistry = {
   interlinearBible: InterlinearBibleResourceAccess
   timeline: TimelineAccess
   studyLinks: StudyLinksAccess
+  bookIntroductions: BookIntroductionsAccess
   commentaryReading: CommentaryReadingAccess
   commentary: CommentaryAccess
   offlineCopies: {
@@ -412,6 +423,16 @@ export const defaultResourceAccess: ResourceAccessRegistry = {
       ? createHttpStudyLinksAccess({ baseUrl: resourceApiBaseUrl, fetcher: resourceApiFetch })
       : unavailableStudyLinksAccess,
     isInstalled: isStudyLinksInstalled,
+  }),
+  bookIntroductions: createHybridBookIntroductionsAccess({
+    offline: localBookIntroductionsAccess,
+    online: resourceApiBaseUrl
+      ? createHttpBookIntroductionsAccess({
+          baseUrl: resourceApiBaseUrl,
+          fetcher: resourceApiFetch,
+        })
+      : unavailableBookIntroductionsAccess,
+    isInstalled: isBookIntroductionsInstalled,
   }),
   timeline: createHybridTimelineAccess({
     offline: offlineSource('Timeline', localTimelineAccess),

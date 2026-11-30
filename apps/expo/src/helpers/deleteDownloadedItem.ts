@@ -17,9 +17,11 @@ import {
   getDictionaryDbPath,
   getDictionaryDirectoryDbPath,
   getStudyLinksDbPath,
+  getBookIntroductionsDbPath,
 } from './databases'
 import { offlineResourceRegistry } from '~features/resources/resourceAvailability'
 import { holdsPageWithStudyLinks } from '~features/resources/studyLinksOfflineCopy'
+import { holdsBible } from '~features/resources/bookIntroductionsOfflineCopy'
 
 interface DeleteDownloadedItemOptions {
   bibleMode?: 'remove' | 'replace'
@@ -50,6 +52,7 @@ export type DownloadedItemDeletionPlan =
     }
   | { kind: 'dictionary-directory' }
   | { kind: 'study-links' }
+  | { kind: 'book-introductions' }
   | { kind: 'commentary'; resourceId: string; language: ResourceLanguage }
   | { kind: 'database'; databaseId: DatabaseId; language: ResourceLanguage }
   | { kind: 'unknown'; itemId: string }
@@ -79,6 +82,8 @@ export const createDownloadedItemDeletionPlan = (
     case 'dictionary-directory':
       return identity
     case 'study-links':
+      return identity
+    case 'book-introductions':
       return identity
     case 'commentary':
       return identity
@@ -131,6 +136,13 @@ const forgetUnreadStudyLinks = async (): Promise<void> => {
   if (holdsPageWithStudyLinks(offlineResourceRegistry.getSnapshot())) return
   await FileSystem.deleteAsync(getStudyLinksDbPath(), { idempotent: true })
   await invalidateAndForgetPublication({ kind: 'study-links' })
+}
+
+/** The introductions leave with the last Bible (ADR-0121). */
+const forgetUnreadBookIntroductions = async (): Promise<void> => {
+  if (holdsBible(offlineResourceRegistry.getSnapshot())) return
+  await FileSystem.deleteAsync(getBookIntroductionsDbPath(), { idempotent: true })
+  await invalidateAndForgetPublication({ kind: 'book-introductions' })
 }
 
 export const deleteDownloadedItem = async (plan: DownloadedItemDeletionPlan): Promise<void> => {
@@ -203,6 +215,8 @@ export const deleteDownloadedItem = async (plan: DownloadedItemDeletionPlan): Pr
       invalidateAndForgetPublication({ kind: 'bible-pericope', versionId }),
     ])
     await invalidateAndForgetPublication({ kind: 'bible', versionId })
+    // A Bible replaced by its new copy keeps the introductions for it.
+    if (plan.bibleMode !== 'replace') await forgetUnreadBookIntroductions()
     return
   }
 
@@ -232,6 +246,12 @@ export const deleteDownloadedItem = async (plan: DownloadedItemDeletionPlan): Pr
       await invalidateAndForgetPublication({ kind: 'dictionary-directory' })
     }
     await forgetUnreadStudyLinks()
+    return
+  }
+
+  if (plan.kind === 'book-introductions') {
+    await FileSystem.deleteAsync(getBookIntroductionsDbPath(), { idempotent: true })
+    await invalidateAndForgetPublication(plan)
     return
   }
 

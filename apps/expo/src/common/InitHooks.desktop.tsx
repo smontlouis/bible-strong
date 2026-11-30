@@ -5,6 +5,7 @@ import { useStore } from 'react-redux'
 import AccountMigrationModal from '~features/migrations/AccountMigrationModal'
 import { usePremiumIdentity } from '~features/premium/usePremiumIdentity'
 import { useStudyLinksOfflineCopy } from '~features/resources/useStudyLinksOfflineCopy'
+import { useBookIntroductionsOfflineCopy } from '~features/resources/useBookIntroductionsOfflineCopy'
 import { canStartRemoteHydration } from '~helpers/accountEntry'
 import { appLogger } from '~helpers/agentObservability'
 import { resumePendingAnnotationMigration } from '~helpers/annotationMigrationJournal'
@@ -84,6 +85,7 @@ const InitHooks = () => {
   usePremiumIdentity()
   useRemoteConfig()
   useStudyLinksOfflineCopy()
+  useBookIntroductionsOfflineCopy()
 
   return (
     <AccountMigrationModal

@@ -9,6 +9,7 @@ import {
   getDictionaryDbPath,
   getDictionaryDirectoryDbPath,
   getStudyLinksDbPath,
+  getBookIntroductionsDbPath,
 } from '~helpers/databases'
 import { getMobileResourceCatalogEntry } from '~helpers/mobileResourceCatalog'
 import {
@@ -345,6 +346,8 @@ export const createOfflineCopyDownloadItem = (identity: OfflineCopyIdentity): Do
       return createDictionaryDirectoryDownloadItem()
     case 'study-links':
       return createStudyLinksDownloadItem()
+    case 'book-introductions':
+      return createBookIntroductionsDownloadItem()
     case 'commentary':
       return createCommentaryDownloadItem(identity)
     case 'database':
@@ -386,6 +389,8 @@ export const createOfflineCopyDownloadPlan = (
       return [createDictionaryDirectoryDownloadItem()]
     case 'study-links':
       return [createStudyLinksDownloadItem()]
+    case 'book-introductions':
+      return [createBookIntroductionsDownloadItem()]
     case 'commentary':
       return [createCommentaryDownloadItem(identity)]
     case 'database':
@@ -404,6 +409,22 @@ export function createDictionaryDirectoryDownloadItem(): DownloadItem {
     name: 'Dictionary Directory',
     url: catalogArtifact.url,
     destinationPath: getDictionaryDirectoryDbPath(),
+    archiveEntry: catalogArtifact.entry,
+    estimatedSize: catalogArtifact.archiveBytes,
+    expectedArchiveSha256: catalogArtifact.archiveSha256,
+    addedAt: Date.now(),
+    retryCount: 0,
+  }
+}
+
+export function createBookIntroductionsDownloadItem(): DownloadItem {
+  const catalogArtifact = getMobileResourceCatalogEntry('book-introductions')
+  return {
+    id: 'book-introductions',
+    type: 'book-introductions',
+    name: 'Book Introductions',
+    url: catalogArtifact.url,
+    destinationPath: getBookIntroductionsDbPath(),
     archiveEntry: catalogArtifact.entry,
     estimatedSize: catalogArtifact.archiveBytes,
     expectedArchiveSha256: catalogArtifact.archiveSha256,

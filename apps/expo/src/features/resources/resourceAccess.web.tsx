@@ -3,6 +3,11 @@ import {
   type StudyLinksAccess,
   unavailableStudyLinksAccess,
 } from './studyLinksAccess'
+import {
+  createHttpBookIntroductionsAccess,
+  type BookIntroductionsAccess,
+  unavailableBookIntroductionsAccess,
+} from './bookIntroductionsAccess'
 import { createLayeredStrongLexiconAccess } from './layeredStrongLexiconAccess'
 import {
   createCommentaryReadingAccess,
@@ -80,6 +85,7 @@ export type ResourceAccessRegistry = {
   interlinearBible: InterlinearBibleResourceAccess
   timeline: TimelineAccess
   studyLinks: StudyLinksAccess
+  bookIntroductions: BookIntroductionsAccess
   commentaryReading: CommentaryReadingAccess
   commentary: CommentaryAccess
   offlineCopies: { isAvailable: (identity: LocalResourceRef) => Promise<boolean> }
@@ -264,6 +270,9 @@ export const defaultResourceAccess: ResourceAccessRegistry = {
   studyLinks: resourceApiBaseUrl
     ? createHttpStudyLinksAccess({ baseUrl: resourceApiBaseUrl, fetcher: resourceApiFetch })
     : unavailableStudyLinksAccess,
+  bookIntroductions: resourceApiBaseUrl
+    ? createHttpBookIntroductionsAccess({ baseUrl: resourceApiBaseUrl, fetcher: resourceApiFetch })
+    : unavailableBookIntroductionsAccess,
   commentaryReading: createCommentaryReadingAccess({
     baseUrl: resourceApiBaseUrl,
     fetcher: resourceApiFetch,

@@ -9,6 +9,7 @@ const NOT_LISTED_SEPARATELY = new Set([
   'bible-red-words',
   'dictionary-directory',
   'study-links',
+  'book-introductions',
 ])
 
 /**

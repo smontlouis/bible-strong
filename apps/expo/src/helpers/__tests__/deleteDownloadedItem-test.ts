@@ -33,6 +33,7 @@ jest.mock('../databases', () => ({
     `file:///documents/SQLite/${language}/commentaries/${resourceId}.sqlite`,
   getDictionaryDirectoryDbPath: () => 'file:///documents/SQLite/shared/dictionary-directory.sqlite',
   getStudyLinksDbPath: () => 'file:///documents/SQLite/shared/study-links.sqlite',
+  getBookIntroductionsDbPath: () => 'file:///documents/SQLite/shared/book-introductions.sqlite',
 }))
 
 jest.mock('~features/resources/resourceAvailability', () => ({
@@ -106,6 +107,7 @@ import { clearRedWordsCache } from '../loadRedWords'
 import { offlineResourceRegistry } from '~features/resources/resourceAvailability'
 
 const mockGetInfoAsync = jest.mocked(FileSystem.getInfoAsync)
+const mockDeleteAsync = jest.mocked(FileSystem.deleteAsync)
 const mockIsVersionInstalled = jest.mocked(isVersionInstalled)
 const mockRemoveBibleVersion = jest.mocked(removeBibleVersion)
 const mockRemoveStrongBibleSidecar = jest.mocked(removeStrongBibleSidecar)
@@ -138,6 +140,34 @@ describe('deleteDownloadedItem', () => {
       mockRemoveBibleVersion.mock.invocationCallOrder[0]!
     )
     expect(mockGetDatabase).not.toHaveBeenCalled()
+  })
+
+  it('removes the book introductions with the last Bible, and keeps them for another one', async () => {
+    const introductions = 'file:///documents/SQLite/shared/book-introductions.sqlite'
+    await deleteDownloadedItem(createDownloadedItemDeletionPlan('bible:DBY'))
+    expect(mockDeleteAsync).toHaveBeenCalledWith(introductions, { idempotent: true })
+
+    mockDeleteAsync.mockClear()
+    mockGetResourceSnapshot.mockReturnValue({
+      resources: new Map([
+        [
+          'bible:LSG',
+          { resource: { kind: 'bible', versionId: 'LSG' }, availability: { status: 'available' } },
+        ],
+      ]),
+    } as never)
+    await deleteDownloadedItem(createDownloadedItemDeletionPlan('bible:DBY'))
+    expect(mockDeleteAsync).not.toHaveBeenCalledWith(introductions, { idempotent: true })
+  })
+
+  it('keeps the book introductions while a Bible is replaced by its new copy', async () => {
+    await deleteDownloadedItem(
+      createDownloadedItemDeletionPlan('bible:LSG', { bibleMode: 'replace' })
+    )
+    expect(mockDeleteAsync).not.toHaveBeenCalledWith(
+      'file:///documents/SQLite/shared/book-introductions.sqlite',
+      { idempotent: true }
+    )
   })
 
   it('preserves the Strong sidecar when replacing the default Bible text', async () => {

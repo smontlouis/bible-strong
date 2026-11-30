@@ -572,6 +572,7 @@ const DownloadsScreen = () => {
       case 'bible':
       case 'dictionary-directory':
       case 'study-links':
+      case 'book-introductions':
       case 'commentary':
       case 'database':
         return createOfflineCopyDownloadPlan(identity)

@@ -26,6 +26,7 @@ export type ResourceIdentity =
   | { kind: 'dictionary'; work: string; language: ResourceLanguage }
   | { kind: 'dictionary-directory' }
   | { kind: 'study-links' }
+  | { kind: 'book-introductions' }
   | { kind: 'nave'; language: ResourceLanguage }
   | { kind: 'cross-references' }
   | { kind: 'commentary'; collection: string; language: ResourceLanguage }
@@ -94,6 +95,7 @@ export const getResourceOnlineAccess = (
   (identity.kind === 'dictionary' && remotelyReadableDictionaryLanguages.has(identity.language)) ||
   identity.kind === 'dictionary-directory' ||
   identity.kind === 'study-links' ||
+  identity.kind === 'book-introductions' ||
   (identity.kind === 'nave' && remotelyReadableNaveLanguages.has(identity.language)) ||
   (identity.kind === 'commentary' &&
     remotelyReadableCommentaryCollections.has(identity.collection)) ||
@@ -120,6 +122,8 @@ export const createResourceIdentityId = (identity: ResourceIdentity): string => 
       return 'dictionary-directory'
     case 'study-links':
       return 'study-links'
+    case 'book-introductions':
+      return 'book-introductions'
     case 'nave':
       return `nave:${identity.language}`
     case 'cross-references':
@@ -159,6 +163,7 @@ export const resourceIdentityFromOfflineCopy = (
       return { kind: 'dictionary', work: identity.work, language: identity.language }
     case 'dictionary-directory':
     case 'study-links':
+    case 'book-introductions':
       return identity
     case 'commentary':
       return {
