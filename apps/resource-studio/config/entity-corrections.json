@@ -1,0 +1,546 @@
+{
+  "description": "Corrections of entity texts and sex in data/entities/bible_entities.production.sqlite (Entities for English, EntityTranslations for French), reported by readers. Applied by src/applyEntityCorrections.ts before rebuilding the Strong lexicon publications. A field whose current value is neither \"from\" nor \"to\" is reported as a conflict and left untouched.",
+  "corrections": [
+    {
+      "uniqueName": "Lappidoth@Jdg.4.4",
+      "language": "en",
+      "reason": "Lappidoth is Deborah's husband (Jdg.4.4); the source made him a woman.",
+      "fields": {
+        "type": {
+          "from": "Female",
+          "to": "Male"
+        },
+        "description": {
+          "from": "Woman living before Israel's Monarchy",
+          "to": "Man living before Israel's Monarchy"
+        },
+        "summaryHtml": {
+          "from": "#A woman living before Israel's Monarchy, only mentioned at Jdg.4.4; <br>only referred to as Lappidoth<H3941> (לַפִּידוֹת); <br>wife of Deborah<H1683H>.",
+          "to": "#A man living before Israel's Monarchy, only mentioned at Jdg.4.4; <br>only referred to as Lappidoth<H3941> (לַפִּידוֹת); <br>husband of Deborah<H1683H>."
+        }
+      }
+    },
+    {
+      "uniqueName": "Lappidoth@Jdg.4.4",
+      "language": "fr",
+      "reason": "Lappidoth est le mari de Débora (Jug.4.4).",
+      "fields": {
+        "description": {
+          "from": "Femme vivant avant la monarchie d'Israël",
+          "to": "Homme vivant avant la monarchie d'Israël"
+        },
+        "summaryHtml": {
+          "from": "#Une femme vivant avant la monarchie d'Israël, mentionnée uniquement en Jug.4.4 ; <br>désignée uniquement sous le nom de Lappidoth<H3941> (לַפִּידוֹת) ; <br>épouse de Débora<H1683H>.",
+          "to": "#Un homme vivant avant la monarchie d'Israël, mentionné uniquement en Jug.4.4 ; <br>désigné uniquement sous le nom de Lappidoth<H3941> (לַפִּידוֹת) ; <br>époux de Débora<H1683H>."
+        }
+      }
+    },
+    {
+      "uniqueName": "Shelomoth@1Ch.26.25-",
+      "language": "en",
+      "reason": "Shelomoth is a son of Zichri and a Levite treasurer (1Ch.26.25-28).",
+      "fields": {
+        "type": {
+          "from": "Female",
+          "to": "Male"
+        },
+        "description": {
+          "from": "Woman living at the time of Divided Monarchy",
+          "to": "Man living at the time of Divided Monarchy"
+        },
+        "summaryHtml": {
+          "from": "#A woman from the tribe of Levi living at the time of Divided Monarchy, first mentioned at 1Ch.26.25; <br>referred to as Shelomoth or Shelomoth (KJV= Shelomith) <H8013H> (שְׁלֹמוֹת), or Shelomoth (KJV= Shelomith) <H8019J> (שְׁלֹמִית); <br>a daughter of Zichri<H2147L>.",
+          "to": "#A man from the tribe of Levi living at the time of Divided Monarchy, first mentioned at 1Ch.26.25; <br>referred to as Shelomoth or Shelomoth (KJV= Shelomith) <H8013H> (שְׁלֹמוֹת), or Shelomoth (KJV= Shelomith) <H8019J> (שְׁלֹמִית); <br>a son of Zichri<H2147L>."
+        },
+        "briefest": {
+          "from": "Daughter of Zichri",
+          "to": "Son of Zichri"
+        }
+      }
+    },
+    {
+      "uniqueName": "Shelomoth@1Ch.26.25-",
+      "language": "fr",
+      "reason": "Schélomoth est fils de Zicri, trésorier lévite (1Ch.26.25-28).",
+      "fields": {
+        "description": {
+          "from": "Femme vivant à l'époque de la Monarchie divisée",
+          "to": "Homme vivant à l'époque de la Monarchie divisée"
+        },
+        "summaryHtml": {
+          "from": "#Une femme de la tribu de Lévi vivant à l'époque de la Monarchie divisée, mentionnée pour la première fois en 1Ch.26.25 ; <br>désignée sous le nom de Schélomoth ou Schélomoth (KJV= Schélomith) <H8013H> (שְׁלֹמוֹת), ou Schélomoth (KJV= Schélomith) <H8019J> (שְׁלֹמִית) ; <br>fille de Zicri<H2147L>.",
+          "to": "#Un homme de la tribu de Lévi vivant à l'époque de la Monarchie divisée, mentionné pour la première fois en 1Ch.26.25 ; <br>désigné sous le nom de Schélomoth ou Schélomoth (KJV= Schélomith) <H8013H> (שְׁלֹמוֹת), ou Schélomoth (KJV= Schélomith) <H8019J> (שְׁלֹמִית) ; <br>fils de Zicri<H2147L>."
+        },
+        "briefest": {
+          "from": "Fille de Zichri",
+          "to": "Fils de Zicri"
+        }
+      }
+    },
+    {
+      "uniqueName": "Abiah@1Ch.2.24",
+      "language": "en",
+      "reason": "Abiah is Hezron's wife and Ashhur's mother (1Ch.2.24), not his son.",
+      "fields": {
+        "brief": {
+          "from": "Son of Hezron, born after his father's death",
+          "to": "Wife of Hezron, mother of Ashhur"
+        },
+        "shortDescription": {
+          "from": "Abiah was the son of Hezron, born after his father's death in Caleb-ephrathah.",
+          "to": "Abiah was the wife of Hezron; after his death in Caleb-ephrathah she bore him Ashhur (1Ch.2.24)."
+        },
+        "articleHtml": {
+          "from": "Abiah is mentioned briefly in 1 Chronicles 2:24 as the son of Hezron. The text states that Hezron's wife Abijah bore Abiah to him after his death in Caleb-ephrathah. This suggests that Abiah was conceived before Hezron's death but was born posthumously. Abiah is listed within the genealogy of the tribe of Judah, but no other information is provided about his life or descendants.",
+          "to": "Abiah is mentioned only in 1 Chronicles 2:24, in the genealogy of Judah. She was the wife of Hezron, and after Hezron died in Caleb-ephrathah she bore him a son, Ashhur, the father of Tekoa. Nothing else is told of her."
+        }
+      }
+    },
+    {
+      "uniqueName": "Abiah@1Ch.2.24",
+      "language": "fr",
+      "reason": "Abija est l'épouse de Hetsron et la mère d'Aschchur (1Ch.2.24).",
+      "fields": {
+        "brief": {
+          "from": "Fils de Hetsron, né après la mort de son père",
+          "to": "Épouse de Hetsron, mère d'Aschchur"
+        },
+        "shortDescription": {
+          "from": "Abija était le fils de Hetsron, né après la mort de son père à Caleb-Éphrata.",
+          "to": "Abija était l'épouse de Hetsron ; après la mort de celui-ci à Caleb-Éphrata, elle lui enfanta Aschchur (1Ch.2.24)."
+        },
+        "articleHtml": {
+          "from": "Abija est mentionné brièvement dans 1 Chroniques 2:24 comme le fils de Hetsron. Le texte stipule que l'épouse de Hetsron, Abija, lui enfanta Abija après sa mort à Caleb-Éphrata. Cela suggère qu'Abija a été conçu avant la mort de Hetsron mais est né à titre posthume. Abija est répertorié dans la généalogie de la tribu de Juda, mais aucune autre information n'est fournie sur sa vie ou ses descendants.",
+          "to": "Abija n'est mentionnée qu'en 1 Chroniques 2:24, dans la généalogie de Juda. Elle était l'épouse de Hetsron et, après la mort de celui-ci à Caleb-Éphrata, elle lui enfanta un fils, Aschchur, père de Tekoa. La Bible n'en dit pas davantage."
+        }
+      }
+    },
+    {
+      "uniqueName": "Hushim@1Ch.8.8-",
+      "language": "en",
+      "reason": "Hushim is one of Shaharaim's two wives and the mother of Abitub and Elpaal (1Ch.8.8-11).",
+      "fields": {
+        "brief": {
+          "from": "A son of Shaharaim, a Benjamite.",
+          "to": "A wife of Shaharaim, a Benjamite"
+        },
+        "shortDescription": {
+          "from": "Hushim was one of the sons of Shaharaim, a Benjamite, born to him in the country of Moab.",
+          "to": "Hushim was one of the two wives of Shaharaim, a Benjamite, and the mother of Abitub and Elpaal."
+        },
+        "articleHtml": {
+          "from": "Hushim is mentioned in 1 Chronicles 8:8 and 11 as one of the sons of Shaharaim, a descendant of Benjamin. Shaharaim had two wives, Hushim and Baara, and he sent them away. ¶After Shaharaim divorced his wives, he had children in the country of Moab. Among these children was Hushim, along with his brothers Abitub and Elpaal. ¶The genealogy in 1 Chronicles 8 traces the descendants of Benjamin, one of the twelve tribes of Israel. The inclusion of Hushim in this genealogy indicates that he was part of the Benjamite clan, even though he was born in Moab. ¶The mention of Shaharaim's wives and his children born in Moab suggests that there may have been a period of Benjamite migration or exile to Moab at some point in their history. However, the exact circumstances and timing of this event are not specified in the text. ¶The genealogical records in Chronicles serve to establish the lineage and family connections of the Israelites, particularly in the post-exilic period when many of them were returning to their homeland and seeking to reestablish their identity as God's people.",
+          "to": "Hushim is named in 1 Chronicles 8:8 and 8:11, in the genealogy of Benjamin. She was one of the two wives of Shaharaim, with Baara; Shaharaim sent them away and later had sons in the country of Moab by Hodesh. By Hushim he had earlier had Abitub and Elpaal (1Ch.8.11), whose descendants the chapter goes on to list. Nothing else is told of her."
+        }
+      }
+    },
+    {
+      "uniqueName": "Hushim@1Ch.8.8-",
+      "language": "fr",
+      "reason": "Huschim est l'une des deux épouses de Schacharaïm et la mère d'Abitub et d'Elpaal (1Ch.8.8-11).",
+      "fields": {
+        "brief": {
+          "from": "Un fils de Schacharaïm, un Benjamite.",
+          "to": "Une épouse de Schacharaïm, un Benjamite"
+        },
+        "shortDescription": {
+          "from": "Huschim était l'un des fils de Schacharaïm, un Benjamite, qui lui est né au pays de Moab.",
+          "to": "Huschim était l'une des deux épouses de Schacharaïm, un Benjamite, et la mère d'Abitub et d'Elpaal."
+        },
+        "articleHtml": {
+          "from": "Huschim est mentionné dans 1 Chroniques 8:8 et 11 comme l'un des fils de Schacharaïm, un descendant de Benjamin. Schacharaïm avait deux femmes, Huschim et Baara, et il les renvoya. ¶Après que Schacharaïm eut divorcé de ses femmes, il eut des enfants au pays de Moab. Parmi ces enfants se trouvait Huschim, avec ses frères Abitub et Elpaal. ¶La généalogie dans 1 Chroniques 8 retrace les descendants de Benjamin, l'une des douze tribus d'Israël. L'inclusion de Huschim dans cette généalogie indique qu'il faisait partie du clan benjamite, même s'il est né à Moab. ¶La mention des femmes de Schacharaïm et de ses enfants nés à Moab suggère qu'il pourrait y avoir eu une période de migration ou d'exil benjamite à Moab à un moment donné de leur histoire. Cependant, les circonstances exactes et le moment de cet événement ne sont pas précisés dans le texte. ¶Les registres généalogiques dans Chroniques servent à établir la lignée et les liens familiaux des Israélites, particulièrement à la période post-exilique où beaucoup d'entre eux retournaient dans leur patrie et cherchaient à rétablir leur identité en tant que peuple de Dieu.",
+          "to": "Huschim est nommée en 1 Chroniques 8:8 et 8:11, dans la généalogie de Benjamin. Elle était l'une des deux épouses de Schacharaïm, avec Baara ; Schacharaïm les renvoya, puis eut des fils de Hodesch au pays de Moab. De Huschim, il avait eu auparavant Abitub et Elpaal (1Ch.8.11), dont le chapitre énumère ensuite les descendants. La Bible n'en dit pas davantage."
+        }
+      }
+    },
+    {
+      "uniqueName": "Shelomith@1Ch.3.19",
+      "language": "en",
+      "reason": "Shelomith is the sister of Zerubbabel's sons (1Ch.3.19), so his daughter.",
+      "fields": {
+        "brief": {
+          "from": "Son of Zerubbabel",
+          "to": "Daughter of Zerubbabel"
+        },
+        "shortDescription": {
+          "from": "Shelomith, a son of Zerubbabel, the governor of Judah after the exile.",
+          "to": "Shelomith, a daughter of Zerubbabel, the governor of Judah after the exile."
+        },
+        "articleHtml": {
+          "from": "Shelomith is listed in 1 Chronicles 3:19 as one of the sons of Zerubbabel. Zerubbabel was the grandson of King Jehoiachin of Judah and served as the governor of Judah during the return from Babylonian exile. He played a key role in rebuilding the temple in Jerusalem. Shelomith is mentioned along with his brothers Meshullam, Hananiah, Hashubah, Ohel, Berechiah, Hasadiah, and Jushab-Hesed.",
+          "to": "Shelomith is listed in 1 Chronicles 3:19 as the sister of Meshullam and Hananiah, the sons of Zerubbabel, which makes her a daughter of Zerubbabel. Zerubbabel was the grandson of King Jehoiachin of Judah and served as the governor of Judah during the return from Babylonian exile. He played a key role in rebuilding the temple in Jerusalem. She is the only daughter of Zerubbabel named in the Bible."
+        }
+      }
+    },
+    {
+      "uniqueName": "Shelomith@1Ch.3.19",
+      "language": "fr",
+      "reason": "Schélomith est la sœur des fils de Zorobabel (1Ch.3.19), donc sa fille.",
+      "fields": {
+        "brief": {
+          "from": "Fils de Zorobabel",
+          "to": "Fille de Zorobabel"
+        },
+        "shortDescription": {
+          "from": "Schélomith, un fils de Zorobabel, le gouverneur de Juda après l'exil.",
+          "to": "Schélomith, une fille de Zorobabel, le gouverneur de Juda après l'exil."
+        },
+        "articleHtml": {
+          "from": "Schélomith est listé dans 1 Chroniques 3:19 comme l'un des fils de Zorobabel. Zorobabel était le petit-fils du roi Jojakin de Juda et a servi comme gouverneur de Juda lors du retour de l'exil babylonien. Il a joué un rôle clé dans la reconstruction du temple à Jérusalem. Schélomith est mentionné avec ses frères Meschullam, Hanania, Haschuba, Ohel, Bérékia, Hasadia et Jushab-Hesed.",
+          "to": "Schélomith est citée en 1 Chroniques 3:19 comme la sœur de Meschullam et de Hanania, fils de Zorobabel : elle était donc fille de Zorobabel. Zorobabel était le petit-fils du roi Jojakin de Juda et a servi comme gouverneur de Juda lors du retour de l'exil babylonien. Il a joué un rôle clé dans la reconstruction du temple à Jérusalem. Elle est la seule fille de Zorobabel nommée dans la Bible."
+        }
+      }
+    },
+    {
+      "uniqueName": "Maacah@Gen.22.24",
+      "language": "en",
+      "reason": "Maacah is a son of Nahor by his concubine Reumah (Gen.22.24), not the concubine.",
+      "fields": {
+        "brief": {
+          "from": "Concubine of Nahor, Abraham's brother",
+          "to": "Son of Nahor, Abraham's brother, and Reumah"
+        },
+        "shortDescription": {
+          "from": "Maacah, a concubine of Nahor, was the mother of Nahor's son Tebah (Gen.22.24).",
+          "to": "Maacah was one of the four sons that Reumah, Nahor's concubine, bore to him (Gen.22.24)."
+        },
+        "articleHtml": {
+          "from": "Maacah was a concubine of Nahor, who was the brother of Abraham (Gen.22.24). She is mentioned in the genealogy of Abraham's family, which lists the children born to Nahor and his wife Milcah, as well as his concubine Reumah. Maacah is identified as the mother of Tebah, one of Nahor's sons. No further information is provided about Maacah or her son Tebah in the biblical record. Her inclusion in the genealogy highlights the complex family structures of the patriarchal period and the importance of documenting lineage in the ancient Near East.",
+          "to": "Maacah is named in Genesis 22:24, at the end of the list of the children of Nahor, Abraham's brother. Eight sons were born to Nahor by his wife Milcah, and four by his concubine Reumah: Tebah, Gaham, Tahash and Maacah. Nothing else is told of him."
+        }
+      }
+    },
+    {
+      "uniqueName": "Maacah@Gen.22.24",
+      "language": "fr",
+      "reason": "Maaca est un fils de Nachor et de sa concubine Réuma (Gen.22.24).",
+      "fields": {
+        "brief": {
+          "from": "Concubine de Nachor, frère d'Abraham",
+          "to": "Fils de Nachor, frère d'Abraham, et de Réuma"
+        },
+        "shortDescription": {
+          "from": "Maaca, une concubine de Nachor, était la mère de Tébach, fils de Nachor (Gen.22.24).",
+          "to": "Maaca est l'un des quatre fils que Réuma, concubine de Nachor, lui enfanta (Gen.22.24)."
+        },
+        "articleHtml": {
+          "from": "Maaca était une concubine de Nachor, qui était le frère d'Abraham (Gen.22.24). Elle est mentionnée dans la généalogie de la famille d'Abraham, qui liste les enfants nés de Nachor et de sa femme Milca, ainsi que de sa concubine Réuma. Maaca est identifiée comme la mère de Tébach, l'un des fils de Nachor. Aucune information supplémentaire n'est fournie sur Maaca ou son fils Tébach dans le récit biblique. Son inclusion dans la généalogie souligne les structures familiales complexes de la période patriarcale et l'importance de documenter la lignée dans l'ancien Proche-Orient.",
+          "to": "Maaca est nommé en Genèse 22:24, à la fin de la liste des enfants de Nachor, frère d'Abraham. Nachor eut huit fils de sa femme Milca et quatre de sa concubine Réuma : Tébach, Gaham, Tahasch et Maaca. La Bible n'en dit pas davantage."
+        }
+      }
+    },
+    {
+      "uniqueName": "Nahash@2Sa.17.25",
+      "language": "en",
+      "reason": "The entry reads Nahash as Jesse's wife (summary, relations); the texts called her a father.",
+      "fields": {
+        "brief": {
+          "from": "Father of Abigail and Zeruiah, David's sisters.",
+          "to": "Mother of Abigail and Zeruiah, David's sisters"
+        },
+        "shortDescription": {
+          "from": "Nahash, the father of David's sisters Abigail and Zeruiah, is mentioned in the context of Amasa's lineage.",
+          "to": "Nahash, the mother of Abigail and Zeruiah, David's sisters, if the name is that of Jesse's wife (2Sa.17.25)."
+        },
+        "articleHtml": {
+          "from": "Nahash is mentioned in 2 Samuel 17:25 as the father of Abigail and Zeruiah, who are identified as the sisters of King David. This brief reference appears in the context of describing the lineage of Amasa, the commander of Absalom's army during his rebellion against David. ¶The passage states that Amasa was the son of Jether (or Ithra) the Ishmaelite and Abigail, the daughter of Nahash and sister of Zeruiah. This information suggests that Nahash was the grandfather of Amasa and the father-in-law of Jesse, David's father. ¶Apart from this genealogical note, no further details are provided about Nahash's life, character, or relationship with his daughters or King David. The mention of Nahash in this context serves primarily to establish the family connection between Amasa and David, highlighting the complex web of relationships within the royal family. ¶The fact that Abigail and Zeruiah are referred to as David's sisters indicates that Nahash may have been married to one of Jesse's wives, or that Nahash and Jesse had children through a levirate marriage (a custom in which a man would marry his deceased brother's widow to continue the family line).",
+          "to": "The name Nahash appears only in 2 Samuel 17:25, where Abigail, the mother of Amasa, is called “the daughter of Nahash, sister of Zeruiah”. Since 1 Chronicles 2:16 counts Zeruiah and Abigail among the children of Jesse, some read Nahash as the name of Jesse's wife, the mother of his children; this entry follows that reading. Others take Nahash to be Abigail's father, a first husband of Jesse's wife, which would make Abigail and Zeruiah David's half-sisters. ¶The verse belongs to the account of Absalom's revolt: it gives the family of Amasa, whom Absalom set over his army, and so shows that he was David's nephew."
+        }
+      }
+    },
+    {
+      "uniqueName": "Nahash@2Sa.17.25",
+      "language": "fr",
+      "reason": "La fiche lit Nahash comme l'épouse de Jessé (résumé, relations) ; les textes en faisaient un père.",
+      "fields": {
+        "brief": {
+          "from": "Père d'Abigaïl et de Tseruja, les sœurs de David.",
+          "to": "Mère d'Abigaïl et de Tseruja, les sœurs de David"
+        },
+        "shortDescription": {
+          "from": "Nahash, le père d'Abigaïl et de Tseruja, les sœurs de David, est mentionné dans le contexte de la lignée d'Amasa.",
+          "to": "Nahash, mère d'Abigaïl et de Tseruja, les sœurs de David, si ce nom est celui de l'épouse de Jessé (2Sa.17.25)."
+        },
+        "articleHtml": {
+          "from": "Nahash est mentionné dans 2 Samuel 17:25 comme le père d'Abigaïl et de Tseruja, qui sont identifiées comme les sœurs du roi David. Cette brève référence apparaît dans le contexte de la description de la lignée d'Amasa, le commandant de l'armée d'Absalom lors de sa rébellion contre David. ¶Le passage indique qu'Amasa était le fils de Jéther (ou Ithra) l'Ismaélite et d'Abigaïl, la fille de Nahash et sœur de Tseruja. Cette information suggère que Nahash était le grand-père d'Amasa et le beau-père de Jessé, le père de David. ¶En dehors de cette note généalogique, aucun autre détail n'est fourni sur la vie, le caractère ou la relation de Nahash avec ses filles ou le roi David. La mention de Nahash dans ce contexte sert principalement à établir le lien familial entre Amasa et David, soulignant le réseau complexe de relations au sein de la famille royale. ¶Le fait qu'Abigaïl et Tseruja soient désignées comme les sœurs de David indique que Nahash pourrait avoir été marié à l'une des épouses de Jessé, ou que Nahash et Jessé ont eu des enfants par un mariage léviratique (une coutume selon laquelle un homme épousait la veuve de son frère décédé pour perpétuer la lignée familiale).",
+          "to": "Le nom de Nahash n'apparaît qu'en 2 Samuel 17:25 : Abigaïl, mère d'Amasa, y est appelée « fille de Nahash, sœur de Tseruja ». Comme 1 Chroniques 2:16 range Tseruja et Abigaïl parmi les enfants de Jessé, certains lisent Nahash comme le nom de l'épouse de Jessé, mère de ses enfants ; c'est la lecture retenue ici. D'autres y voient le père d'Abigaïl, un premier mari de l'épouse de Jessé, ce qui ferait d'Abigaïl et de Tseruja des demi-sœurs de David. ¶Le verset appartient au récit de la révolte d'Absalom : il donne la famille d'Amasa, qu'Absalom avait mis à la tête de son armée, et montre ainsi qu'il était le neveu de David."
+        }
+      }
+    },
+    {
+      "uniqueName": "Asahel@Ezr.10.15",
+      "language": "en",
+      "reason": "Asahel is only Jonathan's father; his son opposed Ezra's plan (Ezr.10.15).",
+      "fields": {
+        "briefest": {
+          "from": "Ezra's opponent",
+          "to": "Father of Jonathan"
+        },
+        "brief": {
+          "from": "Opposed Ezra's dissolution of mixed marriages",
+          "to": "Father of Jonathan, who opposed Ezra's plan"
+        },
+        "shortDescription": {
+          "from": "Asahel, along with Jahzeiah, opposed Ezra's plan to dissolve mixed marriages among the returned exiles (Ezra 10:15).",
+          "to": "Asahel is named only as the father of Jonathan, one of the men who opposed Ezra's plan to dissolve the mixed marriages (Ezr.10.15)."
+        },
+        "articleHtml": {
+          "from": "Asahel was one of two individuals mentioned in Ezra 10 who opposed Ezra's plan to dissolve the mixed marriages among the Jewish people who had returned from Babylonian exile. When Ezra called for the people to separate from their foreign wives and children, Asahel and Jahzeiah stood against this decision. However, the assembly ultimately agreed with Ezra, and the mixed marriages were ended.",
+          "to": "Asahel is known only through his son. In Ezra 10:15, when the assembly of the returned exiles agreed to send away the foreign wives, Jonathan the son of Asahel and Jahzeiah the son of Tikvah were the only ones to oppose the measure, supported by Meshullam and Shabbethai the Levite. Nothing is said of Asahel himself."
+        }
+      }
+    },
+    {
+      "uniqueName": "Asahel@Ezr.10.15",
+      "language": "fr",
+      "reason": "Asaël n'est que le père de Jonathan ; c'est son fils qui s'opposa à Esdras (Esd.10.15).",
+      "fields": {
+        "briefest": {
+          "from": "Opposant d'Ezra",
+          "to": "Père de Jonathan"
+        },
+        "brief": {
+          "from": "S'est opposé à la dissolution des mariages mixtes par Esdras",
+          "to": "Père de Jonathan, qui s'opposa au plan d'Esdras"
+        },
+        "shortDescription": {
+          "from": "Asaël, avec Jachzia, s'est opposé au plan d'Esdras visant à dissoudre les mariages mixtes parmi les exilés revenus (Esdras 10:15).",
+          "to": "Asaël n'est nommé que comme père de Jonathan, l'un des hommes qui s'opposèrent au plan d'Esdras de dissoudre les mariages mixtes (Esdras 10:15)."
+        },
+        "articleHtml": {
+          "from": "Asaël était l'un des deux individus mentionnés dans Esdras 10 qui s'opposèrent au plan d'Esdras visant à dissoudre les mariages mixtes parmi le peuple juif revenu de l'exil babylonien. Lorsqu'Esdras appela le peuple à se séparer de ses femmes et enfants étrangers, Asaël et Jachzia s'opposèrent à cette décision. Cependant, l'assemblée finit par se rallier à Esdras, et les mariages mixtes furent annulés.",
+          "to": "Asaël n'est connu que par son fils. En Esdras 10:15, quand l'assemblée des exilés revenus accepta de renvoyer les femmes étrangères, Jonathan, fils d'Asaël, et Jachzia, fils de Tikva, furent les seuls à s'y opposer, appuyés par Meschullam et par le Lévite Schabbethaï. La Bible ne dit rien d'Asaël lui-même."
+        }
+      }
+    },
+    {
+      "uniqueName": "Tikvah@Ezr.10.15",
+      "language": "en",
+      "reason": "Tikvah is only Jahzeiah's father; his son opposed Ezra's plan (Ezr.10.15).",
+      "fields": {
+        "briefest": {
+          "from": "Ezra's opponent",
+          "to": "Father of Jahzeiah"
+        },
+        "brief": {
+          "from": "Opposed Ezra's reforms regarding foreign wives",
+          "to": "Father of Jahzeiah, who opposed Ezra's plan"
+        },
+        "shortDescription": {
+          "from": "Tikvah was one of two men who opposed Ezra's reforms requiring Jewish men to divorce their foreign wives.",
+          "to": "Tikvah is named only as the father of Jahzeiah, one of the men who opposed Ezra's plan to dissolve the mixed marriages (Ezr.10.15)."
+        },
+        "articleHtml": {
+          "from": "Tikvah is mentioned in Ezra 10:15 as one of two men who opposed Ezra's reforms concerning Jewish men who had married foreign women. After the Babylonian exile, Ezra led a religious revival among the returned exiles, which included separating from foreign influences. When it was discovered that many Jewish men, including priests and Levites, had married women from other nations, Ezra called for a assembly and urged the people to confess their sin and divorce their foreign wives. The assembly agreed to Ezra's proposal, with the exception of Jonathan son of Asahel and Jahzeiah son of Tikvah, who opposed the plan. Despite their opposition, the reforms were carried out, and the foreign wives were sent away.",
+          "to": "Tikvah is known only through his son. In Ezra 10:15, when the assembly of the returned exiles agreed to send away the foreign wives, Jonathan the son of Asahel and Jahzeiah the son of Tikvah were the only ones to oppose the measure, supported by Meshullam and Shabbethai the Levite. Nothing is said of Tikvah himself."
+        }
+      }
+    },
+    {
+      "uniqueName": "Tikvah@Ezr.10.15",
+      "language": "fr",
+      "reason": "Tikva n'est que le père de Jachzia ; c'est son fils qui s'opposa à Esdras (Esd.10.15).",
+      "fields": {
+        "summaryHtml": {
+          "from": "#Un homme vivant à l'époque de l'exil et du retour, mentionné uniquement en Ezr.10.15 ; <br>désigné uniquement sous le nom de Tikva<H8616H> (תִּקְוָה) ; <br>père de Jachzeja<H3167>.",
+          "to": "#Un homme vivant à l'époque de l'exil et du retour, mentionné uniquement en Ezr.10.15 ; <br>désigné uniquement sous le nom de Tikva<H8616H> (תִּקְוָה) ; <br>père de Jachzia<H3167>."
+        },
+        "briefest": {
+          "from": "Opposant d'Esdras",
+          "to": "Père de Jachzia"
+        },
+        "brief": {
+          "from": "S'opposa aux réformes d'Esdras concernant les épouses étrangères",
+          "to": "Père de Jachzia, qui s'opposa au plan d'Esdras"
+        },
+        "shortDescription": {
+          "from": "Tikva fut l'un des deux hommes qui s'opposèrent aux réformes d'Esdras exigeant que les hommes juifs répudient leurs épouses étrangères.",
+          "to": "Tikva n'est nommé que comme père de Jachzia, l'un des hommes qui s'opposèrent au plan d'Esdras de dissoudre les mariages mixtes (Esdras 10:15)."
+        },
+        "articleHtml": {
+          "from": "Tikva est mentionné dans Esdras 10:15 comme l'un des deux hommes qui s'opposèrent aux réformes d'Esdras concernant les hommes juifs ayant épousé des femmes étrangères. Après l'exil babylonien, Esdras mena un renouveau religieux parmi les exilés revenus, ce qui incluait la séparation des influences étrangères. Lorsqu'il fut découvert que de nombreux hommes juifs, y compris des prêtres et des Lévites, avaient épousé des femmes d'autres nations, Esdras convoqua une assemblée et pressa le peuple de confesser son péché et de répudier ses épouses étrangères. L'assemblée accepta la proposition d'Esdras, à l'exception de Jonathan fils d'Asaël et de Jachzeja fils de Tikva, qui s'opposèrent au plan. Malgré leur opposition, les réformes furent appliquées et les épouses étrangères furent renvoyées.",
+          "to": "Tikva n'est connu que par son fils. En Esdras 10:15, quand l'assemblée des exilés revenus accepta de renvoyer les femmes étrangères, Jonathan, fils d'Asaël, et Jachzia, fils de Tikva, furent les seuls à s'y opposer, appuyés par Meschullam et par le Lévite Schabbethaï. La Bible ne dit rien de Tikva lui-même."
+        }
+      }
+    },
+    {
+      "uniqueName": "Jonathan@Ezr.10.15",
+      "language": "en",
+      "reason": "Jonathan opposed Ezra's plan with Jahzeiah; Meshullam and Shabbethai supported them (Ezr.10.15).",
+      "fields": {
+        "briefest": {
+          "from": "Ezra's opponents",
+          "to": "Ezra's opponent"
+        },
+        "brief": {
+          "from": "Opposed divorcing foreigners, with Jahzeiah and Meshullam",
+          "to": "Opposed Ezra's plan to send away the foreign wives"
+        },
+        "shortDescription": {
+          "from": "Jonathan, along with Jahzeiah and Meshullam, opposed Ezra's demand to put away foreign wives.",
+          "to": "Jonathan son of Asahel and Jahzeiah son of Tikvah were the only ones to oppose Ezra's demand to put away foreign wives, supported by Meshullam and Shabbethai the Levite (Ezr.10.15)."
+        },
+        "articleHtml": {
+          "from": "In the time of Ezra, a Jonathan is mentioned as one of the men who opposed Ezra's demand that Jewish men put away their foreign wives (Ezra 10:15). After the return from Babylonian exile, some Jewish men had married non-Jewish women, which Ezra saw as a violation of God's law. Ezra called for the people to separate themselves from the peoples around them and from their foreign wives (Ezra 10:11). However, Jonathan, along with Jahzeiah and Meshullam, took a stand against this. The text states that only these three men opposed Ezra in this matter, suggesting it was an unpopular minority position.",
+          "to": "In the time of Ezra, a Jonathan is mentioned as one of the men who opposed Ezra's demand that Jewish men put away their foreign wives (Ezra 10:15). After the return from Babylonian exile, some Jewish men had married non-Jewish women, which Ezra saw as a violation of God's law. Ezra called for the people to separate themselves from the peoples around them and from their foreign wives (Ezra 10:11). However, Jonathan, along with Jahzeiah the son of Tikvah, took a stand against this, supported by Meshullam and Shabbethai the Levite. The text states that they were the only ones to oppose Ezra in this matter, suggesting it was an unpopular minority position."
+        }
+      }
+    },
+    {
+      "uniqueName": "Jonathan@Ezr.10.15",
+      "language": "fr",
+      "reason": "Jonathan s'opposa avec Jachzia ; Meschullam et Schabbethaï les appuyèrent (Esd.10.15).",
+      "fields": {
+        "briefest": {
+          "from": "Opposants d'Esdras",
+          "to": "Opposant d'Esdras"
+        },
+        "brief": {
+          "from": "S'est opposé au divorce avec les étrangères, avec Jachzia et Meschullam",
+          "to": "S'est opposé au plan d'Esdras de renvoyer les épouses étrangères"
+        },
+        "shortDescription": {
+          "from": "Jonathan, avec Jachzia et Meschullam, s'est opposé à l'exigence d'Esdras de renvoyer les épouses étrangères.",
+          "to": "Jonathan, fils d'Asaël, et Jachzia, fils de Tikva, furent les seuls à s'opposer à l'exigence d'Esdras de renvoyer les épouses étrangères, appuyés par Meschullam et par le Lévite Schabbethaï (Esdras 10:15)."
+        },
+        "articleHtml": {
+          "from": "À l'époque d'Esdras, un Jonathan est mentionné comme l'un des hommes qui se sont opposés à l'exigence d'Esdras selon laquelle les hommes juifs devaient renvoyer leurs épouses étrangères (Esdras 10:15). Après le retour de l'exil babylonien, certains hommes juifs avaient épousé des femmes non juives, ce qu'Esdras considérait comme une violation de la loi de Dieu. Esdras a appelé le peuple à se séparer des peuples environnants et de leurs épouses étrangères (Esdras 10:11). Cependant, Jonathan, avec Jachzia et Meschullam, a pris position contre cela. Le texte indique que seuls ces trois hommes se sont opposés à Esdras sur cette question, suggérant qu'il s'agissait d'une position minoritaire impopulaire.",
+          "to": "À l'époque d'Esdras, un Jonathan est mentionné comme l'un des hommes qui se sont opposés à l'exigence d'Esdras selon laquelle les hommes juifs devaient renvoyer leurs épouses étrangères (Esdras 10:15). Après le retour de l'exil babylonien, certains hommes juifs avaient épousé des femmes non juives, ce qu'Esdras considérait comme une violation de la loi de Dieu. Esdras a appelé le peuple à se séparer des peuples environnants et de leurs épouses étrangères (Esdras 10:11). Cependant, Jonathan, avec Jachzia, fils de Tikva, a pris position contre cela, appuyé par Meschullam et par le Lévite Schabbethaï. Le texte indique qu'ils furent les seuls à s'opposer à Esdras sur cette question, suggérant qu'il s'agissait d'une position minoritaire impopulaire."
+        }
+      }
+    },
+    {
+      "uniqueName": "Jahzeiah@Ezr.10.15",
+      "language": "en",
+      "reason": "Two men opposed Ezra's plan and two supported them (Ezr.10.15), not four opponents.",
+      "fields": {
+        "shortDescription": {
+          "from": "Jahzeiah, along with three others, opposed Ezra's order for Israelites to divorce their foreign wives.",
+          "to": "Jahzeiah, with Jonathan son of Asahel, opposed Ezra's order for Israelites to divorce their foreign wives, supported by Meshullam and Shabbethai the Levite."
+        },
+        "articleHtml": {
+          "from": "Jahzeiah, son of Tikvah, is mentioned only once in the Bible, in Ezra 10:15. He was one of the four men who opposed Ezra's command for the Israelites to divorce their foreign wives. After the Babylonian exile, Ezra led a reform to purify the Jewish community by separating from foreign influences. As part of this reform, he ordered the men of Israel to divorce their foreign wives. ¶Jahzeiah, along with Jonathan son of Asahel, Meshullam, and Shabbethai, stood against this decision. However, their opposition was to no avail, and many innocent women and children were sent away. The name Jahzeiah means \"Yahweh sees\" in Hebrew, combining the shortened form of the divine name \"Yah\" with the verb \"haza,\" meaning \"to see\" or \"have a vision.\"",
+          "to": "Jahzeiah, son of Tikvah, is mentioned only once in the Bible, in Ezra 10:15. He and Jonathan son of Asahel were the only ones to oppose Ezra's command for the Israelites to divorce their foreign wives. After the Babylonian exile, Ezra led a reform to purify the Jewish community by separating from foreign influences. As part of this reform, he ordered the men of Israel to divorce their foreign wives. ¶Jahzeiah and Jonathan son of Asahel stood against this decision, supported by Meshullam and Shabbethai the Levite. However, their opposition was to no avail, and many innocent women and children were sent away. The name Jahzeiah means \"Yahweh sees\" in Hebrew, combining the shortened form of the divine name \"Yah\" with the verb \"haza,\" meaning \"to see\" or \"have a vision.\""
+        }
+      }
+    },
+    {
+      "uniqueName": "Jahzeiah@Ezr.10.15",
+      "language": "fr",
+      "reason": "Deux hommes s'opposèrent et deux les appuyèrent (Esd.10.15), pas quatre opposants.",
+      "fields": {
+        "shortDescription": {
+          "from": "Jachzia, avec trois autres, s'est opposé à l'ordre d'Esdras demandant aux Israélites de répudier leurs femmes étrangères.",
+          "to": "Jachzia, avec Jonathan, fils d'Asaël, s'opposa à l'ordre d'Esdras demandant aux Israélites de répudier leurs femmes étrangères, appuyé par Meschullam et par le Lévite Schabbethaï."
+        },
+        "articleHtml": {
+          "from": "Jachzia, fils de Tikva, est mentionné une seule fois dans la Bible, dans Esdras 10:15. Il était l'un des quatre hommes qui se sont opposés à l'ordre d'Esdras demandant aux Israélites de répudier leurs femmes étrangères. Après l'exil babylonien, Esdras a mené une réforme pour purifier la communauté juive en se séparant des influences étrangères. Dans le cadre de cette réforme, il a ordonné aux hommes d'Israël de répudier leurs femmes étrangères. ¶Jachzia, avec Jonathan fils d'Asaël, Meschullam et Schabbethaï, s'est opposé à cette décision. Cependant, leur opposition fut vaine, et de nombreuses femmes et enfants innocents furent renvoyés. Le nom Jachzia signifie « Yahweh voit » en hébreu, combinant la forme abrégée du nom divin « Yah » avec le verbe « haza », signifiant « voir » ou « avoir une vision ».",
+          "to": "Jachzia, fils de Tikva, est mentionné une seule fois dans la Bible, dans Esdras 10:15. Jonathan, fils d'Asaël, et lui furent les seuls à s'opposer à l'ordre d'Esdras demandant aux Israélites de répudier leurs femmes étrangères. Après l'exil babylonien, Esdras a mené une réforme pour purifier la communauté juive en se séparant des influences étrangères. Dans le cadre de cette réforme, il a ordonné aux hommes d'Israël de répudier leurs femmes étrangères. ¶Jachzia et Jonathan, fils d'Asaël, se sont opposés à cette décision, appuyés par Meschullam et par le Lévite Schabbethaï. Cependant, leur opposition fut vaine, et de nombreuses femmes et enfants innocents furent renvoyés. Le nom Jachzia signifie « Yahweh voit » en hébreu, combinant la forme abrégée du nom divin « Yah » avec le verbe « haza », signifiant « voir » ou « avoir une vision »."
+        }
+      }
+    },
+    {
+      "uniqueName": "Meshullam@Ezr.10.15",
+      "language": "en",
+      "reason": "Meshullam supported the two opponents of Ezra's plan (Ezr.10.15).",
+      "fields": {
+        "briefest": {
+          "from": "Ezra's opponent",
+          "to": "Supporter of Ezra's opponents"
+        },
+        "brief": {
+          "from": "Opposed Ezra's plan to put away foreign wives.",
+          "to": "Supported the opposition to Ezra's plan to put away foreign wives"
+        },
+        "shortDescription": {
+          "from": "Meshullam, along with Jonathan the son of Asahel, opposed Ezra's plan to put away foreign wives (Ezr.10.15).",
+          "to": "Meshullam, with Shabbethai the Levite, supported Jonathan son of Asahel and Jahzeiah son of Tikvah, the only ones to oppose Ezra's plan to put away foreign wives (Ezr.10.15)."
+        },
+        "articleHtml": {
+          "from": "Meshullam is mentioned in the book of Ezra as one of two individuals who opposed Ezra's plan to put away foreign wives (Ezr.10.15). After Ezra had led the people in confessing their sin of intermarriage with foreign women, he proposed a plan for the men to separate from their foreign wives and children. This plan was met with general agreement, but Meshullam and Jonathan the son of Asahel stood against it. The reason for their opposition is not explicitly stated in the text. Despite their dissent, the plan was carried out, and the men put away their foreign wives.",
+          "to": "Meshullam is mentioned in the book of Ezra as one of the two men who supported the opposition to Ezra's plan to put away foreign wives (Ezr.10.15). After Ezra had led the people in confessing their sin of intermarriage with foreign women, he proposed a plan for the men to separate from their foreign wives and children. This plan was met with general agreement; only Jonathan the son of Asahel and Jahzeiah the son of Tikvah stood against it, supported by Meshullam and Shabbethai the Levite. The reason for their opposition is not explicitly stated in the text. Despite their dissent, the plan was carried out, and the men put away their foreign wives."
+        }
+      }
+    },
+    {
+      "uniqueName": "Meshullam@Ezr.10.15",
+      "language": "fr",
+      "reason": "Meschullam appuya les deux opposants au plan d'Esdras (Esd.10.15).",
+      "fields": {
+        "briefest": {
+          "from": "Opposant d'Esdras",
+          "to": "Soutien des opposants d'Esdras"
+        },
+        "brief": {
+          "from": "S'est opposé au plan d'Esdras de renvoyer les épouses étrangères.",
+          "to": "A appuyé l'opposition au plan d'Esdras de renvoyer les épouses étrangères"
+        },
+        "shortDescription": {
+          "from": "Meschullam, avec Jonathan fils d'Asaël, s'est opposé au plan d'Esdras de renvoyer les épouses étrangères (Ezr.10.15).",
+          "to": "Meschullam, avec le Lévite Schabbethaï, appuya Jonathan, fils d'Asaël, et Jachzia, fils de Tikva, les seuls à s'opposer au plan d'Esdras de renvoyer les épouses étrangères (Esdras 10:15)."
+        },
+        "articleHtml": {
+          "from": "Meschullam est mentionné dans le livre d'Esdras comme l'un des deux individus qui se sont opposés au plan d'Esdras de renvoyer les épouses étrangères (Ezr.10.15). Après qu'Esdras eut conduit le peuple à confesser son péché d'intermariage avec des femmes étrangères, il proposa un plan pour que les hommes se séparent de leurs épouses et enfants étrangers. Ce plan fut accueilli par un accord général, mais Meschullam et Jonathan fils d'Asaël s'y opposèrent. La raison de leur opposition n'est pas explicitement indiquée dans le texte. Malgré leur dissidence, le plan fut exécuté et les hommes renvoyèrent leurs épouses étrangères.",
+          "to": "Meschullam est mentionné dans le livre d'Esdras comme l'un des deux hommes qui ont appuyé l'opposition au plan d'Esdras de renvoyer les épouses étrangères (Ezr.10.15). Après qu'Esdras eut conduit le peuple à confesser son péché d'intermariage avec des femmes étrangères, il proposa un plan pour que les hommes se séparent de leurs épouses et enfants étrangers. Ce plan fut accueilli par un accord général ; seuls Jonathan, fils d'Asaël, et Jachzia, fils de Tikva, s'y opposèrent, appuyés par Meschullam et par le Lévite Schabbethaï. La raison de leur opposition n'est pas explicitement indiquée dans le texte. Malgré leur dissidence, le plan fut exécuté et les hommes renvoyèrent leurs épouses étrangères."
+        }
+      }
+    },
+    {
+      "uniqueName": "Shabbethai@Ezr.10.15",
+      "language": "en",
+      "reason": "Shabbethai supported the two opponents of Ezra's plan (Ezr.10.15).",
+      "fields": {
+        "briefest": {
+          "from": "Ezra's opponent",
+          "to": "Supporter of Ezra's opponents"
+        },
+        "brief": {
+          "from": "Levite who opposed Ezra's marriage reforms",
+          "to": "Levite who supported the opposition to Ezra's marriage reforms"
+        },
+        "shortDescription": {
+          "from": "Shabbethai, a Levite, opposed Ezra's efforts to address the issue of intermarriage among the returned exiles.",
+          "to": "Shabbethai, a Levite, supported the men who opposed Ezra's efforts to address the issue of intermarriage among the returned exiles."
+        },
+        "articleHtml": {
+          "from": "Shabbethai, mentioned in Ezra 10:15, was a Levite who, along with Meshullam and Jahzeiah, opposed Ezra's efforts to address the problem of intermarriage among the Jewish people who had returned from the Babylonian exile. Ezra had called for a assembly of all the returned exiles in Jerusalem to confront the issue of marriages with foreign women, which was contrary to God's law. Shabbethai and the others stood against this decision, possibly arguing for a more gradual or lenient approach to the situation. Despite their opposition, the assembly agreed with Ezra, and steps were taken to put away the foreign wives and their children.",
+          "to": "Shabbethai, mentioned in Ezra 10:15, was a Levite who, with Meshullam, supported Jonathan son of Asahel and Jahzeiah son of Tikvah when they opposed Ezra's efforts to address the problem of intermarriage among the Jewish people who had returned from the Babylonian exile. Ezra had called for a assembly of all the returned exiles in Jerusalem to confront the issue of marriages with foreign women, which was contrary to God's law. They stood against this decision, possibly arguing for a more gradual or lenient approach to the situation. Despite their opposition, the assembly agreed with Ezra, and steps were taken to put away the foreign wives and their children."
+        }
+      }
+    },
+    {
+      "uniqueName": "Shabbethai@Ezr.10.15",
+      "language": "fr",
+      "reason": "Schabbethaï appuya les deux opposants au plan d'Esdras (Esd.10.15).",
+      "fields": {
+        "summaryHtml": {
+          "from": "#Un homme vivant à l'époque de l'Exil et du Retour, mentionné uniquement en Ezr.10.15 ; <br>désigné uniquement sous le nom de Shabbethaï<H7678G> (שַׁבְּתַי).",
+          "to": "#Un homme vivant à l'époque de l'Exil et du Retour, mentionné uniquement en Ezr.10.15 ; <br>désigné uniquement sous le nom de Schabbethaï<H7678G> (שַׁבְּתַי)."
+        },
+        "briefest": {
+          "from": "Opposant d'Esdras",
+          "to": "Soutien des opposants d'Esdras"
+        },
+        "brief": {
+          "from": "Lévite qui s'opposa aux réformes matrimoniales d'Esdras",
+          "to": "Lévite qui appuya l'opposition aux réformes matrimoniales d'Esdras"
+        },
+        "shortDescription": {
+          "from": "Shabbethaï, un Lévite, s'opposa aux efforts d'Esdras pour résoudre la question des mariages mixtes parmi les exilés revenus.",
+          "to": "Schabbethaï, un Lévite, appuya les hommes qui s'opposèrent aux efforts d'Esdras pour résoudre la question des mariages mixtes parmi les exilés revenus."
+        },
+        "articleHtml": {
+          "from": "Shabbethaï, mentionné dans Esdras 10:15, était un Lévite qui, avec Meschullam et Jahzeia, s'opposa aux efforts d'Esdras pour résoudre le problème des mariages mixtes parmi le peuple juif revenu de l'exil babylonien. Esdras avait appelé à une assemblée de tous les exilés revenus à Jérusalem pour confronter la question des mariages avec des femmes étrangères, ce qui était contraire à la loi de Dieu. Shabbethaï et les autres s'opposèrent à cette décision, plaidant peut-être pour une approche plus graduelle ou clémente de la situation. Malgré leur opposition, l'assemblée fut d'accord avec Esdras, et des mesures furent prises pour renvoyer les femmes étrangères et leurs enfants.",
+          "to": "Schabbethaï, mentionné dans Esdras 10:15, était un Lévite qui, avec Meschullam, appuya Jonathan, fils d'Asaël, et Jachzia, fils de Tikva, quand ils s'opposèrent aux efforts d'Esdras pour résoudre le problème des mariages mixtes parmi le peuple juif revenu de l'exil babylonien. Esdras avait appelé à une assemblée de tous les exilés revenus à Jérusalem pour confronter la question des mariages avec des femmes étrangères, ce qui était contraire à la loi de Dieu. Ils s'opposèrent à cette décision, plaidant peut-être pour une approche plus graduelle ou clémente de la situation. Malgré leur opposition, l'assemblée fut d'accord avec Esdras, et des mesures furent prises pour renvoyer les femmes étrangères et leurs enfants."
+        }
+      }
+    }
+  ],
+  "removedRefs": [
+    {
+      "uniqueName": "Judas@Mat.10.4-Act",
+      "ref": "Jhn.14.22",
+      "reason": "“Judas, not Iscariot” is Judas son of James; the word Iscariot tied the verse to the traitor too."
+    }
+  ]
+}
