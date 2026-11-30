@@ -751,6 +751,19 @@
     "resourceRevision": "book-introductions-96461c719b7f358fbf07"
   },
   {
+    "id": "chapter-introductions",
+    "artifactUrl": "https://assets.bible-strong.app/databases/chapter-introductions.sqlite.zip",
+    "sources": [
+      {
+        "role": "canonical",
+        "sourceUrl": "https://assets.bible-strong.app/databases/chapter-introductions.sqlite",
+        "entry": "chapter-introductions.sqlite"
+      }
+    ],
+    "strategy": "archive-extract",
+    "resourceRevision": "chapter-introductions-5e03604baf6a2abe3541"
+  },
+  {
     "id": "database:abbott:en",
     "artifactUrl": "https://assets.bible-strong.app/commentaries/commentary-abbott-en.sqlite.zip",
     "sources": [

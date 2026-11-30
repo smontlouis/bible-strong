@@ -1,8 +1,8 @@
 {
   "format": "bible-strong-mobile-resource-catalog",
   "schemaVersion": 1,
-  "generatedAt": "2026-11-30T06:50:33.142Z",
-  "resourceCount": 121,
+  "generatedAt": "2026-11-30T07:30:58.073Z",
+  "resourceCount": 122,
   "resources": {
     "bible-interlinear:BHG:en": {
       "id": "bible-interlinear:BHG:en",
@@ -1682,6 +1682,34 @@
         "file": "databases/book-introductions.sqlite.encrypted.zip",
         "sha256": "b407d67089ea6689efd1e5a5f9be208e1aae9d2d4c91ac302b8a49bfb7f4ea98",
         "bytes": 276601,
+        "keyVersion": 1
+      }
+    },
+    "chapter-introductions": {
+      "id": "chapter-introductions",
+      "url": "https://api.bible-strong.app/v1/offline-artifacts/databases/chapter-introductions.sqlite.zip?sha256=2b751cff6bd7a00c4319db819f2eea44e752b13ede851caa79ec034183f1acbf",
+      "file": "databases/chapter-introductions.sqlite.zip",
+      "entry": "chapter-introductions.sqlite",
+      "entries": {
+        "canonical": {
+          "entry": "chapter-introductions.sqlite",
+          "sha256": "7cdfcfe82219316de997b6b21502379de090d2c7f93d324c0b03a642fbf6fc63",
+          "bytes": 10977280
+        }
+      },
+      "archiveSha256": "2b751cff6bd7a00c4319db819f2eea44e752b13ede851caa79ec034183f1acbf",
+      "archiveBytes": 1895879,
+      "contentSha256": "7cdfcfe82219316de997b6b21502379de090d2c7f93d324c0b03a642fbf6fc63",
+      "contentBytes": 10977280,
+      "resourceRevision": "chapter-introductions-5e03604baf6a2abe3541",
+      "installedBytes": 10977280,
+      "peakInstallationBytes": 14804133,
+      "strategy": "archive-extract",
+      "encryptedArchive": {
+        "url": "https://api.bible-strong.app/v1/offline-archives/databases/chapter-introductions.sqlite.encrypted.zip?sha256=cbed5114bc1306f11f5a7245b7f4f29640c43ea157346aafe3fc3e0e046579e3",
+        "file": "databases/chapter-introductions.sqlite.encrypted.zip",
+        "sha256": "cbed5114bc1306f11f5a7245b7f4f29640c43ea157346aafe3fc3e0e046579e3",
+        "bytes": 1899116,
         "keyVersion": 1
       }
     },
