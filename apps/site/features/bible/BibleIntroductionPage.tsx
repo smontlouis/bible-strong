@@ -60,7 +60,14 @@ const Question = ({
   <details className="resource-details bible-intro__question">
     <summary>
       <span className="bible-intro__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width={19} height={19} fill="none" stroke="currentColor" strokeWidth={1.8}>
+        <svg
+          viewBox="0 0 24 24"
+          width={19}
+          height={19}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+        >
           <path d={ICONS[icon]} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
@@ -173,7 +180,13 @@ export default function BibleIntroductionPage({ page }: { page: BibleIntroductio
             {page.when.writing && (
               <div className="bible-intro__writing">
                 {page.when.writing.picture && (
-                  <img src={page.when.writing.picture} alt="" width={768} height={432} loading="lazy" />
+                  <img
+                    src={page.when.writing.picture}
+                    alt=""
+                    width={768}
+                    height={432}
+                    loading="lazy"
+                  />
                 )}
                 {page.when.writing.path ? (
                   <SiteLink className="resource-link text-sm" href={page.when.writing.path}>
@@ -231,8 +244,13 @@ export default function BibleIntroductionPage({ page }: { page: BibleIntroductio
         {page.genre && (
           <details id="genre" className="resource-card resource-details bible-intro__genre mt-4">
             <summary>
-              <span className="resource-muted block text-sm">{messages.genre}</span>
-              <span className="block font-serif text-[1.06rem]">{page.genre.name}</span>
+              {/* One cell for the label and the name, so the sign stays on their row. */}
+              <span className="min-w-0">
+                <span className="resource-muted block text-sm">{messages.genre}</span>
+                <span className="block font-serif text-[1.06rem] leading-snug">
+                  {page.genre.name}
+                </span>
+              </span>
             </summary>
             <div className="bible-intro__answer">
               <Paragraph>{page.genre.lead}</Paragraph>
@@ -353,7 +371,10 @@ export default function BibleIntroductionPage({ page }: { page: BibleIntroductio
             <p className="resource-muted -mt-2 mb-5 text-sm">{messages.timelineSubtitle}</p>
             <ol className="bible-intro__timeline">
               {page.events.map((event, index) => (
-                <li key={event.slug} className={index === 0 ? 'bible-intro__event--first' : undefined}>
+                <li
+                  key={event.slug}
+                  className={index === 0 ? 'bible-intro__event--first' : undefined}
+                >
                   {event.gap && <p className="bible-intro__gap">{event.gap}</p>}
                   <div className="bible-intro__event">
                     <span className="bible-intro__dates">{event.dates}</span>
@@ -408,7 +429,10 @@ export default function BibleIntroductionPage({ page }: { page: BibleIntroductio
           </aside>
         )}
 
-        <SiteLink className="resource-card resource-card--link bible-intro__start mt-10" href={page.start.path}>
+        <SiteLink
+          className="resource-card resource-card--link bible-intro__start mt-10"
+          href={page.start.path}
+        >
           {page.start.label} →
         </SiteLink>
 

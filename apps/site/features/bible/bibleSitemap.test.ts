@@ -33,15 +33,13 @@ beforeEach(() => {
 })
 
 describe('Bible sitemaps', () => {
-  it('open each book read as text on its introduction', async () => {
+  it('list the introductions of the reference Bibles only, their canonical pages', async () => {
     const urls = await listBibleSitemapUrls('BCC1923', 'text')
     expect(urls.map(url => url.loc)).toEqual([
-      'https://bible-strong.app/bible/bcc1923/jude/introduction',
       'https://bible-strong.app/bible/bcc1923/jude/1',
       'https://bible-strong.app/bible/bcc1923/tob/1',
       'https://bible-strong.app/bible/bcc1923/tob/2',
     ])
-    expect(urls[0]?.alternates).toBeUndefined()
   })
 
   it('name the other language between the reference Bibles', async () => {

@@ -238,13 +238,15 @@ describe('Book introduction page', () => {
     expect(page.next).toEqual({ book: 44, name: 'Actes', path: '/bible/lsg/acts/introduction' })
     // The first book has none before it; a version of the New Testament starts with Matthew.
     expect(view({ book: 1, document: johnIntroduction({ book: 1 }) }).previous).toBeUndefined()
-    expect(
-      view({ book: 40, books: CANON.filter(book => book >= 40) }).previous
-    ).toBeUndefined()
+    expect(view({ book: 40, books: CANON.filter(book => book >= 40) }).previous).toBeUndefined()
   })
 
   it('reads in English', () => {
-    const page = view({ versionId: 'KJV', language: 'en', quote: { text: 'But these', versionId: 'KJV' } })
+    const page = view({
+      versionId: 'KJV',
+      language: 'en',
+      quote: { text: 'But these', versionId: 'KJV' },
+    })
     expect(page.bookName).toBe('John')
     expect(page.chaptersLabel).toBe('21 chapters')
     expect(page.start.label).toBe('Start John 1')
@@ -277,6 +279,16 @@ describe('Book introduction head', () => {
       { rel: 'canonical', href: 'https://bible-strong.app/bible/lsg/john/introduction' },
     ])
     expect(head.meta.some(meta => 'name' in meta && meta.name === 'robots')).toBe(false)
+  })
+
+  it('names the reference Bible of its language as canonical from any other version', () => {
+    expect(linkOf(buildBibleIntroductionHead(view({ versionId: 'S21' })), 'canonical')).toEqual([
+      { rel: 'canonical', href: 'https://bible-strong.app/bible/lsg/john/introduction' },
+    ])
+    const darby = buildBibleIntroductionHead(view({ versionId: 'DBY', language: 'en' }))
+    expect(linkOf(darby, 'canonical')).toEqual([
+      { rel: 'canonical', href: 'https://bible-strong.app/bible/kjv/john/introduction' },
+    ])
   })
 
   it('names the other language between the reference Bibles only', () => {

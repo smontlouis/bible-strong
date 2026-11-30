@@ -33,10 +33,20 @@ export const bibleIntroductionAlternates = (
   }
 }
 
+/**
+ * The page search engines index for an introduction: the one of the reference Bible of its
+ * language (LSG, KJV). The text is the same in every Bible of a language, only the quote and the
+ * links change, so each version keeps its page for its reader and names that one as canonical.
+ */
+export const bibleIntroductionCanonicalPath = (
+  page: Pick<BibleIntroductionPageData, 'language' | 'book'>
+) =>
+  buildBibleIntroductionPath({ versionId: defaultBibleVersionId(page.language), book: page.book })
+
 /** Title, description, canonical, language alternates and structured data of an introduction. */
 export const buildBibleIntroductionHead = (page: BibleIntroductionPageData) => {
   const messages = BIBLE_INTRODUCTION_MESSAGES[page.language]
-  const path = buildBibleIntroductionPath(page)
+  const path = bibleIntroductionCanonicalPath(page)
   const breadcrumbs = bibleIntroductionBreadcrumbs(page)
   return buildResourceHead({
     title: messages.headTitle.replace('{book}', page.bookName).replace('{version}', page.versionId),
