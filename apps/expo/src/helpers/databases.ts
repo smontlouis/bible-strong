@@ -31,6 +31,9 @@ export const getStudyLinksDbPath = (): string => `${getSharedSqliteDirPath()}/st
 export const getBookIntroductionsDbPath = (): string =>
   `${getSharedSqliteDirPath()}/book-introductions.sqlite`
 
+export const getChapterIntroductionsDbPath = (): string =>
+  `${getSharedSqliteDirPath()}/chapter-introductions.sqlite`
+
 export const getCommentaryDbPath = (resourceId: string, lang: ResourceLanguage): string =>
   resourceId === 'MHY'
     ? getDbPath('MHY', lang)

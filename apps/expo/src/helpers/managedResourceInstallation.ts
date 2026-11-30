@@ -43,6 +43,8 @@ const getResourceInstallationRecoveryTarget = (
       return { kind: 'file', destinationPath: item.destinationPath }
     case 'book-introductions':
       return { kind: 'file', destinationPath: item.destinationPath }
+    case 'chapter-introductions':
+      return { kind: 'file', destinationPath: item.destinationPath }
     case 'commentary':
       return { kind: 'file', destinationPath: item.destinationPath }
     case 'bible-strong-sidecar':

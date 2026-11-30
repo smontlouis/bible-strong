@@ -17,6 +17,7 @@ import {
   isDictionaryDirectoryPublicationBundleManifest,
   isStudyLinksPublicationBundleManifest,
   isBookIntroductionsPublicationBundleManifest,
+  isChapterIntroductionsPublicationBundleManifest,
   readBookIntroductionRows,
   isCommentaryPublicationBundleManifest,
   isCrossReferencePublicationBundleManifest,
@@ -537,7 +538,8 @@ export const importPublicationBundle = (
               }
             : isDictionaryDirectoryPublicationBundleManifest(manifest) ||
                 isStudyLinksPublicationBundleManifest(manifest) ||
-                isBookIntroductionsPublicationBundleManifest(manifest)
+                isBookIntroductionsPublicationBundleManifest(manifest) ||
+                isChapterIntroductionsPublicationBundleManifest(manifest)
               ? {
                   resource_id: manifest.identity.resourceId,
                   language: manifest.identity.language,
@@ -654,7 +656,8 @@ export const importPublicationBundle = (
                       revision: manifest.revision,
                       itemCount: manifest.counts.links,
                     }
-                : isBookIntroductionsPublicationBundleManifest(manifest)
+                : isBookIntroductionsPublicationBundleManifest(manifest) ||
+                    isChapterIntroductionsPublicationBundleManifest(manifest)
                   ? {
                       status,
                       resourceIdentity,

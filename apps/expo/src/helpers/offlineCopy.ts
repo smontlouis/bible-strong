@@ -64,6 +64,7 @@ export const parseOfflineCopyId = (id: string): OfflineCopyIdentity | undefined 
   if (id === 'dictionary-directory') return { kind: 'dictionary-directory' }
   if (id === 'study-links') return { kind: 'study-links' }
   if (id === 'book-introductions') return { kind: 'book-introductions' }
+  if (id === 'chapter-introductions') return { kind: 'chapter-introductions' }
   if (parts[0] === 'bible' && parts.length === 2) {
     const versionId = parts[1]
     return versionId && Object.prototype.hasOwnProperty.call(versions, versionId)
@@ -204,6 +205,8 @@ export const getOfflineCopyInvalidationKeys = (identity: OfflineCopyIdentity): Q
       return [['study-links']]
     case 'book-introductions':
       return [['book-introduction']]
+    case 'chapter-introductions':
+      return [['chapter-intro']]
     case 'dictionary-directory':
       return [
         ['dictionary-passage-entries'],
@@ -318,6 +321,12 @@ export type BookIntroductionsDownloadItem = DownloadItemCommon & {
   archiveEntry: string
 }
 
+export type ChapterIntroductionsDownloadItem = DownloadItemCommon & {
+  type: 'chapter-introductions'
+  destinationPath: string
+  archiveEntry: string
+}
+
 export type CommentaryDownloadItem = DownloadItemCommon & {
   type: 'commentary'
   resourceId: string
@@ -335,6 +344,7 @@ export type DownloadItem =
   | DictionaryDirectoryDownloadItem
   | StudyLinksDownloadItem
   | BookIntroductionsDownloadItem
+  | ChapterIntroductionsDownloadItem
   | CommentaryDownloadItem
   | DatabaseDownloadItem
 
@@ -363,6 +373,8 @@ export const getDownloadItemIdentity = (item: DownloadItem): OfflineCopyIdentity
       return { kind: 'study-links' }
     case 'book-introductions':
       return { kind: 'book-introductions' }
+    case 'chapter-introductions':
+      return { kind: 'chapter-introductions' }
     case 'commentary':
       return { kind: 'commentary', resourceId: item.resourceId, language: item.lang }
     case 'database':

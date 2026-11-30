@@ -1,6 +1,7 @@
 import {
   isBiblePublicationBundleManifest,
   isBookIntroductionsPublicationBundleManifest,
+  isChapterIntroductionsPublicationBundleManifest,
   isCommentaryPublicationBundleManifest,
   isCrossReferencePublicationBundleManifest,
   isDictionaryPublicationBundleManifest,
@@ -20,6 +21,8 @@ export const getPublicationIdentityProjection = (
     ? { resourceIdentity: 'study-links', mobileCatalogId: 'study-links' }
     : isBookIntroductionsPublicationBundleManifest(manifest)
     ? { resourceIdentity: 'book-introductions', mobileCatalogId: 'book-introductions' }
+    : isChapterIntroductionsPublicationBundleManifest(manifest)
+    ? { resourceIdentity: 'chapter-introductions', mobileCatalogId: 'chapter-introductions' }
     : isBiblePublicationBundleManifest(manifest)
     ? {
         resourceIdentity: `bible-text:${manifest.identity.versionId}`,

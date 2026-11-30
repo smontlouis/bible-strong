@@ -34,6 +34,7 @@ jest.mock('../databases', () => ({
   getDictionaryDirectoryDbPath: () => 'file:///documents/SQLite/shared/dictionary-directory.sqlite',
   getStudyLinksDbPath: () => 'file:///documents/SQLite/shared/study-links.sqlite',
   getBookIntroductionsDbPath: () => 'file:///documents/SQLite/shared/book-introductions.sqlite',
+  getChapterIntroductionsDbPath: () => 'file:///documents/SQLite/shared/chapter-introductions.sqlite',
 }))
 
 jest.mock('~features/resources/resourceAvailability', () => ({
@@ -142,10 +143,12 @@ describe('deleteDownloadedItem', () => {
     expect(mockGetDatabase).not.toHaveBeenCalled()
   })
 
-  it('removes the book introductions with the last Bible, and keeps them for another one', async () => {
+  it('removes the book and chapter introductions with the last Bible, and keeps them for another one', async () => {
     const introductions = 'file:///documents/SQLite/shared/book-introductions.sqlite'
+    const chapterIntroductions = 'file:///documents/SQLite/shared/chapter-introductions.sqlite'
     await deleteDownloadedItem(createDownloadedItemDeletionPlan('bible:DBY'))
     expect(mockDeleteAsync).toHaveBeenCalledWith(introductions, { idempotent: true })
+    expect(mockDeleteAsync).toHaveBeenCalledWith(chapterIntroductions, { idempotent: true })
 
     mockDeleteAsync.mockClear()
     mockGetResourceSnapshot.mockReturnValue({
@@ -158,6 +161,7 @@ describe('deleteDownloadedItem', () => {
     } as never)
     await deleteDownloadedItem(createDownloadedItemDeletionPlan('bible:DBY'))
     expect(mockDeleteAsync).not.toHaveBeenCalledWith(introductions, { idempotent: true })
+    expect(mockDeleteAsync).not.toHaveBeenCalledWith(chapterIntroductions, { idempotent: true })
   })
 
   it('keeps the book introductions while a Bible is replaced by its new copy', async () => {

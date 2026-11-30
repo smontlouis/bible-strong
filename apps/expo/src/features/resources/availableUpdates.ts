@@ -10,6 +10,7 @@ const NOT_LISTED_SEPARATELY = new Set([
   'dictionary-directory',
   'study-links',
   'book-introductions',
+  'chapter-introductions',
 ])
 
 /**

@@ -14,7 +14,7 @@ two versifications are converted through `org` (ADR-0120).
 
 **Book introduction** — The page before the first chapter of a book: what the book is, who wrote it, for whom, when and why, its outline, themes, people, places and events. A reader position, not a chapter: no verse belongs to it (ADR-0121).
 
-**Chapter introduction** — Strobi's introduction at the head of one chapter. Not to be confused with a Book introduction.
+**Chapter introduction** — Strobi's introduction at the head of one chapter. Not to be confused with a Book introduction. Read from the installed copy when a Bible is installed, else from the study assistant (ADR-0122).
 
 **Selected verses** — The current verse selection on which the reader can perform study actions.
 

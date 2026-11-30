@@ -28,6 +28,7 @@ import {
 } from "./packageDictionaryDirectoryResourcePublication.js";
 import { validateStudyLinksResourcePublication } from "./packageStudyLinksResourcePublication.js";
 import { validateBookIntroductionsResourcePublication } from "./packageBookIntroductionsResourcePublication.js";
+import { validateChapterIntroductionsResourcePublication } from "./packageChapterIntroductionsResourcePublication.js";
 import {
   assertResourcePublicationArtifact,
   decodeResourcePublicationEnvelope,
@@ -1023,7 +1024,8 @@ export async function synchronizeDictionaryCatalogContracts(
       if (
         candidate.identity?.kind === "dictionary-directory" ||
         candidate.identity?.kind === "study-links" ||
-        candidate.identity?.kind === "book-introductions"
+        candidate.identity?.kind === "book-introductions" ||
+        candidate.identity?.kind === "chapter-introductions"
       ) {
         const kind = candidate.identity.kind;
         const manifest =
@@ -1031,7 +1033,9 @@ export async function synchronizeDictionaryCatalogContracts(
             ? await validateDictionaryDirectoryResourcePublication(bundleDir)
             : kind === "study-links"
               ? await validateStudyLinksResourcePublication(bundleDir)
-              : await validateBookIntroductionsResourcePublication(bundleDir);
+              : kind === "book-introductions"
+                ? await validateBookIntroductionsResourcePublication(bundleDir)
+                : await validateChapterIntroductionsResourcePublication(bundleDir);
         const id = kind;
         const file =
           kind === "dictionary-directory"

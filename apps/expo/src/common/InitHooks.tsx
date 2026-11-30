@@ -18,6 +18,7 @@ import AccountMigrationModal from '~features/migrations/AccountMigrationModal'
 import { useAppRatingCheck } from '~features/app-rating/useAppRatingCheck'
 import { useStudyLinksOfflineCopy } from '~features/resources/useStudyLinksOfflineCopy'
 import { useBookIntroductionsOfflineCopy } from '~features/resources/useBookIntroductionsOfflineCopy'
+import { useChapterIntroductionsOfflineCopy } from '~features/resources/useChapterIntroductionsOfflineCopy'
 import { usePremiumIdentity } from '~features/premium/usePremiumIdentity'
 import { autoBackupManager } from '~helpers/AutoBackupManager'
 import { migrateBibleJsonToSqlite, needsBibleMigration } from '~helpers/bibleMigration'
@@ -220,6 +221,7 @@ const InitHooks = (_props: InitHooksProps) => {
   useAppRatingCheck()
   useStudyLinksOfflineCopy()
   useBookIntroductionsOfflineCopy()
+  useChapterIntroductionsOfflineCopy()
   usePremiumIdentity()
 
   return (

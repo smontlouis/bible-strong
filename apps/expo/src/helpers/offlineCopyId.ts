@@ -16,6 +16,7 @@ export type OfflineCopyIdentity =
   | { kind: 'dictionary-directory' }
   | { kind: 'study-links' }
   | { kind: 'book-introductions' }
+  | { kind: 'chapter-introductions' }
   | { kind: 'commentary'; resourceId: string; language: ResourceLanguage }
   | { kind: 'database'; databaseId: Exclude<DatabaseId, 'BIBLES'>; language: ResourceLanguage }
   | { kind: 'bible-pericope'; versionId: string }
@@ -41,6 +42,8 @@ export const createOfflineCopyId = (identity: OfflineCopyIdentity): OfflineCopyI
       return 'study-links'
     case 'book-introductions':
       return 'book-introductions'
+    case 'chapter-introductions':
+      return 'chapter-introductions'
     case 'commentary':
       return `database:${identity.resourceId}:${identity.language}`
     case 'database':

@@ -5,7 +5,8 @@ import {
   convertVerse,
   isPsalmTitleVerse,
 } from '@bible-strong/resource-domain/versification'
-import { fetchStudyDocument, type StudyDocumentKind } from './verseSheet'
+import { loadInstalledChapterIntro } from '~features/resources/chapterIntroductionsLocal'
+import { fetchStudyDocument, type StudyDocumentKind, type StudyDocumentResult } from './verseSheet'
 
 /** A chapter in the `org` numbering, which every Bible's introduction is stored under. */
 export type IntroChapter = { book: number; chapter: number }
@@ -51,12 +52,17 @@ const CHAPTER_INTRO: StudyDocumentKind<ChapterIntro, ChapterIntroDraft> = {
  * Asks for the introduction of a chapter, as `fetchVerseSheet` asks for a sheet: a stored one at
  * once, a peek, or a missing one written for Premium and streamed to `onDraft`.
  */
-export const fetchChapterIntro = (
+export const fetchChapterIntro = async (
   { book, chapter }: IntroChapter,
   language: VerseSheetLanguage,
   signal: AbortSignal,
   options: { peek?: boolean; onDraft?: (draft: ChapterIntroDraft | null) => void } = {}
-) => fetchStudyDocument(CHAPTER_INTRO, { book, chapter, language }, signal, options)
+): Promise<StudyDocumentResult<ChapterIntro>> => {
+  // The installed copy first (ADR-0122): every chapter is introduced there, offline as online.
+  const installed = await loadInstalledChapterIntro(book, chapter, language)
+  if (installed) return { status: 'sheet', sheet: installed, cached: true }
+  return fetchStudyDocument(CHAPTER_INTRO, { book, chapter, language }, signal, options)
+}
 
 export const chapterIntroQueryKey = (
   { book, chapter }: IntroChapter,

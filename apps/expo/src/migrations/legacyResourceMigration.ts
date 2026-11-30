@@ -88,6 +88,7 @@ const serializeIdentity = (identity: OfflineCopyIdentity): { [key: string]: Json
     case 'dictionary-directory':
     case 'study-links':
     case 'book-introductions':
+    case 'chapter-introductions':
       return { kind: identity.kind }
     case 'commentary':
       return {

@@ -17,6 +17,7 @@ import type {
   DictionaryDirectoryDownloadItem,
   StudyLinksDownloadItem,
   BookIntroductionsDownloadItem,
+  ChapterIntroductionsDownloadItem,
   InterlinearIndexDownloadItem,
   StrongBibleIndexDownloadItem,
   StrongLexiconModuleDownloadItem,
@@ -47,6 +48,7 @@ const downloadFile = async (
     | DictionaryDirectoryDownloadItem
     | StudyLinksDownloadItem
     | BookIntroductionsDownloadItem
+    | ChapterIntroductionsDownloadItem
     | CommentaryDownloadItem,
   callbacks: ResourceInstallationCallbacks,
   destinationPath = item.destinationPath!
@@ -98,6 +100,7 @@ const installDatabase = async (
     | DictionaryDirectoryDownloadItem
     | StudyLinksDownloadItem
     | BookIntroductionsDownloadItem
+    | ChapterIntroductionsDownloadItem
     | CommentaryDownloadItem,
   callbacks: ResourceInstallationCallbacks
 ) => {
@@ -110,7 +113,9 @@ const installDatabase = async (
           ? 'STUDY_LINKS'
           : item.type === 'book-introductions'
             ? 'BOOK_INTRODUCTIONS'
-            : item.resourceId
+            : item.type === 'chapter-introductions'
+              ? 'CHAPTER_INTRODUCTIONS'
+              : item.resourceId
   const lang = 'lang' in item ? item.lang : 'shared'
   const destinationPath = item.destinationPath
   const destinationFileName = destinationPath.split('/').pop()!
@@ -172,6 +177,8 @@ const installDatabase = async (
             ? ['study_link_nodes', 'study_links']
             : item.type === 'book-introductions'
               ? ['book_introductions']
+              : item.type === 'chapter-introductions'
+                ? ['chapter_introductions']
               : item.type === 'dictionary-directory'
                 ? [
                     'dictionary_works',
@@ -293,6 +300,8 @@ export const installResourceDatabaseItem = async (
     case 'study-links':
       return installDatabase(item, callbacks)
     case 'book-introductions':
+      return installDatabase(item, callbacks)
+    case 'chapter-introductions':
       return installDatabase(item, callbacks)
     case 'commentary':
       return installDatabase(item, callbacks)
