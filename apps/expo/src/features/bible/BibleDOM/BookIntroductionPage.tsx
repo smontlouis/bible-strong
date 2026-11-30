@@ -1024,8 +1024,10 @@ function Timeline({
             background: view.colors.ground,
             margin: `14px -${BLEED}px 0`,
             padding: `10px ${BLEED}px`,
-            // The head floats over the events that scroll under it.
+            // The head floats over the events that scroll under it: its shadow falls below only,
+            // so the title above and the head read as one block.
             ...floatingShadow,
+            clipPath: 'inset(0 0 -40px 0)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, minWidth: 0 }}>
