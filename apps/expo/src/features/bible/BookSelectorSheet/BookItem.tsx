@@ -173,15 +173,24 @@ const BookItem = memo(
                           alignItems: 'center',
                         }}
                       >
-                        <Text
-                          className={twMerge(
-                            isSelectedChapter ? 'text-link font-semibold' : 'text-default',
-                            'text-center'
-                          )}
-                          style={{ width: ITEM_WIDTH }}
-                        >
-                          {chapter === 0 ? 'i' : chapter}
-                        </Text>
+                        {/* The Book introduction, before chapter 1: the standard « info » sign. */}
+                        {chapter === 0 ? (
+                          <FeatherIcon
+                            name="info"
+                            size={20}
+                            color={isSelectedChapter ? 'link' : 'default'}
+                          />
+                        ) : (
+                          <Text
+                            className={twMerge(
+                              isSelectedChapter ? 'text-link font-semibold' : 'text-default',
+                              'text-center'
+                            )}
+                            style={{ width: ITEM_WIDTH }}
+                          >
+                            {chapter}
+                          </Text>
+                        )}
                       </Box>
                     </Box>
                   </TouchableOpacity>

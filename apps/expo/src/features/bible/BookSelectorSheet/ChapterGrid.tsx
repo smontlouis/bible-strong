@@ -7,6 +7,7 @@ import { DeviceEventEmitter, ScrollView, useWindowDimensions } from 'react-nativ
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Book } from '~assets/bible_versions/books-desc'
 import Box, { TouchableBox } from '~common/ui/Box'
+import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
@@ -114,14 +115,19 @@ const ChapterGrid = ({ book, chapters: availableChapters, selectedChapter }: Cha
             }}
           >
             <Box className="overflow-hidden border-continuous absolute left-[0px] top-[0px] right-[0px] bottom-[0px] items-center justify-center">
-              <Text
-                className={twMerge(
-                  isSelected ? 'text-link font-semibold' : 'text-default',
-                  'text-center'
-                )}
-              >
-                {chapter === 0 ? 'i' : chapter}
-              </Text>
+              {/* The Book introduction, before chapter 1: the standard « info » sign. */}
+              {chapter === 0 ? (
+                <FeatherIcon name="info" size={20} color={isSelected ? 'link' : 'default'} />
+              ) : (
+                <Text
+                  className={twMerge(
+                    isSelected ? 'text-link font-semibold' : 'text-default',
+                    'text-center'
+                  )}
+                >
+                  {chapter}
+                </Text>
+              )}
             </Box>
           </TouchableBox>
         )

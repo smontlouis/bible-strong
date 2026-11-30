@@ -10,7 +10,6 @@ import {
   useEntityPortraitLocalHashes,
 } from '~features/lexique/entityPortraitPack'
 import { useResourceAccess } from '~features/resources/resourceAccess'
-import { bibleChapterQueryOptions } from '~features/resources/resourceQueries'
 import { getTimelinePaintingUri } from '~features/timeline/timelinePaintings'
 import { useTimelinePaintings } from '~features/timeline/useTimelinePaintings'
 import { getOriginalBookTitle } from '~helpers/originalBookTitles'
@@ -49,12 +48,18 @@ export const useBookIntroductionView = (
   const { paintings } = useTimelinePaintings()
   const document = query.data ?? undefined
   const quote = document?.why.quote
+  // Only the verses quoted, in the reader's Bible: a few verses, not their chapter.
+  const quoteKeys = quote
+    ? Array.from(
+        { length: Math.max(0, quote.end - quote.start + 1) },
+        (_, index) => `${book.Numero}-${quote.chapter}-${quote.start + index}`
+      )
+    : []
   const quoteQuery = useQuery({
-    ...bibleChapterQueryOptions(
-      { book: book.Numero, chapter: quote?.chapter ?? 1, version },
-      resources
-    ),
-    enabled: enabled && Boolean(quote),
+    queryKey: ['book-introduction-quote', version, quoteKeys],
+    queryFn: () => resources.bibleContent.loadVerseTexts({ version, verseKeys: quoteKeys }),
+    enabled: enabled && quoteKeys.length > 0,
+    staleTime: Infinity,
   })
 
   if (!enabled) return undefined
@@ -107,11 +112,10 @@ export const useBookIntroductionView = (
     const entry = paintings?.[slug]
     return entry ? getTimelinePaintingUri(slug, entry.hash, size) : null
   }
-  const quoteVerses = quote
-    ? (quoteQuery.data?.success ? quoteQuery.data.data.verses : []).filter(
-        verse => Number(verse.Verset) >= quote.start && Number(verse.Verset) <= quote.end
-      )
-    : []
+  const quoteVerses = quoteKeys.flatMap(key => {
+    const text = quoteQuery.data?.[key]
+    return text ? [text] : []
+  })
   const colors = getBiblePartColors(getBiblePart(book.Numero), theme)
 
   return {
@@ -160,7 +164,7 @@ export const useBookIntroductionView = (
     quote:
       quote && quoteVerses.length
         ? {
-            text: quoteVerses.map(verse => verse.Texte).join(' '),
+            text: quoteVerses.join(' '),
             reference: `${bookName} ${quote.chapter}`,
           }
         : null,

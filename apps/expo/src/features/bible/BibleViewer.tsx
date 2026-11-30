@@ -458,7 +458,9 @@ const BibleViewer = ({
   const legacyPericopeQuery = useQuery({
     queryKey: resourceQueryKeys.biblePericope(version),
     queryFn: () => resources.bibleReading.loadPericope(version),
-    enabled: Boolean(mainResult?.success && mainResult.data && !usesCanonicalPresentation),
+    enabled: Boolean(
+      mainResult?.success && mainResult.data && !usesCanonicalPresentation && !isIntroduction
+    ),
     staleTime: Infinity,
     ...localQueryOptions,
   })
@@ -507,8 +509,13 @@ const BibleViewer = ({
   const viewerColumns = [{ version, strongMode, interlinearMode }, ...parallelColumns]
   const hidePersonalBibleData = shouldHideBibleViewerPersonalData(viewerColumns)
   const interlinearReadingVersions = getInterlinearReadingVersions(viewerColumns)
+  // A Book introduction keeps chapter 1's text ready for « Commencer », and nothing more: what
+  // the chapter shows around its text (Strong spans, characters, commentaries, red words,
+  // pericopes, parallel columns) waits until the chapter itself is open (ADR-0121).
   const extrasEnabled =
-    Boolean(mainResult?.success && mainResult.data) && !mainReadingQuery.isPlaceholderData
+    Boolean(mainResult?.success && mainResult.data) &&
+    !mainReadingQuery.isPlaceholderData &&
+    !isIntroduction
   const contextualInformationDisplay = isContextualInformationDisplayEnabled(
     settings.contextualInformationDisplay
   )

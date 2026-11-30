@@ -26,6 +26,8 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 
+jest.mock('~common/ui/Icon', () => ({ FeatherIcon: 'FeatherIcon' }))
+
 jest.mock('~common/sheet', () => ({
   SheetScrollView: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) =>
     jest
