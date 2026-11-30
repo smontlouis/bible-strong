@@ -37,6 +37,7 @@ export type ReadingContext = {
     | 'person'
     | 'place'
     | 'timeline'
+    | 'experience'
 }
 
 export type LocalMessage = {
@@ -118,6 +119,7 @@ const isContext = (value: unknown): value is ReadingContext => {
       'person',
       'place',
       'timeline',
+      'experience',
     ].includes(context.kind)
   )
 }

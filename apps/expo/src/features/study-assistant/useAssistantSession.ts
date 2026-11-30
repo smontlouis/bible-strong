@@ -271,6 +271,16 @@ export function useAssistantSession({
     if (question) void send(question, conversation, pin)
     return true
   }
+  /**
+   * The reader answers the opening of a conversation (a Strobi experience): its pin becomes
+   * `pin`, which may now carry the passage they chose, and the answer is its first question.
+   */
+  const answerOpening = (text: string, pin: ReadingContext) => {
+    if (working || current.messages.length) return
+    const conversation = { ...current, pinnedContext: pin }
+    setCurrent(conversation)
+    void send(text, conversation, pin)
+  }
   const switchToThread = (id: string) => {
     if (working) return
     const conversation = conversations.find(item => item.id === id)
@@ -411,6 +421,7 @@ export function useAssistantSession({
     markOpened,
     markClosed,
     startPinnedThread,
+    answerOpening,
     send,
     /** Stops the run and shows at once everything it received. */
     cancel: () => {

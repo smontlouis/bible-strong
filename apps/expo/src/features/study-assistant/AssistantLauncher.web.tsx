@@ -71,6 +71,12 @@ import {
 } from './assistantLaunch'
 import { bibleAudioPlayerOpenAtom } from '~features/bible-audio/atoms'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
+import { experienceOf } from '~features/strobi-experiences/experienceContext'
+import {
+  ExperienceOpening,
+  ExperienceReplies,
+} from '~features/strobi-experiences/ExperienceOpening'
+import { useExperienceAnswer } from '~features/strobi-experiences/useExperienceAnswer'
 
 const DebugPanel = __DEV__
   ? (require('./debug/DebugPanel.web').default as typeof import('./debug/DebugPanel.web').default)
@@ -441,8 +447,14 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
     quota?.kind === 'daily' ? quota.limit : undefined
   )
   const dictationActive = ['starting', 'listening', 'stopping'].includes(dictationState)
+  const experienceAnswer = useExperienceAnswer()
   const onNew = async (message: AppendMessage) => {
-    await send(message.content.flatMap(p => (p.type === 'text' ? [p.text] : [])).join('\n'))
+    const text = message.content.flatMap(p => (p.type === 'text' ? [p.text] : [])).join('\n')
+    const pin = session.pinnedContext
+    // The first answer to an experience may name its passage (a Lectio's verse): the pin takes it.
+    if (pin && experienceOf(pin) && !current.messages.length)
+      session.answerOpening(text, await experienceAnswer.resolve(text, pin))
+    else await send(text)
   }
   const feedback = useAssistantFeedback()
   const runtime = useExternalStoreRuntime({
@@ -701,7 +713,12 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
                 scrollToBottomOnInitialize={false}
                 scrollToBottomOnThreadSwitch={false}
               >
-                {opening ? (
+                {session.pinnedContext && experienceOf(session.pinnedContext) ? (
+                  // An experience: Strobi's opening, written by the app, above the answers.
+                  <div className="bs-assistant-welcome bs-assistant-opening">
+                    <ExperienceOpening context={session.pinnedContext} />
+                  </div>
+                ) : opening ? (
                   // Opened on Strobi's question, which stays above the reader's answers.
                   <div className="bs-assistant-welcome bs-assistant-opening">
                     <p className="bs-assistant-opening-from">{t('assistant.modal.openingFrom')}</p>
@@ -1085,6 +1102,20 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
                       </button>
                     </div>
                   )}
+                  {session.pinnedContext &&
+                    experienceOf(session.pinnedContext) &&
+                    !current.messages.length &&
+                    !docked &&
+                    signedIn &&
+                    session.consent.status === 'granted' && (
+                      <ExperienceReplies
+                        key={current.id}
+                        context={session.pinnedContext}
+                        disabled={busy || !ready}
+                        onAnswer={session.answerOpening}
+                        onCompose={() => inputRef.current?.focus()}
+                      />
+                    )}
                   {!current.messages.length &&
                     !opening &&
                     !docked &&

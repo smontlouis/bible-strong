@@ -14,6 +14,7 @@ import useLanguage from '~helpers/useLanguage'
 import { useTheme } from '~themes/ThemeProvider'
 import { assistantAvailable } from './assistantConfig'
 import AssistantComposerInput from './AssistantComposerInput'
+import { experienceOf } from '~features/strobi-experiences/experienceContext'
 import { ComposerInsetContext, useAssistantSheet } from './assistantSheetContext'
 import { contextCaption } from './contextDisplay'
 import ContextMarkIcon from './ContextMarkIcon'
@@ -206,7 +207,12 @@ export default function AssistantComposer() {
           placeholder={t('assistant.modal.placeholder')}
           placeholderTextColor={colors.grey}
           // Opened on Strobi's question, the conversation waits for the reader's answer.
-          autoFocus={!!session.pinnedContext?.opening && !session.current.messages.length}
+          // An experience offers its answers first: the keyboard would cover them.
+          autoFocus={
+            !!session.pinnedContext?.opening &&
+            !session.current.messages.length &&
+            !experienceOf(session.pinnedContext)
+          }
           accessibilityLabel={t('assistant.modal.placeholder')}
           editable={ready && assistantAvailable && !dictationActive}
           style={{

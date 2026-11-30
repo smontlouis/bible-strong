@@ -18,6 +18,8 @@ import { selectUserLoginInfo } from '~redux/selectors/user'
 import { premiumStatusAtom } from '~features/premium/premiumStatus'
 import { createTabForAssistantAction } from './assistantActions'
 import { assistantLaunchAtom, launchOutcome, type AssistantLaunch } from './assistantLaunch'
+import { experienceOf } from '~features/strobi-experiences/experienceContext'
+import { useExperienceAnswer } from '~features/strobi-experiences/useExperienceAnswer'
 import { useAssistantAccessible } from './assistantConfig'
 import { nextQuotaReset } from './assistantQuota'
 import AssistantLauncherButton from './AssistantLauncherButton'
@@ -220,8 +222,14 @@ function AccountAssistant({ account }: { account: string }) {
     const timer = setTimeout(() => startLaunch(launch), 450)
     return () => clearTimeout(timer)
   }, [launch, ready, pathname])
+  const experienceAnswer = useExperienceAnswer()
   const onNew = async (message: AppendMessage) => {
-    await send(message.content.flatMap(p => (p.type === 'text' ? [p.text] : [])).join('\n'))
+    const text = message.content.flatMap(p => (p.type === 'text' ? [p.text] : [])).join('\n')
+    const pin = session.pinnedContext
+    // The first answer to an experience may name its passage (a Lectio's verse): the pin takes it.
+    if (pin && experienceOf(pin) && !current.messages.length)
+      session.answerOpening(text, await experienceAnswer.resolve(text, pin))
+    else await send(text)
   }
   const feedback = useAssistantFeedback()
   const runtime = useExternalStoreRuntime({

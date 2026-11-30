@@ -105,21 +105,29 @@ export async function askAssistant(
   if (!user) throw new Error('SIGN_IN_REQUIRED')
   const auth = await assistantAuthHeaders(user)
   if (signal.aborted) throw new Error('INTERRUPTED')
-  const response = await expoFetch(`${base.replace(/\/$/, '')}/v1/study-assistant/chat`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...auth,
-    },
-    body: JSON.stringify({
-      ...input,
-      ...preferences,
-      ...(quotaSupported && !input.clientCapabilities?.includes('quota')
-        ? { clientCapabilities: [...(input.clientCapabilities ?? []), 'quota'] }
-        : {}),
-    }),
-    signal,
-  })
+  const post = (request: StudyRequest) =>
+    expoFetch(`${base.replace(/\/$/, '')}/v1/study-assistant/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...auth,
+      },
+      body: JSON.stringify({
+        ...request,
+        ...preferences,
+        ...(quotaSupported && !request.clientCapabilities?.includes('quota')
+          ? { clientCapabilities: [...(request.clientCapabilities ?? []), 'quota'] }
+          : {}),
+      }),
+      signal,
+    })
+  let response = await post(input)
+  // A Worker older than Strobi's experiences (2026-11-30) refuses their kind of context before it
+  // counts anything: the question goes again without it, its reading context saying the rest.
+  if (response.status === 400 && input.activeContext?.kind === 'experience') {
+    const { activeContext: _experience, ...withoutExperience } = input
+    response = await post(withoutExperience)
+  }
   if (!response.ok) {
     const refusal = await readRefusal(response)
     if (refusal.quota) {

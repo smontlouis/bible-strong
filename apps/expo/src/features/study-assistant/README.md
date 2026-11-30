@@ -90,6 +90,13 @@ one exception: Bundle Mode redirects every `react-native` import to its shim and
 redirects the shim's own import to its components, so Uniwind's import goes straight to React
 Native; without it the two form a cycle and the app does not start.
 
+Strobi's experiences (2026-11-30, both presentations). A conversation pinned to a context of kind
+`experience` opens on the experience's opening and answers instead of the welcome
+(`src/features/strobi-experiences/`, its README): the opening is the app's, never sent; the
+reader's first answer goes through `session.answerOpening`, which may swap the pin for one holding
+the passage it names. An older Worker refusing the kind gets the question again without the active
+context (`client.ts`).
+
 Reading context. `useReadingContext.ts` follows the active tab at the workspace root and the
 route pushed over it elsewhere. Native screens publish their context through the same
 `useAssistantResourceContext` registry as the web. The preference to follow the reading is

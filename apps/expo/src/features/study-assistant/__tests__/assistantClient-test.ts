@@ -118,3 +118,49 @@ it('reads the quota without asking a question', async () => {
     'QUOTA_UNAVAILABLE'
   )
 })
+
+it('asks again without an experience an older service refuses, and only then', async () => {
+  const done = { type: 'done', requestId: 'r', model: 'm', modelCalls: 1, toolCalls: 0 }
+  const experience = {
+    question: 'La fatigue',
+    history: [],
+    readingContext: 'Expérience Bible Strong « Encouragement » (encouragement).',
+    activeContext: {
+      kind: 'experience' as const,
+      resourceId: 'strobi-experiences',
+      sectionId: 'encouragement',
+      language: 'fr' as const,
+    },
+  }
+  const sent = (call: number) => JSON.parse(mockFetch.mock.calls[call][1].body)
+  mockFetch
+    .mockResolvedValueOnce(json(400, { code: 'INVALID_REQUEST', requestId: 'r' }))
+    .mockResolvedValueOnce(stream([done]))
+  const events: unknown[] = []
+  await askAssistant(experience, new AbortController().signal, event => events.push(event))
+  expect(mockFetch).toHaveBeenCalledTimes(2)
+  expect(sent(0).activeContext.kind).toBe('experience')
+  expect(sent(1).activeContext).toBeUndefined()
+  // The rest of the question goes as it was: the reading context says what the experience is.
+  expect(sent(1).readingContext).toBe(experience.readingContext)
+  expect(sent(1).question).toBe('La fatigue')
+  expect(events).toEqual([done])
+
+  // A service that takes experiences answers the first time.
+  mockFetch.mockReset()
+  mockFetch.mockResolvedValueOnce(stream([done]))
+  await askAssistant(experience, new AbortController().signal, () => {})
+  expect(mockFetch).toHaveBeenCalledTimes(1)
+
+  // Any other context refused stays refused.
+  mockFetch.mockReset()
+  mockFetch.mockResolvedValueOnce(json(400, { code: 'INVALID_REQUEST', requestId: 'r' }))
+  await expect(
+    askAssistant(
+      { ...experience, activeContext: { kind: 'passage' as const, book: 1, chapter: 1 } },
+      new AbortController().signal,
+      () => {}
+    )
+  ).rejects.toThrow('AI_UNAVAILABLE')
+  expect(mockFetch).toHaveBeenCalledTimes(1)
+})

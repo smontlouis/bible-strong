@@ -17,6 +17,12 @@ import ErrorState from './ErrorState'
 import FollowUpQuestions from './FollowUpQuestions'
 import { AssistantMessage, UserMessage } from './MessageRenderer'
 import ThreadStrobi from './ThreadStrobi'
+import { requestComposerFocus } from './composerFocus'
+import { experienceOf } from '~features/strobi-experiences/experienceContext'
+import {
+  ExperienceOpening,
+  ExperienceReplies,
+} from '~features/strobi-experiences/ExperienceOpening'
 
 /** Starting points offered on an empty conversation, chosen from what the reader has open. */
 const shortcutsFor = (context: ReadingContext | null) =>
@@ -77,6 +83,20 @@ function ThreadStatus() {
           detail={t('assistant.modal.storageError')}
         />
       )}
+      {!!session.pinnedContext &&
+        !!experienceOf(session.pinnedContext) &&
+        !current.messages.length &&
+        session.consent.status === 'granted' &&
+        !composerDocked && (
+          // An experience's answers, under Strobi's opening: none is sent before the reader picks.
+          <ExperienceReplies
+            key={current.id}
+            context={session.pinnedContext}
+            disabled={busy || !ready}
+            onAnswer={session.answerOpening}
+            onCompose={requestComposerFocus}
+          />
+        )}
       {!!followUps.length && !error && !composerDocked && (
         <FollowUpQuestions questions={followUps} disabled={busy || !ready} />
       )}
@@ -138,6 +158,8 @@ function Welcome() {
   const { t } = useTranslation()
   const { session } = useAssistantSheet()
   const opening = session.pinnedContext?.opening
+  if (session.pinnedContext && experienceOf(session.pinnedContext))
+    return <ExperienceOpening context={session.pinnedContext} />
   if (opening) return <Opening question={opening} />
   return (
     <Box className="pb-4 pt-8">

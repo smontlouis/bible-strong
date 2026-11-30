@@ -46,6 +46,7 @@ export const STUDY_SURFACE_KINDS = [
   'person',
   'place',
   'timeline',
+  'experience',
 ] as const
 export type StudySurfaceContext = {
   kind: (typeof STUDY_SURFACE_KINDS)[number]

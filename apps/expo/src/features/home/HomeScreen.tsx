@@ -34,6 +34,7 @@ import SessionExpiredNotice from './SessionExpiredNotice'
 import { HOME_MAX_WIDTH, HomeLayout } from './homeLayout'
 import './homeStyles'
 import ProfileStats from '~features/profile/components/ProfileStats'
+import HomeStrobiExperiences from '~features/strobi-experiences/HomeStrobiExperiences'
 
 /** Width of the column that stays in place beside the scrolling one on a large Web window. */
 const HOME_SIDE_WIDTH = 440
@@ -90,6 +91,8 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
       {/* The day needs no title: the date of the header already says it. */}
       <Box className="h-[12px]" />
       <HomeToday />
+      {/* Strobi's experiences, right under the day, for the readers who see Strobi. */}
+      <HomeStrobiExperiences />
       <HomeSectionTitle title={t('home.myLibrary')} />
       <ProfileStats home />
       <HomeCardCollection />
