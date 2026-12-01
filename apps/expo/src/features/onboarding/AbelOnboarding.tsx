@@ -62,6 +62,7 @@ import {
   createSceneSevenReturnToVerse,
   SCENE_SEVEN_REVEAL,
 } from './abel/scenes/SceneSevenReturnToVerse'
+import { createSceneFree, SCENE_FREE_STROBI } from './abel/scenes/SceneFree'
 import { createSceneThreeStrong, type StrongCardIndex } from './abel/scenes/SceneThreeStrong'
 import { createSceneTwoLexique, getSceneTwoNodeColor } from './abel/scenes/SceneTwoLexique'
 type AbelOnboardingProps = {
@@ -238,6 +239,8 @@ const STROBI_IN_SCENES: Record<Exclude<OnboardingSceneId, 'scene-strobi'>, Strob
     target: { x: 321, y: 289 },
   },
   'scene-seven': { placement: { x: 175, y: 432, size: 88 }, state: 'celebrate' },
+  // Above the two cards, proud of what the reader has seen.
+  'scene-free': { placement: SCENE_FREE_STROBI, state: 'proud', lookAt: [0, -0.6] },
 }
 
 const strobiDirection = (
@@ -308,7 +311,10 @@ const AbelOnboarding = ({ completionMode = 'handoff', onComplete }: AbelOnboardi
   const [sceneViewportHeight, setSceneViewportHeight] = useState<number>()
   const currentScene = scenes[Math.min(sceneIndex, sceneCount - 1)]
   const canGoBack = sceneIndex > 0
-  const isFinalScene = currentScene.id === 'scene-seven'
+  // The last scene says what is free; its progress bar becomes « Commencer ».
+  const isFinalScene = sceneIndex >= sceneCount - 1
+  // The return to the verse keeps its slow reveal and its three-line phrase.
+  const isVerseReturn = currentScene.id === 'scene-seven'
   const sceneProgress = (sceneIndex + 1) / sceneCount
   const progress = isFinishing ? 1 : sceneProgress
   const strongCarouselProgress = useSharedValue<number>(strongCardIndex)
@@ -751,6 +757,15 @@ const AbelOnboarding = ({ completionMode = 'handoff', onComplete }: AbelOnboardi
                     }),
                     strobiFor('scene-seven', metrics)
                   )}
+                  {withStrobi(
+                    createSceneFree({
+                      metrics,
+                      reduceMotion,
+                      showStrobi: assistantAvailable,
+                      t,
+                    }),
+                    strobiFor('scene-free', metrics)
+                  )}
                 </SceneGraph>
               )}
             </OnboardingStage>
@@ -777,7 +792,7 @@ const AbelOnboarding = ({ completionMode = 'handoff', onComplete }: AbelOnboardi
               key={promptKey}
               collapsable={false}
               entering={
-                reduceMotion ? undefined : isFinalScene ? finalPromptEntering : promptEntering
+                reduceMotion ? undefined : isVerseReturn ? finalPromptEntering : promptEntering
               }
               exiting={reduceMotion ? undefined : promptExiting}
               className="overflow-hidden border-continuous"
@@ -785,10 +800,10 @@ const AbelOnboarding = ({ completionMode = 'handoff', onComplete }: AbelOnboardi
               <Text
                 className="text-center"
                 style={{
-                  fontSize: currentScene.id === 'scene-one' ? 32 : isFinalScene ? 22 : 25,
+                  fontSize: currentScene.id === 'scene-one' ? 32 : isVerseReturn ? 22 : 25,
                   // Three lines of the final phrase must fit the 76-point box, or iOS crams the end
                   // of the text onto its last line.
-                  lineHeight: currentScene.id === 'scene-one' ? 38 : isFinalScene ? 25 : 32,
+                  lineHeight: currentScene.id === 'scene-one' ? 38 : isVerseReturn ? 25 : 32,
                   fontFamily: 'Literata Book',
                 }}
               >

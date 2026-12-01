@@ -82,12 +82,6 @@ jest.mock('../SelectResources', () => {
     React.createElement('SelectResources', { ...props, testID: 'select-resources' })
 })
 
-jest.mock('../FreeWithStrobi', () => {
-  const React = jest.requireActual<typeof import('react')>('react')
-  return (props: Record<string, unknown>) =>
-    React.createElement('FreeWithStrobi', { ...props, testID: 'free-with-strobi' })
-})
-
 jest.mock('../ResourceSetupChoice', () => {
   const React = jest.requireActual<typeof import('react')>('react')
   return (props: Record<string, unknown>) =>
@@ -130,8 +124,6 @@ describe('OnBoarding', () => {
       act(() => abel.props.onComplete())
 
       expect(renderer!.root.findAllByProps({ testID: 'abel-onboarding' })).toHaveLength(0)
-      // Between the tour and the choice, the app says it is free and Strobi comes on top.
-      act(() => renderer!.root.findByProps({ testID: 'free-with-strobi' }).props.onContinue())
       const choice = renderer!.root.findByProps({ testID: 'resource-setup-choice' })
       expect(renderer!.root.findByProps({ testID: 'onboarding-modal' }).props.visible).toBe(true)
 
@@ -159,7 +151,6 @@ describe('OnBoarding', () => {
       })
 
       act(() => renderer!.root.findByProps({ testID: 'abel-onboarding' }).props.onComplete())
-      act(() => renderer!.root.findByProps({ testID: 'free-with-strobi' }).props.onContinue())
       const choice = renderer!.root.findByProps({ testID: 'resource-setup-choice' })
       act(() => choice.props.onContinueOnline())
 
@@ -201,7 +192,6 @@ describe('OnBoarding', () => {
       })
 
       act(() => renderer!.root.findByProps({ testID: 'abel-onboarding' }).props.onComplete())
-      act(() => renderer!.root.findByProps({ testID: 'free-with-strobi' }).props.onContinue())
       act(() =>
         renderer!.root.findByProps({ testID: 'resource-setup-choice' }).props.onPrepareOffline()
       )

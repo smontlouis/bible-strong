@@ -7,6 +7,7 @@ export type OnboardingSceneId =
   | 'scene-five'
   | 'scene-six'
   | 'scene-seven'
+  | 'scene-free'
 
 export type OnboardingSceneDefinition = {
   id: OnboardingSceneId
@@ -45,6 +46,10 @@ export const ONBOARDING_SCENES: readonly OnboardingSceneDefinition[] = [
   {
     id: 'scene-seven',
     promptKey: 'onboarding.abel.sceneSeven.phrase',
+  },
+  {
+    id: 'scene-free',
+    promptKey: 'onboarding.abel.sceneFree.phrase',
   },
 ]
 
