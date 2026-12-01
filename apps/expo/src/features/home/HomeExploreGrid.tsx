@@ -12,7 +12,7 @@ import { HOME_GUTTER, HomeGrid, useHomeLayout } from './homeLayout'
 
 /** Width of a card in the row that scrolls on a phone. */
 const PHONE_CARD_WIDTH = 168
-/** Height of the painting above the title: a phone card, and a card of a wider home. */
+/** Height of the illustration above the title: a phone card, and a card of a wider home. */
 const PHONE_ART_HEIGHT = 124
 const WIDE_ART_HEIGHT = 150
 type ExploreCard = {
@@ -20,16 +20,16 @@ type ExploreCard = {
   title: string
   /** Read aloud with the title; the card itself shows the title alone. */
   hint: string
-  /** A square painted scene, cropped to the card; faces sit in its upper part. */
+  /** A square flat illustration, cropped to the card; faces sit in its upper part. */
   image: ImageSource
   link: Pick<LinkProps<keyof MainStackProps>, 'route' | 'params' | 'onPress'>
 }
 
-/** Keeps the faces of the paintings in view when the card crops them. */
+/** Keeps the faces of the illustrations in view when the card crops them. */
 const ART_POSITION = { left: '50%', top: '22%' } as const
 
 /**
- * Editorial entries of the home, all in the same card: a painted scene (docs/design/painted-scenes.md)
+ * Editorial entries of the home, all in the same card: a flat illustration (docs/design/illustrations.md)
  * and the title under it. A phone scrolls them in one row; a wider home lays them out two by two.
  */
 const HomeExploreGrid = () => {

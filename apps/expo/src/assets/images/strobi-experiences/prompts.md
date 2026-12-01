@@ -1,139 +1,155 @@
-# « Avec Strobi » paintings: prompts
+# « Avec Strobi » illustrations, 2026-12-01
 
-Exact prompts given to `codex-imagegen edit` on 2026-11-30, with the reference grid `~/Projects/bible-strong/portraits/decors/reference-grid.png` and Strobi's reference image. Masters stay local in `output/imagegen/avec-strobi-2026-11-30/arcane/` (ignored by git).
+Lectio, Encouragement, Un point débattu and Raconter à des enfants were drawn first without a setting (`common.txt` + scene, references: `apps/site/public/images/landing/comparisons-universe.webp` and `design/store/assets/strobi.png`), then given their setting (decor prompt, references: the flat image and the former painted scene). The four others went in one step (all prompt, references: the flat Un point débattu and the former painted scene).
 
-## `lectio-divina.webp` (master `lectio.png`)
+## lectio, step 1
 
 ```text
-The first attached image is a grid of character close-ups from one animated series. Use it only as a style reference for its painterly rendering, and create one single new image, not a grid: one painted frame from the same series.
-
-The second attached image is STROBI, a companion character who appears in the frame: a perfectly round sphere in periwinkle blue (#5b7fe5) with two dark eyes, floating gently in the air at about head height. Strobi has NO arms, NO hands, NO legs, NO mouth, NO nose, NO hair: keep that exact construction, a round blue sphere and two eyes, nothing added. Paint it in the same painterly style, with a soft inner glow and a rim light, about the size of a person's head. Strobi's eyes are gently closed: two short dark downward-curved arcs, peaceful.
-
-The moment: A Black woman in her thirties with deep dark-brown skin, short natural coily hair and a thick knitted cardigan sits on a mossy stone bench in a misty walled garden at first light. An open Bible rests on her lap; her eyes are closed, her face calm and attentive, lips slightly parted as if repeating a single word. Strobi floats just beside her shoulder, eyes closed too, in the same stillness.
-
-Composition: a square frame with one clear subject in the central third of the image, readable even at thumbnail size: strong silhouettes, one large simple shape against a calmer background, real depth. Eye level, a three-quarter view of the woman from the waist up, Strobi beside her head, mist and pale trees behind.
-
-Rendering: match the reference. Sculpted, angular faces painted with clean graphic planes, strong stylized features, large expressive eyes with defined lids, thick graphic eyebrows, painted skin with subtle texture and colorized shadows, hair as large painted masses with a few selective strands. The scenery has bold graphic shapes and visible brushwork, like the background paintings of the same series, not a realistic matte painting. Light: cool early-morning mist, soft silver-green light with a first warm touch of sun on her face. Atmospheric perspective gives depth.
-
-This is today's world, painted as if it were part of the series: plain contemporary clothes, no phone screens, no brands. Do not copy any character from the grid. Hands are relaxed, closed or partly hidden. No text, letters, inscriptions, logo, watermark or signature, no halo.
-
+Usage: square card illustration for the home of the Bible Strong app.
+Style: bible-strong-univers-v1, flat-color 2D editorial illustration.
+Image 1 is the drawing reference: copy its way of drawing people (large rounded flat masses, monochromatic characters where skin and clothing share one colour family, simple warm faces drawn with a few curves, fine soft midnight-blue lines only for faces, hands, folds and books, no systematic outer outline). Do not copy its scene.
+Image 2 is Strobi, the app's character: a perfectly round periwinkle-blue sphere (#5b7fe5) with two dark eyes, no arms, no hands, no legs, no mouth, no nose, no hair. In this picture draw Strobi FLAT like the rest: one flat periwinkle disc, a slightly lighter flat crescent for volume, two dark eyes. It floats at head height beside the person, the size of a head, and never holds anything.
+Drawing: flat fills, clean surface, depth only through overlaps and a few secondary fills. No gradients, no realistic shadows, no 3D, no glow, no texture, no scenery beyond one or two flat props.
+Background: one flat, very pale tint of the dominant colour filling the whole square canvas, edge to edge, nothing else.
+Composition: square, one clear subject in the central area, readable at 160 px, generous margin around hands, book and Strobi.
+Text: no readable text, letters, logo or watermark; pages show only a few curved lines.
+Subject: Lectio Divina, being still before God then reading one verse slowly.
+One woman in her thirties with short curly hair sits cross-legged, eyes closed, serene and peaceful, an open Bible resting on her lap, one hand flat on the page.
+Strobi floats beside her head with closed downward-arc eyes, calm.
+Palette: deep turquoise and teal dominant, very pale mint background, off-white pages, midnight-blue ink. Strobi is the only periwinkle accent.
 ```
 
-## `pray-passage.webp` (master `prier.png`)
+## lectio, setting
 
 ```text
-The first attached image is a grid of character close-ups from one animated series. Use it only as a style reference for its painterly rendering, and create one single new image, not a grid: one painted frame from the same series.
-
-The second attached image is STROBI, a companion character who appears in the frame: a perfectly round sphere in periwinkle blue (#5b7fe5) with two dark eyes, floating gently in the air at about head height. Strobi has NO arms, NO hands, NO legs, NO mouth, NO nose, NO hair: keep that exact construction, a round blue sphere and two eyes, nothing added. Paint it in the same painterly style, with a soft inner glow and a rim light, about the size of a person's head. Strobi's eyes are open, two tall dark rounded capsules, looking upward with her.
-
-The moment: An East Asian man in his fifties, Korean features, with short greying hair, a small greying goatee and a worn jacket sits on the edge of a flat city rooftop at blue hour, an open Bible on his knees. He lifts his face to the sky, eyes open, moved and hopeful, as if speaking a prayer. Strobi floats beside him and looks up too. The city spreads below with its first lit windows.
-
-Composition: a square frame with one clear subject in the central third of the image, readable even at thumbnail size: strong silhouettes, one large simple shape against a calmer background, real depth. Eye level, side view of the man seated on the rooftop edge, Strobi beside him, the city falling away behind into deep blue distance.
-
-Rendering: match the reference. Sculpted, angular faces painted with clean graphic planes, strong stylized features, large expressive eyes with defined lids, thick graphic eyebrows, painted skin with subtle texture and colorized shadows, hair as large painted masses with a few selective strands. The scenery has bold graphic shapes and visible brushwork, like the background paintings of the same series, not a realistic matte painting. Light: deep blue hour, violet sky, warm scattered window lights below. Atmospheric perspective gives depth.
-
-This is today's world, painted as if it were part of the series: plain contemporary clothes, no phone screens, no brands. Do not copy any character from the grid. Hands are relaxed, closed or partly hidden. No text, letters, inscriptions, logo, watermark or signature, no halo.
-
+Image 1 is the illustration to keep: same characters, same poses, same Strobi, same flat drawing style (bible-strong-univers-v1: large rounded flat masses, monochromatic characters, fine soft midnight-blue lines only for details, no outer outline). Keep the subject in the same place and at the same size.
+Image 2 is only a setting reference: take the place, the time of day and the main elements of its background, never its painted rendering, its characters or its colours.
+Change: replace the empty pale background of image 1 with a simplified background of that setting, drawn in the same flat style: a few large simple geometric shapes, flat fills, no lines or very few, no texture, no gradient, no realistic light, no small details. The background uses lighter and softer tints of the image's own dominant colour family (plus at most one muted neighbouring tone), so the characters stay clearly in front and readable at 160 px. Background shapes stay calm and low-contrast behind the faces and Strobi. Strobi remains the only periwinkle-blue element and stays flat, no glow.
+Square, filling the whole canvas edge to edge. No text, letters, signs, logo or watermark.
+Setting: a quiet garden in the morning mist: a low stone wall she sits in front of, a few round tree crowns, a stone arched bridge in the distance, a few round flower bushes. Turquoise and mint family.
 ```
 
-## `encouragement.webp` (master `encouragement.png`)
+## encouragement, step 1
 
 ```text
-The first attached image is a grid of character close-ups from one animated series. Use it only as a style reference for its painterly rendering, and create one single new image, not a grid: one painted frame from the same series.
-
-The second attached image is STROBI, a companion character who appears in the frame: a perfectly round sphere in periwinkle blue (#5b7fe5) with two dark eyes, floating gently in the air at about head height. Strobi has NO arms, NO hands, NO legs, NO mouth, NO nose, NO hair: keep that exact construction, a round blue sphere and two eyes, nothing added. Paint it in the same painterly style, with a soft inner glow and a rim light, about the size of a person's head. Strobi's eyes are open, two tall dark rounded capsules, kind and steady.
-
-The moment: A young man in his twenties with a hood down and wet hair sits on the stone steps of an apartment building at night in the rain, elbows on his knees, tired and discouraged. Strobi floats close in front of him, glowing warmly, and the young man lifts his head toward that light, the first hint of relief on his face.
-
-Composition: a square frame with one clear subject in the central third of the image, readable even at thumbnail size: strong silhouettes, one large simple shape against a calmer background, real depth. Eye level, the young man seated on the steps filling the centre, Strobi in front of him at the left, rain streaks behind.
-
-Rendering: match the reference. Sculpted, angular faces painted with clean graphic planes, strong stylized features, large expressive eyes with defined lids, thick graphic eyebrows, painted skin with subtle texture and colorized shadows, hair as large painted masses with a few selective strands. The scenery has bold graphic shapes and visible brushwork, like the background paintings of the same series, not a realistic matte painting. Light: cold teal night rain lit by a streetlamp, with Strobi's warm golden glow on the man's face. Atmospheric perspective gives depth.
-
-This is today's world, painted as if it were part of the series: plain contemporary clothes, no phone screens, no brands. Do not copy any character from the grid. Hands are relaxed, closed or partly hidden. No text, letters, inscriptions, logo, watermark or signature, no halo.
-
+Usage: square card illustration for the home of the Bible Strong app.
+Style: bible-strong-univers-v1, flat-color 2D editorial illustration.
+Image 1 is the drawing reference: copy its way of drawing people (large rounded flat masses, monochromatic characters where skin and clothing share one colour family, simple warm faces drawn with a few curves, fine soft midnight-blue lines only for faces, hands, folds and books, no systematic outer outline). Do not copy its scene.
+Image 2 is Strobi, the app's character: a perfectly round periwinkle-blue sphere (#5b7fe5) with two dark eyes, no arms, no hands, no legs, no mouth, no nose, no hair. In this picture draw Strobi FLAT like the rest: one flat periwinkle disc, a slightly lighter flat crescent for volume, two dark eyes. It floats at head height beside the person, the size of a head, and never holds anything.
+Drawing: flat fills, clean surface, depth only through overlaps and a few secondary fills. No gradients, no realistic shadows, no 3D, no glow, no texture, no scenery beyond one or two flat props.
+Background: one flat, very pale tint of the dominant colour filling the whole square canvas, edge to edge, nothing else.
+Composition: square, one clear subject in the central area, readable at 160 px, generous margin around hands, book and Strobi.
+Text: no readable text, letters, logo or watermark; pages show only a few curved lines.
+Subject: Encouragement, telling simply what you are going through.
+One young man in a hoodie sits on a step, elbows on his knees, a little tired but beginning to smile as he looks up toward Strobi, comforted.
+Strobi floats in front of him at head height with tall capsule eyes, attentive and kind.
+Palette: coral dominant with a deeper coral and a soft peach, very pale cream-peach background, midnight-blue ink. Strobi is the only periwinkle accent.
 ```
 
-## `compare-translations.webp` (master `traductions.png`)
+## encouragement, setting
 
 ```text
-The first attached image is a grid of character close-ups from one animated series. Use it only as a style reference for its painterly rendering, and create one single new image, not a grid: one painted frame from the same series.
-
-The second attached image is STROBI, a companion character who appears in the frame: a perfectly round sphere in periwinkle blue (#5b7fe5) with two dark eyes, floating gently in the air at about head height. Strobi has NO arms, NO hands, NO legs, NO mouth, NO nose, NO hair: keep that exact construction, a round blue sphere and two eyes, nothing added. Paint it in the same painterly style, with a soft inner glow and a rim light, about the size of a person's head. Strobi's eyes are open and attentive, two tall dark rounded capsules, one slightly narrowed as if examining closely.
-
-The moment: A student in her early twenties with long black braids and round glasses works at a long wooden table in a great bright public library. Three open Bibles of different sizes lie side by side before her, with a notebook. She leans forward, curious and focused, comparing two pages. Strobi floats just above the books, peering at the same line.
-
-Composition: a square frame with one clear subject in the central third of the image, readable even at thumbnail size: strong silhouettes, one large simple shape against a calmer background, real depth. Slightly high three-quarter view across the table, the student and the three open books in the centre, tall shelves and arched windows receding behind.
-
-Rendering: match the reference. Sculpted, angular faces painted with clean graphic planes, strong stylized features, large expressive eyes with defined lids, thick graphic eyebrows, painted skin with subtle texture and colorized shadows, hair as large painted masses with a few selective strands. The scenery has bold graphic shapes and visible brushwork, like the background paintings of the same series, not a realistic matte painting. Light: bright clear midday daylight through tall windows, ivory and warm wood tones. Atmospheric perspective gives depth.
-
-This is today's world, painted as if it were part of the series: plain contemporary clothes, no phone screens, no brands. Do not copy any character from the grid. Hands are relaxed, closed or partly hidden. No text, letters, inscriptions, logo, watermark or signature, no halo.
-
+Image 1 is the illustration to keep: same characters, same poses, same Strobi, same flat drawing style (bible-strong-univers-v1: large rounded flat masses, monochromatic characters, fine soft midnight-blue lines only for details, no outer outline). Keep the subject in the same place and at the same size.
+Image 2 is only a setting reference: take the place, the time of day and the main elements of its background, never its painted rendering, its characters or its colours.
+Change: replace the empty pale background of image 1 with a simplified background of that setting, drawn in the same flat style: a few large simple geometric shapes, flat fills, no lines or very few, no texture, no gradient, no realistic light, no small details. The background uses lighter and softer tints of the image's own dominant colour family (plus at most one muted neighbouring tone), so the characters stay clearly in front and readable at 160 px. Background shapes stay calm and low-contrast behind the faces and Strobi. Strobi remains the only periwinkle-blue element and stays flat, no glow.
+Square, filling the whole canvas edge to edge. No text, letters, signs, logo or watermark.
+Setting: a city street at night in the rain: he sits on the stone steps of a building, simple rectangular building facades with a few lit windows, one street lamp with a simple round light, a few slanted rain strokes. Coral family with a muted deep plum for the night sky.
 ```
 
-## `debated-point.webp` (master `debat.png`)
+## debated, step 1
 
 ```text
-The first attached image is a grid of character close-ups from one animated series. Use it only as a style reference for its painterly rendering, and create one single new image, not a grid: one painted frame from the same series.
-
-The second attached image is STROBI, a companion character who appears in the frame: a perfectly round sphere in periwinkle blue (#5b7fe5) with two dark eyes, floating gently in the air at about head height. Strobi has NO arms, NO hands, NO legs, NO mouth, NO nose, NO hair: keep that exact construction, a round blue sphere and two eyes, nothing added. Paint it in the same painterly style, with a soft inner glow and a rim light, about the size of a person's head. Strobi's eyes are open and thoughtful, two tall dark rounded capsules, looking from one friend to the other.
-
-The moment: Two friends sit face to face at a small café table on a sunny terrace, an open Bible between them. On the left an older man with a white moustache explains with an open palm, earnest; on the right a woman in her forties with a headscarf answers with a raised finger and a warm smile. They disagree but enjoy it. Strobi floats above the centre of the table, exactly between them, listening to both.
-
-Composition: a square frame with one clear subject in the central third of the image, readable even at thumbnail size: strong silhouettes, one large simple shape against a calmer background, real depth. Eye level, symmetrical side view of the table, one friend on each side, Strobi on the vertical centre line, a sunny street behind.
-
-Rendering: match the reference. Sculpted, angular faces painted with clean graphic planes, strong stylized features, large expressive eyes with defined lids, thick graphic eyebrows, painted skin with subtle texture and colorized shadows, hair as large painted masses with a few selective strands. The scenery has bold graphic shapes and visible brushwork, like the background paintings of the same series, not a realistic matte painting. Light: warm late-afternoon sun, terracotta walls, long soft shadows. Atmospheric perspective gives depth.
-
-This is today's world, painted as if it were part of the series: plain contemporary clothes, no phone screens, no brands. Do not copy any character from the grid. Hands are relaxed, closed or partly hidden. No text, letters, inscriptions, logo, watermark or signature, no halo.
-
+Usage: square card illustration for the home of the Bible Strong app.
+Style: bible-strong-univers-v1, flat-color 2D editorial illustration.
+Image 1 is the drawing reference: copy its way of drawing people (large rounded flat masses, monochromatic characters where skin and clothing share one colour family, simple warm faces drawn with a few curves, fine soft midnight-blue lines only for faces, hands, folds and books, no systematic outer outline). Do not copy its scene.
+Image 2 is Strobi, the app's character: a perfectly round periwinkle-blue sphere (#5b7fe5) with two dark eyes, no arms, no hands, no legs, no mouth, no nose, no hair. In this picture draw Strobi FLAT like the rest: one flat periwinkle disc, a slightly lighter flat crescent for volume, two dark eyes. It floats at head height beside the person, the size of a head, and never holds anything.
+Drawing: flat fills, clean surface, depth only through overlaps and a few secondary fills. No gradients, no realistic shadows, no 3D, no glow, no texture, no scenery beyond one or two flat props.
+Background: one flat, very pale tint of the dominant colour filling the whole square canvas, edge to edge, nothing else.
+Composition: square, one clear subject in the central area, readable at 160 px, generous margin around hands, book and Strobi.
+Text: no readable text, letters, logo or watermark; pages show only a few curved lines.
+Subject: A debated point, a passage where readings differ.
+Two adults seen from the waist up at a small flat round table with one open Bible between them: an older man with glasses gestures with an open palm, explaining; a woman in a headscarf raises one finger, politely disagreeing, both friendly and curious.
+Strobi floats between and above them with tall capsule eyes, attentive.
+Palette: violet dominant, lavender and deep violet, very pale lilac background, light pages, midnight-blue ink. Strobi is the only periwinkle accent.
 ```
 
-## `prepare-sermon.webp` (master `predication.png`)
+## debated, setting
 
 ```text
-The first attached image is a grid of character close-ups from one animated series. Use it only as a style reference for its painterly rendering, and create one single new image, not a grid: one painted frame from the same series.
-
-The second attached image is STROBI, a companion character who appears in the frame: a perfectly round sphere in periwinkle blue (#5b7fe5) with two dark eyes, floating gently in the air at about head height. Strobi has NO arms, NO hands, NO legs, NO mouth, NO nose, NO hair: keep that exact construction, a round blue sphere and two eyes, nothing added. Paint it in the same painterly style, with a soft inner glow and a rim light, about the size of a person's head. Strobi's eyes are happy: two short dark UPWARD-curved arcs like smiling eyes, joyful and encouraging.
-
-The moment: A Black man in his forties with dark brown skin, a shaved head and a short black beard, sleeves rolled up, works late at his kitchen table on next Sabbath's sermon: an open Bible, handwritten pages, a mug of tea. He has just found the idea he was looking for and smiles to himself, pen raised. Strobi floats beside the lamp, happy with him.
-
-Composition: a square frame with one clear subject in the central third of the image, readable even at thumbnail size: strong silhouettes, one large simple shape against a calmer background, real depth. Eye level, three-quarter view of the man at the table, the lamp and Strobi beside him, a dark window behind.
-
-Rendering: match the reference. Sculpted, angular faces painted with clean graphic planes, strong stylized features, large expressive eyes with defined lids, thick graphic eyebrows, painted skin with subtle texture and colorized shadows, hair as large painted masses with a few selective strands. The scenery has bold graphic shapes and visible brushwork, like the background paintings of the same series, not a realistic matte painting. Light: warm amber lamp light in a dark night kitchen, deep blue shadows. Atmospheric perspective gives depth.
-
-This is today's world, painted as if it were part of the series: plain contemporary clothes, no phone screens, no brands. Do not copy any character from the grid. Hands are relaxed, closed or partly hidden. No text, letters, inscriptions, logo, watermark or signature, no halo.
-
+Image 1 is the illustration to keep: same characters, same poses, same Strobi, same flat drawing style (bible-strong-univers-v1: large rounded flat masses, monochromatic characters, fine soft midnight-blue lines only for details, no outer outline). Keep the subject in the same place and at the same size.
+Image 2 is only a setting reference: take the place, the time of day and the main elements of its background, never its painted rendering, its characters or its colours.
+Change: replace the empty pale background of image 1 with a simplified background of that setting, drawn in the same flat style: a few large simple geometric shapes, flat fills, no lines or very few, no texture, no gradient, no realistic light, no small details. The background uses lighter and softer tints of the image's own dominant colour family (plus at most one muted neighbouring tone), so the characters stay clearly in front and readable at 160 px. Background shapes stay calm and low-contrast behind the faces and Strobi. Strobi remains the only periwinkle-blue element and stays flat, no glow.
+Square, filling the whole canvas edge to edge. No text, letters, signs, logo or watermark.
+Setting: a café terrace in a sunny Mediterranean street: a striped awning above, a few flower clusters as round blobs, simple building facades and a street lamp in the distance, two coffee cups on the table. Violet and lilac family.
 ```
 
-## `lead-group.webp` (master `groupe.png`)
+## children, step 1
 
 ```text
-The first attached image is a grid of character close-ups from one animated series. Use it only as a style reference for its painterly rendering, and create one single new image, not a grid: one painted frame from the same series.
-
-The second attached image is STROBI, a companion character who appears in the frame: a perfectly round sphere in periwinkle blue (#5b7fe5) with two dark eyes, floating gently in the air at about head height. Strobi has NO arms, NO hands, NO legs, NO mouth, NO nose, NO hair: keep that exact construction, a round blue sphere and two eyes, nothing added. Paint it in the same painterly style, with a soft inner glow and a rim light, about the size of a person's head. Strobi's eyes are happy: two short dark UPWARD-curved arcs, warm.
-
-The moment: A small, visibly diverse group of six adults of various ages: a West African woman, a South Asian man, an elderly white woman, a young Latino man, an East Asian woman and a Middle Eastern man sits in a circle of garden chairs on a lawn on a summer evening, under strings of warm lights hung between trees. Open Bibles on several laps. The West African woman in the circle is speaking and the others listen, smiling, one laughing. Strobi floats inside the circle at head height, among them.
-
-Composition: a square frame with one clear subject in the central third of the image, readable even at thumbnail size: strong silhouettes, one large simple shape against a calmer background, real depth. Eye level, a view across the circle with the speaking woman facing the viewer in the centre, Strobi just beside her, the others in profile around.
-
-Rendering: match the reference. Sculpted, angular faces painted with clean graphic planes, strong stylized features, large expressive eyes with defined lids, thick graphic eyebrows, painted skin with subtle texture and colorized shadows, hair as large painted masses with a few selective strands. The scenery has bold graphic shapes and visible brushwork, like the background paintings of the same series, not a realistic matte painting. Light: summer dusk, warm string lights against a deepening turquoise sky. Atmospheric perspective gives depth.
-
-This is today's world, painted as if it were part of the series: plain contemporary clothes, no phone screens, no brands. Do not copy any character from the grid. Hands are relaxed, closed or partly hidden. No text, letters, inscriptions, logo, watermark or signature, no halo.
-
+Usage: square card illustration for the home of the Bible Strong app.
+Style: bible-strong-univers-v1, flat-color 2D editorial illustration.
+Image 1 is the drawing reference: copy its way of drawing people (large rounded flat masses, monochromatic characters where skin and clothing share one colour family, simple warm faces drawn with a few curves, fine soft midnight-blue lines only for faces, hands, folds and books, no systematic outer outline). Do not copy its scene.
+Image 2 is Strobi, the app's character: a perfectly round periwinkle-blue sphere (#5b7fe5) with two dark eyes, no arms, no hands, no legs, no mouth, no nose, no hair. In this picture draw Strobi FLAT like the rest: one flat periwinkle disc, a slightly lighter flat crescent for volume, two dark eyes. It floats at head height beside the person, the size of a head, and never holds anything.
+Drawing: flat fills, clean surface, depth only through overlaps and a few secondary fills. No gradients, no realistic shadows, no 3D, no glow, no texture, no scenery beyond one or two flat props.
+Background: one flat, very pale tint of the dominant colour filling the whole square canvas, edge to edge, nothing else.
+Composition: square, one clear subject in the central area, readable at 160 px, generous margin around hands, book and Strobi.
+Text: no readable text, letters, logo or watermark; pages show only a few curved lines.
+Subject: Telling a Bible story to children.
+A grandmother with grey hair in a bun reads a big open picture book to two small children leaning against her, the children amazed, the grandmother joyful. The book pages show only a simple flat boat shape, no text.
+Strobi floats above the book with upward-arc eyes, joyful.
+Palette: yellow and orange dominant, warm ochre, very pale butter background, off-white pages, very dark ink. Strobi is the only periwinkle accent.
 ```
 
-## `tell-children.webp` (master `enfants.png`)
+## children, setting
 
 ```text
-The first attached image is a grid of character close-ups from one animated series. Use it only as a style reference for its painterly rendering, and create one single new image, not a grid: one painted frame from the same series.
+Image 1 is the illustration to keep: same characters, same poses, same Strobi, same flat drawing style (bible-strong-univers-v1: large rounded flat masses, monochromatic characters, fine soft midnight-blue lines only for details, no outer outline). Keep the subject in the same place and at the same size.
+Image 2 is only a setting reference: take the place, the time of day and the main elements of its background, never its painted rendering, its characters or its colours.
+Change: replace the empty pale background of image 1 with a simplified background of that setting, drawn in the same flat style: a few large simple geometric shapes, flat fills, no lines or very few, no texture, no gradient, no realistic light, no small details. The background uses lighter and softer tints of the image's own dominant colour family (plus at most one muted neighbouring tone), so the characters stay clearly in front and readable at 160 px. Background shapes stay calm and low-contrast behind the faces and Strobi. Strobi remains the only periwinkle-blue element and stays flat, no glow.
+Square, filling the whole canvas edge to edge. No text, letters, signs, logo or watermark.
+Setting: a blanket fort at night: draped fabric forming a tent around them, a small lamp, and on the fabric behind them a simple flat shadow shape of an ark with animals. Yellow, orange and ochre family with a muted warm brown for the shadows.
+```
 
-The second attached image is STROBI, a companion character who appears in the frame: a perfectly round sphere in periwinkle blue (#5b7fe5) with two dark eyes, floating gently in the air at about head height. Strobi has NO arms, NO hands, NO legs, NO mouth, NO nose, NO hair: keep that exact construction, a round blue sphere and two eyes, nothing added. Paint it in the same painterly style, with a soft inner glow and a rim light, about the size of a person's head. Strobi's eyes are happy: two short dark UPWARD-curved arcs, delighted.
+## pray-passage
 
-The moment: A Caribbean grandmother with dark brown skin and white hair in a bun reads a big picture Bible to two small children of mixed heritage with brown skin and curly hair inside a blanket fort at night. Strobi floats in the middle of the fort and glows like a lantern; on the blanket wall behind them, its light casts a large shadow shape of Noah's ark with a giraffe and two elephants. The children look up at the shadow in wonder, mouths open; the grandmother smiles.
+```text
+Image 1 is the STYLE reference only (bible-strong-univers-v1): copy its flat drawing language exactly: large rounded flat masses, monochromatic characters where skin and clothing share one colour family, simple warm faces drawn with a few curves, fine soft midnight-blue lines only for faces, hands, folds and books, no systematic outer outline, and a simplified background made of a few large simple flat shapes in lighter, softer tints of the dominant colour so the characters stay clearly in front. Do not copy its characters, scene or colours.
+Image 2 is the SCENE to redraw: keep its composition, framing, characters (count, poses, age, hair, glasses, beard, clothes shapes), the place and the time of day, but redraw everything in the flat style of image 1, with the palette given below. Simplify the setting into a few big shapes; drop small details.
+Flat fills only: no gradients, no glow, no realistic light or shadows, no texture, no 3D.
+Square, filling the whole canvas edge to edge. Faces in the upper half of the frame, readable at 160 px.
+No readable text, letters, numbers, signs, logo or watermark anywhere (books and screens show only simple lines or shapes).
+Strobi, the round floating character in image 2, is drawn flat: one perfectly round periwinkle-blue disc (#5b7fe5) with a slightly lighter flat crescent and the same two dark eyes as in image 2, no arms, no mouth, no glow. It is the only periwinkle-blue element. Palette: rose pink dominant with deeper raspberry and a muted plum night sky, very pale pink lights, midnight-blue ink.
+```
 
-Composition: a square frame with one clear subject in the central third of the image, readable even at thumbnail size: strong silhouettes, one large simple shape against a calmer background, real depth. Eye level, inside the fort, the grandmother and the two children in the centre, the ark shadow large on the fabric behind them.
+## compare-translations
 
-Rendering: match the reference. Sculpted, angular faces painted with clean graphic planes, strong stylized features, large expressive eyes with defined lids, thick graphic eyebrows, painted skin with subtle texture and colorized shadows, hair as large painted masses with a few selective strands. The scenery has bold graphic shapes and visible brushwork, like the background paintings of the same series, not a realistic matte painting. Light: cosy warm glow from Strobi inside the fort, everything outside in dark blue night. Atmospheric perspective gives depth.
+```text
+Image 1 is the STYLE reference only (bible-strong-univers-v1): copy its flat drawing language exactly: large rounded flat masses, monochromatic characters where skin and clothing share one colour family, simple warm faces drawn with a few curves, fine soft midnight-blue lines only for faces, hands, folds and books, no systematic outer outline, and a simplified background made of a few large simple flat shapes in lighter, softer tints of the dominant colour so the characters stay clearly in front. Do not copy its characters, scene or colours.
+Image 2 is the SCENE to redraw: keep its composition, framing, characters (count, poses, age, hair, glasses, beard, clothes shapes), the place and the time of day, but redraw everything in the flat style of image 1, with the palette given below. Simplify the setting into a few big shapes; drop small details.
+Flat fills only: no gradients, no glow, no realistic light or shadows, no texture, no 3D.
+Square, filling the whole canvas edge to edge. Faces in the upper half of the frame, readable at 160 px.
+No readable text, letters, numbers, signs, logo or watermark anywhere (books and screens show only simple lines or shapes).
+Strobi, the round floating character in image 2, is drawn flat: one perfectly round periwinkle-blue disc (#5b7fe5) with a slightly lighter flat crescent and the same two dark eyes as in image 2, no arms, no mouth, no glow. It is the only periwinkle-blue element. Palette: crimson red dominant with deeper red and soft salmon, pale warm-white pages and windows, very dark ink.
+```
 
-This is today's world, painted as if it were part of the series: plain contemporary clothes, no phone screens, no brands. Do not copy any character from the grid. Hands are relaxed, closed or partly hidden. No text, letters, inscriptions, logo, watermark or signature, no halo.
+## prepare-sermon
 
+```text
+Image 1 is the STYLE reference only (bible-strong-univers-v1): copy its flat drawing language exactly: large rounded flat masses, monochromatic characters where skin and clothing share one colour family, simple warm faces drawn with a few curves, fine soft midnight-blue lines only for faces, hands, folds and books, no systematic outer outline, and a simplified background made of a few large simple flat shapes in lighter, softer tints of the dominant colour so the characters stay clearly in front. Do not copy its characters, scene or colours.
+Image 2 is the SCENE to redraw: keep its composition, framing, characters (count, poses, age, hair, glasses, beard, clothes shapes), the place and the time of day, but redraw everything in the flat style of image 1, with the palette given below. Simplify the setting into a few big shapes; drop small details.
+Flat fills only: no gradients, no glow, no realistic light or shadows, no texture, no 3D.
+Square, filling the whole canvas edge to edge. Faces in the upper half of the frame, readable at 160 px.
+No readable text, letters, numbers, signs, logo or watermark anywhere (books and screens show only simple lines or shapes).
+Strobi, the round floating character in image 2, is drawn flat: one perfectly round periwinkle-blue disc (#5b7fe5) with a slightly lighter flat crescent and the same two dark eyes as in image 2, no arms, no mouth, no glow. It is the only periwinkle-blue element. Palette: terracotta and warm brown dominant with soft amber for the lamp light, cream pages, dark brown ink.
+```
+
+## lead-group
+
+```text
+Image 1 is the STYLE reference only (bible-strong-univers-v1): copy its flat drawing language exactly: large rounded flat masses, monochromatic characters where skin and clothing share one colour family, simple warm faces drawn with a few curves, fine soft midnight-blue lines only for faces, hands, folds and books, no systematic outer outline, and a simplified background made of a few large simple flat shapes in lighter, softer tints of the dominant colour so the characters stay clearly in front. Do not copy its characters, scene or colours.
+Image 2 is the SCENE to redraw: keep its composition, framing, characters (count, poses, age, hair, glasses, beard, clothes shapes), the place and the time of day, but redraw everything in the flat style of image 1, with the palette given below. Simplify the setting into a few big shapes; drop small details.
+Flat fills only: no gradients, no glow, no realistic light or shadows, no texture, no 3D.
+Square, filling the whole canvas edge to edge. Faces in the upper half of the frame, readable at 160 px.
+No readable text, letters, numbers, signs, logo or watermark anywhere (books and screens show only simple lines or shapes).
+Strobi, the round floating character in image 2, is drawn flat: one perfectly round periwinkle-blue disc (#5b7fe5) with a slightly lighter flat crescent and the same two dark eyes as in image 2, no arms, no mouth, no glow. It is the only periwinkle-blue element. Palette: forest green dominant with sage and a deep green-navy night sky, small warm-yellow dots for the string lights, light pages, midnight-blue ink.
 ```

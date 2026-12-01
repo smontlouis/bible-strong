@@ -2,7 +2,7 @@
 
 **Identifier: `bible-strong-univers-v1` · Guide version: 1 · September 9, 2026**
 
-The flat illustration chapter of the [Bible Strong Brand Guidelines](../charte-graphique.md). Since November 30, 2026 this style explains features of the app at work (public site feature sections, onboarding, new tab, empty states); pictures of people, places and moments use the [Painted Scenes](painted-scenes.md) style, and the two never share a screen. Also known as **Univers illustrés Bible Strong**, this guide formalizes the corpus supplied by the team and supports future creations. Examples are existing assets, not images newly generated for this documentation.
+The flat illustration chapter of the [Bible Strong Brand Guidelines](../charte-graphique.md). Since November 30, 2026 this style explains features of the app at work (public site feature sections, onboarding, new tab, empty states); since December 1, 2026 it also draws the home's entry cards (« Avec Strobi », « Explorer ») and Strobi's experiences, as full square frames with a simplified flat setting instead of a transparent background (masters in `output/imagegen/home-flat-2026-12-01/`); pictures of people, places and moments use the [Painted Scenes](painted-scenes.md) style, and the two never share a screen. Also known as **Univers illustrés Bible Strong**, this guide formalizes the corpus supplied by the team and supports future creations. Examples are existing assets, not images newly generated for this documentation.
 
 ## Short Definition
 

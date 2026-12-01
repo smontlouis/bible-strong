@@ -14,8 +14,8 @@ Bible Strong keeps two illustration styles, each with its own job. They never sh
 
 | Style | Shows | Used for |
 | --- | --- | --- |
-| **Painted Scenes** (`bible-strong-peinture-v1`, this guide) | People, places and moments, from the Bible or from today | Every picture the reader looks at as a picture: the home cards (« Avec Strobi », « Explorer »), Strobi's experiences, the daily meditations, portraits, places, Atlas cards, Timeline paintings |
-| **Illustrated Worlds** (`bible-strong-univers-v1`, [guide](illustrations.md)) | A feature of the app at work | Explaining a tool: feature sections of the public site, onboarding proposals, the new-tab screen, empty states |
+| **Painted Scenes** (`bible-strong-peinture-v1`, this guide) | People, places and moments, from the Bible or from today | Every picture the reader looks at as a picture: the daily meditations, portraits, places, Atlas cards, Timeline paintings |
+| **Illustrated Worlds** (`bible-strong-univers-v1`, [guide](illustrations.md)) | A feature of the app at work, and the home's entry cards | Explaining a tool: feature sections of the public site, onboarding proposals, the new-tab screen, empty states; since December 1, 2026 also the home cards (« Avec Strobi », « Explorer ») and Strobi's experiences, drawn flat with a simplified setting |
 
 When a screen mixes a feature explanation with pictures of people or places, the painted style wins and the flat drawing leaves that screen. A new surface that holds neither (an icon, a control) uses the app's icon system, not an illustration.
 

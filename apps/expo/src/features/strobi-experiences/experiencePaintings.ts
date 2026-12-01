@@ -2,7 +2,7 @@ import type { ImageSource } from 'expo-image'
 import type { StrobiExperienceId } from './experiences'
 
 /**
- * Each experience's painted scene (`~assets/images/strobi-experiences/README.md`): square, cropped
+ * Each experience's flat illustration (`~assets/images/strobi-experiences/README.md`): square, cropped
  * by its card, the faces in its upper part.
  */
 export const EXPERIENCE_PAINTINGS: Record<StrobiExperienceId, ImageSource> = {
@@ -16,5 +16,5 @@ export const EXPERIENCE_PAINTINGS: Record<StrobiExperienceId, ImageSource> = {
   'tell-children': require('~assets/images/strobi-experiences/tell-children.webp'),
 }
 
-/** Keeps the faces of the paintings in view when a card crops them. */
+/** Keeps the faces of the illustrations in view when a card crops them. */
 export const PAINTING_POSITION = { left: '50%', top: '22%' } as const

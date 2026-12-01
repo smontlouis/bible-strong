@@ -13,7 +13,7 @@ import { launchStrobiExperience } from './launchExperience'
 const TITLE_HEIGHT = 60
 
 /**
- * One experience as the home's painted cards show an entry: the painting cropped on top, the
+ * One experience as the home's cards show an entry: the illustration cropped on top, the
  * title under it on the card's surface. A tap opens Strobi on the experience.
  */
 export function ExperienceCard({
