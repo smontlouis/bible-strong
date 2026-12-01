@@ -4,6 +4,8 @@ import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
 import Box, { HStack, VStack } from '~common/ui/Box'
 import Text from '~common/ui/Text'
+import useCurrentThemeSelector from '~helpers/useCurrentThemeSelector'
+import { isDarkThemeName } from '~themes/darkThemes'
 import type { OnboardingStageMetrics } from '../OnboardingStage'
 type NoteCardProps = {
   children: ReactNode
@@ -14,6 +16,9 @@ type NoteCardProps = {
 
 const NoteCard = ({ children, metrics, t, variant = 'default' }: NoteCardProps) => {
   const theme = useTheme()
+  const { theme: themeName } = useCurrentThemeSelector()
+  // Cream paper in a light theme, dark yellow paper in a dark one, where the text turns light.
+  const paper = isDarkThemeName(themeName) ? '#433619' : '#FFF8E8'
   const s = metrics.s
 
   return (
@@ -27,7 +32,7 @@ const NoteCard = ({ children, metrics, t, variant = 'default' }: NoteCardProps) 
           borderRadius: s(12),
         },
         {
-          backgroundColor: '#FFF8E8',
+          backgroundColor: paper,
           boxShadow: '0 7px 16px rgba(59,92,204,0.15)',
         },
       ]}
