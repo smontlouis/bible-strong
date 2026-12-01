@@ -116,7 +116,8 @@ const ChapterEntities = ({
 
   useBibleOverlayOpen(isOverlayOpen, () => setIsOverlayOpen(false))
   const viewMode = getChapterEntitiesViewMode(availabilityStatus, loaded, entities.length)
-  if (viewMode === 'hidden' && !chapterResources) return null
+  // Nobody, no place and no media: no « Dans ce chapitre » heading over nothing.
+  if ((viewMode === 'hidden' || viewMode === 'empty') && !chapterResources) return null
 
   const colors = settings.colors[settings.theme]
   const portraitGround = getEntityPortraitGround(isDarkTheme(settings.theme), colors)
