@@ -10,14 +10,14 @@ The second illustration chapter of the [Bible Strong Brand Guidelines](../charte
 
 ## Which Style Where
 
-Bible Strong keeps two illustration styles, each with its own job. They never share a screen.
+Bible Strong keeps two illustration styles, each with its own job.
 
 | Style | Shows | Used for |
 | --- | --- | --- |
-| **Painted Scenes** (`bible-strong-peinture-v1`, this guide) | People, places and moments, from the Bible or from today | Every picture the reader looks at as a picture: the daily meditations, portraits, places, Atlas cards, Timeline paintings |
-| **Illustrated Worlds** (`bible-strong-univers-v1`, [guide](illustrations.md)) | A feature of the app at work, and the home's entry cards | Explaining a tool: feature sections of the public site, onboarding proposals, the new-tab screen, empty states; since December 1, 2026 also the home cards (« Avec Strobi », « Explorer ») and Strobi's experiences, drawn flat with a simplified setting |
+| **Painted Scenes** (`bible-strong-peinture-v1`, this guide) | Complete pictures of people, places and moments, from the Bible or from today, with a painted setting | Every picture the reader looks at as a picture: the backgrounds of the daily meditations and of the verse of the day, portraits, places, Atlas cards, Timeline paintings |
+| **Illustrated Worlds** (`bible-strong-univers-v1`, [guide](illustrations.md)) | Entry cards and a feature of the app at work | Cards a reader taps, framed with a pale simplified setting: the home's « Avec Strobi » and « Explorer » and Strobi's experiences (since December 1, 2026). Explaining a tool, usually cut out: feature sections of the public site, onboarding proposals, the new-tab screen, empty states |
 
-When a screen mixes a feature explanation with pictures of people or places, the painted style wins and the flat drawing leaves that screen. A new surface that holds neither (an icon, a control) uses the app's icon system, not an illustration.
+A row or grid of cards never mixes the two styles. A painted backdrop (the verse of the day, a meditation) may stand on the same screen as flat cards. A new surface that holds neither (an icon, a control) uses the app's icon system, not an illustration.
 
 ## Recipe
 
