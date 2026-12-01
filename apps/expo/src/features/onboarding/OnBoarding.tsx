@@ -12,6 +12,7 @@ import { isOnboardingCompletedAtom, onboardingFinishedAtom, onboardingOnScreenAt
 import AbelOnboarding from './AbelOnboarding'
 import SelectResources from './SelectResources'
 import ResourceSetupChoice from './ResourceSetupChoice'
+import FreeWithStrobi from './FreeWithStrobi'
 const useOptionalOnboarding = () => {
   const lang = useLanguage()
   const dispatch = useDispatch()
@@ -47,7 +48,7 @@ const useOptionalOnboarding = () => {
 }
 
 const OnBoarding = () => {
-  const [step, setStep] = useState<'abel' | 'choice' | 'resources'>('abel')
+  const [step, setStep] = useState<'abel' | 'free' | 'choice' | 'resources'>('abel')
   const setIsOnboardingCompleted = useSetAtom(isOnboardingCompletedAtom)
   const setOnboardingFinished = useSetAtom(onboardingFinishedAtom)
   const { hideOnboarding, showOnboarding } = useOptionalOnboarding()
@@ -88,7 +89,9 @@ const OnBoarding = () => {
           onAccessibilityEscape={completeOnboarding}
         >
           {step === 'abel' ? (
-            <AbelOnboarding onComplete={() => setStep('choice')} />
+            <AbelOnboarding onComplete={() => setStep('free')} />
+          ) : step === 'free' ? (
+            <FreeWithStrobi onContinue={() => setStep('choice')} />
           ) : step === 'choice' ? (
             <ResourceSetupChoice
               onContinueOnline={completeOnboarding}
