@@ -1,6 +1,6 @@
 {
   "name": "@bible-strong/expo",
-  "version": "28.3.11",
+  "version": "28.3.12",
   "main": "index",
   "scripts": {
     "eas-build-pre-install": "corepack enable",
