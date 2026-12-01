@@ -139,7 +139,7 @@ export const createSceneFree = ({ metrics, reduceMotion, showStrobi, t }: SceneF
     {showStrobi && (
       <Scene.Node
         id="free-strobi"
-        frame={{ x: 18, y: 298, width: 314, height: 118, zIndex: 7 }}
+        frame={{ x: 18, y: 298, width: 314, height: 140, zIndex: 7 }}
         enterDelay={450}
         enterFrom={{ y: 18, scale: 0.94 }}
         accessibilityLabel={[
