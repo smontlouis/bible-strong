@@ -264,6 +264,8 @@ export function useAssistantSession({
   const startPinnedThread = (pin: ReadingContext, title: string, question?: string) => {
     if (working) return false
     onThreadSwitch?.()
+    // Asked for now: the page that opens it shows its opening, however long ago it last closed.
+    closedAt.current = null
     const conversation = { ...newConversation(), title, pinnedContext: pin }
     setCurrent(conversation)
     setError('')
@@ -294,7 +296,10 @@ export function useAssistantSession({
     const closed = closedAt.current
     closedAt.current = null
     if (working || (closed !== null && Date.now() - closed < RESUME_WINDOW_MS)) return
-    if (!current.messages.length && !current.summaryMessageCount) return
+    // An empty conversation stays, unless it waits on an opening (a page's door, an experience,
+    // a meditation) the reader closed unanswered a while ago: it is not about this moment any more.
+    const staleOpening = closed !== null && Boolean(current.pinnedContext?.opening)
+    if (!current.messages.length && !current.summaryMessageCount && !staleOpening) return
     startNewThread()
   }
   /** The assistant was closed (not covered by a page it opened). */

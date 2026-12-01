@@ -14,6 +14,8 @@ jest.mock('~themes/universeColors', () => ({
   resolveUniverseColors: () => ({ foreground: '#000', background: '#fff' }),
 }))
 jest.mock('~common/ui/IconTile', () => 'IconTile')
+jest.mock('~features/study-assistant/AskStrobiPill', () => 'AskStrobiPill')
+jest.mock('~features/study-assistant/resourceContext', () => ({ wordContext: () => null }))
 jest.mock('~common/LexiqueIcon', () => 'LexiqueIcon')
 jest.mock('~common/HorizontalControlScrollView', () => 'HorizontalScrollView')
 jest.mock('~common/ui/PageContent', () => 'PageContent')
