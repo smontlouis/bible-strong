@@ -18,6 +18,7 @@ import books from '~assets/bible_versions/books-desc'
 import SwitchableHTMLView from '~common/SwitchableHTMLView'
 import Box, { HStack, TouchableBox, VStack } from '~common/ui/Box'
 import ResourceTile from '~common/ui/ResourceTile'
+import AskStrobiPill from '~features/study-assistant/AskStrobiPill'
 import { STUDY_COLUMN_MAX_WIDTH, StudySection } from '~common/ui/StudySection'
 import StudyLinksSections from '~features/studyLinks/StudyLinksSections'
 import Text from '~common/ui/Text'
@@ -174,16 +175,14 @@ const DictionnaryDetailScreen = ({
       }
     }
   }, [dictionnaireItem, dictionaryResourceLanguage, onEntryResolved, work])
-  useAssistantResourceContext(
-    isInTab ? `tab:${dictionaryTab.id}` : 'panel',
-    dictionaryContext({
-      word,
-      work,
-      dictionaryTitle: resolvedDictionaryTitle,
-      entryId,
-      language: dictionaryResourceLanguage,
-    })
-  )
+  const assistantContext = dictionaryContext({
+    word,
+    work,
+    dictionaryTitle: resolvedDictionaryTitle,
+    entryId,
+    language: dictionaryResourceLanguage,
+  })
+  useAssistantResourceContext(isInTab ? `tab:${dictionaryTab.id}` : 'panel', assistantContext)
   const correspondenceQuery = useQuery({
     queryKey: [
       'dictionary-correspondence',
@@ -571,6 +570,11 @@ const DictionnaryDetailScreen = ({
                   <Text className="text-[34px] leading-[42px]" style={titleFontStyle(stylingTheme)}>
                     {capitalizeFirst(word)}
                   </Text>
+                  <AskStrobiPill
+                    className="mt-[6px]"
+                    context={assistantContext}
+                    subject={capitalizeFirst(word ?? '')}
+                  />
                 </VStack>
                 <StudySection title={t('Définition')}>
                   {dictionaryQuery.isPending ? (
@@ -673,6 +677,11 @@ const DictionnaryDetailScreen = ({
               <Text className="text-[34px] leading-[42px]" style={titleFontStyle(stylingTheme)}>
                 {capitalizeFirst(word)}
               </Text>
+              <AskStrobiPill
+                className="mt-[6px]"
+                context={assistantContext}
+                subject={capitalizeFirst(word ?? '')}
+              />
             </VStack>
             {correspondenceSources.length > 1 && (
               <StudySection

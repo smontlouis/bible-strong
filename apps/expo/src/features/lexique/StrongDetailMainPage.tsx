@@ -58,6 +58,8 @@ import { getScaledStrongTextStyle, type StrongReadingTypography } from './strong
 import { formatStrongLemmaPartOfSpeech } from './strongLemmaPartOfSpeech'
 import { isStrongOriginalUnnamed } from './strongOriginalPresentation'
 import StrongPassageMediaSection from './StrongPassageMediaSection'
+import AskStrobiPill from '~features/study-assistant/AskStrobiPill'
+import { wordContext } from '~features/study-assistant/resourceContext'
 import {
   isSameStrongDefinition,
   presentStrongDefinitions,
@@ -145,6 +147,14 @@ const HighlightedVerse = ({
       {text.slice(highlight.end)}
     </Text>
   )
+}
+
+const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase()
+
+/** The word as Strobi names it: read in Latin letters, then its sense unless it repeats it (Aaron). */
+const strobiSubject = (entry: StrongLexiconEntry) => {
+  const word = entry.transliteration || entry.original
+  return entry.gloss && plain(entry.gloss) !== plain(word) ? `${word} (${entry.gloss})` : word
 }
 
 /** A part of the definition card, under a hairline: its title, then its text or its rows. */
@@ -380,6 +390,16 @@ const StrongDetailMainPage = ({
             </Box>
           )}
       </HStack>
+      <AskStrobiPill
+        className="mt-[4px]"
+        context={wordContext(
+          clickedWord || entry.original,
+          entry.stepCode,
+          contextVersion,
+          contextReference
+        )}
+        subject={isOriginalUnnamed ? originalLabel : strobiSubject(entry)}
+      />
     </PageContent>
   )
   const jumpBar = (

@@ -4,6 +4,7 @@ import type { WidePage } from '~common/ui/useWidePage'
 import { formatTimelineDates, timelineYearSpan } from '@bible-strong/resource-domain/timeline-dates'
 import { TIMELINE_LAYOUT } from '@bible-strong/resource-domain/timeline-stage'
 import { timelineContext } from '~features/study-assistant/referenceContext'
+import AskStrobiPill from '~features/study-assistant/AskStrobiPill'
 import { titleFontStyle } from '~themes/styleValues'
 import { useAssistantResourceContext } from '~features/study-assistant/useAssistantResourceContext'
 import React from 'react'
@@ -166,7 +167,8 @@ export const EventDetailsContent = ({
   // Under a timeline that opened this sheet, the event is already shown on it.
   const underTimeline = useAtomValue(timelineUnderSheetAtom)
 
-  useAssistantResourceContext(assistantScope, timelineContext(event, resourceLanguage))
+  const assistantContext = timelineContext(event, resourceLanguage)
+  useAssistantResourceContext(assistantScope, assistantContext)
 
   if (eventQuery.isPending) {
     return (
@@ -211,6 +213,10 @@ export const EventDetailsContent = ({
               <Text className="text-[30px] leading-[38px]" style={titleFontStyle(stylingTheme)}>
                 {getLegacyLocalizedField(lang, { fr: title, en: titleEn })}
               </Text>
+              <AskStrobiPill
+                context={assistantContext}
+                subject={getLegacyLocalizedField(lang, { fr: title, en: titleEn }) ?? ''}
+              />
               {!underTimeline && (TIMELINE_LAYOUT[slug] || timelineYearSpan(event.dates)) && (
                 <LocateOnTimeline slug={slug} language={resourceLanguage} />
               )}
@@ -262,6 +268,10 @@ export const EventDetailsContent = ({
         <Text className="text-[30px] leading-[38px]" style={titleFontStyle(stylingTheme)}>
           {getLegacyLocalizedField(lang, { fr: title, en: titleEn })}
         </Text>
+        <AskStrobiPill
+          context={assistantContext}
+          subject={getLegacyLocalizedField(lang, { fr: title, en: titleEn }) ?? ''}
+        />
         {!underTimeline && (TIMELINE_LAYOUT[slug] || timelineYearSpan(event.dates)) && (
           <LocateOnTimeline slug={slug} language={resourceLanguage} />
         )}

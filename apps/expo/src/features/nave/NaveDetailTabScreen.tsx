@@ -5,6 +5,7 @@ import { useWidePage } from '~common/ui/useWidePage'
 import { useAssistantResourceContext } from '~features/study-assistant/useAssistantResourceContext'
 import { titleFontStyle } from '~themes/styleValues'
 import { naveContext } from '~features/study-assistant/resourceContext'
+import AskStrobiPill from '~features/study-assistant/AskStrobiPill'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 import React, { useCallback, useEffect, useEffectEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -136,14 +137,12 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
   const description = naveItem
     ? naveHtmlInBible(naveItem.description, naveResourceLanguage, verseVersion)
     : ''
-  useAssistantResourceContext(
-    isInTab ? `tab:${naveTab.id}` : 'panel',
-    naveContext({
-      name: naveItem?.name || name,
-      name_lower: naveItem?.normalizedName || name_lower,
-      language: naveResourceLanguage,
-    })
-  )
+  const assistantContext = naveContext({
+    name: naveItem?.name || name,
+    name_lower: naveItem?.normalizedName || name_lower,
+    language: naveResourceLanguage,
+  })
+  useAssistantResourceContext(isInTab ? `tab:${naveTab.id}` : 'panel', assistantContext)
   const { t } = useTranslation()
   const page = useWidePage()
   const stylingTheme = useStylingTheme()
@@ -397,6 +396,11 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
                   <Text className="text-[34px] leading-[42px]" style={titleFontStyle(stylingTheme)}>
                     {naveItem.name || name}
                   </Text>
+                  <AskStrobiPill
+                    className="mt-[6px]"
+                    context={assistantContext}
+                    subject={naveItem.name || name || ''}
+                  />
                 </VStack>
                 {description ? (
                   <StudySection title={t('Références')}>
@@ -435,6 +439,11 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
               <Text className="text-[34px] leading-[42px]" style={titleFontStyle(stylingTheme)}>
                 {naveItem.name || name}
               </Text>
+              <AskStrobiPill
+                className="mt-[6px]"
+                context={assistantContext}
+                subject={naveItem.name || name || ''}
+              />
             </VStack>
             {description ? (
               <StudySection title={t('Références')}>

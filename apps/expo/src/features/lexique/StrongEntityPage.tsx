@@ -19,6 +19,8 @@ import { StrongEntityRelationGraph } from './StrongEntityRelationGraph'
 import EntityChronologySection from '~features/studyLinks/EntityChronologySection'
 import StudyLinksSections from '~features/studyLinks/StudyLinksSections'
 import StrongEntityPortraitHeader from './StrongEntityPortraitHeader'
+import AskStrobiPill from '~features/study-assistant/AskStrobiPill'
+import { entityContext } from '~features/study-assistant/referenceContext'
 import StrongEntityPlaceMap from './biblicalMap/StrongEntityPlaceMap'
 import { useEntityPortraitCatalog } from './entityPortraitManifest'
 import { splitStrongEntityRelations } from './strongEntityPresentation'
@@ -69,6 +71,13 @@ const StrongEntityPage = ({
   // A painted entity opens on its portrait (ADR-0089); the others keep the compact card.
   const portrait = catalog?.entities[entity.uniqueName]
   const studyLanguage = language ?? (i18n.language === 'fr' ? 'fr' : 'en')
+  const strobi = (
+    <AskStrobiPill
+      className={portrait ? 'mt-[14px]' : 'mb-[14px]'}
+      context={entityContext(entity, studyLanguage)}
+      subject={entity.name}
+    />
+  )
 
   return (
     <ScrollView
@@ -104,6 +113,7 @@ const StrongEntityPage = ({
                   onOpenStrong={onOpenStrong}
                 />
               )}
+              {strobi}
               {portrait ? (
                 <StudySection title={t('strongDetail.entity.presentation')}>
                   <StrongEntitySummaryCard
@@ -188,6 +198,7 @@ const StrongEntityPage = ({
               onOpenStrong={onOpenStrong}
             />
           )}
+          {strobi}
           {portrait ? (
             <StudySection title={t('strongDetail.entity.presentation')}>
               <StrongEntitySummaryCard
