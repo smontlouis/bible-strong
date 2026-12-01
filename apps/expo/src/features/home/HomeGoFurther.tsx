@@ -1,13 +1,15 @@
 import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
+import XIcon from '~common/XIcon'
 import { FeatherIcon } from '~common/ui/Icon'
 import { ICON_TILE_SIZE } from '~common/ui/IconTile'
 import ListSection, { ListRow } from '~common/ui/ListSection'
+import { FACEBOOK_URL, X_URL } from '~helpers/socialLinks'
 import { useStoreReviewing } from '~helpers/storeReviewing'
 import useLanguage from '~helpers/useLanguage'
 
 /**
- * « Aller plus loin »: Audibible, donation, Follow and FAQ, one line each, grouped in
+ * « Aller plus loin »: Audibible, donation, X, Facebook and FAQ, one line each, grouped in
  * one card at every width.
  */
 const HomeGoFurther = () => {
@@ -44,9 +46,15 @@ const HomeGoFurther = () => {
           />,
         ]),
     <ListRow
-      key="follow"
-      href="https://www.facebook.com/fr.bible.strong"
-      label={t('Suivre')}
+      key="follow-x"
+      href={X_URL}
+      label={t('social.followOnX')}
+      icon={<XIcon size={16} color="grey" />}
+    />,
+    <ListRow
+      key="follow-facebook"
+      href={FACEBOOK_URL}
+      label={t('social.followOnFacebook')}
       icon={<FeatherIcon name="facebook" size={18} color="grey" />}
     />,
     <ListRow

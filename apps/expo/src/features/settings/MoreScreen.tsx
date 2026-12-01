@@ -22,6 +22,7 @@ import Header from '~common/Header'
 import LexiqueIcon from '~common/LexiqueIcon'
 import Link, { LinkProps } from '~common/Link'
 import NaveIcon from '~common/NaveIcon'
+import XIcon from '~common/XIcon'
 import { type SheetRef } from '~common/sheet'
 import Box, { HStack, SafeAreaBox, usePageBottomInset } from '~common/ui/Box'
 import { FeatherIcon, MaterialIcon } from '~common/ui/Icon'
@@ -34,6 +35,7 @@ import { useAvailableUpdatesIndicator } from '~features/resources/useAvailableUp
 import { useAppUpdateCheck } from './useAppUpdateCheck'
 import extractFirstName from '~helpers/extractFirstName'
 import { nukeApp } from '~helpers/nukeApp'
+import { FACEBOOK_URL, X_URL } from '~helpers/socialLinks'
 import useLanguage from '~helpers/useLanguage'
 import useLogin from '~helpers/useLogin'
 import { changelogModalAtom } from '~state/app'
@@ -341,10 +343,15 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
 
         <ListSection title={t('settings.community')}>
           <ListRow
-            href="https://www.facebook.com/fr.bible.strong"
+            href={X_URL}
+            icon={<XIcon size={16} color="default" />}
+            label={t('social.followOnX')}
+          />
+          <ListRow
+            href={FACEBOOK_URL}
             icon={<FeatherIcon name="facebook" size={18} color="primary" />}
             iconTint="primary"
-            label={t('Nous suivre sur facebook')}
+            label={t('social.followOnFacebook')}
           />
           <ListRow
             href={

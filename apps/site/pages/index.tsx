@@ -1151,6 +1151,12 @@ export default function Home() {
           <a href={webAppUrl}>{t('home.cta.openApp')}</a>
           <SiteLink href={STROBI_PATHS[locale]}>Strobi</SiteLink>
           <SiteLink href={supportPath}>{t('support')}</SiteLink>
+          <a href="https://x.com/biblestrongapp" target="_blank" rel="noreferrer">
+            X
+          </a>
+          <a href="https://www.facebook.com/fr.bible.strong" target="_blank" rel="noreferrer">
+            Facebook
+          </a>
           <a href="https://github.com/smontlouis/bible-strong" target="_blank" rel="noreferrer">
             GitHub
           </a>
