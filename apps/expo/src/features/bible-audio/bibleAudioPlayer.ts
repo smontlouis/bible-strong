@@ -23,7 +23,8 @@ import {
   type BibleAudioRecording,
 } from './audioCatalog'
 import { pauseMusic, watchBackgroundMusic } from './backgroundMusic'
-import { countBibleAudioListen } from './listenStats'
+import { trackAnalyticsEvent } from '~helpers/analytics'
+import { watchBibleAudioListening } from './listenStats'
 import { createRecordedEngine } from './recordedEngine'
 import { getAdjacentLocation, getFirstCoveredLocation } from './recordingNavigation'
 import { createSpeechEngine } from './speechEngine'
@@ -68,6 +69,8 @@ const loadVerses = async (passage: BibleAudioPassage): Promise<Verse[]> => {
 }
 
 const getState = () => store.get(bibleAudioStateAtom)
+// The time heard by recording, whatever starts or stops the player (`listenStats`).
+watchBibleAudioListening()
 const setState = (partial: Partial<BibleAudioState>) =>
   store.set(bibleAudioStateAtom, { ...getState(), ...partial })
 
@@ -102,8 +105,6 @@ const createEvents = (source: BibleAudioSource): BibleAudioEngineEvents => ({
     const previous = getState().status
     setState({ status })
     watchSleepTimer(status === 'playing')
-    const { passage, recordingId } = getState()
-    if (status === 'playing' && passage) countBibleAudioListen(passage, recordingId)
     // A pause from the lock screen also cancels the timer, as a pause in the app does.
     if (previous === 'playing' && status === 'paused') resetSleepTimer()
   },
@@ -114,9 +115,6 @@ const createEvents = (source: BibleAudioSource): BibleAudioEngineEvents => ({
     const { passage } = getState()
     if (current?.source !== source || !passage || passage.chapter === chapter) return
     setState({ passage: { ...passage, chapter } })
-    // The playlist moves to the next chapter while playing, without a new status.
-    if (getState().status === 'playing')
-      countBibleAudioListen({ ...passage, chapter }, getState().recordingId)
   },
   onEnded: () => {
     if (current?.source !== source) return
@@ -307,6 +305,10 @@ export const chooseBibleAudio = async (choice: BibleAudioChoice) => {
   if (!passage) return
   rememberBibleAudioChoice(passage.version, choice)
   if (choice === currentChoice()) return
+  void trackAnalyticsEvent('bible_audio_recording_chosen', {
+    recording: choice,
+    version: passage.version,
+  })
   const recording = getRecording(choice)
   if (recording && !recordingCoversBook(recording, passage.book.Numero) && recording.books) {
     // A recording that skips the book heard opens on the first chapter it covers.

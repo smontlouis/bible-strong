@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import { useAtom } from 'jotai/react'
 import { useSelector } from 'react-redux'
 import * as StoreReview from 'expo-store-review'
@@ -106,6 +107,7 @@ export function useAppRating() {
 
   /** User chose "Oui, noter" — trigger the native review API. */
   const acceptRating = async () => {
+    void trackAnalyticsEvent('app_rating_answered', { answer: 'rate' })
     setRatingState(prev => ({
       ...prev,
       hasRated: true,
@@ -129,6 +131,7 @@ export function useAppRating() {
 
   /** User chose "Plus tard" — just record the prompt date. */
   const remindLater = () => {
+    void trackAnalyticsEvent('app_rating_answered', { answer: 'later' })
     setRatingState(prev => ({
       ...prev,
       lastPromptDate: Date.now(),
@@ -137,6 +140,7 @@ export function useAppRating() {
 
   /** User chose "Non merci" — never ask again. */
   const declineRating = () => {
+    void trackAnalyticsEvent('app_rating_answered', { answer: 'never' })
     setRatingState(prev => ({
       ...prev,
       hasDeclined: true,

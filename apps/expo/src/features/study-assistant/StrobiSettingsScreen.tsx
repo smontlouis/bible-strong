@@ -111,6 +111,7 @@ export default function StrobiSettingsScreen() {
             {premiumVisible && (
               <ListRow
                 route="Premium"
+                params={{ door: 'strobi_settings' }}
                 icon={<FeatherIcon name="star" size={18} color="primary" />}
                 iconTint="primary"
                 label={t('premiumPlan.headline')}

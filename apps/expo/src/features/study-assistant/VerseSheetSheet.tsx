@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import type { ChapterIntro } from '@bible-strong/ai-contract/chapter-intro'
 import type { VerseSheet, VerseSheetRange } from '@bible-strong/ai-contract/verse-sheet'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -131,6 +132,22 @@ export default function VerseSheetSheet({
     refetchOnWindowFocus: false,
   })
   const toWrite = peek.data?.status === 'missing' && peek.data.writable
+  // Once for each sheet opened: ready (free), written for Premium, or locked behind the paywall.
+  const countedFor = useRef<VerseSheetRequest | null>(null)
+  useEffect(() => {
+    if (!request || !document || !peek.data || countedFor.current === request) return
+    countedFor.current = request
+    void trackAnalyticsEvent('strobi_sheet_opened', {
+      kind: document.kind,
+      state:
+        peek.data.status === 'sheet'
+          ? 'ready'
+          : peek.data.status === 'missing' && peek.data.writable
+            ? 'written'
+            : 'locked',
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request, peek.data])
 
   // The drafts show a few times a second, not at every word the stream brings.
   const [draft, setDraft] = useState<Parts | null>(null)

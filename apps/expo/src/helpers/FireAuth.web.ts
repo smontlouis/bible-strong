@@ -101,7 +101,7 @@ export class WebFireAuth {
         attempt.complete(result)
         void identifyAnalyticsUser(result.userId)
         if (classification === 'new-account' || classification === 'existing-account') {
-          void trackAnalyticsEvent(classification === 'new-account' ? 'sign_up' : 'login', {
+          void trackAnalyticsEvent(classification === 'new-account' ? 'signed_up' : 'logged_in', {
             method: provider,
           })
         }

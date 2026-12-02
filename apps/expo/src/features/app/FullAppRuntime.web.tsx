@@ -2,6 +2,7 @@ import AssistantLauncher from '~features/study-assistant/AssistantLauncher.web'
 import StrobiTrialHandoff from '~features/onboarding/StrobiTrialHandoff'
 import WorkspaceOnboarding from '~features/onboarding/workspace/WorkspaceOnboarding.web'
 import { trackAnalyticsScreen } from '~helpers/analytics'
+import { useAppOpenedTracking } from '~helpers/useAppOpenedTracking'
 import WorkspaceAnalytics from '~features/app-switcher/WorkspaceAnalytics.web'
 import ReferencePreviewHost from '~features/bibleReferencePreview/ReferencePreviewHost'
 import ConfirmDialogHost from '~common/ConfirmDialog/ConfirmDialogHost.web'
@@ -44,6 +45,7 @@ const NavigationTracking = () => {
   const segments = useSegments()
   const params = useLocalSearchParams()
   const previousPathname = useRef<string | undefined>(undefined)
+  useAppOpenedTracking()
 
   useEffect(() => {
     if (previousPathname.current === pathname) return

@@ -38,7 +38,7 @@ Ask for explicit human approval before changing behavior in these areas, and doc
 ## External Services
 
 - Sentry DSN and error reporting.
-- Firebase Analytics, Firestore, Remote Config, Storage, and Auth.
+- Firestore, Remote Config, Storage, and Auth; PostHog product analytics (ADR-0123).
 - DeepL translation key usage.
 - Bible/resource/audio download endpoints.
 - App Store / Play Store review scripts under `scripts/`.

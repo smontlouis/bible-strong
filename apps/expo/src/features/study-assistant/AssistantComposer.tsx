@@ -172,7 +172,12 @@ function QuotaLine() {
         <TouchableBox
           accessibilityRole="link"
           hitSlop={8}
-          onPress={() => navigate({ pathname: '/premium', params: { from: 'assistant' } })}
+          onPress={() =>
+            navigate({
+              pathname: '/premium',
+              params: { from: 'assistant', door: 'assistant_composer' },
+            })
+          }
         >
           <Text className="text-link text-[12px]">{t('assistant.quota.premium')}</Text>
         </TouchableBox>

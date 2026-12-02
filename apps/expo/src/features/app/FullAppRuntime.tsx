@@ -3,6 +3,7 @@ import AssistantLauncher from '~features/study-assistant/AssistantLauncher'
 import WorkspaceLayout from '~features/app-switcher/WorkspaceLayout'
 import { SheetProvider } from '~common/sheet'
 import { trackAnalyticsScreen } from '~helpers/analytics'
+import { useAppOpenedTracking } from '~helpers/useAppOpenedTracking'
 import * as Sentry from '@sentry/react-native'
 
 import { Stack, useLocalSearchParams, usePathname, useSegments } from 'expo-router'
@@ -97,6 +98,7 @@ const NavigationTracking = () => {
   const segments = useSegments()
   const params = useLocalSearchParams()
   const previousPathname = useRef<string | undefined>(undefined)
+  useAppOpenedTracking()
 
   useEffect(() => {
     if (previousPathname.current === pathname) return

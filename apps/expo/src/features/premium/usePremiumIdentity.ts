@@ -1,5 +1,7 @@
-import { useSetAtom } from 'jotai/react'
+import { useAtomValue, useSetAtom } from 'jotai/react'
 import { useEffect } from 'react'
+
+import { setAnalyticsPerson } from '~helpers/analytics'
 
 import { useAssistantOpening } from '~helpers/assistantOpening'
 import useLogin from '~helpers/useLogin'
@@ -24,6 +26,13 @@ export const usePremiumIdentity = () => {
   const visible = premiumVisible(useAssistantOpening(), userId)
 
   useEffect(() => setPremiumListener(setStatus), [setStatus])
+
+  const kind = useAtomValue(premiumStatusAtom).kind
+  useEffect(() => {
+    if (!userId || (kind !== 'active' && kind !== 'none')) return
+    // Sent at most once a day for the same value (`setAnalyticsPerson`).
+    void setAnalyticsPerson({ premium: kind === 'active' })
+  }, [userId, kind])
 
   useEffect(() => {
     let cancelled = false

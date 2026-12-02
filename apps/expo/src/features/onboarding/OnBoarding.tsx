@@ -1,3 +1,4 @@
+import { trackOnboarding } from './workspace/trackOnboarding'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import { useEffect, useRef, useState } from 'react'
 import { Modal, Platform } from 'react-native'
@@ -88,14 +89,30 @@ const OnBoarding = () => {
           onAccessibilityEscape={completeOnboarding}
         >
           {step === 'abel' ? (
-            <AbelOnboarding onComplete={() => setStep('choice')} />
+            <AbelOnboarding
+              onComplete={() => {
+                trackOnboarding({ flow: 'setup', step: 'choice' })
+                setStep('choice')
+              }}
+            />
           ) : step === 'choice' ? (
             <ResourceSetupChoice
-              onContinueOnline={completeOnboarding}
-              onPrepareOffline={() => setStep('resources')}
+              onContinueOnline={() => {
+                trackOnboarding({ flow: 'setup', step: 'choice', action: 'online' })
+                completeOnboarding()
+              }}
+              onPrepareOffline={() => {
+                trackOnboarding({ flow: 'setup', step: 'choice', action: 'offline' })
+                setStep('resources')
+              }}
             />
           ) : (
-            <SelectResources onComplete={completeOnboarding} />
+            <SelectResources
+              onComplete={() => {
+                trackOnboarding({ flow: 'setup', step: 'resources', action: 'done' })
+                completeOnboarding()
+              }}
+            />
           )}
         </Box>
       </GestureHandlerRootView>

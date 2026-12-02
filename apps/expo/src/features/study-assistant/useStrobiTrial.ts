@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { strobiTrialRequestedAtom } from '~features/onboarding/atom'
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import { asksEmailVerification, questionsSpent } from './assistantQuota'
 import { ASSISTANT_PATH } from './assistantSheetContext'
 import { useAssistantQuota } from './useAssistantQuota'
@@ -43,6 +44,7 @@ export function useStrobiTrial({
   useEffect(() => {
     if (!requested || !ready || opened.current) return
     opened.current = true
+    void trackAnalyticsEvent('assistant_trial', { step: 'started' })
     if (open) return
     if (openAssistant) openAssistant()
     else router.push(ASSISTANT_PATH)
@@ -52,12 +54,16 @@ export function useStrobiTrial({
   useEffect(() => {
     if (!requested || !ready || busy || held || consent.status !== 'granted') return
     setRequested(false)
+    void trackAnalyticsEvent('assistant_trial', { step: 'asked' })
     void send(t('onboarding.abel.sceneStrobi.question'))
   }, [busy, consent.status, held, ready, requested, send, setRequested, t])
 
   // Closed before the question could go, the trial ends: the assistant does not open again by itself.
   useEffect(() => {
     if (!requested || !opened.current || open) return
-    if (consent.status !== 'granted' || held) setRequested(false)
+    if (consent.status !== 'granted' || held) {
+      void trackAnalyticsEvent('assistant_trial', { step: 'given_up' })
+      setRequested(false)
+    }
   }, [consent.status, held, open, requested, setRequested])
 }

@@ -1,5 +1,6 @@
 import { useAtomValue } from 'jotai'
-import { use, useState } from 'react'
+import { use, useEffect, useState } from 'react'
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 
@@ -45,6 +46,14 @@ export default function AssistantLimitCard({
   )
   const [animation] = useStrobiReaction('sleeping', { animation: 'drowsy', ms: 2800 })
   const offersPremium = premium.kind === 'none' && premiumVisible
+  // The step of the funnel to Premium: the questions spent, shown to the reader.
+  useEffect(() => {
+    void trackAnalyticsEvent('assistant_limit_reached', {
+      kind: paused ? 'paused' : (quota?.kind ?? 'daily'),
+      offers_premium: offersPremium,
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const insets = useSafeAreaInsets()
   const inset = use(ComposerInsetContext)
   const card = (
@@ -75,7 +84,12 @@ export default function AssistantLimitCard({
           <Box className="mt-3 self-stretch">
             <Button
               fullWidth
-              onPress={() => navigate({ pathname: '/premium', params: { from: 'assistant' } })}
+              onPress={() =>
+                navigate({
+                  pathname: '/premium',
+                  params: { from: 'assistant', door: 'assistant_limit' },
+                })
+              }
             >
               {t('assistant.limitCard.premium')}
             </Button>

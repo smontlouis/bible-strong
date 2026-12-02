@@ -16,7 +16,7 @@ export default function WorkspaceAnalytics() {
   const tracker = useRef<ReturnType<typeof createWorkspaceViewTracker> | null>(null)
   if (!tracker.current) {
     tracker.current = createWorkspaceViewTracker((name, parameters) => {
-      void trackAnalyticsEvent(name, parameters)
+      void (trackAnalyticsEvent as (n: string, p: object) => Promise<void>)(name, parameters)
     })
   }
   useEffect(() => {

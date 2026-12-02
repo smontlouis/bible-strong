@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import { completedOnboardingsAtom, completeOnboardingAtom, resetOnboardingAtom } from '../atoms'
 import { replayFeatureOnboarding, requestFeatureOnboarding } from '../featureOnboardingRequests'
@@ -21,6 +22,7 @@ export const useFeatureOnboarding = () => {
   const forceShow = (id: OnboardingId): void => replayFeatureOnboarding(id)
 
   const markCompleted = (id: OnboardingId): void => {
+    void trackAnalyticsEvent('feature_tip_seen', { tip: id })
     completeOnboarding(id)
   }
 

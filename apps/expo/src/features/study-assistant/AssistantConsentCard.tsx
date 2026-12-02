@@ -7,6 +7,7 @@ import Button from '~common/ui/Button'
 import Text from '~common/ui/Text'
 import { premiumPrivacyUrl } from '~features/premium/premiumConfig'
 import useLanguage from '~helpers/useLanguage'
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import { ComposerInsetContext, useAssistantSheet } from './assistantSheetContext'
 
 /**
@@ -36,12 +37,21 @@ export default function AssistantConsentCard() {
           <Text className="text-link text-[14px]">{t('Politique de confidentialité')}</Text>
         </Link>
         <HStack className="mt-4 items-center justify-end gap-2">
-          <Button reverse onPress={close}>
+          <Button
+            reverse
+            onPress={() => {
+              void trackAnalyticsEvent('assistant_consent_answered', { accepted: false })
+              close()
+            }}
+          >
             {t('assistant.consent.decline')}
           </Button>
           <Button
             // The composer shows at once; a write the server refuses brings the card back.
-            onPress={() => void session.consent.accept().catch(() => {})}
+            onPress={() => {
+              void trackAnalyticsEvent('assistant_consent_answered', { accepted: true })
+              void session.consent.accept().catch(() => {})
+            }}
           >
             {t('assistant.consent.accept')}
           </Button>

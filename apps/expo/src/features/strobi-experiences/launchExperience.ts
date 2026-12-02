@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import type { TFunction } from 'i18next'
 import { requestAssistantConversation } from '~features/study-assistant/assistantLaunch'
 import { experienceReadingContext } from './experienceContext'
@@ -13,6 +14,7 @@ export function launchStrobiExperience(
   t: TFunction,
   language: 'fr' | 'en'
 ) {
+  void trackAnalyticsEvent('strobi_experience_started', { experience: id })
   const words = experienceWords(id, t)
   requestAssistantConversation(experienceReadingContext({ id, language, words }), words.title)
 }

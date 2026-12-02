@@ -96,9 +96,10 @@ address by chapter, so Bible Strong hosts them:
 - **The catalog moves to `bible-audio/catalog-v2.json`.** `catalog.json` stays published for the
   applications older than 28.2.8, without the recordings that carry an attribution: those
   applications cannot show it, so they never offer them. `publish` writes both.
-- **Every chapter heard is counted** by recording in the application's analytics
-  (`bible_audio_listen`: recording, version, book, chapter), once each time a chapter starts. The
-  yearly figure a publisher asks for is read there.
+- **Every chapter heard is counted** by recording in the application's analytics. Since
+  ADR-0123 (2026-12-02) it is `bible_audio_listened` in PostHog, with the seconds heard: a chapter
+  heard is a stretch that is not `resumed`, and totals are divided by `sample_rate`. The yearly
+  figure a publisher asks for is read there (`docs/app-analytics.md`).
 - **Such a recording stays free**: it is never put behind Premium.
 
 The Trésor sonore recording (`lsg-tresorsonore`) is read by Jean-Micaël Saltzmann (Old Testament but

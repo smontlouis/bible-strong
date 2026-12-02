@@ -1,0 +1,107 @@
+# App analytics
+
+The app (iOS, Android, web, desktop) measures its audience in Google Analytics for Firebase and
+its detailed use in PostHog, EU region, project « Bible Strong » (ADR-0123). The search statistics are separate (ADR-0031, Cloudflare Analytics
+Engine), and so is the public site's audience (Cloudflare Web Analytics).
+
+## Firebase: the audience
+
+- Every device, unsampled, outside development builds: Firebase's automatic collection (active
+  users, sessions, first opens, versions, countries), one screen view per navigation
+  (`screen_view` on iOS and Android, `page_view` with the route template on the web and the
+  desktop) and the account id (`setUserId`, cleared on sign-out). No custom event goes there.
+- The web needs `EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID` (the Web stream's `G-…` id) at export time;
+  without it the web sends nothing to Firebase and logs `analytics.missing_measurement_id`. The
+  adapter sets `send_page_view: false`; in the GA4 Web stream, keep page changes based on browser
+  history off in Enhanced Measurement, and add no second GA tag to the hosting HTML.
+- With `EXPO_PUBLIC_ANALYTICS_DEBUG=true`, the web marks its Firebase hits `debug_mode` for GA4
+  DebugView.
+
+## PostHog: how it works
+
+- `apps/expo/src/helpers/analyticsCore.ts` holds the catalog: every event and its properties,
+  typed. `analytics.ts` (React Native, `posthog-react-native`) and `analytics.web.ts` (web and
+  desktop, `posthog-js`) send them. Calls go through `trackAnalyticsEvent`, `trackAnalyticsScreen`,
+  `trackAppOpened`, `identifyAnalyticsUser` and `setAnalyticsPerson`.
+- **One device in ten** is followed (`ANALYTICS_SAMPLE_RATE`), drawn once per installation. Every
+  event carries `sample_rate`, `surface` (`ios`, `android`, `web`, `desktop`) and PostHog's own
+  app version, OS and country.
+- The project key is `EXPO_PUBLIC_POSTHOG_KEY` (in `apps/expo/.env.production`; a project key is
+  public by design). Without it, or in a development build, nothing is sent.
+- `EXPO_PUBLIC_ANALYTICS_DEBUG=true` follows every device and marks events `debug: true`; the
+  project's test-account filter hides them.
+- No free text is sent: not a question, a note, a search, a comment or a title.
+- No autocapture, session replay, surveys or feature flags. The web keeps PostHog's state in
+  `localStorage`, never in a cookie.
+
+## Reading a figure
+
+A count or a sum in PostHog is the followed share only. For a whole-audience figure, divide by
+`sample_rate` (sum `1 / sample_rate` per event in SQL). Ratios (conversion, retention, completion)
+need no correction. Example, minutes heard by recording over a year:
+
+```sql
+SELECT properties.recording AS recording,
+       round(sum(toFloat(properties.seconds) / toFloat(properties.sample_rate)) / 60) AS minutes,
+       round(sum(if(toString(properties.resumed) = 'false', 1 / toFloat(properties.sample_rate), 0))) AS chapters
+FROM events
+WHERE event = 'bible_audio_listened'
+  AND timestamp >= now() - INTERVAL 1 YEAR
+  AND properties.debug IS NULL
+GROUP BY recording
+ORDER BY minutes DESC
+```
+
+The PostHog project is « Bible Strong » (id 379213, EU, organization LeStudio316), with five
+dashboards: Vue d'ensemble, Audio et licences, Strobi, Premium, Méditation et onboarding.
+
+Send each publisher only its own line (`lsg-tresorsonore`, `lsg-tresorsonore-music` for Trésor
+sonore; `dby-bpc` for BPC).
+
+## Events
+
+| Event | When | Properties |
+|---|---|---|
+| `app_opened` | Once a day per device, at start or back to the front | `surface` |
+| `$screen` | A route reached, once a day per route and device | `$screen_name`, `path` (template) |
+| `logged_in`, `signed_up` | Account entry | `method` |
+| `onboarding_step` | A scene or step of an onboarding reached or left | `surface`, `flow` (`abel`, `setup`, `story`, `tour`, `invite`), `step`, `action` |
+| `bible_audio_listened` | A stretch of Bible audio, from a start to a pause, chapter change, end, stop, switch or 10-minute checkpoint | `recording` (or `speech`), `engine`, `version`, `book`, `chapter`, `seconds`, `resumed`, `end`, `music`, `speed` |
+| `bible_audio_recording_chosen` | Another recording or the device voice chosen | `recording`, `version` |
+| `background_music_listened` | Background music from a start to a pause | `music`, `seconds`, `with_voice` |
+| `assistant_opened` | Strobi opened | `source`: `launcher`, or the kind of page whose door opened it (`passage`, `meditation`, `experience`…), `_follow_up` when it also asked |
+| `assistant_question_sent` | A question sent | `context` (kind of page), `turn`, `pinned`, `retry`, `length` |
+| `assistant_answer_received` | An answer complete | `context`, `turn`, `ms` |
+| `assistant_answer_failed` | An answer refused or broken | `context`, `turn`, `reason` (translation key) |
+| `assistant_limit_reached` | The free questions spent | `kind` |
+| `assistant_consent_answered` | The AI consent card answered | `accepted` |
+| `assistant_feedback_given` | A thumb, a reason for a thumb down, or an opinion on Strobi | `kind`, `rating`, `reason` |
+| `assistant_trial` | The onboarding's Strobi trial | `step`: `started`, `asked`, `given_up` |
+| `strobi_sheet_opened` | « Ce qu'en dit Strobi » on verses, or a chapter introduction | `kind` (`verse`, `chapter`), `state` (`ready`, `written`, `locked`) |
+| `book_intro_opened` | A book introduction shown | `book` |
+| `strobi_experience_started` | An « Avec Strobi » experience | `experience` |
+| `paywall_viewed` | The Premium page, without Premium | `source` (the door), `channel` |
+| `premium_purchase_started` | « S'abonner » | `plan`, `channel`, `source` |
+| `premium_purchased` | Bought (`reason: purchased`) or settling (`pending`) | `plan`, `channel`, `source`, `trial` |
+| `premium_purchase_failed` | Cancelled or failed | `plan`, `channel`, `source`, `reason` |
+| `premium_restored` | Restore | `active`, `channel` |
+| `meditation_opened` | The day's stories opened | `format`, `kind` (`verse`, `book`) |
+| `meditation_closed` | The stories left | `format`, `kind`, `seen`, `total`, `completed`, `prayed`, `deeper`, `seconds` |
+| `reading_reminder_changed` | The reminder switched | `enabled`, `allowed` |
+| `reading_reminder_opened` | A reminder notification opened | |
+| `note_created` | Notes created | `count` |
+| `plan_started`, `plan_reading_completed` | A plan started, a day completed | |
+| `study_tab_view`, `workspace_drawer_view` | Web workspace views | `tab_type`, `screen_name` |
+| `feature_tip_seen` | A gesture explanation closed | `tip` |
+| `app_rating_answered` | The rating prompt answered | `answer` |
+
+The person carries `premium` (true or false). Paywall doors: `assistant_limit`,
+`assistant_composer`, `assistant_launcher` (web), `strobi_settings`, `verse-sheet`,
+`chapter-intro`, `other`.
+
+## Validation
+
+Run the `analyticsCore`, `analytics.web`, `analyticsMiddleware` and `listenStats` Jest suites. On a
+device, build with `EXPO_PUBLIC_ANALYTICS_DEBUG=true` and a project key, then watch the events
+arrive in PostHog's activity view. A blocked PostHog host in the browser stops delivery; do not
+bypass the reader's privacy protections to make analytics work.

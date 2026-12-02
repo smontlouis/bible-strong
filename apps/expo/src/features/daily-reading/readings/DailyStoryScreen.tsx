@@ -126,6 +126,7 @@ const DailyStoryScreen = () => {
 
   return (
     <DailyStory
+      kind={isVerse ? 'verse' : 'book'}
       entry={entry}
       blessing={getDailyBlessing(date, collection?.language ?? i18n.language)}
       music={<StoryMusicButton />}

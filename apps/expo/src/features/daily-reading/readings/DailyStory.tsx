@@ -2,6 +2,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useEffect, useState, type ReactNode } from 'react'
+import { useStoryVisit } from './storyTracking'
 import { useTranslation } from 'react-i18next'
 import {
   PixelRatio,
@@ -106,6 +107,8 @@ export type DailyStoryProps = {
    * stay text, for a reader to whom Strobi is not open.
    */
   onAskQuestion?: (question: string) => void
+  /** What is read, for the analytics: the verse of the day or a book's day. */
+  kind?: 'verse' | 'book'
 }
 
 /**
@@ -125,6 +128,7 @@ const DailyStory = ({
   onOpenStrong,
   music,
   onAskQuestion,
+  kind = 'verse',
 }: DailyStoryProps) => {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
@@ -168,6 +172,7 @@ const DailyStory = ({
     { type: 'end' },
   ]
   const card = cards[Math.min(index, cards.length - 1)]!
+  const visit = useStoryVisit(kind, index, cards.length)
 
   const isOpening = card.type === 'verse' || card.type === 'opening'
   const isEnd = card.type === 'end'
@@ -287,6 +292,7 @@ const DailyStory = ({
               onPress={() => {
                 // The eye goes back into the scene, to its right edge.
                 setArrival(TEXT_MOTION.travelDelay)
+                visit.deeper()
                 setDeeper(true)
               }}
             />
@@ -411,6 +417,7 @@ const DailyStory = ({
                 still={still}
                 onPress={() => {
                   setArrival(TEXT_MOTION.arriveDelay)
+                  visit.prayed()
                   setPrayerOpen(true)
                 }}
               />

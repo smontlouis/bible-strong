@@ -44,8 +44,9 @@ suivent, ils ne le possèdent pas.
   avec ») et la musique (`BackgroundMusicButton`, ouvre `MusicPanel`).
 - **Mention de l'éditeur.** Un enregistrement peut porter une `attribution` (texte, lien, logo) que
   l'éditeur exige : `RecordingAttribution` l'affiche sous les options du grand lecteur, et l'écran de
-  verrouillage la reprend. Chaque chapitre qui commence compte un événement `bible_audio_listen`
-  (`listenStats.ts`), d'où l'on tire les écoutes annuelles demandées par l'éditeur.
+  verrouillage la reprend. Chaque tronçon écouté, d'un départ à une pause, un changement de
+  chapitre ou un arrêt, part en `bible_audio_listened` avec ses secondes (`listenStats.ts`,
+  ADR-0123), d'où l'on tire les écoutes annuelles demandées par l'éditeur.
 - **Petit lecteur.** Tant qu'un passage est chargé, une rangée en haut de la barre d'onglets
   (`variant="bar"`) : titre, lecture/pause, croix qui arrête et cache le lecteur. La barre grandit de
   `MINI_PLAYER_HEIGHT` ; tout ce qui se place au-dessus d'elle lit `useBottomBarHeightInTab`, la bulle

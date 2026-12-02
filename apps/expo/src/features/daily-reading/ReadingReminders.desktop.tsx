@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import { useRootNavigationState, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { useSelector, useStore } from 'react-redux'
@@ -38,7 +39,9 @@ const ReadingReminders = () => {
       const owner = getCurrentAuthUser()?.uid ?? ''
       if (owner !== store.getState().user.id) return
       const destination = readingReminderInbox.consume(owner)
-      if (destination) router.push(destination)
+      if (!destination) return
+      void trackAnalyticsEvent('reading_reminder_opened')
+      router.push(destination)
     }
     flush()
     const unsubscribe = subscribeReadingReminderClicks(flush)

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AssistantAction } from '@bible-strong/ai-contract/contract'
 import { getCurrentAuthUser } from '~helpers/firebaseAuthRuntime'
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import { askAssistant, captureAssistantPreferences, compactAssistant } from './client'
 import { AnswerReveal } from './answerReveal'
 import { useAiConsent } from './aiConsent'
@@ -223,6 +224,19 @@ export function useAssistantSession({
     setError('')
     setFollowUps(null)
     onRunStart?.()
+    // Counted without its text: the kind of page asked about, the turn and the length.
+    const asked = {
+      context: readingContext?.kind ?? 'none',
+      turn: base.messages.filter(message => message.role === 'user').length + 1,
+    }
+    void trackAnalyticsEvent('assistant_question_sent', {
+      ...asked,
+      pinned: !!base.pinnedContext,
+      retry: !!retryOf,
+      length: question.length,
+    })
+    const askedAt = Date.now()
+    let failure = ''
     return runConversation({
       conversation: base,
       question,
@@ -239,10 +253,22 @@ export function useAssistantSession({
         setProgress(t(key))
         setProgressKey(key)
       },
-      onError: key => setError(key),
+      onError: key => {
+        failure = key
+        setError(key)
+      },
       onAction,
       onFollowUps: (messageId, questions) => setFollowUps({ messageId, questions }),
     }).finally(() => {
+      // A question the reader stopped is not a failure of the service.
+      if (failure && failure !== 'assistant.interrupted') {
+        void trackAnalyticsEvent('assistant_answer_failed', { ...asked, reason: failure })
+      } else if (active.current === controller && !controller.signal.aborted) {
+        void trackAnalyticsEvent('assistant_answer_received', {
+          ...asked,
+          ms: Date.now() - askedAt,
+        })
+      }
       if (active.current === controller) {
         active.current = null
         setBusy(false)

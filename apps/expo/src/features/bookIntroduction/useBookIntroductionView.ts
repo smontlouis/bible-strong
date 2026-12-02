@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -62,6 +64,11 @@ export const useBookIntroductionView = (
     enabled: enabled && quoteKeys.length > 0,
     staleTime: Infinity,
   })
+
+  const loaded = enabled && !!document
+  useEffect(() => {
+    if (loaded) void trackAnalyticsEvent('book_intro_opened', { book: book.Numero })
+  }, [loaded, book.Numero])
 
   if (!enabled) return undefined
   const bookName = t(book.Nom)

@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import Card from '~common/ui/Card'
 import SheetWell from '~common/ui/SheetWell'
 import { useEffect, useRef, useState } from 'react'
@@ -43,11 +44,13 @@ const ReminderSettings = ({
   const through = delivery.through[scope]
   const toggle = async (enabled: boolean) => {
     if (!enabled) {
+      void trackAnalyticsEvent('reading_reminder_changed', { enabled: false })
       onChange(null)
       return
     }
     setPending(true)
     const allowed = await delivery.request()
+    void trackAnalyticsEvent('reading_reminder_changed', { enabled: true, allowed })
     if (!mounted.current) return
     setPending(false)
     if (allowed) onChange('07:00')

@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import { format } from 'date-fns'
 import * as Haptics from 'expo-haptics'
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router'
@@ -76,7 +77,9 @@ const PremiumScreen = () => {
   const lang = useLanguage()
   const router = useRouter()
   // Opened from the assistant's limit card: the assistant is just below this page.
-  const { from } = useLocalSearchParams<{ from?: string }>()
+  const { from, door } = useLocalSearchParams<{ from?: string; door?: string }>()
+  // Which door brought the reader here: the funnel to Premium is read by door.
+  const paywallSource = door || from || 'other'
   const { isLogged, user } = useLogin()
   const status = useAtomValue(premiumStatusAtom)
   const channel = salesChannel()
@@ -98,6 +101,11 @@ const PremiumScreen = () => {
   const [awaitingPremium, setAwaitingPremium] = useState(false)
 
   const active = status.kind === 'active'
+  useEffect(() => {
+    if (active) return
+    void trackAnalyticsEvent('paywall_viewed', { source: paywallSource, channel })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   useEffect(() => {
     if (!awaitingPremium || !active) return
     setAwaitingPremium(false)
@@ -144,8 +152,14 @@ const PremiumScreen = () => {
   const subscribe = async () => {
     if (!selectedPlan || busy) return
     setBusy('buy')
+    const purchase = { plan: choice, channel, source: paywallSource }
+    void trackAnalyticsEvent('premium_purchase_started', purchase)
     try {
       const result = await buyPremium(selectedPlan, { email: user.email, language: lang })
+      void trackAnalyticsEvent(
+        result === 'cancelled' ? 'premium_purchase_failed' : 'premium_purchased',
+        { ...purchase, reason: result, trial: !!selectedPlan.trial }
+      )
       setWelcomeTrial(selectedPlan.trial)
       if (result === 'purchased') setWelcome(true)
       if (result === 'pending') {
@@ -158,6 +172,7 @@ const PremiumScreen = () => {
       if (result === 'cancelled') react('sad', 1800)
     } catch (error) {
       console.warn('[Premium] Purchase failed', error)
+      void trackAnalyticsEvent('premium_purchase_failed', { ...purchase, reason: 'error' })
       toast.error(t('premiumPlan.purchaseFailed'))
       react('confused', 1800)
     } finally {
@@ -170,6 +185,7 @@ const PremiumScreen = () => {
     setBusy('restore')
     try {
       const restored = await restorePremium()
+      void trackAnalyticsEvent('premium_restored', { active: restored.kind === 'active', channel })
       if (restored.kind === 'active') {
         toast.success(t('premiumPlan.restored'))
         react('celebrate', 2400)

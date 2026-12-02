@@ -1,4 +1,6 @@
 import { atom, getDefaultStore } from 'jotai'
+import { trackAnalyticsEvent } from '~helpers/analytics'
+import type { AssistantSource } from '~helpers/analyticsCore'
 import type { ReadingContext } from './conversations'
 
 /**
@@ -21,13 +23,17 @@ export const requestAssistantConversation = (
   context: ReadingContext,
   title: string,
   question?: string
-) =>
+) => {
+  void trackAnalyticsEvent('assistant_opened', {
+    source: (question ? `${context.kind}_follow_up` : context.kind) as AssistantSource,
+  })
   getDefaultStore().set(assistantLaunchAtom, {
     context,
     title,
     ...(question ? { question } : {}),
     requestedAt: Date.now(),
   })
+}
 
 /** A request older than this is dropped: the reader has moved on. */
 export const LAUNCH_TTL_MS = 10_000

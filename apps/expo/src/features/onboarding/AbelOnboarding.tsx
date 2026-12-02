@@ -63,6 +63,7 @@ import {
   SCENE_SEVEN_REVEAL,
 } from './abel/scenes/SceneSevenReturnToVerse'
 import { createSceneFree, SCENE_FREE_STROBI } from './abel/scenes/SceneFree'
+import { trackOnboarding } from './workspace/trackOnboarding'
 import { createSceneThreeStrong, type StrongCardIndex } from './abel/scenes/SceneThreeStrong'
 import { createSceneTwoLexique, getSceneTwoNodeColor } from './abel/scenes/SceneTwoLexique'
 type AbelOnboardingProps = {
@@ -310,6 +311,10 @@ const AbelOnboarding = ({ completionMode = 'handoff', onComplete }: AbelOnboardi
   const navigationDirection = useSharedValue<1 | -1>(1)
   const [sceneViewportHeight, setSceneViewportHeight] = useState<number>()
   const currentScene = scenes[Math.min(sceneIndex, sceneCount - 1)]
+  // Each scene reached: where readers leave the onboarding tells which scene to rework.
+  useEffect(() => {
+    trackOnboarding({ flow: 'abel', step: currentScene.id })
+  }, [currentScene.id])
   const canGoBack = sceneIndex > 0
   // The last scene says what is free; its progress bar becomes « Commencer ».
   const isFinalScene = sceneIndex >= sceneCount - 1

@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import notifee, { EventType } from '@notifee/react-native'
 import { useRootNavigationState, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
@@ -33,7 +34,9 @@ const ReadingReminders = () => {
       const owner = getCurrentAuthUser()?.uid ?? ''
       if (!active || owner !== store.getState().user.id) return
       const destination = inbox.consume(owner)
-      if (destination) router.push(destination)
+      if (!destination) return
+      void trackAnalyticsEvent('reading_reminder_opened')
+      router.push(destination)
     }
     flush()
     if (Platform.OS === 'android') {

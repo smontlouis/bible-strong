@@ -4,6 +4,7 @@ import { useAtom, useSetAtom } from 'jotai/react'
 import { Platform } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { saveAssistantFeedback } from '~helpers/assistantFeedbackFirestore'
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import generateUUID from '~helpers/generateUUID'
 import useLogin from '~helpers/useLogin'
@@ -76,10 +77,20 @@ export function useAssistantFeedback() {
     /** Whether opinions can be given: they are kept with the account. */
     available: !!account,
     /** Completes the thumb given to an answer. */
-    comment: (answer: FeedbackAnswer, reasons: readonly string[], text: string) =>
-      write(answer.messageId, commentRecord(reasons, text, Date.now())),
+    comment: (answer: FeedbackAnswer, reasons: readonly string[], text: string) => {
+      // The reasons only: the comment stays with the account.
+      void trackAnalyticsEvent('assistant_feedback_given', {
+        kind: 'answer',
+        rating: 'down',
+        reason: reasons.join(',') || 'none',
+      })
+      write(answer.messageId, commentRecord(reasons, text, Date.now()))
+    },
     /** Sends an opinion on Strobi as a whole. */
-    sendGeneral: (text: string) => write(generateUUID(), generalRecord(text, environment())),
+    sendGeneral: (text: string) => {
+      void trackAnalyticsEvent('assistant_feedback_given', { kind: 'general' })
+      write(generateUUID(), generalRecord(text, environment()))
+    },
     openDraft: setDraft,
     /**
      * What assistant-ui's feedback buttons call (`adapters.feedback`): the thumb is kept, and a
@@ -91,6 +102,7 @@ export function useAssistantFeedback() {
         const rating: FeedbackRating = type === 'positive' ? 'up' : 'down'
         if (ratings[message.id] !== rating) {
           setRatings(rememberRating(ratings, message.id, rating))
+          void trackAnalyticsEvent('assistant_feedback_given', { kind: 'answer', rating })
           write(message.id, ratingRecord(answer, rating, environment(), message.id in ratings))
         }
         setDraft(rating === 'down' ? { kind: 'answer', answer, rating } : null)

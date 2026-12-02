@@ -202,7 +202,7 @@ export type MainStackProps = {
   DictionnaryDetail: DictionaryDetailScreenProps
   Login: undefined
   Support: undefined
-  Premium: undefined
+  Premium: { from?: string; door?: string } | undefined
   Strobi: { from?: string } | undefined
   ImportExport: undefined
   Backup: undefined

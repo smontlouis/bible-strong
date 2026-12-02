@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import type { DebugEntry, DebugSession } from './debug/trace'
 import ErrorState from './ErrorState.web'
 import { createPortal } from 'react-dom'
@@ -238,7 +239,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
   const offersPremium = signedIn && premium.kind === 'none' && premiumVisible
   const discoverPremium = () => {
     changeOpen(false)
-    router.push({ pathname: '/premium', params: { from: 'assistant' } })
+    router.push({ pathname: '/premium', params: { from: 'assistant', door: 'assistant_launcher' } })
   }
   const loginRef = useRef<HTMLButtonElement | null>(null)
   const scripted = useAtomValue(scriptedAnswersAtom)
@@ -511,6 +512,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
       <Modal.Root
         open={open}
         onOpenChange={value => {
+          if (value && !open) void trackAnalyticsEvent('assistant_opened', { source: 'launcher' })
           changeOpen(value)
         }}
         unstable_openOnRunStart={false}

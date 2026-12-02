@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
 import { Platform, StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -102,7 +103,9 @@ function GuestAssistant() {
         accessibilityLabel={t('assistant.modal.open')}
         hidden={open || covered}
         onPress={() => {
-          if (!open) router.push(ASSISTANT_PATH)
+          if (open) return
+          void trackAnalyticsEvent('assistant_opened', { source: 'launcher' })
+          router.push(ASSISTANT_PATH)
         }}
         onAsleepChange={setAsleep}
         onDragStart={() => setDragged(true)}
@@ -282,7 +285,9 @@ function AccountAssistant({ account }: { account: string }) {
         accessibilityLabel={t('assistant.modal.open')}
         hidden={open || covered}
         onPress={() => {
-          if (!open) router.push(ASSISTANT_PATH)
+          if (open) return
+          void trackAnalyticsEvent('assistant_opened', { source: 'launcher' })
+          router.push(ASSISTANT_PATH)
         }}
         onAsleepChange={setAvatarSleeping}
         onDragStart={() => setAvatarDragged(true)}
