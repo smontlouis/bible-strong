@@ -283,14 +283,15 @@ const host = async (args: string[]) => {
     (entry) => entry.id === recordingId
   );
   const template = hostedTemplate(MEDIA_ORIGIN, config.prefix);
+  // A recording may take other books from a publisher's host: only the hosted source must match.
+  const hostedSource = recording?.sources.find(
+    (source) => source.url === template
+  );
+  const hostedBooks = hostedSource?.books ?? recording?.books;
   const sameBooks =
-    JSON.stringify([...(recording?.books ?? [])].sort((a, b) => a - b)) ===
+    JSON.stringify([...(hostedBooks ?? [])].sort((a, b) => a - b)) ===
     JSON.stringify([...(config.covers ?? [])].sort((a, b) => a - b));
-  if (
-    !recording ||
-    !sameBooks ||
-    recording.sources.some((source) => source.url !== template)
-  )
+  if (!recording || !hostedSource || !sameBooks)
     throw new Error(
       `BIBLE_AUDIO_HOSTED_CATALOG: the catalog must name ${recordingId} with the address ${template} and the books of covers.`
     );

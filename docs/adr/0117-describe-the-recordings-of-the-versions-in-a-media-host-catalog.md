@@ -113,10 +113,21 @@ three by name, a whole testament as such, more by their count): « Proverbes et 
 be heard, « Seulement Proverbes et Jean » where it is greyed, so that a reader neither takes it for
 the whole Bible nor wonders why it is unavailable.
 
-TopChrétien's LSG (`lsg-topchretien`) is the same Trésor sonore reading, so `catalog-v2.json` no
+TopChrétien's LSG (`lsg-topchretien`) has the same Trésor sonore voices, so `catalog-v2.json` no
 longer names it. It stays in `catalog.json` only, through
 `apps/resource-studio/config/bible-audio-first-catalog-only.json`, so that the applications older
 than 28.2.8, which never hear Trésor sonore, keep a recording of the LSG.
+
+**Amendment, 2026-12-02.** Readers missed TopChrétien's LSG: much of its Old Testament has music
+under the voice, which Trésor sonore's files lack. A scan of every chapter (pauses under -45 dB)
+found music in every chapter of 33 books (Exodus, Leviticus, Deuteronomy to 2 Samuel, 1 Chronicles
+to Ezra, Esther to Malachi but Lamentations) and in none of the others (Genesis, Numbers, Kings,
+Nehemiah, Lamentations, the New Testament); Proverbs 1–30 is the same take as Trésor sonore's
+Proverbs with music. `lsg-tresorsonore-music` is therefore named « Version musicale » and covers
+those 33 books and John: Proverbs and John from the media host, the 32 others streamed from
+TopChrétien's addresses, all under Trésor sonore's mention since the voices are theirs. The id is
+kept, so a reader who chose the former recording keeps it. `host` checks only the source at the
+media host against `covers`.
 
 **A partial recording is heard through its own books.** While one plays, the chapter before and
 after, and the next one at the end of a chapter, stay among its books: Proverbs 31 is followed by
