@@ -73,6 +73,15 @@ export const syncPurchasesIdentity = async (userId: string | null): Promise<Prem
 }
 
 /**
+ * Tells RevenueCat the interface language of the account, which the Premium mails are written in
+ * (ADR-0124). RevenueCat sends only a changed attribute, so calling it on each start costs nothing.
+ */
+export const sharePurchasesLanguage = async (language: string): Promise<void> => {
+  if (!configuredUserId || !hasNativeModule()) return
+  await Purchases.setAttributes({ language })
+}
+
+/**
  * Leaves RevenueCat alone for an account that does not see Premium: the SDK is not set up for it,
  * and an account signed in before (a beta account on this device) is signed out of it.
  */

@@ -116,6 +116,12 @@ export const syncPurchasesIdentity = (userId: string | null): Promise<PremiumSta
 }
 
 /** An account that does not see Premium leaves RevenueCat alone: the SDK is closed. */
+/**
+ * RevenueCat's web SDK sets no customer attribute: on the Web and the desktop app, the Premium
+ * mails find the language from the account's Bibles (ADR-0124).
+ */
+export const sharePurchasesLanguage = async (_language: string): Promise<void> => {}
+
 export const releasePurchasesIdentity = async (): Promise<void> => {
   const next = identityQueue.then(closeSdk)
   identityQueue = next.catch(() => undefined)

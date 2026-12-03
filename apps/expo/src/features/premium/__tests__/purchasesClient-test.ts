@@ -9,6 +9,7 @@ import {
   resetPurchasesClientForTests,
   restorePremium,
   setPremiumListener,
+  sharePurchasesLanguage,
   syncPurchasesIdentity,
 } from '../purchasesClient'
 
@@ -37,6 +38,7 @@ jest.mock('react-native-purchases', () => ({
     addCustomerInfoUpdateListener: jest.fn(),
     getCustomerInfo: jest.fn(),
     logIn: jest.fn(),
+    setAttributes: jest.fn(() => Promise.resolve()),
     logOut: jest.fn(),
     isAnonymous: jest.fn(),
     purchasePackage: jest.fn(),
@@ -126,6 +128,21 @@ describe('the free trial of the offer', () => {
     sdk.getOfferings.mockResolvedValue(offerings as never)
     expect((await loadPremiumOffer()).annual?.trial).toEqual({ unit: 'day', count: 7 })
     expect(sdk.checkTrialOrIntroductoryPriceEligibility).not.toHaveBeenCalled()
+  })
+})
+
+describe('sharePurchasesLanguage', () => {
+  it('tells RevenueCat the language of a signed-in account', async () => {
+    sdk.getCustomerInfo.mockResolvedValue(freeInfo as never)
+    await syncPurchasesIdentity('uid-1')
+    await sharePurchasesLanguage('fr')
+    expect(sdk.setAttributes).toHaveBeenCalledWith({ language: 'fr' })
+  })
+
+  it('says nothing for an anonymous customer', async () => {
+    await syncPurchasesIdentity(null)
+    await sharePurchasesLanguage('en')
+    expect(sdk.setAttributes).not.toHaveBeenCalled()
   })
 })
 

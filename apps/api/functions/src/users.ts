@@ -1,6 +1,7 @@
 // Note: Auth triggers restent en v1 car v2 nécessite Identity Platform
 import * as functions from 'firebase-functions/v1'
 import * as admin from 'firebase-admin'
+import { EVENTS_COLLECTION, FEEDBACK_COLLECTION, MAIL_STATE_COLLECTION } from './premium-records'
 import { REVENUECAT_DELETION_SECRET, deleteRevenueCatCustomer } from './revenuecat'
 import { deleteStudyFiles } from './studyFiles'
 
@@ -55,6 +56,17 @@ export const deleteUser = functions
         await deleteDocumentTree(study.ref)
       }
     }
+
+    // The records of the Premium mails (ADR-0124): the questions sent, the events handled, the state.
+    for (const name of [FEEDBACK_COLLECTION, EVENTS_COLLECTION]) {
+      const owned = db.collection(name).where('uid', '==', user.uid).limit(100)
+      while (true) {
+        const page = await owned.get()
+        if (page.empty) break
+        for (const record of page.docs) await record.ref.delete()
+      }
+    }
+    await db.collection(MAIL_STATE_COLLECTION).doc(user.uid).delete()
 
     await deleteDocumentTree(userRef)
     console.log('Account data and owned studies deleted')

@@ -14,3 +14,4 @@ export { createUser, deleteUser } from './users'
 
 export { fetchOpenGraph } from './open-graph'
 export { createDesktopSignInToken } from './desktop-sign-in'
+export { revenuecatEvents, premiumFeedback } from './premium-mails'

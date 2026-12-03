@@ -5,12 +5,14 @@ import { setAnalyticsPerson } from '~helpers/analytics'
 
 import { useAssistantOpening } from '~helpers/assistantOpening'
 import useLogin from '~helpers/useLogin'
+import { getLanguage } from '~i18n'
 
 import { premiumStatusAtom } from './premiumStatus'
 import { premiumVisible } from './premiumVisibility'
 import {
   releasePurchasesIdentity,
   setPremiumListener,
+  sharePurchasesLanguage,
   syncPurchasesIdentity,
 } from './purchasesClient'
 
@@ -46,6 +48,12 @@ export const usePremiumIdentity = () => {
     syncPurchasesIdentity(userId)
       .then(status => {
         if (!cancelled) setStatus(status)
+        // The language of the Premium mails (ADR-0124).
+        if (userId) {
+          sharePurchasesLanguage(getLanguage()).catch(error =>
+            console.warn('[Premium] RevenueCat did not take the language', error)
+          )
+        }
       })
       .catch(error => {
         console.warn('[Premium] RevenueCat did not answer', error)

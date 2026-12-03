@@ -143,6 +143,20 @@ test('account deletion removes owned public and private studies, nested data and
   assert.deepEqual([...f.files].sort(), imageNames('other').sort())
 })
 
+test('account deletion removes the records of the Premium mails, and only the account’s', async () => {
+  const f = fixture([
+    ['users/alice', {}],
+    ['premium_mail/alice', { welcomeAt: 1 }],
+    ['premium_mail/bob', { welcomeAt: 1 }],
+    ['premium_feedback/q1', { uid: 'alice', reason: 'price' }],
+    ['premium_feedback/q2', { uid: 'bob', reason: 'usage' }],
+    ['revenuecat_events/e1', { uid: 'alice', type: 'INITIAL_PURCHASE' }],
+    ['revenuecat_events/e2', { uid: 'bob', type: 'INITIAL_PURCHASE' }],
+  ])
+  await f.users.deleteUser({ uid: 'alice' })
+  assert.deepEqual([...f.documents.keys()].sort(), ['premium_feedback/q2', 'premium_mail/bob', 'revenuecat_events/e2'])
+})
+
 test('deletion handles more than one page and a repeated Auth event', async () => {
   const entries = Array.from({ length: 505 }, (_, i) => [`studies/study-${i}`, { user: { id: 'alice' }, published: i % 2 === 0 }])
   const f = fixture(entries)

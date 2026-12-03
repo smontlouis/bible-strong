@@ -63,3 +63,11 @@ test('validates owner-scoped assistant conversations and terminal turns', async 
   assert.match(rules, /'pinnedContext'\n\s*\]\)/u)
   assert.match(rules, /request\.resource\.data\.pinnedContext is map/u)
 })
+
+test('keeps the Premium mails’ records to the server', async () => {
+  const rules = await readFile(rulesPath, 'utf8')
+  // No rule opens them: only the Admin SDK of revenuecatEvents and premiumFeedback reads and writes.
+  for (const collection of ['revenuecat_events', 'premium_mail', 'premium_feedback']) {
+    assert.doesNotMatch(rules, new RegExp(`match /${collection}[/{]`, 'u'), collection)
+  }
+})

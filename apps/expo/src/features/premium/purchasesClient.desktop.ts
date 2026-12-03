@@ -18,6 +18,7 @@ export {
   resetPurchasesClientForTests,
   restorePremium,
   setPremiumListener,
+  sharePurchasesLanguage,
   syncPurchasesIdentity,
 } from './purchasesClient.web'
 

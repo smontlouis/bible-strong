@@ -40,6 +40,7 @@ import { Route as FrPolitiqueDeConfidentialiteRouteImport } from './routes/fr.po
 import { Route as FrPrivacyPolicyRouteImport } from './routes/fr.privacy-policy'
 import { Route as FrStrobiRouteImport } from './routes/fr.strobi'
 import { Route as NaveLanguageRouteImport } from './routes/nave.$language'
+import { Route as PremiumFeedbackRouteImport } from './routes/premium.feedback'
 import { Route as ShareCardSplatRouteImport } from './routes/share-card.$'
 import { Route as SitemapsNameRouteImport } from './routes/sitemaps.$name'
 import { Route as StrongCodeRouteImport } from './routes/strong.$code'
@@ -50,6 +51,7 @@ import { Route as AtlasLanguageCardsRouteImport } from './routes/atlas.$language
 import { Route as CommentaryLanguageResourceRouteImport } from './routes/commentary.$language_.$resource'
 import { Route as DictionaryLanguageWorkRouteImport } from './routes/dictionary.$language_.$work'
 import { Route as DownloadLatestFileRouteImport } from './routes/download_.latest.$file'
+import { Route as FrPremiumFeedbackRouteImport } from './routes/fr.premium.feedback'
 import { Route as FrStudiesIdRouteImport } from './routes/fr.studies.$id'
 import { Route as NaveLanguageTopicRouteImport } from './routes/nave.$language_.$topic'
 import { Route as StrongLanguageCodeRouteImport } from './routes/strong.$language.$code'
@@ -227,6 +229,11 @@ const NaveLanguageRoute = NaveLanguageRouteImport.update({
   path: '/nave/$language',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PremiumFeedbackRoute = PremiumFeedbackRouteImport.update({
+  id: '/premium/feedback',
+  path: '/premium/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShareCardSplatRoute = ShareCardSplatRouteImport.update({
   id: '/share-card/$',
   path: '/share-card/$',
@@ -276,6 +283,11 @@ const DictionaryLanguageWorkRoute = DictionaryLanguageWorkRouteImport.update({
 const DownloadLatestFileRoute = DownloadLatestFileRouteImport.update({
   id: '/download_/latest/$file',
   path: '/download/latest/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FrPremiumFeedbackRoute = FrPremiumFeedbackRouteImport.update({
+  id: '/fr/premium/feedback',
+  path: '/fr/premium/feedback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FrStudiesIdRoute = FrStudiesIdRouteImport.update({
@@ -403,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/fr/privacy-policy': typeof FrPrivacyPolicyRoute
   '/fr/strobi': typeof FrStrobiRoute
   '/nave/$language': typeof NaveLanguageRoute
+  '/premium/feedback': typeof PremiumFeedbackRoute
   '/share-card/$': typeof ShareCardSplatRoute
   '/sitemaps/$name': typeof SitemapsNameRoute
   '/strong/$code': typeof StrongCodeRoute
@@ -415,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/commentary/$language/$resource': typeof CommentaryLanguageResourceRoute
   '/dictionary/$language/$work': typeof DictionaryLanguageWorkRoute
   '/download/latest/$file': typeof DownloadLatestFileRoute
+  '/fr/premium/feedback': typeof FrPremiumFeedbackRoute
   '/fr/studies/$id': typeof FrStudiesIdRoute
   '/nave/$language/$topic': typeof NaveLanguageTopicRoute
   '/strong/$language/$code': typeof StrongLanguageCodeRoute
@@ -463,6 +477,7 @@ export interface FileRoutesByTo {
   '/fr/privacy-policy': typeof FrPrivacyPolicyRoute
   '/fr/strobi': typeof FrStrobiRoute
   '/nave/$language': typeof NaveLanguageRoute
+  '/premium/feedback': typeof PremiumFeedbackRoute
   '/share-card/$': typeof ShareCardSplatRoute
   '/sitemaps/$name': typeof SitemapsNameRoute
   '/strong/$code': typeof StrongCodeRoute
@@ -474,6 +489,7 @@ export interface FileRoutesByTo {
   '/commentary/$language/$resource': typeof CommentaryLanguageResourceRoute
   '/dictionary/$language/$work': typeof DictionaryLanguageWorkRoute
   '/download/latest/$file': typeof DownloadLatestFileRoute
+  '/fr/premium/feedback': typeof FrPremiumFeedbackRoute
   '/fr/studies/$id': typeof FrStudiesIdRoute
   '/nave/$language/$topic': typeof NaveLanguageTopicRoute
   '/strong/$language/$code': typeof StrongLanguageCodeRoute
@@ -523,6 +539,7 @@ export interface FileRoutesById {
   '/fr/privacy-policy': typeof FrPrivacyPolicyRoute
   '/fr/strobi': typeof FrStrobiRoute
   '/nave/$language': typeof NaveLanguageRoute
+  '/premium/feedback': typeof PremiumFeedbackRoute
   '/share-card/$': typeof ShareCardSplatRoute
   '/sitemaps/$name': typeof SitemapsNameRoute
   '/strong/$code': typeof StrongCodeRoute
@@ -535,6 +552,7 @@ export interface FileRoutesById {
   '/commentary/$language_/$resource': typeof CommentaryLanguageResourceRoute
   '/dictionary/$language_/$work': typeof DictionaryLanguageWorkRoute
   '/download_/latest/$file': typeof DownloadLatestFileRoute
+  '/fr/premium/feedback': typeof FrPremiumFeedbackRoute
   '/fr/studies/$id': typeof FrStudiesIdRoute
   '/nave/$language_/$topic': typeof NaveLanguageTopicRoute
   '/strong/$language/$code': typeof StrongLanguageCodeRoute
@@ -585,6 +603,7 @@ export interface FileRouteTypes {
     | '/fr/privacy-policy'
     | '/fr/strobi'
     | '/nave/$language'
+    | '/premium/feedback'
     | '/share-card/$'
     | '/sitemaps/$name'
     | '/strong/$code'
@@ -597,6 +616,7 @@ export interface FileRouteTypes {
     | '/commentary/$language/$resource'
     | '/dictionary/$language/$work'
     | '/download/latest/$file'
+    | '/fr/premium/feedback'
     | '/fr/studies/$id'
     | '/nave/$language/$topic'
     | '/strong/$language/$code'
@@ -645,6 +665,7 @@ export interface FileRouteTypes {
     | '/fr/privacy-policy'
     | '/fr/strobi'
     | '/nave/$language'
+    | '/premium/feedback'
     | '/share-card/$'
     | '/sitemaps/$name'
     | '/strong/$code'
@@ -656,6 +677,7 @@ export interface FileRouteTypes {
     | '/commentary/$language/$resource'
     | '/dictionary/$language/$work'
     | '/download/latest/$file'
+    | '/fr/premium/feedback'
     | '/fr/studies/$id'
     | '/nave/$language/$topic'
     | '/strong/$language/$code'
@@ -704,6 +726,7 @@ export interface FileRouteTypes {
     | '/fr/privacy-policy'
     | '/fr/strobi'
     | '/nave/$language'
+    | '/premium/feedback'
     | '/share-card/$'
     | '/sitemaps/$name'
     | '/strong/$code'
@@ -716,6 +739,7 @@ export interface FileRouteTypes {
     | '/commentary/$language_/$resource'
     | '/dictionary/$language_/$work'
     | '/download_/latest/$file'
+    | '/fr/premium/feedback'
     | '/fr/studies/$id'
     | '/nave/$language_/$topic'
     | '/strong/$language/$code'
@@ -765,6 +789,7 @@ export interface RootRouteChildren {
   FrPrivacyPolicyRoute: typeof FrPrivacyPolicyRoute
   FrStrobiRoute: typeof FrStrobiRoute
   NaveLanguageRoute: typeof NaveLanguageRoute
+  PremiumFeedbackRoute: typeof PremiumFeedbackRoute
   ShareCardSplatRoute: typeof ShareCardSplatRoute
   SitemapsNameRoute: typeof SitemapsNameRoute
   StrongCodeRoute: typeof StrongCodeRoute
@@ -777,6 +802,7 @@ export interface RootRouteChildren {
   CommentaryLanguageResourceRoute: typeof CommentaryLanguageResourceRoute
   DictionaryLanguageWorkRoute: typeof DictionaryLanguageWorkRoute
   DownloadLatestFileRoute: typeof DownloadLatestFileRoute
+  FrPremiumFeedbackRoute: typeof FrPremiumFeedbackRoute
   FrStudiesIdRoute: typeof FrStudiesIdRoute
   NaveLanguageTopicRoute: typeof NaveLanguageTopicRoute
   StrongLanguageCodeRoute: typeof StrongLanguageCodeRoute
@@ -1013,6 +1039,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NaveLanguageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/premium/feedback': {
+      id: '/premium/feedback'
+      path: '/premium/feedback'
+      fullPath: '/premium/feedback'
+      preLoaderRoute: typeof PremiumFeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/share-card/$': {
       id: '/share-card/$'
       path: '/share-card/$'
@@ -1081,6 +1114,13 @@ declare module '@tanstack/react-router' {
       path: '/download/latest/$file'
       fullPath: '/download/latest/$file'
       preLoaderRoute: typeof DownloadLatestFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fr/premium/feedback': {
+      id: '/fr/premium/feedback'
+      path: '/fr/premium/feedback'
+      fullPath: '/fr/premium/feedback'
+      preLoaderRoute: typeof FrPremiumFeedbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fr/studies/$id': {
@@ -1249,6 +1289,7 @@ const rootRouteChildren: RootRouteChildren = {
   FrPrivacyPolicyRoute: FrPrivacyPolicyRoute,
   FrStrobiRoute: FrStrobiRoute,
   NaveLanguageRoute: NaveLanguageRoute,
+  PremiumFeedbackRoute: PremiumFeedbackRoute,
   ShareCardSplatRoute: ShareCardSplatRoute,
   SitemapsNameRoute: SitemapsNameRoute,
   StrongCodeRoute: StrongCodeRoute,
@@ -1261,6 +1302,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommentaryLanguageResourceRoute: CommentaryLanguageResourceRoute,
   DictionaryLanguageWorkRoute: DictionaryLanguageWorkRoute,
   DownloadLatestFileRoute: DownloadLatestFileRoute,
+  FrPremiumFeedbackRoute: FrPremiumFeedbackRoute,
   FrStudiesIdRoute: FrStudiesIdRoute,
   NaveLanguageTopicRoute: NaveLanguageTopicRoute,
   StrongLanguageCodeRoute: StrongLanguageCodeRoute,

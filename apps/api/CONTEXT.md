@@ -11,3 +11,11 @@ _Avoid_: Resource route, client helper
 **Account-owned operation**:
 An Application function whose result or side effect belongs to one authenticated account.
 _Avoid_: Public resource operation
+
+**Premium mail**:
+A mail the Application API sends when a reader starts Premium (the welcome) or stops it (the question), on an event of RevenueCat (ADR-0124).
+_Avoid_: Newsletter, campaign
+
+**Cancellation question**:
+The Premium mail that asks a reader why they stopped a trial or a subscription; its answer is recorded from a page of the public site.
+_Avoid_: Churn survey
