@@ -152,9 +152,11 @@ test('account deletion removes the records of the Premium mails, and only the ac
     ['premium_feedback/q2', { uid: 'bob', reason: 'usage' }],
     ['revenuecat_events/e1', { uid: 'alice', type: 'INITIAL_PURCHASE' }],
     ['revenuecat_events/e2', { uid: 'bob', type: 'INITIAL_PURCHASE' }],
+    ['account_welcome/alice', { uid: 'alice', createdAt: 1 }],
+    ['account_welcome/bob', { uid: 'bob', createdAt: 1 }],
   ])
   await f.users.deleteUser({ uid: 'alice' })
-  assert.deepEqual([...f.documents.keys()].sort(), ['premium_feedback/q2', 'premium_mail/bob', 'revenuecat_events/e2'])
+  assert.deepEqual([...f.documents.keys()].sort(), ['account_welcome/bob', 'premium_feedback/q2', 'premium_mail/bob', 'revenuecat_events/e2'])
 })
 
 test('deletion handles more than one page and a repeated Auth event', async () => {

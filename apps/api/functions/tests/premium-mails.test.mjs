@@ -178,7 +178,30 @@ function fakeFirestore() {
       col(name).delete(id)
     },
   })
-  return { collections, firestore: () => ({ collection: name => ({ doc: id => doc(name, id) }) }) }
+  // Enough of a query for the functions under test: where (==, <=, >=), orderBy, limit.
+  const query = (name, filters = [], order = null, max = Infinity) => ({
+    where: (field, op, value) => query(name, [...filters, { field, op, value }], order, max),
+    orderBy: field => query(name, filters, field, max),
+    limit: count => query(name, filters, order, count),
+    get: async () => {
+      const value = (id, data, field) => (field === '__name__' ? id : data[field])
+      let rows = [...col(name)].filter(([id, data]) =>
+        filters.every(({ field, op, value: wanted }) => {
+          const got = value(id, data, field)
+          return op === '==' ? got === wanted : op === '<=' ? got <= wanted : got >= wanted
+        })
+      )
+      if (order) rows.sort((a, b) => (value(a[0], a[1], order) < value(b[0], b[1], order) ? -1 : 1))
+      rows = rows.slice(0, max)
+      return { empty: rows.length === 0, docs: rows.map(([id, data]) => ({ id, ref: doc(name, id), data: () => data })) }
+    },
+  })
+  const firestore = () => ({
+    collection: name => ({ doc: id => doc(name, id), ...query(name) }),
+    runTransaction: async fn => fn({ get: ref => ref.get(), set: (ref, data, options) => ref.set(data, options) }),
+  })
+  firestore.FieldPath = { documentId: () => '__name__' }
+  return { collections, firestore }
 }
 
 const response = () => {
@@ -192,9 +215,11 @@ const response = () => {
 function setup({ users = { 'uid-1': { email: 'reader@example.com', displayName: 'Reader' } }, send } = {}) {
   const store = fakeFirestore()
   const sent = []
+  const firestore = () => store.firestore()
+  firestore.FieldPath = { documentId: () => '__name__' }
   const admin = {
     // Read at each call, so that a test can swap the database.
-    firestore: () => store.firestore(),
+    firestore,
     auth: () => ({
       getUser: async uid => {
         if (!users[uid]) throw new Error('no user')
@@ -210,8 +235,16 @@ function setup({ users = { 'uid-1': { email: 'reader@example.com', displayName: 
     if (send) return send(body)
     return new Response(JSON.stringify({ messageId: 'm1' }), { status: 201 })
   }
-  const module = load('premium-mails', { 'firebase-functions/v2/https': functionsMock, 'firebase-admin': admin })
-  return { ...module, store, sent }
+  const mocks = {
+    'firebase-functions/v2/https': functionsMock,
+    'firebase-functions/v2/scheduler': { onSchedule: (options, handler) => Object.assign(handler, { options }) },
+    'firebase-functions/v1': { auth: { user: () => ({ onCreate: handler => handler }) } },
+    'firebase-admin': admin,
+  }
+  const cache = new Map()
+  const module = load('premium-mails', mocks, cache)
+  const welcome = load('account-welcome', mocks, cache)
+  return { ...module, ...welcome, store, sent }
 }
 
 const post = (handler, body, authorization = 'Bearer secret') => {
@@ -348,6 +381,7 @@ test('a mail already sent is never sent again, even when its record fails', asyn
   store.firestore = () => {
     const db = realFirestore()
     return {
+      runTransaction: db.runTransaction,
       collection: name => {
         const collection = db.collection(name)
         if (name !== 'premium_mail') return collection
@@ -366,4 +400,121 @@ test('a mail already sent is never sent again, even when its record fails', asyn
   assert.equal(sent.length, 1)
   // The event stays recorded: RevenueCat is not asked to send it again.
   assert.equal(store.collections.get('revenuecat_events').size, 1)
+})
+
+
+// --- the daily cap ----------------------------------------------------------------------------
+
+test('the day’s count stops each kind at its cap and records what it skipped', async () => {
+  const { reserveMail, releaseMail, DAILY_CAPS, mailDay } = load('email/quota')
+  const store = fakeFirestore()
+  const db = store.firestore()
+  const now = Date.UTC(2026, 11, 3, 23, 30)
+  store.collections.set('mail_quota', new Map([[mailDay(now), { sent: DAILY_CAPS['account-welcome'] - 1 }]]))
+  assert.equal(await reserveMail(db, 'account-welcome', now), true)
+  assert.equal(await reserveMail(db, 'account-welcome', now), false)
+  // The Premium mails keep their place above the welcome's cap.
+  assert.equal(await reserveMail(db, 'premium-welcome', now), true)
+  const day = store.collections.get('mail_quota').get(mailDay(now))
+  assert.equal(day.sent, DAILY_CAPS['account-welcome'] + 1)
+  assert.deepEqual(day.skipped, { 'account-welcome': 1 })
+  await releaseMail(db, 'premium-welcome', now)
+  assert.equal(store.collections.get('mail_quota').get(mailDay(now)).sent, DAILY_CAPS['account-welcome'])
+  assert.equal(mailDay(now), '2026-12-03')
+})
+
+test('a Premium mail over the day’s cap is skipped, not retried', async () => {
+  const { revenuecatEvents, store, sent } = setup()
+  const { mailDay } = load('email/quota')
+  store.collections.set('mail_quota', new Map([[mailDay(Date.now()), { sent: 300 }]]))
+  const res = await post(revenuecatEvents, purchase())
+  assert.equal(res.statusCode, 200)
+  assert.equal(res.body.ignored, 'over daily quota')
+  assert.equal(sent.length, 0)
+})
+
+// --- the welcome of a new account ---------------------------------------------------------------
+
+test('the welcome of a new account follows the content rules', () => {
+  const { renderAccountWelcome } = load('email/accountMail')
+  const emoji = /\p{Extended_Pictographic}/u
+  for (const language of ['fr', 'en']) {
+    const mail = renderAccountWelcome({ language })
+    assert.ok(!emoji.test(mail.subject + mail.text))
+    assert.ok(!(mail.subject + mail.text).includes('!'))
+    assert.ok(Buffer.byteLength(mail.html) < 100 * 1024)
+    for (const image of ['lexicon', 'compare', 'dictionary', 'references', 'themes', 'commentaries']) {
+      assert.ok(mail.html.includes(`/email/${image}.jpg`), image)
+    }
+  }
+})
+
+test('new accounts are welcomed an hour later, once, and never past the cap', async () => {
+  const users = {
+    'new-1': { email: 'one@example.com' },
+    'new-2': { email: 'two@example.com' },
+    'fresh': { email: 'fresh@example.com' },
+    'trial': { email: 'trial@example.com' },
+  }
+  const { queueAccountWelcome, sendDueWelcomes, store, sent } = setup({ users })
+  const now = Date.now()
+  for (const uid of Object.keys(users)) await queueAccountWelcome({ uid, email: users[uid].email })
+  const queue = store.collections.get('account_welcome')
+  for (const uid of ['new-1', 'new-2', 'trial']) queue.get(uid).createdAt = now - 2 * 60 * 60 * 1000
+  // Started a Premium trial meanwhile: its welcome is the Premium one.
+  store.collections.set('premium_mail', new Map([['trial', { welcomeAt: now - 1000 }]]))
+  store.collections.set('users', new Map([['new-2', { bible: { settings: { defaultBibleVersion: 'KJV' } } }]]))
+
+  const counts = await sendDueWelcomes(now)
+  assert.deepEqual(counts, { sent: 2, skipped: 1, 'over quota': 0, failed: 0 })
+  assert.deepEqual(sent.map(mail => mail.body.to[0].email).sort(), ['one@example.com', 'two@example.com'])
+  assert.equal(sent.find(mail => mail.body.to[0].email === 'two@example.com').body.subject, 'Welcome to Bible Strong')
+  assert.deepEqual([...queue.keys()], ['fresh'])
+  assert.ok(store.collections.get('premium_mail').get('new-1').accountWelcomeAt)
+
+  // The next run, the cap reached: the last one is dropped, not kept for later.
+  queue.get('fresh').createdAt = now - 2 * 60 * 60 * 1000
+  const { mailDay } = load('email/quota')
+  store.collections.set('mail_quota', new Map([[mailDay(now), { sent: 250 }]]))
+  const later = await sendDueWelcomes(now)
+  assert.equal(later['over quota'], 1)
+  assert.equal(queue.size, 0)
+  assert.equal(sent.length, 2)
+})
+
+test('a welcome that fails to send waits for the next run, three times at most', async () => {
+  const { queueAccountWelcome, sendDueWelcomes, store } = setup({
+    users: { 'new-1': { email: 'one@example.com' } },
+    send: () => new Response('down', { status: 503 }),
+  })
+  await queueAccountWelcome({ uid: 'new-1', email: 'one@example.com' })
+  const queue = store.collections.get('account_welcome')
+  queue.get('new-1').createdAt = Date.now() - 2 * 60 * 60 * 1000
+  for (let run = 0; run < 3; run++) await sendDueWelcomes()
+  assert.equal(queue.get('new-1').attempts, 3)
+  // Its place in the day's count was given back each time.
+  const { mailDay } = load('email/quota')
+  assert.equal(store.collections.get('mail_quota').get(mailDay(Date.now())).sent, 0)
+  await sendDueWelcomes()
+  assert.equal(queue.size, 0)
+})
+
+test('the month’s report is sent only when mails were skipped', async () => {
+  const { readLastMonth, renderQuotaReport, store } = setup()
+  store.collections.set(
+    'mail_quota',
+    new Map([
+      ['2026-11-30', { sent: 120, byKind: { 'account-welcome': 120 } }],
+      ['2026-12-01', { sent: 290, byKind: { 'account-welcome': 250, 'premium-welcome': 40 }, skipped: { 'account-welcome': 26 } }],
+      ['2026-12-02', { sent: 200, byKind: {} }],
+      ['2027-01-01', { sent: 5, byKind: {} }],
+    ])
+  )
+  const december = await readLastMonth(Date.UTC(2027, 0, 1, 8))
+  assert.equal(december.month, '2026-12')
+  assert.deepEqual(december.days.map(day => day.day), ['2026-12-01', '2026-12-02'])
+  const report = renderQuotaReport(december)
+  assert.ok(report.subject.includes('2026-12'))
+  assert.ok(report.text.includes('316'))
+  assert.equal(renderQuotaReport(await readLastMonth(Date.UTC(2026, 11, 1, 8))), null)
 })

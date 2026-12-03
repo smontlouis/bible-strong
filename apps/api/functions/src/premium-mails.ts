@@ -4,6 +4,7 @@ import { onRequest } from 'firebase-functions/v2/https'
 import { BREVO_SECRET, MailRejected, sendMail } from './email/brevo'
 import { CANCELLATION_REASONS, type CancellationReason, type Store } from './email/copy'
 import { resolveLanguage } from './email/language'
+import { releaseMail, reserveMail, type MailKind } from './email/quota'
 import { FEEDBACK_PAGE, renderCancellation, renderWelcome } from './email/premiumMails'
 import { EVENTS_COLLECTION, FEEDBACK_COLLECTION, MAIL_STATE_COLLECTION } from './premium-records'
 
@@ -129,6 +130,7 @@ export const revenuecatEvents = onRequest(
 
     let feedbackRef: { delete: () => Promise<unknown> } | null = null
     let sent = false
+    let reserved: MailKind | null = null
     try {
       let user: { email?: string; displayName?: string } | undefined
       try {
@@ -162,6 +164,15 @@ export const revenuecatEvents = onRequest(
           return
         }
       }
+
+      // Brevo's daily allowance (ADR-0125): past the cap, the mail is skipped, not retried.
+      const kind: MailKind = decision.kind === 'welcome' ? 'premium-welcome' : 'premium-cancellation'
+      if (!(await reserveMail(db, kind, now))) {
+        await eventRef.set({ outcome: 'over daily quota' }, { merge: true })
+        res.status(200).json({ ignored: 'over daily quota' })
+        return
+      }
+      reserved = kind
 
       const userDoc = (await db.collection('users').doc(uid).get()).data()
       const language = resolveLanguage(event.subscriber_attributes?.language?.value, userDoc, event.country_code)
@@ -214,9 +225,14 @@ export const revenuecatEvents = onRequest(
         res.status(200).json({ ignored: 'mail refused' })
         return
       }
-      // Let RevenueCat retry: forget the event and the question that was not sent.
+      // Let RevenueCat retry: forget the event, its place in the day's count and the question
+      // that was not sent.
       console.error('revenuecatEvents failed', event.id, error)
-      await Promise.allSettled([eventRef.delete(), feedbackRef?.delete()])
+      await Promise.allSettled([
+        eventRef.delete(),
+        feedbackRef?.delete(),
+        reserved ? releaseMail(db, reserved) : undefined,
+      ])
       res.status(500).json({ error: 'failed' })
     }
   }

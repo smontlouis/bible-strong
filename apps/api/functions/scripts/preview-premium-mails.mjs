@@ -1,4 +1,4 @@
-// Writes every Premium mail as an HTML file to look at, with the images read from the site's
+// Writes every mail to readers (Premium, new account) as an HTML file to look at, with the images read from the site's
 // public folder instead of bible-strong.app. Run `yarn build` first.
 //   node scripts/preview-premium-mails.mjs [output folder]
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -11,6 +11,7 @@ const require = createRequire(import.meta.url)
 const here = path.dirname(fileURLToPath(import.meta.url))
 const { renderWelcome, renderCancellation } = require('../lib/email/premiumMails.js')
 const { ASSET_BASE } = require('../lib/email/layout.js')
+const { renderAccountWelcome } = require('../lib/email/accountMail.js')
 
 const out = path.resolve(process.argv[2] ?? path.join(os.tmpdir(), 'bible-strong-mail-previews'))
 mkdirSync(out, { recursive: true })
@@ -20,6 +21,7 @@ const feedbackUrl = language => `https://bible-strong.app${language === 'fr' ? '
 
 const mails = []
 for (const language of ['fr', 'en']) {
+  mails.push([`account-welcome-${language}`, renderAccountWelcome({ language })])
   mails.push([`welcome-trial-${language}`, renderWelcome({ language, trialEndsAt: trialEnd, store: 'app-store' })])
   mails.push([`welcome-paid-${language}`, renderWelcome({ language, trialEndsAt: null, store: 'play-store' })])
   mails.push([`cancel-trial-${language}`, renderCancellation({ language, trial: true, endsAt: trialEnd, feedbackUrl: feedbackUrl(language) })])

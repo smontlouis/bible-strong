@@ -19,3 +19,11 @@ _Avoid_: Newsletter, campaign
 **Cancellation question**:
 The Premium mail that asks a reader why they stopped a trial or a subscription; its answer is recorded from a page of the public site.
 _Avoid_: Churn survey
+
+**Account welcome**:
+The mail a new account receives an hour after its creation, within the day's mail cap (ADR-0125).
+_Avoid_: Onboarding mail, newsletter
+
+**Daily mail cap**:
+The number of mails the Application API sends in a day, counted against Brevo's allowance; past it, a mail is skipped and counted.
+_Avoid_: Rate limit
