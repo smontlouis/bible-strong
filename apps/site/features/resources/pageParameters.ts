@@ -20,6 +20,9 @@ const READ_PARAMETERS: readonly { path: RegExp; names: readonly string[] }[] = [
   { path: /^\/dictionary\/[^/]+\/(?!term\/)[^/]+\/[^/]+$/u, names: ['page'] },
   // `?p=audibible`: the donation page as the Audibible application opens it.
   { path: /^\/(?:fr\/)?give$/u, names: ['p'] },
+  // `?id=…&reason=price`: the question sent after a reader stops Premium (ADR-0124). Never kept:
+  // the route answers `no-store`.
+  { path: /^\/(?:fr\/)?premium\/feedback$/u, names: ['id', 'reason', 'unsubscribe'] },
 ]
 
 /**

@@ -16,6 +16,8 @@ describe('Parameters a page reads', () => {
     '/dictionary/fr/westphal/a?page=3',
     '/give?p=audibible',
     '/fr/give?p=audibible',
+    '/premium/feedback?id=AAAAAAAAAAAAAAAAAAAAAA&reason=price',
+    '/fr/premium/feedback?id=AAAAAAAAAAAAAAAAAAAAAA&unsubscribe=1',
   ])('leaves %s where it is', address => {
     expect(moved(address)).toBeUndefined()
   })
