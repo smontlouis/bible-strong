@@ -104,7 +104,7 @@ address by chapter, so Bible Strong hosts them:
 
 The Trésor sonore recording (`lsg-tresorsonore`) is read by Jean-Micaël Saltzmann (Old Testament but
 Genesis; Proverbs and John in their versions without music) and Alain Moreau (Genesis, the New
-Testament but John). It comes first among the recordings of the LSG. The takes with music of
+Testament but John). It came first among the recordings of the LSG until 2026-12-03. The takes with music of
 Proverbs (Alain Moreau) and John (Jean-Micaël Saltzmann) make a second, partial recording,
 `lsg-tresorsonore-music`, with `books`; `host` takes a partial recording through `covers`.
 
@@ -128,6 +128,20 @@ those 33 books and John: Proverbs and John from the media host, the 32 others st
 TopChrétien's addresses, all under Trésor sonore's mention since the voices are theirs. The id is
 kept, so a reader who chose the former recording keeps it. `host` checks only the source at the
 media host against `covers`.
+
+**Amendment, 2026-12-03: the « Version classique ».** The scan of 2026-12-02 was wrong: what
+filled the pauses of most books was the low rumble (under 150 Hz) and hiss of TopChrétien's old
+masters, not music, and a reader heard crackle where « Version musicale » promised music. A second
+scan of every chapter (first 150 s, pauses only, level between 250 and 3,000 Hz and spectral peaks
+held from frame to frame) finds music in the 150 Psalms and the 31 Proverbs only; spectrograms of
+the borderline chapters (Exodus 1, Ruth 1 and 4, Leviticus 23, 1 Samuel 7, Daniel 1) show rumble
+without a held note. What readers missed was TopChrétien's LSG as they knew it, so
+`lsg-tresorsonore-music` becomes « Version classique » (« Classic version »): the 66 books from
+TopChrétien's addresses as `lsg-topchretien` streamed them, but Proverbs and John from Trésor
+sonore's takes with music at the media host. Its `music` lists the chapters of Psalms, Proverbs and
+John, so the player offers its own music everywhere else. It comes first among the recordings of
+the LSG, so a reader who never chose one hears it again; a reader who chose Trésor sonore keeps it.
+The id is kept, for the readers' choices and for Trésor sonore's yearly figures.
 
 **A partial recording is heard through its own books.** While one plays, the chapter before and
 after, and the next one at the end of a chapter, stay among its books: Proverbs 31 is followed by
