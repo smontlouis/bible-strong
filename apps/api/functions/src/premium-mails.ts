@@ -16,7 +16,11 @@ const admin = require('firebase-admin')
  * site through `premiumFeedback`.
  */
 
-/** Value RevenueCat sends in the Authorization header (`firebase functions:secrets:set`). */
+/**
+ * Value RevenueCat sends in the Authorization header (`firebase functions:secrets:set`). It must not
+ * start with « Bearer »: Google's front end then checks it as a Google identity token and answers
+ * 401 before the function runs. It is « Token <random> ».
+ */
 export const WEBHOOK_SECRET = 'REVENUECAT_WEBHOOK_AUTH'
 
 

@@ -16,7 +16,8 @@ The studio sends its mails through Brevo since 2026-12-02 (the donors' thank-you
 ## Decision
 
 - **RevenueCat posts its events to `revenuecatEvents`**, an HTTP Firebase function of the
-  Application API, with a shared secret in the Authorization header (`REVENUECAT_WEBHOOK_AUTH`).
+  Application API, with a shared secret in the Authorization header (`REVENUECAT_WEBHOOK_AUTH`, « Token … »: a value
+  starting with « Bearer » is checked by Google's front end as an identity token and refused).
 - **Two mails, nothing else.** `INITIAL_PURCHASE` welcomes the reader, with a variant for a free
   trial (its end date and where to cancel). `CANCELLATION` with `cancel_reason` `UNSUBSCRIBE` asks
   why the reader stopped. No reminder before a trial ends (decided 2026-12-03). The function
