@@ -1,5 +1,6 @@
-// The language of a reader's mails. The app sends its interface language to RevenueCat as the
-// `language` attribute; before that, the Bibles the reader opens tell it, then the store's country.
+// The language of a reader's mails: the interface language the app writes in the account
+// (`users/{uid}.language`, ADR-0125) or gives RevenueCat (its `language` attribute); before an app
+// that does, the Bibles the reader opens tell it, then the store's country.
 
 import type { MailLanguage } from './copy'
 
@@ -9,7 +10,7 @@ const ENGLISH_COUNTRIES = new Set([
   'US', 'GB', 'IE', 'AU', 'NZ', 'ZA', 'NG', 'GH', 'KE', 'UG', 'TZ', 'ZM', 'ZW', 'SG', 'PH', 'IN', 'JM', 'TT',
 ])
 
-type UserDoc = { bible?: { settings?: { defaultBibleVersion?: string }; history?: Record<string, { version?: string }> | { version?: string }[] } }
+type UserDoc = { language?: unknown; bible?: { settings?: { defaultBibleVersion?: string }; history?: Record<string, { version?: string }> | { version?: string }[] } }
 
 export const languageFromAttribute = (value: unknown): MailLanguage | null => {
   if (typeof value !== 'string') return null
@@ -34,4 +35,7 @@ export const languageFromCountry = (country: unknown): MailLanguage =>
   typeof country === 'string' && ENGLISH_COUNTRIES.has(country.toUpperCase()) ? 'en' : 'fr'
 
 export const resolveLanguage = (attribute: unknown, user: UserDoc | undefined, country: unknown): MailLanguage =>
-  languageFromAttribute(attribute) ?? languageFromBibles(user) ?? languageFromCountry(country)
+  languageFromAttribute(user?.language) ??
+  languageFromAttribute(attribute) ??
+  languageFromBibles(user) ??
+  languageFromCountry(country)

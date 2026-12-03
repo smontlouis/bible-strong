@@ -20,6 +20,7 @@ import { useStudyLinksOfflineCopy } from '~features/resources/useStudyLinksOffli
 import { useBookIntroductionsOfflineCopy } from '~features/resources/useBookIntroductionsOfflineCopy'
 import { useChapterIntroductionsOfflineCopy } from '~features/resources/useChapterIntroductionsOfflineCopy'
 import { usePremiumIdentity } from '~features/premium/usePremiumIdentity'
+import { useAccountLanguage } from '~helpers/useAccountLanguage'
 import { autoBackupManager } from '~helpers/AutoBackupManager'
 import { migrateBibleJsonToSqlite, needsBibleMigration } from '~helpers/bibleMigration'
 import { checkBiblesDbHealth, openBiblesDb, resetBiblesDb } from '~helpers/biblesDb'
@@ -223,6 +224,7 @@ const InitHooks = (_props: InitHooksProps) => {
   useBookIntroductionsOfflineCopy()
   useChapterIntroductionsOfflineCopy()
   usePremiumIdentity()
+  useAccountLanguage()
 
   return (
     <>

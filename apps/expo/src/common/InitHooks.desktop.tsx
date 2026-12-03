@@ -4,6 +4,7 @@ import { useStore } from 'react-redux'
 
 import AccountMigrationModal from '~features/migrations/AccountMigrationModal'
 import { usePremiumIdentity } from '~features/premium/usePremiumIdentity'
+import { useAccountLanguage } from '~helpers/useAccountLanguage'
 import { useStudyLinksOfflineCopy } from '~features/resources/useStudyLinksOfflineCopy'
 import { useBookIntroductionsOfflineCopy } from '~features/resources/useBookIntroductionsOfflineCopy'
 import { useChapterIntroductionsOfflineCopy } from '~features/resources/useChapterIntroductionsOfflineCopy'
@@ -84,6 +85,7 @@ const InitHooks = () => {
     outgoingEnabled: (hydrationEnabled && accountMigrations.isAccountWriteReady) || isSessionLost,
   })
   usePremiumIdentity()
+  useAccountLanguage()
   useRemoteConfig()
   useStudyLinksOfflineCopy()
   useBookIntroductionsOfflineCopy()

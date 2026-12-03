@@ -2,6 +2,7 @@ import { useStore } from 'react-redux'
 
 import AccountMigrationModal from '~features/migrations/AccountMigrationModal'
 import { usePremiumIdentity } from '~features/premium/usePremiumIdentity'
+import { useAccountLanguage } from '~helpers/useAccountLanguage'
 import { canStartRemoteHydration } from '~helpers/accountEntry'
 import { useAccountMigrations } from '~helpers/useAccountMigrations'
 import useInitFireAuth from '~helpers/useInitFireAuth'
@@ -32,6 +33,7 @@ const InitHooks = () => {
     outgoingEnabled: (hydrationEnabled && accountMigrations.isAccountWriteReady) || isSessionLost,
   })
   usePremiumIdentity()
+  useAccountLanguage()
   useRemoteConfig()
 
   return (

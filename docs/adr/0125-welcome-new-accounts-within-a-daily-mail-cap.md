@@ -14,15 +14,19 @@ Apple.
 
 ## Decision
 
-- **A welcome to each new account with an address**, an hour after it is created: what the account
+- **A welcome to each new account with an address**, five to ten minutes after it is created: what the account
   keeps (notes, highlights, studies, plans, Strobi conversations on every device), the six worlds of
   the site's home page (Strong lexicons, comparison, dictionaries, references, themes, commentaries)
-  on their tints, Strobi and its free questions, one line on Premium, and the Web app. French or
-  English from the Bibles the account reads. No welcome for the accounts created before.
+  on their tints, Strobi and its free questions, one line on Premium, and the Web app. No welcome
+  for the accounts created before.
+- **The app writes its interface language in the account** (`users/{uid}.language`, once per
+  account and language on a device), and every mail to a reader is written in it; an account an
+  older app created falls back on its Bibles, then on the store's country.
 - **Queued, then sent in batches.** `queueAccountWelcome` (the Auth trigger, apart from
   `createUser`, whose source holds changes never deployed) writes `account_welcome/{uid}`;
-  `sendAccountWelcomes` runs every 30 minutes and sends those an hour old or more. The delay lets the
-  app write the account's settings and keeps the mail out of the app's own welcome. No welcome for
+  `sendAccountWelcomes` runs every five minutes and sends those five minutes old or more, which
+  gives the app the time to write the account's language. (An hour was first chosen, to read the
+  language from the account's Bibles; the language written by the app made it unnecessary.) No welcome for
   an account deleted meanwhile, without an address, that asked to stop, or already welcomed to a
   Premium trial. A failed send is tried again on the next two runs; a welcome left two days is
   dropped.

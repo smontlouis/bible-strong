@@ -12,13 +12,14 @@ import { ACCOUNT_WELCOME_COLLECTION, MAIL_STATE_COLLECTION } from './premium-rec
 const admin = require('firebase-admin')
 
 /**
- * The welcome of a new account (ADR-0125). The account's creation queues it; a run every half
- * hour sends the ones queued an hour ago or more, once the app has written the account's settings
- * (its Bibles tell the language) and the reader has left the app's welcome screens.
+ * The welcome of a new account (ADR-0125). The account's creation queues it; a run every five
+ * minutes sends the ones queued five minutes ago or more, once the app has written the account's
+ * language (`users/{uid}.language`).
  */
 
-const HOUR = 60 * 60 * 1000
-export const WELCOME_DELAY_MS = HOUR
+const MINUTE = 60 * 1000
+const HOUR = 60 * MINUTE
+export const WELCOME_DELAY_MS = 5 * MINUTE
 /** A welcome still queued after two days (a run kept failing) is dropped. */
 export const WELCOME_EXPIRY_MS = 48 * HOUR
 export const MAX_ATTEMPTS = 3
@@ -104,7 +105,7 @@ export async function sendDueWelcomes(now = Date.now()): Promise<Record<Outcome,
 }
 
 export const sendAccountWelcomes = onSchedule(
-  { schedule: 'every 30 minutes', secrets: [BREVO_SECRET], timeoutSeconds: 300, maxInstances: 1 },
+  { schedule: 'every 5 minutes', secrets: [BREVO_SECRET], timeoutSeconds: 240, maxInstances: 1 },
   async () => {
     const counts = await sendDueWelcomes()
     if (Object.values(counts).some(Boolean)) console.log('sendAccountWelcomes', counts)

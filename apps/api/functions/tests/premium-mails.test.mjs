@@ -129,6 +129,8 @@ test('the language comes from the app, then the Bibles, then the country', () =>
   assert.equal(resolveLanguage(undefined, { bible: { settings: { defaultBibleVersion: 'KJV' } } }, 'FR'), 'en')
   assert.equal(resolveLanguage(undefined, { bible: { settings: { defaultBibleVersion: 'LSG' } } }, 'US'), 'fr')
   assert.equal(resolveLanguage(undefined, {}, 'US'), 'en')
+  // The language the app writes in the account comes first.
+  assert.equal(resolveLanguage('fr', { language: 'en', bible: { settings: { defaultBibleVersion: 'LSG' } } }, 'FR'), 'en')
   assert.equal(resolveLanguage(undefined, undefined, 'CI'), 'fr')
 })
 
@@ -449,7 +451,7 @@ test('the welcome of a new account follows the content rules', () => {
   }
 })
 
-test('new accounts are welcomed an hour later, once, and never past the cap', async () => {
+test('new accounts are welcomed a few minutes later, once, and never past the cap', async () => {
   const users = {
     'new-1': { email: 'one@example.com' },
     'new-2': { email: 'two@example.com' },
