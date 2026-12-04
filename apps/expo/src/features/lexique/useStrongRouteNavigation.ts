@@ -2,6 +2,7 @@ import type { StrongLexiconEntityRelation } from '~features/resources/strongLexi
 import type { Verse } from '~common/types'
 import { getBook } from '~helpers/bibleBookCatalog'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
+import { createMorphologyLegendRoute } from './morphologyLegend'
 import { createStrongDetailRoute, type StrongDetailRouteContext } from './strongDetailRoutes'
 import { getBibleViewRouteForStrongOsisReference } from './strongReferenceNavigation'
 
@@ -47,6 +48,11 @@ export const useStrongRouteNavigation = (context: StrongDetailRouteContext) => {
     })
   }
 
+  /** The legend of the morphology codes, with these codes taken apart. */
+  const openMorphologyLegend = (codes: readonly string[]) => {
+    pushRouteOnce(createMorphologyLegendRoute(codes))
+  }
+
   const openEntityRelation = (relation: StrongLexiconEntityRelation) => {
     if (relation.targetUniqueName) openEntity(relation.targetUniqueName)
   }
@@ -75,5 +81,6 @@ export const useStrongRouteNavigation = (context: StrongDetailRouteContext) => {
     openEntityRelation,
     openConcordanceVerse,
     openMap,
+    openMorphologyLegend,
   }
 }

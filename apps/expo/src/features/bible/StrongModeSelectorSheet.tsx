@@ -32,6 +32,7 @@ import {
   getOfflineResourceQuerySignal,
   useOfflineResourceRegistry,
 } from '~features/resources/useOfflineResourceRegistry'
+import MorphologyLegendLink from './MorphologyLegendLink'
 import OfflineCopiesLink from './OfflineCopiesLink'
 type Props = {
   bibleAtom: PrimitiveAtom<BibleTab>
@@ -208,6 +209,9 @@ const StrongModeSelectorSheet = ({
             </Box>
           </BibleDisplayModeCard>
         </Box>
+        {selectedMode === 'reverse-interlinear' && (
+          <MorphologyLegendLink sheetRef={sheetRef} onClose={onClose} />
+        )}
         {(strongUnavailable || reverseInterlinearUnavailable) && (
           <OfflineCopiesLink onPress={close} />
         )}

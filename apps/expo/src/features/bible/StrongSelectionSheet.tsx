@@ -1,3 +1,4 @@
+import { createMorphologyLegendRoute } from '~features/lexique/morphologyLegend'
 import { transliterationTextStyle } from '~common/ui/textTypography'
 import { getSimpleStrongModuleId } from '@bible-strong/resource-domain/strong-lexicon'
 import { getPrimaryStrongLexiconAvailability } from '~features/resources/layeredStrongLexiconAccess'
@@ -544,7 +545,22 @@ const StrongSelectionSheet = ({
                               )}
                             </HStack>
                             {!!card.morphology && (
-                              <Text className="text-tertiary text-[11px]">{card.morphology}</Text>
+                              // Its own target inside the card: the legend, opened on these codes.
+                              <TouchableOpacity
+                                accessibilityRole="link"
+                                accessibilityHint={t('morphologyLegend.openHint')}
+                                onPress={() =>
+                                  pushRouteOnce(createMorphologyLegendRoute(morphologyCodes))
+                                }
+                                activeOpacity={0.6}
+                                hitSlop={{ top: 8, bottom: 8 }}
+                                className="flex-row items-center gap-[5px] self-start"
+                              >
+                                <Text className="text-tertiary text-[11px] shrink">
+                                  {card.morphology}
+                                </Text>
+                                <FeatherIcon name="help-circle" size={12} color="tertiary" />
+                              </TouchableOpacity>
                             )}
                           </VStack>
                           <FeatherIcon name="chevron-right" size={18} color="tertiary" />
