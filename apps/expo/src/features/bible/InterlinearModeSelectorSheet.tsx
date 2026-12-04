@@ -25,6 +25,7 @@ import type { InterlinearSidecarAvailability } from '~helpers/interlinearBibleSi
 import useLanguage from '~helpers/useLanguage'
 import { useBibleTabActions, type BibleTab } from '~state/tabs'
 import BibleDisplayModeCard from './BibleDisplayModeCard'
+import MorphologyLegendLink from './MorphologyLegendLink'
 import OfflineCopiesLink from './OfflineCopiesLink'
 import { useResourceAccess } from '~features/resources/resourceAccess'
 import {
@@ -274,6 +275,9 @@ const InterlinearModeSelectorSheet = ({
               {renderLocaleOption('en', 'EN')}
             </Box>
           </Box>
+        )}
+        {selectedMode === 'interlinear' && (
+          <MorphologyLegendLink sheetRef={sheetRef} onClose={onClose} />
         )}
         {(interlinearUnavailable || fallbackCapableUnavailable) && (
           <OfflineCopiesLink onPress={close} />

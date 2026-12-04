@@ -312,6 +312,7 @@ const StrongMainScreen = ({
             onOpenConcordanceVerse={openConcordanceVerse}
             onOpenEntityProfile={routeNavigation.openEntity}
             onOpenEntityRelation={routeNavigation.openEntityRelation}
+            onOpenMorphologyLegend={routeNavigation.openMorphologyLegend}
           />
         )}
       </StrongEntryRouteScaffold>

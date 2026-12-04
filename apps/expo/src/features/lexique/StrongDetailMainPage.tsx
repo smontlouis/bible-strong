@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import Loading from '~common/Loading'
 import Box, { HStack, TouchableBox, VStack, usePageBottomInset } from '~common/ui/Box'
 import Text from '~common/ui/Text'
+import { FeatherIcon } from '~common/ui/Icon'
 import ConcordanceVerse from '~features/bible/ConcordanceVerse'
 import ListenToStrong, { hasStrongAudio } from '~features/bible/ListenStrong'
 import type { ResolvedPassageMedia } from '~features/bible/passageMedia'
@@ -106,6 +107,8 @@ type Props = {
   onOpenConcordanceVerse: (verse: Verse) => void
   onOpenEntityProfile: (entityKey: string) => void
   onOpenEntityRelation: (relation: StrongLexiconEntityRelation) => void
+  /** The legend of the morphology codes, opened on the codes of the word in context. */
+  onOpenMorphologyLegend?: (codes: string[]) => void
 }
 
 const HighlightedVerse = ({
@@ -268,6 +271,7 @@ const StrongDetailMainPage = ({
   onOpenConcordanceVerse,
   onOpenEntityProfile,
   onOpenEntityRelation,
+  onOpenMorphologyLegend,
 }: Props) => {
   const stylingTheme = useStylingTheme()
 
@@ -477,11 +481,26 @@ const StrongDetailMainPage = ({
           ) : null}
           {isDeep && (contextMorphologies.length > 0 || !!entry.morphology) && (
             <VStack className="gap-[4px]">
-              {contextMorphologies.map(morphology => (
-                <Text className="text-grey text-[13px]" key={morphology.code}>
-                  {formatStrongContextMorphology(morphology)}
-                </Text>
-              ))}
+              {contextMorphologies.map(morphology =>
+                onOpenMorphologyLegend ? (
+                  <TouchableBox
+                    key={morphology.code}
+                    accessibilityRole="link"
+                    accessibilityHint={t('morphologyLegend.openHint')}
+                    onPress={() => onOpenMorphologyLegend(contextMorphologies.map(m => m.code))}
+                    className="flex-row items-center gap-[6px] self-start"
+                  >
+                    <Text className="text-grey text-[13px] shrink">
+                      {formatStrongContextMorphology(morphology)}
+                    </Text>
+                    <FeatherIcon name="help-circle" size={14} color="grey" />
+                  </TouchableBox>
+                ) : (
+                  <Text className="text-grey text-[13px]" key={morphology.code}>
+                    {formatStrongContextMorphology(morphology)}
+                  </Text>
+                )
+              )}
               {!contextMorphologies.length && entry.morphology && (
                 <Text className="text-grey text-[13px]">
                   {formatStrongContextMorphology(entry.morphology)}
