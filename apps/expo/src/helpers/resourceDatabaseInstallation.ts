@@ -179,19 +179,19 @@ const installDatabase = async (
               ? ['book_introductions']
               : item.type === 'chapter-introductions'
                 ? ['chapter_introductions']
-              : item.type === 'dictionary-directory'
-                ? [
-                    'dictionary_works',
-                    'dictionary_entries',
-                    'dictionary_correspondences',
-                    'dictionary_correspondence_members',
-                    'dictionary_passage_anchors',
-                  ]
-                : item.type === 'dictionary'
-                  ? ['dictionnaire']
-                  : item.type === 'commentary'
-                    ? getCommentaryRequiredTables(tableNames)
-                    : resourceDatabaseRequiredTables[dbId as DatabaseId]
+                : item.type === 'dictionary-directory'
+                  ? [
+                      'dictionary_works',
+                      'dictionary_entries',
+                      'dictionary_correspondences',
+                      'dictionary_correspondence_members',
+                      'dictionary_passage_anchors',
+                    ]
+                  : item.type === 'dictionary'
+                    ? ['dictionnaire']
+                    : item.type === 'commentary'
+                      ? getCommentaryRequiredTables(tableNames)
+                      : resourceDatabaseRequiredTables[dbId as DatabaseId]
           )?.some(table => !tableNames.has(table.toLowerCase()))
         ) {
           throw new Error(`RESOURCE_DATABASE_SCHEMA_MISMATCH:${dbId}:${lang}`)

@@ -1,5 +1,5 @@
-jest.mock('~helpers/atomWithAsyncStorage', () => ({ __esModule: true, default: () => ({}) }))
 import { normalizeSearchItemFilters } from '../searchFilters'
+jest.mock('~helpers/atomWithAsyncStorage', () => ({ __esModule: true, default: () => ({}) }))
 
 const filters = {
   passages: false,

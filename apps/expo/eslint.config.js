@@ -53,6 +53,14 @@ module.exports = [
       ],
     },
   },
+  // Node scripts run on a computer, not in the app: neither Uniwind nor Hermes concerns them,
+  // and they cannot import ~helpers.
+  {
+    files: ['scripts/**'],
+    rules: {
+      'no-restricted-syntax': 'off',
+    },
+  },
   {
     ignores: [
       'node_modules/**',
