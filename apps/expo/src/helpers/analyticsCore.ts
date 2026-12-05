@@ -72,6 +72,10 @@ export type AnalyticsEvents = {
   strobi_experience_started: Params<{ experience: string }>
 
   paywall_viewed: Params<{ source: PaywallSource; channel: string }>
+  /** The Premium page left without Premium: no purchase, nothing restored. */
+  paywall_dismissed: Params<{ source: PaywallSource; channel: string }>
+  /** The reader switched to the other plan. */
+  paywall_plan_selected: Params<{ plan: string; channel: string; source: PaywallSource }>
   premium_purchase_started: Params<{ plan: string; channel: string; source: PaywallSource }>
   /** `reason` is `purchased`, or `pending` when the store or the browser settles it later. */
   premium_purchased: Params<{
@@ -143,6 +147,34 @@ export const isInAnalyticsSample = (installId: string, rate: number) => {
   return (hash >>> 0) / 0x100000000 < rate
 }
 
+/**
+ * The funnel to Premium, sent from every device with `sample_rate` 1 (2026-12-05): it is joined
+ * with RevenueCat's own events, which are never sampled. Every other event stays in the sample.
+ */
+export const FULL_SAMPLE_EVENTS = [
+  'assistant_opened',
+  'assistant_question_sent',
+  'assistant_answer_received',
+  'assistant_answer_failed',
+  'assistant_limit_reached',
+  'assistant_consent_answered',
+  'assistant_trial',
+  'assistant_feedback_given',
+  'strobi_sheet_opened',
+  'strobi_experience_started',
+  'book_intro_opened',
+  'paywall_viewed',
+  'paywall_dismissed',
+  'paywall_plan_selected',
+  'premium_purchase_started',
+  'premium_purchased',
+  'premium_purchase_failed',
+  'premium_restored',
+] as const satisfies readonly AnalyticsEvent[]
+
+export const isFullSampleEvent = (name: string) =>
+  (FULL_SAMPLE_EVENTS as readonly string[]).includes(name)
+
 export const createInstallId = () =>
   `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
 
@@ -153,10 +185,14 @@ const clean = (parameters: Record<string, Value | undefined>): AnalyticsParamete
 
 // Serialize identity changes and events, including while the SDK loads.
 // Tracking failures must never interrupt navigation or authentication.
+// With `sampled`, a device out of the sample sends only the events of FULL_SAMPLE_EVENTS: its
+// identity is kept until the first of them starts the SDK, then replayed, and it never sets
+// properties of the person.
 export const createAnalyticsClient = (
   load: () => Promise<AnalyticsTransport | null>,
   enabled: () => boolean,
-  reportError: () => void
+  reportError: () => void,
+  sampled?: () => boolean
 ) => {
   let pending = Promise.resolve()
   const enqueue = (operation: (transport: AnalyticsTransport) => void | Promise<void>) => {
@@ -169,13 +205,45 @@ export const createAnalyticsClient = (
       .catch(reportError)
     return pending
   }
+  // Checked after `enabled`, so that a disabled build never draws.
+  const inSample = () => !sampled || sampled()
+  // Whether a funnel event started the SDK in this launch on a device out of the sample.
+  let started = false
+  // The identity of a device out of the sample, until a funnel event starts the SDK.
+  let deferred:
+    | { userId: string | null; traits: AnalyticsParameters; signedOut: boolean }
+    | undefined
   return {
-    event: (name: string, parameters: Record<string, Value | undefined> = {}) =>
-      enqueue(transport => transport.event(name, clean(parameters))),
-    identify: (userId: string | null, traits: Record<string, Value | undefined> = {}) =>
-      enqueue(transport => transport.identify(userId, clean(traits))),
+    event: (name: string, parameters: Record<string, Value | undefined> = {}) => {
+      if (!enabled()) return Promise.resolve()
+      const full = !!sampled && isFullSampleEvent(name)
+      if (!full && !inSample()) return Promise.resolve()
+      if (full) started = true
+      const identity = full ? deferred : undefined
+      if (full) deferred = undefined
+      const properties = full ? { ...clean(parameters), sample_rate: 1 } : clean(parameters)
+      return enqueue(async transport => {
+        if (identity?.signedOut && identity.userId) await transport.identify(null, {})
+        if (identity) await transport.identify(identity.userId, identity.traits)
+        await transport.event(name, properties)
+      })
+    },
+    identify: (userId: string | null, traits: Record<string, Value | undefined> = {}) => {
+      if (!enabled()) return Promise.resolve()
+      if (!started && !inSample()) {
+        deferred = {
+          userId,
+          traits: clean(traits),
+          signedOut: !userId || !!deferred?.signedOut,
+        }
+        return Promise.resolve()
+      }
+      return enqueue(transport => transport.identify(userId, clean(traits)))
+    },
     setPerson: (traits: Record<string, Value | undefined>) =>
-      enqueue(transport => transport.setPerson?.(clean(traits))),
+      enabled() && inSample()
+        ? enqueue(transport => transport.setPerson?.(clean(traits)))
+        : Promise.resolve(),
   }
 }
 

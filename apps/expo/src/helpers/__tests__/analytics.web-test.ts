@@ -97,8 +97,88 @@ describe('browser analytics', () => {
     delete process.env.EXPO_PUBLIC_POSTHOG_KEY
     const { trackAnalyticsEvent } = await import('../analytics.web')
     await trackAnalyticsEvent('plan_started')
+    await trackAnalyticsEvent('paywall_viewed', { source: 'other', channel: 'web' })
     expect(mockPosthog.init).not.toHaveBeenCalled()
     // The detailed events never go to Firebase.
     expect(mockFirebase.logEvent).not.toHaveBeenCalled()
+  })
+})
+
+describe('browser analytics on a sample of devices', () => {
+  const devBefore = (globalThis as { __DEV__?: boolean }).__DEV__
+  // Install ids on each side of the draw, found with the app's own hash.
+  const installIdWhere = async (inSample: boolean) => {
+    const { isInAnalyticsSample, ANALYTICS_SAMPLE_RATE } = await import('../analyticsCore')
+    for (let index = 0; ; index++) {
+      const id = `install-${index}`
+      if (isInAnalyticsSample(id, ANALYTICS_SAMPLE_RATE) === inSample) return id
+    }
+  }
+  const browser = (installId: string) => {
+    const localStorage = storage()
+    localStorage.setItem('bs.analytics.installId', installId)
+    Object.defineProperty(globalThis, 'window', {
+      value: { localStorage, location: { origin: 'https://example.test' } },
+      configurable: true,
+    })
+  }
+
+  beforeEach(() => {
+    jest.resetModules()
+    jest.clearAllMocks()
+    process.env.EXPO_PUBLIC_POSTHOG_KEY = 'phc_test'
+    ;(globalThis as { __DEV__?: boolean }).__DEV__ = false
+  })
+  afterEach(() => {
+    delete process.env.EXPO_PUBLIC_POSTHOG_KEY
+    ;(globalThis as { __DEV__?: boolean }).__DEV__ = devBefore
+  })
+
+  it('out of the sample, sends the funnel with rate 1 under the account, and nothing else', async () => {
+    browser(await installIdWhere(false))
+    const { trackAnalyticsEvent, identifyAnalyticsUser, setAnalyticsPerson, trackAppOpened } =
+      await import('../analytics.web')
+    await identifyAnalyticsUser('uid')
+    await trackAnalyticsEvent('plan_started')
+    await trackAppOpened()
+    await setAnalyticsPerson({ premium: false })
+    expect(mockPosthog.init).not.toHaveBeenCalled()
+
+    await trackAnalyticsEvent('paywall_viewed', { source: 'assistant_limit', channel: 'web' })
+    await trackAnalyticsEvent('plan_started')
+    expect(mockPosthog.init).toHaveBeenCalledTimes(1)
+    expect(mockPosthog.identify).toHaveBeenCalledWith('uid', undefined)
+    expect(mockPosthog.capture).toHaveBeenCalledTimes(1)
+    expect(mockPosthog.capture).toHaveBeenCalledWith('paywall_viewed', {
+      source: 'assistant_limit',
+      channel: 'web',
+      sample_rate: 1,
+    })
+    expect(mockPosthog.setPersonProperties).not.toHaveBeenCalled()
+  })
+
+  it('in the sample, sends the funnel with rate 1 and the rest at the registered rate', async () => {
+    browser(await installIdWhere(true))
+    const { trackAnalyticsEvent } = await import('../analytics.web')
+    await trackAnalyticsEvent('paywall_viewed', { source: 'other', channel: 'web' })
+    await trackAnalyticsEvent('plan_started')
+    expect(mockPosthog.register).toHaveBeenCalledWith(
+      expect.objectContaining({ sample_rate: 0.1, surface: 'web' })
+    )
+    expect(mockPosthog.capture).toHaveBeenCalledWith('paywall_viewed', {
+      source: 'other',
+      channel: 'web',
+      sample_rate: 1,
+    })
+    expect(mockPosthog.capture).toHaveBeenCalledWith('plan_started', {})
+  })
+
+  it('sends nothing from a development build, not even the funnel', async () => {
+    ;(globalThis as { __DEV__?: boolean }).__DEV__ = true
+    browser(await installIdWhere(true))
+    const { trackAnalyticsEvent } = await import('../analytics.web')
+    await trackAnalyticsEvent('paywall_viewed', { source: 'other', channel: 'web' })
+    await trackAnalyticsEvent('plan_started')
+    expect(mockPosthog.init).not.toHaveBeenCalled()
   })
 })

@@ -3,7 +3,7 @@ import { format } from 'date-fns'
 import * as Haptics from 'expo-haptics'
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useAtomValue } from 'jotai/react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Platform, StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -101,9 +101,20 @@ const PremiumScreen = () => {
   const [awaitingPremium, setAwaitingPremium] = useState(false)
 
   const active = status.kind === 'active'
+  // Premium bought, pending, restored or already held: leaving is then not a dismissal.
+  const converted = useRef(active)
+  useEffect(() => {
+    if (active) converted.current = true
+  }, [active])
   useEffect(() => {
     if (active) return
     void trackAnalyticsEvent('paywall_viewed', { source: paywallSource, channel })
+    // Closed by the grabber, the back button or a link away: once, when the page goes.
+    return () => {
+      if (!converted.current) {
+        void trackAnalyticsEvent('paywall_dismissed', { source: paywallSource, channel })
+      }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
@@ -145,6 +156,9 @@ const PremiumScreen = () => {
 
   const choose = (plan: PlanChoice) => {
     tapHaptic()
+    if (plan !== choice) {
+      void trackAnalyticsEvent('paywall_plan_selected', { plan, channel, source: paywallSource })
+    }
     setChoice(plan)
     react(plan === 'annual' ? 'proud' : 'curious', 1400)
   }
@@ -160,6 +174,7 @@ const PremiumScreen = () => {
         result === 'cancelled' ? 'premium_purchase_failed' : 'premium_purchased',
         { ...purchase, reason: result, trial: !!selectedPlan.trial }
       )
+      if (result !== 'cancelled') converted.current = true
       setWelcomeTrial(selectedPlan.trial)
       if (result === 'purchased') setWelcome(true)
       if (result === 'pending') {
@@ -187,6 +202,7 @@ const PremiumScreen = () => {
       const restored = await restorePremium()
       void trackAnalyticsEvent('premium_restored', { active: restored.kind === 'active', channel })
       if (restored.kind === 'active') {
+        converted.current = true
         toast.success(t('premiumPlan.restored'))
         react('celebrate', 2400)
       } else {
