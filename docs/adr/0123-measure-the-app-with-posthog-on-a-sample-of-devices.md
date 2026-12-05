@@ -72,3 +72,33 @@ month, far above PostHog's free volume (1 million a month per organization).
   privacy policy in mind. `docs/app-analytics.md` lists them.
 - The privacy policy names both: Google Analytics for Firebase for the audience, PostHog for the
   detailed use.
+
+## Amendment (2026-12-05): the funnel to Premium on every device
+
+The way to Premium is too narrow to read at one device in ten. It also could not be joined with
+RevenueCat's `rc_*` events, which reach PostHog from every subscriber, outside the app.
+
+- **A closed list of events is sent from every device** (`FULL_SAMPLE_EVENTS` in
+  `analyticsCore.ts`), with `sample_rate: 1` set on the event. The registered rate stays as it is
+  for the rest.
+  - The funnel: `assistant_opened`, `assistant_question_sent`, `assistant_answer_received`,
+    `assistant_limit_reached`, `paywall_viewed`, `premium_purchase_started`, `premium_purchased`,
+    `premium_purchase_failed`, `premium_restored`.
+  - Strobi's neighbouring events: `assistant_answer_failed`, `assistant_consent_answered`,
+    `assistant_trial`, `assistant_feedback_given`, `strobi_sheet_opened`,
+    `strobi_experience_started`, `book_intro_opened`.
+  - Two new events: `paywall_dismissed` and `paywall_plan_selected`.
+  - Everything else stays sampled: `app_opened`, `$screen`, listening, meditations, onboarding.
+- **The list bypasses the draw only.** Without a project key, or in a development build without
+  the debug flag, nothing is sent.
+- **A device out of the sample starts PostHog at its first funnel event.**
+  - Just before that event, it replays the identity it received in this launch: the Firebase uid,
+    or a sign-out.
+  - It sends no other event and never sets the person's properties.
+  - It costs one `$identify` per account and installation.
+- **Cost**: about 55,000 more events a month at today's audience, within the organization's free
+  million.
+- **Reading**: a total is still the sum of `1 / sample_rate`. Funnel events are counted raw from
+  this update, and older ones keep the rate they were sent with. Dashboards must not multiply
+  funnel events by ten. A ratio between a funnel event and a sampled one needs the correction on
+  both sides.

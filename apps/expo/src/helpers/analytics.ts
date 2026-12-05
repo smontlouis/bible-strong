@@ -31,8 +31,9 @@ const installId = () => {
 
 // The debug flag follows every device, so that a test sees its events at once.
 const sampleRate = debug ? 1 : ANALYTICS_SAMPLE_RATE
-const followed = () =>
-  !!token && (debug || !__DEV__) && isInAnalyticsSample(installId(), sampleRate)
+// Without a key, or in a development build, nothing is sent, not even the funnel.
+const enabled = () => !!token && (debug || !__DEV__)
+const sampled = () => isInAnalyticsSample(installId(), sampleRate)
 
 let transportPromise: Promise<AnalyticsTransport | null> | undefined
 const load = () => {
@@ -81,8 +82,11 @@ const load = () => {
   return transportPromise
 }
 
-const client = createAnalyticsClient(load, followed, () =>
-  appLogger.warn('startup', 'analytics.delivery_failed')
+const client = createAnalyticsClient(
+  load,
+  enabled,
+  () => appLogger.warn('startup', 'analytics.delivery_failed'),
+  sampled
 )
 
 /**
