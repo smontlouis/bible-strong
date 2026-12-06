@@ -29,9 +29,11 @@ const local = () => {
   }
 }
 
-/** The browser's draw, kept in its storage; without storage, no draw and no analytics. */
-const followed = () => {
-  if (!token || (!debug && typeof __DEV__ !== 'undefined' && __DEV__)) return false
+// Without a key, in a development build or without storage, nothing is sent, not even the funnel.
+const enabled = () => !!token && (debug || typeof __DEV__ === 'undefined' || !__DEV__) && !!local()
+
+/** The browser's draw, kept in its storage; without storage, no draw. */
+const sampled = () => {
   const store = local()
   if (!store) return false
   let id = store.getItem(INSTALL_ID_KEY)
@@ -80,8 +82,11 @@ const load = () => {
   return transportPromise
 }
 
-const client = createAnalyticsClient(load, followed, () =>
-  appLogger.warn('startup', 'analytics.delivery_failed')
+const client = createAnalyticsClient(
+  load,
+  enabled,
+  () => appLogger.warn('startup', 'analytics.delivery_failed'),
+  sampled
 )
 
 /**

@@ -26,8 +26,18 @@ Engine), and so is the public site's audience (Cloudflare Web Analytics).
 - **One device in ten** is followed (`ANALYTICS_SAMPLE_RATE`), drawn once per installation. Every
   event carries `sample_rate`, `surface` (`ios`, `android`, `web`, `desktop`) and PostHog's own
   app version, OS and country.
+- **The funnel to Premium is sent from every device** (`FULL_SAMPLE_EVENTS`, since 2026-12-05):
+  the `assistant_*` events, `strobi_sheet_opened`, `strobi_experience_started`,
+  `book_intro_opened`, the `paywall_*` events and the `premium_*` events. They carry
+  `sample_rate: 1`, on every device, in the sample or not.
+- **A device out of the sample** starts PostHog only for a funnel event, and sends nothing else.
+  - The account it was identified with in this launch is replayed just before that first event,
+    so the funnel joins RevenueCat's `rc_*` events, which use the same Firebase uid.
+  - That costs one `$identify` per account and installation: PostHog sends nothing again for an
+    unchanged id.
+  - Such a device never sets `premium` on the person (no `$set`).
 - The project key is `EXPO_PUBLIC_POSTHOG_KEY` (in `apps/expo/.env.production`; a project key is
-  public by design). Without it, or in a development build, nothing is sent.
+  public by design). Without it, or in a development build, nothing is sent, not even the funnel.
 - `EXPO_PUBLIC_ANALYTICS_DEBUG=true` follows every device and marks events `debug: true`; the
   project's test-account filter hides them.
 - No free text is sent: not a question, a note, a search, a comment or a title.
@@ -36,9 +46,18 @@ Engine), and so is the public site's audience (Cloudflare Web Analytics).
 
 ## Reading a figure
 
-A count or a sum in PostHog is the followed share only. For a whole-audience figure, divide by
-`sample_rate` (sum `1 / sample_rate` per event in SQL). Ratios (conversion, retention, completion)
-need no correction. Example, minutes heard by recording over a year:
+**Always divide by `sample_rate`**: sum `1 / sample_rate` per event in SQL, and never multiply by
+10 in a formula.
+
+- **Most events** are the followed share only.
+- **Funnel events** (`FULL_SAMPLE_EVENTS`) carry `sample_rate: 1` since 2026-12-05. Their counts
+  are raw, whole-audience figures. Funnel events sent before that date, or from builds without the
+  change, still carry 0.1, and the division corrects them too.
+- **A ratio between two sampled events** (retention, meditation completion) needs no correction.
+  A ratio between a funnel event and a sampled one (`paywall_viewed` per `app_opened`) does,
+  on both sides.
+
+Example, minutes heard by recording over a year:
 
 ```sql
 SELECT properties.recording AS recording,
@@ -81,6 +100,8 @@ sonore; `dby-bpc` for BPC).
 | `book_intro_opened` | A book introduction shown | `book` |
 | `strobi_experience_started` | An « Avec Strobi » experience | `experience` |
 | `paywall_viewed` | The Premium page, without Premium | `source` (the door), `channel` |
+| `paywall_dismissed` | That page left without Premium: no purchase, nothing pending or restored. Sent when the page closes; a closed browser tab or a killed app sends nothing, so it is a floor | `source`, `channel` |
+| `paywall_plan_selected` | The reader switched to the other plan (not the default choice) | `plan`, `channel`, `source` |
 | `premium_purchase_started` | « S'abonner » | `plan`, `channel`, `source` |
 | `premium_purchased` | Bought (`reason: purchased`) or settling (`pending`) | `plan`, `channel`, `source`, `trial` |
 | `premium_purchase_failed` | Cancelled or failed | `plan`, `channel`, `source`, `reason` |
@@ -101,7 +122,7 @@ The person carries `premium` (true or false). Paywall doors: `assistant_limit`,
 
 ## Validation
 
-Run the `analyticsCore`, `analytics.web`, `analyticsMiddleware` and `listenStats` Jest suites. On a
+Run the `analyticsCore`, `analytics`, `analytics.web`, `analyticsMiddleware` and `listenStats` Jest suites. On a
 device, build with `EXPO_PUBLIC_ANALYTICS_DEBUG=true` and a project key, then watch the events
 arrive in PostHog's activity view. A blocked PostHog host in the browser stops delivery; do not
 bypass the reader's privacy protections to make analytics work.
