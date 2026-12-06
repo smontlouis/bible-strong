@@ -25,7 +25,7 @@ describe('NASB 1995 version', () => {
       versificationId: 'bible-strong-default',
     })
     expect(getBibleVersionCanonId('NASB1995')).toBe('protestant-66')
-    expect(getBibleVersionVersificationId('NASB1995')).toBe('bible-strong-default')
+    expect(getBibleVersionVersificationId('NASB1995')).toBe('bs-kjv')
   })
 
   it('lists NASB 1995 with the English versions in both UI languages', () => {

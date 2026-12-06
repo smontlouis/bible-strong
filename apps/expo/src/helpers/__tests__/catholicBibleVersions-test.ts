@@ -9,14 +9,17 @@ jest.mock('~features/resources/resourceAvailability', () => ({
 }))
 
 describe('Catholic Bible versions', () => {
-  it.each(['BFC', 'FRC97', 'NFC', 'PDV2017'])(
-    'exposes the deuterocanonical canon for %s',
-    versionId => {
-      expect(versions[versionId]?.canonId).toBe('catholic-73')
-      expect(getBibleVersionCanonId(versionId)).toBe('catholic-73')
-      expect(getBibleVersionVersificationId(versionId)).toBe('bible-strong-default')
-    }
-  )
+  // The numbering each one is published under (ADR-0120): FRC97 shares the BFC's.
+  it.each([
+    ['BFC', 'bs-bfc'],
+    ['FRC97', 'bs-bfc'],
+    ['NFC', 'bs-nfc'],
+    ['PDV2017', 'bs-pdv'],
+  ])('exposes the deuterocanonical canon for %s', (versionId, versificationId) => {
+    expect(versions[versionId]?.canonId).toBe('catholic-73')
+    expect(getBibleVersionCanonId(versionId)).toBe('catholic-73')
+    expect(getBibleVersionVersificationId(versionId)).toBe(versificationId)
+  })
 
   it('declares Crampon extended Esther and Daniel explicitly', () => {
     expect(getBibleVersionCanonId('BCC1923')).toBe('catholic-73')

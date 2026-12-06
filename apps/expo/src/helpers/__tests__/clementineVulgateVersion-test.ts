@@ -33,9 +33,9 @@ describe('Clementine Vulgate version', () => {
     })
   })
 
-  it('keeps existing versions on the default Protestant canon and versification', () => {
+  it('keeps existing versions on the Protestant canon and their published versification', () => {
     expect(getBibleVersionCanonId('LSG')).toBe('protestant-66')
-    expect(getBibleVersionVersificationId('LSG')).toBe('bible-strong-default')
-    expect(getBibleVersionVersificationId('LAU')).toBe('bible-strong-french-4-chapter-joel')
+    expect(getBibleVersionVersificationId('LSG')).toBe('org')
+    expect(getBibleVersionVersificationId('LAU')).toBe('bs-lau')
   })
 })
