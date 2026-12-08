@@ -213,9 +213,9 @@ sonore's:
 
 ## Amendment (2026-12-08): recordings taken from API.Bible, and the WEB's dramatized New Testament
 
-API.Bible's support allowed Bible Strong, on 2026-12-07, to host on its own servers the audio its
-key reads, for every licence that key covers, on one condition: **every file is downloaded again
-each month**. API.Bible gives no version or modification date to rely on. The audio the app plays
+API.Bible's support allowed Bible Strong, on 2026-12-07, to host the audio its key reads on its own
+servers, on one condition: **every file is downloaded again each month**. Its support confirmed to
+the owner that this leave covers every licence the key reads. API.Bible gives no version or modification date to rely on. The audio the app plays
 would otherwise reach API.Bible once per listener, a traffic its plan is not sized for, so every
 recording read through API.Bible is hosted, never streamed from it:
 
@@ -228,8 +228,11 @@ recording read through API.Bible is hosted, never streamed from it:
 - **The monthly download is compared, not trusted.** A month whose files hash as the hosted ones
   changes nothing. A file that differs makes a new version of the recording (`v2`), uploaded
   whole under its own prefix before the catalog names it, as the immutable `v1` already holds the
-  addresses the applications keep. On 2026-12-08 this refresh is still done by hand with
-  `yarn resources:audio host`; it has to become a scheduled job before the first month runs out.
+  addresses the applications keep. On 2026-12-08 no command downloads from API.Bible yet:
+  the first download was a one-off script, and only the upload goes through
+  `yarn resources:audio host`. A studio command that downloads, compares and hosts, run every
+  month with the key kept out of the repository, has to exist before the first month runs out
+  (2027-01-08).
 - FUMS reporting is skipped, as API.Bible asked for offline and self-served use; it plans another
   way of reporting in 2027.
 - **Offline audio is not offered.** If the app ever keeps a recording from API.Bible on the
