@@ -96,6 +96,7 @@ export const getStrongBibleAttributionKey = (
 
 const ENGLISH_BIBLE_VERSION_IDS = new Set([
   ...ENGLISH_STRONG_BIBLE_PRIORITY,
+  'WEB',
   'NKJV',
   'ESV',
   'NIV',

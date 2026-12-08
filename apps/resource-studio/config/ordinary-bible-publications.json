@@ -283,6 +283,12 @@
       "language": "la",
       "attribution": "Clementine Text Project — Public Domain",
       "publicOnline": true
+    },
+    {
+      "id": "WEB",
+      "language": "en",
+      "attribution": "World English Bible — Public Domain",
+      "publicOnline": true
     }
   ]
 }

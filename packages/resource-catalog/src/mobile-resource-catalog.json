@@ -1,8 +1,8 @@
 {
   "format": "bible-strong-mobile-resource-catalog",
   "schemaVersion": 1,
-  "generatedAt": "2026-11-30T09:07:20.684Z",
-  "resourceCount": 122,
+  "generatedAt": "2026-12-08T16:31:11Z",
+  "resourceCount": 123,
   "resources": {
     "bible-interlinear:BHG:en": {
       "id": "bible-interlinear:BHG:en",
@@ -1654,6 +1654,33 @@
         "file": "bibles/bible-vul.json.encrypted.zip",
         "sha256": "cf07d262c64f5a822ecb1286516d8347dfcbb5539a75ebc76e8dda80de314fa7",
         "bytes": 1453675,
+        "keyVersion": 1
+      }
+    },
+    "bible:WEB": {
+      "id": "bible:WEB",
+      "url": "https://api.bible-strong.app/v1/offline-artifacts/bibles/bible-web.json.zip?sha256=ad3885aa2b9e80f1ff1ec8966d72307baac3ac74e46473cd4407342fde7d39fb",
+      "file": "bibles/bible-web.json.zip",
+      "entry": "bible-web.json",
+      "entries": {
+        "canonical": {
+          "entry": "bible-web.json",
+          "sha256": "85f3783eeee8802b3e053e81ca87e361a48336b77b530ce874bfe93a71959536",
+          "bytes": 11215645
+        }
+      },
+      "archiveSha256": "ad3885aa2b9e80f1ff1ec8966d72307baac3ac74e46473cd4407342fde7d39fb",
+      "archiveBytes": 1844084,
+      "contentSha256": "85f3783eeee8802b3e053e81ca87e361a48336b77b530ce874bfe93a71959536",
+      "contentBytes": 11215645,
+      "installedBytes": 14019557,
+      "peakInstallationBytes": 35977927,
+      "strategy": "sqlite-import",
+      "encryptedArchive": {
+        "url": "https://api.bible-strong.app/v1/offline-archives/bibles/bible-web.json.encrypted.zip?sha256=1e82cc89ba8beee40971e0c936ad2270c83a16bc4cfbf2b3611f82dc50ffb0ea",
+        "file": "bibles/bible-web.json.encrypted.zip",
+        "sha256": "1e82cc89ba8beee40971e0c936ad2270c83a16bc4cfbf2b3611f82dc50ffb0ea",
+        "bytes": 1844984,
         "keyVersion": 1
       }
     },

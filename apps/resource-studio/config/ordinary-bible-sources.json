@@ -366,6 +366,12 @@
         "sourceUrl": "https://assets.bible-strong.app/bibles/bible-vul.json",
         "entry": "bible-vul.json"
       }
+    },
+    "WEB": {
+      "text": {
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/fb1a0c44a93e309a8de114f726c9e5eed60fc6939bc6938f9db539e51f773175/bible-web.json",
+        "entry": "bible-web.json"
+      }
     }
   }
 }

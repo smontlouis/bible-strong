@@ -738,6 +738,18 @@
     "strategy": "sqlite-import"
   },
   {
+    "id": "bible:WEB",
+    "artifactUrl": "https://assets.bible-strong.app/bibles/bible-web.json.zip",
+    "sources": [
+      {
+        "role": "canonical",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/ad3885aa2b9e80f1ff1ec8966d72307baac3ac74e46473cd4407342fde7d39fb/bibles/bible-web.json.zip",
+        "entry": "bible-web.json"
+      }
+    ],
+    "strategy": "sqlite-import"
+  },
+  {
     "id": "book-introductions",
     "artifactUrl": "https://assets.bible-strong.app/databases/book-introductions.sqlite.zip",
     "sources": [

@@ -1405,6 +1405,26 @@
           "url": "https://openbible.com/audio/bsb_musical/BSB_{book:2}_{bookCode}_{chapter:3}_M.mp3"
         }
       ]
+    },
+    {
+      "id": "web-hosanna",
+      "version": "WEB",
+      "name": { "fr": "Dramatisée", "en": "Dramatized" },
+      "kind": "drama",
+      "sources": [
+        {
+          "url": "https://media.bible-strong.app/bible-audio/web-hosanna/v1/{book:2}_{chapter:3}.mp3"
+        }
+      ],
+      "books": [
+        40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62,
+        63, 64, 65, 66
+      ],
+      "credit": "Hosanna (Faith Comes By Hearing)",
+      "attribution": {
+        "label": { "fr": "Audio : ℗ 2013 Hosanna", "en": "Audio: ℗ 2013 Hosanna" },
+        "url": "https://www.faithcomesbyhearing.com"
+      }
     }
   ],
   "music": [

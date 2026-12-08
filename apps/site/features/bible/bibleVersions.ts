@@ -60,6 +60,7 @@ export const BIBLE_VERSIONS: readonly BibleVersion[] = [
   { id: 'TR1624', name: 'Elzevir Textus Receptus 1624 (NT)', language: 'grc' },
   { id: 'TR1894', name: 'Scrivener’s Textus Receptus 1894 (NT)', language: 'grc' },
   { id: 'VUL', name: 'Vulgate clémentine (latin)', nameEn: 'Clementine Vulgate (Latin)', language: 'la', copyright: 'Domaine public - Clementine Text Project' },
+  { id: 'WEB', name: 'World English Bible', language: 'en', copyright: 'Public Domain' },
 ]
 
 const versionsBySlug = new Map(BIBLE_VERSIONS.map(version => [bibleVersionSlug(version.id), version]))

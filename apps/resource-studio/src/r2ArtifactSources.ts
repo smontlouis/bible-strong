@@ -355,6 +355,16 @@ export async function patchMobileCatalog(options: {
       }
       catalog.resources[archive.catalogId] = entry;
     }
+    // A new identity (a Bible added to the catalog) takes its place in the
+    // order the catalog builder writes, and the count follows.
+    if (changed.some((archive) => !catalogIds.includes(archive.catalogId))) {
+      catalog.resources = Object.fromEntries(
+        Object.entries(catalog.resources).sort(([left], [right]) =>
+          left.localeCompare(right)
+        )
+      );
+      catalog.resourceCount = Object.keys(catalog.resources).length;
+    }
     // A text published without the indexes rebuilt for it, or an index without
     // its text, would leave every reader with a pair it must not use.
     const mismatches = findInterlinearTextMismatches(catalog.resources);

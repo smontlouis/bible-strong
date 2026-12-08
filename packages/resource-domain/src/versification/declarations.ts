@@ -26,6 +26,7 @@ export const BIBLE_VERSIFICATIONS: Readonly<Record<string, VersificationId>> = {
   RLT: 'bs-kjv',
   RWEBSTER: 'bs-kjv',
   RV1895: 'bs-kjv',
+  WEB: 'bs-web',
   NKJV: 'bs-kjv',
   NASB2020: 'bs-kjv',
   NASB1995: 'bs-kjv',

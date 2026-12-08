@@ -1,0 +1,11 @@
+# Versification "Bible Strong WEB": an overlay on bs-kjv, for the World English Bible (eBible.org,
+# 66-book edition).
+#
+# The WEB numbers as the KJV except in Romans, where it follows the Majority Text: the doxology
+# ("Now to him who is able to establish you according to my Good News…") closes chapter 14 as
+# 14:24-26, and 16:25 is kept with no text, only the footnote that says so.
+ROM 14:26 16:25
+ROM 14:24 = ROM 16:25
+ROM 14:25 = ROM 16:26
+ROM 14:26 = ROM 16:27
+ROM 16:25 =

@@ -205,7 +205,7 @@ export async function buildOrdinaryBiblePublications(options: {
       "utf8"
     )
   ) as PublicationConfig;
-  if (config.bibles.length !== 47) {
+  if (config.bibles.length !== 48) {
     throw new Error("ordinary-bible-publications-config-invalid");
   }
   const requestedVersionIds = options.versionIds?.map((id) => id.toUpperCase());

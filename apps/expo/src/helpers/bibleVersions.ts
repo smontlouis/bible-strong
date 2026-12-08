@@ -325,6 +325,16 @@ export const versions: Record<string, Version> = {
     hasPericope: true,
     strongDatasetId: 'RV1895',
   },
+  WEB: {
+    id: 'WEB',
+    name: 'World English Bible',
+    c: 'Public Domain',
+    sourceUrl: 'https://ebible.org/web/',
+    type: 'en',
+    language: 'en',
+    readingProfile: 'word-for-word',
+    hasRedWords: true,
+  },
   NKJV: {
     id: 'NKJV',
     name: 'New King James Version',

@@ -81,6 +81,12 @@ const DEFINITIONS: Record<VersificationId, VersificationDefinition> = {
     foldPsalmTitlesIntoVerse1: true,
     overlays: ['eng-fixes', 'bs-eng', 'bs-esv'],
   },
+  // The World English Bible follows the KJV except for the doxology of Romans, at 14:24-26.
+  'bs-web': {
+    table: 'eng',
+    foldPsalmTitlesIntoVerse1: true,
+    overlays: ['eng-fixes', 'bs-eng', 'bs-kjv', 'bs-web'],
+  },
   'bs-niv': {
     table: 'eng',
     foldPsalmTitlesIntoVerse1: true,

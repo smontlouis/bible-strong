@@ -14,8 +14,8 @@ import { ONLINE_BIBLE_VERSION_IDS } from '../ordinaryBibleVersions'
 
 describe('mobile resource catalog', () => {
   it('declares every ordinary Bible identity exactly once', () => {
-    expect(getMobileBibleVersionIds()).toHaveLength(47)
-    expect(new Set(getMobileBibleVersionIds()).size).toBe(47)
+    expect(getMobileBibleVersionIds()).toHaveLength(48)
+    expect(new Set(getMobileBibleVersionIds()).size).toBe(48)
   })
 
   it('makes every ordinary Bible available through Online delivery', () => {

@@ -93,7 +93,7 @@ export interface StrongBibleMobilePublicationSummary {
   integrityCheck: "ok";
 }
 
-function applyPresentationEvents(
+export function applyPresentationEvents(
   current: CanonicalBibleActiveTag[],
   events: CanonicalBibleLayoutEvent[]
 ): CanonicalBibleActiveTag[] {
