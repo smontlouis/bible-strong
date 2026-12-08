@@ -74,6 +74,27 @@
       }
     },
     {
+      "id": "lsg-biblevivante",
+      "version": "LSG",
+      "name": { "fr": "Bible Vivante", "en": "Bible Vivante" },
+      "kind": "drama",
+      "sources": [
+        {
+          "url": "https://media.bible-strong.app/bible-audio/lsg-biblevivante/v1/{book:2}_{chapter:3}.mp3"
+        }
+      ],
+      "books": [
+        40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62,
+        63, 64, 65, 66
+      ],
+      "credit": "APOGÉE (BibleVivante)",
+      "attribution": {
+        "label": { "fr": "Audio : biblevivante.com", "en": "Audio: biblevivante.com" },
+        "url": "https://www.biblevivante.com",
+        "logo": "https://media.bible-strong.app/bible-audio/logos/biblevivante-v1.png"
+      }
+    },
+    {
       "id": "bds-bible-audio",
       "version": "BDS",
       "name": {

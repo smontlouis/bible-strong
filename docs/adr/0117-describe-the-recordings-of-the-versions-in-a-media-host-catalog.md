@@ -188,3 +188,25 @@ logo, so it reaches only the applications from 28.2.8.
 Its addresses were checked once against the publisher's 1,189 chapter pages: all match, but for
 Malachi 4, whose page plays chapter 1 while the file of chapter 4 exists at its own address; the
 catalog names that one.
+
+## Amendment (2026-12-08): the Bible Vivante, licensed through the Digital Bible Library
+
+APOGÉE (BibleVivante, biblevivante.com) licensed its dramatized New Testament of the Louis Segond
+1910 (2022) to Le Studio 316 through the Digital Bible Library: a « non-commercial digital audio
+distribution agreement », agreement 323003, active from 2026-12-08 to **2029-12-07**. The DBL hands
+the files over, one per chapter, with no public addresses, so Bible Strong hosts them like Trésor
+sonore's:
+
+- **`lsg-biblevivante`**, « Bible Vivante », a recording of the LSG of kind `drama` covering the 27
+  books of the New Testament (`books`), after Trésor sonore among the recordings of the LSG. Its
+  `attribution` reads « Audio : biblevivante.com » with the publisher's logo, so only the
+  applications from 28.2.8 offer it. Like every hosted recording, it stays free.
+- **The DBL's files are re-encoded before hosting.** The release (revision 4) is 260 MP3 at 320
+  kbit/s, 48 kHz stereo, 2.3 GB, 17.4 hours: over 25 MB for Matthew 26. The chapters on the media
+  host are 128 kbit/s constant bitrate, 44.1 kHz stereo (1.1 GB), stereo kept for the drama's
+  music and voices, constant bitrate so that seeking lands where it should. A new release of the
+  publisher, or another encoding, becomes `v2`.
+- The DBL names a book by its USFM code (`release/audio/1CO/1CO_001.mp3`), which
+  `bible-audio-hosted/lsg-biblevivante.json` maps to the book's number.
+- **The agreement expires on 2029-12-07.** Unless it is renewed, the entry leaves the catalog and
+  its chapters leave the bucket by that date.
