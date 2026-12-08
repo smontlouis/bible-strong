@@ -282,6 +282,7 @@ Depuis le 27 novembre 2026, toutes les Bibles publiées ont une table ; BCC1923,
 | `bs-chu` | CHU | `org` | 13 | Dt 32:50-34:12 décalé d'un verset ; Né 7 à l'anglaise ; Ps 119:72 contient 119:73 |
 | `bs-sblgnt` | SBLGNT | `org` | 0 | Jn 7 s'arrête au v. 52, Rm 16 au v. 24 |
 | `bs-pov` | POV | `org` | 5 | Mt 8:33, 9:37, Lc 1:79 et 3:6 contiennent le verset suivant ; Mc 9:50 coupé en deux |
+| `bs-web` | WEB | `bs-kjv` | 5 | texte (8 décembre 2026) : la doxologie est en Rm 14:24-26 (LSG 16:25-27), Rm 16:25 reste vide avec sa note ; Lc 17:36, Ac 8:37, 15:34 et 24:7 vides gardent leur numéro |
 
 **Les lignes de plusieurs versets.** BFC, FRC97, NFC, PDV2017, EASY, et plus rarement GW, CSB et POV, impriment une ligne pour plusieurs versets (« 15-16 ») et la rangent sous son premier numéro ; les numéros suivants n'ont pas de ligne.
 - La couverture publiée le montre : `verseNumbersByBookChapter` liste les numéros présents. Un numéro absent appartient à la ligne qui le précède, et une ligne qui finit le chapitre plus tôt que sa base porte la fin du chapitre (BFC 1 Ch 25:9 = LSG 25:9-31).

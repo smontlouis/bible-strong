@@ -210,3 +210,27 @@ sonore's:
   `bible-audio-hosted/lsg-biblevivante.json` maps to the book's number.
 - **The agreement expires on 2029-12-07.** Unless it is renewed, the entry leaves the catalog and
   its chapters leave the bucket by that date.
+
+## Amendment (2026-12-08): recordings taken from API.Bible, and the WEB's dramatized New Testament
+
+API.Bible's support allowed Bible Strong, on 2026-12-07, to host on its own servers the audio its
+key reads, for every licence that key covers, on one condition: **every file is downloaded again
+each month**. API.Bible gives no version or modification date to rely on. The audio the app plays
+would otherwise reach API.Bible once per listener, a traffic its plan is not sized for, so every
+recording read through API.Bible is hosted, never streamed from it:
+
+- **`web-hosanna`**, « Dramatisée », a recording of the World English Bible (`WEB`) of kind
+  `drama` covering the 27 books of the New Testament: Hosanna's dramatized reading (Faith Comes By
+  Hearing, ℗ 2013). Its `attribution` reads « Audio : ℗ 2013 Hosanna » and links to Faith Comes
+  By Hearing. It stays free, like every hosted recording.
+- `bible-audio-hosted/web-hosanna.json` maps API.Bible's book codes to the book numbers.
+  API.Bible's addresses expire after about an hour and are never written in the repository.
+- **The monthly download is compared, not trusted.** A month whose files hash as the hosted ones
+  changes nothing. A file that differs makes a new version of the recording (`v2`), uploaded
+  whole under its own prefix before the catalog names it, as the immutable `v1` already holds the
+  addresses the applications keep. On 2026-12-08 this refresh is still done by hand with
+  `yarn resources:audio host`; it has to become a scheduled job before the first month runs out.
+- FUMS reporting is skipped, as API.Bible asked for offline and self-served use; it plans another
+  way of reporting in 2027.
+- **Offline audio is not offered.** If the app ever keeps a recording from API.Bible on the
+  device, the copy expires 30 days after its download unless a check confirms it is unchanged.
