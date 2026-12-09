@@ -4,7 +4,7 @@
 
 import type { MailLanguage } from './copy'
 
-const ENGLISH_BIBLES = new Set(['KJV', 'KJVS', 'NKJV', 'ESV', 'NIV', 'BSB', 'WEB', 'ASV', 'YLT', 'NASB', 'NLT'])
+const ENGLISH_BIBLES = new Set(['KJV', 'KJVS', 'NKJV', 'ESV', 'NIV', 'BSB', 'WEB', 'ASV', 'YLT', 'NASB', 'NLT', 'GNT', 'CEV'])
 
 const ENGLISH_COUNTRIES = new Set([
   'US', 'GB', 'IE', 'AU', 'NZ', 'ZA', 'NG', 'GH', 'KE', 'UG', 'TZ', 'ZM', 'ZW', 'SG', 'PH', 'IN', 'JM', 'TT',

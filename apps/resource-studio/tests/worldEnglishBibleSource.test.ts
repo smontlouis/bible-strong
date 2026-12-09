@@ -117,7 +117,7 @@ describe("WEB USFM", () => {
   it("fails on a marker it does not know", () => {
     assert.throws(
       () => readWebBook("\\c 1\n\\p\n\\v 1 Text \\zz odd\n", 1),
-      /web-marker-unsupported:zz/u
+      /usfm-marker-unsupported:zz/u
     );
   });
 

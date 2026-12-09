@@ -68,7 +68,7 @@ describe("mobile resource catalog", () => {
     assert.equal(
       inventory.filter((item: { id: string }) => item.id.startsWith("bible:"))
         .length,
-      48
+      50
     );
     assert.ok(
       inventory.some(

@@ -65,6 +65,12 @@
         "entry": "bible-bsb.json"
       }
     },
+    "CEV": {
+      "text": {
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/499d237be76acdd224f7f752cd64a356087c7aae3f41810e8ea1d2dd94321c9b/bible-cev.json",
+        "entry": "bible-cev.json"
+      }
+    },
     "CHU": {
       "text": {
         "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/c6d68058432efdd30effd4c5346f9f03d2cc340882153e0aac4505a53be74424/bible-chu.json",
@@ -143,6 +149,12 @@
       "pericope": {
         "sourceUrl": "https://assets.bible-strong.app/bibles/bible-frc97-pericope.json",
         "entry": "bible-frc97-pericope.json"
+      }
+    },
+    "GNT": {
+      "text": {
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/c954046101ac227cd8eb947868d3ffd24b34c156e0cd2bdaa8a80d4109ea3d6d/bible-gnt.json",
+        "entry": "bible-gnt.json"
       }
     },
     "GW": {

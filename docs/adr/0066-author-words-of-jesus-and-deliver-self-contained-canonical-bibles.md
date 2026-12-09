@@ -108,3 +108,19 @@ carry words of Jesus, 2,018 to 2,044 per Bible, with no audit flag left. A rebui
 the Resource service validation with a canonical-only archive; a rebuilt LSG gains 907 headings, and
 its real Strong sidecar re-pairs with a passing integrity check. The reader renders NBS John 14 in red
 on the iOS simulator, with narration and other speakers left black.
+
+## Amendment (2026-12-08): every new Bible gets red letters
+
+The words of Jesus in red are part of what a Bible is in Bible Strong, not an option of some
+editions. Every Bible added from now on gets them whenever its text has a New Testament:
+
+- a source that marks them (`wj` in USFM, as the WEB does with 2,290 spans) keeps the publisher's
+  marking;
+- any other source gets a decision set here, in the same change that adds the Bible: `transfer`
+  from the publisher-marked references and the reviewed English or French sets closest to its
+  style, `prepare-alignment --auto-full`, agents for the rest under
+  [ALIGNMENT.md](../../apps/resource-studio/workflows/words-of-jesus/ALIGNMENT.md), then
+  `apply-alignment` and `check`. The app declares the Bible with `hasRedWords: true`.
+
+Only texts with no New Testament and the original-language texts go without. The GNT and the CEV,
+read from API.Bible with no marking, were the first Bibles added under this rule.

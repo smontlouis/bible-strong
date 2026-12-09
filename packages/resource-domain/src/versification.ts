@@ -87,6 +87,16 @@ const DEFINITIONS: Record<VersificationId, VersificationDefinition> = {
     foldPsalmTitlesIntoVerse1: true,
     overlays: ['eng-fixes', 'bs-eng', 'bs-kjv', 'bs-web'],
   },
+  'bs-gnt': {
+    table: 'eng',
+    foldPsalmTitlesIntoVerse1: true,
+    overlays: ['eng-fixes', 'bs-eng', 'bs-gnt'],
+  },
+  'bs-cev': {
+    table: 'eng',
+    foldPsalmTitlesIntoVerse1: true,
+    overlays: ['eng-fixes', 'bs-eng', 'bs-cev'],
+  },
   'bs-niv': {
     table: 'eng',
     foldPsalmTitlesIntoVerse1: true,

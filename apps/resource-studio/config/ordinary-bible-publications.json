@@ -51,6 +51,12 @@
       "publicOnline": true
     },
     {
+      "id": "CEV",
+      "language": "en",
+      "attribution": "Contemporary English Version, Second Edition (CEV®) © 2006 American Bible Society. All rights reserved.",
+      "publicOnline": true
+    },
+    {
       "id": "CHU",
       "language": "fr",
       "attribution": "© 1977 Editions Desclée de Brouwer",
@@ -108,6 +114,12 @@
       "id": "FRC97",
       "language": "fr",
       "attribution": "© Alliance Biblique Française",
+      "publicOnline": true
+    },
+    {
+      "id": "GNT",
+      "language": "en",
+      "attribution": "Good News Translation® (Today’s English Version, Second Edition) © 1992 American Bible Society. All rights reserved.",
       "publicOnline": true
     },
     {

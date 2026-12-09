@@ -8,6 +8,14 @@ Les Bibles dont la source marque déjà les paroles de Jésus (KJV, RLT, NASB 20
 SWORD) gardent leur marquage d’éditeur et servent de références. Les textes en langue originale
 (BHG, SBLGNT, TR1624, TR1894, VUL) et les Bibles limitées à l’Ancien Testament n’en ont pas.
 
+## Toujours en rouge
+
+Toute Bible ajoutée à Bible Strong reçoit les paroles de Jésus en rouge dès qu’elle a un Nouveau
+Testament, dans le même changement que son ajout : marquage de l’éditeur s’il existe (`wj`),
+sinon un jeu de décisions ici (`transfer`, `prepare-alignment --auto-full`, revue des lots par
+des agents, `apply-alignment`, `check`), et `hasRedWords: true` dans l’app. Voir l’amendement du
+8 décembre 2026 de l’ADR-0066.
+
 ## Format
 
 Un fichier JSON Lines par Bible dans `data/<version>.jsonl`. La première ligne est l’en-tête :

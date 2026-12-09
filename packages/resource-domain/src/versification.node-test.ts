@@ -337,6 +337,8 @@ const LATIN_ADDITIONS = keysOf(
 const WITHOUT_EQUIVALENT: Readonly<Record<string, readonly string[]>> = {
   // The WEB keeps Romans 16:25 with no text: its doxology is 14:24-26.
   'bs-web': ['45-16-25'],
+  // The CEV numbers the shorter ending of Mark 16:21, after verse 20.
+  'bs-cev': ['41-16-21'],
   'clementine-vulgate': [...LATIN_ADDITIONS, ...keysOf('27-13-1..65', '27-14-1..42')],
   'bible-strong-catholic-extended-esther-daniel': [
     ...LATIN_ADDITIONS,

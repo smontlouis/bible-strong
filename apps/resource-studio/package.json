@@ -111,6 +111,7 @@
     "resources:timeline:paintings": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/timelinePaintingsCli.ts",
     "resources:audio": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/bibleAudioCli.ts",
     "resources:publication:kjf-source": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/kingJamesFrancaiseSourceCli.ts",
+    "resources:publication:api-bible-source": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/apiBibleSourceCli.ts",
     "resources:publication:web-source": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/worldEnglishBibleSourceCli.ts",
     "resources:publication:bible-source-patches": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/bibleSourcePatchesCli.ts",
     "words-of-jesus": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/wordsOfJesusCli.ts",

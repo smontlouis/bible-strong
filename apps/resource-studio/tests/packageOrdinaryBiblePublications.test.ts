@@ -69,7 +69,7 @@ describe("the canonical JSON inside an ordinary Bible's Offline copy", () => {
       )
     ]).then((texts) => texts.map((text) => JSON.parse(text)));
     const bibles = (config as { bibles: Array<{ id: string }> }).bibles;
-    assert.equal(bibles.length, 48);
+    assert.equal(bibles.length, 50);
     for (const { id } of bibles) {
       const inventoryEntry = (
         inventory as Array<{

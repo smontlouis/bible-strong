@@ -26,6 +26,8 @@ export const VERSIFICATION_ID_LIST = [
   'bs-sblgnt',
   'bs-pov',
   'bs-web',
+  'bs-gnt',
+  'bs-cev',
   'clementine-vulgate',
   'theotex-septuagint',
   'bible-strong-catholic-extended-esther-daniel',

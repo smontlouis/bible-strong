@@ -70,7 +70,7 @@ const createIsolatedDatabase = async () => {
 }
 
 describe('Complete ordinary Bible publications', { skip: !runIntegration }, () => {
-  it('validates, activates, imports, and serves all 48 current mobile identities', async () => {
+  it('validates, activates, imports, and serves all 50 current mobile identities', async () => {
     const publicationRoot = path.resolve(root!)
     const bundlePaths = (await readdir(publicationRoot, { withFileTypes: true }))
       .filter(entry => entry.isDirectory())
@@ -104,7 +104,7 @@ describe('Complete ordinary Bible publications', { skip: !runIntegration }, () =
         assert.ok(publication.manifest.publicationRevision)
         assert.notEqual(publication.manifest.publicationRevision, publication.manifest.revision)
       }
-      assert.equal(validated.length, 48)
+      assert.equal(validated.length, 50)
       assert.deepEqual(
         validated.map(item => item.manifest.identity.versionId).sort(),
         [...expectedVersions].sort()

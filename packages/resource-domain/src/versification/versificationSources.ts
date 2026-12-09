@@ -29,6 +29,8 @@ export const BIBLE_STRONG_OVERLAYS = [
   'bs-sblgnt',
   'bs-pov',
   'bs-web',
+  'bs-gnt',
+  'bs-cev',
   'bs-vul',
   'bs-lxx',
   'bs-bcc',
