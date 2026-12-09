@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useTheme } from '~themes/ThemeProvider'
 import * as Icon from '@expo/vector-icons'
-import { useRouter } from 'expo-router'
+import { useNavigation, useRouter } from 'expo-router'
 import FireAuth from '~helpers/FireAuth'
 import useLogin from '~helpers/useLogin'
 import Button from '~common/ui/Button'
@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next'
 const RegisterScreen = () => {
   const theme = useTheme()
   const router = useRouter()
+  const navigation = useNavigation()
   const { isLogged, isSessionLost } = useLogin()
   // A lost session still shows the account: the screen stays until the reader signs in again.
   const isSignedIn = isLogged && !isSessionLost
@@ -26,10 +27,13 @@ const RegisterScreen = () => {
   const { t } = useTranslation()
 
   useEffect(() => {
-    if (isSignedIn) {
-      // Go back two screens (register -> login -> previous)
-      router.dismiss(2)
-    }
+    if (!isSignedIn) return
+    // Opened from the sign-in page, it closes that page too (register -> login -> previous).
+    // Opened from Strobi's page for a visitor, it closes only itself: that page becomes the
+    // conversation.
+    const routes = navigation.getState()?.routes ?? []
+    router.dismiss(routes.at(-2)?.name === 'study-assistant' ? 1 : 2)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSignedIn, router])
 
   const onRegister = async () => {

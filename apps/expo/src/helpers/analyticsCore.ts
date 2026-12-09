@@ -66,6 +66,15 @@ export type AnalyticsEvents = {
   assistant_consent_answered: Params<{ accepted: boolean }>
   assistant_feedback_given: Params<{ kind: 'answer' | 'general'; rating?: string; reason?: string }>
   assistant_trial: Params<{ step: 'started' | 'asked' | 'given_up' }>
+  /**
+   * A visitor in front of Strobi: its page shown (`shown`), a way in tapped (`started`, with the
+   * `method`), an account entered from there (`done`, with the provider and `new_account`).
+   */
+  assistant_sign_in: Params<{
+    step: 'shown' | 'started' | 'done'
+    method?: string
+    new_account?: boolean
+  }>
   /** « Ce qu'en dit Strobi » on verses, or a chapter's introduction, as the reader finds it. */
   strobi_sheet_opened: Params<{ kind: 'verse' | 'chapter'; state: 'ready' | 'written' | 'locked' }>
   book_intro_opened: Params<{ book: number }>
@@ -159,6 +168,7 @@ export const FULL_SAMPLE_EVENTS = [
   'assistant_limit_reached',
   'assistant_consent_answered',
   'assistant_trial',
+  'assistant_sign_in',
   'assistant_feedback_given',
   'strobi_sheet_opened',
   'strobi_experience_started',

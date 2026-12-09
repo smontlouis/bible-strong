@@ -127,6 +127,7 @@ describe('the funnel sent from every device', () => {
       assistant_limit_reached: true,
       assistant_consent_answered: true,
       assistant_trial: true,
+      assistant_sign_in: true,
       assistant_feedback_given: true,
       strobi_sheet_opened: true,
       strobi_experience_started: true,

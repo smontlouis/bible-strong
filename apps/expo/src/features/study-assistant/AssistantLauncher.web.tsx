@@ -1,4 +1,5 @@
 import { trackAnalyticsEvent } from '~helpers/analytics'
+import { markAccountEntryOrigin } from '~helpers/accountEntryOrigin'
 import type { DebugEntry, DebugSession } from './debug/trace'
 import ErrorState from './ErrorState.web'
 import { createPortal } from 'react-dom'
@@ -210,6 +211,10 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
   useEffect(() => {
     if (!open || historyOpen) dictation.cancel()
   }, [open, historyOpen, dictation])
+  // A visitor in front of Strobi, offered to sign in: the top of the sign-in funnel.
+  useEffect(() => {
+    if (open && !signedIn) void trackAnalyticsEvent('assistant_sign_in', { step: 'shown' })
+  }, [open, signedIn])
   const changeOpen = (value: boolean) => {
     setOpen(value)
     setAvatarSleeping(false)
@@ -1079,6 +1084,11 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
                       ref={loginRef}
                       className="bs-assistant-login"
                       onClick={() => {
+                        markAccountEntryOrigin('strobi')
+                        void trackAnalyticsEvent('assistant_sign_in', {
+                          step: 'started',
+                          method: 'login_page',
+                        })
                         changeOpen(false)
                         router.push('/login')
                       }}

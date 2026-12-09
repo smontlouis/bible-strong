@@ -1,4 +1,5 @@
 import { identifyAnalyticsUser, trackAnalyticsEvent } from './analytics'
+import { takeAccountEntryOrigin } from './accountEntryOrigin'
 import * as Sentry from '@sentry/react-native'
 import {
   createUserWithEmailAndPassword,
@@ -104,6 +105,13 @@ export class WebFireAuth {
           void trackAnalyticsEvent(classification === 'new-account' ? 'signed_up' : 'logged_in', {
             method: provider,
           })
+          if (takeAccountEntryOrigin() === 'strobi') {
+            void trackAnalyticsEvent('assistant_sign_in', {
+              step: 'done',
+              method: provider,
+              new_account: classification === 'new-account',
+            })
+          }
         }
         appLogger.info('sync', 'account_entry.authentication_completed', {
           lifecycleState: 'classified',

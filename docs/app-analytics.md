@@ -96,6 +96,7 @@ sonore; `dby-bpc` for BPC).
 | `assistant_consent_answered` | The AI consent card answered | `accepted` |
 | `assistant_feedback_given` | A thumb, a reason for a thumb down, or an opinion on Strobi | `kind`, `rating`, `reason` |
 | `assistant_trial` | The onboarding's Strobi trial | `step`: `started`, `asked`, `given_up` |
+| `assistant_sign_in` | A visitor in front of Strobi, which needs an account (since 2026-12-09) | `step`: `shown` (Strobi's page for a visitor), `started` (a way in tapped, `method`: `apple`, `google`, `email`, `register` on mobile, `login_page` on the Web), `done` (an account entered within 30 minutes of that tap, `method` = provider, `new_account`) |
 | `strobi_sheet_opened` | « Ce qu'en dit Strobi » on verses, or a chapter introduction | `kind` (`verse`, `chapter`), `state` (`ready`, `written`, `locked`) |
 | `book_intro_opened` | A book introduction shown | `book` |
 | `strobi_experience_started` | An « Avec Strobi » experience | `experience` |
