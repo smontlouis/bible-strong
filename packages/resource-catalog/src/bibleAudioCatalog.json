@@ -1425,6 +1425,25 @@
         "label": { "fr": "Audio : ℗ 2013 Hosanna", "en": "Audio: ℗ 2013 Hosanna" },
         "url": "https://www.faithcomesbyhearing.com"
       }
+    },
+    {
+      "id": "gnt-abs",
+      "version": "GNT",
+      "name": { "fr": "Lecture", "en": "Reading" },
+      "kind": "reading",
+      "sources": [
+        {
+          "url": "https://media.bible-strong.app/bible-audio/gnt-abs/v1/{book:2}_{chapter:3}.mp3"
+        }
+      ],
+      "credit": "American Bible Society",
+      "attribution": {
+        "label": {
+          "fr": "Audio : ℗ 2015 American Bible Society",
+          "en": "Audio: ℗ 2015 American Bible Society"
+        },
+        "url": "https://www.americanbible.org"
+      }
     }
   ],
   "music": [

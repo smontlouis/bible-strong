@@ -237,3 +237,16 @@ recording read through API.Bible is hosted, never streamed from it:
   way of reporting in 2027.
 - **Offline audio is not offered.** If the app ever keeps a recording from API.Bible on the
   device, the copy expires 30 days after its download unless a check confirms it is unchanged.
+
+## Amendment (2026-12-09): the Good News Translation's reading
+
+- **`gnt-abs`**, « Lecture », a recording of the Good News Translation (`GNT`) of kind `reading`
+  covering the 66 books: the American Bible Society's reading of the US edition (℗ 2015), taken
+  from API.Bible like `web-hosanna` and hosted under `bible-audio/gnt-abs/v1/`. Its `attribution`
+  reads « Audio : ℗ 2015 American Bible Society » and links to the American Bible Society. It
+  stays free.
+- API.Bible's recording also holds 15 deuterocanonical books; they are not downloaded, as the
+  `GNT` the app reads has the 66 books only. It gives no timings by verse, so playback starts at
+  the head of a chapter.
+- It joins `web-hosanna` in the monthly download, with the same deadline (2027-01-08 for the
+  first month of `web-hosanna`, 2027-01-09 for this one).
