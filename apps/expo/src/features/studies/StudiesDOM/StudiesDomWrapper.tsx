@@ -351,6 +351,14 @@ export default function StudiesDomWrapper({
       encodedContentToDisplay={encodedContentToDisplay}
       isReadOnly={isReadOnly}
       colorScheme={colorScheme}
+      palette={{
+        text: theme.colors.default,
+        background: theme.colors.reverse,
+        muted: theme.colors.darkGrey,
+        link: theme.colors.link,
+        border: theme.colors.border,
+        codeBackground: theme.colors.lightGrey,
+      }}
       dom={{
         useExpoDOMWebView: false,
         onMessage: handleMessage,
