@@ -38,14 +38,19 @@ describe('Strong Bible concordance identity resolution', () => {
     ])
   })
 
-  it('normalizes a classic numeric Strong to four digits', () => {
+  it('normalizes a classic numeric Strong to four digits, then tries it as an eStrong', () => {
     expect(getStrongBibleConcordanceCandidates(3, '413')).toEqual([
       { kind: 0, code: 'H413' },
       { kind: 0, code: 'H0413' },
+      { kind: 1, code: 'H413' },
+      { kind: 1, code: 'H0413' },
     ])
   })
 
   it('uses the New Testament family for numeric Greek references', () => {
-    expect(getStrongBibleConcordanceCandidates(40, 3056)).toEqual([{ kind: 0, code: 'G3056' }])
+    expect(getStrongBibleConcordanceCandidates(40, 3056)).toEqual([
+      { kind: 0, code: 'G3056' },
+      { kind: 1, code: 'G3056' },
+    ])
   })
 })

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { getStrongBibleConcordanceCandidates } from './strongBibleConcordance'
+import {
+  getStrongBibleConcordanceCandidates,
+  pickStrongBibleConcordanceIdentities,
+} from './strongBibleConcordance'
 
 describe('Strong Bible concordance candidates', () => {
   it('tells apart two senses whose suffixes only differ by their letter case', () => {
@@ -53,19 +56,63 @@ describe('Strong Bible concordance candidates', () => {
     ])
   })
 
-  it('leaves classical numbers as they were', () => {
+  it('tries a number without suffix as a classic Strong, then as an extended Strong', () => {
     assert.deepEqual(getStrongBibleConcordanceCandidates(3, '413'), [
       { kind: 0, code: 'H413' },
       { kind: 0, code: 'H0413' },
+      { kind: 1, code: 'H413' },
+      { kind: 1, code: 'H0413' },
     ])
-    assert.deepEqual(getStrongBibleConcordanceCandidates(40, 3056), [{ kind: 0, code: 'G3056' }])
+    assert.deepEqual(getStrongBibleConcordanceCandidates(40, 3056), [
+      { kind: 0, code: 'G3056' },
+      { kind: 1, code: 'G3056' },
+    ])
     assert.deepEqual(getStrongBibleConcordanceCandidates(1, 'h0430'), [
       { kind: 0, code: 'H0430' },
       { kind: 0, code: 'H430' },
+      { kind: 1, code: 'H0430' },
+      { kind: 1, code: 'H430' },
     ])
   })
 
   it('rejects a reference that is not a Strong code', () => {
     assert.deepEqual(getStrongBibleConcordanceCandidates(1, 'Zacharie'), [])
+  })
+
+  describe('the identities a reference reads', () => {
+    // Genesis 1:4 « bon »: the French text tags it H2896, STEP reads it as the verb H2895.
+    const index = [
+      { id: 1, kind: 0, code: 'H2895' },
+      { id: 2, kind: 1, code: 'H2895' },
+      { id: 3, kind: 0, code: 'H2896' },
+      { id: 4, kind: 2, code: 'H2896A' },
+      { id: 5, kind: 1, code: 'H2896a' },
+    ]
+    const pick = (reference: string) =>
+      pickStrongBibleConcordanceIdentities(1, reference, candidate =>
+        index.find(row => row.kind === candidate.kind && row.code === candidate.code)
+      ).map(row => row.id)
+
+    it('reads the classic and the extended Strong of a number without suffix', () => {
+      assert.deepEqual(pick('H2895'), [1, 2])
+      assert.deepEqual(pick('2895'), [1, 2])
+    })
+
+    it('reads an extended Strong alone when the index holds no classic one', () => {
+      assert.deepEqual(
+        pickStrongBibleConcordanceIdentities(1, 'H2895', candidate =>
+          candidate.kind === 1 && candidate.code === 'H2895' ? 'extended' : undefined
+        ),
+        ['extended']
+      )
+    })
+
+    it('reads only the first sense a suffixed reference names', () => {
+      assert.deepEqual(pick('H2896A'), [4])
+    })
+
+    it('reads nothing for a reference the index does not hold', () => {
+      assert.deepEqual(pick('H9999'), [])
+    })
   })
 })

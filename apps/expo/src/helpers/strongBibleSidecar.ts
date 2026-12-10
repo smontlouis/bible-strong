@@ -26,7 +26,10 @@ import {
 import type { StrongBibleIdentityKind, StrongBibleSpan } from './canonicalStrongVerse'
 import { STRONG_IDENTITY_KINDS } from './strongIdentities'
 import { installAtomicResourceFile, restoreOrphanedResourceBackup } from './atomicResourceFile'
-import { getStrongBibleConcordanceCandidates } from './strongBibleConcordance'
+import {
+  getStrongBibleConcordanceCandidates,
+  pickStrongBibleConcordanceIdentities,
+} from './strongBibleConcordance'
 import type { ResourceInstallationLifecycle } from './resourceInstallationLifecycle'
 import {
   decodeStrongBibleOccurrenceCursor,
@@ -498,16 +501,17 @@ export const loadStrongBibleVerseCountsByBookResult = async (
 }> => {
   await assertStrongBibleSidecarAvailable(versionId)
   return withStrongBibleSidecar(versionId, async database => {
-    const identity = await resolveStrongBibleConcordanceIdentity(database, referenceBook, reference)
-    if (!identity) return { counts: [] }
+    const named = await resolveStrongBibleConcordanceIdentities(database, referenceBook, reference)
+    if (!named) return { counts: [] }
+    const { identity, ids } = named
     const counts = await database.getAllAsync<StrongBibleVerseCountByBook>(
       `SELECT v.bookOrder AS Livre, COUNT(DISTINCT v.id) AS versesCountByBook
      FROM WordStrongCodes w
      JOIN Verses v ON v.id=w.verseId
-     WHERE w.codeId=?
+     WHERE w.codeId IN (${placeholders(ids)})
      GROUP BY v.bookOrder
      ORDER BY v.bookOrder`,
-      [identity.id]
+      ids
     )
     return { counts, identity }
   })
@@ -521,22 +525,23 @@ export const loadStrongBibleOccurrenceLocations = async (
 ): Promise<StrongBibleOccurrenceLocationPage> => {
   await assertStrongBibleSidecarAvailable(versionId)
   return withStrongBibleSidecar(versionId, async database => {
-    const identity = await resolveStrongBibleConcordanceIdentity(database, book, reference)
-    if (!identity) return { locations: [] }
+    const named = await resolveStrongBibleConcordanceIdentities(database, book, reference)
+    if (!named) return { locations: [] }
+    const { identity, ids } = named
     const occurrenceMatch =
       page.lexemeId == null
         ? `EXISTS (
            SELECT 1 FROM WordStrongCodes w
-            WHERE w.codeId=? AND w.verseId=v.id
+            WHERE w.codeId IN (${placeholders(ids)}) AND w.verseId=v.id
          )`
         : `EXISTS (
            SELECT 1
              FROM WordStrongCodes w
              JOIN WordSpans s ON s.verseId=w.verseId AND s.ordinal=w.ordinal
-            WHERE w.codeId=? AND w.verseId=v.id AND s.lexemeId=?
+            WHERE w.codeId IN (${placeholders(ids)}) AND w.verseId=v.id AND s.lexemeId=?
          )`
     const filters = [occurrenceMatch]
-    const parameters: number[] = [identity.id]
+    const parameters: number[] = [...ids]
     if (page.lexemeId != null) parameters.push(page.lexemeId)
     if (!page.allBooks) {
       filters.push('v.bookOrder=?')
@@ -604,17 +609,18 @@ export const loadStrongBibleLemmaStatsResult = async (
 }> => {
   await assertStrongBibleSidecarAvailable(versionId)
   return withStrongBibleSidecar(versionId, async database => {
-    const identity = await resolveStrongBibleConcordanceIdentity(database, book, reference)
-    if (!identity) return { lemmas: [] }
+    const named = await resolveStrongBibleConcordanceIdentities(database, book, reference)
+    if (!named) return { lemmas: [] }
+    const { identity, ids } = named
     const lemmas = await database.getAllAsync<StrongBibleLemmaStat>(
       `SELECT l.id, l.lemma, l.partOfSpeech, COUNT(DISTINCT s.verseId) AS occurrenceCount
        FROM WordStrongCodes w
        JOIN WordSpans s ON s.verseId=w.verseId AND s.ordinal=w.ordinal
        JOIN FrenchLexemes l ON l.id=s.lexemeId
-      WHERE w.codeId=?
+      WHERE w.codeId IN (${placeholders(ids)})
       GROUP BY l.id, l.lemma, l.partOfSpeech
       ORDER BY occurrenceCount DESC, l.lemma`,
-      [identity.id]
+      ids
     )
     return { lemmas, identity }
   })
@@ -635,22 +641,42 @@ export type ResolvedStrongBibleIdentity = {
   code: string
 }
 
+/**
+ * The identities a reference reads in the index: the first one found names the answer, and a
+ * number without suffix also reads its extended Strong (Genesis 1:4 « bon » is only an eStrong
+ * H2895).
+ */
+const resolveStrongBibleConcordanceIdentities = async (
+  database: SQLiteDatabase,
+  book: number,
+  reference: string | number
+): Promise<{ identity: ResolvedStrongBibleIdentity; ids: number[] } | undefined> => {
+  const candidates = getStrongBibleConcordanceCandidates(book, reference)
+  if (candidates.length === 0) return undefined
+  const rows = await database.getAllAsync<{ id: number; kind: number; code: string }>(
+    `SELECT id, kind, code FROM StrongCodes WHERE ${candidates
+      .map(() => '(kind=? AND code=?)')
+      .join(' OR ')}`,
+    candidates.flatMap(candidate => [candidate.kind, candidate.code])
+  )
+  const found = pickStrongBibleConcordanceIdentities(book, reference, candidate =>
+    rows.find(row => row.kind === candidate.kind && row.code === candidate.code)
+  ).flatMap(row => {
+    const kind = IDENTITY_KINDS[row.kind]
+    return kind ? [{ id: row.id, kind, code: row.code }] : []
+  })
+  const [identity] = found
+  return identity ? { identity, ids: found.map(({ id }) => id) } : undefined
+}
+
 export const resolveStrongBibleConcordanceIdentity = async (
   database: SQLiteDatabase,
   book: number,
   reference: string | number
-): Promise<ResolvedStrongBibleIdentity | undefined> => {
-  const candidates = getStrongBibleConcordanceCandidates(book, reference)
-  for (const candidate of candidates) {
-    const row = await database.getFirstAsync<{ id: number; kind: number; code: string }>(
-      'SELECT id, kind, code FROM StrongCodes WHERE kind=? AND code=? LIMIT 1',
-      [candidate.kind, candidate.code]
-    )
-    const kind = row ? IDENTITY_KINDS[row.kind] : undefined
-    if (row && kind) return { id: row.id, kind, code: row.code }
-  }
-  return undefined
-}
+): Promise<ResolvedStrongBibleIdentity | undefined> =>
+  (await resolveStrongBibleConcordanceIdentities(database, book, reference))?.identity
+
+const placeholders = (values: readonly unknown[]) => values.map(() => '?').join(',')
 
 export const getResolvedStrongBibleConcordanceIdentity = async (
   versionId: StrongBibleVersionId,

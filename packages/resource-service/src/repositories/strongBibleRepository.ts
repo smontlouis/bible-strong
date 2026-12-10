@@ -1,7 +1,10 @@
 import { Effect } from 'effect'
 import { sql, type Kysely } from 'kysely'
 
-import { getStrongBibleConcordanceCandidates } from '@bible-strong/resource-domain/strong-bible-concordance'
+import {
+  getStrongBibleConcordanceCandidates,
+  pickStrongBibleConcordanceIdentities,
+} from '@bible-strong/resource-domain/strong-bible-concordance'
 import {
   decodeStrongBibleOccurrenceCursor,
   encodeStrongBibleOccurrenceCursor,
@@ -144,20 +147,29 @@ const identityCandidatesOf = (book: number, reference: string | number): Identit
     return kind ? [{ kind, code: candidate.code }] : []
   })
 
-/** The identity a reference names: the first of its candidates that the index holds. */
-const identityNamedBy = (
-  candidates: readonly IdentityCandidate[],
+type NamedIdentities = {
+  /** The identity the answer names: the first of the candidates that the index holds. */
+  identity: NonNullable<ActiveStrongBibleCounts['identity']>
+  /** Every identity the reference reads: a number without suffix also reads its eStrong. */
+  ids: number[]
+}
+
+/** The identities a reference reads in an index, by the rule of the resource domain. */
+const identitiesNamedBy = (
+  book: number,
+  reference: string | number,
   identities: readonly IdentityRow[]
-): ActiveStrongBibleCounts['identity'] => {
-  for (const candidate of candidates) {
-    const identity = identities.find(
-      row => row.kind === candidate.kind && row.code === candidate.code
+): NamedIdentities | undefined => {
+  const found = pickStrongBibleConcordanceIdentities(book, reference, candidate => {
+    const kind = STRONG_IDENTITY_KINDS[candidate.kind]
+    const row = identities.find(
+      identity =>
+        identity.kind === kind && identity.code === candidate.code && identity.identity_id != null
     )
-    if (identity?.identity_id != null) {
-      return { id: identity.identity_id, kind: candidate.kind, code: candidate.code }
-    }
-  }
-  return undefined
+    return row && kind ? { id: row.identity_id!, kind, code: candidate.code } : undefined
+  })
+  const [identity] = found
+  return identity ? { identity, ids: [...new Set(found.map(({ id }) => id))] } : undefined
 }
 
 // An index is read only with the Bible text it was aligned on.
@@ -232,7 +244,8 @@ export const makeKyselyStrongBibleRepository = (
 
   /**
    * The active index of a version and the identity a reference names in it: the first of
-   * its candidates, in the order they are tried, that the index holds.
+   * its candidates, in the order they are tried, that the index holds, with every identity
+   * the reference reads.
    */
   const findActiveIdentity = (versionId: string, book: number, reference: string | number) =>
     Effect.gen(function* () {
@@ -242,8 +255,9 @@ export const makeKyselyStrongBibleRepository = (
       if (!publication) return undefined
       return {
         publication,
-        identity: identityNamedBy(
-          candidates,
+        named: identitiesNamedBy(
+          book,
+          reference,
           rows.filter(row => row.id === publication.id)
         ),
       }
@@ -325,8 +339,9 @@ export const makeKyselyStrongBibleRepository = (
       if (!found) {
         return yield* new ActiveStrongBiblePublicationUnavailable({ versionId: input.versionId })
       }
-      const { publication, identity } = found
-      if (!identity) return { ...revisionFrom(publication), counts: [] }
+      const { publication, named } = found
+      if (!named) return { ...revisionFrom(publication), counts: [] }
+      const { identity, ids } = named
       const rows = yield* tryDatabasePromise('strong-bible.counts.read', () =>
         database
           .selectFrom('strong_bible_span_identities')
@@ -337,7 +352,7 @@ export const makeKyselyStrongBibleRepository = (
             )}))`.as('verse_count')
           )
           .where('publication_id', '=', publication.id)
-          .where('identity_id', '=', identity.id)
+          .where('identity_id', 'in', ids)
           .groupBy('book')
           .orderBy('book')
           .execute()
@@ -390,6 +405,7 @@ export const makeKyselyStrongBibleRepository = (
           publications: PublicationRow[]
           identities: { identity_id: number; kind: string; code: string }[]
           counts: { identity_id: number; book: number; verse_count: number }[]
+          family_counts: { family: string; book: number; verse_count: number }[]
         }
         const gathered = yield* tryDatabasePromise('strong-bible.counts-batch.read', () =>
           sql<ReferenceCountRows>`
@@ -421,6 +437,24 @@ export const makeKyselyStrongBibleRepository = (
                      = (SELECT id FROM publications WHERE resource_identity = ${index})
                  AND s.identity_id = ANY (ARRAY(SELECT identity_id FROM identities))
                GROUP BY s.identity_id, s.book
+            ),
+            -- A number without suffix reads its classic and extended Strong together: the
+            -- verses of both, each counted once, for every number the index holds both ways.
+            families AS MATERIALIZED (
+              SELECT i.identity_id, regexp_replace(i.code, '^([HG])0*', '\\1') AS family
+                FROM identities i
+               WHERE i.kind IN ('strong', 'estrong') AND i.code ~ '^[HG][0-9]+$'
+            ),
+            family_counts AS MATERIALIZED (
+              SELECT f.family,
+                     s.book,
+                     count(DISTINCT (s.book, s.chapter, s.verse)) AS verse_count
+                FROM strong_bible_span_identities s
+                JOIN families f ON f.identity_id = s.identity_id
+               WHERE s.publication_id
+                     = (SELECT id FROM publications WHERE resource_identity = ${index})
+                 AND f.family IN (SELECT family FROM families GROUP BY family HAVING count(*) > 1)
+               GROUP BY f.family, s.book
             )
             SELECT
               (SELECT coalesce(
@@ -451,7 +485,17 @@ export const makeKyselyStrongBibleRepository = (
                         ),
                         '[]'::jsonb
                       )
-                 FROM counts) AS counts
+                 FROM counts) AS counts,
+              (SELECT coalesce(
+                        jsonb_agg(
+                          jsonb_build_object(
+                            'family', family, 'book', book, 'verse_count', verse_count
+                          )
+                          ORDER BY family, book
+                        ),
+                        '[]'::jsonb
+                      )
+                 FROM family_counts) AS family_counts
           `.execute(database)
         ).pipe(Effect.mapError(cause => new StrongBibleRepositoryFailure({ cause })))
         const rows = gathered.rows[0]
@@ -461,15 +505,23 @@ export const makeKyselyStrongBibleRepository = (
         }
         return {
           ...revisionFrom(publication),
-          references: references.map((reference, position) => {
-            const identity = identityNamedBy(candidates[position] ?? [], rows.identities)
-            if (!identity) return { reference, counts: [] }
+          references: references.map(reference => {
+            const named = identitiesNamedBy(input.book, reference, rows.identities)
+            if (!named) return { reference, counts: [] }
+            const { identity, ids } = named
+            // A verse may hold several of the identities: they are counted as one family.
+            const family = identity.code.replace(/^([HG])0*/u, '$1')
+            const counts =
+              ids.length > 1
+                ? rows.family_counts.filter(count => count.family === family)
+                : rows.counts.filter(count => count.identity_id === identity.id)
             return {
               reference,
               identity,
-              counts: rows.counts
-                .filter(count => count.identity_id === identity.id)
-                .map(count => ({ book: count.book, verseCount: Number(count.verse_count) })),
+              counts: counts.map(count => ({
+                book: count.book,
+                verseCount: Number(count.verse_count),
+              })),
             }
           }),
         }
@@ -563,8 +615,9 @@ export const makeKyselyStrongBibleRepository = (
         if (!found) {
           return yield* new ActiveStrongBiblePublicationUnavailable({ versionId: input.versionId })
         }
-        const { publication, identity } = found
-        if (!identity) return { ...revisionFrom(publication), verses: [] }
+        const { publication, named } = found
+        if (!named) return { ...revisionFrom(publication), verses: [] }
+        const { identity, ids } = named
         let query = database
           .selectFrom('strong_bible_span_identities')
           .innerJoin('strong_bible_spans', join =>
@@ -586,7 +639,7 @@ export const makeKyselyStrongBibleRepository = (
           ])
           .distinct()
           .where('strong_bible_span_identities.publication_id', '=', publication.id)
-          .where('strong_bible_span_identities.identity_id', '=', identity.id)
+          .where('strong_bible_span_identities.identity_id', 'in', ids)
         if (!input.allBooks)
           query = query.where('strong_bible_span_identities.book', '=', input.book)
         if (input.lexemeId !== undefined) {
@@ -641,8 +694,9 @@ export const makeKyselyStrongBibleRepository = (
         if (!found) {
           return yield* new ActiveStrongBiblePublicationUnavailable({ versionId: input.versionId })
         }
-        const { publication, identity } = found
-        if (!identity) return { ...revisionFrom(publication), lemmas: [] }
+        const { publication, named } = found
+        if (!named) return { ...revisionFrom(publication), lemmas: [] }
+        const { identity, ids } = named
         const rows = yield* tryDatabasePromise('strong-bible.lemmas.read', () =>
           database
             .selectFrom('strong_bible_span_identities')
@@ -680,7 +734,7 @@ export const makeKyselyStrongBibleRepository = (
               )}))`.as('occurrence_count')
             )
             .where('strong_bible_span_identities.publication_id', '=', publication.id)
-            .where('strong_bible_span_identities.identity_id', '=', identity.id)
+            .where('strong_bible_span_identities.identity_id', 'in', ids)
             .groupBy([
               'strong_bible_lexemes.lexeme_id',
               'strong_bible_lexemes.lemma',
