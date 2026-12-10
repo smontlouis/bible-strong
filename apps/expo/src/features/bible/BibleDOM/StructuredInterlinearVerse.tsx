@@ -6,10 +6,7 @@ import { radii } from '~common/ui/surfaces'
 import type { BibleReaderSettings } from '../bibleReaderSettings'
 import { buildInterlinearVerseLayout } from '~helpers/interlinearVerseLayout'
 import { normalizeInterlinearMode, type InterlinearMode } from '~helpers/interlinearDisplayMode'
-import {
-  getDisplayedStrongIdentities,
-  type StrongIdentity,
-} from '~helpers/strongIdentities'
+import { getDisplayedStrongIdentities, type StrongIdentity } from '~helpers/strongIdentities'
 import {
   collectStrongSelectionMorphologies,
   isStrongTagSelected,

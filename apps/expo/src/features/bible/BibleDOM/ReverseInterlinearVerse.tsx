@@ -4,10 +4,7 @@ import type { SelectedCode, Verse } from '~common/types'
 import { radii } from '~common/ui/surfaces'
 import type { BibleReaderSettings } from '../bibleReaderSettings'
 import { buildTokenizedVerseLayout } from '~helpers/interlinearVerseLayout'
-import {
-  resolveDisplayedStrongIdentities,
-  type StrongIdentity,
-} from '~helpers/strongIdentities'
+import { resolveDisplayedStrongIdentities, type StrongIdentity } from '~helpers/strongIdentities'
 import {
   collectStrongSelectionMorphologies,
   isStrongTagSelected,
