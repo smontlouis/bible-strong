@@ -26,10 +26,15 @@ const BUTTON_SIZE = 52
 const AVATAR_SIZE = 54
 const DISC_COLOR = 'rgba(91, 127, 229, 0.5)'
 const IDLE_DISC_COLOR = 'rgba(122, 122, 122, 0.5)'
+// Idle, the disc shrinks around Strobi's standby light and fades, its shadow with it
+// (2026-12-10): it stays a faint ring rather than a large grey circle.
+const IDLE_DISC_SCALE = 0.5
+const IDLE_DISC_OPACITY = 0.4
 // Left alone this long, Strobi falls asleep, still in colour.
 const ASLEEP_AFTER_MS = 5000
-// Once it has dozed off, the button fades and greys out, Strobi held in its sleeping pose,
-// until it is touched again.
+// Once it has dozed off, the button fades and greys out and Strobi powers down into its standby
+// light, pulsing slowly (2026-12-10, rather than greyed and frozen asleep), until it is touched
+// again.
 const IDLE_AFTER_MS = ASLEEP_AFTER_MS + 3000
 // While the assistant is open, the button slips 60 pt out toward its edge and fades, quickly,
 // then comes back with a small bounce: the springs of Expo's button window.
@@ -409,6 +414,9 @@ export default function AssistantLauncherButton({
   }))
   const discStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(idleProgress.get(), [0, 1], [DISC_COLOR, IDLE_DISC_COLOR]),
+    // The view's opacity, not the colour's: the shadow fades too.
+    opacity: 1 - idleProgress.get() * (1 - IDLE_DISC_OPACITY),
+    transform: [{ scale: 1 - idleProgress.get() * (1 - IDLE_DISC_SCALE) }],
   }))
 
   return (
@@ -449,9 +457,8 @@ export default function AssistantLauncherButton({
           >
             <Animated.View style={[styles.disc, discStyle]} />
             <StrobiAvatar
-              animation={onCross ? 'blocked' : animation}
+              animation={onCross ? 'blocked' : idle ? 'powering-down' : animation}
               size={AVATAR_SIZE}
-              muted={idle}
             />
           </Animated.View>
         </GestureDetector>
