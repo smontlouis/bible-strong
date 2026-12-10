@@ -15,7 +15,7 @@ export type { AvatarHandle as StrobiHandle }
 export type StrobiAnimation = keyof typeof strobiDefinition.animations
 
 /** States of the shared catalogue that Strobi's file does not name. */
-type CatalogueState = 'blocked'
+type CatalogueState = 'blocked' | 'powering-down'
 
 // The file is of the first format: the package keeps its character and plays the catalogue.
 const Avatar = createAvatar(strobiDefinition)

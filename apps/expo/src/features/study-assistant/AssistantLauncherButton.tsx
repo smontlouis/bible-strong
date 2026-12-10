@@ -28,8 +28,9 @@ const DISC_COLOR = 'rgba(91, 127, 229, 0.5)'
 const IDLE_DISC_COLOR = 'rgba(122, 122, 122, 0.5)'
 // Left alone this long, Strobi falls asleep, still in colour.
 const ASLEEP_AFTER_MS = 5000
-// Once it has dozed off, the button fades and greys out, Strobi held in its sleeping pose,
-// until it is touched again.
+// Once it has dozed off, the button fades and greys out and Strobi powers down into its standby
+// light, pulsing slowly (2026-12-10, rather than greyed and frozen asleep), until it is touched
+// again.
 const IDLE_AFTER_MS = ASLEEP_AFTER_MS + 3000
 // While the assistant is open, the button slips 60 pt out toward its edge and fades, quickly,
 // then comes back with a small bounce: the springs of Expo's button window.
@@ -449,9 +450,8 @@ export default function AssistantLauncherButton({
           >
             <Animated.View style={[styles.disc, discStyle]} />
             <StrobiAvatar
-              animation={onCross ? 'blocked' : animation}
+              animation={onCross ? 'blocked' : idle ? 'powering-down' : animation}
               size={AVATAR_SIZE}
-              muted={idle}
             />
           </Animated.View>
         </GestureDetector>
