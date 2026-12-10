@@ -196,6 +196,8 @@
   "accessibility.clearSearch": "Effacer la recherche",
   "accessibility.editNote": "Modifier la note",
   "accessibility.editStudy": "Modifier l'étude",
+  "accessibility.hideKeyboard": "Masquer le clavier",
+  "accessibility.showKeyboard": "Afficher le clavier",
   "accessibility.newStudy": "Créer une étude",
   "accessibility.addTag": "Ajouter une étiquette",
   "accessibility.editLink": "Modifier le lien",
