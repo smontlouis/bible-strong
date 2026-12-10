@@ -2723,6 +2723,7 @@
   "strobi.menu.settings": "Strobi settings",
   "strobi.menu.hide": "Hide the bubble",
   "strobi.menu.show": "Show the bubble",
+  "strobi.menu.resetPosition": "Put the bubble back in its corner",
   "strobi.hide.title": "Hide Strobi?",
   "strobi.hide.message": "You can bring it back in {{place}} › Strobi.",
   "strobi.hide.confirm": "Hide",

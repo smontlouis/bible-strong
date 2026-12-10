@@ -2751,6 +2751,7 @@
   "strobi.menu.settings": "Réglages de Strobi",
   "strobi.menu.hide": "Masquer la bulle",
   "strobi.menu.show": "Afficher la bulle",
+  "strobi.menu.resetPosition": "Remettre la bulle dans son coin",
   "strobi.hide.title": "Masquer Strobi ?",
   "strobi.hide.message": "Vous pourrez le faire revenir dans {{place}} › Strobi.",
   "strobi.hide.confirm": "Masquer",

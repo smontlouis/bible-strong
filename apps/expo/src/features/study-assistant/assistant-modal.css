@@ -27,6 +27,16 @@
 .bs-assistant-avatar:hover {
   box-shadow: none;
 }
+/* In the wide workspace the bubble can be dragged out of the way (useStrobiBubbleDrag): a touch
+   drag carries it rather than scrolling the page. */
+.bs-assistant-avatar.is-draggable {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bs-assistant-avatar.is-dragging {
+  cursor: grabbing;
+}
 /* Put away, the bubble shrinks and fades; shown again from Strobi's page, it grows back with a
    bounce (2026-11-15). */
 .bs-assistant-avatar.is-back {
@@ -85,6 +95,11 @@
   font-family: inherit;
   outline: none;
   transform-origin: bottom right;
+}
+.bs-assistant-modal.is-placed {
+  /* Beside a moved bubble, the window fits the room left on its side and grows from the bubble. */
+  max-height: var(--radix-popover-content-available-height);
+  transform-origin: var(--radix-popover-content-transform-origin);
 }
 .bs-assistant-modal[data-state='open'] {
   animation: bs-assistant-enter 180ms ease-out;

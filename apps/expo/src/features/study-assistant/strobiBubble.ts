@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
+import type { StrobiBubbleOffset } from './strobiBubblePosition'
 
 /**
  * Strobi's floating bubble was put away on this device. Strobi itself stays: its page in the
@@ -12,6 +13,12 @@ import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 export const strobiBubbleHiddenAtom = atomWithAsyncStorage<boolean>(
   'assistant.launcher.hidden',
   false
+)
+
+/** Where the bubble was dragged to (`StrobiBubbleOffset`), per device; `null`: its corner. */
+export const strobiBubblePositionAtom = atomWithAsyncStorage<StrobiBubbleOffset | null>(
+  'assistant.launcher.position',
+  null
 )
 
 export function useStrobiBubble() {
