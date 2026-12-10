@@ -60,6 +60,10 @@ const IDENTITIES: { kind: string; code: string; verses: string[] }[] = [
   { kind: 'dstrong', code: 'H0085A', verses: [] },
   { kind: 'strong', code: 'G2316', verses: ['40.1.23', '43.1.1'] },
   { kind: 'ustrong', code: 'H3068G', verses: ['1.2.4'] },
+  // Genesis 1:4 « bon »: tagged H2896 by the French text, read by STEP as the verb H2895, it
+  // carries H2895 only as an eStrong. A number without suffix reads both, a verse once.
+  { kind: 'strong', code: 'H2895', verses: ['1.1.4', '5.5.16'] },
+  { kind: 'estrong', code: 'H2895', verses: ['1.1.4', '1.1.10'] },
 ]
 
 const insertIndex = async (
@@ -176,6 +180,8 @@ const REFERENCES = [
   '2316',
   'H3068G',
   'H3068',
+  'H2895',
+  '2895',
   'H9999',
 ]
 const SENSE_SUFFIXES = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz']
@@ -349,6 +355,24 @@ describe('Strong Bible counts of several references', { skip: !runIntegration },
           ['H0085A', 'dstrong', 'H0085A', ''],
           ['H9999', undefined, undefined, ''],
         ]
+      )
+      assert.deepEqual(await told(1, ['H2895', '2895', 'H0430', 'H2895']), [
+        ['H2895', 'strong', 'H2895', '1:2 5:1'],
+        ['2895', 'strong', 'H2895', '1:2 5:1'],
+        ['H0430', 'strong', 'H0430', '1:3 2:1 19:1'],
+      ])
+      const good = await Effect.runPromise(
+        makeKyselyStrongBibleRepository(database).findOccurrences({
+          versionId: 'LSG',
+          book: 1,
+          reference: 'H2895',
+          allBooks: true,
+        })
+      )
+      assert.deepEqual(good.identity, { id: 12, kind: 'strong', code: 'H2895' })
+      assert.deepEqual(
+        good.verses.map(verse => `${verse.book}.${verse.chapter}.${verse.verse}`),
+        ['1.1.4', '1.1.10', '5.5.16']
       )
       assert.deepEqual(await told(40, ['2316', '430']), [
         ['2316', 'strong', 'G2316', '40:1 43:1'],
