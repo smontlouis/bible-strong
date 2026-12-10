@@ -3,6 +3,7 @@ import { webFontFamily } from '~helpers/webFontFamily'
 import type { JSONValue } from 'expo/build/dom/dom.types'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+import KeyboardPaddingView from '~common/KeyboardPaddingView'
 import { Platform, ScrollView } from 'react-native'
 import { WebViewMessageEvent } from 'react-native-webview'
 import { useTheme } from '~themes/ThemeProvider'
@@ -366,47 +367,59 @@ export default function StudiesDomWrapper({
     />
   )
 
-  return (
-    <KeyboardAvoidingView
-      automaticOffset
-      behavior={isIPadFormSheet ? 'height' : 'padding'}
-      keyboardVerticalOffset={isIPadFormSheet ? IPAD_FORM_SHEET_KEYBOARD_OFFSET : 0}
-      style={{
-        flex: 1,
-        minHeight: 0,
-        backgroundColor: theme.colors.reverse,
-      }}
-    >
-      <Box className="min-h-0 border-continuous flex-[1] bg-reverse">
-        {Platform.OS === 'web' && <Box className="shrink-0 overflow-visible z-20">{footer}</Box>}
-        {Platform.OS === 'web' ? (
-          <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ flexGrow: 1 }}>
-            {editor}
-          </ScrollView>
-        ) : (
-          editor
-        )}
-        {Platform.OS !== 'web' && footer}
-        <CreateEntityRelationModal
-          ref={entityPicker.getRef()}
-          title={
-            entityInsertionMode === 'link' ? i18n.t('Ajouter un lien') : i18n.t('Ajouter un bloc')
-          }
-          sourceEndpoint={null}
-          onSelectTarget={target => insertEntity(target)}
-          onDismiss={handleEntityPickerDismiss}
-          searchAccessory={
-            <TouchableBox
-              accessibilityRole="button"
-              accessibilityLabel={i18n.t('Choisir dans la Bible')}
-              onPress={openBibleVersePicker}
-              className="overflow-hidden border-continuous items-center justify-center w-[44px] h-[44px] rounded-[12px] bg-[rgba(0,0,0,0.1)]"
-            >
-              <FeatherIcon name="book-open" size={20} />
-            </TouchableBox>
-          }
-        />
-      </Box>
-    </KeyboardAvoidingView>
+  const containerStyle = {
+    flex: 1,
+    minHeight: 0,
+    backgroundColor: theme.colors.reverse,
+  }
+
+  const content = (
+    <Box className="min-h-0 border-continuous flex-[1] bg-reverse">
+      {Platform.OS === 'web' && <Box className="shrink-0 overflow-visible z-20">{footer}</Box>}
+      {Platform.OS === 'web' ? (
+        <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ flexGrow: 1 }}>
+          {editor}
+        </ScrollView>
+      ) : (
+        editor
+      )}
+      {Platform.OS !== 'web' && footer}
+      <CreateEntityRelationModal
+        ref={entityPicker.getRef()}
+        title={
+          entityInsertionMode === 'link' ? i18n.t('Ajouter un lien') : i18n.t('Ajouter un bloc')
+        }
+        sourceEndpoint={null}
+        onSelectTarget={target => insertEntity(target)}
+        onDismiss={handleEntityPickerDismiss}
+        searchAccessory={
+          <TouchableBox
+            accessibilityRole="button"
+            accessibilityLabel={i18n.t('Choisir dans la Bible')}
+            onPress={openBibleVersePicker}
+            className="overflow-hidden border-continuous items-center justify-center w-[44px] h-[44px] rounded-[12px] bg-[rgba(0,0,0,0.1)]"
+          >
+            <FeatherIcon name="book-open" size={20} />
+          </TouchableBox>
+        }
+      />
+    </Box>
   )
+
+  // On an iPad, iOS moves the form sheet itself when the keyboard opens: it keeps its own handling.
+  if (isIPadFormSheet) {
+    return (
+      <KeyboardAvoidingView
+        automaticOffset
+        behavior="height"
+        keyboardVerticalOffset={IPAD_FORM_SHEET_KEYBOARD_OFFSET}
+        style={containerStyle}
+      >
+        {content}
+      </KeyboardAvoidingView>
+    )
+  }
+
+  // The toolbar stays on the keyboard: the editor shrinks above it.
+  return <KeyboardPaddingView style={containerStyle}>{content}</KeyboardPaddingView>
 }

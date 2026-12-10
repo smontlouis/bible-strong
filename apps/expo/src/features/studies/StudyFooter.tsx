@@ -11,6 +11,7 @@ import PageContent from '~common/ui/PageContent'
 import type { Theme as AppTheme } from '~themes'
 
 import { useTranslation } from 'react-i18next'
+import { KeyboardController, useKeyboardState } from 'react-native-keyboard-controller'
 import { FadeInDown, FadeOutDown } from 'react-native-reanimated'
 import type { ColorFormatsObject } from 'reanimated-color-picker'
 import BackgroundIcon from '~assets/images/BackgroundIcon'
@@ -432,7 +433,18 @@ type StudyFooterProps = {
 }
 
 const StudyFooter = ({ dispatchToWebView, onInsertEntity, activeFormats }: StudyFooterProps) => {
+  const { t } = useTranslation()
   const [openMenu, setOpenMenu] = useState<StudyFooterMenu>(null)
+  const isKeyboardVisible = useKeyboardState(state => state.isVisible)
+  const toggleKeyboard = () => {
+    if (isKeyboardVisible) {
+      dispatchToWebView('BLUR_EDITOR')
+      // Blurring inside the web view does not always lower the keyboard.
+      void KeyboardController.dismiss()
+    } else {
+      dispatchToWebView('FOCUS_EDITOR')
+    }
+  }
   const toggleMenu = (menu: Exclude<StudyFooterMenu, null>) => {
     setOpenMenu(currentMenu => (currentMenu === menu ? null : menu))
   }
@@ -507,8 +519,19 @@ const StudyFooter = ({ dispatchToWebView, onInsertEntity, activeFormats }: Study
           />
         </Box>
         {Platform.OS !== 'web' && (
-          <Link paddingSmall onPress={() => dispatchToWebView('BLUR_EDITOR')}>
-            <MaterialIcon name="keyboard-hide" size={20} color="primary" />
+          <Link
+            paddingSmall
+            accessibilityRole="button"
+            accessibilityLabel={
+              isKeyboardVisible ? t('accessibility.hideKeyboard') : t('accessibility.showKeyboard')
+            }
+            onPress={toggleKeyboard}
+          >
+            <MaterialIcon
+              name={isKeyboardVisible ? 'keyboard-hide' : 'keyboard'}
+              size={20}
+              color="primary"
+            />
           </Link>
         )}
       </PageContent>

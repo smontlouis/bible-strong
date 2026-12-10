@@ -191,6 +191,8 @@
   "accessibility.clearSearch": "Clear search",
   "accessibility.editNote": "Edit note",
   "accessibility.editStudy": "Edit study",
+  "accessibility.hideKeyboard": "Hide keyboard",
+  "accessibility.showKeyboard": "Show keyboard",
   "accessibility.newStudy": "Create study",
   "accessibility.addTag": "Add tag",
   "accessibility.editLink": "Edit link",
