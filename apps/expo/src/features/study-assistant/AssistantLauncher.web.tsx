@@ -42,6 +42,7 @@ import {
 } from './assistantQuota'
 import { useStrobiTrial } from './useStrobiTrial'
 import { useStrobiBubble } from './strobiBubble'
+import { useStrobiBubbleDrag } from './useStrobiBubbleDrag.web'
 import { MenuView } from '~common/ui/MenuView'
 import { contextCaption } from './contextDisplay'
 import ContextMarkIcon from './ContextMarkIcon.web'
@@ -349,6 +350,8 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
   // Put away on this device, the bubble shows only while its window is open.
   const bubble = useStrobiBubble()
   const bubbleHidden = bubble.hidden
+  // In the wide workspace the reader can drag the bubble away from what it covers.
+  const bubbleDrag = useStrobiBubbleDrag({ enabled: isWide && !(bubbleHidden && !open) })
   // Shown again, the bubble plays its bounce once (`is-back`).
   const [bubbleBack, setBubbleBack] = useState(false)
   const wasHidden = useRef(bubbleHidden)
@@ -531,9 +534,10 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
               !storyOpen &&
               !audioScreenOpen)) &&
           createPortal(
-            <Modal.Anchor className="bs-assistant-anchor" style={vars}>
+            <Modal.Anchor className="bs-assistant-anchor" style={{ ...vars, ...bubbleDrag.style }}>
               <Modal.Trigger
-                className={`bs-assistant-avatar${bubbleHidden && !open ? ' is-put-away' : bubbleBack ? ' is-back' : ''}`}
+                {...bubbleDrag.handlers}
+                className={`bs-assistant-avatar${bubbleHidden && !open ? ' is-put-away' : bubbleBack ? ' is-back' : ''}${isWide ? ' is-draggable' : ''}${bubbleDrag.dragging ? ' is-dragging' : ''}`}
                 aria-hidden={bubbleHidden && !open ? true : undefined}
                 tabIndex={bubbleHidden && !open ? -1 : undefined}
                 aria-label={t(open ? 'assistant.modal.close' : 'assistant.modal.open')}
@@ -550,11 +554,13 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
             document.body
           )}
         <Modal.Content
-          side="top"
-          align="end"
-          sideOffset={50}
+          // Beside a moved bubble, the window opens where there is room (useStrobiBubbleDrag).
+          side={bubbleDrag.placement?.side ?? 'top'}
+          align={bubbleDrag.placement?.align ?? 'end'}
+          // Opened, the bubble grows upward: below it, the window needs no room for that.
+          sideOffset={bubbleDrag.placement?.side === 'bottom' ? 16 : 50}
           collisionPadding={12}
-          className={`bs-assistant-modal ${__DEV__ && debugOpen ? 'bs-assistant-debug-open' : ''}`}
+          className={`bs-assistant-modal${bubbleDrag.placement ? ' is-placed' : ''} ${__DEV__ && debugOpen ? 'bs-assistant-debug-open' : ''}`}
           style={vars}
           aria-label={t('assistant.title')}
           // A choice in Strobi's menu, drawn in its own layer, does not close the window.
@@ -635,6 +641,15 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
                       },
                     ]
                   : []),
+                ...(bubbleDrag.moved && !bubbleHidden
+                  ? [
+                      {
+                        id: 'resetPosition',
+                        title: t('strobi.menu.resetPosition'),
+                        image: 'arrow.down.right' as const,
+                      },
+                    ]
+                  : []),
                 bubbleHidden
                   ? { id: 'show', title: t('strobi.menu.show'), image: 'plus.circle' }
                   : { id: 'hide', title: t('strobi.menu.hide'), image: 'xmark.circle' },
@@ -651,6 +666,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
                 }
                 if (nativeEvent.event === 'hide') void bubble.confirmHide()
                 if (nativeEvent.event === 'show') bubble.setHidden(false)
+                if (nativeEvent.event === 'resetPosition') bubbleDrag.reset()
               }}
             >
               <span className="bs-assistant-icon">

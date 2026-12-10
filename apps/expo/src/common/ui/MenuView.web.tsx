@@ -51,6 +51,7 @@ const icons: Record<string, React.ComponentProps<typeof Feather>['name']> = {
   'arrow.down.right.and.arrow.up.left': 'minimize-2',
   'arrow.right': 'arrow-right',
   'arrow.down': 'arrow-down',
+  'arrow.down.right': 'arrow-down-right',
   'bubble.left.and.bubble.right': 'message-circle',
   'point.3.connected.trianglepath.dotted': 'share-2',
   'rectangle.portrait.and.arrow.right': 'log-out',
