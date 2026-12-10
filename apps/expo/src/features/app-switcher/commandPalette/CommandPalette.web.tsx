@@ -26,8 +26,10 @@ import './command-palette.css'
 import { Command } from 'cmdk'
 import { useRouter } from 'expo-router'
 import { useAtomValue, useStore } from 'jotai/react'
+import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
+import { createLandingTab, getToolLanding, type ToolLanding } from './landings'
 import type { PrimitiveAtom } from 'jotai/vanilla'
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import generateUUID from '~helpers/generateUUID'
 import { useSwitchGroup } from '~state/tabGroups'
@@ -148,6 +150,14 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
     onDone?.()
   }
   const documents = useCreateDiscoveryDocument(openTab, onDone)
+  const pushRouteOnce = usePushRouteOnce()
+  // A tool's own page (its list, its catalog), the one its scope only searches.
+  const openLanding = (landing: ToolLanding) => {
+    if (landing.kind === 'tab') return openTab(createLandingTab(landing))
+    onDone?.()
+    pushRouteOnce({ pathname: landing.pathname })
+  }
+  const scopeLanding = getToolLanding(scope?.type)
   const openSearch = (source?: SearchItemType) =>
     openTab({
       id: generateUUID(),
@@ -294,19 +304,34 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
         ) : (
           <>
             {!scope && query.trim() && matchingScopes.length > 0 && (
-              <Command.Group heading={t('commandPalette.scopeHeading')}>
-                {matchingScopes.map(candidate => (
-                  <Command.Item
-                    key={candidate.type}
-                    value={`scope:${candidate.type}`}
-                    onSelect={() => selectScope(candidate)}
-                  >
-                    <PaletteItemLabel type={candidate.type}>
-                      {t('commandPalette.searchIn', { scope: t(candidate.key) })}
-                    </PaletteItemLabel>
-                    <small>↵</small>
-                  </Command.Item>
-                ))}
+              <Command.Group heading={t('commandPalette.toolsHeading')}>
+                {matchingScopes.map(candidate => {
+                  const landing = getToolLanding(candidate.type)
+                  return (
+                    <Fragment key={candidate.type}>
+                      {landing && (
+                        <Command.Item
+                          value={`landing:${candidate.type}`}
+                          onSelect={() => openLanding(landing)}
+                        >
+                          <PaletteItemLabel type={candidate.type}>
+                            {t('commandPalette.openTool', { scope: t(landing.titleKey) })}
+                          </PaletteItemLabel>
+                          <small>↵</small>
+                        </Command.Item>
+                      )}
+                      <Command.Item
+                        value={`scope:${candidate.type}`}
+                        onSelect={() => selectScope(candidate)}
+                      >
+                        <PaletteItemLabel type={candidate.type}>
+                          {t('commandPalette.searchIn', { scope: t(candidate.key) })}
+                        </PaletteItemLabel>
+                        <small>↵</small>
+                      </Command.Item>
+                    </Fragment>
+                  )
+                })}
               </Command.Group>
             )}
             {(!scope || isPassageScope(scope)) &&
@@ -389,6 +414,19 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
                     <small>↵</small>
                   </Command.Item>
                 ))}
+              </Command.Group>
+            )}
+            {scope && scopeLanding && !query.trim() && (
+              <Command.Group>
+                <Command.Item
+                  value={`landing:${scope.type}`}
+                  onSelect={() => openLanding(scopeLanding)}
+                >
+                  <PaletteItemLabel type={scope.type}>
+                    {t('commandPalette.openTool', { scope: t(scopeLanding.titleKey) })}
+                  </PaletteItemLabel>
+                  <small>↵</small>
+                </Command.Item>
               </Command.Group>
             )}
             {(scope?.type === 'notes' || (scope?.type === 'study' && documents.canCreateStudy)) && (
