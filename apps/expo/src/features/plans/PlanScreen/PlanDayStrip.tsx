@@ -72,6 +72,7 @@ const PlanDayStrip = ({
   today,
   selectedDay,
   startDate,
+  weekdays,
   width,
   onSelect,
 }: {
@@ -79,6 +80,8 @@ const PlanDayStrip = ({
   today?: number
   selectedDay: number
   startDate?: string
+  /** The weekdays a plan is read on, when not every day. */
+  weekdays?: readonly number[]
   width: number
   onSelect: (day: number) => void
 }) => {
@@ -98,7 +101,7 @@ const PlanDayStrip = ({
         {days.map(day => {
           const state = getPlanDayState(done, day, today)
           const selected = day === selectedDay
-          const date = startDate ? getPlanDayDate(startDate, day) : undefined
+          const date = startDate ? getPlanDayDate(startDate, day, weekdays) : undefined
           return (
             <Link
               key={day}

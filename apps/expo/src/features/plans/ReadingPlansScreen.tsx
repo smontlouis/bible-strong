@@ -24,6 +24,7 @@ import ReadingPlansWide from './ReadingPlansWide'
 import { useReadingPlanRow, type ReadingPlanRowKind } from './useReadingPlanRow'
 import type { WidePage } from '~common/ui/useWidePage'
 import PlanStreak from './PlanStreak'
+import CreatePlanCard from './customPlan/CreatePlanCard'
 
 // The padding and gap of a settings row, so the plans read as the same list
 const ROW_PADDING = 14
@@ -170,6 +171,7 @@ const ReadingPlansScreen = ({
           { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 48 + bottomInset },
         ]}
       >
+        <CreatePlanCard className="mb-[24px]" />
         {!!active.length && (
           <>
             <Text className="text-default font-bold text-[18px] mb-[16px]">

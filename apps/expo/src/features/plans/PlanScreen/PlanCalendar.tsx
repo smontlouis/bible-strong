@@ -4,7 +4,7 @@ import Link from '~common/Link'
 import Box from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
-import { getPlanDayDate, getScheduledPlanDay } from '../readingCalendar'
+import { getPlanDayDate, getScheduledPlanDay, isPlanReadingDay } from '../readingCalendar'
 import { getPlanDayState } from '../planSchedule'
 import { DayCircle, formatPlanDate, getDayStateLabels } from './PlanDayStrip'
 
@@ -29,12 +29,15 @@ const LegendItem = ({ look, label }: { look: string; label: string }) => (
  */
 const PlanCalendar = ({
   startDate,
+  weekdays: readingWeekdays,
   done,
   today,
   selectedDay,
   onSelect,
 }: {
   startDate: string
+  /** The weekdays a plan is read on, when not every day: the others hold no day. */
+  weekdays?: readonly number[]
   done: boolean[]
   today?: number
   selectedDay: number
@@ -43,9 +46,9 @@ const PlanCalendar = ({
   const { t, i18n } = useTranslation()
   const total = done.length
   const first = monthOf(startDate)
-  const last = monthOf(getPlanDayDate(startDate, total) ?? startDate)
+  const last = monthOf(getPlanDayDate(startDate, total, readingWeekdays) ?? startDate)
   const [month, setMonth] = useState(() =>
-    monthOf(getPlanDayDate(startDate, selectedDay) ?? startDate)
+    monthOf(getPlanDayDate(startDate, selectedDay, readingWeekdays) ?? startDate)
   )
   const [year, index] = month.split('-').map(Number)
   const length = new Date(Date.UTC(year, index, 0)).getUTCDate()
@@ -109,7 +112,10 @@ const PlanCalendar = ({
       </Box>
       <Box className="flex-row flex-wrap" style={{ rowGap: 6 }}>
         {cells.map((date, cell) => {
-          const scheduled = date ? getScheduledPlanDay(startDate, date) : undefined
+          const scheduled =
+            date && isPlanReadingDay(date, readingWeekdays)
+              ? getScheduledPlanDay(startDate, date, readingWeekdays)
+              : undefined
           const day =
             scheduled !== undefined && scheduled >= 1 && scheduled <= total ? scheduled : undefined
           const state = day !== undefined ? getPlanDayState(done, day, today) : 'upcoming'

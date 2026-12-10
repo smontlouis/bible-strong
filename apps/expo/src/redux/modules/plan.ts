@@ -14,6 +14,7 @@ import { RootState } from './reducer'
 import { importData, receiveLiveUpdates, USER_LOGOUT } from './user'
 import { markReadingSliceAsRead, setEntitySliceRead } from '~features/plans/planProgress'
 import { getEditorialKind, isCivilDate } from '~features/plans/readingCalendar'
+import { isCustomPlanId } from '~features/plans/customPlan/customPlanId'
 
 type ImageModel = { [key: string]: string }
 
@@ -70,7 +71,19 @@ export const fetchPlans = createAsyncThunk(
 
 export const fetchPlan = createAsyncThunk(
   'plan/fetchPlan',
-  async ({ id, update = false }: { id: string; update?: boolean; enroll?: boolean }) => {
+  async (
+    { id, update = false }: { id: string; update?: boolean; enroll?: boolean },
+    { getState }
+  ) => {
+    if (isCustomPlanId(id)) {
+      // A plan the reader built is not in the catalog: it is rebuilt from its synced recipe.
+      const recipe = (getState() as RootState).plan.ongoingPlans.find(
+        item => item.id === id
+      )?.custom
+      if (!recipe) throw new Error('Reading content is unavailable')
+      const { buildCustomPlan } = await import('~features/plans/customPlan/customPlan')
+      return buildCustomPlan(id, recipe)
+    }
     const planRef = doc(firebaseDb, 'plans', id)
 
     const planSnapshot = await getDoc(planRef)
@@ -107,7 +120,10 @@ const readOnlineLastUpdate = async (planId: string) => {
 export const updatePlans = createAsyncThunk(
   'plan/updatesPlans',
   async (arg, { dispatch, getState }) => {
-    const myPlans: Plan[] = (getState() as RootState).plan.myPlans
+    // A plan the reader built has no catalog entry to compare with.
+    const myPlans: Plan[] = (getState() as RootState).plan.myPlans.filter(
+      myPlan => !isCustomPlanId(myPlan.id)
+    )
 
     if (!myPlans.length) {
       return
@@ -157,6 +173,30 @@ const planSlice = createSlice({
         state.ongoingPlans.push({ id: planId, status: 'Progress', readingSlices: {}, startDate })
       }
     },
+    /** A plan the reader built, followed from its first day. */
+    addCustomPlan(
+      state,
+      action: PayloadAction<{
+        plan: Plan
+        startDate: string
+        readingWeekdays?: number[]
+      }>
+    ) {
+      const { plan, startDate, readingWeekdays } = action.payload
+      if (!plan.custom || !isCustomPlanId(plan.id) || !isCivilDate(startDate)) return
+      state.myPlans = [...state.myPlans.filter(item => item.id !== plan.id), plan]
+      state.ongoingPlans = [
+        ...state.ongoingPlans.filter(item => item.id !== plan.id),
+        {
+          id: plan.id,
+          status: 'Progress',
+          readingSlices: {},
+          startDate,
+          ...(readingWeekdays?.length ? { readingWeekdays } : {}),
+          custom: plan.custom,
+        },
+      ]
+    },
     setPlanReminder(state, action: PayloadAction<{ planId: string; time: string | null }>) {
       const plan = state.ongoingPlans.find(item => item.id === action.payload.planId)
       const { time } = action.payload
@@ -183,9 +223,19 @@ const planSlice = createSlice({
     resetPlan(state, action: PayloadAction<string>) {
       const planToDeleteIndex = state.ongoingPlans.findIndex(plan => plan.id === action.payload)
 
-      if (planToDeleteIndex !== -1) {
-        state.ongoingPlans.splice(planToDeleteIndex, 1)
-      }
+      if (planToDeleteIndex === -1) return
+      const { id, startDate, readingWeekdays, custom } = state.ongoingPlans[planToDeleteIndex]
+      // A plan the reader built lives in its participation: it keeps its recipe and calendar.
+      if (custom)
+        state.ongoingPlans[planToDeleteIndex] = {
+          id,
+          status: 'Progress',
+          readingSlices: {},
+          ...(startDate ? { startDate } : {}),
+          ...(readingWeekdays ? { readingWeekdays } : {}),
+          custom,
+        }
+      else state.ongoingPlans.splice(planToDeleteIndex, 1)
     },
     addPlan(state, action: PayloadAction<Plan>) {
       if (!state.myPlans.some(plan => plan.id === action.payload.id))
@@ -281,6 +331,7 @@ export const {
   markEntitySliceAsUnread,
   removePlan,
   addPlan,
+  addCustomPlan,
   startPlan,
   setPlanReminder,
 } = planSlice.actions

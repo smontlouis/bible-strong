@@ -41,16 +41,63 @@ const civilDay = (value: string): number | undefined => {
 
 export const isCivilDate = (value: string): boolean => civilDay(value) !== undefined
 
-export const getScheduledPlanDay = (startDate: string, date: string): number | undefined => {
-  const start = civilDay(startDate)
-  const current = civilDay(date)
-  return start === undefined || current === undefined ? undefined : current - start + 1
+/** Weekdays (0 Sunday to 6 Saturday) of a plan read on some days only; undefined: every day. */
+const readingWeekdaySet = (weekdays?: readonly number[]): Set<number> | undefined => {
+  const days = new Set(
+    (weekdays ?? []).filter(day => Number.isInteger(day) && day >= 0 && day <= 6)
+  )
+  return days.size && days.size < 7 ? days : undefined
 }
 
-export const getPlanDayDate = (startDate: string, day: number): string | undefined => {
+// 1 January 1970, day 0 of the civil day numbers, was a Thursday.
+const weekdayOf = (civil: number) => (((civil + 4) % 7) + 7) % 7
+
+/** Whether a plan read on `weekdays` has a reading on `date`. Without weekdays, every day. */
+export const isPlanReadingDay = (date: string, weekdays?: readonly number[]): boolean => {
+  const days = readingWeekdaySet(weekdays)
+  const current = civilDay(date)
+  return current !== undefined && (!days || days.has(weekdayOf(current)))
+}
+
+/**
+ * The plan's day on `date`. A plan read on some weekdays only counts its reading days: day n is
+ * the n-th of them from the start date, and a day without reading shows the next one. Before the
+ * start, 0 or less, as for a plan read every day.
+ */
+export const getScheduledPlanDay = (
+  startDate: string,
+  date: string,
+  weekdays?: readonly number[]
+): number | undefined => {
+  const start = civilDay(startDate)
+  const current = civilDay(date)
+  if (start === undefined || current === undefined) return undefined
+  const days = readingWeekdaySet(weekdays)
+  if (!days || current < start) return current - start + 1
+  const span = current - start + 1
+  let count = Math.floor(span / 7) * days.size
+  for (let day = start + Math.floor(span / 7) * 7; day <= current; day += 1)
+    if (days.has(weekdayOf(day))) count += 1
+  return days.has(weekdayOf(current)) ? count : count + 1
+}
+
+export const getPlanDayDate = (
+  startDate: string,
+  day: number,
+  weekdays?: readonly number[]
+): string | undefined => {
   const start = civilDay(startDate)
   if (start === undefined || !Number.isInteger(day) || day < 1) return undefined
-  return new Date((start + day - 1) * 86_400_000).toISOString().slice(0, 10)
+  const days = readingWeekdaySet(weekdays)
+  let civil = start + day - 1
+  if (days) {
+    // Every seven days hold the same number of reading days.
+    const weeks = Math.floor((day - 1) / days.size)
+    let left = day - weeks * days.size
+    civil = start + weeks * 7
+    while (!days.has(weekdayOf(civil)) || --left > 0) civil += 1
+  }
+  return new Date(civil * 86_400_000).toISOString().slice(0, 10)
 }
 
 const months = [

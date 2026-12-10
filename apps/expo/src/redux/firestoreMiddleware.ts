@@ -120,6 +120,7 @@ import {
   markAsRead,
   markEntitySliceAsRead,
   markEntitySliceAsUnread,
+  addCustomPlan,
   removePlan,
   resetPlan,
   startPlan,
@@ -504,6 +505,7 @@ async function handleSyncWithRetry(
 // Every action that changes `ongoingPlans` belongs here: the account copy replaces the local one
 // at the next live update or sign-in, so progress left out of it is lost (#589).
 const isPlanAction = isAnyOf(
+  addCustomPlan,
   removePlan,
   fetchPlan.fulfilled,
   resetPlan,
