@@ -61,8 +61,8 @@ suivent, ils ne le possèdent pas.
   les commandes d'Audibible : −10 s ou −1 verset, chapitre précédent, lecture, chapitre suivant,
   +10 s ou +1 verset. Les options sont de grandes icônes : « Écouter avec » (les enregistrements de la version et la
   voix de l'appareil), la vitesse, la voix et la
-  tonalité pour la synthèse (la vitesse de la synthèse se règle au pas de 0,05 entre x0.5 et x2,
-  avec quelques raccourcis, `ttsSpeed.ts`), la répétition et la minuterie avec le temps restant. « … » mène à
+  tonalité pour la synthèse (la vitesse de la synthèse se règle sur un curseur natif d'`@expo/ui`, au pas de 0,05 entre
+  x0.5 et x2, avec quelques raccourcis, `ttsSpeed.ts`), la répétition et la minuterie avec le temps restant. « … » mène à
   Audibible. Sur grand écran, un panneau en bas à gauche (Échap le ferme), la pochette en vignette à
   côté du titre. La bulle de l'assistant se cache tant qu'il est ouvert.
 - **Pochette.** Le catalogue nomme l'image d'un chapitre : sa scène de la frise (`scenes`, peintures
