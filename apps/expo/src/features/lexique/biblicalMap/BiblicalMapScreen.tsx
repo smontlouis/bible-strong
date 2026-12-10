@@ -48,8 +48,50 @@ const BiblicalMapScreen = ({
   const missing = Boolean(placeNames?.length) && !loading && !region
   // The web view leaves its moves unclaimed, so iOS gives a drag down to the sheet, which leaves
   // with the map. This pan does nothing but claim them; the page still gets every touch, and the
-  // sheet still moves by its header.
+  // sheet still moves by its header. Only the sheet needs it: on Android, a gesture that
+  // activates makes the gesture root take the touch from the web view, which then drops the drag
+  // halfway (#581).
   const holdSheet = useMemo(() => Gesture.Pan().cancelsTouchesInView(false), [])
+
+  const map = (
+    <BiblicalMapDOM
+      places={[...places]}
+      focus={focus}
+      highlighted={placeNames}
+      region={region}
+      colors={{
+        sea: colors.lightPrimary,
+        land: colors.surface,
+        coast: colors.separator,
+        water: colors.primary,
+        lakeOpacity: 0.35,
+        riverOpacity: 0.45,
+        place: colors.tertiary,
+        accent: colors.primary,
+        halo: colors.surface,
+        ink: colors.default,
+        nameHalo: colors.surface,
+        control: colors.surfaceRaised,
+        controlInk: colors.default,
+        controlLine: colors.separator,
+      }}
+      labels={{
+        map: t('strongDetail.entity.mapLabel'),
+        zoomIn: t('strongDetail.entity.mapZoomIn'),
+        zoomOut: t('strongDetail.entity.mapZoomOut'),
+        whole: t('strongDetail.entity.mapWhole'),
+      }}
+      onOpenPlace={navigation.openEntity}
+      dom={{
+        useExpoDOMWebView: false,
+        webviewDebuggingEnabled: __DEV__,
+        scrollEnabled: false,
+        bounces: false,
+        style: { flex: 1, backgroundColor: colors.lightPrimary },
+        containerStyle: { flex: 1, backgroundColor: colors.lightPrimary },
+      }}
+    />
+  )
 
   return (
     <FormSheetScreen isFormSheet={isFormSheet}>
@@ -60,48 +102,14 @@ const BiblicalMapScreen = ({
       <Box className="overflow-hidden border-continuous flex-[1]">
         {loading ? (
           <Loading message={t('Chargement...')} />
-        ) : (
+        ) : isFormSheet ? (
           <GestureDetector gesture={holdSheet}>
             <View collapsable={false} style={{ flex: 1 }}>
-              <BiblicalMapDOM
-                places={[...places]}
-                focus={focus}
-                highlighted={placeNames}
-                region={region}
-                colors={{
-                  sea: colors.lightPrimary,
-                  land: colors.surface,
-                  coast: colors.separator,
-                  water: colors.primary,
-                  lakeOpacity: 0.35,
-                  riverOpacity: 0.45,
-                  place: colors.tertiary,
-                  accent: colors.primary,
-                  halo: colors.surface,
-                  ink: colors.default,
-                  nameHalo: colors.surface,
-                  control: colors.surfaceRaised,
-                  controlInk: colors.default,
-                  controlLine: colors.separator,
-                }}
-                labels={{
-                  map: t('strongDetail.entity.mapLabel'),
-                  zoomIn: t('strongDetail.entity.mapZoomIn'),
-                  zoomOut: t('strongDetail.entity.mapZoomOut'),
-                  whole: t('strongDetail.entity.mapWhole'),
-                }}
-                onOpenPlace={navigation.openEntity}
-                dom={{
-                  useExpoDOMWebView: false,
-                  webviewDebuggingEnabled: __DEV__,
-                  scrollEnabled: false,
-                  bounces: false,
-                  style: { flex: 1, backgroundColor: colors.lightPrimary },
-                  containerStyle: { flex: 1, backgroundColor: colors.lightPrimary },
-                }}
-              />
+              {map}
             </View>
           </GestureDetector>
+        ) : (
+          map
         )}
         {missing && (
           <Box
