@@ -102,12 +102,29 @@ describe('applyReadableStudyColors', () => {
     )
   })
 
-  it('leaves colors inside embeds as stored', () => {
+  it('leaves colors inside block embeds as stored', () => {
     const root = render(
-      '<p><span class="inline-verse"><span id="in" style="background-color: rgb(255, 255, 0);">a</span></span></p>'
+      '<p><span class="block-verse"><span id="in" style="background-color: rgb(255, 255, 0);">a</span></span></p>'
     )
     applyReadableStudyColors(root, dark)
     expect(document.getElementById('in')!.style.getPropertyValue(STUDY_HIGHLIGHT_PROPERTY)).toBe('')
+  })
+
+  it('makes a verse link read on a highlight', () => {
+    const root = render(
+      '<p><span style="background-color: rgb(255, 255, 0);"><span id="link" class="inline-verse">Jean 3:16</span></span>' +
+        '<span id="plain" class="inline-verse">Jean 3:17</span></p>'
+    )
+    const ground = { ...dark, link: '#7e9cf2' }
+    applyReadableStudyColors(root, ground)
+    const shown = document.getElementById('link')!.style.getPropertyValue(STUDY_TEXT_COLOR_PROPERTY)
+    expect(shown).toBe(
+      readableStudyTextColor('#7e9cf2', ground, readableStudyHighlight('#ffff00', ground))
+    )
+    expect(shown).not.toBe('')
+    expect(
+      document.getElementById('plain')!.style.getPropertyValue(STUDY_TEXT_COLOR_PROPERTY)
+    ).toBe('')
   })
 
   it('clears the stand-ins on a light theme', () => {

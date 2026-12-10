@@ -36,6 +36,7 @@ import './ModuleInlineVerse'
 import './ModuleEntity'
 import { installStudyBlockSelection } from './studyBlockSelection'
 import { applyReadableStudyColors, studyColorSchemeCss } from './applyReadableStudyColors'
+import type { StudyColorGround } from './readableStudyColors'
 
 /** Theme colors the Study is drawn with, from the app's current theme. */
 export type StudyEditorPalette = {
@@ -173,7 +174,7 @@ export default function StudiesDOMComponent({
 
   // The colors the reader picked stay as stored; on a dark theme the editor shows readable
   // stand-ins for those that would not stand out (#586).
-  const colorGroundRef = useRef<{ text: string; background: string } | null>(null)
+  const colorGroundRef = useRef<StudyColorGround | null>(null)
   const colorFrameRef = useRef<number | null>(null)
   function refreshReadableColors(): void {
     if (colorFrameRef.current !== null) return
@@ -259,10 +260,12 @@ export default function StudiesDOMComponent({
 
   useEffect(() => {
     colorGroundRef.current =
-      colorScheme === 'dark' ? { text: palette.text, background: palette.background } : null
+      colorScheme === 'dark'
+        ? { text: palette.text, background: palette.background, link: palette.link }
+        : null
     refreshReadableColors()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [colorScheme, palette.text, palette.background])
+  }, [colorScheme, palette.text, palette.background, palette.link])
 
   useEffect(() => {
     const quill = quillRef.current

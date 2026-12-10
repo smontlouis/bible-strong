@@ -10,10 +10,11 @@ import {
 export const STUDY_TEXT_COLOR_PROPERTY = '--study-readable-color'
 export const STUDY_HIGHLIGHT_PROPERTY = '--study-readable-background'
 
-// Embeds keep their own colors (a dark theme turns them over as a whole, see
+// Block embeds keep their own colors (a dark theme turns them over as a whole, see
 // `studyColorSchemeCss`): what the reader colored inside one is left as stored.
-const EMBED_SELECTOR =
-  '.inline-verse, .inline-strong, .inline-entity, .block-verse, .block-strong, .block-entity'
+const BLOCK_EMBED_SELECTOR = '.block-verse, .block-strong, .block-entity'
+// Inline embeds (verse, Strong and entity links) take the theme's link color on a dark theme.
+const INLINE_EMBED_SELECTOR = '.inline-verse, .inline-strong, .inline-entity'
 
 function setProperty(element: HTMLElement, name: string, value: string | null): void {
   const current = element.style.getPropertyValue(name)
@@ -44,17 +45,21 @@ export function applyReadableStudyColors(root: HTMLElement, ground: StudyColorGr
   colored.forEach(element => {
     const background = element.style.backgroundColor
     const shown =
-      ground && background && !element.closest(EMBED_SELECTOR)
+      ground && background && !element.closest(BLOCK_EMBED_SELECTOR)
         ? readableStudyHighlight(background, ground)
         : null
     highlights.set(element, shown)
     setProperty(element, STUDY_HIGHLIGHT_PROPERTY, shown)
   })
 
-  colored.forEach(element => {
-    const color = element.style.color
+  // Inline embeds show the theme's link color, which reads on the page but may not on a
+  // highlight: they are checked like a font color.
+  const inlineEmbeds = root.querySelectorAll<HTMLElement>(INLINE_EMBED_SELECTOR)
+  new Set([...colored, ...inlineEmbeds]).forEach(element => {
+    const color =
+      element.style.color || (element.matches(INLINE_EMBED_SELECTOR) ? ground?.link : '')
     let shown: string | null = null
-    if (ground && color && !element.closest(EMBED_SELECTOR)) {
+    if (ground && color && !element.closest(BLOCK_EMBED_SELECTOR)) {
       const highlight = inlineHighlightOf(element, root)
       const highlightShown = highlight
         ? (highlights.get(highlight) ?? highlight.style.backgroundColor)
@@ -73,8 +78,11 @@ export const studyColorSchemeCss = `
   #editor.study-dark .ql-editor [style*="${STUDY_HIGHLIGHT_PROPERTY}"] {
     background-color: var(${STUDY_HIGHLIGHT_PROPERTY}) !important;
   }
-  #editor.study-dark :is(${EMBED_SELECTOR}) {
+  #editor.study-dark :is(${BLOCK_EMBED_SELECTOR}) {
     filter: invert(1) hue-rotate(180deg);
+  }
+  #editor.study-dark .ql-editor :is(${INLINE_EMBED_SELECTOR}) {
+    color: var(--study-link-color);
   }
   #editor.study-dark .ql-editor.ql-blank::before {
     color: var(--study-muted-color);

@@ -127,6 +127,8 @@ export type StudyColorGround = {
   text: string
   /** The page behind the Study. */
   background: string
+  /** The theme's link color, shown on verse, Strong and entity links. */
+  link?: string
 }
 
 /**
