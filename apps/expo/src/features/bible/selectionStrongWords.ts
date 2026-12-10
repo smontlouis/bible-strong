@@ -2,9 +2,9 @@ import type { StrongBibleSpan } from '~helpers/canonicalStrongVerse'
 import {
   areStrongIdentitiesEqual,
   getDisplayedStrongIdentities,
-  getStrongReferenceNumber,
   type StrongIdentity,
 } from '~helpers/strongIdentities'
+import { isGrammaticalStrongIdentity } from '~helpers/strongSelection'
 import type { AnnotatedWordRange } from './annotationWords'
 
 /** A Hebrew or Greek word under the words the reader selected, with the words that render it. */
@@ -15,19 +15,6 @@ export type SelectionStrongWord = {
   word: string
   verseKey: string
   morphologyCodes: string[]
-}
-
-/**
- * Entries that come with nearly every phrase and say nothing of it on their own: the Greek
- * article, the Hebrew object marker, and the Hebrew prefixes the extended codes number from 9000.
- */
-export const isGrammaticalStrongIdentity = (identity: StrongIdentity): boolean => {
-  const language = identity.code.trim().charAt(0).toUpperCase()
-  const number = Number(getStrongReferenceNumber(identity.code))
-  return (
-    (language === 'G' && number === 3588) ||
-    (language === 'H' && (number === 853 || number >= 9000))
-  )
 }
 
 /**

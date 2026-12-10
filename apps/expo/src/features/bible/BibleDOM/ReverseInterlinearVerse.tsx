@@ -5,12 +5,12 @@ import { radii } from '~common/ui/surfaces'
 import type { BibleReaderSettings } from '../bibleReaderSettings'
 import { buildTokenizedVerseLayout } from '~helpers/interlinearVerseLayout'
 import {
-  getStrongReferenceNumber,
   resolveDisplayedStrongIdentities,
   type StrongIdentity,
 } from '~helpers/strongIdentities'
 import {
   collectStrongSelectionMorphologies,
+  isStrongTagSelected,
   type StrongSelectionMorphology,
 } from '~helpers/strongSelection'
 
@@ -62,12 +62,11 @@ const ReverseInterlinearVerse = ({ verse, version, settings, selectedCode }: Pro
           : preferredIdentity
             ? [preferredIdentity]
             : []
-        const selectedReference = getStrongReferenceNumber(selectedCode?.reference ?? '')
-        const selected =
-          selectedReference !== undefined &&
-          [...identities, ...token.identities].some(
-            identity => selectedReference === getStrongReferenceNumber(identity.code)
-          )
+        const selected = isStrongTagSelected(
+          selectedCode,
+          [...identities, ...token.identities],
+          verse.Livre
+        )
         const original = uniqueLine(
           token.sourceTokens.map(sourceToken => sourceToken.surface),
           ' '

@@ -8,11 +8,11 @@ import { buildInterlinearVerseLayout } from '~helpers/interlinearVerseLayout'
 import { normalizeInterlinearMode, type InterlinearMode } from '~helpers/interlinearDisplayMode'
 import {
   getDisplayedStrongIdentities,
-  getStrongReferenceNumber,
   type StrongIdentity,
 } from '~helpers/strongIdentities'
 import {
   collectStrongSelectionMorphologies,
+  isStrongTagSelected,
   type StrongSelectionMorphology,
 } from '~helpers/strongSelection'
 import { openStrongWord } from './strongSelectionAction'
@@ -67,10 +67,7 @@ const StructuredInterlinearVerse = ({
           : preferredIdentity
             ? [preferredIdentity]
             : []
-        const selectedReference = getStrongReferenceNumber(selectedCode?.reference ?? '')
-        const selected =
-          selectedReference !== undefined &&
-          identities.some(identity => selectedReference === getStrongReferenceNumber(identity.code))
+        const selected = isStrongTagSelected(selectedCode, identities, verse.Livre)
         const transliteration = line(token.segments.map(segment => segment.transliteration))
         const displayedStrongReferences = line(displayedIdentities.map(identity => identity.code))
         const selectionMorphologies = collectStrongSelectionMorphologies(
