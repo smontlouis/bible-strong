@@ -118,6 +118,8 @@ import { deleteDoc, deleteField, doc, firebaseDb, setDoc } from '../helpers/fire
 import {
   fetchPlan,
   markAsRead,
+  markEntitySliceAsRead,
+  markEntitySliceAsUnread,
   removePlan,
   resetPlan,
   startPlan,
@@ -499,11 +501,15 @@ async function handleSyncWithRetry(
 }
 
 // RTK Matchers for action grouping
+// Every action that changes `ongoingPlans` belongs here: the account copy replaces the local one
+// at the next live update or sign-in, so progress left out of it is lost (#589).
 const isPlanAction = isAnyOf(
   removePlan,
   fetchPlan.fulfilled,
   resetPlan,
   markAsRead,
+  markEntitySliceAsRead,
+  markEntitySliceAsUnread,
   startPlan,
   setPlanReminder
 )
