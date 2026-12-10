@@ -26,6 +26,10 @@ const BUTTON_SIZE = 52
 const AVATAR_SIZE = 54
 const DISC_COLOR = 'rgba(91, 127, 229, 0.5)'
 const IDLE_DISC_COLOR = 'rgba(122, 122, 122, 0.5)'
+// Idle, the disc shrinks around Strobi's standby light and fades, its shadow with it
+// (2026-12-10): it stays a faint ring rather than a large grey circle.
+const IDLE_DISC_SCALE = 0.5
+const IDLE_DISC_OPACITY = 0.4
 // Left alone this long, Strobi falls asleep, still in colour.
 const ASLEEP_AFTER_MS = 5000
 // Once it has dozed off, the button fades and greys out and Strobi powers down into its standby
@@ -410,6 +414,9 @@ export default function AssistantLauncherButton({
   }))
   const discStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(idleProgress.get(), [0, 1], [DISC_COLOR, IDLE_DISC_COLOR]),
+    // The view's opacity, not the colour's: the shadow fades too.
+    opacity: 1 - idleProgress.get() * (1 - IDLE_DISC_OPACITY),
+    transform: [{ scale: 1 - idleProgress.get() * (1 - IDLE_DISC_SCALE) }],
   }))
 
   return (
