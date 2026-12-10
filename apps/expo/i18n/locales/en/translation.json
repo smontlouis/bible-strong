@@ -2303,6 +2303,7 @@
   "commandPalette.removeScope": "Remove {{scope}} filter",
   "commandPalette.placeholder": "A passage, a tab, a tool…",
   "commandPalette.scopeHeading": "Search within a tool",
+  "commandPalette.toolsHeading": "Tools",
   "commandPalette.passagePlaceholder": "A passage, for example Gen 1:2-5…",
   "commandPalette.passages": "Bible passages",
   "commandPalette.open": "Open {{title}}",

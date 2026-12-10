@@ -4,10 +4,14 @@ import { Keyboard } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { SheetRef } from '~common/sheet'
 import SearchSelectionSheet from '~features/search/SearchSelectionSheet'
+import type { TabItem } from '~state/tabs'
 import { useSelectCatalogResult } from '~features/search/discovery/useSelectCatalogResult'
 import { commandPaletteOpenAtom, commandPaletteScopeAtom, commandPaletteTargetAtom } from './state'
 import { getPickerAllowedSources, getPickerResultTab } from './pickerSelection'
 import { useOpenInNewTab } from '../utils/useOpenInNewTab'
+import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
+import { createLandingTab, getToolLanding } from './landings'
+import ToolLandingRow from './ToolLandingRow'
 
 export default function GlobalCommandPalette() {
   const [open, setOpen] = useAtom(commandPaletteOpenAtom)
@@ -44,6 +48,15 @@ export default function GlobalCommandPalette() {
     close()
     openTab(tab, { autoRedirect: true })
   })
+  const pushRouteOnce = usePushRouteOnce()
+  const landing = getToolLanding(scope)
+  // A tool's own page (its list, its catalog), next to the search that its New tab card opens.
+  const openLanding = () => {
+    if (!landing) return
+    if (landing.kind === 'tab') return void selection.select(createLandingTab(landing))
+    close()
+    pushRouteOnce({ pathname: landing.pathname })
+  }
   return (
     <SearchSelectionSheet
       ref={sheet}
@@ -54,6 +67,15 @@ export default function GlobalCommandPalette() {
       allowedSources={getPickerAllowedSources(scope)}
       allowedTypes={['verse', 'note', 'study', 'strong', 'dictionary', 'nave']}
       onDismiss={close}
+      searchFooter={
+        landing && scope ? (
+          <ToolLandingRow
+            type={scope as TabItem['type']}
+            label={t('commandPalette.openTool', { scope: t(landing.titleKey) })}
+            onPress={openLanding}
+          />
+        ) : undefined
+      }
       onSelectItem={async (item, version) => {
         const tab = getPickerResultTab(item, version, scope)
         if (tab) await selection.select(tab)

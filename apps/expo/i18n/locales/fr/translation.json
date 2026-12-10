@@ -2330,6 +2330,7 @@
   "commandPalette.removeScope": "Retirer le filtre {{scope}}",
   "commandPalette.placeholder": "Un passage, un onglet, un outil…",
   "commandPalette.scopeHeading": "Rechercher dans un outil",
+  "commandPalette.toolsHeading": "Outils",
   "commandPalette.passagePlaceholder": "Un passage, par exemple Gn 1:2-5…",
   "commandPalette.passages": "Passages bibliques",
   "commandPalette.open": "Ouvrir {{title}}",

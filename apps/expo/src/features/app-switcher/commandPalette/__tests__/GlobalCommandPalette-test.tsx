@@ -7,7 +7,7 @@ import GlobalCommandPalette from '../GlobalCommandPalette'
 import { useLaunchSearch } from '../useLaunchSearch'
 import { commandPaletteOpenAtom, commandPaletteTargetAtom } from '../state'
 
-jest.mock('../scopes', () => ({ paletteScopes: [{ type: 'notes' }] }))
+jest.mock('../scopes', () => ({ paletteScopes: [{ type: 'notes' }, { type: 'plan' }] }))
 
 const mockOpenTab = jest.fn()
 const selected: TabItem = {
@@ -27,6 +27,24 @@ jest.mock('../../utils/useOpenInNewTab', () => ({ useOpenInNewTab: () => mockOpe
 jest.mock('~features/search/discovery/useSelectCatalogResult', () => ({
   useSelectCatalogResult: (onSelect: (tab: TabItem) => void) => ({
     select: async (tab: TabItem) => onSelect(tab),
+  }),
+}))
+const mockPushRoute = jest.fn()
+jest.mock('~navigation/usePushRouteOnce', () => ({ usePushRouteOnce: () => mockPushRoute }))
+jest.mock('../ToolLandingRow', () => ({ __esModule: true, default: 'ToolLandingRow' }))
+jest.mock('../landings', () => ({
+  getToolLanding: (type?: string) =>
+    type === 'notes'
+      ? { kind: 'tab', type: 'notes', titleKey: 'tabs.notes' }
+      : type === 'plan'
+        ? { kind: 'route', pathname: '/plans', titleKey: 'Plans & Méditations' }
+        : undefined,
+  createLandingTab: () => ({
+    id: 'landing',
+    type: 'notes',
+    title: 'Notes',
+    isRemovable: true,
+    data: {},
   }),
 }))
 jest.mock('../pickerSelection', () => ({
@@ -138,4 +156,48 @@ it('ignores a selection completed after the sheet was dismissed', async () => {
   })
   expect(store.get(target)).toEqual(blank)
   expect(mockOpenTab).not.toHaveBeenCalled()
+})
+
+const landingRow = () => sheet().props.searchFooter
+
+it('opens the tool page in the originating blank tab', async () => {
+  const { store, target } = mount()
+  act(() => {
+    launch('notes', target)
+  })
+  expect(landingRow().props.label).toBe('commandPalette.openTool')
+  await act(async () => {
+    landingRow().props.onPress()
+  })
+  expect(store.get(target)).toEqual({
+    id: 'blank',
+    type: 'notes',
+    title: 'Notes',
+    isRemovable: false,
+    previewUri: '',
+    data: {},
+  })
+  expect(store.get(commandPaletteOpenAtom)).toBe(false)
+  expect(mockPushRoute).not.toHaveBeenCalled()
+})
+
+it('opens a tool page that lives outside the tabs as a route', () => {
+  const { store, target } = mount()
+  act(() => {
+    launch('plan', target)
+  })
+  act(() => {
+    landingRow().props.onPress()
+  })
+  expect(mockPushRoute).toHaveBeenCalledWith({ pathname: '/plans' })
+  expect(store.get(target)).toEqual(blank)
+  expect(store.get(commandPaletteOpenAtom)).toBe(false)
+})
+
+it('offers no tool page for a scope without one', () => {
+  mount()
+  act(() => {
+    launch()
+  })
+  expect(landingRow()).toBeUndefined()
 })

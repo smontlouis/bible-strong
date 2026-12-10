@@ -139,6 +139,8 @@ export type SearchSelectionSheetProps = {
   onDismiss?: () => void
   onSelectItem: (item: SearchEntityResult, version: VersionCode) => void | Promise<void>
   searchAccessory?: ReactNode
+  /** Shown under the search field, such as a link to the searched tool's own page. */
+  searchFooter?: ReactNode
 }
 
 const browseModeLabelKeys: Record<BrowseMode, string> = {
@@ -332,6 +334,7 @@ const SearchSelectionSheet = ({
   browsePassages = false,
   requirePassageVerse = false,
   searchAccessory,
+  searchFooter,
 }: SearchSelectionSheetProps) => {
   const { t } = useTranslation()
   const filtersRef = useRef<SheetRef>(null)
@@ -949,7 +952,7 @@ const SearchSelectionSheet = ({
     onOpenPassageFilters: () => passageFiltersRef.current?.present(),
   }
 
-  const searchHeader = (
+  const searchRow = (
     <Box className="overflow-hidden border-continuous flex-row items-start gap-[8px] px-[20px] pt-[8px] pb-[12px]">
       <Box className="overflow-visible border-continuous flex-[1]">
         <SheetSearchInput
@@ -963,6 +966,14 @@ const SearchSelectionSheet = ({
       </Box>
       {searchAccessory}
     </Box>
+  )
+  const searchHeader = searchFooter ? (
+    <Box>
+      {searchRow}
+      <Box className="px-[20px] pb-[12px]">{searchFooter}</Box>
+    </Box>
+  ) : (
+    searchRow
   )
 
   const allSelected = enabledItemTypes.every(type => itemFilters[type])

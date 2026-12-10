@@ -103,6 +103,16 @@ locaux disponibles. Retirer la chip conserve la saisie ; Retour arrière la reti
 lorsque le champ est vide. La comparaison développe toute la plage de versets, y
 compris les chapitres entiers ; les commentaires s'ouvrent au début du passage.
 
+Chaque outil qui a sa propre page la rend accessible depuis sa recherche
+(`app-switcher/commandPalette/landings.ts`) : Notes, Études, Lexique, Dictionnaire,
+Nave et Chronologie s'ouvrent dans un onglet sans sélection ; Plans ouvre le catalogue
+`/plans` et Commentaire la bibliothèque `/commentary-library`. Sur le Web, la chip d'un
+outil propose « Ouvrir … » en premier tant que la saisie est vide, et une saisie qui
+nomme un outil propose « Ouvrir … » avant « Chercher dans … ». Sur mobile, la feuille
+de recherche lancée par une carte du Nouvel onglet affiche la même ligne sous le champ ;
+un onglet ouvert ainsi remplace le Nouvel onglet. Bible et Comparaison n'en ont pas :
+leur recherche choisit déjà un passage.
+
 ## Langue des références bibliques
 
 `helpers/bcvParser.ts` conserve deux instances privées, française et anglaise.
