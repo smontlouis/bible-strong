@@ -7,7 +7,7 @@ import { DOMImperativeFactory, useDOMImperativeHandle } from 'expo/dom'
 import type { JSONValue } from 'expo/build/dom/dom.types'
 import { useFonts } from 'expo-font'
 import { useInterfaceFontInDOM } from '~common/useInterfaceFontInDOM'
-import { Ref, useEffect, useRef } from 'react'
+import { type CSSProperties, Ref, useEffect, useRef } from 'react'
 import { dispatch } from './dispatch'
 import Quill from './quill'
 import type {
@@ -35,6 +35,18 @@ import './ModuleFormat'
 import './ModuleInlineVerse'
 import './ModuleEntity'
 import { installStudyBlockSelection } from './studyBlockSelection'
+import { applyReadableStudyColors, studyColorSchemeCss } from './applyReadableStudyColors'
+import type { StudyColorGround } from './readableStudyColors'
+
+/** Theme colors the Study is drawn with, from the app's current theme. */
+export type StudyEditorPalette = {
+  text: string
+  background: string
+  muted: string
+  link: string
+  border: string
+  codeBackground: string
+}
 
 interface Props {
   metadataItems?: EntityChip[]
@@ -50,6 +62,7 @@ interface Props {
   encodedContentToDisplay?: string
   isReadOnly: boolean
   colorScheme: 'light' | 'dark'
+  palette: StudyEditorPalette
   ref?: Ref<StudyDOMRef>
 }
 
@@ -138,6 +151,7 @@ export default function StudiesDOMComponent({
   encodedContentToDisplay,
   isReadOnly,
   colorScheme,
+  palette,
   ref,
 }: Props) {
   const [_loaded] = useFonts({
@@ -157,6 +171,19 @@ export default function StudiesDOMComponent({
   }, [onEditorMessage])
   const editorCleanupRef = useRef<() => void>(() => undefined)
   const initialContent = decodeDeltaContent(encodedContentToDisplay, contentToDisplay)
+
+  // The colors the reader picked stay as stored; on a dark theme the editor shows readable
+  // stand-ins for those that would not stand out (#586).
+  const colorGroundRef = useRef<StudyColorGround | null>(null)
+  const colorFrameRef = useRef<number | null>(null)
+  function refreshReadableColors(): void {
+    if (colorFrameRef.current !== null) return
+    colorFrameRef.current = requestAnimationFrame(() => {
+      colorFrameRef.current = null
+      const root = quillRef.current?.root
+      if (root) applyReadableStudyColors(root, colorGroundRef.current)
+    })
+  }
 
   function onChangeText(delta: unknown, oldDelta: unknown, source: unknown): void {
     dispatch(
@@ -213,12 +240,16 @@ export default function StudiesDOMComponent({
 
     quill.focus()
     quill.setContents(initialContent, Quill.sources.SILENT)
+    quill.on('text-change', refreshReadableColors)
+    refreshReadableColors()
 
     const removeTextChangeListeners = addTextChangeEventToEditor()
     const removeBlockSelection = installStudyBlockSelection(quill)
     editorCleanupRef.current = () => {
       removeTextChangeListeners()
       removeBlockSelection()
+      quill.off('text-change', refreshReadableColors)
+      if (colorFrameRef.current !== null) cancelAnimationFrame(colorFrameRef.current)
     }
   }
 
@@ -226,6 +257,15 @@ export default function StudiesDOMComponent({
     loadEditor({ fontFamily, language })
     return () => editorCleanupRef.current()
   }, [])
+
+  useEffect(() => {
+    colorGroundRef.current =
+      colorScheme === 'dark'
+        ? { text: palette.text, background: palette.background, link: palette.link }
+        : null
+    refreshReadableColors()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [colorScheme, palette.text, palette.background, palette.link])
 
   useEffect(() => {
     const quill = quillRef.current
@@ -336,6 +376,7 @@ export default function StudiesDOMComponent({
         const nextContent = normalizeReloadContent(content)
         if (quillRef.current && nextContent) {
           quillRef.current.setContents(nextContent, Quill.sources.SILENT)
+          refreshReadableColors()
         }
       },
     }),
@@ -349,6 +390,7 @@ export default function StudiesDOMComponent({
           from { opacity: 0; }
           to { opacity: 1; }
         }
+        ${studyColorSchemeCss}
       `}</style>
       {isReadOnly && (
         <EntityChipsDOM
@@ -363,10 +405,18 @@ export default function StudiesDOMComponent({
       <div
         id="editor"
         ref={editorRef}
-        style={{
-          filter: colorScheme === 'dark' ? 'invert(1) hue-rotate(180deg)' : 'none',
-          animation: 'fade 300ms ease-out',
-        }}
+        className={colorScheme === 'dark' ? 'study-dark' : undefined}
+        style={
+          {
+            // An explicit color: on the Web the editor would otherwise inherit the page's.
+            color: palette.text,
+            '--study-muted-color': palette.muted,
+            '--study-link-color': palette.link,
+            '--study-border-color': palette.border,
+            '--study-code-background': palette.codeBackground,
+            animation: 'fade 300ms ease-out',
+          } as CSSProperties
+        }
       />
     </>
   )
