@@ -4,9 +4,57 @@ import {
   getStrongSelectionMorphologyCodes,
   getStrongSelectionPayload,
   isSameSelectedStrongReference,
+  isStrongTagSelected,
 } from '../strongSelection'
 
 describe('strongSelection', () => {
+  describe('the Greek article merged with a word', () => {
+    const article = { kind: 'strong' as const, code: 'G3588' }
+    const god = { kind: 'strong' as const, code: 'G2316' }
+    const life = { kind: 'strong' as const, code: 'G2222' }
+
+    it('selects the word, not the article before it', () => {
+      expect(createStrongSelection([article, god], 43, 'KJV')?.reference).toBe('2316')
+    })
+
+    it('keeps the article as the reference of a tag made only of it', () => {
+      expect(createStrongSelection([article], 43, 'KJV')?.reference).toBe('3588')
+    })
+
+    it('does not light other tags that only share the article', () => {
+      const selection = createStrongSelection([article, god], 43, 'KJV')
+
+      expect(isStrongTagSelected(selection, [article, god], 43)).toBe(true)
+      expect(isStrongTagSelected(selection, [god], 43)).toBe(true)
+      expect(isStrongTagSelected(selection, [article, life], 43)).toBe(false)
+      expect(isStrongTagSelected(selection, [article], 43)).toBe(false)
+    })
+
+    it('lights only the article tags when the article alone is selected', () => {
+      const selection = createStrongSelection([article], 43, 'KJV')
+
+      expect(isStrongTagSelected(selection, [article], 43)).toBe(true)
+      expect(isStrongTagSelected(selection, [article, life], 43)).toBe(false)
+    })
+
+    it('leaves aside the Hebrew object marker the same way', () => {
+      const objectMarker = { kind: 'strong' as const, code: 'H853' }
+      const heavens = { kind: 'strong' as const, code: 'H8064' }
+      const earth = { kind: 'strong' as const, code: 'H776' }
+      const selection = createStrongSelection([objectMarker, heavens], 1, 'KJV')
+
+      expect(selection?.reference).toBe('8064')
+      expect(isStrongTagSelected(selection, [objectMarker, earth], 1)).toBe(false)
+    })
+
+    it('reads codes without a language prefix by the book', () => {
+      const selection = createStrongSelection([article, god], 43, 'KJV')
+
+      expect(isStrongTagSelected(selection, [{ kind: 'strong', code: '2316' }], 43)).toBe(true)
+      expect(isStrongTagSelected(null, [god], 43)).toBe(false)
+    })
+  })
+
   describe('isSameSelectedStrongReference', () => {
     it('matches the selected Strong using its normalized reference', () => {
       expect(

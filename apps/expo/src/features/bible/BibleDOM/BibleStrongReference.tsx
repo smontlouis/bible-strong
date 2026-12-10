@@ -8,9 +8,9 @@ import { scaleFontSize } from './scaleFontSize'
 import { noSelect } from './utils'
 import { getDisabledStyles } from './disabledStyles'
 import { scaleLineHeight } from './scaleLineHeight'
-import { getStrongReferenceNumber, type StrongIdentity } from '~helpers/strongIdentities'
+import type { StrongIdentity } from '~helpers/strongIdentities'
 import { openStrongWord } from './strongSelectionAction'
-import type { StrongSelectionMorphology } from '~helpers/strongSelection'
+import { isStrongTagSelected, type StrongSelectionMorphology } from '~helpers/strongSelection'
 import UntranslatedStrongMarker from './UntranslatedStrongMarker'
 import { referenceHalo } from './referenceHalo'
 
@@ -93,13 +93,7 @@ export const BibleStrongRef = ({
   settings: BibleReaderSettings
 }) => {
   const sendReaderIntent = useReaderIntent()
-  const numericReferences = identities.flatMap(identity => {
-    const numericReference = getStrongReferenceNumber(identity.code)
-    return numericReference ? [numericReference] : []
-  })
-  const isSelected =
-    numericReferences.length > 0 &&
-    numericReferences.includes(getStrongReferenceNumber(selectedCode?.reference ?? '') ?? '')
+  const isSelected = isStrongTagSelected(selectedCode, identities, book)
   const isUntranslated = !word
   const transliteration = transliterations?.join(' · ')
   const colors = settings.colors[settings.theme]

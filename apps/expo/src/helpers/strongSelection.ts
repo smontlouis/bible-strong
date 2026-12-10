@@ -46,6 +46,30 @@ export const isSameSelectedStrongReference = (
   return Boolean(currentReference && nextReference && currentReference === nextReference)
 }
 
+/**
+ * Entries that come with nearly every phrase and say nothing of it on their own: the Greek
+ * article, the Hebrew object marker, and the Hebrew prefixes the extended codes number from 9000.
+ */
+export const isGrammaticalStrongIdentity = (identity: StrongIdentity): boolean => {
+  const language = identity.code.trim().charAt(0).toUpperCase()
+  const number = Number(getStrongReferenceNumber(identity.code))
+  return (
+    (language === 'G' && number === 3588) ||
+    (language === 'H' && (number === 853 || number >= 9000))
+  )
+}
+
+/**
+ * The entries a Strong tag stands for: its lexical words, leaving aside the article or prefix
+ * merged with them. A tag made only of grammatical entries stands for those.
+ */
+const getLexicalStrongIdentities = <Identity extends StrongIdentity>(
+  identities: readonly Identity[]
+): Identity[] => {
+  const lexical = identities.filter(identity => !isGrammaticalStrongIdentity(identity))
+  return lexical.length ? lexical : [...identities]
+}
+
 const normalizeStrongIdentity = (
   identity: StrongIdentity,
   book: number
@@ -61,6 +85,28 @@ const normalizeStrongIdentity = (
   if (!normalizedCode) return undefined
 
   return { kind: identity.kind, code: normalizedCode }
+}
+
+/**
+ * Whether a Strong tag shows as selected: it stands for the selected word. The article or prefix
+ * merged with a word does not count, so tapping `G3588 · G2316` does not light every `G3588`.
+ */
+export const isStrongTagSelected = (
+  selectedCode: Pick<SelectedCode, 'reference'> | null | undefined,
+  identities: readonly StrongIdentity[],
+  bookValue: string | number
+): boolean => {
+  const selectedReference = getStrongReferenceNumber(selectedCode?.reference ?? '')
+  if (!selectedReference) return false
+
+  const book = Number(bookValue)
+  const normalizedIdentities = identities.flatMap(identity => {
+    const normalized = normalizeStrongIdentity(identity, book)
+    return normalized ? [normalized] : []
+  })
+  return getLexicalStrongIdentities(normalizedIdentities).some(
+    identity => getStrongReferenceNumber(identity.code) === selectedReference
+  )
 }
 
 const isStrongIdentityKind = (kind: unknown): kind is StrongIdentity['kind'] =>
@@ -141,7 +187,10 @@ export const createStrongSelection = (
       normalizedIdentities.push(normalized)
     }
   }
-  const reference = getStrongReferenceNumber(normalizedIdentities[0]?.code ?? '')
+  // The tag is selected for its word, not for the article merged before it (`G3588 · G2316`).
+  const reference = getStrongReferenceNumber(
+    getLexicalStrongIdentities(normalizedIdentities)[0]?.code ?? ''
+  )
 
   if (!reference || normalizedIdentities.length === 0) return undefined
 

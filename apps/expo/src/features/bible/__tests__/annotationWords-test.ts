@@ -7,7 +7,8 @@ import {
   getWordRangesVerseKeys,
   getWordRangesText,
 } from '../annotationWords'
-import { collectSelectionStrongWords, isGrammaticalStrongIdentity } from '../selectionStrongWords'
+import { isGrammaticalStrongIdentity } from '~helpers/strongSelection'
+import { collectSelectionStrongWords } from '../selectionStrongWords'
 
 jest.mock('~i18n', () => ({
   __esModule: true,
