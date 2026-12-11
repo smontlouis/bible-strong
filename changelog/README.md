@@ -31,7 +31,7 @@ In an update, each `###` heading is a category and shows as a colored tag; an up
 ---
 date: 2026-12-11
 title: Créez votre propre plan de lecture
-cover: https://…/plans.webp
+cover: lecture
 cta: Créer mon plan
 ctaLink: /plan-create
 minVersion: 28.3.17
@@ -48,7 +48,7 @@ The English text sits beside it, in the same name ending in `.en.md`, with its o
 | `date` | Required. A day (published that morning, 08:00 UTC) or a full ISO time. Orders the page. |
 | `title` | Required for a message. An update without one is titled by its version. |
 | `version` | An update's version, `x.y.z`. |
-| `cover` | A message's illustration, an `https://` address. |
+| `cover` | A message's illustration, shown from its top: the name of one bundled with the app (`lecture`, `timeline`, `encouragement`…, listed in `apps/expo/src/features/news/newsCovers.ts`), or an `https://` address. A name added to that list reaches readers with the next update. |
 | `cta`, `ctaLink` | A button under a message: its label, and an app path (`/plans`) or an `https://` address. |
 | `minVersion` | Hidden from app versions below this one, for a message about a feature they lack. |
 | `draft` | `true` keeps the file out of the publication. |

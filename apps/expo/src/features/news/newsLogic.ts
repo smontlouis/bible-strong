@@ -88,7 +88,8 @@ export function readNewsEntry(id: string, data: unknown): NewsEntry | undefined 
     body: value.body,
     ...(value.title ? { title: value.title } : {}),
     ...(typeof value.version === 'string' ? { version: value.version } : {}),
-    ...(typeof value.cover === 'string' && value.cover.startsWith('https://')
+    // An https:// picture, or the name of an illustration bundled with the app.
+    ...(typeof value.cover === 'string' && /^(https:\/\/|[a-z0-9-]+$)/.test(value.cover)
       ? { cover: value.cover }
       : {}),
     ...(cta ? { cta } : {}),

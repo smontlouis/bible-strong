@@ -18,6 +18,13 @@ const FRENCH_KEYS = new Set([
 ])
 const ENGLISH_KEYS = new Set(['title', 'cta'])
 const VERSION = /^\d+\.\d+\.\d+$/
+const COVER_NAME = /^[a-z0-9-]+$/
+
+/** The names of the covers bundled with the app, as `newsCovers.ts` lists them. */
+export function readBundledCovers(file) {
+  const source = readFileSync(file, 'utf8')
+  return [...source.matchAll(/^\s+'?([a-z0-9-]+)'?: require\(/gm)].map(match => match[1])
+}
 
 /** `---` / `key: value` lines / `---`, then the Markdown body. One level, no quoting needed. */
 export function parseFrontmatter(text, file = 'entry') {
@@ -53,7 +60,7 @@ export function parseDate(value, file) {
 }
 
 /** Builds one `news` document from the French file and its optional English sibling. */
-export function buildEntry({ id, kind, fr, en, file }) {
+export function buildEntry({ id, kind, fr, en, file, covers }) {
   const { meta, body } = fr
   checkKeys(meta, FRENCH_KEYS, file)
   if (en) checkKeys(en.meta, ENGLISH_KEYS, file.replace(/\.md$/, '.en.md'))
@@ -68,7 +75,14 @@ export function buildEntry({ id, kind, fr, en, file }) {
   if (Boolean(meta.cta) !== Boolean(meta.ctaLink)) fail(file, 'cta and ctaLink go together')
   if (meta.ctaLink && !/^(\/|https:\/\/)/.test(meta.ctaLink))
     fail(file, 'ctaLink is an app path (/plans) or an https:// address')
-  if (meta.cover && !meta.cover.startsWith('https://')) fail(file, 'cover is an https:// address')
+  if (meta.cover && !meta.cover.startsWith('https://')) {
+    if (!COVER_NAME.test(meta.cover) || (covers && !covers.includes(meta.cover)))
+      fail(
+        file,
+        `cover « ${meta.cover} » is neither an https:// address nor a bundled cover` +
+          (covers ? ` (${covers.join(', ')})` : '')
+      )
+  }
   if (en && meta.title && !en.meta.title) fail(file, 'the English file needs its title too')
   if (en && meta.cta && !en.meta.cta) fail(file, 'the English file needs its cta too')
 
@@ -89,7 +103,7 @@ export function buildEntry({ id, kind, fr, en, file }) {
 }
 
 /** Every entry of the folder, newest first. Drafts (`draft: true`) are left out. */
-export function readChangelog(root) {
+export function readChangelog(root, { covers } = {}) {
   const entries = []
   for (const [folder, kind] of Object.entries(KINDS)) {
     const directory = path.join(root, folder)
@@ -105,7 +119,7 @@ export function readChangelog(root) {
       const fr = read(name)
       if (fr.meta.draft === 'true') continue
       const en = names.includes(englishName) ? read(englishName) : undefined
-      entries.push(buildEntry({ id: name.replace(/\.md$/, ''), kind, fr, en, file }))
+      entries.push(buildEntry({ id: name.replace(/\.md$/, ''), kind, fr, en, file, covers }))
     }
   }
   return entries.sort((a, b) => b.publishedAt - a.publishedAt)

@@ -12,6 +12,7 @@ import Text from '~common/ui/Text'
 import { floatingShadow, radii } from '~common/ui/surfaces'
 import { isOnboardingCompletedAtom, onboardingOnScreenAtom } from '~features/onboarding/atom'
 import useLanguage from '~helpers/useLanguage'
+import { newsCoverSource } from './newsCovers'
 import { newsText } from './newsLogic'
 import { openNewsMessageAtom } from './newsStore'
 import { useMarkNewsSeen, useMessageToOffer } from './useNews'
@@ -38,6 +39,7 @@ export default function NewsMessagePeek({
   if (!message || !onboardingCompleted || onboardingOnScreen) return null
 
   const title = message.title ? newsText(message.title, lang) : ''
+  const coverSource = newsCoverSource(message.cover)
   return (
     <HStack
       className={
@@ -54,10 +56,11 @@ export default function NewsMessagePeek({
         accessibilityLabel={`${t('news.message')}, ${title}`}
         accessibilityHint={t('news.readMessage')}
       >
-        {message.cover ? (
+        {coverSource ? (
           <Image
-            source={{ uri: message.cover }}
+            source={coverSource}
             contentFit="cover"
+            contentPosition="top"
             style={{ width: 68, minHeight: 68 }}
             accessibilityIgnoresInvertColors
           />

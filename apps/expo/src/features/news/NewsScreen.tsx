@@ -13,6 +13,7 @@ import { getDateLocale } from '~helpers/languageUtils'
 import useLanguage from '~helpers/useLanguage'
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
+import { newsCoverSource } from './newsCovers'
 import { newsExcerpt, newsSections, newsText, newsTitle, type NewsSectionKind } from './newsLogic'
 import { openNewsMessageAtom } from './newsStore'
 import type { NewsEntry } from './newsTypes'
@@ -96,6 +97,7 @@ export default function NewsScreen() {
     const title = newsTitle(entry, lang, t('news.version', { version: entry.version }))
     if (entry.kind === 'message') {
       const large = entry === latestMessage
+      const coverSource = newsCoverSource(entry.cover)
       return (
         <TouchableBox
           onPress={() => openMessage(entry.id)}
@@ -103,10 +105,11 @@ export default function NewsScreen() {
           accessibilityLabel={`${t('news.message')}, ${title}`}
         >
           <Card>
-            {large && entry.cover ? (
+            {large && coverSource ? (
               <Image
-                source={{ uri: entry.cover }}
+                source={coverSource}
                 contentFit="cover"
+                contentPosition="top"
                 style={{ width: '100%', aspectRatio: 2.4 }}
                 accessibilityIgnoresInvertColors
               />
