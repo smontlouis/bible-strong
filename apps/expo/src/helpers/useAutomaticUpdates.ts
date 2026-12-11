@@ -1,72 +1,63 @@
 import * as Updates from 'expo-updates'
+import { getDefaultStore } from 'jotai/vanilla'
 import { useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
 import { AppState } from 'react-native'
 
+import { type AppUpdateStatus, appUpdateStatusAtom } from '~features/settings/appUpdateStatus'
 import { appLogger } from './agentObservability'
 import { areAutomaticUpdatesEnabled } from './runtimeConfig'
-import { toast } from './toast'
 
 type UpdateClient = Pick<typeof Updates, 'checkForUpdateAsync' | 'fetchUpdateAsync'>
 
 type AutomaticUpdateOptions = {
   updates: UpdateClient
-  updateAvailableMessage: string
-  updateReadyMessage: string
-  notifyAvailable: (message: string) => void
-  notifyReady: (message: string) => void
+  onDownloading: () => void
+  onReady: () => void
 }
 
 export const checkAndApplyAutomaticUpdate = async ({
   updates,
-  updateAvailableMessage,
-  updateReadyMessage,
-  notifyAvailable,
-  notifyReady,
+  onDownloading,
+  onReady,
 }: AutomaticUpdateOptions): Promise<boolean> => {
   const update = await updates.checkForUpdateAsync()
 
   // A rollback to the embedded JavaScript is not "available", yet it still has to be fetched.
   if (!update.isAvailable && !update.isRollBackToEmbedded) return false
 
-  notifyAvailable(updateAvailableMessage)
+  onDownloading()
   await updates.fetchUpdateAsync()
-  notifyReady(updateReadyMessage)
+  onReady()
 
   return true
 }
 
 type AutomaticUpdaterOptions = AutomaticUpdateOptions & {
+  /** Every failure, so that what the download showed can be put back. */
+  onFailed?: () => void
   onError: (error: unknown) => void
   onRetry?: () => void
 }
 
 /**
  * One automatic update per launch. A check or a download that fails, typically cut short when
- * the app leaves the foreground, leaves the next attempt free to run; the « available » notice
- * shows once, and only the first failure is reported.
+ * the app leaves the foreground, leaves the next attempt free to run; only the first failure is
+ * reported.
  */
 export const createAutomaticUpdater = () => {
   let state: 'idle' | 'running' | 'done' = 'idle'
-  let announced = false
   let reported = false
 
-  return async ({ onError, onRetry, notifyAvailable, ...options }: AutomaticUpdaterOptions) => {
+  return async ({ onFailed, onError, onRetry, ...options }: AutomaticUpdaterOptions) => {
     if (state !== 'idle') return
     if (reported) onRetry?.()
     state = 'running'
     try {
-      await checkAndApplyAutomaticUpdate({
-        ...options,
-        notifyAvailable: message => {
-          if (announced) return
-          announced = true
-          notifyAvailable(message)
-        },
-      })
+      await checkAndApplyAutomaticUpdate(options)
       state = 'done'
     } catch (error) {
       state = 'idle'
+      onFailed?.()
       if (reported) return
       reported = true
       onError(error)
@@ -76,19 +67,24 @@ export const createAutomaticUpdater = () => {
 
 const runAutomaticUpdate = createAutomaticUpdater()
 
-export const useAutomaticUpdates = () => {
-  const { t } = useTranslation()
+/**
+ * The check stays silent: it only moves the status that the « Plus » row shows. A download that
+ * fails puts the row back to its resting state; the next foreground tries again.
+ */
+const setStatus = (status: AppUpdateStatus) => getDefaultStore().set(appUpdateStatusAtom, status)
 
+export const useAutomaticUpdates = () => {
   useEffect(() => {
     if (__DEV__ || !areAutomaticUpdatesEnabled) return
 
     const attempt = () =>
       void runAutomaticUpdate({
         updates: Updates,
-        updateAvailableMessage: t('app.updateAvailable'),
-        updateReadyMessage: t('app.updateReady'),
-        notifyAvailable: toast.info,
-        notifyReady: toast.success,
+        onDownloading: () => setStatus('downloading'),
+        onReady: () => setStatus('ready'),
+        onFailed: () => {
+          if (getDefaultStore().get(appUpdateStatusAtom) === 'downloading') setStatus('idle')
+        },
         onError: error => appLogger.captureError('startup', 'automatic_update.failed', error),
         onRetry: () => appLogger.info('startup', 'automatic_update.retry'),
       })
@@ -100,5 +96,5 @@ export const useAutomaticUpdates = () => {
       if (appState === 'active') attempt()
     })
     return () => subscription.remove()
-  }, [t])
+  }, [])
 }

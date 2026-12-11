@@ -18,6 +18,7 @@ import useLogin from '~helpers/useLogin'
 import { routeMapping } from '~navigation/routeMapping'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { useAvailableUpdatesIndicator } from '~features/resources/useAvailableUpdates'
+import { useIsAppUpdateReady } from '~features/settings/appUpdateStatus'
 import { useUnseenNews } from '~features/news/useNews'
 import { resolveUniverseColors } from '~themes/universeColors'
 import { useTheme } from '~themes/ThemeProvider'
@@ -52,6 +53,7 @@ export default function SidebarAccountCard({
   const confirm = useConfirmDialog()
   const { hasUnseenUpdates } = useAvailableUpdatesIndicator()
   const unseenNews = useUnseenNews().length
+  const isAppUpdateReady = useIsAppUpdateReady()
   const name = isLogged
     ? user.displayName || user.email || t('settings.account')
     : t('workspace.guest')
@@ -162,7 +164,7 @@ export default function SidebarAccountCard({
   const chevron = (
     <Box className="w-[40px] h-[40px] items-center justify-center">
       <FeatherIcon name="chevron-up" size={18} color="grey" />
-      {(hasUnseenUpdates || unseenNews > 0) && (
+      {(hasUnseenUpdates || unseenNews > 0 || isAppUpdateReady) && (
         <NotificationDot size={8} style={{ position: 'absolute', top: 9, right: 9 }} />
       )}
     </Box>
@@ -170,6 +172,7 @@ export default function SidebarAccountCard({
   const menuLabel = [
     t('workspace.accountMenu'),
     hasUnseenUpdates && t('accessibility.settingsWithUpdates'),
+    isAppUpdateReady && t('app.updateReadyToInstall'),
     unseenNews > 0 && t('news.unseen', { count: unseenNews }),
   ]
     .filter(Boolean)

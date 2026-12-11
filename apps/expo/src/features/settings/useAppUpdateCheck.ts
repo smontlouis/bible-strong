@@ -1,37 +1,50 @@
 import * as Updates from 'expo-updates'
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useAtom } from 'jotai/react'
 
 import { appLogger } from '~helpers/agentObservability'
-import { toast } from '~helpers/toast'
+import { persistor } from '~redux/store'
 
-export type AppUpdateCheck = { check: () => Promise<void>; isChecking: boolean }
+import { type AppUpdateStatus, appUpdateStatusAtom } from './appUpdateStatus'
 
-/** The settings row that looks for an update: an OTA update on iOS and Android. */
+export type AppUpdateCheck = {
+  check: () => Promise<void>
+  isChecking: boolean
+  /** The OTA update's progress, told by the row itself. The desktop updater has its own toasts. */
+  status?: AppUpdateStatus
+  restart?: () => void
+}
+
+/**
+ * The settings row that looks for an OTA update on iOS and Android. It says where the update
+ * stands (checking, downloading, ready) instead of toasts, and restarts the app once it is ready.
+ */
 export const useAppUpdateCheck = (): AppUpdateCheck | null => {
-  const { t } = useTranslation()
-  const [isChecking, setIsChecking] = useState(false)
+  const [status, setStatus] = useAtom(appUpdateStatusAtom)
+  const isChecking = status === 'checking' || status === 'downloading'
 
   const check = async () => {
-    if (isChecking) return
-    setIsChecking(true)
+    if (isChecking || status === 'ready') return
+    setStatus('checking')
     try {
       const result = await Updates.checkForUpdateAsync()
       // A rollback to the embedded JavaScript is not "available", yet it still has to be fetched.
       if (result.isAvailable || result.isRollBackToEmbedded) {
-        toast.info(t('app.updateAvailable'))
+        setStatus('downloading')
         await Updates.fetchUpdateAsync()
-        toast.success(t('app.updateReady'))
+        setStatus('ready')
       } else {
-        toast.info(t('app.noUpdateAvailable'))
+        setStatus('upToDate')
       }
     } catch (error) {
       appLogger.warn('startup', 'ota.manual_check_failed', { error })
-      toast.error(t('app.updateError'))
-    } finally {
-      setIsChecking(false)
+      setStatus('error')
     }
   }
 
-  return { check, isChecking }
+  const restart = () => {
+    // State writes are throttled: the latest state is written before the reload.
+    void persistor.flush().finally(() => Updates.reloadAsync())
+  }
+
+  return { check, isChecking, status, restart }
 }

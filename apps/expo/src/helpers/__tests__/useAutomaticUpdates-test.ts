@@ -7,71 +7,61 @@ jest.mock('expo-updates', () => ({
 }))
 jest.mock('../agentObservability', () => ({ appLogger: { captureError: jest.fn() } }))
 jest.mock('../runtimeConfig', () => ({ areAutomaticUpdatesEnabled: false }))
-jest.mock('../toast', () => ({ toast: { info: jest.fn(), success: jest.fn() } }))
 jest.mock('react-native', () => ({ AppState: { addEventListener: jest.fn() } }))
 
 describe('checkAndApplyAutomaticUpdate', () => {
-  const updateAvailableMessage = 'update available'
-  const updateReadyMessage = 'update ready'
-
   const createOptions = (isAvailable: boolean, isRollBackToEmbedded = false) => {
     const updates = {
       checkForUpdateAsync: jest.fn().mockResolvedValue({ isAvailable, isRollBackToEmbedded }),
       fetchUpdateAsync: jest.fn().mockResolvedValue({ isNew: true }),
       reloadAsync: jest.fn().mockResolvedValue(undefined),
     }
-    const notifyAvailable = jest.fn()
-    const notifyReady = jest.fn()
+    const onDownloading = jest.fn()
+    const onReady = jest.fn()
 
     return {
-      options: {
-        updates,
-        updateAvailableMessage,
-        updateReadyMessage,
-        notifyAvailable,
-        notifyReady,
-      },
+      options: { updates, onDownloading, onReady },
       updates,
-      notifyAvailable,
-      notifyReady,
+      onDownloading,
+      onReady,
     }
   }
 
-  it('announces and downloads an available update without reloading the app', async () => {
-    const { options, updates, notifyAvailable, notifyReady } = createOptions(true)
+  it('downloads an available update, telling when it starts and ends, without reloading the app', async () => {
+    const { options, updates, onDownloading, onReady } = createOptions(true)
 
     await expect(checkAndApplyAutomaticUpdate(options)).resolves.toBe(true)
 
-    expect(notifyAvailable).toHaveBeenCalledWith(updateAvailableMessage)
+    expect(onDownloading).toHaveBeenCalledTimes(1)
     expect(updates.fetchUpdateAsync).toHaveBeenCalledTimes(1)
-    expect(notifyReady).toHaveBeenCalledWith(updateReadyMessage)
+    expect(onReady).toHaveBeenCalledTimes(1)
     expect(updates.reloadAsync).not.toHaveBeenCalled()
-    expect(notifyAvailable.mock.invocationCallOrder[0]).toBeLessThan(
+    expect(onDownloading.mock.invocationCallOrder[0]).toBeLessThan(
       updates.fetchUpdateAsync.mock.invocationCallOrder[0]
     )
     expect(updates.fetchUpdateAsync.mock.invocationCallOrder[0]).toBeLessThan(
-      notifyReady.mock.invocationCallOrder[0]
+      onReady.mock.invocationCallOrder[0]
     )
   })
 
   it('fetches a rollback to the embedded JavaScript, which the check does not call available', async () => {
-    const { options, updates, notifyReady } = createOptions(false, true)
+    const { options, updates, onReady } = createOptions(false, true)
 
     await expect(checkAndApplyAutomaticUpdate(options)).resolves.toBe(true)
 
     expect(updates.fetchUpdateAsync).toHaveBeenCalledTimes(1)
-    expect(notifyReady).toHaveBeenCalledWith(updateReadyMessage)
+    expect(onReady).toHaveBeenCalledTimes(1)
     expect(updates.reloadAsync).not.toHaveBeenCalled()
   })
 
   it('does nothing when no update is available', async () => {
-    const { options, updates, notifyAvailable, notifyReady } = createOptions(false)
+    const { options, updates, onDownloading, onReady } = createOptions(false)
 
     await expect(checkAndApplyAutomaticUpdate(options)).resolves.toBe(false)
 
-    expect(notifyAvailable).not.toHaveBeenCalled()
+    expect(onDownloading).not.toHaveBeenCalled()
     expect(updates.fetchUpdateAsync).not.toHaveBeenCalled()
-    expect(notifyReady).not.toHaveBeenCalled()
+    expect(onReady).not.toHaveBeenCalled()
     expect(updates.reloadAsync).not.toHaveBeenCalled()
   })
 })
@@ -84,15 +74,14 @@ describe('createAutomaticUpdater', () => {
     }
     return {
       updates,
-      updateAvailableMessage: 'update available',
-      updateReadyMessage: 'update ready',
-      notifyAvailable: jest.fn(),
-      notifyReady: jest.fn(),
+      onDownloading: jest.fn(),
+      onReady: jest.fn(),
+      onFailed: jest.fn(),
       onError: jest.fn(),
     }
   }
 
-  it('tries again after a download cut short, announcing the update once', async () => {
+  it('tries again after a download cut short, putting the status back each time', async () => {
     const options = createOptions()
     options.updates.fetchUpdateAsync
       .mockRejectedValueOnce(new Error('Failed to load all assets'))
@@ -101,14 +90,15 @@ describe('createAutomaticUpdater', () => {
 
     await update(options)
     expect(options.onError).toHaveBeenCalledTimes(1)
-    expect(options.notifyReady).not.toHaveBeenCalled()
+    expect(options.onFailed).toHaveBeenCalledTimes(1)
+    expect(options.onReady).not.toHaveBeenCalled()
 
     const onRetry = jest.fn()
     await update({ ...options, onRetry })
     expect(onRetry).toHaveBeenCalledTimes(1)
     expect(options.updates.fetchUpdateAsync).toHaveBeenCalledTimes(2)
-    expect(options.notifyAvailable).toHaveBeenCalledTimes(1)
-    expect(options.notifyReady).toHaveBeenCalledTimes(1)
+    expect(options.onDownloading).toHaveBeenCalledTimes(2)
+    expect(options.onReady).toHaveBeenCalledTimes(1)
   })
 
   it('stops once the update is downloaded or none is available', async () => {
@@ -140,5 +130,6 @@ describe('createAutomaticUpdater', () => {
 
     expect(options.updates.checkForUpdateAsync).toHaveBeenCalledTimes(2)
     expect(options.onError).toHaveBeenCalledTimes(1)
+    expect(options.onFailed).toHaveBeenCalledTimes(2)
   })
 })
