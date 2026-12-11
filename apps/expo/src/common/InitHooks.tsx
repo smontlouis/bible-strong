@@ -31,7 +31,6 @@ import useInitFireAuth from '~helpers/useInitFireAuth'
 import useLogin from '~helpers/useLogin'
 import useLiveUpdates from '~helpers/useLiveUpdates'
 import { useAccountMigrations } from '~helpers/useAccountMigrations'
-import { getChangelog } from '~redux/modules/user'
 import type { RootState } from '~redux/modules/reducer'
 import { useTabGroupsSync } from '~state/useTabGroupsSync'
 import { resumePendingAnnotationMigration } from '~helpers/annotationMigrationJournal'
@@ -195,8 +194,6 @@ const InitHooks = (_props: InitHooksProps) => {
       autoBackupManager.initialize().catch(err => {
         console.error('Failed to initialize AutoBackupManager:', err)
       })
-
-      dispatch(getChangelog())
     })
 
     return () => {

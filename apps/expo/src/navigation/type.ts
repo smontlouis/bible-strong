@@ -219,6 +219,7 @@ export type MainStackProps = {
   ForgotPassword: undefined
   Dictionnaire: DictionaryScreenProps
   FAQ: undefined
+  News: undefined
   Manifesto: undefined
   Nave: NaveScreenProps
   NaveDetail: NaveDetailScreenProps

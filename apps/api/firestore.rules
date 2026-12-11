@@ -99,6 +99,10 @@ service cloud.firestore {
     match /changelog/{changelog} {
       allow read: if true;
     }
+    // The Nouveautés page and its messages, published by `yarn changelog:publish`.
+    match /news/{entry} {
+      allow read: if true;
+    }
     match /verse-commentaries/{document=**} {
       allow read: if true;
     }

@@ -12,6 +12,7 @@ const settingsPaths = new Set([
   '/register',
   '/forgot-password',
   '/faq',
+  '/news',
   '/manifesto',
   '/support',
   '/backup',

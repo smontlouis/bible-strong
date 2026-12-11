@@ -23,7 +23,7 @@ import {
 import { useEffect, useRef, type ReactNode } from 'react'
 import { RootSiblingParent } from 'react-native-root-siblings'
 
-import ChangelogModal from '~common/Changelog'
+import NewsRuntime from '~features/news/NewsRuntime'
 import ColorChangeModal from '~common/ColorChangeModal'
 import ColorPickerModal from '~common/ColorPickerModal'
 import InitHooks from '~common/InitHooks'
@@ -142,7 +142,7 @@ const FullAppRuntime = ({ theme, children }: { theme: Theme; children?: ReactNod
               <ConfirmDialogHost />
               <PrintPreparation />
               <ThemedToaster />
-              <ChangelogModal />
+              <NewsRuntime />
               <UnifiedTagsModal />
               <ReferencePreviewHost />
               <ColorPickerModal />

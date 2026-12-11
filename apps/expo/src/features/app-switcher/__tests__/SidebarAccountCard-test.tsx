@@ -18,6 +18,7 @@ jest.mock('~helpers/useLogin', () => ({
 jest.mock('~features/resources/useAvailableUpdates', () => ({
   useAvailableUpdatesIndicator: () => ({ hasUnseenUpdates: false }),
 }))
+jest.mock('~features/news/useNews', () => ({ useUnseenNews: () => [] }))
 jest.mock('react-native', () => ({ Platform: { OS: 'web' } }))
 jest.mock('~common/ui/NotificationDot', () => 'b')
 jest.mock('~navigation/usePushRouteOnce', () => ({ usePushRouteOnce: () => mockPush }))

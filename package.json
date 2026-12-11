@@ -16,6 +16,7 @@
     "dev:desktop": "yarn workspace @bible-strong/desktop dev",
     "desktop:release": "node apps/desktop/scripts/release.mjs",
     "release:version": "yarn workspace @bible-strong/expo release:version",
+    "changelog:publish": "node apps/expo/scripts/publish-changelog.mjs",
     "clean:expo:ios": "yarn workspace @bible-strong/expo clean:ios",
     "dev:site": "yarn workspace @bible-strong/site dev",
     "dev:world": "yarn workspace @bible-strong/world dev",

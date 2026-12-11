@@ -18,6 +18,7 @@ import useLogin from '~helpers/useLogin'
 import { routeMapping } from '~navigation/routeMapping'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { useAvailableUpdatesIndicator } from '~features/resources/useAvailableUpdates'
+import { useUnseenNews } from '~features/news/useNews'
 import { resolveUniverseColors } from '~themes/universeColors'
 import { useTheme } from '~themes/ThemeProvider'
 import { WORKSPACE_SIDEBAR_WIDTH } from './utils/useResponsiveWorkspace'
@@ -50,6 +51,7 @@ export default function SidebarAccountCard({
   const push = usePushRouteOnce()
   const confirm = useConfirmDialog()
   const { hasUnseenUpdates } = useAvailableUpdatesIndicator()
+  const unseenNews = useUnseenNews().length
   const name = isLogged
     ? user.displayName || user.email || t('settings.account')
     : t('workspace.guest')
@@ -126,6 +128,20 @@ export default function SidebarAccountCard({
             icon="settings"
             onPress={() => navigation.closeThen(openSettings)}
           />
+          <PanelAction
+            label={
+              unseenNews
+                ? `${t('news.title')} · ${t('news.unseen', { count: unseenNews })}`
+                : t('news.title')
+            }
+            icon="star"
+            onPress={() =>
+              navigation.closeThen(() => {
+                push({ pathname: '/news' })
+                onNavigate?.()
+              })
+            }
+          />
           {isLogged && (
             <PanelAction
               label={t('Se déconnecter')}
@@ -146,14 +162,18 @@ export default function SidebarAccountCard({
   const chevron = (
     <Box className="w-[40px] h-[40px] items-center justify-center">
       <FeatherIcon name="chevron-up" size={18} color="grey" />
-      {hasUnseenUpdates && (
+      {(hasUnseenUpdates || unseenNews > 0) && (
         <NotificationDot size={8} style={{ position: 'absolute', top: 9, right: 9 }} />
       )}
     </Box>
   )
-  const menuLabel = hasUnseenUpdates
-    ? `${t('workspace.accountMenu')}, ${t('accessibility.settingsWithUpdates')}`
-    : t('workspace.accountMenu')
+  const menuLabel = [
+    t('workspace.accountMenu'),
+    hasUnseenUpdates && t('accessibility.settingsWithUpdates'),
+    unseenNews > 0 && t('news.unseen', { count: unseenNews }),
+  ]
+    .filter(Boolean)
+    .join(', ')
   const menu = (trigger: ReactNode) => (
     <ContextualPanel
       accessibilityLabel={menuLabel}

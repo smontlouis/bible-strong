@@ -7,6 +7,7 @@ import Box, { AnimatedBox } from '~common/ui/Box'
 import BottomTabBar from '~features/app-switcher/BottomTabBar/BottomTabBar'
 import { Home } from '~features/home/HomeScreen'
 import { More } from '~features/settings/MoreScreen'
+import { TabBarNewsMessagePeek } from '~features/news/NewsMessagePeek'
 import { subscribeToHardwareBackPress } from '~helpers/hardwareBackPress'
 import { runAfterInteractions } from '~helpers/runAfterInteractions'
 import { tabsCountAtom } from '../../../state/tabs'
@@ -35,6 +36,7 @@ const AppSwitcherScreen = ({ openHome, openMenu }: AppSwitcherScreenFuncs) => (
       <CachedTabScreens />
       <SharedBibleDOM />
       <TabPreviewCarousel />
+      <TabBarNewsMessagePeek />
       <BottomTabBar openMenu={openMenu} openHome={openHome} />
     </Box>
   </TabContextProvider>
