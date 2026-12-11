@@ -1,9 +1,12 @@
 import {
+  EncryptedArchiveError,
   extractEncryptedArchive,
   isEncryptedArchiveSupported,
 } from '../../modules/bible-strong-archive'
+import { appLogger } from './agentObservability'
 import { toNativeFilePath } from './fileIntegrity'
 import { MOBILE_RESOURCE_CATALOG } from './mobileResourceCatalog'
+import { PLAIN_OFFLINE_ARCHIVES_REACHABLE } from './plainOfflineArchives'
 
 /** Where an Offline copy is downloaded from and how its bytes are checked and extracted. */
 export type OfflineArchiveSource =
@@ -20,6 +23,16 @@ export type OfflineArchiveSource =
     }
 
 /**
+ * Plain archive SHA-256s whose encrypted copy failed to extract on this device. Until the app
+ * restarts, they install from the plain archive, so one bad encrypted copy (or one the device's
+ * native extractor refuses) does not make an Offline copy impossible to install (issue #605).
+ */
+const encryptedCopiesRefused = new Set<string>()
+
+/** For tests: forget the encrypted copies refused so far. */
+export const resetRefusedEncryptedArchives = () => encryptedCopiesRefused.clear()
+
+/**
  * Prefers the public encrypted copy when the catalog declares one and this binary holds its key
  * version (ADR-0065); otherwise keeps the App Check-protected plain archive.
  */
@@ -31,7 +44,12 @@ export const resolveOfflineArchiveSource = (
     resource => resource.archiveSha256 === plainArchiveSha256
   )
   const encrypted = entry?.encryptedArchive
-  if (!entry || !encrypted || !isEncryptedArchiveSupported(encrypted.keyVersion)) {
+  if (
+    !entry ||
+    !encrypted ||
+    encryptedCopiesRefused.has(plainArchiveSha256) ||
+    !isEncryptedArchiveSupported(encrypted.keyVersion)
+  ) {
     return { kind: 'plain', url, archiveSha256: plainArchiveSha256 }
   }
   // Keep the plain URL's origin, so a development build pointed at a local Worker stays there.
@@ -56,11 +74,30 @@ export const unzipOfflineArchive = async (
     await unzip(toNativeFilePath(archivePath), toNativeFilePath(extractionDirectory), 'UTF-8')
     return
   }
-  await extractEncryptedArchive({
-    sourcePath: toNativeFilePath(archivePath),
-    destinationPath: toNativeFilePath(extractionDirectory),
-    resourceId: source.resourceId,
-    archiveSha256: source.plainArchiveSha256,
-    keyVersion: source.keyVersion,
-  })
+  try {
+    await extractEncryptedArchive({
+      sourcePath: toNativeFilePath(archivePath),
+      destinationPath: toNativeFilePath(extractionDirectory),
+      resourceId: source.resourceId,
+      archiveSha256: source.plainArchiveSha256,
+      keyVersion: source.keyVersion,
+    })
+  } catch (error) {
+    if (!(error instanceof EncryptedArchiveError)) throw error
+    // The next attempt (the download queue retries on its own) fetches the plain archive.
+    const fallsBackToPlain = PLAIN_OFFLINE_ARCHIVES_REACHABLE
+    if (fallsBackToPlain) encryptedCopiesRefused.add(source.plainArchiveSha256)
+    // Sentry keeps only the error code: the native message is what tells a wrong password from
+    // a device failure.
+    appLogger.captureError('download', 'resource_artifact.encrypted_extraction_failed', error, {
+      errorCode: error.code,
+      nativeMessage: error.cause instanceof Error ? error.cause.message : String(error.cause ?? ''),
+      resourceId: source.resourceId,
+      keyVersion: source.keyVersion,
+      archiveSha256: source.archiveSha256,
+      plainArchiveSha256: source.plainArchiveSha256,
+      fallsBackToPlain,
+    })
+    throw error
+  }
 }
