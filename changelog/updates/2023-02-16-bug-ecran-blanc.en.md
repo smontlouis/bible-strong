@@ -1,4 +1,6 @@
 ---
-title: White screen bug
+title: Blank screen on Android
 ---
-For Android 6 or lower users who experience a white screen, you can try to update Android System Webview on the Play Store.
+### Good to know
+
+- Blank screen on Android 6 or older: update Android System WebView on the Play Store.

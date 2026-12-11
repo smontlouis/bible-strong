@@ -1,8 +1,8 @@
 ---
 date: 2020-02-12T10:48:13.873Z
+title: Lecture audio
 legacyId: 1581504493873
-title: Lecture audio corrigée
 ---
-Un bug empêchait la lecture audio pour certains livres. Ce souci a été réglé.
+### Corrections
 
-Merci à Kenza ;)
+- La lecture audio fonctionne de nouveau pour tous les livres. Merci à Kenza.

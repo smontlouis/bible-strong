@@ -1,12 +1,12 @@
 ---
 date: 2019-10-24T08:14:45.928Z
+title: Louis Segond avec Strong
 legacyId: 1571904885928
-title: Bible LSG + Strongs
 ---
-Vous avez maintenant accès à la Bible Louis Second 1910 + Codes strongs directement dans la vue Bible.
+### Nouveautés
 
-Certains préfèrent ce type de vues à la vue classique.
+- La Louis Segond 1910 avec ses numéros Strong, directement dans la Bible.
 
-À noter que dans les modes Interlinéaire(INT) et Bible second + strong(LSGS), vous ne pouvez pas mettre en favoris, en subrillances etc.
+### À savoir
 
-Si vous voulez VRAIMENT cette fonctionnalité pour la LSGS, faites-le moi savoir.
+- Pas de favoris ni de surbrillances dans les vues interlinéaire et LSG + Strong.

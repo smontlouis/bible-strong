@@ -1,8 +1,8 @@
 ---
 date: 2019-08-20T09:58:21.677Z
+title: Base Strong endommagée
 legacyId: 1566295101677
-title: Base de données corrompue
 ---
-Certains utilisateurs ont rencontré des problèmes d'accès à la base de données strong depuis la dernière mise à jour. Des données ont pu malencontreusement être corrompues lors du téléchargement. Pour régler ce problème, vous pouvez soit vider les données et le cache de l'application, ou la réinstaller. Toutes mes excuses pour le désagrément.
+### À savoir
 
-Contactez-moi si le problème persiste.
+- Si la base Strong ne s'ouvre plus depuis la dernière mise à jour, videz les données de l'app ou réinstallez-la.

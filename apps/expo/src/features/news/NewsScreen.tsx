@@ -135,7 +135,8 @@ export default function NewsScreen() {
           <Text className="text-[16px] font-bold flex-shrink" numberOfLines={2}>
             {title}
           </Text>
-          <Text className="text-grey text-[13px] flex-1">{date}</Text>
+          <Text className="text-grey text-[13px] shrink-0">{date}</Text>
+          <Box className="flex-1" />
           {fresh.has(entry.id) ? <NewPill /> : null}
         </HStack>
         <Box className="pb-[8px] gap-[10px]">

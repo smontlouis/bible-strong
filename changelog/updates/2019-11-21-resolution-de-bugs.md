@@ -1,10 +1,12 @@
 ---
 date: 2019-11-21T18:05:33.933Z
+title: Petites corrections
 legacyId: 1574359533933
-title: Résolution de bugs
 ---
-Quelques bugs mineurs ont été réglés.
+### Corrections
 
-Si vous rencontrez des bugs, n'attendez pas d'en subir une 50aine avant de m'envoyer un mail.
+- Quelques bugs mineurs.
 
-Je suis une seule personne et je ne peux pas tester sur tous les appareils donc j'ai besoin de votre aide :).
+### À savoir
+
+- Un bug ? Écrivez-moi dès que vous le voyez : je ne peux pas tester tous les appareils.
