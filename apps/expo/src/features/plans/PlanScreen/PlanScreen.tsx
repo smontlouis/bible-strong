@@ -97,6 +97,7 @@ const PlanScreen = ({
                   author={author || { id: '', displayName: '', photoUrl: '' }}
                   description={description}
                   attribution={plan?.attribution}
+                  custom={plan?.custom}
                 />
               }
             />
@@ -132,6 +133,7 @@ const PlanScreen = ({
         author={author || { id: '', displayName: '', photoUrl: '' }}
         description={description}
         attribution={plan?.attribution}
+        custom={plan?.custom}
       />
     </Container>
   )

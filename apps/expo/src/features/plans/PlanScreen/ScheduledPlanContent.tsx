@@ -37,7 +37,7 @@ import {
   isReadableEntitySlice,
 } from '../planProgress'
 import { getDoneDays, getPlanJourney } from '../planSchedule'
-import { getDayMinutes, useElementSizes } from '../planReadingTime'
+import { getDayMinutes, planWordsPerMinute, useElementSizes } from '../planReadingTime'
 import { getPlanEntityRoute } from '../planEntityRoute'
 import { getEntitySliceTitle, getReadingSliceLabel } from '../entitySliceTitle'
 import PlanStreak from '../PlanStreak'
@@ -100,8 +100,9 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
   const reading = readings[selectedDay - 1]
   const readEntityKeys = reading && started ? getReadEntitySliceKeys(reading, participation) : []
   const selectedDate = startDate ? getPlanDayDate(startDate, selectedDay, weekdays) : undefined
-  const sizes = useElementSizes(reading)
-  const minutes = getDayMinutes(sizes)
+  const sizes = useElementSizes(reading, plan.custom?.version)
+  const wordsPerMinute = planWordsPerMinute(plan.custom)
+  const minutes = getDayMinutes(sizes, wordsPerMinute)
   const cover = useFireStorage(plan.image)
   const calendarSheet = useRef<SheetRef>(null)
   // Opening is reading. The element is ticked once its page covers the plan, so that a day
@@ -140,7 +141,7 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
       readingSliceId: day.id,
       entitySliceId: getEntitySliceKey(day.id, slice, index),
     }
-    const route = getPlanEntityRoute({ ...location, slice })
+    const route = getPlanEntityRoute({ ...location, slice, version: plan.custom?.version })
     if (!route) return
     openedEntity.current = location
     pushRouteOnce(route)
@@ -373,6 +374,7 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
                   slice={slice}
                   title={title}
                   size={sizes[entitySliceId]}
+                  wordsPerMinute={wordsPerMinute}
                   started={started}
                   read={read}
                   onToggle={() => {

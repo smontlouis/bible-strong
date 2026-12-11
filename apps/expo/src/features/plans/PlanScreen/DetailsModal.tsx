@@ -8,6 +8,7 @@ import { ComputedPlanItem } from '~common/types'
 import Box from '~common/ui/Box'
 import Text from '~common/ui/Text'
 import Link from '~common/Link'
+import { CustomPlanDetails } from '../customPlan/CustomPlanDetails'
 
 interface Props extends Omit<ComputedPlanItem, 'status' | 'progress' | 'type' | 'lang'> {
   modalRefDetails?: React.RefObject<SheetRef | null>
@@ -18,6 +19,8 @@ interface Props extends Omit<ComputedPlanItem, 'status' | 'progress' | 'type' | 
 
 const DetailsModal = ({
   modalRefDetails,
+  id,
+  custom,
   image,
   title,
   downloads,
@@ -64,7 +67,13 @@ const DetailsModal = ({
               {t('Téléchargé {{downloads}} fois', { downloads })}
             </Text>
           )}
-          <Text className="text-default text-[15px] leading-[24px] mt-[20px]">{description}</Text>
+          {custom ? (
+            <Box className="mt-[20px]">
+              <CustomPlanDetails planId={id} recipe={custom} />
+            </Box>
+          ) : (
+            <Text className="text-default text-[15px] leading-[24px] mt-[20px]">{description}</Text>
+          )}
           {attribution && (
             <Box className="mt-[20px] gap-[8px]">
               <Text className="text-grey text-[13px] leading-[20px]">{attribution.text}</Text>
@@ -73,7 +82,7 @@ const DetailsModal = ({
               </Link>
             </Box>
           )}
-          {!!author.displayName && (
+          {!custom && !!author.displayName && (
             <Box className="overflow-hidden border-continuous mt-[40px] flex-row items-center justify-center">
               {author.photoUrl && (
                 <Box className="overflow-hidden border-continuous rounded-[8px]">
