@@ -13,7 +13,7 @@ import { getDateLocale } from '~helpers/languageUtils'
 import useLanguage from '~helpers/useLanguage'
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
-import { newsExcerpt, newsText, newsTitle } from './newsLogic'
+import { newsExcerpt, newsSections, newsText, newsTitle, type NewsSectionKind } from './newsLogic'
 import { openNewsMessageAtom } from './newsStore'
 import type { NewsEntry } from './newsTypes'
 import NewsMarkdown from './NewsMarkdown'
@@ -34,6 +34,28 @@ const NewPill = () => {
     >
       <Text className="text-success text-[11px] font-bold">{t('news.new')}</Text>
     </Box>
+  )
+}
+
+/** The colour of each kind of change, as the old changelog's tags had. */
+const SECTION_COLOR: Record<NewsSectionKind, 'success' | 'secondary' | 'quart'> = {
+  new: 'success',
+  improvement: 'secondary',
+  fix: 'quart',
+}
+
+/** A section's tag: Nouveautés in green, Améliorations in amber, Corrections in red. */
+const SectionTag = ({ kind, label }: { kind?: NewsSectionKind; label: string }) => {
+  const { colors } = useTheme()
+  const color = kind ? colors[SECTION_COLOR[kind]] : colors.grey
+  return (
+    <HStack
+      className="self-start items-center gap-[6px] rounded-full px-[10px] py-[3px] mt-[4px]"
+      style={{ backgroundColor: colorWithOpacity(color, 0.15) }}
+    >
+      <Box className="w-[7px] h-[7px] rounded-full" style={{ backgroundColor: color }} />
+      <Text className="text-[12px] font-bold">{label}</Text>
+    </HStack>
   )
 }
 
@@ -113,8 +135,13 @@ export default function NewsScreen() {
           <Text className="text-grey text-[13px] flex-1">{date}</Text>
           {fresh.has(entry.id) ? <NewPill /> : null}
         </HStack>
-        <Box className="pb-[8px]">
-          <NewsMarkdown markdown={newsText(entry.body, lang)} />
+        <Box className="pb-[8px] gap-[10px]">
+          {newsSections(newsText(entry.body, lang)).map((section, index) => (
+            <Box key={index} className="gap-[2px]">
+              {section.heading ? <SectionTag kind={section.kind} label={section.heading} /> : null}
+              {section.body ? <NewsMarkdown markdown={section.body} /> : null}
+            </Box>
+          ))}
         </Box>
       </Card>
     )

@@ -4,6 +4,7 @@ import {
   messageToOffer,
   newsBaseline,
   newsExcerpt,
+  newsSections,
   newsText,
   readNewsEntry,
   unseenNews,
@@ -98,5 +99,20 @@ describe('news', () => {
     expect(newsExcerpt('## Titre\n\nBonjour **à tous** !\n\n- [Jean 3:16](/bible)\n> Amen')).toBe(
       'Bonjour à tous ! Jean 3:16 Amen'
     )
+  })
+})
+
+describe('newsSections', () => {
+  it('tags each section of an update, whatever its language', () => {
+    expect(
+      newsSections('Intro\n\n### Nouveautés\n- a\n\n### Fixes\n- b\n### Autre chose\n- c')
+    ).toEqual([
+      { body: 'Intro' },
+      { heading: 'Nouveautés', kind: 'new', body: '- a' },
+      { heading: 'Fixes', kind: 'fix', body: '- b' },
+      { heading: 'Autre chose', kind: undefined, body: '- c' },
+    ])
+    expect(newsSections('### Améliorations\n- x')[0].kind).toBe('improvement')
+    expect(newsSections('Juste du texte')).toEqual([{ body: 'Juste du texte' }])
   })
 })

@@ -23,6 +23,8 @@ date: 2026-12-11
 - Sur le web, l'introduction d'un chapitre a de nouveau son titre.
 ```
 
+In an update, each `###` heading is a category and shows as a colored tag; an update can hold several. The color comes from the heading's name: `Nouveautés` / `New` green, `Améliorations` / `Improvements` amber, `Corrections` / `Fixes` red. Any other heading gets a grey tag. Text before the first heading shows without a tag.
+
 `messages/2026-12-11-mon-plan-de-lecture.md`, named after its date and subject:
 
 ```md

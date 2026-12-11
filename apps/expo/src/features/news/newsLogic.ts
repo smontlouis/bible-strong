@@ -106,3 +106,35 @@ export const newsExcerpt = (markdown: string) =>
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 240)
+
+export type NewsSectionKind = 'new' | 'improvement' | 'fix'
+export type NewsSection = { heading?: string; kind?: NewsSectionKind; body: string }
+
+const SECTION_KINDS: [RegExp, NewsSectionKind][] = [
+  [/^(nouveaut[ée]s?|nouveau|new|what'?s new)$/i, 'new'],
+  [/^(am[ée]liorations?|improvements?|improved)$/i, 'improvement'],
+  [/^(corrections?|correctifs?|bugs?|fixe?s?|fixed|bug fixes)$/i, 'fix'],
+]
+
+/**
+ * An update read as its sections: each `### Nouveautés`, `### Améliorations` or
+ * `### Corrections` of one version gets its own tag; text before the first one has none.
+ */
+export function newsSections(markdown: string): NewsSection[] {
+  const sections: NewsSection[] = []
+  let current: NewsSection = { body: '' }
+  for (const line of markdown.split('\n')) {
+    const heading = line.match(/^###\s+(.+?)\s*$/)
+    if (heading) {
+      if (current.heading || current.body.trim()) sections.push(current)
+      const name = heading[1]
+      current = {
+        heading: name,
+        kind: SECTION_KINDS.find(([test]) => test.test(name))?.[1],
+        body: '',
+      }
+    } else current.body += `${line}\n`
+  }
+  if (current.heading || current.body.trim()) sections.push(current)
+  return sections.map(section => ({ ...section, body: section.body.trim() }))
+}
