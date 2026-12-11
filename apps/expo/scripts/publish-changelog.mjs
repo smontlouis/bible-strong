@@ -18,6 +18,7 @@ import {
   decodeFirestore,
   encodeFirestore,
   legacyDocument,
+  readBundledCovers,
   readChangelog,
   sameDocument,
 } from './lib/changelog.mjs'
@@ -97,7 +98,10 @@ const label = entry =>
   `${new Date(entry.publishedAt).toISOString().slice(0, 10)}  ${entry.kind.padEnd(7)}  ${entry.id}`
 
 async function main() {
-  const entries = readChangelog(path.join(repository, 'changelog'))
+  const covers = readBundledCovers(
+    path.join(repository, 'apps/expo/src/features/news/newsCovers.ts')
+  )
+  const entries = readChangelog(path.join(repository, 'changelog'), { covers })
   console.log(`${entries.length} entries read in changelog/.`)
   const token = await accessToken()
   const remote = await remoteNews(token)

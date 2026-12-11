@@ -10,6 +10,7 @@ import {
   parseDate,
   parseFrontmatter,
   plainText,
+  readBundledCovers,
   readChangelog,
 } from '../lib/changelog.mjs'
 
@@ -100,9 +101,27 @@ test('encodes for Firestore and back', () => {
   assert.deepEqual(decodeFirestore(encodeFirestore(value)), value)
 })
 
+test('a cover is a bundled illustration or an https address', () => {
+  const build = cover =>
+    buildEntry({
+      id: 'x',
+      kind: 'message',
+      file: 'x.md',
+      fr: md(`date: 2026-12-11\ntitle: T\ncover: ${cover}`),
+      covers: ['lecture'],
+    }).cover
+  assert.equal(build('lecture'), 'lecture')
+  assert.equal(build('https://example.com/a.webp'), 'https://example.com/a.webp')
+  assert.throws(() => build('inconnue'), /bundled cover \(lecture\)/)
+  assert.throws(() => build('http://example.com/a.webp'), /neither an https/)
+})
+
 test('the repository changelog reads without error, newest first', () => {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../changelog')
-  const entries = readChangelog(root)
+  const here = path.dirname(fileURLToPath(import.meta.url))
+  const root = path.resolve(here, '../../../../changelog')
+  const covers = readBundledCovers(path.resolve(here, '../../src/features/news/newsCovers.ts'))
+  assert.ok(covers.includes('lecture'))
+  const entries = readChangelog(root, { covers })
   assert.ok(entries.length > 100)
   for (let i = 1; i < entries.length; i++)
     assert.ok(entries[i - 1].publishedAt >= entries[i].publishedAt)

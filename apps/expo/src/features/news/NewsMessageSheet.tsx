@@ -11,6 +11,7 @@ import Button from '~common/ui/Button'
 import Text from '~common/ui/Text'
 import { getDateLocale } from '~helpers/languageUtils'
 import useLanguage from '~helpers/useLanguage'
+import { newsCoverSource } from './newsCovers'
 import { newsText } from './newsLogic'
 import { openNewsMessageAtom } from './newsStore'
 import NewsMarkdown from './NewsMarkdown'
@@ -27,6 +28,7 @@ export default function NewsMessageSheet() {
   const markSeen = useMarkNewsSeen()
   const openLink = useOpenNewsLink()
   const entry = entries.find(item => item.id === openId)
+  const coverSource = newsCoverSource(entry?.cover)
 
   useEffect(() => {
     if (!entry) return
@@ -65,10 +67,11 @@ export default function NewsMessageSheet() {
     >
       {entry ? (
         <SheetScrollView>
-          {entry.cover ? (
+          {coverSource ? (
             <Image
-              source={{ uri: entry.cover }}
+              source={coverSource}
               contentFit="cover"
+              contentPosition="top"
               // A wide window shows more of the text beside a lower picture.
               style={{ width: '100%', aspectRatio: Platform.OS === 'web' ? 2.6 : 1.9 }}
               accessibilityIgnoresInvertColors
