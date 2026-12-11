@@ -40,6 +40,7 @@ import { useOfflineResourceState } from '~features/resources/useOfflineResourceR
 import { useStrongIndexLexiconModuleId } from '~features/resources/useStrongIndexLexicon'
 import useConnection from '~helpers/useConnection'
 import { getLanguage } from '~i18n'
+import { BibleCover } from '../BibleCover'
 const megabyteFormatters = new Map<string, Intl.NumberFormat>()
 
 const formatMegabyteValue = (bytes: number, language: string) => {
@@ -235,17 +236,7 @@ const BibleOfflineDetailsSheet = ({ sheetRef, version }: Props) => {
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 22, paddingBottom: 32 }}
       >
         <Box className="overflow-hidden border-continuous flex-row items-center gap-[16px]">
-          <SheetWell className="w-[78px] h-[94px] items-center justify-center rounded-[8px]">
-            <Box className="overflow-hidden border-continuous absolute left-[0px] top-[0px] bottom-[0px] w-[6px] bg-primary" />
-            <Text
-              className="w-[66px] pl-[6px] text-[22px] font-bold text-center"
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.55}
-            >
-              {version.id}
-            </Text>
-          </SheetWell>
+          <BibleCover version={version.id} size="small" />
           <Box className="overflow-hidden border-continuous flex-[1] gap-[6px]">
             <Box className="overflow-hidden border-continuous flex-row items-center">
               <Text className="flex-[1] text-[22px] font-semibold" numberOfLines={2}>

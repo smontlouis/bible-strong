@@ -1,6 +1,11 @@
 import { getLanguage } from '~i18n'
 import { getIfLocalResourceNeedsDownload } from '~features/resources/resourceAvailability'
-import type { BibleCanonId } from './bibleBookCatalog'
+import {
+  type BibleCanonId,
+  type BibleTestament,
+  getBookIdsForCanon,
+  isBookInTestament,
+} from './bibleBookCatalog'
 import type { StrongBibleDatasetId } from './strongBiblePublications'
 import { createOfflineCopyId } from './offlineCopyId'
 import {
@@ -48,6 +53,8 @@ export interface Version {
   hasRedWords?: boolean
   hasPericope?: boolean
   canonId?: BibleCanonId
+  /** Set when the version holds one Testament only (its coverage says so, see the test). */
+  testament?: BibleTestament
   versificationId?: BibleVersificationId
   strongDatasetId?: StrongBibleDatasetId
   hidden?: boolean
@@ -391,6 +398,7 @@ export const versions: Record<string, Version> = {
   },
   POV: {
     id: 'POV',
+    testament: 'new',
     name: 'Parole vivante (NT)',
     c: '© 2013',
     type: 'fr',
@@ -400,6 +408,7 @@ export const versions: Record<string, Version> = {
   },
   LXX_FR: {
     id: 'LXX_FR',
+    testament: 'old',
     name: 'Septante française (AT)',
     name_en: 'French Septuagint (OT)',
     c: 'Texte grec-français édité par ThéoTeX Éditions - theotex.org',
@@ -527,6 +536,7 @@ export const versions: Record<string, Version> = {
   },
   BHS: {
     id: 'BHS',
+    testament: 'old',
     name: 'Codex de Leningrad (AT)',
     name_en: 'Leningrad Codex (OT)',
     c: 'Westminster Leningrad Codex — domaine public',
@@ -548,6 +558,7 @@ export const versions: Record<string, Version> = {
   },
   LXX: {
     id: 'LXX',
+    testament: 'old',
     name: 'Septante (AT)',
     name_en: 'Septuagint (OT)',
     type: 'other',
@@ -573,6 +584,7 @@ export const versions: Record<string, Version> = {
   },
   SBLGNT: {
     id: 'SBLGNT',
+    testament: 'new',
     name: 'SBL NT. Grec (NT)',
     name_en: 'SBL NT. Greek (NT)',
     c: '© 2010 Society of Bible Litterature',
@@ -582,6 +594,7 @@ export const versions: Record<string, Version> = {
   },
   TR1624: {
     id: 'TR1624',
+    testament: 'new',
     name: 'Elzevir Textus Receptus 1624 (NT)',
     type: 'other',
     language: 'grc',
@@ -589,6 +602,7 @@ export const versions: Record<string, Version> = {
   },
   TR1894: {
     id: 'TR1894',
+    testament: 'new',
     name: 'Scrivener’s Textus Receptus 1894 (NT)',
     type: 'other',
     language: 'grc',
@@ -606,6 +620,13 @@ export const versions: Record<string, Version> = {
 
 export const getBibleVersionCanonId = (versionId: string): BibleCanonId =>
   versions[versionId]?.canonId ?? 'protestant-66'
+
+/** The books a version holds: those of its canon, within its Testament when it has only one. */
+export const getBibleVersionBookIds = (versionId: string): readonly number[] => {
+  const books = getBookIdsForCanon(getBibleVersionCanonId(versionId))
+  const testament = versions[versionId]?.testament
+  return testament ? books.filter(book => isBookInTestament(book, testament)) : books
+}
 
 /**
  * The verse numbering of a Bible: the one the shared module declares for it (ADR-0120), else the

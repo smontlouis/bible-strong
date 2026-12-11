@@ -16,7 +16,7 @@ export const destinations = [
   { type: 'compare', key: 'tabs.compare', aliases: 'comparer comparaison compare parallel' },
   {
     type: 'plan',
-    key: 'Plans & Méditations',
+    key: 'Plans',
     aliases: 'plans lecture reading meditation meditations recueil devotional',
   },
   { type: 'timeline', key: 'tabs.timeline', aliases: 'chronologie timeline histoire' },
@@ -24,6 +24,16 @@ export const destinations = [
   { type: 'dictionary', key: 'tabs.dictionary', aliases: 'dictionnaire dictionary' },
   { type: 'nave', key: 'tabs.nave', aliases: 'nave themes topics' },
   { type: 'commentary', key: 'tabs.commentary', aliases: 'commentaires commentary' },
+] as const
+
+/** The plans pages the palette opens directly (the plan tabs themselves come from the scope). */
+export const planPages = [
+  {
+    path: '/plan-create',
+    key: 'customPlan.cta',
+    aliases: 'creer nouveau plan personnalise mon create new custom reading lecture',
+    creation: true,
+  },
 ] as const
 
 export function findPassages(query: string, language: BcvLanguage) {

@@ -37,7 +37,7 @@ import {
   isReadableEntitySlice,
 } from '../planProgress'
 import { getDoneDays, getPlanJourney } from '../planSchedule'
-import { getDayMinutes, useElementSizes } from '../planReadingTime'
+import { getDayMinutes, planWordsPerMinute, useElementSizes } from '../planReadingTime'
 import { getPlanEntityRoute } from '../planEntityRoute'
 import { getEntitySliceTitle, getReadingSliceLabel } from '../entitySliceTitle'
 import PlanStreak from '../PlanStreak'
@@ -74,6 +74,7 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
   )
   const started = hasPlanParticipation(participation)
   const startDate = participation?.startDate
+  const weekdays = participation?.readingWeekdays
   const [width, setWidth] = useState(0)
   const wide = width >= WIDE
   const contentWidth = Math.min(width, wide ? MAX_WIDTH_WIDE : MAX_WIDTH)
@@ -81,7 +82,7 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
   const params = useLocalSearchParams<{ date?: string; continue?: string }>()
   const bottomInset = usePageBottomInset()
   const readings = plan.sections.flatMap(section => section.data)
-  const journey = getPlanJourney(getDoneDays(readings), startDate, today)
+  const journey = getPlanJourney(getDoneDays(readings), startDate, today, weekdays)
   const [chosenDay, setChosenDay] = useState<number | null>(
     () => readings.findIndex(item => item.id === initialReadingSliceId) + 1 || null
   )
@@ -90,15 +91,18 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
     Math.min(
       readings.length,
       chosenDay ??
-        (startDate && params.date ? getScheduledPlanDay(startDate, params.date) : undefined) ??
+        (startDate && params.date
+          ? getScheduledPlanDay(startDate, params.date, weekdays)
+          : undefined) ??
         (started ? journey.currentDay : 1)
     )
   )
   const reading = readings[selectedDay - 1]
   const readEntityKeys = reading && started ? getReadEntitySliceKeys(reading, participation) : []
-  const selectedDate = startDate ? getPlanDayDate(startDate, selectedDay) : undefined
-  const sizes = useElementSizes(reading)
-  const minutes = getDayMinutes(sizes)
+  const selectedDate = startDate ? getPlanDayDate(startDate, selectedDay, weekdays) : undefined
+  const sizes = useElementSizes(reading, plan.custom?.version)
+  const wordsPerMinute = planWordsPerMinute(plan.custom)
+  const minutes = getDayMinutes(sizes, wordsPerMinute)
   const cover = useFireStorage(plan.image)
   const calendarSheet = useRef<SheetRef>(null)
   // Opening is reading. The element is ticked once its page covers the plan, so that a day
@@ -137,7 +141,7 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
       readingSliceId: day.id,
       entitySliceId: getEntitySliceKey(day.id, slice, index),
     }
-    const route = getPlanEntityRoute({ ...location, slice })
+    const route = getPlanEntityRoute({ ...location, slice, version: plan.custom?.version })
     if (!route) return
     openedEntity.current = location
     pushRouteOnce(route)
@@ -320,6 +324,7 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
         today={journey.today}
         selectedDay={selectedDay}
         startDate={startDate}
+        weekdays={weekdays}
         width={Math.max(0, (wide ? contentWidth - SIDE_WIDTH - 24 - 64 : contentWidth - 40) - 32)}
         onSelect={setChosenDay}
       />
@@ -369,6 +374,7 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
                   slice={slice}
                   title={title}
                   size={sizes[entitySliceId]}
+                  wordsPerMinute={wordsPerMinute}
                   started={started}
                   read={read}
                   onToggle={() => {
@@ -403,6 +409,7 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
       readings={readings}
       day={selectedDay}
       startDate={startDate}
+      weekdays={weekdays}
       onSelect={setChosenDay}
     />
   )
@@ -450,6 +457,7 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
                     <PlanCalendar
                       key={selectedDay}
                       startDate={startDate}
+                      weekdays={weekdays}
                       done={journey.done}
                       today={journey.today}
                       selectedDay={selectedDay}
@@ -476,6 +484,7 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
             <SheetWell className="p-[16px]">
               <PlanCalendar
                 startDate={startDate}
+                weekdays={weekdays}
                 done={journey.done}
                 today={journey.today}
                 selectedDay={selectedDay}

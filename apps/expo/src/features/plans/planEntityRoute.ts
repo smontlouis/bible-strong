@@ -40,16 +40,21 @@ const getVersesRoute = (verses: string): Route | undefined => {
 const withLocation = (route: Route | undefined, location: Location): Route | undefined =>
   route && { ...route, params: { ...route.params, ...location } }
 
+/** The Bible of the plan, when it has one; otherwise the reader opens in the default Bible. */
+const withVersion = (route: Route | undefined, version?: string): Route | undefined =>
+  route && version ? { ...route, params: { ...route.params, version } } : route
+
 /** A passage opens the Bible reader in plan mode; a text, an image or a video has its own page. */
 export const getPlanEntityRoute = ({
   slice,
+  version,
   ...location
-}: Location & { slice: EntitySlice }): Route | undefined => {
+}: Location & { slice: EntitySlice; version?: string }): Route | undefined => {
   switch (slice.type) {
     case 'Chapter':
-      return withLocation(getChaptersRoute(slice.chapters), location)
+      return withVersion(withLocation(getChaptersRoute(slice.chapters), location), version)
     case 'Verse':
-      return withLocation(getVersesRoute(slice.verses), location)
+      return withVersion(withLocation(getVersesRoute(slice.verses), location), version)
     case 'Text':
     case 'Image':
     case 'Video':

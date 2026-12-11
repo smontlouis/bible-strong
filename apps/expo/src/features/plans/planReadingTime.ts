@@ -7,9 +7,12 @@ import {
 import { range } from '~helpers/range'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import { getEntitySliceKey, isReadableEntitySlice } from './planProgress'
+import { planWordsPerMinute, READING_SPEEDS } from './readingSpeed'
 
 /** Words read in a minute, for the time a reading takes. */
-export const WORDS_PER_MINUTE = 200
+export const WORDS_PER_MINUTE = READING_SPEEDS.medium
+
+export { planWordsPerMinute }
 
 /** What an element of a day weighs, and how it opens. */
 export interface ElementSize {
@@ -30,8 +33,9 @@ export const countWords = (text: string): number => {
   return cleaned ? cleaned.split(' ').length : 0
 }
 
-export const readingMinutes = (words: number): number =>
-  Math.max(1, Math.ceil(words / WORDS_PER_MINUTE))
+/** Rounded to the nearest minute, as the custom plan wizard counts: never less than one. */
+export const readingMinutes = (words: number, wordsPerMinute: number = WORDS_PER_MINUTE): number =>
+  Math.max(1, Math.round(words / wordsPerMinute))
 
 const passageSize = (texts: string[]): ElementSize => ({
   verses: texts.length,
@@ -84,11 +88,15 @@ export const loadPassageSize = async (
 const isPassage = (slice: EntitySlice) => slice.type === 'Chapter' || slice.type === 'Verse'
 
 /**
- * Sizes of the elements of a day, by element key. Passages load their verses in the reader's
- * version, in the background; a video or an image has no size.
+ * Sizes of the elements of a day, by element key. Passages load their verses in the plan's Bible,
+ * else the reader's default one, in the background; a video or an image has no size.
  */
-export const useElementSizes = (reading?: ReadingSlice): Record<string, ElementSize> => {
-  const version = useDefaultBibleVersion()
+export const useElementSizes = (
+  reading?: ReadingSlice,
+  planVersion?: string
+): Record<string, ElementSize> => {
+  const defaultVersion = useDefaultBibleVersion()
+  const version = planVersion ?? defaultVersion
   const elements = (reading?.slices ?? []).flatMap((slice, index) =>
     reading && isReadableEntitySlice(slice)
       ? [{ slice, key: getEntitySliceKey(reading.id, slice, index) }]
@@ -118,5 +126,11 @@ export const useElementSizes = (reading?: ReadingSlice): Record<string, ElementS
 }
 
 /** The minutes a day takes, as the sum of the minutes shown on its elements. */
-export const getDayMinutes = (sizes: Record<string, ElementSize>): number =>
-  Object.values(sizes).reduce((sum, size) => sum + (size.words ? readingMinutes(size.words) : 0), 0)
+export const getDayMinutes = (
+  sizes: Record<string, ElementSize>,
+  wordsPerMinute: number = WORDS_PER_MINUTE
+): number =>
+  Object.values(sizes).reduce(
+    (sum, size) => sum + (size.words ? readingMinutes(size.words, wordsPerMinute) : 0),
+    0
+  )

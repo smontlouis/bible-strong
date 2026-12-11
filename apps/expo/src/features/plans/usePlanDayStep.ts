@@ -44,7 +44,7 @@ export const usePlanDayStep = (location?: PlanEntityLocation): PlanDayStepAction
     }
 
   const next = { ...location, entitySliceId: step.entitySliceId }
-  const route = getPlanEntityRoute({ ...next, slice: step.slice })
+  const route = getPlanEntityRoute({ ...next, slice: step.slice, version: plan.custom?.version })
   if (!route) return undefined
   return {
     kind: 'next',

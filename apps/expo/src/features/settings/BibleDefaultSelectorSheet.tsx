@@ -19,6 +19,9 @@ import { isStrongCapableBibleVersion } from '~helpers/strongBiblePublications'
 import type { VersionCode } from '~state/tabs'
 import { createOfflineCopyId } from '~helpers/offlineCopyId'
 import { useOfflineResourceState } from '~features/resources/useOfflineResourceRegistry'
+import BibleOfflineDetailsSheet from '~features/bible/VersionSelectorSheet/BibleOfflineDetailsSheet'
+import type { Version } from '~helpers/bibleVersions'
+import { useTheme } from '~themes/ThemeProvider'
 
 type Props = {
   kind: BibleDefaultSelectionKind
@@ -26,6 +29,8 @@ type Props = {
   sheetRef: React.RefObject<SheetRef | null>
   title: string
   onSelect: (versionId: VersionCode) => void
+  /** The Bible reader's rows: its colours, its capabilities and the « … » offline menu. */
+  readerRows?: boolean
 }
 
 const BibleDefaultSelectorSheet = ({
@@ -34,8 +39,19 @@ const BibleDefaultSelectorSheet = ({
   sheetRef,
   title,
   onSelect,
+  readerRows = false,
 }: Props) => {
   const insets = useSafeAreaInsets()
+  const theme = useTheme()
+  const offlineDetailsRef = React.useRef<SheetRef>(null)
+  const [offlineDetailsVersion, setOfflineDetailsVersion] = React.useState<
+    (Version & { displayName?: string }) | undefined
+  >()
+  // Defined once: a new function per row would render every row again
+  const openOfflineDetails = (version: Version & { displayName?: string }) => {
+    setOfflineDetailsVersion(version)
+    requestAnimationFrame(() => offlineDetailsRef.current?.present())
+  }
   const versionCatalog = useVersionCatalog(getBibleDefaultCatalog(kind))
   const [revealKey, setRevealKey] = React.useState(0)
   const [pendingStrongVersionId, setPendingStrongVersionId] = React.useState<VersionCode>()
@@ -77,6 +93,7 @@ const BibleDefaultSelectorSheet = ({
         ref={sheetRef}
         panelWidth={500}
         panelFlush
+        panelCentered={readerRows}
         panelHeaderRight={
           <FiltersHeader
             buttonOnly
@@ -89,6 +106,7 @@ const BibleDefaultSelectorSheet = ({
           <PanelSearch value={versionCatalog.query} onChange={versionCatalog.setQuery} />
         }
         snapPoints={[1]}
+        backgroundColor={readerRows ? theme.colors.reverse : undefined}
         onPresent={() => {
           versionCatalog.resetSearch()
           setRevealKey(current => current + 1)
@@ -109,6 +127,8 @@ const BibleDefaultSelectorSheet = ({
               version={item}
               isSelected={item.id === selectedVersionId}
               selectionRequirement={kind === 'strong' ? 'strong' : 'bible'}
+              showStrongIndex={readerRows || undefined}
+              onOpenOfflineDetails={readerRows ? openOfflineDetails : undefined}
               onChange={selectVersion}
               onDownloadStart={
                 kind === 'strong' ? versionId => setPendingStrongVersionId(versionId) : undefined
@@ -119,6 +139,9 @@ const BibleDefaultSelectorSheet = ({
         />
       </Sheet>
       {versionCatalog.modals}
+      {readerRows && (
+        <BibleOfflineDetailsSheet sheetRef={offlineDetailsRef} version={offlineDetailsVersion} />
+      )}
     </>
   )
 }

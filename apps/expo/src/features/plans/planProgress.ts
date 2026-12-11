@@ -155,7 +155,9 @@ export const areOngoingPlansEqual = (prev: OngoingPlan[], next: OngoingPlan[]): 
     if (prevPlan.id !== nextPlan.id || prevPlan.status !== nextPlan.status) return false
     if (
       prevPlan.startDate !== nextPlan.startDate ||
-      prevPlan.reminderTime !== nextPlan.reminderTime
+      prevPlan.reminderTime !== nextPlan.reminderTime ||
+      prevPlan.readingWeekdays?.join() !== nextPlan.readingWeekdays?.join() ||
+      JSON.stringify(prevPlan.custom) !== JSON.stringify(nextPlan.custom)
     )
       return false
 

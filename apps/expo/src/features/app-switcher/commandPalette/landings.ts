@@ -4,7 +4,7 @@ import { getDefaultData, type TabItem } from '~state/tabs'
 /**
  * A tool's own page, the one it shows before anything is chosen in it: the lexicon's word list,
  * the timeline from its start, the plans catalog… Bible and Comparison have none: they open on
- * a passage, which their scope already picks.
+ * a passage, which their scope already picks. `titleKey` names the tool as its New tab card does.
  */
 export type ToolLanding =
   | { kind: 'tab'; type: Extract<TabItem['type'], LandingTabType>; titleKey: string }
@@ -15,13 +15,13 @@ type LandingTabType = 'notes' | 'study' | 'strong' | 'dictionary' | 'nave' | 'ti
 const landings: Partial<Record<TabItem['type'], ToolLanding>> = {
   notes: { kind: 'tab', type: 'notes', titleKey: 'tabs.notes' },
   study: { kind: 'tab', type: 'study', titleKey: 'Études' },
-  strong: { kind: 'tab', type: 'strong', titleKey: 'Lexique' },
-  dictionary: { kind: 'tab', type: 'dictionary', titleKey: 'Dictionnaire' },
-  nave: { kind: 'tab', type: 'nave', titleKey: 'Bible Thématique Nave' },
-  timeline: { kind: 'tab', type: 'timeline', titleKey: 'Chronologie de la Bible' },
+  strong: { kind: 'tab', type: 'strong', titleKey: 'tabs.strong' },
+  dictionary: { kind: 'tab', type: 'dictionary', titleKey: 'tabs.dictionary' },
+  nave: { kind: 'tab', type: 'nave', titleKey: 'tabs.nave' },
+  timeline: { kind: 'tab', type: 'timeline', titleKey: 'tabs.timeline' },
   // Plans and commentaries list their catalog on a page of their own, outside the tabs.
-  plan: { kind: 'route', pathname: '/plans', titleKey: 'Plans & Méditations' },
-  commentary: { kind: 'route', pathname: '/commentary-library', titleKey: 'Commentaires' },
+  plan: { kind: 'route', pathname: '/plans', titleKey: 'commandPalette.plansLanding' },
+  commentary: { kind: 'route', pathname: '/commentary-library', titleKey: 'tabs.commentary' },
 }
 
 export function getToolLanding(type?: string): ToolLanding | undefined {

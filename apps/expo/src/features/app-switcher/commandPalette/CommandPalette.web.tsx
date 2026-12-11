@@ -42,7 +42,7 @@ import TabIcon, { tabIconColorConfig } from '../utils/getIconByTabType'
 import { useOpenInNewTab } from '../utils/useOpenInNewTab'
 import { useSlideNewTab } from '../utils/useSlideNewTab'
 
-import { destinations, findTabs, matchesQuery } from './results'
+import { destinations, findTabs, matchesQuery, planPages } from './results'
 
 function PaletteItemLabel({
   type,
@@ -128,6 +128,14 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
     return key ? [key] : []
   })
   const actions = destinations.filter(item => matchesQuery(query, t(item.key), item.aliases))
+  // Inside « Plans », « Créer mon plan » (the catalog is the scope's landing); elsewhere, when typed.
+  const plansPages = planPages.filter(
+    page =>
+      (scope?.type === 'plan' && !query.trim()) ||
+      (query.trim() &&
+        (!scope || scope.type === 'plan') &&
+        matchesQuery(query, t(page.key), page.aliases))
+  )
   const matchingScopes = paletteScopes.filter(candidate =>
     actions.some(action => action.type === candidate.type)
   )
@@ -439,6 +447,25 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
                     {t(scope.type === 'notes' ? 'accessibility.newNote' : 'accessibility.newStudy')}
                   </PaletteItemLabel>
                 </Command.Item>
+              </Command.Group>
+            )}
+            {plansPages.length > 0 && (
+              <Command.Group heading={scope ? undefined : t('Plans')}>
+                {plansPages.map(page => (
+                  <Command.Item
+                    key={page.path}
+                    value={`page:${page.path}`}
+                    onSelect={() => {
+                      onDone?.()
+                      router.push(page.path)
+                    }}
+                  >
+                    <PaletteItemLabel type="plan" creation={page.creation}>
+                      {t(page.key)}
+                    </PaletteItemLabel>
+                    <small>↵</small>
+                  </Command.Item>
+                ))}
               </Command.Group>
             )}
             {showSuggestions && ((!scope && query.trim().length >= 2) || scope?.source) && (

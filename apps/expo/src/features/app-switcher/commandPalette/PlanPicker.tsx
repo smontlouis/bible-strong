@@ -35,7 +35,7 @@ export default function PlanPicker({
         replacement.current = tabAtom
         sheet.current?.present()
       })}
-      <Sheet ref={sheet} snapPoints={[1]} header={<SheetHeader title={t('Plans & Méditations')} />}>
+      <Sheet ref={sheet} snapPoints={[1]} header={<SheetHeader title={t('Plans')} />}>
         <SheetScrollView>
           {plans.length ? (
             // A list in a sheet: full-width rows split by hairlines.

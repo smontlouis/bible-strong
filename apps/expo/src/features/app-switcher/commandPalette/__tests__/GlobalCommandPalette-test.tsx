@@ -23,6 +23,7 @@ jest.mock('~features/search/SearchSelectionSheet', () => ({
   __esModule: true,
   default: 'SearchSheet',
 }))
+jest.mock('../ToolPageRows', () => ({ __esModule: true, default: 'ToolPageRows' }))
 jest.mock('../../utils/useOpenInNewTab', () => ({ useOpenInNewTab: () => mockOpenTab }))
 jest.mock('~features/search/discovery/useSelectCatalogResult', () => ({
   useSelectCatalogResult: (onSelect: (tab: TabItem) => void) => ({
@@ -31,13 +32,12 @@ jest.mock('~features/search/discovery/useSelectCatalogResult', () => ({
 }))
 const mockPushRoute = jest.fn()
 jest.mock('~navigation/usePushRouteOnce', () => ({ usePushRouteOnce: () => mockPushRoute }))
-jest.mock('../ToolLandingRow', () => ({ __esModule: true, default: 'ToolLandingRow' }))
 jest.mock('../landings', () => ({
   getToolLanding: (type?: string) =>
     type === 'notes'
       ? { kind: 'tab', type: 'notes', titleKey: 'tabs.notes' }
       : type === 'plan'
-        ? { kind: 'route', pathname: '/plans', titleKey: 'Plans & Méditations' }
+        ? { kind: 'route', pathname: '/plans', titleKey: 'commandPalette.plansLanding' }
         : undefined,
   createLandingTab: () => ({
     id: 'landing',
@@ -158,16 +158,16 @@ it('ignores a selection completed after the sheet was dismissed', async () => {
   expect(mockOpenTab).not.toHaveBeenCalled()
 })
 
-const landingRow = () => sheet().props.searchFooter
+const landingRow = () => sheet().props.resultsHeader?.props.landing
 
 it('opens the tool page in the originating blank tab', async () => {
   const { store, target } = mount()
   act(() => {
     launch('notes', target)
   })
-  expect(landingRow().props.label).toBe('commandPalette.openTool')
+  expect(landingRow().label).toBe('commandPalette.openTool')
   await act(async () => {
-    landingRow().props.onPress()
+    landingRow().onPress()
   })
   expect(store.get(target)).toEqual({
     id: 'blank',
@@ -187,7 +187,7 @@ it('opens a tool page that lives outside the tabs as a route', () => {
     launch('plan', target)
   })
   act(() => {
-    landingRow().props.onPress()
+    landingRow().onPress()
   })
   expect(mockPushRoute).toHaveBeenCalledWith({ pathname: '/plans' })
   expect(store.get(target)).toEqual(blank)

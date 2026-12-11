@@ -40,6 +40,8 @@ two versifications are converted through `org` (ADR-0120).
 
 **Reading plan** — An ordered program of Bible readings, meditations, media, or teaching units.
 
+**Custom plan** — A Reading plan the reader builds in the plan creator; its participation keeps the recipe it is rebuilt from on every device, and may read only on some weekdays (ADR-0126).
+
 **Plan participation** — A reader's progress through a Reading plan, with a chosen start date and a fixed calendar when scheduled.
 
 **Plan streak** — The days of a Plan participation's calendar read in a row up to today, or up to yesterday while today's reading is still ahead.

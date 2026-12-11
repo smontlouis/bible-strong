@@ -8,6 +8,34 @@ export interface User {
   photoUrl: string
 }
 
+/**
+ * How a plan the reader built was generated (`features/plans/customPlan`): the same recipe and
+ * generator version always give the same days.
+ */
+export interface CustomPlanRecipe {
+  generator: number
+  title: string
+  lang: 'fr' | 'en'
+  /** The chosen books, in the order of the reader's Bible. */
+  books: number[]
+  order: 'canonical' | 'chronological'
+  /** Length: as many words each day; chapters: as many chapters; sections: cut at pericopes. */
+  split: 'length' | 'chapters' | 'sections'
+  /** Reading days. */
+  days: number
+  /** The Old and the New Testament side by side, a passage of each every day. */
+  parallel?: boolean
+  dailyPsalm?: boolean
+  dailyProverb?: boolean
+  /** The Bible the plan is read in; without it, the reader's default Bible. */
+  version?: string
+  /**
+   * The reading speed chosen in the wizard, for the minutes the plan's details show; without it,
+   * medium. The generator does not read it: the days stay the same.
+   */
+  speed?: 'slow' | 'medium' | 'fast'
+}
+
 export interface Plan {
   id: string
   /** Stable editorial classification; localized legacy type labels remain readable. */
@@ -22,6 +50,8 @@ export interface Plan {
   description?: string
   /** Full publisher credit, displayed in the plan details. */
   attribution?: { text: string; url: string }
+  /** A plan the reader built: the recipe it was generated from (`features/plans/customPlan`). */
+  custom?: CustomPlanRecipe
   sections: Section[]
   author: User
   type:
@@ -45,6 +75,13 @@ export interface OngoingPlan {
   startDate?: string
   /** Device-local reminder time, HH:mm. Absence means disabled. */
   reminderTime?: string
+  /**
+   * Days of the week the plan is read on (0 Sunday to 6 Saturday): day n of the plan falls on
+   * the n-th of them from the start date. Absent: every day.
+   */
+  readingWeekdays?: number[]
+  /** A plan the reader built: its recipe, synced so that another device rebuilds the plan. */
+  custom?: CustomPlanRecipe
 }
 
 type WithOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>

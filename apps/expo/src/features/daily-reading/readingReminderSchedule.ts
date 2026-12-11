@@ -2,6 +2,7 @@ import type { OngoingPlan, Plan } from '~common/types'
 import {
   findMeditationForDate,
   getScheduledPlanDay,
+  isPlanReadingDay,
   toCivilDate,
 } from '~features/plans/readingCalendar'
 import { compareText } from '~helpers/compareText'
@@ -66,7 +67,13 @@ export const buildReadingReminderSchedule = ({
       )
         continue
       const plan = plans.find(item => item.id === participation.id)
-      const day = getScheduledPlanDay(participation.startDate, dateKey)
+      // A plan read on some weekdays only reminds on those days.
+      if (!isPlanReadingDay(dateKey, participation.readingWeekdays)) continue
+      const day = getScheduledPlanDay(
+        participation.startDate,
+        dateKey,
+        participation.readingWeekdays
+      )
       const reading = day && plan?.sections.flatMap(section => section.readingSlices)[day - 1]
       if (!reading || participation.readingSlices[reading.id] === 'Completed') continue
       candidates.push({

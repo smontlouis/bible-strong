@@ -30,6 +30,23 @@ les paramètres de navigation ; le choix du verset du jour reste toujours visibl
 - Support multilingue (Français/Anglais)
 - Plans gratuits et premium
 
+### Plans personnels
+
+`/plan-create` ouvre l'assistant de création (`customPlan/`) : version de la Bible (celle par
+défaut au départ ; son canon décide des livres proposés), livres, ordre canonique ou
+chronologique, durée en jours de lecture, jours de la semaine, découpage (par longueur, par
+chapitres, par récits), psaume ou proverbe du jour, vitesse de lecture. Le résumé montre le jour
+1, les jours à venir, le temps par jour et un verdict de rythme ; au-delà de 3 heures un jour, le
+plan n'est pas créé et l'assistant propose la plus courte durée tenable.
+
+Le plan n'est pas stocké : sa recette (`OngoingPlan.custom`) suit le compte et `fetchPlan`
+reconstruit le plan des ids `custom-…` à l'identique (ADR-0126). La recette garde la version
+(`custom.version`) : les passages du plan s'ouvrent dans cette Bible, et le temps de lecture de la
+page du plan s'y compte. Elle garde aussi la vitesse (`custom.speed`, moyenne par défaut), qui ne
+change pas les jours. `readingWeekdays` décale le calendrier sur les jours lus ; les rappels
+sautent les jours de repos. Les nombres de mots et les débuts de sections viennent de `customPlanData.json`, régénéré par
+`scripts/build-custom-plan-data.mjs`.
+
 ### Système de progression
 - **Statuts de lecture** :
   - `Idle` : Non commencé

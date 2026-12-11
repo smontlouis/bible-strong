@@ -1,14 +1,18 @@
 import type { TFunction } from 'i18next'
+import { useState } from 'react'
 import { ScrollView } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import Link from '~common/Link'
 import Box from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
+import { twMerge } from '~common/ui/classNames'
 import Text from '~common/ui/Text'
+import { DayTile, DayTileText } from '../DayTile'
 import { getPlanDayDate } from '../readingCalendar'
 import { getPlanDayState, type PlanDayState } from '../planSchedule'
 
-const CELL = 60
+const CELL = 52
+const GAP = 8
 
 export const formatPlanDate = (
   date: string,
@@ -64,14 +68,16 @@ export const DayCircle = ({
 }
 
 /**
- * The days around the one shown: the weekday above each when the plan has a calendar, and the
- * day's state in its circle.
+ * The days around the one shown, as the tiles of the reading days: the weekday in each when the
+ * plan has a calendar, the day's number, and its state (green once read, a ring when missed,
+ * a primary ring today).
  */
 const PlanDayStrip = ({
   done,
   today,
   selectedDay,
   startDate,
+  weekdays,
   width,
   onSelect,
 }: {
@@ -79,12 +85,17 @@ const PlanDayStrip = ({
   today?: number
   selectedDay: number
   startDate?: string
+  /** The weekdays a plan is read on, when not every day. */
+  weekdays?: readonly number[]
   width: number
   onSelect: (day: number) => void
 }) => {
   const { t, i18n } = useTranslation()
   const total = done.length
-  const visible = Math.max(3, Math.min(7, Math.floor(width / (CELL + 12))))
+  // The strip measures itself: the width it is given is only a first guess.
+  const [measured, setMeasured] = useState(0)
+  const room = measured || width
+  const visible = Math.max(3, Math.min(7, Math.floor((room + GAP) / (CELL + GAP))))
   const start = Math.max(0, Math.min(selectedDay - 1 - Math.floor(visible / 2), total - visible))
   const days = Array.from({ length: Math.min(visible, total) }, (_, index) => start + index + 1)
   const states = getDayStateLabels(t)
@@ -93,12 +104,13 @@ const PlanDayStrip = ({
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ flexGrow: 1 }}
+      onLayout={event => setMeasured(event.nativeEvent.layout.width)}
     >
-      <Box className="flex-1 flex-row justify-between gap-[12px]">
+      <Box className="flex-1 flex-row justify-between" style={{ gap: GAP }}>
         {days.map(day => {
           const state = getPlanDayState(done, day, today)
           const selected = day === selectedDay
-          const date = startDate ? getPlanDayDate(startDate, day) : undefined
+          const date = startDate ? getPlanDayDate(startDate, day, weekdays) : undefined
           return (
             <Link
               key={day}
@@ -118,16 +130,41 @@ const PlanDayStrip = ({
               accessibilityState={{ selected }}
               onPress={() => onSelect(day)}
             >
-              <Box className="items-center gap-[6px]" style={{ width: CELL }}>
+              <DayTile
+                selected={selected}
+                style={{ width: CELL }}
+                className={twMerge(
+                  'gap-[3px]',
+                  {
+                    read: 'bg-success',
+                    missed: 'border-[1.5px] border-grey',
+                    today: 'border-2 border-primary',
+                    upcoming: '',
+                  }[state]
+                )}
+              >
                 {date && (
                   <Text
-                    className={`text-[11px] ${day === today ? 'text-link font-bold' : 'text-grey'}`}
+                    className={twMerge(
+                      'text-[11px] text-grey',
+                      day === today && 'text-link font-bold',
+                      (selected || state === 'read') && 'text-white'
+                    )}
                   >
                     {formatPlanDate(date, i18n.language, { weekday: 'short' })}
                   </Text>
                 )}
-                <DayCircle state={state} selected={selected} label={String(day)} />
-              </Box>
+                {state === 'read' && !selected ? (
+                  <FeatherIcon name="check" size={18} color="white" />
+                ) : (
+                  <DayTileText
+                    selected={selected}
+                    className={state === 'missed' ? 'text-grey' : 'text-default'}
+                  >
+                    {day}
+                  </DayTileText>
+                )}
+              </DayTile>
             </Link>
           )
         })}

@@ -43,6 +43,15 @@
     transition: none;
   }
 }
+/* Centred in the window: `translate` adds to the transform of the opening animation. */
+.bs-filter-popover--centered {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  translate: -50% -50%;
+  max-width: calc(100vw - 24px) !important;
+  max-height: calc(100dvh - 48px) !important;
+}
 .bs-filter-popover button {
   font: inherit;
   color: inherit;

@@ -19,6 +19,7 @@ export default function ContextualSheet({
   panelInitialScreen,
   panelInitialStack,
   panelFlush,
+  panelCentered,
   onPresent,
   onDismissStart,
   onDismiss,
@@ -57,6 +58,13 @@ export default function ContextualSheet({
   }, [])
   useImperativeHandle(ref, () => {
     const present = () => {
+      if (panelCentered) {
+        // The stylesheet centres the panel; this point only keeps its computed room large.
+        setPosition({ top: 16, left: window.innerWidth / 2, width: 0, height: 0 })
+        anchorRef.current = fallbackRef.current
+        control.current?.present()
+        return
+      }
       setPosition(lastPosition.current)
       const anchor = lastAnchor.current
       // Menu items disappear as their action runs; keep their opening position.
@@ -96,6 +104,7 @@ export default function ContextualSheet({
         initialScreen={panelInitialScreen ?? 'content'}
         initialStack={panelInitialStack}
         width={panelWidth ?? maxWidth ?? 440}
+        centered={panelCentered}
         onOpen={() => {
           onPresent?.()
           onOpenChange?.(true)

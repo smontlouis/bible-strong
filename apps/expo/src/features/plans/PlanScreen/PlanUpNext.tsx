@@ -15,11 +15,14 @@ const PlanUpNext = ({
   readings,
   day,
   startDate,
+  weekdays,
   onSelect,
 }: {
   readings: ReadingSlice[]
   day: number
   startDate?: string
+  /** The weekdays a plan is read on, when not every day. */
+  weekdays?: readonly number[]
   onSelect: (day: number) => void
 }) => {
   const { t, i18n } = useTranslation()
@@ -31,7 +34,7 @@ const PlanUpNext = ({
       <Card>
         {next.map((reading, index) => {
           const number = day + index + 1
-          const date = startDate ? getPlanDayDate(startDate, number) : undefined
+          const date = startDate ? getPlanDayDate(startDate, number, weekdays) : undefined
           const label = getReadingSliceLabel(reading, t)
           return (
             <Box key={reading.id}>

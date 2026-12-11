@@ -17,6 +17,7 @@ const PlanElementRow = ({
   slice,
   title,
   size,
+  wordsPerMinute,
   started,
   read,
   onToggle,
@@ -25,6 +26,8 @@ const PlanElementRow = ({
   slice: EntitySlice
   title: string
   size?: ElementSize
+  /** The plan's reading speed. */
+  wordsPerMinute?: number
   started: boolean
   read: boolean
   onToggle: () => void
@@ -39,7 +42,7 @@ const PlanElementRow = ({
         ? t('readingPlans.image')
         : undefined
   const minutes = size?.words
-    ? t('readingPlans.minutes', { count: readingMinutes(size.words) })
+    ? t('readingPlans.minutes', { count: readingMinutes(size.words, wordsPerMinute) })
     : undefined
   const meta = [
     size?.verses ? t('readingPlans.verses', { count: size.verses }) : undefined,

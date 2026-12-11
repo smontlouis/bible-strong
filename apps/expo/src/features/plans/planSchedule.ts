@@ -83,9 +83,10 @@ export const getPlanStreak = (done: boolean[], today?: number): number => {
 export const getPlanJourney = (
   done: boolean[],
   startDate: string | undefined,
-  date: string
+  date: string,
+  weekdays?: readonly number[]
 ): PlanJourney => {
-  const today = startDate ? getScheduledPlanDay(startDate, date) : undefined
+  const today = startDate ? getScheduledPlanDay(startDate, date, weekdays) : undefined
   const currentDay = getPlanCurrentDay(done, today)
   const missed = getMissedDays(done, today)
   const completed = done.filter(Boolean).length
@@ -111,11 +112,12 @@ export const getPlanJourney = (
 /** The journey of a followed plan from its stored participation, for the lists. */
 export const getParticipationJourney = (
   readings: readonly Reading[],
-  participation: Pick<OngoingPlan, 'readingSlices' | 'startDate'> | undefined,
+  participation: Pick<OngoingPlan, 'readingSlices' | 'startDate' | 'readingWeekdays'> | undefined,
   date: string
 ): PlanJourney =>
   getPlanJourney(
     getDoneDays(readings, participation?.readingSlices ?? {}),
     participation?.startDate,
-    date
+    date,
+    participation?.readingWeekdays
   )

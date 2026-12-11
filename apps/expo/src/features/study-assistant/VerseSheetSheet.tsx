@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAtomValue } from 'jotai'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AccessibilityInfo, ActivityIndicator } from 'react-native'
+import { AccessibilityInfo, ActivityIndicator, Platform } from 'react-native'
 import Sheet from '~common/ModalSheet'
 import { SheetHeader, SheetScrollView, type SheetRef } from '~common/sheet'
 import { StreamdownText } from 'react-native-streamdown'
@@ -289,27 +289,38 @@ export default function VerseSheetSheet({
       ? [t('chapterIntro.followExplainQuestion'), t('chapterIntro.followContextQuestion')]
       : [t('verseSheet.followLightQuestion'), t('verseSheet.followContextQuestion')]
 
+  const title = t(document?.kind === 'chapter' ? 'chapterIntro.title' : 'verseSheet.title')
+
   return (
     <Sheet
       ref={sheet}
       snapPoints={[0.6, 1]}
       onDismiss={onClose}
+      modalTitle={title}
       header={
-        // The assistant's own header: its title, then the beta mark right after it.
+        // The assistant's own header: its title, then the beta mark right after it. On the web the
+        // modal's heading already names it, so only the mark and the passage stay.
         <SheetHeader>
-          <Box className="min-h-[54px] justify-center px-5 py-2">
-            <HStack className="items-center gap-2">
-              <Text
-                accessibilityRole="header"
-                className="shrink text-[16px] font-bold"
-                numberOfLines={1}
-              >
-                {t(document?.kind === 'chapter' ? 'chapterIntro.title' : 'verseSheet.title')}
-              </Text>
+          {Platform.OS === 'web' ? (
+            <HStack className="items-center gap-2 px-5 pb-2">
               <BetaChip />
+              {request ? <Text className="text-grey text-[13px]">{request.reference}</Text> : null}
             </HStack>
-            {request ? <Text className="text-grey text-[13px]">{request.reference}</Text> : null}
-          </Box>
+          ) : (
+            <Box className="min-h-[54px] justify-center px-5 py-2">
+              <HStack className="items-center gap-2">
+                <Text
+                  accessibilityRole="header"
+                  className="shrink text-[16px] font-bold"
+                  numberOfLines={1}
+                >
+                  {title}
+                </Text>
+                <BetaChip />
+              </HStack>
+              {request ? <Text className="text-grey text-[13px]">{request.reference}</Text> : null}
+            </Box>
+          )}
         </SheetHeader>
       }
     >

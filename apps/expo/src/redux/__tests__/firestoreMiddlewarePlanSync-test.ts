@@ -3,7 +3,10 @@ import { setDoc } from '~helpers/firebase'
 import { setAccountMigrationWriteScope } from '~state/migration'
 import firestoreMiddleware from '../firestoreMiddleware'
 import planReducer, {
+  addCustomPlan,
   addPlan,
+  fetchPlan,
+  resetPlan,
   markEntitySliceAsRead,
   markEntitySliceAsUnread,
   startPlan,
@@ -162,5 +165,92 @@ describe('firestoreMiddleware reading-plan progress (#589)', () => {
       expect.not.objectContaining({ entitySlices: { 'day-1': ['day-1-a'] } }),
     ])
     expect((setDoc as jest.Mock).mock.calls).toHaveLength(2)
+  })
+})
+
+describe('plans the reader builds', () => {
+  const recipe = {
+    generator: 1,
+    title: 'Les Évangiles en 30 jours',
+    lang: 'fr' as const,
+    books: [40, 41, 42, 43],
+    order: 'canonical' as const,
+    split: 'length' as const,
+    days: 30,
+  }
+  const built = { ...(plan as object), id: 'custom-abc', custom: recipe } as never
+  let state: TestState
+  const store = { getState: () => state, dispatch: jest.fn() }
+  const next = (action: Action) => {
+    state = { ...state, plan: planReducer(state.plan, action) }
+    return action
+  }
+  const run = (action: Action) => firestoreMiddleware(store as never)(next as never)(action)
+  const lastPlanWrite = () =>
+    (setDoc as jest.Mock).mock.calls.filter(([, data]) => 'plan' in data).at(-1)?.[1].plan
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest.spyOn(console, 'log').mockImplementation(() => undefined)
+    mockSignedInUserId = 'user-1'
+    setAccountMigrationWriteScope('user-1')
+    state = { user: { id: 'user-1' }, plan: planReducer(undefined, { type: 'init' }) }
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('saves the recipe and the reading days with the progress', async () => {
+    await run(
+      addCustomPlan({ plan: built, startDate: '2026-12-07', readingWeekdays: [1, 2, 3, 4, 5] })
+    )
+
+    expect(state.plan.myPlans.map(item => item.id)).toEqual(['custom-abc'])
+    expect(lastPlanWrite()).toEqual([
+      {
+        id: 'custom-abc',
+        status: 'Progress',
+        readingSlices: {},
+        startDate: '2026-12-07',
+        readingWeekdays: [1, 2, 3, 4, 5],
+        custom: recipe,
+      },
+    ])
+  })
+
+  it('keeps the recipe and the calendar when the plan starts over', () => {
+    const started = planReducer(
+      undefined,
+      addCustomPlan({ plan: built, startDate: '2026-12-07', readingWeekdays: [0, 6] })
+    )
+    started.ongoingPlans[0].readingSlices = { d1: 'Completed' }
+    const reset = planReducer(started, resetPlan('custom-abc'))
+
+    expect(reset.ongoingPlans).toEqual([
+      {
+        id: 'custom-abc',
+        status: 'Progress',
+        readingSlices: {},
+        startDate: '2026-12-07',
+        readingWeekdays: [0, 6],
+        custom: recipe,
+      },
+    ])
+  })
+
+  it('rebuilds a plan from its synced recipe on another device', async () => {
+    const synced = planReducer(undefined, addCustomPlan({ plan: built, startDate: '2026-12-07' }))
+    const device = { ...synced, myPlans: [] }
+    const action = await fetchPlan({ id: 'custom-abc' })(
+      jest.fn(),
+      () => ({ plan: device }) as never,
+      undefined
+    )
+
+    expect(action.type).toBe(fetchPlan.fulfilled.type)
+    const rebuilt = action.payload as { custom: unknown; sections: { readingSlices: unknown[] }[] }
+    expect(rebuilt.custom).toEqual(recipe)
+    expect(rebuilt.sections[0].readingSlices).toHaveLength(30)
   })
 })

@@ -11,7 +11,7 @@ import { getPickerAllowedSources, getPickerResultTab } from './pickerSelection'
 import { useOpenInNewTab } from '../utils/useOpenInNewTab'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { createLandingTab, getToolLanding } from './landings'
-import ToolLandingRow from './ToolLandingRow'
+import ToolPageRows from './ToolPageRows'
 
 export default function GlobalCommandPalette() {
   const [open, setOpen] = useAtom(commandPaletteOpenAtom)
@@ -67,12 +67,17 @@ export default function GlobalCommandPalette() {
       allowedSources={getPickerAllowedSources(scope)}
       allowedTypes={['verse', 'note', 'study', 'strong', 'dictionary', 'nave']}
       onDismiss={close}
-      searchFooter={
-        landing && scope ? (
-          <ToolLandingRow
+      resultsHeader={
+        scope ? (
+          <ToolPageRows
             type={scope as TabItem['type']}
-            label={t('commandPalette.openTool', { scope: t(landing.titleKey) })}
-            onPress={openLanding}
+            landing={
+              landing && {
+                label: t('commandPalette.openTool', { scope: t(landing.titleKey) }),
+                onPress: openLanding,
+              }
+            }
+            onOpen={close}
           />
         ) : undefined
       }

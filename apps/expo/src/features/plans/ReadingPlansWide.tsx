@@ -16,6 +16,7 @@ import PlanContinuePill from './PlanContinuePill'
 import PlanStreak from './PlanStreak'
 import { ReadingPlanRow } from './ReadingPlansScreen'
 import { useReadingPlanRow } from './useReadingPlanRow'
+import CreatePlanCard from './customPlan/CreatePlanCard'
 
 const PAGE_MAX_WIDTH = WIDE_PAGE_MAX_WIDTH
 const SIDE_WIDTH = 400
@@ -201,6 +202,7 @@ const ReadingPlansWide = ({
         <Text accessibilityRole="header" className="text-[23px]" style={titleFontStyle(theme)}>
           {t('readingPlans.explore')}
         </Text>
+        <CreatePlanCard />
         {notices}
         {catalogueWidth > 0 &&
           SHELVES.map(shelf => {

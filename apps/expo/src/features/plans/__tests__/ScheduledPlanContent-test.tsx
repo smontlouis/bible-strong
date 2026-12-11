@@ -37,7 +37,11 @@ jest.mock('~features/daily-reading/useDailyMeditation', () => ({
   useLocalReadingDate: () => '2026-09-14',
 }))
 jest.mock('~features/daily-reading/ReminderSettings', () => 'ReminderSettings')
-jest.mock('../planReadingTime', () => ({ useElementSizes: () => ({}), getDayMinutes: () => 0 }))
+jest.mock('../planReadingTime', () => ({
+  useElementSizes: () => ({}),
+  getDayMinutes: () => 0,
+  planWordsPerMinute: () => 200,
+}))
 jest.mock('../PlanStreak', () => 'PlanStreak')
 jest.mock('../PlanScreen/PlanDayStrip', () => ({
   __esModule: true,
