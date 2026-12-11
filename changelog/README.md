@@ -25,6 +25,8 @@ date: 2026-12-11
 
 In an update, each `###` heading is a category and shows as a colored tag; an update can hold several. The color comes from the heading's name: `Nouveautés` / `New` green, `Améliorations` / `Improvements` amber, `Corrections` / `Fixes` red. Any other heading gets a grey tag. Text before the first heading shows without a tag.
 
+House style, followed by every entry since 2019: an update is short bullet lists under these headings, plus `À savoir` / `Good to know` for a note to readers (grey tag). Name it by its `version` when it has one, else by a short `title` in sentence case. No greeting, no signature, no emoji; thanks fit in one line of the item they concern. Messages stay prose, in Stéphane's voice. Every entry has its `.en.md`.
+
 `messages/2026-12-11-mon-plan-de-lecture.md`, named after its date and subject:
 
 ```md

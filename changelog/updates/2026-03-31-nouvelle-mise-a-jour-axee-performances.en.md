@@ -1,16 +1,7 @@
 ---
-title: New performance update available in stores
+title: Performance
 ---
-🎉 A release focused on speed improvements and better voice reading (TTS)!
+### Improvements
 
-Hello everyone!
-
-This update focuses on two things:
-
-⚡ Performance: the app was optimized to feel more responsive and faster during processing.
-
-🔊 TTS: improved Text-To-Speech handling for more stable playback, with better behavior when switching and chaining readings.
-
-**Thanks for your feedback and support 💙**
-
-Stéphane.
+- The app is faster and more responsive.
+- Text-to-speech is steadier, especially when readings follow one another.

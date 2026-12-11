@@ -1,6 +1,6 @@
 ---
 date: 2019-07-21T23:37:39.891Z
+title: Vous voyez un bug ?
 legacyId: 1563752259891
-title: Vous remarquez des bugs ?
 ---
-S'il vous plaît, n'hésitez surtout pas à reporter les bugs dans l'application! Dans les paramètres, vous pouvez directement me joindre par mon mail ou reporter un bug. Merci :) !
+N'hésitez pas à signaler les bugs : dans les paramètres, vous pouvez m'écrire directement ou signaler un problème. Merci !
