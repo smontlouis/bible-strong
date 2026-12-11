@@ -48,6 +48,8 @@ export type ContextualPanelProps = {
   noFlip?: boolean
   /** Web: the page stays usable while the panel is open; only the panel closes itself. */
   nonModal?: boolean
+  /** Web: in the middle of the window, whatever the anchor, as tall as the window allows. */
+  centered?: boolean
 }
 export type PanelController = {
   /** Toggles the panel. */

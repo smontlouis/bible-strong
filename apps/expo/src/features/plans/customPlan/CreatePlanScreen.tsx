@@ -1,55 +1,67 @@
 import { useRouter } from 'expo-router'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Platform, ScrollView } from 'react-native'
-import Animated from 'react-native-reanimated'
 import { useDispatch } from 'react-redux'
 import Header from '~common/Header'
 import Link from '~common/Link'
 import Sheet from '~common/ModalSheet'
 import { SheetView, type SheetRef } from '~common/sheet'
 import Box from '~common/ui/Box'
-import Button from '~common/ui/Button'
 import { twMerge } from '~common/ui/classNames'
 import Container from '~common/ui/Container'
 import { FeatherIcon } from '~common/ui/Icon'
 import SheetWell from '~common/ui/SheetWell'
 import Text from '~common/ui/Text'
 import { useLocalReadingDate } from '~features/daily-reading/useDailyMeditation'
-import { getBookIdsForCanon } from '~helpers/bibleBookCatalog'
-import { getBibleVersionCanonId } from '~helpers/bibleVersions'
+import BibleDefaultSelectorSheet from '~features/settings/BibleDefaultSelectorSheet'
+import { getBibleVersionBookIds } from '~helpers/bibleVersions'
 import { toast } from '~helpers/toast'
 import { addCustomPlan } from '~redux/modules/plan'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import { buildCustomPlan } from './customPlan'
 import {
-  booksLabel,
+  booksInVersion,
+  extrasFor,
   defaultDraft,
   draftRecipe,
   draftTitle,
   estimateDraft,
+  planTitle,
   shortestPossibleDays,
   type CustomPlanDraft,
 } from './customPlanDraft'
 import { newCustomPlanId } from './customPlanId'
-import { Rise, StepHeading } from './CreatePlanControls'
+import { Rise, StepAction, StepArrow, StepHeading, StepProgress } from './CreatePlanControls'
 import {
   BooksStep,
   DurationStep,
-  durationLabel,
+  draftAnswers,
   ExtrasStep,
+  NameStep,
   OrderStep,
   SpeedStep,
   SplitStep,
+  VersionStep,
+  versionName,
   WeekdaysStep,
-  weekdaysLabel,
   type StepProps,
 } from './CreatePlanSteps'
-import { CreatePlanSummary, formatMinutes } from './CreatePlanSummary'
+import { CreatePlanSummary } from './CreatePlanSummary'
 
-type StepId = 'books' | 'order' | 'duration' | 'weekdays' | 'split' | 'extras' | 'speed'
+type StepId =
+  | 'version'
+  | 'books'
+  | 'order'
+  | 'duration'
+  | 'weekdays'
+  | 'split'
+  | 'extras'
+  | 'speed'
+  | 'name'
 
-const STEPS: { id: StepId; Content: (props: StepProps) => React.ReactNode }[] = [
+const ALL_STEPS: { id: StepId; Content: (props: StepProps) => React.ReactNode }[] = [
+  { id: 'version', Content: VersionStep },
   { id: 'books', Content: BooksStep },
   { id: 'order', Content: OrderStep },
   { id: 'duration', Content: DurationStep },
@@ -57,9 +69,8 @@ const STEPS: { id: StepId; Content: (props: StepProps) => React.ReactNode }[] = 
   { id: 'split', Content: SplitStep },
   { id: 'extras', Content: ExtrasStep },
   { id: 'speed', Content: SpeedStep },
+  { id: 'name', Content: NameStep },
 ]
-const SUMMARY = STEPS.length
-const TOTAL = STEPS.length + 1
 /** The moment « Nous préparons votre plan » stays on screen. */
 const PREPARING_MS = 1300
 /** From this width, on the Web, the steps stay listed beside the question. */
@@ -70,27 +81,45 @@ const MAX_CONTENT_WIDTH = 640
  * « Créer mon plan »: one question a page, then a short preparation and the summary of the plan,
  * with its first day, its pace and its minutes, before the reader creates it.
  */
+/** The books of a Bible, in its order: the deuterocanon only where it has them. */
+// The books the plan's Bible holds: its canon, within one Testament for Parole vivante and the like.
+const canonOf = (version: string) => getBibleVersionBookIds(version)
+
 const CreatePlanScreen = () => {
   const { t, i18n } = useTranslation()
   const router = useRouter()
   const dispatch = useDispatch()
   const lang = i18n.language.startsWith('fr') ? 'fr' : 'en'
-  const version = useDefaultBibleVersion()
-  const canon = getBookIdsForCanon(getBibleVersionCanonId(version))
+  const defaultVersion = useDefaultBibleVersion()
   const today = useLocalReadingDate()
-  const [draft, setDraft] = useState<CustomPlanDraft>(() => defaultDraft(canon, today))
+  const [draft, setDraft] = useState<CustomPlanDraft>(() =>
+    defaultDraft(defaultVersion, canonOf(defaultVersion), today)
+  )
+  const canon = canonOf(draft.version)
+  // A Bible with nothing to add to each day (Parole vivante) has no Extras step.
+  const STEPS = extrasFor(canon).length ? ALL_STEPS : ALL_STEPS.filter(item => item.id !== 'extras')
+  const SUMMARY = STEPS.length
+  const TOTAL = STEPS.length + 1
   const [step, setStep] = useState(0)
   const [visited, setVisited] = useState(0)
   const [preparing, setPreparing] = useState(false)
   const [width, setWidth] = useState(0)
   const stepsSheet = useRef<SheetRef>(null)
+  // The catalog is a virtualized list: it stays out of the page's ScrollView.
+  const versionsSheet = useRef<SheetRef>(null)
   const scroll = useRef<ScrollView>(null)
   const rail = Platform.OS === 'web' && width >= RAIL_MIN_WIDTH
-  const estimate = estimateDraft(draft, lang)
+  // The plan is made again only when a choice changes it: not on each letter of its name.
+  const shape = JSON.stringify({ ...draft, name: '' })
+  const estimate = useMemo(
+    () => estimateDraft(JSON.parse(shape) as CustomPlanDraft, lang),
+    [shape, lang]
+  )
   const onSummary = step === SUMMARY
   const shortest =
     onSummary && estimate?.verdict === 'impossible' ? shortestPossibleDays(draft, lang) : undefined
-  const title = draftTitle(draft, canon, estimate?.plan.days.length ?? draft.days, t)
+  const generatedTitle = draftTitle(draft, canon, estimate?.plan.days.length ?? draft.days, t)
+  const title = planTitle(draft.name, generatedTitle)
 
   useEffect(() => {
     if (!preparing) return
@@ -99,7 +128,18 @@ const CreatePlanScreen = () => {
   }, [preparing])
 
   const update = (change: Partial<CustomPlanDraft>) =>
-    setDraft(current => ({ ...current, ...change }))
+    setDraft(current => {
+      const next = { ...current, ...change }
+      return change.version && change.version !== current.version
+        ? {
+            ...next,
+            books: booksInVersion(current.books, canonOf(current.version), canonOf(change.version)),
+            // The daily psalm and proverb are read in the plan's Bible: gone if it lacks them.
+            dailyPsalm: current.dailyPsalm && canonOf(change.version).includes(19),
+            dailyProverb: current.dailyProverb && canonOf(change.version).includes(20),
+          }
+        : next
+    })
 
   const goTo = (next: number) => {
     stepsSheet.current?.dismiss()
@@ -131,22 +171,7 @@ const CreatePlanScreen = () => {
     router.replace({ pathname: '/plan', params: { planId: id } })
   }
 
-  const answers: Record<StepId, string> = {
-    books: booksLabel(draft.books, canon, t),
-    order: t(`customPlan.order.${draft.order}`),
-    duration: durationLabel(draft.days, t),
-    weekdays: weekdaysLabel(draft.weekdays, t),
-    split: t(`customPlan.split.${draft.split}`),
-    extras:
-      [
-        draft.dailyPsalm && t('customPlan.extras.psalmShort'),
-        draft.dailyProverb && t('customPlan.extras.proverbShort'),
-        draft.parallel && t('customPlan.extras.parallelShort'),
-      ]
-        .filter(Boolean)
-        .join(', ') || t('customPlan.extras.none'),
-    speed: t(`customPlan.speed.${draft.speed}`),
-  }
+  const answers = draftAnswers(draft, canon, lang, t)
   const stepName = (index: number) =>
     index === SUMMARY ? t('customPlan.summary') : t(`customPlan.steps.${STEPS[index].id}`)
 
@@ -196,6 +221,25 @@ const CreatePlanScreen = () => {
     </Box>
   )
 
+  // Wide Web keeps the steps listed beside the question; elsewhere the step number opens them.
+  const eyebrow = rail ? (
+    <Text className="text-grey text-[12px] font-bold uppercase tracking-[1px] text-center">
+      {t('customPlan.stepShort', { step: step + 1, total: TOTAL })}
+    </Text>
+  ) : (
+    <Link
+      onPress={() => stepsSheet.current?.present()}
+      accessibilityRole="button"
+      accessibilityHint={t('customPlan.allSteps')}
+      className="self-center flex-row items-center gap-[4px] rounded-full bg-surface pl-[12px] pr-[8px] py-[5px]"
+    >
+      <Text className="text-default font-bold text-[13px]">
+        {t('customPlan.stepShort', { step: step + 1, total: TOTAL })}
+      </Text>
+      <FeatherIcon name="chevron-down" size={14} color="grey" />
+    </Link>
+  )
+
   const Step = STEPS[step]?.Content
   const stage = (
     <ScrollView
@@ -208,17 +252,28 @@ const CreatePlanScreen = () => {
         paddingHorizontal: 20,
         paddingTop: 24,
         paddingBottom: 40,
+        // A step stands a third of the way down the page; a longer one scrolls from the top.
+        flexGrow: 1,
       }}
     >
       {Step ? (
-        <Rise key={step} step>
-          <StepHeading
-            eyebrow={t('customPlan.stepOf', { step: step + 1, total: TOTAL, name: stepName(step) })}
-            title={t(`customPlan.questions.${STEPS[step].id}`)}
-            lead={t(`customPlan.leads.${STEPS[step].id}`)}
-          />
-          <Step draft={draft} update={update} canon={canon} today={today} />
-        </Rise>
+        <>
+          <Box className="flex-1 max-h-[120px]" />
+          <Rise key={step} step>
+            <StepHeading eyebrow={eyebrow} title={t(`customPlan.questions.${STEPS[step].id}`)} />
+            <Step
+              draft={draft}
+              update={update}
+              canon={canon}
+              today={today}
+              openVersions={() => versionsSheet.current?.present()}
+              generatedTitle={generatedTitle}
+              estimate={estimate}
+              next={() => goTo(step + 1)}
+            />
+          </Rise>
+          <Box className="flex-[2]" />
+        </>
       ) : preparing || !estimate ? (
         <Rise key="preparing" step className="items-center gap-[16px] pt-[80px]">
           <ActivityIndicator size="large" />
@@ -239,62 +294,18 @@ const CreatePlanScreen = () => {
           title={title}
           shortest={shortest}
           onUseDays={days => update({ days })}
+          onEditStep={id => goTo(STEPS.findIndex(item => item.id === id))}
+          eyebrow={eyebrow}
+          versionLabel={versionName(draft.version, lang)}
         />
       )}
     </ScrollView>
   )
 
-  const live =
-    estimate && step > 0 && !onSummary ? (
-      <Box className="flex-1">
-        <Text className="text-default text-[13px]" numberOfLines={1}>
-          {t('customPlan.perDay', { minutes: formatMinutes(estimate.average) })}
-        </Text>
-        <Text
-          className={twMerge(
-            'text-grey text-[12px]',
-            estimate.verdict === 'impossible' && 'text-quart'
-          )}
-          numberOfLines={1}
-        >
-          {estimate.verdict === 'impossible'
-            ? t('customPlan.tooLong')
-            : t('customPlan.upTo', { minutes: formatMinutes(estimate.heaviest) })}
-        </Text>
-      </Box>
-    ) : (
-      <Box className="flex-1" />
-    )
-
   return (
     <Container className="bg-canvas" reserveBottom>
       <Header hasBackButton title={t('customPlan.screenTitle')} />
       <Box className="flex-1" onLayout={event => setWidth(event.nativeEvent.layout.width)}>
-        {!rail && (
-          <Box className="items-center pb-[6px]">
-            <Link
-              onPress={() => stepsSheet.current?.present()}
-              accessibilityRole="button"
-              accessibilityHint={t('customPlan.allSteps')}
-              className="flex-row items-center gap-[6px] rounded-full bg-surface px-[14px] py-[7px]"
-            >
-              <Text className="text-default font-bold text-[14px]">
-                {t('customPlan.stepShort', { step: step + 1, total: TOTAL })}
-              </Text>
-              <FeatherIcon name="chevron-down" size={16} color="grey" />
-            </Link>
-          </Box>
-        )}
-        <Box className="h-[3px] bg-light-primary">
-          <Animated.View
-            className="h-full bg-primary"
-            style={{
-              width: `${((step + 1) / TOTAL) * 100}%`,
-              transitionProperty: 'width',
-              transitionDuration: 300,
-            }}
-          />
-        </Box>
         <Box className="flex-1 flex-row">
           {rail && (
             <Box className="w-[280px] px-[16px] pt-[20px] border-r border-separator">
@@ -307,31 +318,44 @@ const CreatePlanScreen = () => {
           <Box className="flex-1">{stage}</Box>
         </Box>
         <Box className="border-t border-separator bg-canvas">
-          <Box
-            className="flex-row items-center gap-[12px] px-[20px] py-[12px] w-full self-center"
-            style={{ maxWidth: MAX_CONTENT_WIDTH + 40 }}
-          >
+          {/* The whole width: back on the left edge, next on the right. */}
+          <Box className="flex-row items-center justify-between gap-[12px] px-[20px] py-[12px]">
             {step > 0 ? (
-              <Button reverse small onPress={() => goTo(step - 1)}>
-                {t('customPlan.back')}
-              </Button>
-            ) : null}
-            {live}
+              <StepArrow
+                direction="back"
+                label={t('customPlan.back')}
+                onPress={() => goTo(step - 1)}
+              />
+            ) : (
+              <Box className="w-[44px] h-[44px]" />
+            )}
+            {/* The summary needs no progress: back, and the button that creates the plan. */}
+            {!onSummary && <StepProgress step={step + 1} total={TOTAL} />}
             {onSummary ? (
-              <Button
+              <StepAction
+                label={t('customPlan.create')}
                 onPress={create}
                 disabled={preparing || !estimate || estimate.verdict === 'impossible'}
-              >
-                {t('customPlan.create')}
-              </Button>
+              />
             ) : (
-              <Button onPress={() => goTo(step + 1)} disabled={!canContinue}>
-                {step === SUMMARY - 1 ? t('customPlan.seePlan') : t('customPlan.continue')}
-              </Button>
+              <StepArrow
+                direction="next"
+                label={t('customPlan.continue')}
+                onPress={() => goTo(step + 1)}
+                disabled={!canContinue}
+              />
             )}
           </Box>
         </Box>
       </Box>
+      <BibleDefaultSelectorSheet
+        kind="reading"
+        readerRows
+        selectedVersionId={draft.version}
+        sheetRef={versionsSheet}
+        title={t('customPlan.version.choose')}
+        onSelect={version => update({ version })}
+      />
       {!rail && (
         <Sheet ref={stepsSheet} modalTitle={t('customPlan.allSteps')}>
           <SheetView className="p-[20px]">

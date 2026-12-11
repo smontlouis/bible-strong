@@ -4,6 +4,7 @@
  * with the generator version the recipe names.
  */
 import type { CustomPlanRecipe, EntitySlice, Plan, ReadingSlice } from '~common/types'
+import { READING_SPEEDS, type ReadingSpeed } from '../readingSpeed'
 import rawData from './customPlanData.json'
 import {
   generatePlan,
@@ -14,14 +15,12 @@ import {
   type Passage,
 } from './generator'
 
+export { READING_SPEEDS, type ReadingSpeed }
+
 /** Bumped whenever the same recipe would give other days: the word table, the order, the cuts. */
 export const CUSTOM_PLAN_GENERATOR = 1
 
 export type { CustomPlanRecipe }
-
-/** Reading speeds, in words per minute: 200 is the one the plans already show. */
-export const READING_SPEEDS = { slow: 150, medium: 200, fast: 250 } as const
-export type ReadingSpeed = keyof typeof READING_SPEEDS
 
 /** The table counts French words (Segond 1910); the same verses run about 9 % longer in English. */
 const LANGUAGE_WORD_FACTOR: Record<CustomPlanRecipe['lang'], number> = { fr: 1, en: 1.09 }

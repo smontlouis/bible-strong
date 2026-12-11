@@ -11,7 +11,7 @@ const PROVERBS = 20
 /** The longest plan: about thirteen years of daily reading. */
 export const MAX_PLAN_DAYS = 5000
 
-export type GeneratorRecipe = Omit<CustomPlanRecipe, 'generator' | 'title' | 'lang'>
+export type GeneratorRecipe = Omit<CustomPlanRecipe, 'generator' | 'title' | 'lang' | 'speed'>
 export type CustomPlanOrder = CustomPlanRecipe['order']
 export type CustomPlanSplit = CustomPlanRecipe['split']
 

@@ -4,7 +4,6 @@ import Link from '~common/Link'
 import Box from '~common/ui/Box'
 import { twMerge } from '~common/ui/classNames'
 import { FeatherIcon } from '~common/ui/Icon'
-import IconTile from '~common/ui/IconTile'
 import Text from '~common/ui/Text'
 
 // The onboarding's entrance: a short rise and fade, eased out.
@@ -50,61 +49,6 @@ export const Rise = ({
   )
 }
 
-/** One choice of a step: an icon tile, a title, a line, and its mark when chosen. */
-export const OptionCard = ({
-  icon,
-  tint = 'primary',
-  title,
-  description,
-  selected,
-  disabled,
-  multiple,
-  index,
-  onPress,
-}: {
-  icon: string
-  tint?: string
-  title: string
-  description?: string
-  selected: boolean
-  disabled?: boolean
-  /** A switch among others (checkbox) rather than one choice among several (radio). */
-  multiple?: boolean
-  index: number
-  onPress: () => void
-}) => (
-  <Rise index={index}>
-    <Link
-      onPress={disabled ? undefined : onPress}
-      accessibilityRole={multiple ? 'checkbox' : 'radio'}
-      accessibilityState={{ checked: selected, disabled: Boolean(disabled) }}
-      accessibilityLabel={description ? `${title}, ${description}` : title}
-      className={twMerge(
-        'flex-row items-center gap-[14px] rounded-[16px] border-continuous bg-surface px-[16px] py-[14px] border-2 border-transparent',
-        selected && 'border-primary',
-        disabled && 'opacity-50'
-      )}
-    >
-      <IconTile tint={tint} size={40}>
-        <FeatherIcon name={icon as never} size={20} color={tint} />
-      </IconTile>
-      <Box className="flex-1 gap-[2px]">
-        <Text className="text-default font-bold text-[16px]">{title}</Text>
-        {!!description && <Text className="text-grey text-[14px]">{description}</Text>}
-      </Box>
-      <Box
-        className={twMerge(
-          'w-[24px] h-[24px] rounded-full items-center justify-center border-2 border-border',
-          multiple && 'rounded-[8px]',
-          selected && 'bg-primary border-primary'
-        )}
-      >
-        {selected && <FeatherIcon name="check" size={14} color="white" />}
-      </Box>
-    </Link>
-  </Rise>
-)
-
 /** A pill to pick among short answers: durations, days of the week, books. */
 export const ChoiceChip = ({
   label,
@@ -125,18 +69,14 @@ export const ChoiceChip = ({
     accessibilityRole="checkbox"
     accessibilityState={{ checked: selected }}
     accessibilityLabel={accessibilityLabel ?? label}
+    // A chip keeps its shape whether chosen or not: only its colour changes. On a page it stands
+    // on the canvas (surface); a book stands in a sheet, on the surface, so it takes a grey well.
     className={twMerge(
-      'rounded-full px-[14px] py-[8px] bg-surface border-2 border-transparent',
+      'rounded-[12px] border-continuous px-[14px] py-[8px] bg-surface',
+      tint && 'bg-light-grey',
       selected && !tint && 'bg-light-primary'
     )}
-    style={
-      tint
-        ? {
-            backgroundColor: selected ? tint.ground : undefined,
-            borderColor: selected ? tint.accent : 'transparent',
-          }
-        : undefined
-    }
+    style={tint && selected ? { backgroundColor: tint.ground } : undefined}
   >
     <Text
       className={twMerge('text-[15px] text-default', selected && !tint && 'text-link font-bold')}
@@ -147,25 +87,103 @@ export const ChoiceChip = ({
   </Link>
 )
 
+/**
+ * The wizard moves like the onboarding: a round arrow back (surface, primary arrow) and a round
+ * arrow forward (primary, white arrow), both 44 points.
+ */
+export const StepArrow = ({
+  direction,
+  label,
+  disabled,
+  onPress,
+}: {
+  direction: 'back' | 'next'
+  label: string
+  disabled?: boolean
+  onPress: () => void
+}) => (
+  <Link
+    onPress={disabled ? undefined : onPress}
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    accessibilityState={{ disabled: Boolean(disabled) }}
+    className={twMerge(
+      'w-[44px] h-[44px] rounded-full items-center justify-center',
+      direction === 'back' ? 'bg-surface' : 'bg-primary',
+      disabled && 'opacity-50'
+    )}
+  >
+    <FeatherIcon
+      name={direction === 'back' ? 'arrow-left' : 'arrow-right'}
+      size={21}
+      color={direction === 'back' ? 'primary' : 'white'}
+    />
+  </Link>
+)
+
+/**
+ * How far the wizard has come, between its arrows: the onboarding's rounded bar, a light primary
+ * track filled with primary. It takes the room the arrows leave, up to a width that suits a
+ * desktop window.
+ */
+export const StepProgress = ({ step, total }: { step: number; total: number }) => (
+  <Box className="flex-1 items-center">
+    <Box
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: total, now: step }}
+      className="w-full max-w-[240px] h-[6px] rounded-full bg-light-primary overflow-hidden"
+    >
+      <Animated.View
+        className="h-full rounded-full bg-primary"
+        style={{
+          width: `${(step / total) * 100}%`,
+          transitionProperty: 'width',
+          transitionDuration: 420,
+          transitionTimingFunction: 'ease-in-out',
+        }}
+      />
+    </Box>
+  </Box>
+)
+
+/** The last steps name what they do, as the onboarding's « Commencer »: a labelled arrow, 44 high. */
+export const StepAction = ({
+  label,
+  disabled,
+  onPress,
+}: {
+  label: string
+  disabled?: boolean
+  onPress: () => void
+}) => (
+  <Link
+    onPress={disabled ? undefined : onPress}
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    accessibilityState={{ disabled: Boolean(disabled) }}
+    className={twMerge(
+      'h-[44px] rounded-full bg-primary flex-row items-center gap-[10px] pl-[20px] pr-[16px]',
+      disabled && 'opacity-50'
+    )}
+  >
+    <Text className="text-white font-bold text-[16px]">{label}</Text>
+    <FeatherIcon name="arrow-right" size={21} color="white" />
+  </Link>
+)
+
 export const ChipRow = ({ children }: { children: ReactNode }) => (
   <Box className="flex-row flex-wrap gap-[8px]">{children}</Box>
 )
 
 /** The question of a step, above its answers. */
-export const StepHeading = ({
-  eyebrow,
-  title,
-  lead,
-}: {
-  eyebrow: string
-  title: string
-  lead?: string
-}) => (
-  <Box className="gap-[8px] mb-[24px]">
-    <Text className="text-grey text-[12px] font-bold uppercase tracking-[1px]">{eyebrow}</Text>
-    <Text accessibilityRole="header" className="text-default font-bold text-[30px] leading-[36px]">
+export const StepHeading = ({ eyebrow, title }: { eyebrow: ReactNode; title: string }) => (
+  <Box className="gap-[8px] mb-[24px] items-center">
+    {eyebrow}
+    <Text
+      accessibilityRole="header"
+      className="text-default font-bold text-[30px] leading-[36px] text-center"
+    >
       {title}
     </Text>
-    {!!lead && <Text className="text-grey text-[16px] leading-[23px]">{lead}</Text>}
   </Box>
 )

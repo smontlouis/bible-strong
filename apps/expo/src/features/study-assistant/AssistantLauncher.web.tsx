@@ -526,11 +526,13 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
         unstable_openOnRunStart={false}
       >
         {ready &&
-          // Strobi stays out of the Premium page, the onboarding's story and the full-screen player.
+          // Strobi stays out of the Premium page, the onboarding's story, the full-screen player and
+          // the reading-plan wizard, whose next button sits in the bubble's corner.
           // Put away, the bubble stays mounted to shrink away and grow back (its class).
           (open ||
             (pathname !== '/premium' &&
               pathname !== '/daily-story' &&
+              pathname !== '/plan-create' &&
               !storyOpen &&
               !audioScreenOpen)) &&
           createPortal(

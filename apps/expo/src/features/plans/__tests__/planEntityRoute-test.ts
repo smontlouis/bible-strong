@@ -19,6 +19,13 @@ describe('getPlanEntityRoute', () => {
     })
   })
 
+  it('opens a passage in the Bible of the plan when it has one', () => {
+    const slice: EntitySlice = { type: 'Chapter', id: 'a', chapters: '43|3' }
+    const location = { planId: 'plan', readingSliceId: 'day-1', entitySliceId: 'element' }
+    expect(getPlanEntityRoute({ ...location, slice, version: 'BFC' })?.params.version).toBe('BFC')
+    expect(getPlanEntityRoute({ ...location, slice })?.params).not.toHaveProperty('version')
+  })
+
   it('bounds a single chapter to itself', () => {
     expect(route({ type: 'Chapter', id: 'a', chapters: '66|22' })?.params).toMatchObject({
       book: '66',

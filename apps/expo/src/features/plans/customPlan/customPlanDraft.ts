@@ -19,9 +19,11 @@ import {
 } from './customPlan'
 import { heaviestDay, minDaysUnder, type GeneratedPlan } from './generator'
 
-export type BookPreset = 'all' | 'new' | 'old' | 'gospels' | 'wisdom' | 'deutero'
+export type BookPreset = 'all' | 'new' | 'old' | 'gospels' | 'deutero'
 
 export interface CustomPlanDraft {
+  /** The Bible the plan is read in: it decides which books there are to choose. */
+  version: string
   books: number[]
   order: CustomPlanRecipe['order']
   split: CustomPlanRecipe['split']
@@ -32,8 +34,9 @@ export interface CustomPlanDraft {
   startDate: string
   dailyPsalm: boolean
   dailyProverb: boolean
-  parallel: boolean
   speed: ReadingSpeed
+  /** The name the reader gave the plan; empty, the plan takes the title made from the choices. */
+  name: string
 }
 
 export const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6]
@@ -59,17 +62,27 @@ export const presetBooks = (preset: BookPreset, canon: readonly number[]): numbe
       return books.filter(book => !isNewTestament(book))
     case 'gospels':
       return books.filter(book => book >= 40 && book <= 43)
-    case 'wisdom':
-      return books.filter(book => book === 19 || book === 20)
     case 'deutero':
       return books.filter(isDeutero)
   }
 }
 
-export const presetsFor = (canon: readonly number[]): BookPreset[] => {
-  const presets: BookPreset[] = ['all', 'new', 'old', 'gospels', 'wisdom']
-  return choosableBooks(canon).some(isDeutero) ? [...presets, 'deutero'] : presets
+/**
+ * Whether the Bible holds the books of a set: a Bible with one Testament (Parole vivante, the
+ * Septuagint) has no whole Bible to offer, nor the books of the other Testament.
+ */
+const presetAvailable = (preset: BookPreset, canon: readonly number[]) => {
+  const books = presetBooks(preset, canon)
+  return preset === 'all'
+    ? books.some(isNewTestament) && books.some(book => !isNewTestament(book))
+    : books.length > 0
 }
+
+/** The sets of books a Bible offers: only those it holds. */
+export const presetsFor = (canon: readonly number[]): BookPreset[] =>
+  (['all', 'new', 'old', 'gospels', 'deutero'] as const).filter(preset =>
+    presetAvailable(preset, canon)
+  )
 
 export const presetOf = (books: readonly number[], canon: readonly number[]) =>
   presetsFor(canon).find(preset => {
@@ -77,22 +90,54 @@ export const presetOf = (books: readonly number[], canon: readonly number[]) =>
     return expected.length === books.length && expected.every(book => books.includes(book))
   })
 
-export const defaultDraft = (canon: readonly number[], startDate: string): CustomPlanDraft => ({
+/**
+ * The books once the reader picks another Bible (`before` and `after` are the books of each):
+ * the same set when it has one there, else the chosen books it still holds, else the whole of it.
+ */
+export const booksInVersion = (
+  books: readonly number[],
+  before: readonly number[],
+  after: readonly number[]
+): number[] => {
+  const preset = presetOf(books, before)
+  const kept =
+    preset && presetsFor(after).includes(preset)
+      ? presetBooks(preset, after)
+      : choosableBooks(after).filter(book => books.includes(book))
+  return kept.length ? kept : presetBooks('all', after)
+}
+
+export const defaultDraft = (
+  version: string,
+  canon: readonly number[],
+  startDate: string
+): CustomPlanDraft => ({
+  version,
   books: presetBooks('all', canon),
   order: 'canonical',
   split: 'length',
   days: 365,
   weekdays: EVERY_DAY,
   startDate,
+  name: '',
   dailyPsalm: false,
   dailyProverb: false,
-  parallel: false,
   speed: 'medium',
 })
 
-/** Both Testaments side by side needs books of each. */
-export const canReadInParallel = (books: readonly number[]) =>
-  books.some(isNewTestament) && books.some(book => !isNewTestament(book))
+export type PlanExtra = 'psalm' | 'proverb'
+
+/**
+ * What a Bible can add to each day: no psalm or proverb in a New Testament. A Bible that offers
+ * none skips the step. (The recipe's `parallel` reading stays in the generator for plans built
+ * before the wizard stopped offering it.)
+ */
+export const extrasFor = (canon: readonly number[]): PlanExtra[] => {
+  const extras: PlanExtra[] = []
+  if (canon.includes(19)) extras.push('psalm')
+  if (canon.includes(20)) extras.push('proverb')
+  return extras
+}
 
 export const draftRecipe = (
   draft: CustomPlanDraft,
@@ -106,9 +151,32 @@ export const draftRecipe = (
   order: draft.order,
   split: draft.split,
   days: draft.days,
-  ...(draft.parallel && canReadInParallel(draft.books) ? { parallel: true } : {}),
+  version: draft.version,
   ...(draft.dailyPsalm ? { dailyPsalm: true } : {}),
   ...(draft.dailyProverb ? { dailyProverb: true } : {}),
+  speed: draft.speed,
+})
+
+/** The choices of a plan already made, as the wizard holds them, to describe it. */
+export const recipeDraft = (
+  recipe: CustomPlanRecipe,
+  {
+    startDate,
+    weekdays,
+    defaultVersion,
+  }: { startDate: string; weekdays?: readonly number[]; defaultVersion: string }
+): CustomPlanDraft => ({
+  version: recipe.version ?? defaultVersion,
+  books: recipe.books,
+  order: recipe.order,
+  split: recipe.split,
+  days: recipe.days,
+  weekdays: weekdays?.length ? [...weekdays] : EVERY_DAY,
+  startDate,
+  dailyPsalm: Boolean(recipe.dailyPsalm),
+  dailyProverb: Boolean(recipe.dailyProverb),
+  speed: recipe.speed ?? 'medium',
+  name: recipe.title,
 })
 
 export type PaceVerdict = 'comfortable' | 'steady' | 'demanding' | 'impossible'
@@ -173,6 +241,12 @@ export const booksLabel = (
   if (books.length <= 3) return books.map(book => bookName(book, t)).join(', ')
   return t('customPlan.booksCount', { count: books.length })
 }
+
+export const MAX_PLAN_NAME = 60
+
+/** The plan's title: the reader's name for it, or else the title made from the choices. */
+export const planTitle = (name: string, generated: string) =>
+  name.trim().slice(0, MAX_PLAN_NAME).trim() || generated
 
 export const draftTitle = (
   draft: CustomPlanDraft,

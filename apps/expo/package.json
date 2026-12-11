@@ -183,6 +183,7 @@
     "lunr-languages": "^1.9.0",
     "metro": "patch:metro@npm%3A0.87.1#~/.yarn/patches/metro-npm-0.87.1-df856b146b.patch",
     "motion": "^13.0.0",
+    "number-flow-react-native": "0.5.1",
     "posthog-js": "1.456.5",
     "posthog-react-native": "4.90.0",
     "postinstall-postinstall": "^2.1.0",

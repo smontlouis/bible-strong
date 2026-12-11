@@ -9,6 +9,18 @@ import {
 } from '../customPlan/customPlan'
 import { isCustomPlanId, newCustomPlanId } from '../customPlan/customPlanId'
 import {
+  booksInVersion,
+  defaultDraft,
+  draftRecipe,
+  extrasFor,
+  MAX_PLAN_NAME,
+  planTitle,
+  presetBooks,
+  presetOf,
+  presetsFor,
+  recipeDraft,
+} from '../customPlan/customPlanDraft'
+import {
   generatePlan,
   heaviestDay,
   maxPlanDays,
@@ -209,6 +221,66 @@ describe('custom plan content', () => {
   })
 })
 
+describe('the plan name', () => {
+  const generated = 'Le Nouveau Testament en 90 jours'
+
+  it('takes the generated title when the reader gives none', () => {
+    expect(planTitle('', generated)).toBe(generated)
+    expect(planTitle('   ', generated)).toBe(generated)
+  })
+
+  it('takes the reader’s name, trimmed and kept short', () => {
+    expect(planTitle('  Mon Carême  ', generated)).toBe('Mon Carême')
+    expect(planTitle('x'.repeat(80), generated)).toHaveLength(MAX_PLAN_NAME)
+  })
+
+  it('keeps a given name when another device rebuilds the plan from the recipe', () => {
+    const draft = { ...defaultDraft('LSG', PROTESTANT, '2026-12-10'), name: 'Mon Carême' }
+    const stored = draftRecipe(draft, 'fr', planTitle(draft.name, generated))
+    // The recipe is what syncs: the rebuilt plan reads its title, it does not make one.
+    const synced = JSON.parse(JSON.stringify(stored)) as CustomPlanRecipe
+    expect(buildCustomPlan(newCustomPlanId(0, 0.5), synced).title).toBe('Mon Carême')
+  })
+})
+
+describe('the reading speed of a custom plan', () => {
+  const draft = { ...defaultDraft('LSG', PROTESTANT, '2026-12-10'), speed: 'fast' as const }
+
+  it('keeps the chosen speed in the recipe', () => {
+    expect(draftRecipe(draft, 'fr', 'Plan').speed).toBe('fast')
+  })
+
+  it('gives the same days whatever the speed', () => {
+    const fast = buildCustomPlan('custom-a', draftRecipe(draft, 'fr', 'Plan'))
+    const slow = buildCustomPlan('custom-a', draftRecipe({ ...draft, speed: 'slow' }, 'fr', 'Plan'))
+    expect(fast.sections).toEqual(slow.sections)
+  })
+
+  it('reads a recipe made before the speed was kept as medium', () => {
+    const { speed: _speed, ...older } = draftRecipe(draft, 'fr', 'Plan')
+    const read = recipeDraft(older, { startDate: '2026-12-10', defaultVersion: 'LSG' })
+    expect(read.speed).toBe('medium')
+  })
+
+  it('reads back the choices of a recipe', () => {
+    const recipe = draftRecipe({ ...draft, dailyPsalm: true, days: 90 }, 'fr', 'Mon plan')
+    expect(
+      recipeDraft(recipe, {
+        startDate: '2026-12-07',
+        weekdays: [1, 2, 3, 4, 5],
+        defaultVersion: 'DBY',
+      })
+    ).toEqual({
+      ...draft,
+      dailyPsalm: true,
+      days: 90,
+      startDate: '2026-12-07',
+      weekdays: [1, 2, 3, 4, 5],
+      name: 'Mon plan',
+    })
+  })
+})
+
 describe('plans read on some weekdays', () => {
   // 7 December 2026 is a Monday.
   const weekdays = [1, 2, 3, 4, 5]
@@ -245,5 +317,56 @@ describe('plans read on some weekdays', () => {
     expect(getPlanDayDate('2026-12-07', 7, [])).toBe('2026-12-13')
     expect(isPlanReadingDay('2026-12-12')).toBe(true)
     expect(isPlanReadingDay('2026-12-12', weekdays)).toBe(false)
+  })
+})
+
+describe('the Bible of a custom plan', () => {
+  const lsg = defaultDraft('LSG', PROTESTANT, '2026-12-10')
+
+  it('keeps the chosen Bible in the recipe', () => {
+    expect(draftRecipe(lsg, 'fr', 'Ma Bible').version).toBe('LSG')
+  })
+
+  it('keeps the set of books when the reader picks another Bible', () => {
+    expect(booksInVersion(lsg.books, PROTESTANT, CATHOLIC)).toEqual(presetBooks('all', CATHOLIC))
+    // A Bible without the deuterocanon has none of these books left: it falls back on all of it.
+    const deutero = presetBooks('deutero', CATHOLIC)
+    expect(booksInVersion(deutero, CATHOLIC, PROTESTANT)).toEqual(presetBooks('all', PROTESTANT))
+    expect(booksInVersion([43, 67, 44], CATHOLIC, PROTESTANT)).toEqual([43, 44])
+  })
+
+  // Parole vivante holds the New Testament only.
+  const NEW_TESTAMENT = PROTESTANT.filter(book => book >= 40)
+
+  it('offers only the sets a Bible of one Testament holds', () => {
+    expect(presetsFor(NEW_TESTAMENT)).toEqual(['new', 'gospels'])
+    expect(presetsFor(PROTESTANT)).toEqual(['all', 'new', 'old', 'gospels'])
+    expect(presetsFor(CATHOLIC)).toEqual(['all', 'new', 'old', 'gospels', 'deutero'])
+  })
+
+  it('starts on the New Testament in a Bible that holds only it', () => {
+    const pov = defaultDraft('POV', NEW_TESTAMENT, '2026-12-10')
+    expect(pov.books).toEqual(NEW_TESTAMENT)
+    expect(presetOf(pov.books, NEW_TESTAMENT)).toBe('new')
+  })
+
+  it('adds no psalm or proverb to a New Testament, and never offers parallel reading', () => {
+    expect(extrasFor(NEW_TESTAMENT)).toEqual([])
+    expect(extrasFor(PROTESTANT)).toEqual(['psalm', 'proverb'])
+    expect(
+      draftRecipe(defaultDraft('LSG', PROTESTANT, '2026-12-10'), 'fr', 'Plan')
+    ).not.toHaveProperty('parallel')
+  })
+
+  it('keeps what a Bible of one Testament holds when the reader picks it', () => {
+    expect(booksInVersion(lsg.books, PROTESTANT, NEW_TESTAMENT)).toEqual(NEW_TESTAMENT)
+    expect(booksInVersion(presetBooks('gospels', PROTESTANT), PROTESTANT, NEW_TESTAMENT)).toEqual([
+      40, 41, 42, 43,
+    ])
+    // The Old Testament is not in it: the reader gets what it holds.
+    expect(booksInVersion(presetBooks('old', PROTESTANT), PROTESTANT, NEW_TESTAMENT)).toEqual(
+      NEW_TESTAMENT
+    )
+    expect(booksInVersion([1, 19, 45], PROTESTANT, NEW_TESTAMENT)).toEqual([45])
   })
 })

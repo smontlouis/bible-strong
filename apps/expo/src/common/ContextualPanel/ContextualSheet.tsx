@@ -13,6 +13,8 @@ export type ContextualSheetProps = SheetProps & {
   panelInitialStack?: string[]
   /** Web: the content runs to the panel's sides and bottom. */
   panelFlush?: boolean
+  /** Web: opens in the middle of the window rather than at the button that opened it. */
+  panelCentered?: boolean
 }
 
 // Opt-in adapter: native retains exactly the existing sheet.
@@ -25,6 +27,7 @@ export default function ContextualSheet({
   panelInitialScreen: ______,
   panelInitialStack: _______,
   panelFlush: ________,
+  panelCentered: _________,
   ...props
 }: ContextualSheetProps) {
   return <Sheet {...props} />

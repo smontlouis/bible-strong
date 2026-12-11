@@ -60,7 +60,9 @@ export default function ContextualPanel(props: ContextualPanelProps) {
         placement={props.placement ?? 'bottom'}
         shouldFlip={!props.noFlip}
         offset={8}
-        className="bs-filter-popover"
+        className={
+          props.centered ? 'bs-filter-popover bs-filter-popover--centered' : 'bs-filter-popover'
+        }
         style={{
           ...webThemeVariables(theme.colors),
           width: panel.screen.width ?? props.width ?? 340,

@@ -27,6 +27,13 @@ export interface CustomPlanRecipe {
   parallel?: boolean
   dailyPsalm?: boolean
   dailyProverb?: boolean
+  /** The Bible the plan is read in; without it, the reader's default Bible. */
+  version?: string
+  /**
+   * The reading speed chosen in the wizard, for the minutes the plan's details show; without it,
+   * medium. The generator does not read it: the days stay the same.
+   */
+  speed?: 'slow' | 'medium' | 'fast'
 }
 
 export interface Plan {

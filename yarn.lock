@@ -2843,6 +2843,7 @@ __metadata:
     metro: "patch:metro@npm%3A0.87.1#~/.yarn/patches/metro-npm-0.87.1-df856b146b.patch"
     metro-cache: "npm:0.87.1"
     motion: "npm:^13.0.0"
+    number-flow-react-native: "npm:0.5.1"
     open-ota: "npm:0.3.0"
     posthog-js: "npm:1.456.5"
     posthog-react-native: "npm:4.90.0"
@@ -28132,6 +28133,17 @@ multer@emadalam/multer:
   version: 1.1.1
   resolution: "nullthrows@npm:1.1.1"
   checksum: 10c0/56f34bd7c3dcb3bd23481a277fa22918120459d3e9d95ca72976c72e9cac33a97483f0b95fc420e2eb546b9fe6db398273aba9a938650cdb8c98ee8f159dcb30
+  languageName: node
+  linkType: hard
+
+"number-flow-react-native@npm:0.5.1":
+  version: 0.5.1
+  resolution: "number-flow-react-native@npm:0.5.1"
+  peerDependencies:
+    react: ">=18"
+    react-native: ">=0.73"
+    react-native-reanimated: ">=3.0.0"
+  checksum: 10c0/e6975d52ea5a9585f31115041a6c0c474cb737d3940b32aab73ec43949918e61e69f10e872b89dc55add79511b7dac251f77f7936b3a19daca73f42ba4fc09f3
   languageName: node
   linkType: hard
 
