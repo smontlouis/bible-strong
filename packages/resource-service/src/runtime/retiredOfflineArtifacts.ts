@@ -88,4 +88,14 @@ export const RETIRED_OFFLINE_ARTIFACTS: readonly RetiredOfflineArtifact[] = [
       sha256: 'a2ff519249e09aed18ebda9c41991484c2eaeca06152ef5ea1e22676cfacdb55',
     },
   },
+  // Entities before James son of Alphaeus and James father of Jude got their own texts back
+  // (2026-12-11), compiled in 28.3.9 to 28.3.18.
+  {
+    file: 'databases/bible_entities.production.sqlite.zip',
+    archiveSha256: '7dd3ab6fa2a0833ae95b01f07e913fef8b663d99ffd60ddcbd657568a55f09f8',
+    encryptedArchive: {
+      file: 'databases/bible_entities.production.sqlite.encrypted.zip',
+      sha256: '5c7de5fa89de780ad82b3c0064432186fbe58155c37a2ea064f3cc146b07322e',
+    },
+  },
 ]
