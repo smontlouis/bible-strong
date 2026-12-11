@@ -20,7 +20,7 @@ export default function PlanSuggestions({
   const theme = useTheme()
   const plans = useComputedPlanItems().filter(plan => matchesQuery(query, plan.title))
   return (
-    <Command.Group heading={t('Plans & Méditations')}>
+    <Command.Group heading={t('Plans')}>
       {plans.slice(0, 8).map(plan => (
         <Command.Item
           key={plan.id}
