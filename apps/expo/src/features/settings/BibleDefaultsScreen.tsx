@@ -14,13 +14,11 @@ import StrongMark from '~features/bible/StrongMark'
 import { getVersionDisplayName } from '~features/bible/versionCatalog'
 import { versions, type Version } from '~helpers/bibleVersions'
 import { getDefaultBibleVersion } from '~helpers/languageUtils'
-import {
-  resolveStrongNavigationVersionId,
-  type StrongBibleVersionId,
-} from '~helpers/strongBiblePublications'
+import type { StrongBibleVersionId } from '~helpers/strongBiblePublications'
 import { getLanguage } from '~i18n'
 import { RootState } from '~redux/modules/reducer'
 import { setDefaultBibleVersion, setDefaultStrongBibleVersion } from '~redux/modules/user'
+import { selectDefaultStrongBibleVersionId } from '~redux/selectors/user'
 import type { VersionCode } from '~state/tabs'
 import BibleDefaultSelectorSheet from './BibleDefaultSelectorSheet'
 import { createOfflineCopyId } from '~helpers/offlineCopyId'
@@ -88,12 +86,7 @@ const BibleDefaultsScreen = () => {
   const defaultVersion = versions[preferredVersion]
     ? preferredVersion
     : getDefaultBibleVersion(language)
-  const storedDefaultStrongVersion = useSelector(
-    (state: RootState) =>
-      state.user.bible.settings.defaultStrongBibleVersionId as string | undefined
-  )
-  const defaultStrongVersion =
-    resolveStrongNavigationVersionId(storedDefaultStrongVersion ?? '') ?? 'LSG'
+  const defaultStrongVersion = useSelector(selectDefaultStrongBibleVersionId)
   const selectedVersion = versions[defaultVersion]
   const selectedStrongVersion = versions[defaultStrongVersion]
   const defaultStrongResource = useOfflineResourceState(

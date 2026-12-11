@@ -2,10 +2,33 @@ import { createSelector } from '@reduxjs/toolkit'
 import { RootState } from '~redux/modules/reducer'
 import type { CurrentTheme } from '~common/types'
 import { getThemePalette } from '~themes/themePalette'
+import i18next from 'i18next'
+import { getDefaultBibleVersion } from '~helpers/languageUtils'
+import {
+  resolveDefaultStrongBibleVersionId,
+  type StrongBibleVersionId,
+} from '~helpers/strongBiblePublications'
 
 // Base selectors
 const selectUser = (state: RootState) => state.user
 const selectBibleSettings = (state: RootState) => state.user.bible.settings
+
+/**
+ * The reading Bible the user set, or the one of the app language. Reads i18next itself rather than
+ * ~i18n, which would set up the translations wherever a selector is imported.
+ */
+export const selectDefaultBibleVersion = (state: RootState): string =>
+  state.user.bible.settings.defaultBibleVersion || getDefaultBibleVersion(i18next.language ?? '')
+
+/**
+ * The Strong Bible used when nothing open has a Strong index (lexicon opened from More, a reading
+ * Bible without Strong): the one picked in Bible defaults, otherwise the reading Bible's language.
+ */
+export const selectDefaultStrongBibleVersionId = (state: RootState): StrongBibleVersionId =>
+  resolveDefaultStrongBibleVersionId(
+    state.user.bible.settings.defaultStrongBibleVersionId,
+    selectDefaultBibleVersion(state)
+  )
 
 // Selector for user login info (used in useLogin hook)
 export const selectUserLoginInfo = createSelector([selectUser], user => ({

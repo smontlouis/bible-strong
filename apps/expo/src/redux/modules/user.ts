@@ -645,7 +645,6 @@ const getInitialState = (): UserState => ({
     wordAnnotations: {},
     settings: {
       defaultBibleVersion: getDefaultBibleVersion(getLanguage()),
-      defaultStrongBibleVersionId: getLanguage() === 'en' ? 'KJV' : 'LSG',
       alignContent: 'left',
       lineHeight: 'normal',
       fontSizeScale: 0,

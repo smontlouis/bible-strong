@@ -2,7 +2,10 @@ import { BUNDLED_MOBILE_RESOURCE_CATALOG } from '../mobileResourceCatalog'
 import {
   getStrongBiblePublication,
   getStrongBibleFallbackPriority,
+  getLanguageDefaultStrongBibleVersionId,
   getStrongDatasetId,
+  isStrongBibleInReadingLanguage,
+  resolveDefaultStrongBibleVersionId,
   isStrongCapableBibleVersion,
   resolveStrongNavigationVersionId,
   resolveStrongBibleVersion,
@@ -89,5 +92,29 @@ describe('Strong Bible publications', () => {
     expect(JSON.stringify(STRONG_BIBLE_PUBLICATIONS)).not.toMatch(/[a-f0-9]{20}/)
     expect(STRONG_BIBLE_INDEX_MIN_SCHEMA_VERSION).toBe(4)
     expect(REVERSE_INTERLINEAR_MIN_SCHEMA_VERSION).toBe(2)
+  })
+
+  describe('default Strong Bible (#608)', () => {
+    it.each([
+      ['KJV', 'KJV'],
+      ['NIV', 'KJV'],
+      ['LSG', 'LSG'],
+      ['BDS', 'LSG'],
+    ])('picks the Strong Bible of the reading Bible language (%s → %s)', (reading, strong) => {
+      expect(getLanguageDefaultStrongBibleVersionId(reading)).toBe(strong)
+    })
+
+    it('tells whether a Strong Bible is of the reading Bible language', () => {
+      expect(isStrongBibleInReadingLanguage('LSG', 'KJV')).toBe(false)
+      expect(isStrongBibleInReadingLanguage('KJV', 'NIV')).toBe(true)
+      expect(isStrongBibleInReadingLanguage('DBY', 'LSG')).toBe(true)
+    })
+
+    it('keeps a picked Strong Bible, else follows the reading Bible', () => {
+      expect(resolveDefaultStrongBibleVersionId('LSG', 'KJV')).toBe('LSG')
+      expect(resolveDefaultStrongBibleVersionId(undefined, 'NIV')).toBe('KJV')
+      expect(resolveDefaultStrongBibleVersionId('NIV', 'NIV')).toBe('KJV')
+      expect(resolveDefaultStrongBibleVersionId(undefined, 'LSG')).toBe('LSG')
+    })
   })
 })

@@ -1,7 +1,7 @@
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 
-import type { RootState } from '~redux/modules/reducer'
+import { selectDefaultStrongBibleVersionId } from '~redux/selectors/user'
 import { resolveStrongBibleVersionId } from './resolveStrongBibleVersionId'
 import StrongConcordancePage from './StrongConcordancePage'
 import StrongEntryRouteScaffold from './StrongEntryRouteScaffold'
@@ -18,9 +18,7 @@ const StrongConcordanceRouteScreen = ({ context, isFormSheet }: Props) => {
   const { t } = useTranslation()
   const navigation = useStrongRouteNavigation(context)
   const entryState = useStrongEntryRoute(context)
-  const defaultVersionId = useSelector(
-    (state: RootState) => state.user.bible.settings.defaultStrongBibleVersionId ?? 'LSG'
-  )
+  const defaultVersionId = useSelector(selectDefaultStrongBibleVersionId)
   const currentVersionId = resolveStrongBibleVersionId(context, defaultVersionId)
 
   return (

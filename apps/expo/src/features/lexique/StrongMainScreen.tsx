@@ -11,7 +11,7 @@ import { formatStrongDisplayCode } from '~helpers/strongIdentities'
 import { staticResourceQueryOptions } from '~helpers/queryOptions'
 import verseToReference from '~helpers/verseToReference'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
-import { RootState } from '~redux/modules/reducer'
+import { selectDefaultStrongBibleVersionId } from '~redux/selectors/user'
 import { historyAtom } from '~state/app'
 import { resolveStrongBibleVersionId } from './resolveStrongBibleVersionId'
 import StrongDetailMainPage, { STRONG_WIDE_PAGE_WIDTH } from './StrongDetailMainPage'
@@ -62,9 +62,7 @@ const StrongMainScreen = ({
   const { t } = useTranslation()
   const page = useWidePage()
   const recordedHistoryReferenceRef = useRef<string | undefined>(undefined)
-  const defaultStrongBibleVersionId = useSelector(
-    (state: RootState) => state.user.bible.settings.defaultStrongBibleVersionId ?? 'LSG'
-  )
+  const defaultStrongBibleVersionId = useSelector(selectDefaultStrongBibleVersionId)
   const readingTypography = useStrongReadingTypography()
   const currentStrongBibleVersionId = resolveStrongBibleVersionId(
     activeContext,
