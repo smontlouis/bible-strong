@@ -534,6 +534,90 @@
           "to": "Schabbethaï, mentionné dans Esdras 10:15, était un Lévite qui, avec Meschullam, appuya Jonathan, fils d'Asaël, et Jachzia, fils de Tikva, quand ils s'opposèrent aux efforts d'Esdras pour résoudre le problème des mariages mixtes parmi le peuple juif revenu de l'exil babylonien. Esdras avait appelé à une assemblée de tous les exilés revenus à Jérusalem pour confronter la question des mariages avec des femmes étrangères, ce qui était contraire à la loi de Dieu. Ils s'opposèrent à cette décision, plaidant peut-être pour une approche plus graduelle ou clémente de la situation. Malgré leur opposition, l'assemblée fut d'accord avec Esdras, et des mesures furent prises pour renvoyer les femmes étrangères et leurs enfants."
         }
       }
+    },
+    {
+      "uniqueName": "James@Mat.10.3-Act",
+      "language": "en",
+      "reason": "James son of Alphaeus (Mat.10.3) carried the texts of James the father of Judas (Luk.6.16), rewritten as Judas Iscariot's father; Judas Iscariot is the son of Simon (Jhn.6.71).",
+      "fields": {
+        "brief": {
+          "from": "Judas Iscariot's father",
+          "to": "Son of Alphaeus, one of the Twelve Apostles"
+        },
+        "shortDescription": {
+          "from": "James was the father of Judas Iscariot, one of the Twelve Apostles.",
+          "to": "James, the son of Alphaeus, was one of the Twelve Apostles chosen by Jesus."
+        },
+        "articleHtml": {
+          "from": "James is mentioned in the New Testament as the father of Judas Iscariot, one of the Twelve Apostles. In the lists of the apostles provided in Matthew 10:3, Mark 3:18, Luke 6:15-16, and Acts 1:13, Judas is consistently identified as \"Judas Iscariot, the son of Simon.\" However, in John 6:71 and 13:26, he is called \"Judas, the son of Simon Iscariot.\" This suggests that \"Iscariot\" may have been a family name or a reference to their place of origin, possibly the town of Kerioth in Judea. Apart from being the father of Judas, no other information is provided about James' life, occupation, or role in the events surrounding Jesus' ministry and his son's betrayal.",
+          "to": "James, the son of Alphaeus, was one of the Twelve Apostles chosen by Jesus, as recorded in the lists of the apostles (Matthew 10:3; Mark 3:18; Luke 6:15; Acts 1:13). He is sometimes referred to as \"James the Less\" or \"James the Younger\" to distinguish him from James, the son of Zebedee. He should not be confused either with James, the father of the apostle Judas (Luke 6:16). Beyond his inclusion in the lists of the apostles, the Bible provides no further information about his background, ministry, or fate. His father, Alphaeus, is also named as the father of Levi (Mark 2:14), but no other details are given about him. As one of the Twelve, James would have been a witness to Jesus' ministry, teachings, death, and resurrection, and would have played a role in the early spread of the gospel message."
+        }
+      }
+    },
+    {
+      "uniqueName": "James@Mat.10.3-Act",
+      "language": "fr",
+      "reason": "Jacques, fils d'Alphée (Mat.10.3), portait les textes de Jacques, père de Jude (Luc 6.16), réécrits en père de Judas Iscariot ; Judas Iscariot est fils de Simon (Jean 6.71).",
+      "fields": {
+        "brief": {
+          "from": "Père de Judas Iscariot",
+          "to": "Fils d'Alphée, l'un des douze apôtres"
+        },
+        "shortDescription": {
+          "from": "Jacques était le père de Judas Iscariot, l'un des douze apôtres.",
+          "to": "Jacques, fils d'Alphée, était l'un des douze apôtres choisis par Jésus."
+        },
+        "articleHtml": {
+          "from": "Jacques est mentionné dans le Nouveau Testament comme le père de Judas Iscariot, l'un des douze apôtres. Dans les listes des apôtres fournies dans Matthieu 10:3, Marc 3:18, Luc 6:15-16 et Actes 1:13, Judas est systématiquement identifié comme « Judas Iscariot, fils de Simon ». Cependant, dans Jean 6:71 et 13:26, il est appelé « Judas, fils de Simon Iscariot ». Cela suggère qu'« Iscariot » pourrait avoir été un nom de famille ou une référence à leur lieu d'origine, peut-être la ville de Kerioth en Judée. En dehors du fait qu'il soit le père de Judas, aucune autre information n'est fournie sur la vie, la profession ou le rôle de Jacques dans les événements entourant le ministère de Jésus et la trahison de son fils.",
+          "to": "Jacques, fils d'Alphée, était l'un des douze apôtres choisis par Jésus, comme l'indiquent les listes des apôtres (Matthieu 10:3 ; Marc 3:18 ; Luc 6:15 ; Actes 1:13). Il est parfois appelé « Jacques le Mineur » ou « Jacques le Jeune » pour le distinguer de Jacques, fils de Zébédée. Il ne doit pas non plus être confondu avec Jacques, le père de l'apôtre Jude (Luc 6:16). Au-delà de son inclusion dans les listes des apôtres, la Bible ne fournit aucune information supplémentaire sur ses antécédents, son ministère ou son destin. Son père, Alphée, est aussi nommé comme le père de Lévi (Marc 2:14), mais aucun autre détail n'est donné à son sujet. En tant que l'un des Douze, Jacques a été témoin du ministère, des enseignements, de la mort et de la résurrection de Jésus, et a joué un rôle dans la diffusion précoce du message de l'Évangile."
+        }
+      }
+    },
+    {
+      "uniqueName": "James@Luk.6.16-Act",
+      "language": "en",
+      "reason": "James the father of Judas (Luk.6.16) carried the texts of the apostle James son of Alphaeus.",
+      "fields": {
+        "description": {
+          "from": "Apostle living at the time of the New Testament",
+          "to": "Man living at the time of the New Testament"
+        },
+        "brief": {
+          "from": "Son of Alphaeus, one of the Twelve Apostles",
+          "to": "Father of the apostle Judas (not Iscariot)"
+        },
+        "shortDescription": {
+          "from": "James, the son of Alphaeus, was one of the Twelve Apostles chosen by Jesus.",
+          "to": "James was the father of Judas, one of the Twelve Apostles, who is not Judas Iscariot (Luk.6.16; Act.1.13)."
+        },
+        "articleHtml": {
+          "from": "James, the son of Alphaeus, was one of the Twelve Apostles chosen by Jesus, as recorded in Luke 6:15 and Acts 1:13. He is sometimes referred to as \"James the Less\" or \"James the Younger\" to distinguish him from James, the son of Zebedee. Beyond his inclusion in the lists of the apostles, the Bible provides no further information about his background, ministry, or fate. His father, Alphaeus, is mentioned only in reference to James, and no other details are given about him. As one of the Twelve, James would have been a witness to Jesus' ministry, teachings, death, and resurrection, and would have played a role in the early spread of the gospel message.",
+          "to": "James is mentioned in the New Testament only as the father of Judas, one of the Twelve Apostles (Luke 6:16; Acts 1:13). This Judas, also called Thaddaeus or Lebbaeus (Matthew 10:3; Mark 3:18), is called \"Judas (not Iscariot)\" in John 14:22. He must not be confused with Judas Iscariot, the son of Simon (John 6:71), nor James himself with the apostles James the son of Alphaeus and James the son of Zebedee. The Greek text reads only \"Judas of James\"; some translations render it \"brother of James\", but most understand it as \"son of James\". Apart from being the father of Judas, the Bible gives no information about his life."
+        }
+      }
+    },
+    {
+      "uniqueName": "James@Luk.6.16-Act",
+      "language": "fr",
+      "reason": "Jacques, père de Jude (Luc 6.16), portait les textes de l'apôtre Jacques, fils d'Alphée.",
+      "fields": {
+        "description": {
+          "from": "Apôtre vivant à l'époque du Nouveau Testament",
+          "to": "Homme vivant à l'époque du Nouveau Testament"
+        },
+        "brief": {
+          "from": "Fils d'Alphée, l'un des douze apôtres",
+          "to": "Père de l'apôtre Jude (non l'Iscariot)"
+        },
+        "shortDescription": {
+          "from": "Jacques, fils d'Alphée, était l'un des douze apôtres choisis par Jésus.",
+          "to": "Jacques était le père de Jude, l'un des douze apôtres, qui n'est pas Judas Iscariot (Luc 6:16 ; Actes 1:13)."
+        },
+        "articleHtml": {
+          "from": "Jacques, fils d'Alphée, était l'un des douze apôtres choisis par Jésus, comme enregistré dans Luc 6:15 et Actes 1:13. Il est parfois appelé \"Jacques le Mineur\" ou \"Jacques le Jeune\" pour le distinguer de Jacques, fils de Zébédée. Au-delà de son inclusion dans les listes des apôtres, la Bible ne fournit aucune information supplémentaire sur ses antécédents, son ministère ou son destin. Son père, Alphée, n'est mentionné qu'en référence à Jacques, et aucun autre détail n'est donné à son sujet. En tant que l'un des Douze, Jacques a été témoin du ministère, des enseignements, de la mort et de la résurrection de Jésus, et a joué un rôle dans la diffusion précoce du message de l'Évangile.",
+          "to": "Jacques n'est mentionné dans le Nouveau Testament que comme le père de Jude (Judas), l'un des douze apôtres (Luc 6:16 ; Actes 1:13). Ce Jude, aussi appelé Thaddée ou Lebbée (Matthieu 10:3 ; Marc 3:18), est désigné comme « Jude, non pas l'Iscariot » en Jean 14:22. Il ne faut pas le confondre avec Judas Iscariot, fils de Simon (Jean 6:71), ni confondre Jacques lui-même avec les apôtres Jacques, fils d'Alphée, et Jacques, fils de Zébédée. Le texte grec dit seulement « Judas de Jacques » ; certaines traductions comprennent « frère de Jacques », mais la plupart lisent « fils de Jacques ». En dehors du fait qu'il est le père de Jude, la Bible ne donne aucune information sur sa vie."
+        }
+      }
     }
   ],
   "removedRefs": [
@@ -541,6 +625,11 @@
       "uniqueName": "Judas@Mat.10.4-Act",
       "ref": "Jhn.14.22",
       "reason": "“Judas, not Iscariot” is Judas son of James; the word Iscariot tied the verse to the traitor too."
+    },
+    {
+      "uniqueName": "James@Mat.10.3-Act",
+      "ref": "Luk.6.16",
+      "reason": "James son of Alphaeus is named at Luk.6.15; the James of Luk.6.16 is the father of Judas (James@Luk.6.16-Act)."
     }
   ]
 }
