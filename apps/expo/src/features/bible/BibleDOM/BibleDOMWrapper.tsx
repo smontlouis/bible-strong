@@ -65,7 +65,11 @@ import type { ResolvedPassageMediaChapter } from '../passageMedia'
 import type { BookIntroductionView } from '~features/bookIntroduction/bookIntroductionView'
 import useConnection from '~helpers/useConnection'
 import { getOriginalBookTitle } from '~helpers/originalBookTitles'
-import { getReadingBookName, translateForReading } from '~helpers/readingLanguage'
+import {
+  getReadingBookName,
+  getVersionTextLanguage,
+  translateForReading,
+} from '~helpers/readingLanguage'
 import { subscribeToHardwareBackPress } from '~helpers/hardwareBackPress'
 import type { ReaderIntentHandler, ReaderPageSignal } from '../readerIntent/types'
 import type { BibleDOMPaint } from '../sharedBibleDOMPaint'
@@ -156,6 +160,14 @@ const decodePageSignal = (value: unknown): ReaderPageSignal | undefined => {
       return undefined
   }
 }
+
+const getTextLanguages = (versionIds: string[]) =>
+  Object.fromEntries(
+    versionIds.flatMap(versionId => {
+      const language = getVersionTextLanguage(versionId)
+      return language ? [[versionId, language]] : []
+    })
+  )
 
 const DOM_WEBVIEW_BACKGROUND_COLOR = 'transparent'
 const DOM_WEBVIEW_INITIAL_SCRIPT =
@@ -495,6 +507,7 @@ export const BibleDOMWrapper = ({
       passages: t('bible.passageMedia.sections.passages'),
       chapterResources: t('bible.passageMedia.sections.chapterResources'),
     },
+    textLanguages: getTextLanguages([version, ...parallelVerses.map(column => column.id)]),
     // The frame of the text speaks the version's language (the app's for Hebrew, Greek, Latin)
     chapterOpening: {
       bookName: getReadingBookName(book, version),
