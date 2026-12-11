@@ -20,6 +20,7 @@ import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
 import WorkspaceSidebar from './WorkspaceSidebar'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
+import NewsMessagePeek from '~features/news/NewsMessagePeek'
 import { TabContextProvider } from './context/TabContext'
 import { radii } from '~common/ui/surfaces'
 import {
@@ -284,9 +285,10 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         {/* With the sidebar hidden, the small audio player floats where it would be. */}
         {isWide && !sidebarVisible && (
           <Box
-            className="absolute z-20"
+            className="absolute z-20 gap-[8px]"
             style={{ left: 12, bottom: 12 + insets.bottom, width: FLOATING_MINI_PLAYER_WIDTH }}
           >
+            <NewsMessagePeek floating />
             <BibleAudioMiniPlayer variant="card" />
           </Box>
         )}

@@ -1,0 +1,23 @@
+.news-markdown {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.news-markdown > :first-child,
+.news-markdown > div > :first-child {
+  margin-top: 0;
+}
+.news-markdown > :last-child,
+.news-markdown > div > :last-child {
+  margin-bottom: 0;
+}
+/* An update's sections (Nouveautés, Corrections) read as small titles. */
+.news-markdown h3 {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.65;
+  margin: 1.1em 0 0.4em;
+}
+.news-markdown a {
+  text-decoration: none;
+  font-weight: 500;
+}

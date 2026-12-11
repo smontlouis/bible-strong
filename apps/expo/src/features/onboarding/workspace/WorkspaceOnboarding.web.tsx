@@ -1,8 +1,8 @@
 import { AnimatePresence } from 'motion/react'
 import { usePathname, useRouter } from 'expo-router'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai/react'
-import { useEffect, useRef, useState } from 'react'
-import { useDispatch, useStore } from 'react-redux'
+import { useEffect, useState } from 'react'
+import { useStore } from 'react-redux'
 
 import { getIncomingLinkAtLoad } from '~features/app-switcher/IncomingLinkGate'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
@@ -14,7 +14,6 @@ import {
   strobiTrialRequestedAtom,
 } from '~features/onboarding/atom'
 import { isOnboardingForced } from '~helpers/runtimeConfig'
-import { saveAllLogsAsSeen } from '~redux/modules/user'
 import type { RootState } from '~redux/modules/reducer'
 
 import { decideWorkspaceOnboarding, isExistingUser } from './decideWorkspaceOnboarding'
@@ -41,7 +40,6 @@ export default function WorkspaceOnboarding() {
   const strobiTrialRequested = useAtomValue(strobiTrialRequestedAtom)
   const setOnboardingFinished = useSetAtom(onboardingFinishedAtom)
   const store = useStore<RootState>()
-  const dispatch = useDispatch()
   const router = useRouter()
   const pathname = usePathname()
   const wide = useResponsiveWorkspace()
@@ -57,8 +55,6 @@ export default function WorkspaceOnboarding() {
           tourStatus,
         })
   )
-  // A story played again from the help keeps the device's changelog as it was.
-  const firstStory = useRef(!completed && !decision.markCompleted)
 
   useEffect(() => {
     if (decision.markCompleted) setCompleted(true)
@@ -78,12 +74,6 @@ export default function WorkspaceOnboarding() {
     setCompleted(true)
     // A reader who asked to try Strobi is led to sign in by `StrobiTrialHandoff`, with Strobi.
     setOnboardingFinished(true)
-    if (firstStory.current) {
-      firstStory.current = false
-      // A new reader has nothing to catch up on: the story told the app.
-      const { data, isLoading } = store.getState().user.changelog
-      if (!isLoading && data.length) dispatch(saveAllLogsAsSeen(data))
-    }
     setTourStatus('pending')
     setView(wide ? 'tour' : 'none')
     if (end === 'signIn' && !strobiTrialRequested) router.push('/login')

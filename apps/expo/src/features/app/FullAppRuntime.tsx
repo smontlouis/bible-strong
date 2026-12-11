@@ -14,7 +14,7 @@ import { RootSiblingParent } from 'react-native-root-siblings'
 import { useKeepAwake } from 'expo-keep-awake'
 import { PortalProvider } from 'react-native-teleport'
 
-import ChangelogModal from '~common/Changelog'
+import NewsRuntime from '~features/news/NewsRuntime'
 import ColorChangeModal from '~common/ColorChangeModal'
 import ColorPickerModal from '~common/ColorPickerModal'
 import InitHooks from '~common/InitHooks'
@@ -81,7 +81,7 @@ const DeferredModals = () => {
 
   return (
     <>
-      <ChangelogModal />
+      <NewsRuntime />
       <OnBoardingModal />
       <StrobiTrialHandoff />
       <UnifiedTagsModal />

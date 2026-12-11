@@ -4,7 +4,7 @@ import { resolveUniverseColors } from '~themes/universeColors'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { useStoreReviewing } from '~helpers/storeReviewing'
 import { Image } from 'expo-image'
-import { useAtomValue, useSetAtom } from 'jotai/react'
+import { useAtomValue } from 'jotai/react'
 import { premiumStatusAtom } from '~features/premium/premiumStatus'
 import { usePremiumVisible } from '~features/premium/premiumVisibility'
 import BetaChip from '~features/study-assistant/BetaChip'
@@ -38,7 +38,7 @@ import { nukeApp } from '~helpers/nukeApp'
 import { FACEBOOK_URL, X_URL } from '~helpers/socialLinks'
 import useLanguage from '~helpers/useLanguage'
 import useLogin from '~helpers/useLogin'
-import { changelogModalAtom } from '~state/app'
+import { useUnseenNews } from '~features/news/useNews'
 import type { Theme as AppTheme } from '~themes'
 import { useTheme } from '~themes/ThemeProvider'
 import app from '../../../package.json'
@@ -103,7 +103,7 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
   const deleteAccountModalRef = useRef<SheetRef>(null)
   const contactDeveloperRef = useRef<SheetRef>(null)
   const appUpdate = useAppUpdateCheck()
-  const openChangelogModal = useSetAtom(changelogModalAtom)
+  const unseenNews = useUnseenNews()
   const { hasUpdates } = useAvailableUpdatesIndicator()
 
   const lang = useLanguage()
@@ -314,10 +314,14 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
 
         <ListSection title={t('settings.help')}>
           <ListRow
-            onPress={() => openChangelogModal(true)}
-            icon={<FeatherIcon name="terminal" size={18} color="quint" />}
-            iconTint="quint"
-            label={t('Changelog')}
+            route="News"
+            icon={<FeatherIcon name="star" size={18} color="success" />}
+            iconTint="success"
+            badge={unseenNews.length > 0}
+            label={t('news.title')}
+            description={
+              unseenNews.length ? t('news.unseen', { count: unseenNews.length }) : undefined
+            }
           />
           <ListRow
             route="FAQ"

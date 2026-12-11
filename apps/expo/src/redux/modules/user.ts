@@ -1,5 +1,5 @@
 import { normalizeInlineCommentaries } from '~features/commentaries/inlineCommentarySelection'
-import { AnyAction, createSlice, PayloadAction, ThunkAction } from '@reduxjs/toolkit'
+import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import type { JSONValue } from 'expo/build/dom/dom.types'
 import { getDefaultStore } from 'jotai/vanilla'
 import { Appearance } from 'react-native'
@@ -16,7 +16,6 @@ import {
   TagsObj,
 } from '~common/types'
 import type { FireAuthProfile } from '~helpers/FireAuth'
-import { collection, firebaseDb, getDocs, limit, orderBy, query, where } from '~helpers/firebase'
 import { getNoteTitle } from '~helpers/getNoteTitle'
 import { getDefaultBibleVersion } from '~helpers/languageUtils'
 import type { StrongBibleVersionId } from '~helpers/strongBiblePublications'
@@ -32,7 +31,6 @@ import {
   pickStoredThemeColors,
   type StoredThemeColors,
 } from '~themes/themePalette'
-import type { RootState } from '../store'
 import { COMPARE_SELECTION_VERSION, normalizeCompareSelection } from '../compareSelectionMigration'
 
 // Import action creators from sub-modules
@@ -1578,34 +1576,4 @@ export const EMAIL_VERIFIED = verifyEmail.type
 export const RECEIVE_LIVE_UPDATES = receiveLiveUpdates.type
 export const RECEIVE_SUBCOLLECTION_UPDATES = receiveSubcollectionUpdates.type
 export const IMPORT_DATA = importData.type
-export const GET_CHANGELOG = 'user/GET_CHANGELOG'
-
-// Changelog thunk
-export function getChangelog(): ThunkAction<Promise<void>, RootState, undefined, AnyAction> {
-  return async (dispatch, getState) => {
-    dispatch({ type: GET_CHANGELOG })
-    const lastChangelog = getState().user.changelog.lastSeen.toString()
-    const changelogQuery = query(
-      collection(firebaseDb, 'changelog'),
-      where('date', '>', lastChangelog),
-      orderBy('date', 'desc'),
-      limit(20)
-    )
-
-    try {
-      const querySnapshot = await getDocs(changelogQuery)
-
-      const changelog: ChangelogItem[] = []
-      querySnapshot.forEach((document: { data: () => unknown }) => {
-        changelog.push(document.data() as ChangelogItem)
-      })
-
-      dispatch(addChangelog(changelog))
-    } catch (e) {
-      console.log(e)
-      dispatch(getChangelogFail())
-    }
-  }
-}
-
 export default userSlice.reducer

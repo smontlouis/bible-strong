@@ -36,6 +36,7 @@ import {
   type TabGroup,
 } from '~state/tabs'
 import EditGroupModal from './BottomTabBar/EditGroupModal'
+import NewsMessagePeek from '~features/news/NewsMessagePeek'
 import GroupActionsPopover from '~features/app-switcher/BottomTabBar/GroupActionsPopover'
 import ViewGroupsModal from './BottomTabBar/ViewGroupsModal'
 import TabIcon, { tabIconColorConfig } from './utils/getIconByTabType'
@@ -463,6 +464,7 @@ const WorkspaceSidebar = ({
                 </Text>
               </TouchableBox>
             </HStack>
+            <NewsMessagePeek style={{ marginTop: 4 }} />
             <BibleAudioMiniPlayer variant="card" className="mt-[4px]" />
             <Box className="mt-[4px]">
               <SidebarAccountCard openSettings={openMenu} onNavigate={onNavigate} />
