@@ -13,7 +13,7 @@ import { useAssistantAccessible } from '~features/study-assistant/assistantConfi
 import { memo, useRef, type ComponentPropsWithRef as UIComponentProps } from 'react'
 import { supportsOfflineCopies } from '~desktop/isDesktop'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, Platform } from 'react-native'
+import { Platform } from 'react-native'
 import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import { twMerge } from '~common/ui/classNames'
 
@@ -32,6 +32,7 @@ import Text from '~common/ui/Text'
 import UserAvatar from '~common/ui/UserAvatar'
 import DeleteAccountModal from '~features/profile/components/DeleteAccountModal'
 import { useAvailableUpdatesIndicator } from '~features/resources/useAvailableUpdates'
+import AppUpdateRow from './AppUpdateRow'
 import { useAppUpdateCheck } from './useAppUpdateCheck'
 import extractFirstName from '~helpers/extractFirstName'
 import { nukeApp } from '~helpers/nukeApp'
@@ -296,20 +297,7 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
               label={t('Gestion des téléchargements')}
             />
           )}
-          {appUpdate && (
-            <ListRow
-              onPress={appUpdate.check}
-              icon={
-                appUpdate.isChecking ? (
-                  <ActivityIndicator size="small" color={theme.colors.grey} />
-                ) : (
-                  <FeatherIcon name="refresh-cw" size={18} color="grey" />
-                )
-              }
-              label={t('app.checkForUpdates')}
-              hasChevron={false}
-            />
-          )}
+          {appUpdate && <AppUpdateRow appUpdate={appUpdate} />}
         </ListSection>
 
         <ListSection title={t('settings.help')}>
