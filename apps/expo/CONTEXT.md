@@ -36,6 +36,8 @@ two versifications are converted through `org` (ADR-0120).
 
 **Relation endpoint** — An openable study object that can participate in a Relation, such as a verse, Note, Study, Strong entry, or external link.
 
+**User item** — One study object of the reader's own (Note, Word annotation, Study, link, Highlights laid down together, Bookmark) seen in one read-only shape, keyed as its Relation endpoint; built from the store to find the reader's material by passage or by words, never stored.
+
 **Study** — A rich-text document authored by the user and connected to their wider study material.
 
 **Reading plan** — An ordered program of Bible readings, meditations, media, or teaching units.
