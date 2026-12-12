@@ -25,15 +25,110 @@ const chaptersOf = (book: number) =>
   Array.from({ length: books[book - 1].Chapitres }, (_, index) => chapterKey(book, index + 1))
 
 /**
- * The order a faithful reader went through the Bible: the Gospels and letters first, then back
- * to the ones loved most, then further on.
+ * How much of each book the faithful reader has read, from 0 to 1. A few short books are whole;
+ * most are read in part, the Gospels and letters more than the Law and the Prophets.
  */
-const READING_ORDER = [
-  [41, 43, 48, 49, 50, 59, 62, 63, 64, 65, 57, 45, 1],
-  [43, 41, 49, 50, 59],
-  [40, 42, 44, 19, 20, 46, 51, 58, 60, 66, 2, 6, 8, 32],
-  [47, 52, 53, 54, 55, 56, 61, 5, 9, 10, 18, 23, 27, 21, 3, 4, 7, 11, 12, 24, 26],
-].flatMap(part => part.flatMap(chaptersOf))
+const SHARE_READ: Record<number, number> = {
+  1: 0.7,
+  2: 0.45,
+  3: 0.1,
+  4: 0.2,
+  5: 0.3,
+  6: 0.5,
+  7: 0.35,
+  8: 1,
+  9: 0.45,
+  10: 0.35,
+  11: 0.3,
+  12: 0.2,
+  13: 0.15,
+  14: 0.15,
+  15: 0.3,
+  16: 0.4,
+  17: 0.5,
+  18: 0.25,
+  19: 0.6,
+  20: 0.55,
+  21: 0.4,
+  22: 0.3,
+  23: 0.35,
+  24: 0.2,
+  25: 0.4,
+  26: 0.15,
+  27: 0.5,
+  28: 0.25,
+  29: 0.3,
+  30: 0.4,
+  31: 1,
+  32: 1,
+  33: 0.3,
+  34: 0.4,
+  35: 0.3,
+  36: 0.3,
+  37: 0.4,
+  38: 0.25,
+  39: 0.5,
+  40: 0.8,
+  41: 1,
+  42: 0.75,
+  43: 1,
+  44: 0.6,
+  45: 0.85,
+  46: 0.6,
+  47: 0.4,
+  48: 0.7,
+  49: 0.85,
+  50: 1,
+  51: 0.75,
+  52: 0.6,
+  53: 0.4,
+  54: 0.5,
+  55: 0.5,
+  56: 0.4,
+  57: 1,
+  58: 0.45,
+  59: 1,
+  60: 0.6,
+  61: 0.35,
+  62: 1,
+  63: 1,
+  64: 0.5,
+  65: 1,
+  66: 0.3,
+}
+
+/**
+ * The order a faithful reader went through the Bible: in runs of a few chapters, here and there,
+ * as one reads along a plan, a sermon or a curiosity. Each book gives the share above in runs;
+ * the runs are then mixed. John, Mark and some Psalms come back for a second reading.
+ */
+const readingOrder = () => {
+  const random = seeded(1190)
+  const runs: string[][] = []
+  for (const [book, share] of Object.entries(SHARE_READ)) {
+    const chapters = chaptersOf(Number(book))
+    let run: string[] = []
+    let reading = false
+    for (const chapter of chapters) {
+      // A run goes on more often than it starts: chapters come in stretches, not one by one.
+      reading = share >= 1 || random() < (reading ? 0.85 : share * 0.5)
+      if (reading) run.push(chapter)
+      if (run.length && (!reading || run.length >= 3 + Math.floor(random() * 6))) {
+        runs.push(run)
+        run = []
+      }
+    }
+    if (run.length) runs.push(run)
+  }
+  runs.push(chaptersOf(43).slice(0, 12), chaptersOf(41), chaptersOf(19).slice(22, 34))
+  for (let index = runs.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1))
+    ;[runs[index], runs[other]] = [runs[other], runs[index]]
+  }
+  return runs.flat()
+}
+
+const READING_ORDER = readingOrder()
 
 /** The days of a long history, ending with the days just before today, oldest first. */
 const longHistory = (today: string, recent: FakeDay[], random: () => number) => {
@@ -79,8 +174,9 @@ const toDocs = (days: (FakeDay & { date: string })[]) => {
   for (const day of days) {
     const doc = (docs[day.date.slice(0, 4)] ??= { days: {}, chapters: {} })
     if (day.other) doc.days[day.date] = { ...doc.days[day.date], [day.other]: true }
-    for (let read = 0; read < day.chapters && next < queue.length; read++) {
-      const key = queue[next++]
+    for (let read = 0; read < day.chapters; read++) {
+      // Once the whole order is read, the reader starts it again: the recent days never run dry.
+      const key = queue[next++ % queue.length]
       doc.chapters[key] = { ...doc.chapters[key], [day.date]: true }
       doc.days[day.date] = { ...doc.days[day.date], read: true }
     }
