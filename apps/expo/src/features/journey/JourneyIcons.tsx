@@ -1,8 +1,13 @@
-import Svg, { Path } from 'react-native-svg'
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Stop } from 'react-native-svg'
+
+import Box from '~common/ui/Box'
+import { FeatherIcon } from '~common/ui/Icon'
 
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 
+import { METAL_COLORS } from './badgeMetals'
+import type { BadgeRank, StepFamilyId } from './steps'
 import type { LampStatus } from './streak'
 
 /**
@@ -58,47 +63,201 @@ export const OilVialIcon = ({ full, size = 26 }: { full: boolean; size?: number 
   )
 }
 
+const LAMP_PATHS = [
+  'M12 2.5c1.7 2.1 2.6 3.6 2.6 4.9A2.6 2.6 0 0 1 12 10a2.6 2.6 0 0 1-2.6-2.6c0-1.3.9-2.8 2.6-4.9z',
+  'M4.5 13.5h15l-1.7 3.4a3 3 0 0 1-2.7 1.6H8.9a3 3 0 0 1-2.7-1.6z',
+  'M19.5 13.5l2-2M12 10.6v2.9M9 21h6',
+]
+
+/** The symbol struck on each family's badge. */
+const FAMILY_GLYPHS: Record<Exclude<StepFamilyId, 'persevere'>, string> = {
+  read: 'book-open',
+  keep: 'bookmark',
+  build: 'feather',
+  deepen: 'search',
+  meditate: 'sun',
+  meet: 'users',
+}
+
+const Glyph = ({ family, size, color }: { family: StepFamilyId; size: number; color: string }) =>
+  family === 'persevere' ? (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      {LAMP_PATHS.map(d => (
+        <Path
+          key={d}
+          d={d}
+          stroke={color}
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
+    </Svg>
+  ) : (
+    <FeatherIcon
+      name={FAMILY_GLYPHS[family] as 'book-open'}
+      size={size}
+      color={color}
+      style={{ lineHeight: size }}
+    />
+  )
+
 /**
- * The cairn of a family of steps (Jos 4): one stone per tier, the widest at the bottom, the stones
- * laid in the accent, the last one full, those to come barely drawn.
+ * The laurel round a crowned badge: two branches rising from its foot along both sides, open at
+ * the top, with leaves in pairs on either side of the stem.
  */
-export const Cairn = ({
-  total,
-  laid,
-  width = 44,
-  stoneHeight = 7,
-  gap = 2,
+const LAUREL_RADIUS = 43
+const polar = (degrees: number, radius: number) => {
+  const angle = (degrees * Math.PI) / 180
+  return { x: 50 + radius * Math.cos(angle), y: 48 + radius * Math.sin(angle) }
+}
+const LAUREL_STEMS = [-1, 1].map(side => {
+  const from = polar(90 + side * 24, LAUREL_RADIUS)
+  const to = polar(90 + side * 140, LAUREL_RADIUS)
+  return `M${from.x} ${from.y}A${LAUREL_RADIUS} ${LAUREL_RADIUS} 0 0 ${side === 1 ? 1 : 0} ${to.x} ${to.y}`
+})
+const LAUREL = [-1, 1].flatMap(side =>
+  Array.from({ length: 6 }, (_, index) =>
+    [-1, 1].map(face => {
+      const degrees = 90 + side * (34 + index * 21)
+      const { x, y } = polar(degrees, LAUREL_RADIUS + face * 3.4)
+      // Along the branch, its tip turned up and away from the stem.
+      const rotate = degrees + side * 90 - side * face * 32
+      return { key: `${side}-${index}-${face}`, cx: x, cy: y, rotate }
+    })
+  ).flat()
+)
+
+/**
+ * A family's badge: a medal struck with its symbol, whose metal says the rank (bronze, silver,
+ * gold, then the crown with its laurel) and whose stripes count the tiers earned in that metal.
+ * Before its first tier the medal is grey, ringed by the way to that tier.
+ */
+export const StepBadge = ({
+  family,
+  rank,
+  progress = 0,
+  size = 72,
 }: {
-  total: number
-  laid: number
-  width?: number
-  stoneHeight?: number
-  gap?: number
+  family: StepFamilyId
+  rank?: BadgeRank
+  /** Locked badges only: how far the first tier is, from 0 to 1. */
+  progress?: number
+  size?: number
 }) => {
   const theme = useTheme()
-  const { primary, default: ink } = theme.colors
-  const height = total * stoneHeight + (total - 1) * gap
+  const height = (size * 112) / 100
+  const glyph = size * 0.3
+  if (!rank) {
+    const faint = colorWithOpacity(theme.colors.default, 0.07) ?? theme.colors.border
+    const ink = colorWithOpacity(theme.colors.default, 0.3) ?? theme.colors.grey
+    const circumference = 2 * Math.PI * 44
+    return (
+      <Box style={{ width: size, height }}>
+        <Svg width={size} height={height} viewBox="0 0 100 112">
+          <Circle cx={50} cy={48} r={44} stroke={faint} strokeWidth={4} fill="none" />
+          {progress > 0 && (
+            <Circle
+              cx={50}
+              cy={48}
+              r={44}
+              stroke={theme.colors.primary}
+              strokeWidth={4}
+              strokeLinecap="round"
+              fill="none"
+              strokeDasharray={`${circumference * Math.min(progress, 1)} ${circumference}`}
+              transform="rotate(-90 50 48)"
+            />
+          )}
+          <Circle cx={50} cy={48} r={36} fill={faint} />
+        </Svg>
+        <Box
+          className="absolute items-center justify-center"
+          style={{ left: 0, right: 0, top: (size * 48) / 100 - glyph / 2, height: glyph }}
+        >
+          <Glyph family={family} size={glyph} color={ink} />
+        </Box>
+      </Box>
+    )
+  }
+  const metal = METAL_COLORS[rank.metal]
+  const crowned = rank.metal === 'crown'
+  const outer = crowned ? 34 : 40
+  const inner = outer - 8
+  const ring = `badge-ring-${rank.metal}`
+  const face = `badge-face-${rank.metal}`
+  const pipWidth = 9
+  const pipGap = 4
+  const pipsWidth = rank.pips * pipWidth + (rank.pips - 1) * pipGap
   return (
-    <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-      {Array.from({ length: total }, (_, index) => {
-        const stoneWidth = width * (1 - index * (0.62 / Math.max(total - 1, 1)))
-        const x = (width - stoneWidth) / 2
-        const y = height - (index + 1) * stoneHeight - index * gap
-        const r = stoneHeight / 2
-        const fill =
-          index < laid
-            ? index === laid - 1
-              ? primary
-              : (colorWithOpacity(primary, 0.55) ?? primary)
-            : (colorWithOpacity(ink, 0.08) ?? ink)
-        return (
-          <Path
-            key={index}
-            d={`M${x + r} ${y}h${stoneWidth - 2 * r}a${r} ${r} 0 0 1 0 ${stoneHeight}h${-(stoneWidth - 2 * r)}a${r} ${r} 0 0 1 0 ${-stoneHeight}z`}
-            fill={fill}
-          />
-        )
-      })}
-    </Svg>
+    <Box style={{ width: size, height }}>
+      <Svg width={size} height={height} viewBox="0 0 100 112">
+        <Defs>
+          <LinearGradient id={ring} x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={metal.light} />
+            <Stop offset="0.55" stopColor={metal.mid} />
+            <Stop offset="1" stopColor={metal.dark} />
+          </LinearGradient>
+          <LinearGradient id={face} x1="1" y1="1" x2="0" y2="0">
+            <Stop offset="0" stopColor={metal.light} />
+            <Stop offset="1" stopColor={metal.mid} />
+          </LinearGradient>
+        </Defs>
+        {crowned &&
+          LAUREL_STEMS.map(d => (
+            <Path key={d} d={d} stroke={metal.dark} strokeWidth={1.6} fill="none" />
+          ))}
+        {crowned &&
+          LAUREL.map(leaf => (
+            <Ellipse
+              key={leaf.key}
+              cx={leaf.cx}
+              cy={leaf.cy}
+              rx={4.6}
+              ry={2.1}
+              fill={metal.dark}
+              transform={`rotate(${leaf.rotate} ${leaf.cx} ${leaf.cy})`}
+            />
+          ))}
+        <Circle cx={50} cy={48} r={outer} fill={`url(#${ring})`} />
+        <Circle
+          cx={50}
+          cy={48}
+          r={inner}
+          fill={`url(#${face})`}
+          stroke={metal.dark}
+          strokeOpacity={0.45}
+          strokeWidth={1.2}
+        />
+        {!crowned && (
+          <G>
+            {Array.from({ length: rank.pips }, (_, index) => {
+              const x = 50 - pipsWidth / 2 + index * (pipWidth + pipGap)
+              return (
+                <Path
+                  key={index}
+                  d={`M${x} 99l${pipWidth / 2} 5l${pipWidth / 2} -5`}
+                  stroke={
+                    index < rank.pip
+                      ? metal.dark
+                      : (colorWithOpacity(metal.dark, 0.25) ?? metal.dark)
+                  }
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              )
+            })}
+          </G>
+        )}
+      </Svg>
+      <Box
+        className="absolute items-center justify-center"
+        style={{ left: 0, right: 0, top: (size * 48) / 100 - glyph / 2, height: glyph }}
+      >
+        <Glyph family={family} size={glyph} color={metal.ink} />
+      </Box>
+    </Box>
   )
 }

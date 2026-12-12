@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next'
 
 import verseToReference from '~helpers/verseToReference'
 
+import { METAL_COLORS } from './badgeMetals'
 import type { JourneyCelebration } from './journey'
 import type { StepItem } from './steps'
 
@@ -73,12 +74,20 @@ export const journeyCelebrationView = (celebration: JourneyCelebration, t: TFunc
         title: t('journey.celebration.reserve'),
         detail: t('journey.celebration.reserveDetail'),
       }
-    case 'step':
+    case 'step': {
+      const { rank } = celebration
+      const metal = t(`journey.badge.${rank.metal}`)
+      const family = t('journey.steps.families.read.name')
+      const { light, mid, dark } = METAL_COLORS[rank.metal]
       return {
-        title: t('journey.celebration.step', {
-          tier: t('journey.steps.families.read.tier', { count: celebration.threshold }),
-        }),
-        detail: t('journey.celebration.stepDetail'),
+        // A new metal is named; a stripe within the same metal says so.
+        title:
+          rank.pip === 1
+            ? t('journey.celebration.badgeMetal', { family, metal })
+            : t('journey.celebration.badgeStripe', { family }),
+        detail: t('journey.steps.families.read.tier', { count: celebration.threshold }),
+        medal: { light, mid, dark },
       }
+    }
   }
 }

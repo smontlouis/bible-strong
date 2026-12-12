@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Pressable } from 'react-native'
 
@@ -7,20 +8,45 @@ import { FeatherIcon } from '~common/ui/Icon'
 import ListSection from '~common/ui/ListSection'
 import Text from '~common/ui/Text'
 
-import { Cairn } from './JourneyIcons'
+import { StepBadge } from './JourneyIcons'
 import { formatJourneyDate, stepItemLabel } from './journeyFormat'
-import type { StepFamily, StepFamilyId, StepTarget } from './steps'
+import {
+  badgeRank,
+  familyRank,
+  type BadgeRank,
+  type StepFamily,
+  type StepFamilyId,
+  type StepTarget,
+} from './steps'
 
-const tierName = (
-  family: StepFamily,
-  threshold: number,
-  t: (key: string, options?: object) => string
-) => t(`journey.steps.families.${family.id}.tier`, { count: threshold })
+const ROMAN = ['I', 'II', 'III']
+
+const tierName = (family: StepFamily, threshold: number, t: TFunction) =>
+  t(`journey.steps.families.${family.id}.tier`, { count: threshold })
+
+/** « Argent II », « Couronne », or « À débloquer » before the first tier. */
+export const rankName = (rank: BadgeRank | undefined, t: TFunction) => {
+  if (!rank) return t('journey.badge.locked')
+  const metal = t(`journey.badge.${rank.metal}`)
+  return rank.metal === 'crown' ? metal : `${metal} ${ROMAN[rank.pip - 1] ?? rank.pip}`
+}
+
+/** How far the next tier is, from the last one reached: 0 to 1, and 1 once all are reached. */
+const progressOf = (family: StepFamily) => {
+  if (family.next === undefined) return 1
+  const previous = family.reached[0]?.threshold ?? 0
+  return Math.min(1, Math.max(0, (family.count - previous) / Math.max(family.next - previous, 1)))
+}
+
+const ProgressBar = ({ progress }: { progress: number }) => (
+  <Box className="h-[5px] w-full rounded-full overflow-hidden bg-opacity5">
+    <Box className="h-[5px] rounded-full bg-primary" style={{ width: `${progress * 100}%` }} />
+  </Box>
+)
 
 /**
- * « Étapes »: a cairn per verb of the study (Jos 4:6-7). Each stone is a dated tier, and each
- * tier opens what laid it: the chapter, the verse of the note, the card. The stones to come are
- * barely drawn: no grid of empty boxes to fill.
+ * « Étapes » as badges: one per verb of the study, which rises in rank as its tiers are reached,
+ * bronze, silver, gold, then the crown. Seven badges that grow, not a wall of trophies.
  */
 export const StepsList = ({
   families,
@@ -35,61 +61,52 @@ export const StepsList = ({
       <Text className="text-[14px] leading-[20px] text-grey px-[4px] mb-[4px]">
         {t('journey.steps.intro')}
       </Text>
-      {families.map(family => {
-        const last = family.reached[0]
-        return (
-          <Card key={family.id}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => onSelect(family.id)}
-              style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-            >
-              <HStack className="items-center gap-[14px] px-[14px] py-[12px]">
-                <Box className="w-[44px] h-[60px] items-center justify-end">
-                  <Cairn total={family.thresholds.length} laid={family.reached.length} />
-                </Box>
-                <VStack className="flex-1 min-w-0 gap-[3px]">
-                  <HStack className="items-baseline justify-between gap-[8px]">
-                    <Text className="text-[16px] font-semibold">
-                      {t(`journey.steps.families.${family.id}.name`)}
-                    </Text>
-                    <Text className="text-[12px] text-grey">
-                      {t('journey.steps.stones', {
-                        laid: family.reached.length,
-                        total: family.thresholds.length,
-                      })}
-                    </Text>
-                  </HStack>
-                  <Text className="text-[13px] leading-[18px] text-link" numberOfLines={2}>
-                    {last
-                      ? t('journey.steps.last', {
-                          tier: tierName(family, last.threshold, t),
-                          item: stepItemLabel(last.item, t),
-                          date: formatJourneyDate(last.date, i18n.language),
-                        })
-                      : t('journey.steps.none')}
+      <HStack className="flex-wrap justify-between" style={{ rowGap: 10 }}>
+        {families.map(family => {
+          const rank = familyRank(family)
+          const progress = progressOf(family)
+          return (
+            <Card key={family.id} style={{ width: '48.5%' }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${t(`journey.steps.families.${family.id}.name`)}, ${rankName(rank, t)}`}
+                onPress={() => onSelect(family.id)}
+                style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+              >
+                <VStack className="items-center gap-[6px] px-[12px] pt-[16px] pb-[14px]">
+                  <StepBadge family={family.id} rank={rank} progress={progress} size={76} />
+                  <Text className="text-[16px] font-semibold mt-[2px]">
+                    {t(`journey.steps.families.${family.id}.name`)}
                   </Text>
-                  {family.next !== undefined && (
-                    <Text className="text-[12px] leading-[16px] text-grey">
-                      {t('journey.steps.next', {
-                        tier: tierName(family, family.next, t),
-                        count: family.count,
-                        threshold: family.next,
-                      })}
+                  <Text className={`text-[13px] ${rank ? 'text-default' : 'text-grey'}`}>
+                    {rankName(rank, t)}
+                  </Text>
+                  {family.next !== undefined ? (
+                    <VStack className="w-full gap-[4px] mt-[4px]">
+                      <ProgressBar progress={progress} />
+                      <Text
+                        className="text-[11px] text-grey text-center"
+                        style={{ fontVariant: ['tabular-nums'] }}
+                      >
+                        {`${family.count.toLocaleString(i18n.language)} / ${family.next.toLocaleString(i18n.language)}`}
+                      </Text>
+                    </VStack>
+                  ) : (
+                    <Text className="text-[11px] text-grey mt-[4px]">
+                      {t('journey.steps.allReached')}
                     </Text>
                   )}
                 </VStack>
-                <FeatherIcon name="chevron-right" size={18} color="grey" />
-              </HStack>
-            </Pressable>
-          </Card>
-        )
-      })}
+              </Pressable>
+            </Card>
+          )
+        })}
+      </HStack>
     </VStack>
   )
 }
 
-/** One family: its cairn, how far to the next stone, and the dated way already walked. */
+/** One badge: its rank, how far the next tier is, and every tier with its date and what won it. */
 export const StepFamilyDetail = ({
   family,
   onOpen,
@@ -98,21 +115,14 @@ export const StepFamilyDetail = ({
   onOpen: (target: StepTarget) => void
 }) => {
   const { t, i18n } = useTranslation()
-  const previous = family.reached[0]?.threshold ?? 0
-  const progress =
-    family.next !== undefined
-      ? Math.min(1, (family.count - previous) / Math.max(family.next - previous, 1))
-      : 1
+  const rank = familyRank(family)
+  const progress = progressOf(family)
+  const reachedAt = new Map(family.reached.map(tier => [tier.threshold, tier]))
   return (
     <VStack className="gap-[24px]">
-      <Card className="items-center gap-[12px] px-[20px] py-[24px]">
-        <Cairn
-          total={family.thresholds.length}
-          laid={family.reached.length}
-          width={64}
-          stoneHeight={10}
-          gap={3}
-        />
+      <Card className="items-center gap-[10px] px-[20px] py-[24px]">
+        <StepBadge family={family.id} rank={rank} progress={progress} size={132} />
+        <Text className="text-[15px] font-semibold">{rankName(rank, t)}</Text>
         <VStack className="items-center">
           <Text className="text-[34px] font-bold" style={{ fontVariant: ['tabular-nums'] }}>
             {family.count.toLocaleString(i18n.language)}
@@ -121,65 +131,57 @@ export const StepFamilyDetail = ({
             {t(`journey.steps.families.${family.id}.unit`, { count: family.count })}
           </Text>
         </VStack>
-        <Text className="text-[14px] text-grey">
-          {t('journey.steps.stonesLaid', {
-            laid: family.reached.length,
-            total: family.thresholds.length,
-          })}
-        </Text>
         {family.next !== undefined && (
-          <VStack className="w-full gap-[6px]">
-            <Box className="h-[6px] rounded-full overflow-hidden bg-opacity5">
-              <Box
-                className="h-[6px] rounded-full bg-primary"
-                style={{ width: `${progress * 100}%` }}
-              />
-            </Box>
+          <VStack className="w-full gap-[6px] mt-[6px]">
+            <ProgressBar progress={progress} />
             <Text className="text-[12px] text-grey text-center">
-              {t('journey.steps.nextStone', { tier: tierName(family, family.next, t) })}
+              {t('journey.steps.nextTier', { tier: tierName(family, family.next, t) })}
             </Text>
           </VStack>
         )}
       </Card>
-      {family.reached.length > 0 ? (
-        <ListSection
-          title={t('journey.steps.walked')}
-          separatorInset={80}
-          className="mx-[0px] mb-[0px]"
-        >
-          {family.reached.map(tier => (
+      <ListSection
+        title={t('journey.steps.tiers')}
+        separatorInset={66}
+        className="mx-[0px] mb-[0px]"
+      >
+        {family.thresholds.map((threshold, index) => {
+          const tier = reachedAt.get(threshold)
+          const tierRank = badgeRank(index, family.thresholds.length)
+          return (
             <Pressable
-              key={tier.threshold}
-              accessibilityRole={tier.target ? 'button' : undefined}
-              disabled={!tier.target}
-              onPress={() => tier.target && onOpen(tier.target)}
+              key={threshold}
+              accessibilityRole={tier?.target ? 'button' : undefined}
+              disabled={!tier?.target}
+              onPress={() => tier?.target && onOpen(tier.target)}
               style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
             >
-              <HStack className="items-center gap-[14px] px-[14px] py-[12px]">
-                <Box className="min-w-[52px] items-center rounded-full bg-light-primary py-[6px] px-[8px]">
-                  <Text className="text-[13px] font-semibold text-link">
-                    {tier.threshold.toLocaleString(i18n.language)}
-                  </Text>
-                </Box>
+              <HStack className="items-center gap-[12px] px-[14px] py-[10px]">
+                <StepBadge family={family.id} rank={tier ? tierRank : undefined} size={40} />
                 <VStack className="flex-1 min-w-0 gap-[2px]">
-                  <Text className="text-[15px]" numberOfLines={2}>
-                    {stepItemLabel(tier.item, t)}
-                  </Text>
-                  <Text className="text-[12px] text-grey">
-                    {t('journey.steps.on', { date: formatJourneyDate(tier.date, i18n.language) })}
-                  </Text>
+                  <HStack className="items-baseline gap-[8px]">
+                    <Text className={`text-[15px] font-semibold ${tier ? '' : 'text-grey'}`}>
+                      {tierName(family, threshold, t)}
+                    </Text>
+                    <Text className="text-[12px] text-grey">{rankName(tierRank, t)}</Text>
+                  </HStack>
+                  {tier ? (
+                    <Text className="text-[13px] text-grey" numberOfLines={2}>
+                      {t('journey.steps.reachedWith', {
+                        item: stepItemLabel(tier.item, t),
+                        date: formatJourneyDate(tier.date, i18n.language),
+                      })}
+                    </Text>
+                  ) : (
+                    <Text className="text-[13px] text-grey">{t('journey.steps.upcoming')}</Text>
+                  )}
                 </VStack>
-                {tier.target && <FeatherIcon name="chevron-right" size={16} color="grey" />}
+                {tier?.target && <FeatherIcon name="chevron-right" size={16} color="grey" />}
               </HStack>
             </Pressable>
-          ))}
-        </ListSection>
-      ) : (
-        <Text className="text-[14px] text-grey px-[4px]">{t('journey.steps.noneYet')}</Text>
-      )}
-      <Text className="text-[14px] leading-[22px] text-grey text-center italic px-[4px]">
-        {t('journey.steps.quote')}
-      </Text>
+          )
+        })}
+      </ListSection>
     </VStack>
   )
 }

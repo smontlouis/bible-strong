@@ -229,3 +229,34 @@ export const computeStepFamilies = ({
     family('meet', fake.meet.count, fake.meet.reached),
   ]
 }
+
+/** The metal of a badge: bronze, silver and gold share the first tiers, the crown is the last. */
+export type BadgeMetal = 'bronze' | 'silver' | 'gold' | 'crown'
+
+/**
+ * The rank a family's badge wears once its tier `index` (from 0) of `total` is reached. The last
+ * tier is always the crown; the tiers before it are shared between bronze, silver and gold, the
+ * earlier metals taking the extra tier. `pip` counts the stripes earned in that metal, out of
+ * `pips`, like the stripes of a rank.
+ */
+export const badgeRank = (index: number, total: number) => {
+  if (index >= total - 1) return { metal: 'crown' as BadgeMetal, pip: 1, pips: 1 }
+  const before = total - 1
+  const sizes = [0, 1, 2].map(slot => Math.floor(before / 3) + (slot < before % 3 ? 1 : 0))
+  const metals: BadgeMetal[] = ['bronze', 'silver', 'gold']
+  let start = 0
+  for (let slot = 0; slot < 3; slot++) {
+    if (index < start + sizes[slot])
+      return { metal: metals[slot], pip: index - start + 1, pips: sizes[slot] }
+    start += sizes[slot]
+  }
+  return { metal: 'gold' as BadgeMetal, pip: sizes[2], pips: sizes[2] }
+}
+
+export type BadgeRank = ReturnType<typeof badgeRank>
+
+/** The rank a family wears now, or undefined while its first tier is still ahead. */
+export const familyRank = (family: StepFamily) =>
+  family.reached.length > 0
+    ? badgeRank(family.reached.length - 1, family.thresholds.length)
+    : undefined
