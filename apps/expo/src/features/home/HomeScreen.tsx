@@ -35,6 +35,8 @@ import { HOME_MAX_WIDTH, HomeLayout } from './homeLayout'
 import './homeStyles'
 import ProfileStats from '~features/profile/components/ProfileStats'
 import HomeStrobiExperiences from '~features/strobi-experiences/HomeStrobiExperiences'
+import { HomeJourneyTile } from '~features/journey/JourneyEntries'
+import { useJourneyPrototypeEnabled } from '~features/journey/useJourney'
 
 /** Width of the column that stays in place beside the scrolling one on a large Web window. */
 const HOME_SIDE_WIDTH = 440
@@ -70,6 +72,9 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
   const page = useWidePage(HOME_SIDE_WIDTH + HOME_MAX_WIDTH)
   const [sideHeight, setSideHeight] = useState(0)
   const split = inWorkspace && page.wide
+  // « Mon parcours » (prototype, development builds only) takes the album's tile: the album is
+  // one of its tabs.
+  const journeyEnabled = useJourneyPrototypeEnabled()
   // Same clearance as HomeHeader: its greeting starts below the sidebar button.
   const headerClearance = useWorkspaceHeaderInset() ? WORKSPACE_SIDEBAR_BUTTON_HEIGHT : 20
   const sideStays = sideHeight > 0 && sideHeight <= page.height
@@ -93,7 +98,7 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
       <HomeToday />
       <HomeSectionTitle title={t('home.myLibrary')} />
       <ProfileStats home />
-      <HomeCardCollection />
+      {journeyEnabled ? <HomeJourneyTile /> : <HomeCardCollection />}
       <LoginPrompt className="mt-[12px]" />
     </>
   )

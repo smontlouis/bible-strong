@@ -59,8 +59,10 @@ const rowsOf = <Item,>(items: Item[], size: number) =>
  * clay ground with only the book where their character is met, a riddle to solve while reading.
  * A collected card opens large. Its menu sorts the album by the cards found last, turns the
  * cards off, or empties the collection to find them all again.
+ * Embedded as the « Cartes » tab of « Mon parcours », the page's header gives way to the tab's:
+ * the album keeps its filter button and its menu above the cards.
  */
-const CardCollectionScreen = () => {
+const CardCollectionScreen = ({ embedded = false }: { embedded?: boolean }) => {
   const { t, i18n } = useTranslation()
   const theme = useTheme()
   const router = useRouter()
@@ -131,6 +133,11 @@ const CardCollectionScreen = () => {
     if (confirmed) dispatch(resetCards())
   }
 
+  const resetFilters = () => {
+    setFilter('all')
+    setOrder('bible')
+  }
+
   const filters: FiltersHeaderItem[] = [
     {
       key: 'show',
@@ -162,53 +169,65 @@ const CardCollectionScreen = () => {
     },
   ]
 
-  const header = (
+  const menu = (
+    <MenuView
+      accessibilityLabel={t('collection.menu')}
+      actions={[
+        { id: 'disable', title: t('collection.disable'), image: 'xmark.circle' },
+        {
+          id: 'reset',
+          title: t('collection.reset'),
+          image: 'trash',
+          attributes: { destructive: true, disabled: collectedCount === 0 },
+        },
+      ]}
+      onPressAction={({ nativeEvent }) => {
+        switch (nativeEvent.event) {
+          case 'disable':
+            void turnOff()
+            break
+          case 'reset':
+            void reset()
+            break
+        }
+      }}
+    >
+      {/* Close to the filter button, whose own margin it takes back; the same edge as before. */}
+      <Box className="flex-row items-center justify-center h-[54px] w-[36px] -ml-[10px] mr-[9px]">
+        <FeatherIcon name="more-vertical" size={18} />
+      </Box>
+    </MenuView>
+  )
+
+  const header = embedded ? (
+    <HStack className="items-center justify-end">
+      <FiltersHeader
+        buttonOnly
+        title={t('collection.title')}
+        filters={filters}
+        onReset={resetFilters}
+      />
+      {menu}
+    </HStack>
+  ) : (
     <FiltersHeader
       hasBackButton
       title={t('collection.title')}
       filters={filters}
-      onReset={() => {
-        setFilter('all')
-        setOrder('bible')
-      }}
-      actions={
-        <MenuView
-          accessibilityLabel={t('collection.menu')}
-          actions={[
-            { id: 'disable', title: t('collection.disable'), image: 'xmark.circle' },
-            {
-              id: 'reset',
-              title: t('collection.reset'),
-              image: 'trash',
-              attributes: { destructive: true, disabled: collectedCount === 0 },
-            },
-          ]}
-          onPressAction={({ nativeEvent }) => {
-            switch (nativeEvent.event) {
-              case 'disable':
-                void turnOff()
-                break
-              case 'reset':
-                void reset()
-                break
-            }
-          }}
-        >
-          {/* Close to the filter button, whose own margin it takes back; the same edge as before. */}
-          <Box className="flex-row items-center justify-center h-[54px] w-[36px] -ml-[10px] mr-[9px]">
-            <FeatherIcon name="more-vertical" size={18} />
-          </Box>
-        </MenuView>
-      }
+      onReset={resetFilters}
+      actions={menu}
     />
   )
 
+  // The tab of « Mon parcours » already sits in a page.
+  const Page = embedded ? Box : Container
+
   if (!album) {
     return (
-      <Container>
+      <Page className="flex-1">
         {header}
         <Loading message={t('Chargement...')} />
-      </Container>
+      </Page>
     )
   }
 
@@ -256,7 +275,7 @@ const CardCollectionScreen = () => {
   }))
 
   return (
-    <Container>
+    <Page className="flex-1">
       {header}
       <SectionList
         onLayout={event => setPageWidth(event.nativeEvent.layout.width)}
@@ -328,7 +347,7 @@ const CardCollectionScreen = () => {
           onClose={() => setOpened(undefined)}
         />
       )}
-    </Container>
+    </Page>
   )
 }
 

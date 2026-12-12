@@ -33,6 +33,9 @@ import { PrimitiveAtom } from 'jotai/vanilla'
 import { useTranslation } from 'react-i18next'
 import { getChapterNewCards } from '~features/entity-cards/chapterCards'
 import { useCardCollectionEnabled } from '~features/entity-cards/useCardCollectionEnabled'
+import { chapterKey } from '~features/journey/activity'
+import { useJourneyReading } from '~features/journey/useJourney'
+import { journeyCelebrationView } from '~features/journey/journeyFormat'
 import { useCardCatalog } from '~features/lexique/entityCardManifest'
 import { useEntityPortraitCatalog } from '~features/lexique/entityPortraitManifest'
 import {
@@ -1292,6 +1295,26 @@ const BibleViewer = ({
     })
   }, [book.Numero, chapter, isPassageLoaded, verse, version])
 
+  // « Mon parcours » (prototype, development builds only): a chapter shown on screen counts as
+  // read today, where the reading journal will ask for its coverage and time; what it changes
+  // (the lamp lit, a day caught up, a step) is said once at its foot.
+  const journeyReading = useJourneyReading()
+  useEffect(() => {
+    if (!journeyReading.enabled || !isViewerOnScreen || isIntroduction || !isPassageLoaded) return
+    journeyReading.readChapter(book.Numero, chapter)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    journeyReading.enabled,
+    isViewerOnScreen,
+    isIntroduction,
+    isPassageLoaded,
+    book.Numero,
+    chapter,
+  ])
+  const journeyCelebration = journeyReading.enabled
+    ? journeyReading.celebrations[chapterKey(book.Numero, chapter)]
+    : undefined
+
   // A Book introduction is recorded once its page shows, as an entry of its own (ADR-0121).
   const isIntroductionShown = isIntroduction && bookIntroductionView?.status === 'ready'
   useEffect(() => {
@@ -1764,6 +1787,7 @@ const BibleViewer = ({
     chapterEntitiesLoaded,
     chapterEntityPortraits,
     chapterNewCards,
+    journeyCelebration: journeyCelebration && journeyCelebrationView(journeyCelebration, t),
     focusStudy,
     focusStudyTranslations,
     chapterIntroduction: introTarget ? t('chapterIntro.button') : undefined,
