@@ -3573,15 +3573,11 @@
   "journey.bible.finishedBooks": "{{count}} book finished",
   "journey.bible.finishedBooks_plural": "{{count}} books finished",
   "journey.bible.wholeBible": "Whole Bible {{percent}}%",
-  "journey.bible.old": "Old Testament",
-  "journey.bible.new": "New Testament",
   "journey.bible.oldTitle": "Old Testament",
   "journey.bible.newTitle": "New Testament",
   "journey.bible.bookLabel": "{{book}}, {{count}} of {{total}} chapters read",
   "journey.bible.chapterRead": "Chapter {{chapter}}, read on {{date}}",
   "journey.bible.chapterUnread": "Chapter {{chapter}}, not read yet",
-  "journey.bible.legendUnread": "To read",
-  "journey.bible.legendRead": "Read",
   "journey.steps.intro": "Each badge rises through nine levels as you study: three in bronze, three in silver, three in gold. Each level keeps its date and what earned it.",
   "journey.steps.flip": "Tap the badge to turn it over",
   "journey.steps.allReached": "Every tier reached",
@@ -3677,6 +3673,5 @@
   "journey.prototype.scenarios.beginner": "New reader",
   "journey.prototype.scenarios.catchUp": "A day to catch up",
   "journey.prototype.scenarios.out": "Lamp out",
-  "journey.streak.outTitle": "Lamp out",
-  "journey.bible.hint": "Tap a book to see its chapters and open one."
+  "journey.streak.outTitle": "Lamp out"
 }

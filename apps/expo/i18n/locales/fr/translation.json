@@ -3601,15 +3601,11 @@
   "journey.bible.finishedBooks": "{{count}} livre achevé",
   "journey.bible.finishedBooks_plural": "{{count}} livres achevés",
   "journey.bible.wholeBible": "Bible entière {{percent}} %",
-  "journey.bible.old": "Ancien Testament",
-  "journey.bible.new": "Nouveau Testament",
   "journey.bible.oldTitle": "Ancien Testament",
   "journey.bible.newTitle": "Nouveau Testament",
   "journey.bible.bookLabel": "{{book}}, {{count}} chapitres lus sur {{total}}",
   "journey.bible.chapterRead": "Chapitre {{chapter}}, lu le {{date}}",
   "journey.bible.chapterUnread": "Chapitre {{chapter}}, pas encore lu",
-  "journey.bible.legendUnread": "À lire",
-  "journey.bible.legendRead": "Lu",
   "journey.steps.intro": "Chaque badge monte de niveau au fil de votre étude : trois en bronze, trois en argent, trois en or. Chaque niveau garde sa date et ce qui l'a débloqué.",
   "journey.steps.flip": "Touchez le badge pour le retourner",
   "journey.steps.allReached": "Tous les paliers atteints",
@@ -3705,6 +3701,5 @@
   "journey.prototype.scenarios.beginner": "Nouveau lecteur",
   "journey.prototype.scenarios.catchUp": "Un jour à rattraper",
   "journey.prototype.scenarios.out": "Lampe éteinte",
-  "journey.streak.outTitle": "Lampe éteinte",
-  "journey.bible.hint": "Touchez un livre pour voir ses chapitres et en ouvrir un."
+  "journey.streak.outTitle": "Lampe éteinte"
 }

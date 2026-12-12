@@ -20,13 +20,13 @@ import { BIBLE_CHAPTERS } from './steps'
 
 const BIBLE = (books as readonly Book[]).filter(book => book.Numero <= 66)
 const TOTAL = BIBLE_CHAPTERS
-const CELL = 9
+const CELL = 11
 const CELL_GAP = 2
 /** The column of the book's short name, wide enough for « 1Chr » or « Titus ». */
 const LABEL_WIDTH = 38
 /** The name's line: one line of squares and the gap under it, so names of stuck books never touch. */
 const LABEL_LINE = CELL + CELL_GAP
-/** A chapter square is a mark, drawn at half the radius of a mark for its 9 points. */
+/** A chapter square is a mark, drawn at half the radius of a mark. */
 const CELL_RADIUS = radii.mark / 2
 
 type Testament = 'old' | 'new'
@@ -150,7 +150,7 @@ const BibleMapTab = ({
                             {/* The name sits on the first line of squares, as tall as one line plus its gap. */}
                             <Box style={{ width: LABEL_WIDTH, height: CELL }}>
                               <Text
-                                className={`text-[10px] font-semibold ${readCount === book.Chapitres ? 'text-default' : 'text-grey'}`}
+                                className={`text-[12px] font-semibold ${readCount === book.Chapitres ? 'text-default' : 'text-grey'}`}
                                 style={{
                                   position: 'absolute',
                                   left: 0,
@@ -227,27 +227,6 @@ const BibleMapTab = ({
             </Fragment>
           )
         })}
-        <HStack className="gap-[14px] px-[4px] items-center">
-          {[
-            { color: unread, label: t('journey.bible.legendUnread') },
-            { color: theme.colors.primary, label: t('journey.bible.legendRead') },
-          ].map(item => (
-            <HStack key={item.label} className="items-center gap-[6px]">
-              <Box
-                style={{
-                  width: CELL,
-                  height: CELL,
-                  borderRadius: CELL_RADIUS,
-                  backgroundColor: item.color,
-                }}
-              />
-              <Text className="text-[12px] text-grey">{item.label}</Text>
-            </HStack>
-          ))}
-        </HStack>
-        <Text className="text-[13px] leading-[18px] text-grey px-[4px]">
-          {t('journey.bible.hint')}
-        </Text>
       </VStack>
     </VStack>
   )
