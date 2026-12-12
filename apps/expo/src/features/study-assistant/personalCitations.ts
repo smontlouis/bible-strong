@@ -28,12 +28,21 @@ export function personalItemKeyFromLink(href: string): string | undefined {
   }
 }
 
-/** Points each `pN` citation at its item; one the question did not send keeps only its words. */
+// A number the model wrote without a link, `(p8)`, `[p8]` or `(p2, p5)`: it means nothing to the
+// reader.
+const BARE = / ?[([]p\d+(?:\s*[,;]\s*p\d+)*[)\]](?!\()/g
+
+/**
+ * Points each `pN` citation at its item; one the question did not send keeps only its words, and
+ * a bare number is dropped.
+ */
 export const resolvePersonalCitations = (text: string, refs: readonly PersonalCitationRef[]) =>
-  text.replace(NUMBERED, (_, words: string, id: string) => {
-    const ref = refs.find(item => item.id === id)
-    return ref ? `[${words}](${personalItemLink(ref.key)})` : words
-  })
+  text
+    .replace(NUMBERED, (_, words: string, id: string) => {
+      const ref = refs.find(item => item.id === id)
+      return ref ? `[${words}](${personalItemLink(ref.key)})` : words
+    })
+    .replace(BARE, '')
 
 /**
  * The words of every citation of the reader's own data, for the conversation's memory: the

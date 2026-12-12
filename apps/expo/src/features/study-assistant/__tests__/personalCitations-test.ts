@@ -15,6 +15,15 @@ describe('personal citations', () => {
     )
   })
 
+  it('drops a number written without a link', () => {
+    expect(
+      resolvePersonalCitations(
+        'puis kabash pour assujettir la terre (p8). Voir [p2] et (p3, p4) ; (p.8) reste.',
+        []
+      )
+    ).toBe('puis kabash pour assujettir la terre. Voir et ; (p.8) reste.')
+  })
+
   it('reads the item back from its link, and nothing else', () => {
     expect(personalItemKeyFromLink(personalItemLink('note:43-3-16/43-3-17'))).toBe(
       'note:43-3-16/43-3-17'
