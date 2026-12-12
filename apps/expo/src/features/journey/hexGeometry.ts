@@ -1,8 +1,7 @@
 /**
  * The shape of a badge of « Étapes »: a hexagon standing on a point, its corners rounded like a
  * card's, in a box of 120 by 150 units. The picture runs to the edge, a fine outline sits inside it;
- * the chevrons sit under the bottom point, the stars of a gold badge over the top one, the laurel
- * of the ninth level along the lower sides.
+ * the chevrons sit under the bottom point, the laurel of the ninth level along the lower sides.
  */
 
 export const VIEW = { width: 120, height: 150 }
@@ -57,32 +56,15 @@ export const hexPath = (cx: number, cy: number, r: number, round = r * 0.16) => 
 /** The width of a hexagon of radius `r` standing on a point. */
 export const hexWidth = (r: number) => r * SQRT3
 
+/** The distance between two chevrons, from tip to tip: 9 units wide each, 5 apart. */
+const CHEVRON_PITCH = 14
+
 /** The chevrons of a level within its metal: three slots under the bottom point. */
 export const CHEVRONS = [-1, 0, 1].map(slot => {
-  const x = CENTER.x + slot * 11
+  // Apart by a little more than their round ends, so each chevron reads on its own.
+  const x = CENTER.x + slot * CHEVRON_PITCH
   const y = CENTER.y + OUTER + 9
   return `M${x - 4.5} ${y - 2.5}l4.5 4.5l4.5 -4.5`
-})
-
-/** A five-pointed star of outer radius `r` at (x, y), as an SVG path. */
-const star = (x: number, y: number, r: number) => {
-  const points = Array.from({ length: 10 }, (_, index) => {
-    const radius = index % 2 === 0 ? r : r * 0.45
-    const angle = ((-90 + index * 36) * Math.PI) / 180
-    return `${(x + radius * Math.cos(angle)).toFixed(2)} ${(y + radius * Math.sin(angle)).toFixed(2)}`
-  })
-  return `M${points.join('L')}Z`
-}
-
-/** The stars that ring the top of a gold badge, one more for each level of gold. */
-export const STARS = [0, -1, 1].map(slot => {
-  const angle = ((-90 + slot * 24) * Math.PI) / 180
-  const radius = OUTER + 6
-  return star(
-    CENTER.x + radius * Math.cos(angle),
-    CENTER.y + radius * Math.sin(angle),
-    slot === 0 ? 5 : 4
-  )
 })
 
 /** The laurel of the ninth level: two branches rising along the lower sides, open at the top. */

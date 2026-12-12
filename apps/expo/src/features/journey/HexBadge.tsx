@@ -25,7 +25,6 @@ import {
   LAUREL_LEAVES,
   LAUREL_STEMS,
   OUTER,
-  STARS,
   VIEW,
   hexPath,
   hexWidth,
@@ -78,7 +77,7 @@ export const FamilyGlyph = ({
 
 /**
  * A badge of « Étapes », still: a hexagon whose picture runs to the edge as on the cards, a fine
- * outline in the metal of its level a little inside it, the chevrons of the level under its point, the stars of gold over it, the laurel of the ninth
+ * outline in the metal of its level a little inside it, the chevrons of the level under its point, the laurel of the ninth
  * level. Before its first level it is grey, ringed by the way to that level. The grids and lists
  * draw this one; the badge that moves and turns over is HexBadgeCard.
  */
@@ -215,11 +214,6 @@ export const HexBadge = ({
               strokeLinejoin="round"
               fill="none"
             />
-          ))}
-        {rank?.metal === 'gold' &&
-          metal &&
-          STARS.slice(0, rank.pip).map(d => (
-            <Path key={d} d={d} fill={metal.mid} stroke={metal.dark} strokeWidth={0.6} />
           ))}
       </Svg>
       {!art && (

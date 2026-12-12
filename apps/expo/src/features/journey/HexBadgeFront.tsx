@@ -31,7 +31,6 @@ import {
   LAUREL_LEAVES,
   LAUREL_STEMS,
   OUTER,
-  STARS,
   VIEW,
   hexPath,
   hexWidth,
@@ -45,13 +44,16 @@ const METAL_FINISH: Record<BadgeMetal, CardFinish> = {
   gold: 'v',
 }
 
+/** How much of the picture's foil shows on a still badge, and how much more once it is turned. */
+const FOIL_AT_REST = 0.18
+const FOIL_TURNED = 0.37
+
 const path = (d: string) => Skia.Path.MakeFromSVGString(d) ?? Skia.Path.Make()
 const OUTER_PATH = path(hexPath(CENTER.x, CENTER.y, OUTER))
 const RING_PATH = path(hexPath(CENTER.x, CENTER.y, RING, RING * 0.15))
 /** The margin between the edge and the outline, where the foil of the metal shines. */
 const MARGIN_PATH = Skia.Path.MakeFromOp(OUTER_PATH, RING_PATH, PathOp.Difference) ?? OUTER_PATH
 const CHEVRON_PATHS = CHEVRONS.map(path)
-const STAR_PATHS = STARS.map(path)
 const STEM_PATHS = LAUREL_STEMS.map(path)
 const LAMP = LAMP_PATHS.map(path)
 const ART_BOX = {
@@ -118,9 +120,9 @@ export const HexBadgeFront = ({
     farthestCorner(glareCenter.get().x, glareCenter.get().y, VIEW.width, VIEW.height)
   )
   const glare = useDerivedValue(() => motion.glare.get() * (rank ? 0.5 : 0.25))
-  // On a badge the picture is the whole face: at rest its foil would cover it in sparkles, so
-  // it only lights up while the badge is turned, and stays light then.
-  const artFoil = useDerivedValue(() => motion.glare.get() * 0.55)
+  // On a badge the picture is the whole face: at full strength its foil would cover it in
+  // sparkles. At rest it shows softly, as on the cards, and grows as the badge is turned.
+  const artFoil = useDerivedValue(() => FOIL_AT_REST + motion.glare.get() * FOIL_TURNED)
   const finish = rank ? METAL_FINISH[rank.metal] : undefined
 
   return (
@@ -252,11 +254,6 @@ export const HexBadgeFront = ({
                   index < rank.pip ? metal.dark : (colorWithOpacity(metal.dark, 0.22) ?? metal.dark)
                 }
               />
-            ))}
-          {rank?.metal === 'gold' &&
-            metal &&
-            STAR_PATHS.slice(0, rank.pip).map((star, index) => (
-              <Path key={index} path={star} color={metal.mid} />
             ))}
         </Group>
       </Group>
