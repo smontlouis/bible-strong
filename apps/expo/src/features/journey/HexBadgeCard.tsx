@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
@@ -138,9 +139,14 @@ export const HexBadgeCard = ({
     .onFinalize(() => {
       touch.set(null)
     })
-  const tap = Gesture.Tap().onEnd(() => {
-    flipped.set(!flipped.get())
-  })
+  // The back is drawn the first time the badge turns, not with every badge opened.
+  const [turned, setTurned] = useState(false)
+  const tap = Gesture.Tap()
+    .runOnJS(true)
+    .onEnd(() => {
+      setTurned(true)
+      flipped.set(!flipped.get())
+    })
 
   const frontStyle = useAnimatedStyle(() => ({
     transform: [{ perspective: 1200 }, { rotateY: `${motion.flip.get()}deg` }],
@@ -162,9 +168,11 @@ export const HexBadgeCard = ({
         <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, frontStyle]}>
           <HexBadgeFront family={family.id} rank={rank} width={width} pad={pad} motion={motion} />
         </Animated.View>
-        <Animated.View style={[{ position: 'absolute', left: pad, top: pad }, backStyle]}>
-          <HexBadgeBack family={family} width={width} />
-        </Animated.View>
+        {turned && (
+          <Animated.View style={[{ position: 'absolute', left: pad, top: pad }, backStyle]}>
+            <HexBadgeBack family={family} width={width} />
+          </Animated.View>
+        )}
       </Box>
     </GestureDetector>
   )

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useWindowDimensions } from 'react-native'
 
 import Box, { HStack, VStack } from '~common/ui/Box'
 import Card from '~common/ui/Card'
@@ -10,6 +11,7 @@ import { useTheme } from '~themes/ThemeProvider'
 
 import { LampIcon, OilVialIcon } from './JourneyIcons'
 import { formatJourneyDate } from './journeyFormat'
+import { MarkShapes } from './MarkShapes'
 import type { Journey } from './journey'
 import { addDays, STREAK_RULES, type DayState } from './streak'
 
@@ -28,7 +30,9 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
   const { primary, default: ink, reverse } = theme.colors
   const year = today.slice(0, 4)
   // The year fits its card: 31 squares a row, as large as the width allows, 8 points at most.
-  const [yearWidth, setYearWidth] = useState(0)
+  // Known from the screen at once, so the year draws in the first pass; the layout corrects it.
+  const window = useWindowDimensions()
+  const [yearWidth, setYearWidth] = useState(Math.min(window.width, 600) - 40 - 28)
   const yearCell = yearWidth
     ? Math.min(8, Math.floor((yearWidth - MONTH_LABEL - 6 - 30 * YEAR_GAP) / 31))
     : 0
@@ -183,7 +187,10 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
         </HStack>
         <Card
           className="p-[14px] gap-[3px]"
-          onLayout={event => setYearWidth(event.nativeEvent.layout.width - 28)}
+          onLayout={event => {
+            const width = event.nativeEvent.layout.width - 28
+            if (Math.abs(width - yearWidth) > 0.5) setYearWidth(width)
+          }}
         >
           {!!yearCell &&
             months.map(month => (
@@ -191,19 +198,19 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
                 <Text className="text-[10px] text-grey" style={{ width: MONTH_LABEL }}>
                   {month.label}
                 </Text>
-                <HStack style={{ gap: YEAR_GAP }}>
-                  {month.cells.map(cell => (
-                    <Box
-                      key={cell.date}
-                      style={{
-                        width: yearCell,
-                        height: yearCell,
-                        borderRadius: radii.mark / 2,
-                        backgroundColor: cell.color,
-                      }}
-                    />
-                  ))}
-                </HStack>
+                {/* The days of the month as one picture, not a view each. */}
+                <MarkShapes
+                  width={month.cells.length * (yearCell + YEAR_GAP) - YEAR_GAP}
+                  height={yearCell}
+                  marks={month.cells.map((cell, index) => ({
+                    x: index * (yearCell + YEAR_GAP),
+                    y: 0,
+                    width: yearCell,
+                    height: yearCell,
+                    radius: radii.mark / 2,
+                    color: cell.color ?? ink,
+                  }))}
+                />
               </HStack>
             ))}
         </Card>

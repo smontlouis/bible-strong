@@ -4,6 +4,7 @@
  * screens read of it. Nothing here is synced or written to the reader's data.
  */
 import { useAtom, useAtomValue } from 'jotai/react'
+import { useMemo } from 'react'
 
 import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 
@@ -79,7 +80,12 @@ export const useJourney = () => {
   const [stored, setState] = useAtom(journeyPrototypeAtom)
   const today = journeyDate()
   const state = todayOf(stored, today)
-  const journey = computeJourney(state.scenario, today, state.readToday)
+  // Computed again only when the scenario, the day or today's chapters change, not on every render.
+  const readKey = state.readToday.join(',')
+  const journey = useMemo(
+    () => computeJourney(state.scenario, today, readKey ? readKey.split(',') : []),
+    [state.scenario, today, readKey]
+  )
 
   return {
     enabled: __DEV__ && state.enabled,

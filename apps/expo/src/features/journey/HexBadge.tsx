@@ -86,7 +86,6 @@ export const HexBadge = ({
   rank,
   progress = 0,
   size = 96,
-  shift = { x: 0, y: 0 },
 }: {
   family: StepFamilyId
   rank?: BadgeRank
@@ -94,8 +93,6 @@ export const HexBadge = ({
   progress?: number
   /** The width of the badge, in points. */
   size?: number
-  /** The depth of the picture, from -1 to 1 on each axis, as the badge turns. */
-  shift?: { x: number; y: number }
 }) => {
   const theme = useTheme()
   const height = (size * VIEW.height) / VIEW.width
@@ -148,33 +145,15 @@ export const HexBadge = ({
 
         <G clipPath="url(#hex-face)">
           {art ? (
-            <>
-              <SvgImage
-                href={art.backdrop}
-                x={ART_BOX.x - shift.x * 3}
-                y={ART_BOX.y - shift.y * 3}
-                width={ART_BOX.width}
-                height={ART_BOX.height}
-                preserveAspectRatio="xMidYMid slice"
-              />
-              <SvgImage
-                href={art.light}
-                x={ART_BOX.x - shift.x}
-                y={ART_BOX.y - shift.y}
-                width={ART_BOX.width}
-                height={ART_BOX.height}
-                preserveAspectRatio="xMidYMid slice"
-                opacity={0.9}
-              />
-              <SvgImage
-                href={art.object}
-                x={ART_BOX.x + shift.x * 3}
-                y={ART_BOX.y + shift.y * 3}
-                width={ART_BOX.width}
-                height={ART_BOX.height}
-                preserveAspectRatio="xMidYMid slice"
-              />
-            </>
+            // The three depths already laid on each other: one small picture, not three.
+            <SvgImage
+              href={art.thumb}
+              x={ART_BOX.x}
+              y={ART_BOX.y}
+              width={ART_BOX.width}
+              height={ART_BOX.height}
+              preserveAspectRatio="xMidYMid slice"
+            />
           ) : (
             <Rect {...ART_BOX} fill={`url(#${artId})`} />
           )}
