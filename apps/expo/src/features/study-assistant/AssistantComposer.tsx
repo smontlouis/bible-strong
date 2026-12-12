@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useKeyboardState } from '~common/KeyboardAwareScrollView'
 import Box, { HStack, TouchableBox } from '~common/ui/Box'
 import { FeatherIcon, MaterialIcon } from '~common/ui/Icon'
+import Button from '~common/ui/Button'
 import Text from '~common/ui/Text'
 import { premiumStatusAtom } from '~features/premium/premiumStatus'
 import { usePremiumVisible } from '~features/premium/premiumVisibility'
@@ -94,25 +95,31 @@ function ContextChip() {
 }
 
 /**
- * Whether the reader's own notes, highlights, studies and links go with the question (Premium,
- * after its own agreement). The first press shows the agreement; the next ones turn it on or off.
+ * Asks once, above the composer of a new conversation, whether Strobi may read the reader's own
+ * notes (Premium, its own agreement, the whole text shown). Set aside, Strobi's settings still
+ * grant it.
  */
-function PersonalDataButton() {
+function PersonalDataOffer() {
   const { t } = useTranslation()
   const { session, personalData } = useAssistantSheet()
-  if (!personalData?.available || session.busy) return null
-  const { on } = personalData
+  if (!personalData?.offer || session.current.messages.length) return null
   return (
-    <TouchableBox
-      accessibilityRole="switch"
-      accessibilityState={{ checked: on }}
-      accessibilityLabel={t('assistant.personal.label')}
-      accessibilityHint={t(on ? 'assistant.personal.on' : 'assistant.personal.off')}
-      onPress={personalData.toggle}
-      className={`${ROUND_BUTTON} ${on ? 'bg-light-primary' : ''}`}
-    >
-      <MaterialIcon name="sticky-note-2" size={18} color={on ? 'primary' : 'grey'} />
-    </TouchableBox>
+    <Box accessibilityRole="summary" className="bg-light-grey mb-2 rounded-[16px] px-4 pb-3 pt-3">
+      <Text accessibilityRole="header" className="text-[15px] font-semibold">
+        {t('assistant.personal.consentTitle')}
+      </Text>
+      <Text className="text-grey mt-1 text-[13px] leading-[18px]">
+        {t('assistant.personal.consentDetail')}
+      </Text>
+      <HStack className="mt-3 items-center justify-end gap-2">
+        <Button small reverse onPress={personalData.dismissOffer}>
+          {t('assistant.consent.decline')}
+        </Button>
+        <Button small onPress={personalData.acceptOffer}>
+          {t('assistant.consent.accept')}
+        </Button>
+      </HStack>
+    </Box>
   )
 }
 
@@ -227,6 +234,7 @@ export default function AssistantComposer() {
       // Above the keyboard there is no home indicator to clear.
       style={{ paddingBottom: keyboardVisible ? 8 : insets.bottom + 4 }}
     >
+      <PersonalDataOffer />
       <QuotaLine />
       <ComposerPrimitive.Root className="border-border bg-reverse rounded-[24px] border px-2 pb-2 pt-1">
         <AssistantComposerInput
@@ -257,7 +265,6 @@ export default function AssistantComposer() {
         <HStack className="items-center justify-between">
           <ContextChip />
           <HStack className="items-center gap-1">
-            <PersonalDataButton />
             <DictationButton />
             {busy ? (
               <ComposerPrimitive.Cancel
