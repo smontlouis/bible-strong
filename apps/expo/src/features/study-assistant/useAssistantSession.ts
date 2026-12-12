@@ -24,6 +24,7 @@ import {
   renameConversation,
   saveConversation,
 } from './conversationRepository'
+import type { PersonalCitationRef } from './personalCitations'
 
 /**
  * Closed for less than this, the assistant reopens on the conversation the reader left: back from
@@ -69,7 +70,10 @@ export function useAssistantSession({
   /** The reader asked for less motion: answers show as they arrive. */
   reduceMotion?: boolean
   /** The reader's own notes for one question, when they let Strobi read them (usePersonalData). */
-  personalContextFor?: (question: string, context: ReadingContext | null) => string | undefined
+  personalContextFor?: (
+    question: string,
+    context: ReadingContext | null
+  ) => { text: string; refs: PersonalCitationRef[] } | undefined
 }) {
   const { t } = useTranslation()
   const [conversations, setConversations] = useState<Conversation[]>([]),
@@ -232,13 +236,13 @@ export function useAssistantSession({
       context: readingContext?.kind ?? 'none',
       turn: base.messages.filter(message => message.role === 'user').length + 1,
     }
-    const personalContext = personalContextFor?.(question, readingContext)
+    const personal = personalContextFor?.(question, readingContext)
     void trackAnalyticsEvent('assistant_question_sent', {
       ...asked,
       pinned: !!base.pinnedContext,
       retry: !!retryOf,
       length: question.length,
-      personal: !!personalContext,
+      personal: !!personal,
     })
     const askedAt = Date.now()
     let failure = ''
@@ -264,7 +268,8 @@ export function useAssistantSession({
       },
       onAction,
       onFollowUps: (messageId, questions) => setFollowUps({ messageId, questions }),
-      personalContext,
+      personalContext: personal?.text,
+      personalRefs: personal?.refs,
     }).finally(() => {
       // A question the reader stopped is not a failure of the service.
       if (failure && failure !== 'assistant.interrupted') {

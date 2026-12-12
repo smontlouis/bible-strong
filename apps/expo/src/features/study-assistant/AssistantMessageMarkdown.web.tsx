@@ -7,6 +7,8 @@ import { responseBibleVersion } from './languagePreferences'
 import remarkBibleLinks from './remarkBibleLinks'
 import PassageLink from './PassageLink.web'
 import SourceCitation from './SourceCitation.web'
+import PersonalCitation from './PersonalCitation.web'
+import { personalItemKeyFromLink, resolvePersonalCitations } from './personalCitations'
 import { prepareMarkdown, safeLink } from './markdown'
 import { messageSegments } from './widgetSegments'
 import './assistant-markdown.css'
@@ -26,9 +28,10 @@ export default function AssistantMessageMarkdown({
   // The primitive reads the whole text part; each instance keeps only its own segment.
   const widgetIds = new Set(widgets.map(widget => widget.id))
   const preprocess = (text: string) => {
-    if (segment === undefined) return prepareMarkdown(text)
+    // A citation of the reader's own data that no item names keeps only its words.
+    if (segment === undefined) return prepareMarkdown(resolvePersonalCitations(text, []))
     const part = messageSegments(text, widgetIds)[segment]
-    return part?.type === 'markdown' ? prepareMarkdown(part.text) : ''
+    return part?.type === 'markdown' ? prepareMarkdown(resolvePersonalCitations(part.text, [])) : ''
   }
   return (
     <StreamdownTextPrimitive
@@ -64,6 +67,8 @@ export default function AssistantMessageMarkdown({
               <span>{children}</span>
             )
           }
+          const itemKey = href ? personalItemKeyFromLink(href) : undefined
+          if (itemKey) return <PersonalCitation itemKey={itemKey}>{children}</PersonalCitation>
           if (href?.startsWith('https://bible-strong.app/assistant-source/'))
             return <span>{children}</span>
           const url = href ? safeLink(href) : undefined

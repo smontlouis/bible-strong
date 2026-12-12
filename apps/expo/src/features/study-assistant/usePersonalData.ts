@@ -70,16 +70,17 @@ export function usePersonalData(account: string | null | undefined, signedIn: bo
       if (!granted) void grant()
       else setOff(on)
     },
-    /** The block for one question, read from the store when it is asked; nothing when off. */
+    /** The block for one question and what its `pN` name, read from the store when it is asked. */
     contextFor: (question: string, context: ReadingContext | null) => {
       if (!on) return undefined
       const state = store.getState()
-      return buildPersonalContext({
+      const built = buildPersonalContext({
         items: buildUserItems(state.user.bible),
         passage: personalPassageOf(context),
         question,
         syncComplete: syncComplete(state.user.sync),
-      })?.text
+      })
+      return built ? { text: built.text, refs: built.refs } : undefined
     },
   }
 }

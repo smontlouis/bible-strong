@@ -2741,6 +2741,7 @@
   "assistant.personal.withdrawDetail": "Strobi will no longer read your notes, highlights, studies and links. You will be asked again if you turn it back on.",
   "assistant.personal.settingsLabel": "Read my notes and studies",
   "assistant.personal.settingsDetail": "With Premium, Strobi can draw on your notes, highlights, studies and links to answer you. A selection is sent with each question while “My notes” is on.",
+  "assistant.personal.missing": "This item no longer exists",
   "strobi.settings.title": "Strobi",
   "strobi.settings.open": "Open Strobi",
   "strobi.settings.remaining": "{{count}} question left today",

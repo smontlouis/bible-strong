@@ -428,3 +428,31 @@ it('declares the personal context only when it sends one', async () => {
   expect(requests[1].clientCapabilities).not.toContain('personal_context')
   expect(requests[1]).not.toHaveProperty('personalContext')
 })
+
+it('points the answer’s citations of the reader’s notes at the notes themselves', async () => {
+  let saved: Conversation | undefined
+  await runConversation({
+    conversation: empty,
+    question: 'Explique',
+    context: null,
+    controller: new AbortController(),
+    isCurrent: () => true,
+    onUpdate: conversation => {
+      saved = conversation
+    },
+    onProgress: () => {},
+    onError: () => {},
+    personalContext: '[p1] Note · Jean 3:16\nLa grâce.',
+    personalRefs: [{ id: 'p1', key: 'note:n1' }],
+    request: async (_input, _signal, emit) => {
+      emit({
+        type: 'delta',
+        text: 'Comme [ta note](https://bible-strong.app/assistant-source/p1) le dit.',
+      })
+      emit({ type: 'done', requestId: 'r', model: 'm', modelCalls: 1, toolCalls: 0 })
+    },
+  })
+  expect(saved?.messages.at(-1)?.text).toBe(
+    'Comme [ta note](https://bible-strong.app/assistant-source/personal/note%3An1) le dit.'
+  )
+})

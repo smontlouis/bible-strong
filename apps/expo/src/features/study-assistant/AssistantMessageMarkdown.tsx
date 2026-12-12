@@ -11,7 +11,8 @@ import { responseBibleVersion } from './languagePreferences'
 import { linkifyBibleReferences, passageOsisFromLink } from './linkifyBibleReferences'
 import { prepareMarkdown, safeLink } from './markdown'
 import { useAssistantMarkdownStyle } from './assistantMarkdownStyle'
-import { withoutPersonalCitations } from './personalCitations'
+import { personalItemKeyFromLink, resolvePersonalCitations } from './personalCitations'
+import { useOpenPersonalItem } from './useOpenPersonalItem'
 
 export default function AssistantMessageMarkdown({
   text,
@@ -27,6 +28,7 @@ export default function AssistantMessageMarkdown({
   const markdownStyle = useAssistantMarkdownStyle()
   const { navigate, showSource } = useAssistantSheet()
   const passageVersion = responseBibleVersion(sources, widgets)
+  const openPersonalItem = useOpenPersonalItem(navigate)
   const openLink = (url: string) => {
     const osis = passageOsisFromLink(url)
     if (osis) {
@@ -36,6 +38,11 @@ export default function AssistantMessageMarkdown({
           ...route,
           params: { ...route.params, ...(passageVersion ? { version: passageVersion } : {}) },
         })
+      return
+    }
+    const itemKey = personalItemKeyFromLink(url)
+    if (itemKey) {
+      openPersonalItem(itemKey)
       return
     }
     const sourceId = sourceIdFromLink(url)
@@ -52,7 +59,7 @@ export default function AssistantMessageMarkdown({
     <StreamdownText
       // Streamdown closes the Markdown still being streamed on a worklet thread, so a
       // half-written link or emphasis never shows its raw syntax.
-      markdown={linkifyBibleReferences(prepareMarkdown(withoutPersonalCitations(text)))}
+      markdown={linkifyBibleReferences(prepareMarkdown(resolvePersonalCitations(text, [])))}
       flavor="github"
       selectable={!streaming}
       md4cFlags={{ latexMath: false }}

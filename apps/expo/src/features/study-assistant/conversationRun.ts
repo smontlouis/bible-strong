@@ -11,6 +11,7 @@ import type {
   AssistantAction,
 } from '@bible-strong/ai-contract/contract'
 import { type Conversation, type LocalMessage, type ReadingContext } from './conversations'
+import { type PersonalCitationRef, resolvePersonalCitations } from './personalCitations'
 const errorKeys: Record<string, string> = {
   SIGN_IN_REQUIRED: 'assistant.signIn',
   BETA_ACCESS_REQUIRED: 'assistant.betaOnly',
@@ -43,6 +44,7 @@ export async function runConversation({
   onAction,
   onFollowUps,
   personalContext,
+  personalRefs = [],
 }: {
   conversation: Conversation
   preferences?: Pick<
@@ -68,6 +70,8 @@ export async function runConversation({
    * reader agreed and the service reads them (ADR-0113 of the service).
    */
   personalContext?: string
+  /** What the `pN` of that block name: the answer's citations are pointed at the items. */
+  personalRefs?: readonly PersonalCitationRef[]
 }) {
   const preferenceSnapshot = { ...preferences }
   const timestamp = Date.now(),
@@ -105,7 +109,7 @@ export async function runConversation({
         m.id === answer.id
           ? {
               ...m,
-              text,
+              text: resolvePersonalCitations(text, personalRefs),
               state,
               routing,
               sources,
