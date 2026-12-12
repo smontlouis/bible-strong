@@ -45,8 +45,8 @@ const METAL_FINISH: Record<BadgeMetal, CardFinish> = {
 }
 
 /** How much of the picture's foil shows on a still badge, and how much more once it is turned. */
-const FOIL_AT_REST = 0.18
-const FOIL_TURNED = 0.37
+const FOIL_AT_REST = 0.3
+const FOIL_TURNED = 0.15
 
 const path = (d: string) => Skia.Path.MakeFromSVGString(d) ?? Skia.Path.Make()
 const OUTER_PATH = path(hexPath(CENTER.x, CENTER.y, OUTER))
