@@ -15,6 +15,7 @@ import useLogin from '~helpers/useLogin'
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 import MusicButton from '~features/bible-audio/ui/MusicButton'
+import { HomeJourneyLamp } from '~features/journey/JourneyEntries'
 import HomeSearch from './HomeSearch'
 
 const AVATAR_SIZE = 44
@@ -69,10 +70,13 @@ const HomeHeader = () => {
           <Box className="flex-[1] min-w-0">
             <HomeSearch />
           </Box>
+          <HomeJourneyLamp />
           <MusicButton placement="bottom" />
         </Box>
       ) : (
         <Box className="flex-row items-center gap-[10px]">
+          {/* The lamp of « Mon parcours » (prototype, development builds only). */}
+          <HomeJourneyLamp size={AVATAR_SIZE} />
           {/* The background music plays anywhere: the home is where a reader starts it. */}
           <MusicButton size={AVATAR_SIZE} placement="bottom" />
           {isLogged && (

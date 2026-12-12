@@ -67,6 +67,7 @@ import { withColorAlpha } from './themeOverlayColor'
 import { getAlignedRowVerseNumber, getScrollTargetVerse } from './verseRenderingModel'
 import { shouldSuppressVerseGestures } from '~helpers/interlinearDisplayMode'
 import ChapterEntities from './ChapterEntities'
+import JourneyCelebration from './JourneyCelebration'
 import FocusVerseStudy from './FocusVerseStudy'
 import ReadingPositionKeeper from './ReadingPositionKeeper'
 import ChapterOpening from './ChapterOpening'
@@ -193,6 +194,7 @@ type Props = Pick<
   | 'chapterEntitiesLoaded'
   | 'chapterEntityPortraits'
   | 'chapterNewCards'
+  | 'journeyCelebration'
   | 'bookIntroduction'
   | 'focusStudy'
   | 'focusStudyTranslations'
@@ -694,6 +696,7 @@ const LoadedBibleContent = ({
   chapterEntitiesLoaded,
   chapterEntityPortraits,
   chapterNewCards,
+  journeyCelebration,
   focusStudy,
   focusStudyTranslations,
   chapterEntityModuleStatus,
@@ -1831,6 +1834,9 @@ const LoadedBibleContent = ({
               void sendReaderIntent({ kind: 'hide-contextual-information' })
             }}
           />
+          {journeyCelebration && !annotationMode && !isContextFocused && (
+            <JourneyCelebration celebration={journeyCelebration} settings={settings} />
+          )}
           {planDayStep && !annotationMode && (
             <PlanDayStepCard
               step={planDayStep}

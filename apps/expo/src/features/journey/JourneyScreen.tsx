@@ -1,0 +1,134 @@
+import { useLocalSearchParams } from 'expo-router'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import Header from '~common/Header'
+import Box from '~common/ui/Box'
+import Container from '~common/ui/Container'
+import { FeatherIcon } from '~common/ui/Icon'
+import { MenuView } from '~common/ui/MenuView'
+import ScrollView from '~common/ui/ScrollView'
+import SegmentedControl from '~common/ui/SegmentedControl'
+import { createPassageTab } from '~features/app-switcher/tabOpenRequest'
+import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
+import CardCollectionScreen from '~features/entity-cards/CardCollectionScreen'
+import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
+
+import BibleMapTab from './BibleMapTab'
+import { JOURNEY_SCENARIOS } from './fakeJourney'
+import { StepFamilyDetail, StepsList } from './StepsTab'
+import type { StepFamilyId, StepTarget } from './steps'
+import StreakTab from './StreakTab'
+import { useJourney } from './useJourney'
+
+export type JourneyTab = 'bible' | 'steps' | 'streak' | 'cards'
+
+const TABS: JourneyTab[] = ['bible', 'steps', 'streak', 'cards']
+
+/**
+ * « Mon parcours » (prototype, development builds only): the way the reader has walked in
+ * Scripture, in four tabs, Ma Bible, Étapes, Série and the album of the cards. It reads a fake
+ * journal (`fakeJourney.ts`) whose scenario the menu changes, plus the chapters opened today.
+ */
+const JourneyScreen = () => {
+  const { t } = useTranslation()
+  const params = useLocalSearchParams<{ tab?: string }>()
+  const openInNewTab = useOpenInNewTab()
+  const version = useDefaultBibleVersion()
+  const { journey, setScenario } = useJourney()
+  const [tab, setTab] = useState<JourneyTab>(
+    TABS.includes(params.tab as JourneyTab) ? (params.tab as JourneyTab) : 'bible'
+  )
+  const [family, setFamily] = useState<StepFamilyId>()
+  const selectedFamily =
+    tab === 'steps' ? journey.families.find(item => item.id === family) : undefined
+
+  const openChapter = (book: number, chapter: number, verse?: number) => {
+    const passage = createPassageTab({
+      tabType: 'bible',
+      version,
+      book,
+      chapter,
+      startVerse: verse ?? 1,
+      endVerse: verse ?? 1,
+      isWholeChapter: !verse,
+    })
+    if (passage) openInNewTab(passage, { autoRedirect: true })
+  }
+
+  const open = (target: StepTarget) => {
+    if (target.kind === 'journey') {
+      setFamily(undefined)
+      setTab(target.tab)
+      return
+    }
+    openChapter(target.book, target.chapter, target.verse)
+  }
+
+  const scenarioMenu = (
+    <MenuView
+      accessibilityLabel={t('journey.prototype.scenario')}
+      actions={JOURNEY_SCENARIOS.map(scenario => ({
+        id: scenario,
+        title: t(`journey.prototype.scenarios.${scenario}`),
+        state: scenario === journey.scenario ? ('on' as const) : undefined,
+      }))}
+      onPressAction={({ nativeEvent }) => {
+        const scenario = JOURNEY_SCENARIOS.find(item => item === nativeEvent.event)
+        if (scenario) setScenario(scenario)
+      }}
+    >
+      <Box className="h-[54px] w-[44px] items-center justify-center">
+        <FeatherIcon name="sliders" size={18} />
+      </Box>
+    </MenuView>
+  )
+
+  return (
+    <Container className="bg-canvas">
+      <Header
+        hasBackButton
+        title={
+          selectedFamily
+            ? t(`journey.steps.families.${selectedFamily.id}.name`)
+            : t('journey.title')
+        }
+        onCustomBackPress={selectedFamily ? () => setFamily(undefined) : undefined}
+        rightComponent={scenarioMenu}
+      />
+      {!selectedFamily && (
+        <Box className="w-full max-w-[600px] self-center px-[20px] pt-[12px] pb-[8px]">
+          <SegmentedControl<JourneyTab>
+            options={TABS.map(value => ({ value, label: t(`journey.tabs.${value}`) }))}
+            value={tab}
+            onChange={setTab}
+          />
+        </Box>
+      )}
+      {tab === 'cards' ? (
+        <Box className="flex-1 w-full max-w-[860px] self-center">
+          <CardCollectionScreen embedded />
+        </Box>
+      ) : (
+        <ScrollView
+          backgroundColor="canvas"
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingTop: 12, paddingBottom: 40 }}
+        >
+          <Box className="w-full max-w-[600px] self-center px-[20px]">
+            {tab === 'bible' && <BibleMapTab journey={journey} onOpenChapter={openChapter} />}
+            {tab === 'steps' &&
+              (selectedFamily ? (
+                <StepFamilyDetail family={selectedFamily} onOpen={open} />
+              ) : (
+                <StepsList families={journey.families} onSelect={setFamily} />
+              ))}
+            {tab === 'streak' && <StreakTab journey={journey} />}
+          </Box>
+        </ScrollView>
+      )}
+    </Container>
+  )
+}
+
+export default JourneyScreen
