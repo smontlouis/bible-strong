@@ -11,6 +11,7 @@ import { responseBibleVersion } from './languagePreferences'
 import { linkifyBibleReferences, passageOsisFromLink } from './linkifyBibleReferences'
 import { prepareMarkdown, safeLink } from './markdown'
 import { useAssistantMarkdownStyle } from './assistantMarkdownStyle'
+import { withoutPersonalCitations } from './personalCitations'
 
 export default function AssistantMessageMarkdown({
   text,
@@ -51,7 +52,7 @@ export default function AssistantMessageMarkdown({
     <StreamdownText
       // Streamdown closes the Markdown still being streamed on a worklet thread, so a
       // half-written link or emphasis never shows its raw syntax.
-      markdown={linkifyBibleReferences(prepareMarkdown(text))}
+      markdown={linkifyBibleReferences(prepareMarkdown(withoutPersonalCitations(text)))}
       flavor="github"
       selectable={!streaming}
       md4cFlags={{ latexMath: false }}

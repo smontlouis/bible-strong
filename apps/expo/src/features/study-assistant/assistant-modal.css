@@ -968,6 +968,12 @@
   background: var(--as-soft);
   color: var(--as-accent);
 }
+/* The reader's own notes go with the questions. */
+.bs-assistant-personal-on {
+  background: var(--as-soft);
+  border-color: transparent;
+  color: var(--as-accent);
+}
 .bs-assistant-dictate-error {
   border-color: #dc2626;
   color: #dc2626;

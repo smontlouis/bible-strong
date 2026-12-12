@@ -1,6 +1,7 @@
 import { widgetMemoryText } from '@bible-strong/ai-contract/contract'
 import type { HistoryMessage } from '@bible-strong/ai-contract/contract'
 import type { Conversation, LocalMessage } from './conversations'
+import { withoutPersonalCitations } from './personalCitations'
 export type MemoryCheckpoint = {
   version: 'memory-2'
   summary: string
@@ -52,9 +53,11 @@ function pairs(messages: LocalMessage[]) {
     const content = `${u.context ? `[Contexte de ce message : ${u.context.detail}]\n` : ''}${u.text}`
     const widgetContext = a.widgets?.map(widgetMemoryText).join('\n') || ''
     const assistantContent = [
-      a.text.replace(
-        /\[([^\]]+)\]\(https:\/\/bible-strong\.app\/assistant-source\/s[1-6]\)/g,
-        '$1'
+      withoutPersonalCitations(
+        a.text.replace(
+          /\[([^\]]+)\]\(https:\/\/bible-strong\.app\/assistant-source\/s[1-6]\)/g,
+          '$1'
+        )
       ),
       widgetContext,
     ]

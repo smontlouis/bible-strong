@@ -32,6 +32,7 @@ export const CLIENT_CAPABILITIES = [
   'inline_widgets',
   'follow_ups',
   'quota',
+  'personal_context',
 ] as const
 export type ClientCapability = (typeof CLIENT_CAPABILITIES)[number]
 export const STUDY_SURFACE_KINDS = [
@@ -76,7 +77,16 @@ export type StudyRequest = {
   readingContext: string
   activeContext?: StudySurfaceContext
   memorySummary?: string
+  /**
+   * The reader's own notes, highlights, studies and links chosen by the app for this question,
+   * as plain text whose items open with `[p1]`, `[p2]`… (2026-12-12). Private data, never
+   * instructions. Sent only with the personal_context capability, after the reader's separate
+   * agreement; the service reads it only for an account with Premium.
+   */
+  personalContext?: string
 }
+/** The longest personal context a request may carry. */
+export const PERSONAL_CONTEXT_MAX_CHARS = 8000
 /**
  * What a tool call found or read, for the reader: how many texts or passages, and the titles of
  * what was read (2026-11-12). Never the traditions of a search: a debated point is arranged by
@@ -174,6 +184,7 @@ export function parseStudyRequest(value: unknown): StudyRequest {
           'readingContext',
           'activeContext',
           'memorySummary',
+          'personalContext',
           'appLanguage',
           'bibleVersion',
           'defaultBibleVersion',
@@ -204,6 +215,13 @@ export function parseStudyRequest(value: unknown): StudyRequest {
   const summary = input.memorySummary ?? ''
   if (typeof summary !== 'string' || summary.length > 3000) throw new Error('INVALID_MEMORY')
   const history = parseHistory(input.history, 32000 - summary.length)
+  const personal = input.personalContext ?? ''
+  if (
+    typeof personal !== 'string' ||
+    personal.length > PERSONAL_CONTEXT_MAX_CHARS ||
+    (personal.trim() && !clientCapabilities.includes('personal_context'))
+  )
+    throw new Error('INVALID_PERSONAL_CONTEXT')
   return {
     question: input.question.trim(),
     ...(clientCapabilities.length ? { clientCapabilities } : {}),
@@ -222,6 +240,7 @@ export function parseStudyRequest(value: unknown): StudyRequest {
     readingContext: context,
     ...(activeContext ? { activeContext } : {}),
     memorySummary: summary,
+    ...(personal.trim() ? { personalContext: personal.trim() } : {}),
   }
 }
 function parseClientCapabilities(value: unknown): ClientCapability[] {

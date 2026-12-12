@@ -156,15 +156,21 @@ describe('buildUserItems', () => {
 describe('selectItemsForPassage', () => {
   it('finds what touches the verses or bookmarks their chapter, words first', () => {
     const items = buildUserItems(source())
-    expect(selectItemsForPassage(items, ['43-3-16']).map(item => item.key)).toEqual([
+    expect(selectItemsForPassage(items, { verseKeys: ['43-3-16'] }).map(item => item.key)).toEqual([
       'note:43-3-16/43-3-17',
       'note:annotation:a1',
       'annotation:a1',
       'externalLink:43-3-16',
       'highlight:43-3-16/43-3-18',
     ])
-    expect(selectItemsForPassage(items, ['19-23-4']).map(item => item.key)).toEqual(['bookmark:b1'])
-    expect(selectItemsForPassage(items, [])).toEqual([])
+    expect(selectItemsForPassage(items, { verseKeys: ['19-23-4'] }).map(item => item.key)).toEqual([
+      'bookmark:b1',
+    ])
+    expect(selectItemsForPassage(items, { chapterKeys: ['19-23'] }).map(item => item.key)).toEqual([
+      'highlight:19-23-1',
+      'bookmark:b1',
+    ])
+    expect(selectItemsForPassage(items, {})).toEqual([])
   })
 })
 

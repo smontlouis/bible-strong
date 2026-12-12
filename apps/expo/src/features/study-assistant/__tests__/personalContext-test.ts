@@ -1,5 +1,9 @@
 import type { UserItem } from '~features/userItems/userItems'
-import { buildPersonalContext, PERSONAL_CONTEXT_LIMITS } from '../personalContext'
+import {
+  buildPersonalContext,
+  PERSONAL_CONTEXT_LIMITS,
+  personalPassageOf,
+} from '../personalContext'
 
 jest.mock('~i18n', () => ({ __esModule: true, default: { t: (key: string) => key } }))
 
@@ -44,7 +48,7 @@ describe('buildPersonalContext', () => {
   it('puts the open passage first, then what the question finds, numbered in that order', () => {
     const context = buildPersonalContext({
       items,
-      passageVerseKeys: ['43-3-16'],
+      passage: { verseKeys: ['43-3-16'] },
       question: 'Que dit Romains sur la grâce ?',
     })
     expect(context?.refs).toEqual([
@@ -76,7 +80,7 @@ describe('buildPersonalContext', () => {
     expect(
       buildPersonalContext({
         items,
-        passageVerseKeys: ['1-1-1'],
+        passage: { verseKeys: ['1-1-1'] },
         question: 'Qui est Melchisédek ?',
       })
     ).toBeNull()
@@ -93,7 +97,7 @@ describe('buildPersonalContext', () => {
     )
     const context = buildPersonalContext({
       items: long,
-      passageVerseKeys: ['43-3-16'],
+      passage: { verseKeys: ['43-3-16'] },
       question: '',
     })
     expect(context?.truncated).toBe(true)
@@ -105,10 +109,39 @@ describe('buildPersonalContext', () => {
   it('says when the account is still loading', () => {
     const context = buildPersonalContext({
       items,
-      passageVerseKeys: ['43-3-16'],
+      passage: { verseKeys: ['43-3-16'] },
       question: '',
       syncComplete: false,
     })
     expect(context?.text).toMatch(/se chargent encore/)
+  })
+})
+
+describe('personalPassageOf', () => {
+  const context = (activeContext: Record<string, unknown>) =>
+    ({ key: 'k', label: 'l', detail: 'd', kind: 'passage', activeContext }) as never
+
+  it('takes the verses a context names, else its whole chapter', () => {
+    expect(
+      personalPassageOf(
+        context({ kind: 'passage', book: 43, chapter: 3, startVerse: 16, endVerse: 17 })
+      )
+    ).toEqual({
+      verseKeys: ['43-3-16', '43-3-17'],
+    })
+    expect(
+      personalPassageOf(context({ kind: 'word', book: 43, chapter: 3, startVerse: 16 }))
+    ).toEqual({
+      verseKeys: ['43-3-16'],
+    })
+    expect(personalPassageOf(context({ kind: 'passage', book: 43, chapter: 3 }))).toEqual({
+      chapterKeys: ['43-3'],
+    })
+  })
+
+  it('has no passage without a chapter', () => {
+    expect(personalPassageOf(context({ kind: 'passage', book: 43 }))).toEqual({})
+    expect(personalPassageOf(context({ kind: 'dictionary' }))).toEqual({})
+    expect(personalPassageOf(null)).toEqual({})
   })
 })

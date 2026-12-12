@@ -53,6 +53,7 @@ export function useAssistantSession({
   onThreadSwitch,
   onCurrentThreadDeleted,
   reduceMotion = false,
+  personalContextFor,
 }: {
   account: string
   signedIn: boolean
@@ -67,6 +68,8 @@ export function useAssistantSession({
   onCurrentThreadDeleted?: () => void
   /** The reader asked for less motion: answers show as they arrive. */
   reduceMotion?: boolean
+  /** The reader's own notes for one question, when they let Strobi read them (usePersonalData). */
+  personalContextFor?: (question: string, context: ReadingContext | null) => string | undefined
 }) {
   const { t } = useTranslation()
   const [conversations, setConversations] = useState<Conversation[]>([]),
@@ -229,11 +232,13 @@ export function useAssistantSession({
       context: readingContext?.kind ?? 'none',
       turn: base.messages.filter(message => message.role === 'user').length + 1,
     }
+    const personalContext = personalContextFor?.(question, readingContext)
     void trackAnalyticsEvent('assistant_question_sent', {
       ...asked,
       pinned: !!base.pinnedContext,
       retry: !!retryOf,
       length: question.length,
+      personal: !!personalContext,
     })
     const askedAt = Date.now()
     let failure = ''
@@ -259,6 +264,7 @@ export function useAssistantSession({
       },
       onAction,
       onFollowUps: (messageId, questions) => setFollowUps({ messageId, questions }),
+      personalContext,
     }).finally(() => {
       // A question the reader stopped is not a failure of the service.
       if (failure && failure !== 'assistant.interrupted') {

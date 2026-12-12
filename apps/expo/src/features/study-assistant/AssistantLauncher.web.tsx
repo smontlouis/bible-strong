@@ -80,6 +80,7 @@ import {
   ExperienceReplies,
 } from '~features/strobi-experiences/ExperienceOpening'
 import { useExperienceAnswer } from '~features/strobi-experiences/useExperienceAnswer'
+import { usePersonalData } from './usePersonalData'
 
 const DebugPanel = __DEV__
   ? (require('./debug/DebugPanel.web').default as typeof import('./debug/DebugPanel.web').default)
@@ -108,6 +109,7 @@ function Icon({
     | 'pin'
     | 'resume'
     | 'more'
+    | 'notes'
 }) {
   const paths = {
     error: 'M12 8v5m0 3.5v.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
@@ -125,6 +127,7 @@ function Icon({
     followUp: 'm15 10 5 5-5 5M4 4v7a4 4 0 0 0 4 4h12',
     pin: 'M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z',
     resume: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
+    notes: 'M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8ZM15 3v4a2 2 0 0 0 2 2h4',
     more: 'M4 12a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M10.5 12a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M17 12a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0',
   }
   return (
@@ -249,11 +252,13 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
   }
   const loginRef = useRef<HTMLButtonElement | null>(null)
   const scripted = useAtomValue(scriptedAnswersAtom)
+  const personalData = usePersonalData(account, signedIn)
   const session = useAssistantSession({
     account,
     signedIn,
     liveContext,
     reduceMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    personalContextFor: personalData.contextFor,
     createRequest: ({ isCurrent }) => {
       if (__DEV__ && scripted) return scriptedRequest(scripted)
       const debug = __DEV__ && debugOpen ? debugSession : null
@@ -1024,6 +1029,20 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
                           <span />
                         )}
                         <div className="bs-assistant-compose-actions">
+                          {personalData.available && !busy && (
+                            <button
+                              type="button"
+                              className={`bs-assistant-dictate${personalData.on ? ' bs-assistant-personal-on' : ''}`}
+                              aria-pressed={personalData.on}
+                              aria-label={t('assistant.personal.label')}
+                              title={t(
+                                personalData.on ? 'assistant.personal.on' : 'assistant.personal.off'
+                              )}
+                              onClick={personalData.toggle}
+                            >
+                              <Icon name="notes" />
+                            </button>
+                          )}
                           {dictationSupported() &&
                             !busy &&
                             (dictationState === 'idle' || dictationState === 'error' ? (

@@ -42,6 +42,7 @@ export async function runConversation({
   onError,
   onAction,
   onFollowUps,
+  personalContext,
 }: {
   conversation: Conversation
   preferences?: Pick<
@@ -62,6 +63,11 @@ export async function runConversation({
   onAction?: (action: AssistantAction) => void
   /** Questions the reader may ask after this answer, received before it completes. */
   onFollowUps?: (answerId: string, questions: string[]) => void
+  /**
+   * The reader's own notes chosen for this question (personalContext.ts), sent only once the
+   * reader agreed and the service reads them (ADR-0113 of the service).
+   */
+  personalContext?: string
 }) {
   const preferenceSnapshot = { ...preferences }
   const timestamp = Date.now(),
@@ -146,7 +152,14 @@ export async function runConversation({
       {
         ...preferenceSnapshot,
         question,
-        clientCapabilities: ['open_tab', 'open_public_tab', 'inline_widgets', 'follow_ups'],
+        clientCapabilities: [
+          'open_tab',
+          'open_public_tab',
+          'inline_widgets',
+          'follow_ups',
+          ...(personalContext ? (['personal_context'] as const) : []),
+        ],
+        ...(personalContext ? { personalContext } : {}),
         ...(snapshot?.bibleVersion ? { readingBibleVersion: snapshot.bibleVersion } : {}),
         history: memory.history,
         memorySummary: memory.memorySummary,

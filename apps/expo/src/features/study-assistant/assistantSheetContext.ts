@@ -6,6 +6,7 @@ import type { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import type { ReadingContext } from './conversations'
 import type { LiveDictationAdapter } from './dictationAdapter'
 import type { AssistantSession } from './useAssistantSession'
+import type { PersonalData } from './usePersonalData'
 
 /** The native assistant page: a form sheet on iOS, a page on Android (ADR-0086 surfaces). */
 export const ASSISTANT_PATH = '/study-assistant'
@@ -27,6 +28,8 @@ export type AssistantSheet = {
   source: StudySource | null
   dictation: LiveDictationAdapter
   dictationState: DictationState
+  /** Whether Strobi reads the reader's own notes with the questions; absent in the playground. */
+  personalData?: PersonalData
 }
 
 /**

@@ -93,6 +93,29 @@ function ContextChip() {
   return <Box />
 }
 
+/**
+ * Whether the reader's own notes, highlights, studies and links go with the question (Premium,
+ * after its own agreement). The first press shows the agreement; the next ones turn it on or off.
+ */
+function PersonalDataButton() {
+  const { t } = useTranslation()
+  const { session, personalData } = useAssistantSheet()
+  if (!personalData?.available || session.busy) return null
+  const { on } = personalData
+  return (
+    <TouchableBox
+      accessibilityRole="switch"
+      accessibilityState={{ checked: on }}
+      accessibilityLabel={t('assistant.personal.label')}
+      accessibilityHint={t(on ? 'assistant.personal.on' : 'assistant.personal.off')}
+      onPress={personalData.toggle}
+      className={`${ROUND_BUTTON} ${on ? 'bg-light-primary' : ''}`}
+    >
+      <MaterialIcon name="sticky-note-2" size={18} color={on ? 'primary' : 'grey'} />
+    </TouchableBox>
+  )
+}
+
 function DictationButton() {
   const { t } = useTranslation()
   const { colors } = useTheme()
@@ -234,6 +257,7 @@ export default function AssistantComposer() {
         <HStack className="items-center justify-between">
           <ContextChip />
           <HStack className="items-center gap-1">
+            <PersonalDataButton />
             <DictationButton />
             {busy ? (
               <ComposerPrimitive.Cancel
