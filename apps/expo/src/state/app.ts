@@ -17,6 +17,8 @@ import {
   appSwitcherModeAtom,
 } from './tabs'
 import { entitiesArray } from '~redux/modules/user/tags'
+import { storage } from '~helpers/storage'
+import { READING_PROGRESS_STORAGE_KEY } from '~features/reading-journal/readingDetection'
 
 export interface Diff {
   added?: Record<string, unknown>
@@ -104,6 +106,8 @@ export const resetUserAtomsAtom = atom(null, (get, set) => {
   set(activeGroupIdAtom, DEFAULT_GROUP_ID)
   set(cachedTabIdsAtom, [])
   set(historyBaseAtom, [])
+  // The progress towards chapters not read yet goes with the account's journal (ADR-0128).
+  storage.remove(READING_PROGRESS_STORAGE_KEY)
 
   // Reset app switcher mode to view (first tab expanded)
   set(appSwitcherModeAtom, 'view')

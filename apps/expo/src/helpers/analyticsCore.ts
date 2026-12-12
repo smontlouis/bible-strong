@@ -48,6 +48,19 @@ export type AnalyticsEvents = {
     music: boolean
     speed?: number
   }>
+  /**
+   * A visit of a chapter on the Bible page (ADR-0128): the chapter's words, the share covered and
+   * the active seconds over the visits of the last 7 days, and whether it became read. Never the
+   * book, chapter, version or text: the measures fix the reading thresholds.
+   */
+  chapter_reading_measured: Params<{
+    words: number
+    coverage: number
+    seconds: number
+    visit_seconds: number
+    visits: number
+    read: boolean
+  }>
   bible_audio_recording_chosen: Params<{ recording: string; version: string }>
   background_music_listened: Params<{ music: string; seconds: number; with_voice: boolean }>
 

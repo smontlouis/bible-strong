@@ -1,0 +1,54 @@
+import { countVerseWords, createReadingMeter, IDLE_AFTER_MS } from '../readingMeter'
+
+describe('countVerseWords', () => {
+  it('counts words, not markup or Strong numbers', () => {
+    expect(countVerseWords("Car Dieu a tant aimé le monde qu'il a donné")).toBe(10)
+    expect(countVerseWords('Au <i>commencement</i> 07225 Dieu')).toBe(3)
+    expect(countVerseWords(undefined)).toBe(0)
+  })
+})
+
+describe('createReadingMeter', () => {
+  const verses = [
+    { verse: 1, words: 10 },
+    { verse: 2, words: 20 },
+    { verse: 3, words: 30 },
+  ]
+
+  it('covers the verses that stayed a second in the zone and counts the seconds', () => {
+    const meter = createReadingMeter(verses, 0)
+    meter.setVisible(1, true)
+    meter.setVisible(2, true)
+    for (let second = 1; second <= 4; second += 1) meter.tick(second * 1000)
+    meter.setVisible(1, false)
+    meter.tick(5000)
+    expect(meter.takeSummary()).toEqual({
+      words: 60,
+      covered: [
+        [1, 10],
+        [2, 20],
+      ],
+      seconds: 5,
+    })
+    expect(meter.takeSummary()).toBeUndefined()
+  })
+
+  it('counts nothing while idle or with no verse in the zone', () => {
+    const meter = createReadingMeter(verses, 0)
+    for (let second = 1; second <= 10; second += 1) meter.tick(second * 1000)
+    meter.setVisible(3, true)
+    meter.tick(IDLE_AFTER_MS + 1)
+    expect(meter.isIdle(IDLE_AFTER_MS + 1)).toBe(true)
+    expect(meter.takeSummary()).toBeUndefined()
+    meter.interact(IDLE_AFTER_MS + 2)
+    for (let second = 0; second < 5; second += 1) meter.tick(IDLE_AFTER_MS + 3 + second)
+    expect(meter.takeSummary()).toEqual({ words: 60, covered: [[3, 30]], seconds: 5 })
+  })
+
+  it('ignores a verse that is not in the chapter', () => {
+    const meter = createReadingMeter(verses, 0)
+    meter.setVisible(9, true)
+    meter.tick(1000)
+    expect(meter.takeSummary()).toBeUndefined()
+  })
+})

@@ -1,0 +1,111 @@
+import reducer, { receiveActivityYear, recordActivity } from '../activity'
+import { USER_LOGOUT } from '../user'
+
+// The user module pulls in the app's runtime: the same mocks as the plan's test.
+jest.mock('react-native', () => ({
+  Appearance: {
+    getColorScheme: jest.fn(() => 'light'),
+  },
+}))
+
+// Mock expo-file-system
+jest.mock('expo-file-system/legacy', () => ({}))
+jest.mock('expo-file-system', () => ({}))
+
+// Mock expo-sqlite
+jest.mock('expo-sqlite', () => ({}))
+
+// Mock bibleVersions and databases to avoid deep import chains
+jest.mock('~helpers/bibleVersions', () => ({
+  versions: {},
+  getIfVersionNeedsUpdate: jest.fn(),
+}))
+
+jest.mock('~helpers/databases', () => ({
+  databases: {},
+  getIfDatabaseNeedsUpdate: jest.fn(),
+}))
+
+// Mock modules before importing reducer
+jest.mock('~helpers/firebase', () => ({
+  firebaseDb: {},
+  increment: {},
+  collection: jest.fn(),
+  doc: jest.fn(),
+  getDoc: jest.fn(),
+  getDocs: jest.fn(),
+  updateDoc: jest.fn(),
+}))
+
+jest.mock('~state/tabs', () => ({
+  tabGroupsAtom: {},
+}))
+
+jest.mock('jotai/vanilla', () => ({
+  getDefaultStore: jest.fn(() => ({
+    set: jest.fn(),
+  })),
+}))
+
+jest.mock('~i18n', () => ({
+  getLanguage: jest.fn(() => 'fr'),
+}))
+
+jest.mock('~helpers/languageUtils', () => ({
+  getDefaultBibleVersion: jest.fn(() => 'LSG'),
+}))
+
+// Mock theme imports
+jest.mock('~themes/colors', () => ({ primary: '#000' }))
+jest.mock('~themes/darkColors', () => ({ primary: '#111' }))
+jest.mock('~themes/blackColors', () => ({ primary: '#222' }))
+jest.mock('~themes/sepiaColors', () => ({ primary: '#333' }))
+jest.mock('~themes/natureColors', () => ({ primary: '#444' }))
+jest.mock('~themes/sunsetColors', () => ({ primary: '#555' }))
+jest.mock('~themes/mauveColors', () => ({ primary: '#666' }))
+jest.mock('~themes/nightColors', () => ({ primary: '#777' }))
+
+const initial = reducer(undefined, { type: 'init' })
+
+describe('activity', () => {
+  it('records an entry in the year of its date', () => {
+    const state = reducer(
+      initial,
+      recordActivity({ date: '2026-12-12', kind: 'audio', chapter: '19-23' })
+    )
+    expect(state.journal).toEqual({
+      2026: {
+        days: { '2026-12-12': { audio: true } },
+        chapters: { '19-23': { '2026-12-12': true } },
+        plans: {},
+      },
+    })
+    expect(reducer(state, recordActivity({ date: '2026-12-12', kind: 'audio' }))).toBe(state)
+  })
+
+  it('merges the account into the journal without taking anything away', () => {
+    const local = reducer(initial, recordActivity({ date: '2026-12-12', kind: 'meditation' }))
+    const state = reducer(
+      local,
+      receiveActivityYear({
+        year: '2026',
+        data: {
+          days: { '2026-12-11': { read: true } },
+          chapters: { '1-1': { '2026-12-11': true } },
+          plans: {},
+        },
+      })
+    )
+    expect(state.journal['2026'].days).toEqual({
+      '2026-12-11': { read: true },
+      '2026-12-12': { meditation: true },
+    })
+    expect(state.journal['2026'].chapters).toEqual({ '1-1': { '2026-12-11': true } })
+  })
+
+  it('refuses a malformed date and empties at logout', () => {
+    expect(reducer(initial, recordActivity({ date: '12/12/2026', kind: 'read' }))).toBe(initial)
+    const state = reducer(initial, recordActivity({ date: '2026-12-12', kind: 'read' }))
+    expect(reducer(state, { type: USER_LOGOUT }).journal).toEqual({})
+  })
+})

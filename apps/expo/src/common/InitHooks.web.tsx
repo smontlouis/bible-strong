@@ -11,6 +11,7 @@ import useLogin from '~helpers/useLogin'
 import { useRemoteConfig } from '~helpers/useRemoteConfig'
 import type { RootState } from '~redux/modules/reducer'
 import { useTabGroupsSync } from '~state/useTabGroupsSync'
+import { useActivityJournalSync } from '~features/reading-journal/useActivityJournalSync'
 
 const InitHooks = () => {
   const accountEntryState = useInitFireAuth()
@@ -28,6 +29,8 @@ const InitHooks = () => {
     resumeToken: accountMigrations.resumeToken,
   })
   // While the session is lost nothing comes from the server, and local changes wait in the queue.
+  // The reading journal of the current year (ADR-0128).
+  useActivityJournalSync({ enabled: hydrationEnabled && accountMigrations.isAccountSyncReady })
   useTabGroupsSync({
     incomingEnabled: hydrationEnabled && accountMigrations.isAccountSyncReady && !isSessionLost,
     outgoingEnabled: (hydrationEnabled && accountMigrations.isAccountWriteReady) || isSessionLost,

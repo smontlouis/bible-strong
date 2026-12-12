@@ -25,6 +25,7 @@ import {
 import { pauseMusic, watchBackgroundMusic } from './backgroundMusic'
 import { trackAnalyticsEvent } from '~helpers/analytics'
 import { watchBibleAudioListening } from './listenStats'
+import { watchAudioReading } from '~features/reading-journal/recordReading'
 import { createRecordedEngine } from './recordedEngine'
 import { getAdjacentLocation, getFirstCoveredLocation } from './recordingNavigation'
 import { createSpeechEngine } from './speechEngine'
@@ -71,6 +72,8 @@ const loadVerses = async (passage: BibleAudioPassage): Promise<Verse[]> => {
 const getState = () => store.get(bibleAudioStateAtom)
 // The time heard by recording, whatever starts or stops the player (`listenStats`).
 watchBibleAudioListening()
+// A chapter heard to 80 % joins the reading journal (ADR-0128).
+watchAudioReading()
 const setState = (partial: Partial<BibleAudioState>) =>
   store.set(bibleAudioStateAtom, { ...getState(), ...partial })
 
