@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBibleOverlayOpenAtom, isFullScreenBibleAtom } from 'src/state/app'
 import { isRepairingBibleDatabaseAtom } from '~state/bibleDatabaseRepair'
 import {
+  appSwitcherModeAtom,
   BibleContextDisplayMode,
   ParallelColumnWidth,
   ParallelDisplayMode,
@@ -389,7 +390,9 @@ export const BibleDOMWrapper = ({
   const setIsBibleOverlayOpen = useSetAtom(isBibleOverlayOpenAtom)
   const isBibleOverlayOpenRef = useRef(false)
   const [isPageOverlayOpen, setIsPageOverlayOpen] = useState(false)
-  // The page measures reading only while the reader is in front and the app active (ADR-0128).
+  // The page measures reading only while the reader is in front, the app active and the tab grid
+  // closed (ADR-0128).
+  const appSwitcherMode = useAtomValue(appSwitcherModeAtom)
   const [isAppActive, setIsAppActive] = useState(AppState.currentState !== 'background')
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state =>
@@ -763,7 +766,7 @@ export const BibleDOMWrapper = ({
         isFormSheet={isFormSheet}
         keepControlsVisible={keepControlsVisible}
         isConnected={isConnected}
-        trackReading={isReaderInFront && isAppActive}
+        trackReading={isReaderInFront && isAppActive && appSwitcherMode === 'view'}
       />
       {Platform.OS === 'android' && Number(Platform.Version) < 30 && (
         <AndroidWebViewWarningModal top={headerHeight + TOP_INSET} />

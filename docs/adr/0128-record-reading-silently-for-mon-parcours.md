@@ -41,8 +41,8 @@ The Bible page measures, for the chapter of the main column:
 - **Coverage**: a verse is covered once it stayed at least one second in the reading zone, the
   band of the page under the header and above the bottom quarter of the screen. Coverage is the
   share of the chapter's words that belong to covered verses.
-- **Active time**: the seconds during which the page is in front, the application in the
-  foreground, at least one verse in the reading zone, and the reader touched, scrolled, or pressed
+- **Active time**: the seconds during which the page is in front (the tab grid closed), the
+  application in the foreground, at least one verse in the reading zone, and the reader touched, scrolled, or pressed
   a key in the last 90 seconds.
 
 A chapter is read when **coverage reaches 80 % and active time reaches 0.2 s per covered word**
