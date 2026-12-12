@@ -3,7 +3,8 @@ import { useTheme } from '~themes/ThemeProvider'
 import { MenuView, type MenuAction } from '~common/ui/MenuView'
 import { useAtomValue } from 'jotai/react'
 import { PrimitiveAtom } from 'jotai/vanilla'
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
+import { NavigationContext } from 'expo-router/build/react-navigation/core/NavigationContext'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useResourceLanguage } from 'src/state/resourcesLanguage'
@@ -242,14 +243,19 @@ const ResourcesModal = ({
     resourceModalRef.current?.close()
   }
 
+  const navigation = useContext(NavigationContext)
+
   useEffect(() => {
     return subscribeToHardwareBackPress(() => {
       if (!isOpen) return false
+      // A page pushed over the reader (a commentary, a Strong entry) hides the sheet without
+      // closing it: Android's back belongs to that page, and the sheet comes back with the reader.
+      if (navigation?.isFocused() === false) return false
 
       resourceModalRef.current?.close()
       return true
     })
-  }, [isOpen, resourceModalRef])
+  }, [isOpen, navigation, resourceModalRef])
 
   const renderRightComponent = () => {
     const menuActions = getMenuActionsByResourceType()
