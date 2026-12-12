@@ -66,6 +66,8 @@ const BibleMapTab = ({
 
   const unread = colorWithOpacity(theme.colors.default, 0.08) ?? theme.colors.border
   const cellColor = (record?: ChapterRecord) => (record ? theme.colors.primary : unread)
+  // The number of a chapter not read yet is washed out, so the read ones stand out.
+  const unreadNumber = colorWithOpacity(theme.colors.default, 0.4) ?? theme.colors.grey
 
   return (
     <VStack className="gap-[20px]">
@@ -215,7 +217,7 @@ const BibleMapTab = ({
                                 <Text
                                   className="text-[13px] font-semibold"
                                   style={{
-                                    color: record ? theme.colors.reverse : theme.colors.default,
+                                    color: record ? theme.colors.reverse : unreadNumber,
                                     fontVariant: ['tabular-nums'],
                                   }}
                                 >
