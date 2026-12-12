@@ -346,6 +346,51 @@ describe('useLiveUpdates account-entry gate', () => {
     })
   })
 
+  it('adds the account studies a store that already had some was missing', async () => {
+    // A web copy saved before the iPad added its studies, or a guest's studies kept through sign-in.
+    mockHasStudies = true
+    mockPreviousIsLogged = true
+    mockLocalBible = { studies: { local: { id: 'local', title: 'Local', modified_at: 1 } } }
+    const runBeforeSync = jest.fn(async () => true)
+    const Harness = () => {
+      useLiveUpdates({ enabled: true, runBeforeSync, resumeToken: 0 })
+      return null
+    }
+
+    let renderer!: ReturnType<typeof create>
+    await act(async () => {
+      renderer = create(<Harness />)
+      await new Promise(resolve => setTimeout(resolve, 0))
+    })
+
+    const remoteStudies = [
+      { id: 'local', title: 'Local', modified_at: 1 },
+      { id: 'from-ipad', title: 'From iPad', modified_at: 2 },
+    ]
+    const onStudies = mockOnSnapshot.mock.calls[1]?.[1] as (snapshot: unknown) => void
+    act(() => {
+      onStudies({
+        metadata: { hasPendingWrites: false },
+        forEach: (callback: (doc: unknown) => void) =>
+          remoteStudies.forEach(study => callback({ data: () => study })),
+        docChanges: () =>
+          remoteStudies.map(study => ({ type: 'added', doc: { data: () => study } })),
+      })
+    })
+
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'user/add-studies',
+      payload: {
+        local: { id: 'local', title: 'Local', modified_at: 1 },
+        'from-ipad': { id: 'from-ipad', title: 'From iPad', modified_at: 2 },
+      },
+    })
+
+    await act(async () => {
+      renderer.unmount()
+    })
+  })
+
   it('measures only the listeners when it reports a slow first sync', async () => {
     jest.useFakeTimers()
     const runBeforeSync = jest.fn(

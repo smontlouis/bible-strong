@@ -60,3 +60,29 @@ export const withoutPendingWriteTargets = <T>(
   targets: PendingWriteTargets
 ): Record<string, T> =>
   Object.fromEntries(Object.entries(documents).filter(([id]) => !isPendingWriteTarget(targets, id)))
+
+type Versioned = { modified_at?: number }
+
+/**
+ * The studies of a first snapshot, added to those the store already holds. The store may hold
+ * only part of the account (a guest's studies before signing in, a copy saved before the other
+ * devices added theirs): every study the server has and the store lacks comes in, and a server
+ * copy edited later than the local one replaces it. Studies only the store has are kept, and so
+ * is the local value of every study a queued write will still change.
+ * Returns undefined when nothing changes.
+ */
+export const mergeStudiesSnapshot = <T extends Versioned>(
+  remote: Record<string, T>,
+  local: Record<string, T>,
+  targets: PendingWriteTargets
+): Record<string, T> | undefined => {
+  let result: Record<string, T> | undefined
+  for (const [id, remoteStudy] of Object.entries(remote)) {
+    if (isPendingWriteTarget(targets, id)) continue
+    const localStudy = local[id]
+    if (localStudy && (remoteStudy.modified_at ?? 0) <= (localStudy.modified_at ?? 0)) continue
+    result ??= { ...local }
+    result[id] = remoteStudy
+  }
+  return result
+}
