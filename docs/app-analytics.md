@@ -109,7 +109,7 @@ sonore; `dby-bpc` for BPC).
 | `premium_restored` | Restore | `active`, `channel` |
 | `meditation_opened` | The day's stories opened | `format`, `kind` (`verse`, `book`) |
 | `meditation_closed` | The stories left | `format`, `kind`, `seen`, `total`, `completed`, `prayed`, `deeper`, `seconds` |
-| `chapter_reading_measured` | A visit of a chapter on the Bible page left (another chapter, version or Tab, or the app in the background), for calibrating reading detection (ADR-0128). Measures cumulate over the visits of the last 7 days | `words`, `coverage` (percent), `seconds`, `visit_seconds`, `visits`, `read` |
+| `chapter_reading_measured` | A visit of a chapter on the Bible page left (another chapter, version or Tab, or the app in the background), or a chapter becoming read during a visit, for calibrating reading detection (ADR-0128). Measures cumulate over the visits of the last 7 days; `visit_seconds` counts since the last summary of the visit (one every 30 s of reading) | `words`, `coverage` (percent), `seconds`, `visit_seconds`, `visits`, `read` |
 | `reading_reminder_changed` | The reminder switched | `enabled`, `allowed` |
 | `reading_reminder_opened` | A reminder notification opened | |
 | `note_created` | Notes created | `count` |

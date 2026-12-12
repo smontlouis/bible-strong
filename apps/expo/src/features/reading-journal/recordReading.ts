@@ -49,6 +49,8 @@ export const recordChapterVisit = (visit: ChapterVisit) => {
   const { progress, measure } = addChapterVisit(readProgress(), key, visit, now)
   writeProgress(progress)
   if (measure.isRead) recordJournalEntry('read', { chapter: key })
+  // A checkpoint of a visit that goes on is measured with the visit, unless it made the chapter read.
+  if (visit.checkpoint && !measure.isRead) return
   // The measures that will fix the thresholds: no book, chapter, version or text (ADR-0123).
   void trackAnalyticsEvent('chapter_reading_measured', {
     words: measure.words,

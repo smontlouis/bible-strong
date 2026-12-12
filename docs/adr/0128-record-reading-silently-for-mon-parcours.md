@@ -67,10 +67,13 @@ The thresholds are constants of `readingDetection.ts`, to be tuned once measured
 - A one-second timer adds a second to each verse in the zone. It runs only while the page is in
   front, the application active and the reader not idle; it stops after 90 seconds without
   interaction and starts again on the next one.
-- Nothing crosses the bridge per verse or per second: the page sends one summary per visit of a
-  chapter (its words, the covered verses with their words, the active seconds), when the reader
-  leaves the chapter, the version, the Tab, or the application. A visit of less than five
-  seconds with no verse covered sends nothing.
+- Nothing crosses the bridge per verse or per second: the page sends a summary of the visit of
+  a chapter (its words, the covered verses with their words, the active seconds) when the reader
+  leaves the chapter, the version, the Tab, or the application, and a checkpoint after each 30
+  seconds of reading. The checkpoint exists because a Tab's page can be destroyed with its bridge
+  before its last summary reaches the application (a new Bible Tab opened from the chapter
+  picker, seen on the iOS simulator); it also dates a chapter the moment it is read. A visit of
+  less than five seconds sends nothing.
 - The application merges the summary into the chapter's progress (device storage, one small JSON
   value) and writes the journal once, when the chapter is read.
 
@@ -112,9 +115,10 @@ parcours » v1 brings a setting to stop recording and to empty the journal.
 
 ### Measured before shown
 
-Each summary sends `chapter_reading_measured` to PostHog (sampled as every event, ADR-0123):
-the chapter's words, the cumulated coverage in percent, the cumulated and visit seconds, the
-number of visits, and whether the chapter became read. No book, chapter, version or text. After
+Each end of visit, and each checkpoint that makes a chapter read, sends `chapter_reading_measured`
+to PostHog (sampled as every event, ADR-0123): the chapter's words, the cumulated coverage in
+percent, the cumulated seconds and those since the last summary, the number of visits, and whether
+the chapter became read. No book, chapter, version or text. After
 two or three weeks, the distributions of coverage and seconds per word fix the thresholds before
 « Mon parcours » v1 shows anything.
 

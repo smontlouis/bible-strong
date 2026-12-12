@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent } from 'react'
 import type { Verse } from '~common/types'
 import { useReaderPageSignal } from './useReaderIntent'
-import { countVerseWords, createReadingMeter } from './readingMeter'
+import { CHECKPOINT_SECONDS, countVerseWords, createReadingMeter } from './readingMeter'
 
 type ChapterReadingTrackerProps = {
   verses: Verse[]
@@ -21,8 +21,9 @@ const INTERACTION_EVENTS = ['pointerdown', 'touchstart', 'wheel', 'keydown'] as 
 /**
  * Measures the reading of the chapter on screen, silently (ADR-0128). One IntersectionObserver
  * tells which verses are in the reading zone, a one-second timer counts while the reader is there,
- * and one summary leaves the page when the visit ends: another chapter, version or Tab, the
- * reader out of the page, or the page hidden.
+ * and a summary leaves the page when the visit ends (another chapter, version or Tab, the reader
+ * out of the page, the page hidden) and after each 30 seconds of reading, since a Tab's page can
+ * be destroyed with its bridge before the end of the visit reaches the application.
  */
 const ChapterReadingTracker = ({
   verses,
@@ -42,6 +43,7 @@ const ChapterReadingTracker = ({
       words: number
       covered: [number, number][]
       seconds: number
+      checkpoint?: true
     }) => {
       sendPageSignal({ kind: 'reading', ...visit })
     }
@@ -55,6 +57,12 @@ const ChapterReadingTracker = ({
       verses.map(verse => ({ verse: Number(verse.Verset), words: countVerseWords(verse.Texte) })),
       Date.now()
     )
+    const flush = (isCheckpoint = false) => {
+      const summary = meter.takeSummary()
+      if (summary)
+        sendVisit({ book, chapter, ...summary, ...(isCheckpoint && { checkpoint: true }) })
+    }
+    const onPageHide = () => flush()
     let timer: ReturnType<typeof setInterval> | undefined
     const stopTimer = () => {
       if (timer !== undefined) clearInterval(timer)
@@ -69,11 +77,8 @@ const ChapterReadingTracker = ({
           return
         }
         meter.tick(now)
+        if (meter.pendingSeconds() >= CHECKPOINT_SECONDS) flush(true)
       }, 1000)
-    }
-    const flush = () => {
-      const summary = meter.takeSummary()
-      if (summary) sendVisit({ book, chapter, ...summary })
     }
     const onInteraction = () => {
       meter.interact(Date.now())
@@ -105,7 +110,7 @@ const ChapterReadingTracker = ({
       window.addEventListener(name, onInteraction, { passive: true, capture: true })
     )
     document.addEventListener('visibilitychange', onVisibilityChange)
-    window.addEventListener('pagehide', flush)
+    window.addEventListener('pagehide', onPageHide)
     startTimer()
 
     return () => {
@@ -116,7 +121,7 @@ const ChapterReadingTracker = ({
         window.removeEventListener(name, onInteraction, { capture: true })
       )
       document.removeEventListener('visibilitychange', onVisibilityChange)
-      window.removeEventListener('pagehide', flush)
+      window.removeEventListener('pagehide', onPageHide)
       flush()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -21,8 +21,10 @@ export type ChapterVisit = {
   words: number
   /** The verses that stayed a second in the reading zone, with their words: `[verse, words]`. */
   covered: [number, number][]
-  /** Active seconds of the visit. */
+  /** Active seconds of the visit, or since its last checkpoint. */
   seconds: number
+  /** Part of a visit that goes on: it adds its counts, not a visit. */
+  checkpoint?: true
 }
 
 /** The progress towards one chapter, kept between visits. */
@@ -121,7 +123,7 @@ export const addChapterVisit = (
     words: visit.words || previous?.words || 0,
     covered,
     seconds: (previous?.seconds ?? 0) + visit.seconds,
-    visits: (previous?.visits ?? 0) + 1,
+    visits: (previous?.visits ?? 0) + (visit.checkpoint ? 0 : 1),
   }
   const measure = measureChapterProgress(next)
   if (measure.isRead) delete fresh[key]

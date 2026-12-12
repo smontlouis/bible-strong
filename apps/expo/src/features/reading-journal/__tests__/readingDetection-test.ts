@@ -47,6 +47,18 @@ describe('addChapterVisit', () => {
     expect(second.measure).toMatchObject({ coverage: 1, seconds: 130, visits: 2, isRead: true })
   })
 
+  it('adds a checkpoint to the visit without counting a visit', () => {
+    const first = addChapterVisit(
+      {},
+      '43-3',
+      { ...visit(verses.slice(0, 4), 30), checkpoint: true },
+      0
+    )
+    expect(first.measure).toMatchObject({ visits: 0, isRead: false })
+    const end = addChapterVisit(first.progress, '43-3', visit(verses.slice(4, 8), 80), 1000)
+    expect(end.measure).toMatchObject({ coverage: 0.8, seconds: 110, visits: 1, isRead: true })
+  })
+
   it('starts again after 7 days', () => {
     const first = addChapterVisit({}, '43-3', visit(verses.slice(0, 5), 70), 0)
     const second = addChapterVisit(

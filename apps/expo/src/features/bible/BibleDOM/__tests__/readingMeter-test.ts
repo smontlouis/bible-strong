@@ -51,4 +51,18 @@ describe('createReadingMeter', () => {
     meter.tick(1000)
     expect(meter.takeSummary()).toBeUndefined()
   })
+
+  it('sends what a long visit adds after its first summary, however short', () => {
+    const meter = createReadingMeter(verses, 0)
+    meter.setVisible(1, true)
+    for (let second = 1; second <= 30; second += 1) meter.tick(second * 1000)
+    expect(meter.pendingSeconds()).toBe(30)
+    expect(meter.takeSummary()).toEqual({ words: 60, covered: [[1, 10]], seconds: 30 })
+    expect(meter.pendingSeconds()).toBe(0)
+    meter.setVisible(1, false)
+    meter.setVisible(2, true)
+    meter.tick(31000)
+    meter.tick(32000)
+    expect(meter.takeSummary()).toEqual({ words: 60, covered: [[2, 20]], seconds: 2 })
+  })
 })
