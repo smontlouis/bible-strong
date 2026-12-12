@@ -3,7 +3,6 @@ import * as Haptics from 'expo-haptics'
 import { StyleSheet, View, type LayoutRectangle } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
-  interpolateColor,
   useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
@@ -25,16 +24,13 @@ const BUTTON_SIZE = 52
 // Strobi's body fills about 81% of its drawing: this box gives it 44 pt, 4 pt inside the disc.
 const AVATAR_SIZE = 54
 const DISC_COLOR = 'rgba(91, 127, 229, 0.5)'
-const IDLE_DISC_COLOR = 'rgba(122, 122, 122, 0.5)'
-// Idle, the disc shrinks around Strobi's standby light and fades, its shadow with it
-// (2026-12-10): it stays a faint ring rather than a large grey circle.
-const IDLE_DISC_SCALE = 0.5
+// Idle, only the disc fades, its shadow with it: Strobi itself stays whole and at full opacity,
+// asleep, so that it can still be found on the page (2026-12-12; the standby light of #616,
+// a small dot on a button at half opacity, could barely be seen).
 const IDLE_DISC_OPACITY = 0.4
 // Left alone this long, Strobi falls asleep, still in colour.
 const ASLEEP_AFTER_MS = 5000
-// Once it has dozed off, the button fades and greys out and Strobi powers down into its standby
-// light, pulsing slowly (2026-12-10, rather than greyed and frozen asleep), until it is touched
-// again.
+// Once it has dozed off, its disc fades behind it, until it is touched again.
 const IDLE_AFTER_MS = ASLEEP_AFTER_MS + 3000
 // While the assistant is open, the button slips 60 pt out toward its edge and fades, quickly,
 // then comes back with a small bounce: the springs of Expo's button window.
@@ -139,7 +135,7 @@ export default function AssistantLauncherButton({
 
   useEffect(() => {
     if (touching) return
-    // It falls asleep first, then the button greys out: the reader sees it doze off.
+    // It falls asleep first, then its disc fades: the reader sees it doze off.
     const asleepTimer = setTimeout(() => setAsleep(true), ASLEEP_AFTER_MS)
     const idleTimer = setTimeout(() => setIdle(true), IDLE_AFTER_MS)
     return () => {
@@ -394,10 +390,7 @@ export default function AssistantLauncherButton({
     })
 
   const style = useAnimatedStyle(() => ({
-    opacity:
-      Math.min(Math.max(visibility.get(), 0), 1) *
-      Math.min(Math.max(presence.get(), 0), 1) *
-      (1 - idleProgress.get() * 0.5),
+    opacity: Math.min(Math.max(visibility.get(), 0), 1) * Math.min(Math.max(presence.get(), 0), 1),
     transform: [
       { translateX: x.get() + hideOffset.get() },
       { translateY: y.get() },
@@ -413,10 +406,8 @@ export default function AssistantLauncherButton({
     ],
   }))
   const discStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(idleProgress.get(), [0, 1], [DISC_COLOR, IDLE_DISC_COLOR]),
     // The view's opacity, not the colour's: the shadow fades too.
     opacity: 1 - idleProgress.get() * (1 - IDLE_DISC_OPACITY),
-    transform: [{ scale: 1 - idleProgress.get() * (1 - IDLE_DISC_SCALE) }],
   }))
 
   return (
@@ -456,10 +447,7 @@ export default function AssistantLauncherButton({
             style={[styles.button, style]}
           >
             <Animated.View style={[styles.disc, discStyle]} />
-            <StrobiAvatar
-              animation={onCross ? 'blocked' : idle ? 'powering-down' : animation}
-              size={AVATAR_SIZE}
-            />
+            <StrobiAvatar animation={onCross ? 'blocked' : animation} size={AVATAR_SIZE} />
           </Animated.View>
         </GestureDetector>
       )}
@@ -484,6 +472,7 @@ const styles = StyleSheet.create({
     width: BUTTON_SIZE,
     height: BUTTON_SIZE,
     borderRadius: BUTTON_SIZE / 2,
+    backgroundColor: DISC_COLOR,
     boxShadow: '0px 4px 16px rgba(0, 0, 0, 0.4)',
   },
   // A dark disc that reads over any page, light or dark.
