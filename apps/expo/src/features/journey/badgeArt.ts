@@ -14,10 +14,40 @@ export const BADGE_ART: Partial<Record<StepFamilyId, BadgeArt>> = {
     light: require('~assets/images/journey-badges/read-light.webp'),
     object: require('~assets/images/journey-badges/read-object.webp'),
   },
+  keep: {
+    backdrop: require('~assets/images/journey-badges/keep-backdrop.webp'),
+    light: require('~assets/images/journey-badges/keep-light.webp'),
+    object: require('~assets/images/journey-badges/keep-object.webp'),
+  },
+  annotate: {
+    backdrop: require('~assets/images/journey-badges/annotate-backdrop.webp'),
+    light: require('~assets/images/journey-badges/annotate-light.webp'),
+    object: require('~assets/images/journey-badges/annotate-object.webp'),
+  },
+  build: {
+    backdrop: require('~assets/images/journey-badges/build-backdrop.webp'),
+    light: require('~assets/images/journey-badges/build-light.webp'),
+    object: require('~assets/images/journey-badges/build-object.webp'),
+  },
+  deepen: {
+    backdrop: require('~assets/images/journey-badges/deepen-backdrop.webp'),
+    light: require('~assets/images/journey-badges/deepen-light.webp'),
+    object: require('~assets/images/journey-badges/deepen-object.webp'),
+  },
+  meditate: {
+    backdrop: require('~assets/images/journey-badges/meditate-backdrop.webp'),
+    light: require('~assets/images/journey-badges/meditate-light.webp'),
+    object: require('~assets/images/journey-badges/meditate-object.webp'),
+  },
   persevere: {
     backdrop: require('~assets/images/journey-badges/persevere-backdrop.webp'),
     light: require('~assets/images/journey-badges/persevere-light.webp'),
     object: require('~assets/images/journey-badges/persevere-object.webp'),
+  },
+  meet: {
+    backdrop: require('~assets/images/journey-badges/meet-backdrop.webp'),
+    light: require('~assets/images/journey-badges/meet-light.webp'),
+    object: require('~assets/images/journey-badges/meet-object.webp'),
   },
 }
 
