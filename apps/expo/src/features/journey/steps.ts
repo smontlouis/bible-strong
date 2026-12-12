@@ -10,7 +10,15 @@ import type { ChapterRecord } from './activity'
 import type { JourneyScenario } from './fakeJourney'
 import type { DayState } from './streak'
 
-export type StepFamilyId = 'read' | 'keep' | 'build' | 'deepen' | 'meditate' | 'persevere' | 'meet'
+export type StepFamilyId =
+  | 'read'
+  | 'keep'
+  | 'annotate'
+  | 'build'
+  | 'deepen'
+  | 'meditate'
+  | 'persevere'
+  | 'meet'
 
 /** What a tier opens: a chapter or a verse in a tab, or another tab of the journey. */
 export type StepTarget =
@@ -48,6 +56,8 @@ export const LEVELS = 9
 export const STEP_THRESHOLDS: Record<StepFamilyId, number[]> = {
   read: [1, 10, 25, 50, 100, 250, 500, 800, BIBLE_CHAPTERS],
   keep: [1, 10, 25, 50, 100, 250, 500, 1000, 2000],
+  // A note asks more than a highlight: its levels come sooner.
+  annotate: [1, 5, 10, 25, 50, 100, 250, 500, 1000],
   build: [1, 3, 5, 10, 15, 25, 50, 75, 100],
   deepen: [1, 10, 25, 50, 100, 250, 500, 1000, 2000],
   meditate: [1, 7, 14, 30, 60, 100, 180, 270, 365],
@@ -125,7 +135,10 @@ type FakeMoment = { date: string; item: StepItem }
  */
 type FakeFamily = { count: number; moments: FakeMoment[] }
 
-type FakeFamilies = Record<'keep' | 'build' | 'deepen' | 'meditate' | 'meet', FakeFamily>
+type FakeFamilies = Record<
+  'keep' | 'annotate' | 'build' | 'deepen' | 'meditate' | 'meet',
+  FakeFamily
+>
 
 const note = (date: string, book: number, chapter: number, verse: number): FakeMoment => ({
   date,
@@ -155,13 +168,22 @@ const card = (date: string, name: string): FakeMoment => ({ date, item: { kind: 
 
 const FAITHFUL: FakeFamilies = {
   keep: {
-    count: 137,
+    count: 112,
     moments: [
-      note('2019-02-02', 1, 1, 1),
+      highlight('2019-02-02', 1, 1, 1),
       highlight('2019-04-17', 19, 23, 4),
       highlight('2019-09-30', 40, 5, 9),
       highlight('2020-06-03', 45, 8, 28),
+      highlight('2021-03-12', 43, 3, 16),
+    ],
+  },
+  annotate: {
+    count: 25,
+    moments: [
+      note('2019-03-10', 1, 1, 1),
+      note('2020-01-26', 19, 23, 1),
       note('2021-03-12', 43, 3, 16),
+      note('2023-09-03', 45, 8, 28),
     ],
   },
   build: {
@@ -198,6 +220,7 @@ const FAITHFUL: FakeFamilies = {
 
 const BEGINNER: FakeFamilies = {
   keep: { count: 1, moments: [highlight('2026-12-11', 43, 1, 14)] },
+  annotate: { count: 0, moments: [] },
   build: { count: 0, moments: [] },
   deepen: { count: 2, moments: [word('2026-12-10', 'λόγος', 'G3056', 43, 1, 1)] },
   meditate: { count: 1, moments: [meditation('2026-12-12', 19, 23, 1)] },
@@ -231,6 +254,7 @@ export const computeStepFamilies = ({
   return [
     readFamily(chapters),
     fakeFamily('keep', fake.keep),
+    fakeFamily('annotate', fake.annotate),
     fakeFamily('build', fake.build),
     fakeFamily('deepen', fake.deepen),
     fakeFamily('meditate', fake.meditate),

@@ -25,6 +25,7 @@ export const BADGE_ART: Partial<Record<StepFamilyId, BadgeArt>> = {
 export const FAMILY_COLORS: Record<StepFamilyId, [string, string]> = {
   read: ['#1E2F5C', '#E3A24A'],
   keep: ['#3E2453', '#E07E9C'],
+  annotate: ['#3A2E1C', '#D9B46A'],
   build: ['#1D3A37', '#78C2A0'],
   deepen: ['#17264A', '#6EA6DC'],
   meditate: ['#552618', '#F0AE5C'],
@@ -36,6 +37,7 @@ export const FAMILY_COLORS: Record<StepFamilyId, [string, string]> = {
 export const FAMILY_GLYPHS: Record<Exclude<StepFamilyId, 'persevere'>, string> = {
   read: 'book-open',
   keep: 'bookmark',
+  annotate: 'edit-3',
   build: 'feather',
   deepen: 'search',
   meditate: 'sun',
