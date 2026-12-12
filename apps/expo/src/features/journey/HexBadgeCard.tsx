@@ -3,19 +3,19 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg'
 
-import Box, { HStack, VStack } from '~common/ui/Box'
+import Box, { VStack } from '~common/ui/Box'
 import Text from '~common/ui/Text'
 import { useCardMotion } from '~features/entity-cards/cardMotion'
 import { EntityPortraitTiltSensor } from '~features/lexique/EntityPortraitParallax'
 
 import { METAL_COLORS } from './badgeMetals'
+import { formatJourneyDate, rankName } from './journeyFormat'
 import { HexBadgeFront } from './HexBadgeFront'
 import { CENTER, INNER, OUTER, RING, VIEW, hexPath, hexWidth } from './hexGeometry'
-import { badgeRank, familyRank, type BadgeMetal, type StepFamily } from './steps'
+import { familyRank, type StepFamily } from './steps'
 
 const OUTER_PATH = hexPath(CENTER.x, CENTER.y, OUTER)
 const RING_PATH = hexPath(CENTER.x, CENTER.y, RING, RING * 0.15)
-const METALS: BadgeMetal[] = ['bronze', 'silver', 'gold']
 
 /** The ink of the back, a night that holds the metals. */
 const NIGHT = '#151B2E'
@@ -27,8 +27,9 @@ const HexBadgeBack = ({ family, width }: { family: StepFamily; width: number }) 
   const height = VIEW.height * unit
   const rank = familyRank(family)
   const metal = METAL_COLORS[rank?.metal ?? 'bronze']
+  const rankInk = rank ? metal.light : 'rgba(244,238,223,0.55)'
   const inner = { width: hexWidth(INNER) * unit, height: 2 * INNER * unit }
-  const cell = Math.min(34, (inner.width * 0.62) / 3)
+  const latest = family.reached[0]
   return (
     <Box style={{ width, height }}>
       <Svg width={width} height={height} viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}>
@@ -54,48 +55,51 @@ const HexBadgeBack = ({ family, width }: { family: StepFamily; width: number }) 
           top: CENTER.y * unit - inner.height / 2,
           width: inner.width,
           height: inner.height,
-          gap: 4 * unit,
         }}
       >
-        <Text className="text-[14px] font-semibold" style={{ color: '#F4EEDF' }}>
+        {/* As on the back of a card: the family small, the level large in its metal, its date. */}
+        <Text
+          className="text-[10px] font-semibold uppercase"
+          style={{ color: 'rgba(244,238,223,0.6)', letterSpacing: 1.8 }}
+        >
           {t(`journey.steps.families.${family.id}.name`)}
         </Text>
-        <VStack style={{ gap: 3 * unit, marginTop: 2 * unit }}>
-          {METALS.map((metalName, row) => (
-            <HStack key={metalName} style={{ gap: 3 * unit }}>
-              {[0, 1, 2].map(column => {
-                const index = row * 3 + column
-                const threshold = family.thresholds[index]
-                const reached = index < family.reached.length
-                const colors = METAL_COLORS[badgeRank(index).metal]
-                return (
-                  <Box
-                    key={column}
-                    className="items-center justify-center"
-                    style={{
-                      width: cell,
-                      height: cell * 0.62,
-                      borderRadius: 5,
-                      backgroundColor: reached ? colors.mid : 'rgba(255,255,255,0.08)',
-                      borderWidth: index === family.reached.length ? 1 : 0,
-                      borderColor: colors.light,
-                    }}
-                  >
-                    <Text
-                      className="text-[9px] font-semibold"
-                      style={{
-                        color: reached ? colors.ink : 'rgba(244,238,223,0.55)',
-                        fontVariant: ['tabular-nums'],
-                      }}
-                    >
-                      {threshold.toLocaleString(i18n.language)}
-                    </Text>
-                  </Box>
-                )
-              })}
-            </HStack>
+        <Text
+          className="text-[24px] font-bold text-center"
+          style={{ color: rankInk, marginTop: 4 * unit }}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          {rankName(rank, t)}
+        </Text>
+        <Svg
+          width={44 * unit}
+          height={10 * unit}
+          viewBox="0 0 44 10"
+          style={{ marginTop: 5 * unit }}
+        >
+          {[0, 1, 2].map(slot => (
+            <Path
+              key={slot}
+              d={`M${slot * 15 + 3} 2.5l4.5 4.5l4.5 -4.5`}
+              fill="none"
+              stroke={slot < (rank?.pip ?? 0) ? rankInk : 'rgba(244,238,223,0.18)'}
+              strokeWidth={2.4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           ))}
-        </VStack>
+        </Svg>
+        {latest && (
+          <Text
+            className="text-[11px] text-center"
+            style={{ color: 'rgba(244,238,223,0.55)', marginTop: 8 * unit }}
+          >
+            {t('journey.steps.reachedOn', {
+              date: formatJourneyDate(latest.date, i18n.language, { short: true }),
+            })}
+          </Text>
+        )}
       </VStack>
     </Box>
   )

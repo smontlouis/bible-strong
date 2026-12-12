@@ -4,18 +4,26 @@ import verseToReference from '~helpers/verseToReference'
 
 import { METAL_COLORS } from './badgeMetals'
 import type { JourneyCelebration } from './journey'
-import type { StepItem } from './steps'
+import type { BadgeRank, StepItem } from './steps'
+
+const ROMAN = ['I', 'II', 'III']
+
+/** « Argent II », or « À débloquer » before the first level. */
+export const rankName = (rank: BadgeRank | undefined, t: TFunction) => {
+  if (!rank) return t('journey.badge.locked')
+  return `${t(`journey.badge.${rank.metal}`)} ${ROMAN[rank.pip - 1] ?? rank.pip}`
+}
 
 /** A calendar date of the journal, written for the reader: « 12 mars 2021 ». */
 export const formatJourneyDate = (
   date: string,
   language: string,
-  options: { year?: boolean; weekday?: boolean } = {}
+  options: { year?: boolean; weekday?: boolean; short?: boolean } = {}
 ) => {
   const [year, month, day] = date.split('-').map(Number)
   return new Date(year, month - 1, day).toLocaleDateString(language, {
     day: 'numeric',
-    month: options.year === false ? 'short' : 'long',
+    month: options.year === false || options.short ? 'short' : 'long',
     ...(options.year !== false && { year: 'numeric' }),
     ...(options.weekday && { weekday: 'short' }),
   })

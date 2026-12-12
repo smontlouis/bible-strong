@@ -10,26 +10,11 @@ import Text from '~common/ui/Text'
 
 import { HexBadge } from './HexBadge'
 import { HexBadgeCard } from './HexBadgeCard'
-import { formatJourneyDate, stepItemLabel } from './journeyFormat'
-import {
-  badgeRank,
-  familyRank,
-  type BadgeRank,
-  type StepFamily,
-  type StepFamilyId,
-  type StepTarget,
-} from './steps'
-
-const ROMAN = ['I', 'II', 'III']
+import { formatJourneyDate, rankName, stepItemLabel } from './journeyFormat'
+import { badgeRank, familyRank, type StepFamily, type StepFamilyId, type StepTarget } from './steps'
 
 const tierName = (family: StepFamily, threshold: number, t: TFunction) =>
   t(`journey.steps.families.${family.id}.tier`, { count: threshold })
-
-/** « Argent II », or « À débloquer » before the first level. */
-export const rankName = (rank: BadgeRank | undefined, t: TFunction) => {
-  if (!rank) return t('journey.badge.locked')
-  return `${t(`journey.badge.${rank.metal}`)} ${ROMAN[rank.pip - 1] ?? rank.pip}`
-}
 
 /** How far the next tier is, from the last one reached: 0 to 1, and 1 once all are reached. */
 const progressOf = (family: StepFamily) => {
@@ -39,7 +24,7 @@ const progressOf = (family: StepFamily) => {
 }
 
 const ProgressBar = ({ progress }: { progress: number }) => (
-  <Box className="h-[5px] w-full rounded-full overflow-hidden bg-opacity5">
+  <Box className="h-[5px] self-stretch rounded-full overflow-hidden bg-opacity5">
     <Box className="h-[5px] rounded-full bg-primary" style={{ width: `${progress * 100}%` }} />
   </Box>
 )
@@ -107,30 +92,29 @@ export const StepFamilyDetail = ({
   onOpen: (target: StepTarget) => void
 }) => {
   const { t, i18n } = useTranslation()
-  const rank = familyRank(family)
   const progress = progressOf(family)
   const reachedAt = new Map(family.reached.map(tier => [tier.threshold, tier]))
   return (
     <VStack className="gap-[24px]">
       <Card className="items-center gap-[10px] px-[20px] pt-[8px] pb-[24px]">
         <HexBadgeCard key={family.id} family={family} width={196} />
-        <Text className="text-[12px] text-grey -mt-[22px]">{t('journey.steps.flip')}</Text>
-        <Text className="text-[15px] font-semibold">{rankName(rank, t)}</Text>
-        <VStack className="items-center">
-          <Text className="text-[34px] font-bold" style={{ fontVariant: ['tabular-nums'] }}>
+        {/* The count and the bar under it stand as wide as the unit, centred under the badge. */}
+        <VStack className="self-center items-stretch gap-[6px] -mt-[18px]">
+          <Text
+            className="text-[34px] font-bold text-center"
+            style={{ fontVariant: ['tabular-nums'] }}
+          >
             {family.count.toLocaleString(i18n.language)}
           </Text>
-          <Text className="text-[15px] text-center">
+          <Text className="text-[15px] text-center -mt-[6px]">
             {t(`journey.steps.families.${family.id}.unit`, { count: family.count })}
           </Text>
+          {family.next !== undefined && <ProgressBar progress={progress} />}
         </VStack>
         {family.next !== undefined && (
-          <VStack className="w-full gap-[6px] mt-[6px]">
-            <ProgressBar progress={progress} />
-            <Text className="text-[12px] text-grey text-center">
-              {t('journey.steps.nextTier', { tier: tierName(family, family.next, t) })}
-            </Text>
-          </VStack>
+          <Text className="text-[12px] text-grey text-center">
+            {t('journey.steps.nextTier', { tier: tierName(family, family.next, t) })}
+          </Text>
         )}
       </Card>
       <ListSection
