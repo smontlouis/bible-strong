@@ -160,7 +160,8 @@ const decodePageSignal = (value: unknown): ReaderPageSignal | undefined => {
         : undefined
     case 'reading': {
       const visit = decodeChapterVisit(value)
-      return visit ? { kind: value.kind, ...visit } : undefined
+      if (!visit) return undefined
+      return { kind: value.kind, ...visit, ...(value.checkpoint === true && { checkpoint: true }) }
     }
     default:
       return undefined

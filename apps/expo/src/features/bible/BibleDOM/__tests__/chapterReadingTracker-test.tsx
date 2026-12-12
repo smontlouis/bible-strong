@@ -133,9 +133,38 @@ describe('ChapterReadingTracker', () => {
       jest.advanceTimersByTime(5 * 60 * 1000)
     })
     act(() => renderer.update(tracker(john3, 3, false)))
-    expect(onPageSignal).toHaveBeenCalledWith(
-      expect.objectContaining({ chapter: 3, covered: [[1, 5]], seconds: 90 })
+    // Three checkpoints of 30 s, then nothing: the reader went idle after 90 s.
+    expect(onPageSignal.mock.calls.map(([signal]) => signal.seconds)).toEqual([30, 30, 30])
+  })
+
+  it('sends a checkpoint every 30 seconds of reading, so a page destroyed loses little', () => {
+    mount(john3, 3)
+    setVisible([1, 2], true)
+    act(() => {
+      jest.advanceTimersByTime(30 * 1000)
+    })
+    expect(onPageSignal).toHaveBeenCalledTimes(1)
+    expect(onPageSignal).toHaveBeenLastCalledWith({
+      kind: 'reading',
+      book: 43,
+      chapter: 3,
+      words: 10,
+      covered: [
+        [1, 5],
+        [2, 5],
+      ],
+      seconds: 30,
+      checkpoint: true,
+    })
+    act(() => {
+      jest.advanceTimersByTime(3000)
+    })
+    act(() => renderer.update(tracker(john3, 3, false)))
+    expect(onPageSignal).toHaveBeenCalledTimes(2)
+    expect(onPageSignal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ chapter: 3, seconds: 3 })
     )
+    expect(onPageSignal.mock.calls[1][0]).not.toHaveProperty('checkpoint')
   })
 
   it('measures nothing while the reader is not in front', () => {

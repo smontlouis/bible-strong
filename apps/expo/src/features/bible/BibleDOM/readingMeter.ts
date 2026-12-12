@@ -10,6 +10,11 @@ export const VERSE_COVERED_SECONDS = 1
 export const IDLE_AFTER_MS = 90 * 1000
 /** A visit shorter than this sends nothing. */
 export const MIN_VISIT_SECONDS = 5
+/**
+ * A long visit sends what it holds every this many seconds of reading: the page of a Tab can be
+ * destroyed with its bridge before it says goodbye, and a chapter read is dated when it is read.
+ */
+export const CHECKPOINT_SECONDS = 30
 
 const WORD = /\p{L}[\p{L}\p{M}'’-]*/gu
 
@@ -30,6 +35,7 @@ export const createReadingMeter = (verses: { verse: number; words: number }[], n
   const secondsByVerse = new Map<number, number>()
   let seconds = 0
   let lastInteraction = now
+  let hasSent = false
 
   return {
     /** A verse entered or left the reading zone. */
@@ -43,21 +49,28 @@ export const createReadingMeter = (verses: { verse: number; words: number }[], n
       lastInteraction = at
     },
     isIdle: (at: number) => at - lastInteraction > IDLE_AFTER_MS,
+    /** Seconds counted since the last summary. */
+    pendingSeconds: () => seconds,
     /** One second passed: it counts if the reader is there and a verse is in the zone. */
     tick(at: number) {
       if (at - lastInteraction > IDLE_AFTER_MS || !visible.size) return
       seconds += 1
       visible.forEach(verse => secondsByVerse.set(verse, (secondsByVerse.get(verse) ?? 0) + 1))
     },
-    /** The visit so far, or nothing if it is too short; the counts start again. */
+    /**
+     * What was counted since the last summary, or nothing if a visit is too short to tell; the
+     * counts start again. A verse still in the zone keeps the seconds it has not yet made count.
+     */
     takeSummary(): ReadingVisitSummary | undefined {
       const covered: [number, number][] = []
       secondsByVerse.forEach((verseSeconds, verse) => {
         if (verseSeconds >= VERSE_COVERED_SECONDS) covered.push([verse, wordsByVerse.get(verse)!])
       })
-      const summary = seconds >= MIN_VISIT_SECONDS ? { words, covered, seconds } : undefined
+      const isWorthSending = hasSent ? seconds > 0 : seconds >= MIN_VISIT_SECONDS
+      const summary = isWorthSending ? { words, covered, seconds } : undefined
+      if (summary) hasSent = true
       seconds = 0
-      secondsByVerse.clear()
+      covered.forEach(([verse]) => secondsByVerse.delete(verse))
       return summary
     },
   }
