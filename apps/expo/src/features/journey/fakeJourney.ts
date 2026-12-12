@@ -32,6 +32,7 @@ const READING_ORDER = [
   [41, 43, 48, 49, 50, 59, 62, 63, 64, 65, 57, 45, 1],
   [43, 41, 49, 50, 59],
   [40, 42, 44, 19, 20, 46, 51, 58, 60, 66, 2, 6, 8, 32],
+  [47, 52, 53, 54, 55, 56, 61, 5, 9, 10, 18, 23, 27, 21, 3, 4, 7, 11, 12, 24, 26],
 ].flatMap(part => part.flatMap(chaptersOf))
 
 /** The days of a long history, ending with the days just before today, oldest first. */
@@ -42,7 +43,8 @@ const longHistory = (today: string, recent: FakeDay[], random: () => number) => 
     const daysAgo = historyLength + recent.length - index
     // A record of 41 days in a row, kept from the summer.
     if (daysAgo <= 170 && daysAgo > 129) {
-      days.push({ chapters: random() < 0.3 ? 2 : 1 })
+      const draw = random()
+      days.push({ chapters: draw < 0.3 ? 3 : draw < 0.7 ? 2 : 1 })
       continue
     }
     // A break of five days before the current lamp.
@@ -51,15 +53,17 @@ const longHistory = (today: string, recent: FakeDay[], random: () => number) => 
       continue
     }
     if (daysAgo <= 29) {
-      days.push({ chapters: random() < 0.25 ? 2 : 1 })
+      const draw = random()
+      days.push({ chapters: draw < 0.25 ? 3 : draw < 0.6 ? 2 : 1 })
       continue
     }
     const roll = random()
     if (roll < 0.36 - index / 3000) days.push({ chapters: 0 })
     else if (roll < 0.46) days.push({ chapters: 0, other: random() < 0.6 ? 'meditation' : 'plan' })
-    else if (roll < 0.78) days.push({ chapters: 1 })
-    else if (roll < 0.93) days.push({ chapters: 2 })
-    else days.push({ chapters: 3 + Math.floor(random() * 3) })
+    else if (roll < 0.62) days.push({ chapters: 1 })
+    else if (roll < 0.78) days.push({ chapters: 2 })
+    else if (roll < 0.93) days.push({ chapters: 3 })
+    else days.push({ chapters: 4 + Math.floor(random() * 4) })
   }
   return [...days, ...recent].map((day, index, all) => ({
     ...day,
