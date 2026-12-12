@@ -293,5 +293,17 @@ export type ReaderPageSignal =
    * one page serves every Bible Tab, and a Tab's preview waits for its own chapter.
    */
   | { kind: 'painted'; tabId: string; book: number; chapter: number }
+  /**
+   * A visit of a chapter ended (ADR-0128): its words, the verses that stayed a second in the
+   * reading zone with their words, and the active seconds. The reading journal judges the rest.
+   */
+  | {
+      kind: 'reading'
+      book: number
+      chapter: number
+      words: number
+      covered: [number, number][]
+      seconds: number
+    }
 
 export type ReaderPageSignalHandler = (signal: ReaderPageSignal) => void | Promise<void>

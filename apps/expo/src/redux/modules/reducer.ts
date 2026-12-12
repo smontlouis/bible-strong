@@ -4,6 +4,7 @@ import { persistReducer, type PersistConfig } from 'redux-persist'
 
 import { storage } from '~helpers/storage'
 import { createKeyedPersistStorage } from '~redux/keyedPersistStorage'
+import activity from './activity'
 import cards from './cards'
 import plan from './plan'
 import user from './user'
@@ -27,6 +28,7 @@ const rootReducer = combineReducers({
   user,
   plan: persistReducer(planPersistConfig, plan),
   cards,
+  activity,
 })
 
 export default rootReducer

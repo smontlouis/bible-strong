@@ -1,4 +1,5 @@
 import { analyticsMiddleware } from './analyticsMiddleware'
+import { readingJournalMiddleware } from './readingJournalMiddleware'
 import { configureStore as createRTKStore } from '@reduxjs/toolkit'
 import {
   persistStore,
@@ -94,7 +95,8 @@ function configureStore() {
         crashReporter,
         themeAppearanceMiddleware,
         firestoreMiddleware,
-        analyticsMiddleware
+        analyticsMiddleware,
+        readingJournalMiddleware
       ),
     devTools: false,
     enhancers: defaultEnhancers =>

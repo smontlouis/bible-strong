@@ -69,6 +69,7 @@ import { shouldSuppressVerseGestures } from '~helpers/interlinearDisplayMode'
 import ChapterEntities from './ChapterEntities'
 import FocusVerseStudy from './FocusVerseStudy'
 import ReadingPositionKeeper from './ReadingPositionKeeper'
+import ChapterReadingTracker from './ChapterReadingTracker'
 import ChapterOpening from './ChapterOpening'
 import BookIntroductionPage from './BookIntroductionPage'
 import { getOverlayLayoutTransition } from './overlayStagger'
@@ -245,6 +246,8 @@ type Props = Pick<
   isResettingDatabase?: boolean
   isConnected: boolean
   onlineOnly?: boolean
+  /** The application lets the page measure reading: reader in front, app active (ADR-0128). */
+  trackReading?: boolean
 }
 
 const extractParallelVersionTitles = (parallelVerses: ParallelVerse[], currentVersion: string) => {
@@ -719,6 +722,7 @@ const LoadedBibleContent = ({
   annotationRelationItems,
   isFormSheet,
   keepControlsVisible = false,
+  trackReading = false,
 }: Props) => {
   // Ref for highlight layer
   const containerRef = useRef<HTMLDivElement>(null)
@@ -1701,6 +1705,15 @@ const LoadedBibleContent = ({
                 onPress={(type, id) => {
                   void onFocusedMetadataPress?.(type, id)
                 }}
+              />
+              <ChapterReadingTracker
+                verses={verses}
+                book={book.Numero}
+                chapter={chapter}
+                version={version}
+                readingLine={headerHeight}
+                isActive={trackReading}
+                isDisabled={isContextFocused || Boolean(focusVerses?.length) || !!isSelectionMode}
               />
               <ReadingPositionKeeper
                 verses={verses}

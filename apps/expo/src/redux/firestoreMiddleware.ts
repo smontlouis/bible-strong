@@ -127,6 +127,8 @@ import {
   setPlanReminder,
 } from './modules/plan'
 import { collectCard, parseCollectedCards, resetCards } from './modules/cards'
+import { recordActivity } from './modules/activity'
+import { getActivityEntryWrite, getJournalYear } from '~features/reading-journal/journalModel'
 import { canonicalizeImportedDataForFirestore } from './firestoreImportDataCanonicalization'
 import { buildCompareSettingsWrite } from './compareSelectionSync'
 import { createStudySyncIntent } from './studySyncIntent'
@@ -711,6 +713,21 @@ const firestoreMiddleware: Middleware = store => next => async action => {
     }
     await syncIntents('cards_reset', [intent], () =>
       setDoc(userDocRef, data, { mergeFields: ['cards'] })
+    )
+    return result
+  }
+
+  // ========== READING JOURNAL SYNC (ADR-0128) ==========
+  // The flags a new entry adds, merged into the document of its year: two devices, or a write
+  // replayed by the queue, never take anything away.
+  if (recordActivity.match(action)) {
+    const yearId = getJournalYear(action.payload.date)
+    const data = getActivityEntryWrite(oldState.activity.journal[yearId], action.payload)
+    if (!data || state.activity.journal === oldState.activity.journal) return result
+    const path = ['users', userId, 'activity', yearId]
+    const intent: FirestoreSyncIntent = { kind: 'document-set', path, data, merge: true }
+    await syncIntents('activity_sync', [intent], () =>
+      setDoc(doc(firebaseDb, path.join('/')), data, { merge: true })
     )
     return result
   }

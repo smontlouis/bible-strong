@@ -1,4 +1,7 @@
 import { useEffect, useRef } from 'react'
+import { useDispatch } from 'react-redux'
+import { getJournalDate } from '~features/reading-journal/journalModel'
+import { recordActivity } from '~redux/modules/activity'
 import { trackAnalyticsEvent } from '~helpers/analytics'
 import type { AnalyticsEvents } from '~helpers/analyticsCore'
 
@@ -61,8 +64,14 @@ export const useStoryVisit = (kind: string, index: number, count: number) => {
     return () => visit.current?.close()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  const dispatch = useDispatch()
   useEffect(() => {
     visit.current?.seen(index, count)
+    // The last story seen completes the day's meditation in the reading journal (ADR-0128).
+    if (count > 0 && index + 1 >= count) {
+      dispatch(recordActivity({ date: getJournalDate(new Date()), kind: 'meditation' }))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, count])
   return visit.current
 }
