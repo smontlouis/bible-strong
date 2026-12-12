@@ -9,9 +9,9 @@ import { FeatherIcon } from '~common/ui/Icon'
 import { MenuView } from '~common/ui/MenuView'
 import ScrollView from '~common/ui/ScrollView'
 import SegmentedControl from '~common/ui/SegmentedControl'
-import { createPassageTab } from '~features/app-switcher/tabOpenRequest'
-import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
 import CardCollectionScreen from '~features/entity-cards/CardCollectionScreen'
+import { getBook } from '~helpers/bibleBookCatalog'
+import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 
 import BibleMapTab from './BibleMapTab'
@@ -33,7 +33,7 @@ const TABS: JourneyTab[] = ['bible', 'steps', 'streak', 'cards']
 const JourneyScreen = () => {
   const { t } = useTranslation()
   const params = useLocalSearchParams<{ tab?: string }>()
-  const openInNewTab = useOpenInNewTab()
+  const pushRouteOnce = usePushRouteOnce()
   const version = useDefaultBibleVersion()
   const { journey, setScenario } = useJourney()
   const [tab, setTab] = useState<JourneyTab>(
@@ -43,17 +43,21 @@ const JourneyScreen = () => {
   const selectedFamily =
     tab === 'steps' ? journey.families.find(item => item.id === family) : undefined
 
+  // Opens the Bible on that chapter, or on that verse, as the lists of highlights do: on this
+  // screen, Back returns to the journey. Not in a new tab.
   const openChapter = (book: number, chapter: number, verse?: number) => {
-    const passage = createPassageTab({
-      tabType: 'bible',
-      version,
-      book,
-      chapter,
-      startVerse: verse ?? 1,
-      endVerse: verse ?? 1,
-      isWholeChapter: !verse,
+    pushRouteOnce({
+      pathname: '/bible-view',
+      params: {
+        // A verse opens focused on it, as a highlight does; a chapter opens whole.
+        contextDisplayMode: verse === undefined ? 'fullChapter' : 'focused',
+        book: JSON.stringify(getBook(book)),
+        chapter: String(chapter),
+        verse: String(verse ?? 1),
+        version,
+        ...(verse !== undefined && { focusVerses: JSON.stringify([verse]) }),
+      },
     })
-    if (passage) openInNewTab(passage, { autoRedirect: true })
   }
 
   const open = (target: StepTarget) => {
