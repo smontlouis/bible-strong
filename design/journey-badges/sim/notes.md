@@ -14,7 +14,9 @@ Captures of PR #637 (branch `claude/project-thread-i5z0j2`, commit `95bcd6b9b`) 
 | `read-back.png` | Lire turned over |
 | `persevere-detail.png` | Persévérer opened |
 | `meditate-detail.png` | Méditer opened (a bronze badge, to compare the ring) |
-| `bible.png` | Ma Bible tab |
+| `bible-before.png` | Ma Bible tab as first captured (Old/New switch) |
+| `bible-after.png`, `bible-after-nt.png` | Ma Bible after the change below: top, and the join with the New Testament |
+| `read-detail-lighter-foil.png` | Lire at rest after the cloud's lighter-foil commit `2728bb0fb` |
 | `streak.png` | Série tab |
 
 ## What was seen
@@ -29,3 +31,14 @@ Captures of PR #637 (branch `claude/project-thread-i5z0j2`, commit `95bcd6b9b`) 
 - **Errors.** No red box, no crash. Metro logged no error from the journey screens.
 
 Not checked: the phone's own tilt sensor (a simulator has none), Android, the web build, and the other three scenarios.
+
+## Ma Bible, changed on Stéphane's request
+
+Commits `6d579ea20` and `4b8d3d937` on the local branch `issue/journey-proto`. They are merged there with `2728bb0fb` and are not pushed to the PR branch yet.
+
+- No more Old/New switch: the Old Testament, then the New, each under a small heading with its count.
+- Books stuck together: a book's line is as tall as its squares, and books sit one square gap (2 pt) apart.
+- Squares grow from 9 to 11 pt and names from 10 to 12 pt. A name is laid over the first line of squares, so it is never clipped and never touches its neighbour.
+- The legend and the hint under the map are removed, along with their fr and en keys and those of the removed switch.
+- Checked on `bs-journey-proto`: the top of the Old Testament, the Psalms, the join with the New Testament, the end of the page, and opening Proverbs. Typecheck and lint pass.
+- A one-line book's touch area is now 13 pt tall (11 pt square + 2 pt gap). It cannot grow without overlapping the next book.
