@@ -246,16 +246,17 @@ const ResourcesModal = ({
   const navigation = useContext(NavigationContext)
 
   useEffect(() => {
+    // The sheet answers Android's back itself (TrueSheet), and only while it is visible: under a
+    // page pushed over the reader, the back belongs to that page. The inline page (passage
+    // resources) goes back or home, as its header does, unless another page covers it.
+    if (!inline) return
     return subscribeToHardwareBackPress(() => {
-      if (!isOpen) return false
-      // A page pushed over the reader (a commentary, a Strong entry) hides the sheet without
-      // closing it: Android's back belongs to that page, and the sheet comes back with the reader.
       if (navigation?.isFocused() === false) return false
 
       resourceModalRef.current?.close()
       return true
     })
-  }, [isOpen, navigation, resourceModalRef])
+  }, [inline, navigation, resourceModalRef])
 
   const renderRightComponent = () => {
     const menuActions = getMenuActionsByResourceType()
