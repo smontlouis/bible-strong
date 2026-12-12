@@ -22,6 +22,8 @@ const BIBLE = (books as readonly Book[]).filter(book => book.Numero <= 66)
 const TOTAL = BIBLE_CHAPTERS
 const CELL = 11
 const CELL_GAP = 2
+/** Space between an opened book's separators and the stuck books around it. */
+const OPEN_SPACING = 8
 /** The column of the book's short name, wide enough for « 1Chr » or « Titus ». */
 const LABEL_WIDTH = 38
 /** The name's line: one line of squares and the gap under it, so names of stuck books never touch. */
@@ -114,7 +116,12 @@ const BibleMapTab = ({
                   const open = openBook === book.Numero
                   return (
                     <Box key={book.Numero}>
-                      {open && index > 0 && <ListSeparator />}
+                      {open && index > 0 && (
+                        // Air between the stuck books above and the opened one.
+                        <Box style={{ marginTop: OPEN_SPACING }}>
+                          <ListSeparator />
+                        </Box>
+                      )}
                       <Pressable
                         accessibilityRole="button"
                         accessibilityState={{ expanded: open }}
@@ -219,7 +226,11 @@ const BibleMapTab = ({
                           </HStack>
                         </VStack>
                       )}
-                      {open && index < shown.length - 1 && <ListSeparator />}
+                      {open && index < shown.length - 1 && (
+                        <Box style={{ marginBottom: OPEN_SPACING }}>
+                          <ListSeparator />
+                        </Box>
+                      )}
                     </Box>
                   )
                 })}
