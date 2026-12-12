@@ -2769,6 +2769,7 @@
   "assistant.personal.withdrawDetail": "Strobi ne lira plus vos notes, surlignages, études et liens. Votre accord vous sera redemandé si vous le rallumez.",
   "assistant.personal.settingsLabel": "Lire mes notes et études",
   "assistant.personal.settingsDetail": "Avec Premium, Strobi peut s’appuyer sur vos notes, surlignages, études et liens pour vous répondre. Une sélection est envoyée avec chaque question tant que « Mes notes » est allumé.",
+  "assistant.personal.missing": "Cet élément n’existe plus",
   "strobi.settings.title": "Strobi",
   "strobi.settings.open": "Ouvrir Strobi",
   "strobi.settings.remaining": "Encore {{count}} question aujourd’hui",
