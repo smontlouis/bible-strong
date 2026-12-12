@@ -24,7 +24,7 @@ import { useResourceAccess } from '~features/resources/resourceAccess'
 import type { Verse } from '~common/types'
 import { IS_FORM_SHEET } from '~helpers/constants'
 import { useSelector } from 'react-redux'
-import type { RootState } from '~redux/modules/reducer'
+import { selectDefaultStrongBibleVersionId } from '~redux/selectors/user'
 import type { StrongBibleProvenance } from '~features/resources/strongBibleResourceAccess'
 import type { StrongBibleVersionId } from '~helpers/strongBiblePublications'
 import { resourceQueryKeys } from '~helpers/resourceQueryKeys'
@@ -44,9 +44,7 @@ const ConcordanceByBook = () => {
   const hasBackButton = isFormSheet ? canGoBackInStack : true
   const bottomInset = usePageBottomInset()
   const [strongResourceLanguage, setStrongResourceLanguage] = useResourceLanguage('STRONG')
-  const defaultStrongBibleVersionId = useSelector(
-    (state: RootState) => state.user.bible.settings.defaultStrongBibleVersionId ?? 'LSG'
-  )
+  const defaultStrongBibleVersionId = useSelector(selectDefaultStrongBibleVersionId)
   const requestedStrongBibleVersionId =
     (params.strongBibleVersionId as StrongBibleVersionId | undefined) ?? defaultStrongBibleVersionId
   const book = params.book ? Number(params.book) : 0

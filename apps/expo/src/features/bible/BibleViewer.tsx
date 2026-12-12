@@ -127,7 +127,11 @@ import {
   selectRelationCountsByEndpointIdentity,
 } from '~redux/selectors/bible'
 import { makeSelectBookmarksInChapter } from '~redux/selectors/bookmarks'
-import { selectIsLogged, selectUserLoginInfo } from '~redux/selectors/user'
+import {
+  selectDefaultStrongBibleVersionId,
+  selectIsLogged,
+  selectUserLoginInfo,
+} from '~redux/selectors/user'
 import type { AppDispatch } from '~redux/store'
 import { historyAtom } from '../../state/app'
 import {
@@ -257,6 +261,7 @@ const BibleViewer = ({
   const openNote = useOpenNote()
   const resources = useResourceAccess()
   const resourceRegistry = useOfflineResourceRegistry()
+  const defaultStrongBibleVersionId = useSelector(selectDefaultStrongBibleVersionId)
 
   const setUnifiedTagsModal = useUnifiedTagsModal()
   const [selectedCode, setSelectedCodeState] = useState<SelectedCode | null>(null)
@@ -695,7 +700,7 @@ const BibleViewer = ({
   const chapterStrongCodesQuery = useQuery({
     queryKey: resourceQueryKeys.strongBibleChapterCodes({
       currentVersionId: version,
-      defaultVersionId: settings.defaultStrongBibleVersionId ?? 'LSG',
+      defaultVersionId: defaultStrongBibleVersionId,
       book: book.Numero,
       chapter,
       expectedTextRevision: mainChapterData?.textRevision,
@@ -704,7 +709,7 @@ const BibleViewer = ({
     queryFn: () =>
       resources.strongBible.loadChapterCodes({
         currentVersionId: version,
-        defaultVersionId: settings.defaultStrongBibleVersionId ?? 'LSG',
+        defaultVersionId: defaultStrongBibleVersionId,
         book: book.Numero,
         chapter,
         expectedTextRevision: mainChapterData?.textRevision,

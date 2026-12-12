@@ -25,7 +25,7 @@ import { resourceQueryKeys } from '~helpers/resourceQueryKeys'
 import type { StrongBibleVersionId } from '~helpers/strongBiblePublications'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
-import type { RootState } from '~redux/modules/reducer'
+import { selectDefaultStrongBibleVersionId } from '~redux/selectors/user'
 
 const OccurencesNumber = (
   componentProps: Omit<UIComponentProps<typeof View>, 'theme'> & {
@@ -105,9 +105,7 @@ const ConcordanceScreen = () => {
   // Parse params from URL strings
   const strongReference = params.strongReference ? JSON.parse(params.strongReference) : {}
   const book = params.book ? Number(params.book) : 0
-  const defaultStrongBibleVersionId = useSelector(
-    (state: RootState) => state.user.bible.settings.defaultStrongBibleVersionId ?? 'LSG'
-  )
+  const defaultStrongBibleVersionId = useSelector(selectDefaultStrongBibleVersionId)
   const requestedStrongBibleVersionId =
     (params.strongBibleVersionId as StrongBibleVersionId | undefined) ?? defaultStrongBibleVersionId
   useAssistantResourceContext(

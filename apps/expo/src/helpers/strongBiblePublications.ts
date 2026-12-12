@@ -139,3 +139,35 @@ export const resolveStrongNavigationVersionId = (
   const resolvedVersionId = resolveStrongBibleVersion(versionId).versionId
   return isStrongCapableBibleVersion(resolvedVersionId) ? resolvedVersionId : undefined
 }
+
+/**
+ * The Strong Bible that stands in for a reading Bible without a Strong index: the head of the
+ * reading Bible's language (KJV for an English Bible, LSG otherwise).
+ */
+export const getLanguageDefaultStrongBibleVersionId = (
+  readingBibleVersionId: string
+): StrongBibleVersionId => getStrongBibleFallbackPriority(readingBibleVersionId)[0] ?? 'LSG'
+
+/**
+ * Whether a Strong Bible belongs to the reading Bible's language. A French Strong default kept
+ * under an English reading Bible (or the reverse) was never picked for that reader (#608).
+ */
+export const isStrongBibleInReadingLanguage = (
+  strongBibleVersionId: string,
+  readingBibleVersionId: string
+): boolean =>
+  getStrongBibleFallbackPriority(readingBibleVersionId).includes(
+    strongBibleVersionId as StrongBibleVersionId
+  )
+
+/**
+ * The « Default Strong Bible » setting as the app reads it: the one the reader picked, otherwise
+ * the one of their reading Bible's language. Never a fixed LSG, which showed French concordances
+ * to English readers who opened the lexicon directly (#608).
+ */
+export const resolveDefaultStrongBibleVersionId = (
+  storedVersionId: string | undefined,
+  readingBibleVersionId: string
+): StrongBibleVersionId =>
+  (storedVersionId ? resolveStrongNavigationVersionId(storedVersionId) : undefined) ??
+  getLanguageDefaultStrongBibleVersionId(readingBibleVersionId)
