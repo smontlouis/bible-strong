@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#F4F7FF;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:#101B35;width:1200px;padding:28px;box-sizing:border-box}
+.row{display:flex;gap:28px}.col{width:370px}
+h2{font-size:15px;font-weight:700;margin:0 0 4px}.sub{font-size:12px;color:#58657a;margin:0 0 12px;min-height:30px}
+.card{background:#fff;border-radius:16px;padding:20px}
+.g{color:#58657a}.p{color:#5983F0}.b{font-weight:700}.tab{font-variant-numeric:tabular-nums}
+.ringw{display:flex;align-items:center;gap:18px}
+.stat{display:flex;flex-direction:column;gap:2px}
+.seg{display:flex;gap:1.5px;height:22px;align-items:stretch}
+.seg i{display:block;background:rgba(16,27,53,.08);border-radius:2px;position:relative;overflow:hidden}
+.seg i b{position:absolute;left:0;bottom:0;right:0;background:#5983F0}
+.bar{height:6px;border-radius:9px;background:rgba(16,27,53,.08);overflow:hidden}.bar>div{height:6px;background:#5983F0;border-radius:9px}
+.three{display:flex;justify-content:space-between;margin-top:16px}
+.three div{display:flex;flex-direction:column}.three .n{font-size:20px;font-weight:700}.three .l{font-size:12px;color:#58657a}
+.tl{display:flex;justify-content:space-between;font-size:12px;color:#58657a;margin-top:6px}
+.badge{display:inline-block;font-size:11px;font-weight:700;color:#5983F0;background:rgba(89,131,240,.12);padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
+</style></head><body>
+<div class="row">
+<div class="col"><h2>Aujourd'hui</h2><p class="sub">Le pourcentage répète la barre, rien ne dit « sur 66 ».</p>
+<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><span class="b tab" style="font-size:34px">623</span><span class="g" style="font-size:16px">/ 1190 chapitres lus</span></div>
+<div class="bar" style="margin:10px 0"><div style="width:52.4%"></div></div>
+<div class="g" style="font-size:14px;display:flex;gap:16px"><span>12 livres achevés</span><span>Bible entière 52 %</span></div></div></div>
+
+<div class="col"><h2>A · L'anneau</h2><p class="sub">Un seul visuel fort : la part de Bible lue. Les chiffres à côté.</p>
+<div class="card ringw">
+<svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" fill="none" stroke="rgba(16,27,53,.08)" stroke-width="10"/><circle cx="52" cy="52" r="44" fill="none" stroke="#5983F0" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="131.6" transform="rotate(-90 52 52)"/><text x="52" y="58" text-anchor="middle" font-size="24" font-weight="700" fill="#101B35">52 %</text></svg>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div class="stat"><span class="tab" style="font-size:20px;font-weight:700">623 <span class="g" style="font-size:14px;font-weight:400">/ 1 190</span></span><span class="g" style="font-size:12px">chapitres lus</span></div>
+<div class="stat"><span class="tab" style="font-size:20px;font-weight:700">12 <span class="g" style="font-size:14px;font-weight:400">/ 66</span></span><span class="g" style="font-size:12px">livres achevés</span></div>
+</div></div></div>
+
+<div class="col"><h2>B · La Bible en 66 livres <span class="badge">ma reco</span></h2><p class="sub">La barre devient la Bible : un trait par livre, rempli à la part lue, une coupure entre les Testaments.</p>
+<div class="card"><div style="display:flex;align-items:baseline;justify-content:space-between"><span><span class="b tab" style="font-size:34px">623</span> <span class="g" style="font-size:16px">chapitres lus</span></span><span class="b p tab" style="font-size:20px">52 %</span></div>
+<div id="seg" class="seg" style="margin:12px 0 0"></div>
+<div class="tl"><span>Ancien · 446 / 930</span><span>Nouveau · 177 / 260</span></div>
+<div class="g" style="font-size:13px;margin-top:10px">12 livres achevés sur 66</div></div></div>
+</div>
+
+<div class="row" style="margin-top:28px">
+<div class="col"><h2>C · Trois chiffres</h2><p class="sub">Le pourcentage en titre, une barre, puis trois mesures égales.</p>
+<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><span class="b tab" style="font-size:34px">52 %</span><span class="g" style="font-size:16px">de la Bible lue</span></div>
+<div class="bar" style="margin-top:10px"><div style="width:52.4%"></div></div>
+<div class="three"><div><span class="n tab">623</span><span class="l">chapitres</span></div><div><span class="n tab">12<span class="g" style="font-size:13px;font-weight:400"> / 66</span></span><span class="l">livres achevés</span></div><div><span class="n tab">54</span><span class="l">livres commencés</span></div></div></div></div>
+
+<div class="col"><h2>D · Deux Testaments</h2><p class="sub">Le total en titre, puis une barre par Testament.</p>
+<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><span class="b tab" style="font-size:34px">623</span><span class="g" style="font-size:16px">/ 1 190 chapitres lus</span></div>
+<div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+<div><div class="tl" style="margin:0 0 5px"><span style="color:#101B35;font-weight:600">Ancien Testament</span><span class="tab">446 / 930</span></div><div class="bar"><div style="width:48%"></div></div></div>
+<div><div class="tl" style="margin:0 0 5px"><span style="color:#101B35;font-weight:600">Nouveau Testament</span><span class="tab">177 / 260</span></div><div class="bar"><div style="width:68%"></div></div></div></div>
+<div class="g" style="font-size:13px;margin-top:12px">12 livres achevés sur 66 · Bible entière 52 %</div></div></div>
+</div>
+<script>
+const ot=[[29,50],[23,40],[16,27],[26,36],[5,34],[16,24],[11,21],[4,4],[18,31],[5,24],[11,22],[11,25],[1,29],[7,36],[1,10],[6,13],[3,10],[22,42],[98,150],[18,31],[5,12],[1,8],[37,66],[22,52],[0,5],[15,48],[6,12],[5,14],[3,4],[7,9],[1,1],[4,4],[0,7],[2,3],[0,3],[2,3],[0,2],[1,14],[3,4]];
+const nt=[[22,28],[16,16],[19,24],[21,21],[19,28],[13,16],[10,16],[4,13],[5,6],[1,6],[4,4],[2,4],[2,5],[0,3],[2,6],[0,4],[3,3],[1,1],[9,13],[5,5],[1,5],[0,3],[5,5],[1,1],[0,1],[1,1],[11,22]];
+const s=document.getElementById('seg');
+const add=(l)=>l.forEach(([r,t])=>{const i=document.createElement('i');i.style.flex='1';const b=document.createElement('b');b.style.height=(r/t*100)+'%';i.appendChild(b);s.appendChild(i)});
+add(ot);const gap=document.createElement('span');gap.style.width='5px';s.appendChild(gap);add(nt);
+</script></body></html>
