@@ -33,12 +33,21 @@ const CELL_RADIUS = radii.mark / 2
 /** A chapter of an opened book: the same square, drawn larger, with the same rounding. */
 const TILE = 36
 const TILE_RADIUS = (TILE * CELL_RADIUS) / CELL
+/** The line of the summary: one bar per book, as tall as a name line and a half. */
+const SPINE_HEIGHT = 22
+const SPINE_GAP = 1.5
+/** The cut between the Old and the New Testament. */
+const TESTAMENT_GAP = 6
+/** A book begun keeps a visible sliver, even at one chapter of fifty. */
+const SPINE_MIN_FILL = 2
 
 type Testament = 'old' | 'new'
 
 const TESTAMENTS: Testament[] = ['old', 'new']
 
 const testamentOf = (book: Book): Testament => (book.Numero >= 40 ? 'new' : 'old')
+const testamentBooks = (testament: Testament) =>
+  BIBLE.filter(book => testamentOf(book) === testament)
 
 /**
  * « Ma Bible »: the chapters of the Bible (1 190 in the app's numbering), each a small square that colours in once read and deepens when
@@ -74,34 +83,84 @@ const BibleMapTab = ({
 
   return (
     <VStack className="gap-[20px]">
-      <Card className="p-[20px] gap-[10px]">
-        <HStack className="items-baseline gap-[8px]">
-          <Text className="text-[34px] font-bold" style={{ fontVariant: ['tabular-nums'] }}>
-            {read}
-          </Text>
-          <Text className="text-[16px] text-grey">
-            {t('journey.bible.chaptersOf', { total: TOTAL.toLocaleString(i18n.language) })}
-          </Text>
-        </HStack>
-        <Box className="h-[6px] rounded-full overflow-hidden bg-opacity5">
-          <Box
-            className="h-[6px] rounded-full bg-primary"
-            style={{ width: `${(read / TOTAL) * 100}%` }}
-          />
-        </Box>
-        <HStack className="gap-[16px] flex-wrap">
-          <Text className="text-[14px] text-grey">
-            {t('journey.bible.finishedBooks', { count: finishedBooks })}
-          </Text>
-          <Text className="text-[14px] text-grey">
-            {t('journey.bible.wholeBible', { percent: Math.floor((read / TOTAL) * 100) })}
+      <Card className="p-[20px]">
+        <HStack className="items-baseline justify-between gap-[8px]">
+          <HStack className="items-baseline gap-[8px] flex-shrink">
+            <Text className="text-[34px] font-bold" style={{ fontVariant: ['tabular-nums'] }}>
+              {read}
+            </Text>
+            <Text className="text-[16px] text-grey">
+              {t('journey.bible.chaptersRead', { count: read })}
+            </Text>
+          </HStack>
+          <Text
+            className="text-[20px] font-bold"
+            style={{ color: theme.colors.primary, fontVariant: ['tabular-nums'] }}
+          >
+            {read > 0 && read < TOTAL / 100
+              ? t('journey.bible.underOnePercent')
+              : t('journey.bible.percent', { percent: Math.floor((read / TOTAL) * 100) })}
           </Text>
         </HStack>
+        {/* The Bible in one line: a bar per book, filled to the share read, the Testaments apart. */}
+        <HStack
+          className="mt-[12px]"
+          style={{ height: SPINE_HEIGHT, gap: TESTAMENT_GAP }}
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+        >
+          {TESTAMENTS.map(testament => (
+            <HStack
+              key={testament}
+              style={{ flex: testamentBooks(testament).length, gap: SPINE_GAP }}
+            >
+              {testamentBooks(testament).map(book => {
+                const share = recordsOf(book).filter(Boolean).length / book.Chapitres
+                return (
+                  <Box
+                    key={book.Numero}
+                    className="flex-1 overflow-hidden justify-end"
+                    style={{ backgroundColor: unread, borderRadius: CELL_RADIUS }}
+                  >
+                    {share > 0 && (
+                      <Box
+                        style={{
+                          height: Math.max(SPINE_MIN_FILL, share * SPINE_HEIGHT),
+                          backgroundColor: theme.colors.primary,
+                        }}
+                      />
+                    )}
+                  </Box>
+                )
+              })}
+            </HStack>
+          ))}
+        </HStack>
+        <HStack className="mt-[6px] justify-between gap-[8px]">
+          {TESTAMENTS.map(testament => {
+            const shown = testamentBooks(testament)
+            return (
+              <Text
+                key={testament}
+                className="text-[12px] text-grey"
+                style={{ fontVariant: ['tabular-nums'] }}
+              >
+                {t(testament === 'new' ? 'journey.bible.newShort' : 'journey.bible.oldShort', {
+                  read: readIn(shown),
+                  total: shown.reduce((sum, book) => sum + book.Chapitres, 0),
+                })}
+              </Text>
+            )
+          })}
+        </HStack>
+        <Text className="mt-[10px] text-[13px] text-grey">
+          {t('journey.bible.finishedBooksOf', { count: finishedBooks, total: BIBLE.length })}
+        </Text>
       </Card>
 
       <VStack className="gap-[12px]">
         {TESTAMENTS.map(testament => {
-          const shown = BIBLE.filter(book => testamentOf(book) === testament)
+          const shown = testamentBooks(testament)
           const shownTotal = shown.reduce((sum, book) => sum + book.Chapitres, 0)
           const shownRead = readIn(shown)
           return (
