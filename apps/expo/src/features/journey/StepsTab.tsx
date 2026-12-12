@@ -10,7 +10,7 @@ import Text from '~common/ui/Text'
 
 import { HexBadge } from './HexBadge'
 import { HexBadgeCard } from './HexBadgeCard'
-import { formatJourneyDate, rankName, stepItemLabel } from './journeyFormat'
+import { formatJourneyAgo, rankName, stepItemLabel } from './journeyFormat'
 import { badgeRank, familyRank, type StepFamily, type StepFamilyId, type StepTarget } from './steps'
 
 const tierName = (family: StepFamily, threshold: number, t: TFunction) =>
@@ -146,7 +146,7 @@ export const StepFamilyDetail = ({
                     <Text className="text-[13px] text-grey" numberOfLines={2}>
                       {t('journey.steps.reachedWith', {
                         item: stepItemLabel(tier.item, t),
-                        date: formatJourneyDate(tier.date, i18n.language),
+                        ago: formatJourneyAgo(tier.date, i18n.language, t),
                       })}
                     </Text>
                   ) : (

@@ -13,7 +13,7 @@ import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 
 import { chapterKey, type ChapterRecord } from './activity'
-import { formatJourneyDate } from './journeyFormat'
+import { formatJourneyAgo } from './journeyFormat'
 import type { Journey } from './journey'
 import { bookAbbreviation } from './bookAbbreviations'
 import { BIBLE_CHAPTERS } from './steps'
@@ -261,7 +261,7 @@ const BibleMapTab = ({
                                   record
                                     ? t('journey.bible.chapterRead', {
                                         chapter: index + 1,
-                                        date: formatJourneyDate(record.last, i18n.language),
+                                        ago: formatJourneyAgo(record.last, i18n.language, t),
                                       })
                                     : t('journey.bible.chapterUnread', { chapter: index + 1 })
                                 }

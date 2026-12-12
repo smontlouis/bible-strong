@@ -9,7 +9,7 @@ import { useCardMotion } from '~features/entity-cards/cardMotion'
 import { EntityPortraitTiltSensor } from '~features/lexique/EntityPortraitParallax'
 
 import { METAL_COLORS } from './badgeMetals'
-import { formatJourneyDate, rankName } from './journeyFormat'
+import { formatJourneyAgo, rankName } from './journeyFormat'
 import { HexBadgeFront } from './HexBadgeFront'
 import { CENTER, INNER, OUTER, RING, VIEW, hexPath, hexWidth } from './hexGeometry'
 import { familyRank, type StepFamily } from './steps'
@@ -95,8 +95,8 @@ const HexBadgeBack = ({ family, width }: { family: StepFamily; width: number }) 
             className="text-[11px] text-center"
             style={{ color: 'rgba(244,238,223,0.55)', marginTop: 8 * unit }}
           >
-            {t('journey.steps.reachedOn', {
-              date: formatJourneyDate(latest.date, i18n.language, { short: true }),
+            {t('journey.steps.reachedAgo', {
+              ago: formatJourneyAgo(latest.date, i18n.language, t),
             })}
           </Text>
         )}

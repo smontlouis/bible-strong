@@ -1,4 +1,7 @@
+import formatDistance from 'date-fns/formatDistance'
 import type { TFunction } from 'i18next'
+
+import { getDateLocale } from '~helpers/languageUtils'
 
 import verseToReference from '~helpers/verseToReference'
 
@@ -18,15 +21,34 @@ export const rankName = (rank: BadgeRank | undefined, t: TFunction) => {
 export const formatJourneyDate = (
   date: string,
   language: string,
-  options: { year?: boolean; weekday?: boolean; short?: boolean } = {}
+  options: { year?: boolean; weekday?: boolean } = {}
 ) => {
   const [year, month, day] = date.split('-').map(Number)
   return new Date(year, month - 1, day).toLocaleDateString(language, {
     day: 'numeric',
-    month: options.year === false || options.short ? 'short' : 'long',
+    month: options.year === false ? 'short' : 'long',
     ...(options.year !== false && { year: 'numeric' }),
     ...(options.weekday && { weekday: 'short' }),
   })
+}
+
+/**
+ * How long ago a calendar date of the journal was, as the highlights and notes say it:
+ * « aujourd'hui », « hier », « il y a 3 jours », « il y a environ 1 an ».
+ */
+export const formatJourneyAgo = (
+  date: string,
+  language: string,
+  t: TFunction,
+  now: Date = new Date()
+) => {
+  const [year, month, day] = date.split('-').map(Number)
+  const then = new Date(year, month - 1, day)
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const days = Math.round((today.getTime() - then.getTime()) / 86_400_000)
+  if (days <= 0) return t('journey.ago.today')
+  if (days === 1) return t('journey.ago.yesterday')
+  return formatDistance(then, today, { locale: getDateLocale(language), addSuffix: true })
 }
 
 const reference = (book: number, chapter: number, verse?: number) =>
