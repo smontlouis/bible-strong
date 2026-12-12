@@ -3,6 +3,7 @@ import {
   Group,
   Image,
   LinearGradient,
+  PathOp,
   Oval,
   Path,
   RadialGradient,
@@ -26,7 +27,7 @@ import { METAL_COLORS } from './badgeMetals'
 import {
   CENTER,
   CHEVRONS,
-  INNER,
+  RING,
   LAUREL_LEAVES,
   LAUREL_STEMS,
   OUTER,
@@ -46,16 +47,18 @@ const METAL_FINISH: Record<BadgeMetal, CardFinish> = {
 
 const path = (d: string) => Skia.Path.MakeFromSVGString(d) ?? Skia.Path.Make()
 const OUTER_PATH = path(hexPath(CENTER.x, CENTER.y, OUTER))
-const INNER_PATH = path(hexPath(CENTER.x, CENTER.y, INNER, INNER * 0.14))
+const RING_PATH = path(hexPath(CENTER.x, CENTER.y, RING, RING * 0.15))
+/** The margin between the edge and the outline, where the foil of the metal shines. */
+const MARGIN_PATH = Skia.Path.MakeFromOp(OUTER_PATH, RING_PATH, PathOp.Difference) ?? OUTER_PATH
 const CHEVRON_PATHS = CHEVRONS.map(path)
 const STAR_PATHS = STARS.map(path)
 const STEM_PATHS = LAUREL_STEMS.map(path)
 const LAMP = LAMP_PATHS.map(path)
 const ART_BOX = {
-  x: CENTER.x - hexWidth(INNER) / 2 - 6,
-  y: CENTER.y - INNER - 6,
-  width: hexWidth(INNER) + 12,
-  height: 2 * INNER + 12,
+  x: CENTER.x - hexWidth(OUTER) / 2 - 6,
+  y: CENTER.y - OUTER - 6,
+  width: hexWidth(OUTER) + 12,
+  height: 2 * OUTER + 12,
 }
 
 /**
@@ -144,22 +147,8 @@ export const HexBadgeFront = ({
             </Group>
           )}
 
-          {/* The frame, in its metal, and its foil. */}
-          <Group clip={OUTER_PATH}>
-            <Rect x={0} y={0} width={VIEW.width} height={VIEW.height}>
-              <LinearGradient
-                start={vec(0, 0)}
-                end={vec(VIEW.width, VIEW.height)}
-                colors={metal ? [metal.light, metal.mid, metal.dark] : [faint, faint]}
-              />
-            </Rect>
-            {finish && (
-              <FrameShine finish={finish} width={VIEW.width} height={VIEW.height} motion={motion} />
-            )}
-          </Group>
-
           {/* The picture, in three depths, and the foil of the metal between them. */}
-          <Group clip={INNER_PATH}>
+          <Group clip={OUTER_PATH}>
             {backdrop ? (
               <Group transform={backTransform}>
                 <Image image={backdrop} fit="cover" {...ART_BOX} />
@@ -168,7 +157,7 @@ export const HexBadgeFront = ({
               <Rect {...ART_BOX}>
                 <RadialGradient
                   c={vec(CENTER.x, CENTER.y - 8)}
-                  r={INNER * 1.15}
+                  r={OUTER * 1.1}
                   colors={rank ? [lit, deep] : [faint, faint]}
                 />
               </Rect>
@@ -210,7 +199,20 @@ export const HexBadgeFront = ({
             )}
             {!rank && <Rect {...ART_BOX} color={theme.colors.canvas} opacity={0.6} />}
           </Group>
-          <Path path={INNER_PATH} style="stroke" strokeWidth={1.2} color={metal?.light ?? faint} />
+          {/* The foil of the metal in the margin, and its fine outline, as on the cards. */}
+          {finish && (
+            <Group clip={MARGIN_PATH}>
+              <FrameShine finish={finish} width={VIEW.width} height={VIEW.height} motion={motion} />
+            </Group>
+          )}
+          <Path path={RING_PATH} style="stroke" strokeWidth={1.6}>
+            <LinearGradient
+              start={vec(0, 0)}
+              end={vec(VIEW.width, VIEW.height)}
+              colors={metal ? [metal.light, metal.mid, metal.dark] : [faint, faint]}
+            />
+          </Path>
+          {!rank && <Path path={OUTER_PATH} style="stroke" strokeWidth={1} color={faint} />}
 
           {/* The glare that follows the light, over the whole face. */}
           <Group clip={OUTER_PATH}>

@@ -1,14 +1,18 @@
 /**
  * The shape of a badge of « Étapes »: a hexagon standing on a point, its corners rounded like a
- * card's, in a box of 120 by 150 units. The frame runs between the outer and the inner hexagon;
+ * card's, in a box of 120 by 150 units. The picture runs to the edge, a fine outline sits inside it;
  * the chevrons sit under the bottom point, the stars of a gold badge over the top one, the laurel
  * of the ninth level along the lower sides.
  */
 
 export const VIEW = { width: 120, height: 150 }
 export const CENTER = { x: 60, y: 68 }
-/** The radius of the outer hexagon (centre to point), and of the picture inside the frame. */
+/**
+ * The radius of the badge (centre to point), its picture running to the edge as on the cards; the
+ * fine outline of its metal runs a little inside the edge, and the back's text inside that.
+ */
 export const OUTER = 56
+export const RING = 51
 export const INNER = 48
 
 const SQRT3 = Math.sqrt(3)

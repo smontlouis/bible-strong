@@ -21,7 +21,7 @@ import { METAL_COLORS } from './badgeMetals'
 import {
   CENTER,
   CHEVRONS,
-  INNER,
+  RING,
   LAUREL_LEAVES,
   LAUREL_STEMS,
   OUTER,
@@ -33,13 +33,13 @@ import {
 import type { BadgeRank, StepFamilyId } from './steps'
 
 const OUTER_PATH = hexPath(CENTER.x, CENTER.y, OUTER)
-const INNER_PATH = hexPath(CENTER.x, CENTER.y, INNER, INNER * 0.14)
-/** The box of the picture: the inner hexagon's, a little larger so a shift never shows its edge. */
+const RING_PATH = hexPath(CENTER.x, CENTER.y, RING, RING * 0.15)
+/** The box of the picture: the badge's, a little larger so a shift never shows its edge. */
 const ART_BOX = {
-  x: CENTER.x - hexWidth(INNER) / 2 - 6,
-  y: CENTER.y - INNER - 6,
-  width: hexWidth(INNER) + 12,
-  height: 2 * INNER + 12,
+  x: CENTER.x - hexWidth(OUTER) / 2 - 6,
+  y: CENTER.y - OUTER - 6,
+  width: hexWidth(OUTER) + 12,
+  height: 2 * OUTER + 12,
 }
 /** About the length of the outer hexagon's edge, for the ring of progress of a locked badge. */
 const PERIMETER = 6 * OUTER * 0.97
@@ -77,8 +77,8 @@ export const FamilyGlyph = ({
   )
 
 /**
- * A badge of « Étapes », still: a hexagon framed in the metal of its level, its picture inside,
- * the chevrons of the level under its point, the stars of gold over it, the laurel of the ninth
+ * A badge of « Étapes », still: a hexagon whose picture runs to the edge as on the cards, a fine
+ * outline in the metal of its level a little inside it, the chevrons of the level under its point, the stars of gold over it, the laurel of the ninth
  * level. Before its first level it is grey, ringed by the way to that level. The grids and lists
  * draw this one; the badge that moves and turns over is HexBadgeCard.
  */
@@ -121,8 +121,8 @@ export const HexBadge = ({
             <Stop offset="0" stopColor={lit} />
             <Stop offset="1" stopColor={deep} />
           </RadialGradient>
-          <ClipPath id="hex-inner">
-            <Path d={INNER_PATH} />
+          <ClipPath id="hex-face">
+            <Path d={OUTER_PATH} />
           </ClipPath>
         </Defs>
 
@@ -147,18 +147,7 @@ export const HexBadge = ({
           </G>
         )}
 
-        <Path d={OUTER_PATH} fill={`url(#${frameId})`} />
-        {metal && (
-          <Path
-            d={OUTER_PATH}
-            fill="none"
-            stroke={metal.dark}
-            strokeOpacity={0.5}
-            strokeWidth={1}
-          />
-        )}
-
-        <G clipPath="url(#hex-inner)">
+        <G clipPath="url(#hex-face)">
           {art ? (
             <>
               <SvgImage
@@ -192,13 +181,14 @@ export const HexBadge = ({
           )}
           {!rank && <Rect {...ART_BOX} fill={theme.colors.canvas} opacity={0.75} />}
         </G>
+        {/* The fine outline of the metal, a little inside the edge, as on the cards. */}
         <Path
-          d={INNER_PATH}
+          d={RING_PATH}
           fill="none"
-          stroke={metal?.light ?? faint}
-          strokeOpacity={0.9}
-          strokeWidth={1.2}
+          stroke={rank ? `url(#${frameId})` : faint}
+          strokeWidth={1.6}
         />
+        {!rank && <Path d={OUTER_PATH} fill="none" stroke={faint} strokeWidth={1} />}
 
         {!rank && progress > 0 && (
           <Path

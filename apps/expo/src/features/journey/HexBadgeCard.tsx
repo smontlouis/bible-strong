@@ -10,11 +10,11 @@ import { EntityPortraitTiltSensor } from '~features/lexique/EntityPortraitParall
 
 import { METAL_COLORS } from './badgeMetals'
 import { HexBadgeFront } from './HexBadgeFront'
-import { CENTER, INNER, OUTER, VIEW, hexPath, hexWidth } from './hexGeometry'
+import { CENTER, INNER, OUTER, RING, VIEW, hexPath, hexWidth } from './hexGeometry'
 import { badgeRank, familyRank, type BadgeMetal, type StepFamily } from './steps'
 
 const OUTER_PATH = hexPath(CENTER.x, CENTER.y, OUTER)
-const INNER_PATH = hexPath(CENTER.x, CENTER.y, INNER, INNER * 0.14)
+const RING_PATH = hexPath(CENTER.x, CENTER.y, RING, RING * 0.15)
 const METALS: BadgeMetal[] = ['bronze', 'silver', 'gold']
 
 /** The ink of the back, a night that holds the metals. */
@@ -39,8 +39,13 @@ const HexBadgeBack = ({ family, width }: { family: StepFamily; width: number }) 
             <Stop offset="1" stopColor={metal.dark} />
           </LinearGradient>
         </Defs>
-        <Path d={OUTER_PATH} fill={rank ? 'url(#hex-back-frame)' : '#8A93A3'} />
-        <Path d={INNER_PATH} fill={NIGHT} />
+        <Path d={OUTER_PATH} fill={NIGHT} />
+        <Path
+          d={RING_PATH}
+          fill="none"
+          stroke={rank ? 'url(#hex-back-frame)' : '#8A93A3'}
+          strokeWidth={1.6}
+        />
       </Svg>
       <VStack
         className="absolute items-center justify-center"
