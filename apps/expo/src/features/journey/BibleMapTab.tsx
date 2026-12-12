@@ -66,9 +66,7 @@ const BibleMapTab = ({
   const shownRead = readIn(shown)
 
   const unread = colorWithOpacity(theme.colors.default, 0.08) ?? theme.colors.border
-  const readOnce = colorWithOpacity(theme.colors.primary, 0.5) ?? theme.colors.primary
-  const cellColor = (record?: ChapterRecord) =>
-    !record ? unread : record.count > 1 ? theme.colors.primary : readOnce
+  const cellColor = (record?: ChapterRecord) => (record ? theme.colors.primary : unread)
 
   return (
     <VStack className="gap-[20px]">
@@ -207,10 +205,7 @@ const BibleMapTab = ({
                           <Text
                             className="text-[13px] font-semibold"
                             style={{
-                              color:
-                                record && record.count > 1
-                                  ? theme.colors.reverse
-                                  : theme.colors.default,
+                              color: record ? theme.colors.reverse : theme.colors.default,
                               fontVariant: ['tabular-nums'],
                             }}
                           >
@@ -229,8 +224,7 @@ const BibleMapTab = ({
         <HStack className="gap-[14px] px-[4px] items-center">
           {[
             { color: unread, label: t('journey.bible.legendUnread') },
-            { color: readOnce, label: t('journey.bible.legendRead') },
-            { color: theme.colors.primary, label: t('journey.bible.legendReread') },
+            { color: theme.colors.primary, label: t('journey.bible.legendRead') },
           ].map(item => (
             <HStack key={item.label} className="items-center gap-[6px]">
               <Box

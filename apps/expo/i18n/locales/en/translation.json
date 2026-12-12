@@ -3582,7 +3582,6 @@
   "journey.bible.chapterUnread": "Chapter {{chapter}}, not read yet",
   "journey.bible.legendUnread": "To read",
   "journey.bible.legendRead": "Read",
-  "journey.bible.legendReread": "Read again",
   "journey.steps.intro": "Each stone marks a step of your study, with its date and what laid it.",
   "journey.steps.stones": "{{laid}} / {{total}} stones",
   "journey.steps.stonesLaid": "{{laid}} of {{total}} stones laid",

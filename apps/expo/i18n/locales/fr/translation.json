@@ -3610,7 +3610,6 @@
   "journey.bible.chapterUnread": "Chapitre {{chapter}}, pas encore lu",
   "journey.bible.legendUnread": "À lire",
   "journey.bible.legendRead": "Lu",
-  "journey.bible.legendReread": "Relu",
   "journey.steps.intro": "Chaque pierre marque une étape de votre étude, avec sa date et ce qui l'a posée.",
   "journey.steps.stones": "{{laid}} / {{total}} pierres",
   "journey.steps.stonesLaid": "{{laid}} pierres posées sur {{total}}",
