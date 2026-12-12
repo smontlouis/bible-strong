@@ -122,12 +122,6 @@ const BibleMapTab = ({
             const records = recordsOf(book)
             const readCount = records.filter(Boolean).length
             const open = openBook === book.Numero
-            const dated = records.filter((record): record is ChapterRecord => !!record)
-            const first = dated.map(record => record.first).sort()[0]
-            const last = dated
-              .map(record => record.last)
-              .sort()
-              .at(-1)
             return (
               <Box key={book.Numero}>
                 {open && index > 0 && <ListSeparator />}
@@ -225,14 +219,6 @@ const BibleMapTab = ({
                         </Pressable>
                       ))}
                     </HStack>
-                    <Text className="text-[13px] text-grey">
-                      {first && last
-                        ? t('journey.bible.bookDates', {
-                            first: formatJourneyDate(first, i18n.language),
-                            last: formatJourneyDate(last, i18n.language),
-                          })
-                        : t('journey.bible.bookUnread')}
-                    </Text>
                   </VStack>
                 )}
                 {open && index < shown.length - 1 && <ListSeparator />}

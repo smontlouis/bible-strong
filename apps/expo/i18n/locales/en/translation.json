@@ -3580,8 +3580,6 @@
   "journey.bible.bookLabel": "{{book}}, {{count}} of {{total}} chapters read",
   "journey.bible.chapterRead": "Chapter {{chapter}}, read on {{date}}",
   "journey.bible.chapterUnread": "Chapter {{chapter}}, not read yet",
-  "journey.bible.bookDates": "First read on {{first}}, last on {{last}}. Tap a chapter to open it.",
-  "journey.bible.bookUnread": "Not read yet. Tap a chapter to open it.",
   "journey.bible.legendUnread": "To read",
   "journey.bible.legendRead": "Read",
   "journey.bible.legendReread": "Read again",
@@ -3676,5 +3674,5 @@
   "journey.prototype.scenarios.catchUp": "A day to catch up",
   "journey.prototype.scenarios.out": "Lamp out",
   "journey.streak.outTitle": "Lamp out",
-  "journey.bible.hint": "Tap a book to see its chapters, with the dates of your first and last reading."
+  "journey.bible.hint": "Tap a book to see its chapters and open one."
 }

@@ -3608,8 +3608,6 @@
   "journey.bible.bookLabel": "{{book}}, {{count}} chapitres lus sur {{total}}",
   "journey.bible.chapterRead": "Chapitre {{chapter}}, lu le {{date}}",
   "journey.bible.chapterUnread": "Chapitre {{chapter}}, pas encore lu",
-  "journey.bible.bookDates": "Première lecture le {{first}}, dernière le {{last}}. Touchez un chapitre pour l'ouvrir.",
-  "journey.bible.bookUnread": "Pas encore lu. Touchez un chapitre pour l'ouvrir.",
   "journey.bible.legendUnread": "À lire",
   "journey.bible.legendRead": "Lu",
   "journey.bible.legendReread": "Relu",
@@ -3704,5 +3702,5 @@
   "journey.prototype.scenarios.catchUp": "Un jour à rattraper",
   "journey.prototype.scenarios.out": "Lampe éteinte",
   "journey.streak.outTitle": "Lampe éteinte",
-  "journey.bible.hint": "Touchez un livre pour voir ses chapitres, avec la date de votre première et de votre dernière lecture."
+  "journey.bible.hint": "Touchez un livre pour voir ses chapitres et en ouvrir un."
 }
