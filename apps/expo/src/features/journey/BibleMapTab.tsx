@@ -16,12 +16,17 @@ import { useTheme } from '~themes/ThemeProvider'
 import { chapterKey, type ChapterRecord } from './activity'
 import { formatJourneyDate } from './journeyFormat'
 import type { Journey } from './journey'
+import { bookAbbreviation } from './bookAbbreviations'
 import { BIBLE_CHAPTERS } from './steps'
 
 const BIBLE = (books as readonly Book[]).filter(book => book.Numero <= 66)
 const TOTAL = BIBLE_CHAPTERS
 const CELL = 9
 const CELL_GAP = 2
+/** The column of the book's short name, wide enough for « 1Chr » or « Titus ». */
+const LABEL_WIDTH = 38
+/** Tall enough for descenders (Ep, Ap); the first line of cells is centred on it. */
+const LABEL_LINE = 15
 /** A chapter square is a mark, drawn at half the radius of a mark for its 9 points. */
 const CELL_RADIUS = radii.mark / 2
 
@@ -112,7 +117,7 @@ const BibleMapTab = ({
             {shownRead} / {shownTotal}
           </Text>
         </HStack>
-        <Card>
+        <Card className="py-[11px]">
           {shown.map((book, index) => {
             const records = recordsOf(book)
             const readCount = records.filter(Boolean).length
@@ -125,7 +130,7 @@ const BibleMapTab = ({
               .at(-1)
             return (
               <Box key={book.Numero}>
-                {index > 0 && <ListSeparator />}
+                {open && index > 0 && <ListSeparator />}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ expanded: open }}
@@ -137,13 +142,9 @@ const BibleMapTab = ({
                   onPress={() => setOpenBook(open ? undefined : book.Numero)}
                   style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
                 >
-                  <VStack className="px-[14px] py-[10px] gap-[6px]">
-                    <HStack className="items-center justify-between gap-[8px]">
-                      <Text
-                        className={`text-[13px] font-semibold ${readCount === book.Chapitres ? 'text-default' : 'text-grey'}`}
-                      >
-                        {t(book.Nom)}
-                      </Text>
+                  {open ? (
+                    <HStack className="items-center justify-between gap-[8px] px-[14px] pt-[12px] pb-[8px]">
+                      <Text className="text-[14px] font-semibold">{t(book.Nom)}</Text>
                       <HStack className="items-center gap-[4px]">
                         <Text
                           className="text-[12px] text-grey"
@@ -151,15 +152,23 @@ const BibleMapTab = ({
                         >
                           {readCount} / {book.Chapitres}
                         </Text>
-                        <FeatherIcon
-                          name={open ? 'chevron-up' : 'chevron-down'}
-                          size={14}
-                          color="grey"
-                        />
+                        <FeatherIcon name="chevron-up" size={14} color="grey" />
                       </HStack>
                     </HStack>
-                    {!open && (
-                      <HStack className="flex-wrap" style={{ gap: CELL_GAP }}>
+                  ) : (
+                    // The book on the left of its line, its chapters wrapping beside it.
+                    <HStack className="items-start gap-[10px] px-[14px] py-[2px]">
+                      <Text
+                        className={`text-[12px] font-semibold ${readCount === book.Chapitres ? 'text-default' : 'text-grey'}`}
+                        style={{ width: LABEL_WIDTH, lineHeight: LABEL_LINE }}
+                        numberOfLines={1}
+                      >
+                        {bookAbbreviation(book.Numero, i18n.language)}
+                      </Text>
+                      <HStack
+                        className="flex-1 flex-wrap"
+                        style={{ gap: CELL_GAP, paddingTop: (LABEL_LINE - CELL) / 2 }}
+                      >
                         {records.map((record, chapter) => (
                           <Box
                             key={chapter}
@@ -172,8 +181,8 @@ const BibleMapTab = ({
                           />
                         ))}
                       </HStack>
-                    )}
-                  </VStack>
+                    </HStack>
+                  )}
                 </Pressable>
                 {open && (
                   <VStack className="px-[14px] pb-[14px] gap-[10px]">
@@ -226,6 +235,7 @@ const BibleMapTab = ({
                     </Text>
                   </VStack>
                 )}
+                {open && index < shown.length - 1 && <ListSeparator />}
               </Box>
             )
           })}
@@ -249,6 +259,9 @@ const BibleMapTab = ({
             </HStack>
           ))}
         </HStack>
+        <Text className="text-[13px] leading-[18px] text-grey px-[4px]">
+          {t('journey.bible.hint')}
+        </Text>
       </VStack>
     </VStack>
   )

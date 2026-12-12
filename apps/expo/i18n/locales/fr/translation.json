@@ -3703,5 +3703,6 @@
   "journey.prototype.scenarios.beginner": "Nouveau lecteur",
   "journey.prototype.scenarios.catchUp": "Un jour à rattraper",
   "journey.prototype.scenarios.out": "Lampe éteinte",
-  "journey.streak.outTitle": "Lampe éteinte"
+  "journey.streak.outTitle": "Lampe éteinte",
+  "journey.bible.hint": "Touchez un livre pour voir ses chapitres, avec la date de votre première et de votre dernière lecture."
 }

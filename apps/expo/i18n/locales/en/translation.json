@@ -3675,5 +3675,6 @@
   "journey.prototype.scenarios.beginner": "New reader",
   "journey.prototype.scenarios.catchUp": "A day to catch up",
   "journey.prototype.scenarios.out": "Lamp out",
-  "journey.streak.outTitle": "Lamp out"
+  "journey.streak.outTitle": "Lamp out",
+  "journey.bible.hint": "Tap a book to see its chapters, with the dates of your first and last reading."
 }
