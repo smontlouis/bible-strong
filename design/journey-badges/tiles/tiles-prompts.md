@@ -100,3 +100,228 @@ Image 1 is a painted background. Keep ONLY the stone ledge in the foreground (it
 Image 1 is a painted background: a stone room at night with a stone ledge in the foreground. Repaint the same image WITHOUT the stone ledge: in its place, continue the back wall of rough stone blocks downward to a dim stone floor near the bottom of the frame, in the same deep blues with the warm glow fading downward. Keep everything above the ledge exactly as in image 1 (the back wall, the glow at its centre, the arched window with the night sky, the hanging cloth, the clay jar, now standing on the floor): same framing, colours, light and painterly brushwork. Square, painted edge to edge. No ledge, no object in the centre, no people, no text.
 ```
 
+
+## The six other badges (third pass, same day)
+
+Eight step families now: Garder split into Surligner (`highlight`) and Annoter (`note`). File names use these ids:
+`highlight`, `note`, `build`, `deepen`, `meditate`, `meet`. `tiles-overview.png` shows the eight previews.
+
+Same two-plane result, by a shorter path (the object painted on its support directly):
+
+1. Backdrop with an empty support: `edit --image <card backdrop>` (style reference only).
+2. Scene: `edit --image <kept backdrop>` adds the object on the support, with its contact shadow.
+3. In parallel: the support-and-object mask (`edit --image <scene>`, keep only them on chroma green; used only as a mask over the scene's own pixels, mean difference 0.5–2%), the backdrop without the support (`edit --image <kept backdrop>`; for `deepen`, the scene without the well, the paved ground stays), and the light (`edit --image <scene>`, on black, turned into luminance alpha).
+
+| Badge | Card backdrop (style) | Backdrop | Scene | Mask | Back | Light |
+|---|---|---|---|---|---|---|
+| highlight | salle-scribe | v1 | v1 | v1 | v1 | v1 |
+| note | maison-interieur | v1 | v2 | v1 | v1 | v1 |
+| build | atelier | v1 | v2 | v1 | v2 | v1 |
+| deepen | puits | v1 | v2 | v2 | v1 | v1 |
+| meditate | oliveraie | v2 | v1 | v1 | v1 | v1 |
+| meet | tentes | v1 | v2 | v1 | v2 | v2 |
+
+### highlight-backdrop
+
+```text
+Image 1 is a STYLE reference only: a background painting from the same collection of collectible cards. Copy its painterly rendering exactly (bold graphic shapes, visible brushwork, warm colorized light, soft atmospheric perspective, animated-series background-painting look), not its composition, place or objects.
+
+Paint a new square background: a scribe's room of biblical times in clear morning light: shelves of clay scroll jars and rolled scrolls on the sides, a high window casting soft slanting beams of warm light through faint dust, warm wooden and ochre tones, the back wall plain and softly lit at the centre. In the foreground, the flat top of a wide wooden writing table crosses the frame horizontally, its upper surface at about 72% of the height, empty, as a place where an object will rest. Square frame, painted edge to edge. It will be cropped into a rounded hexagon, so nothing important touches the corners. The centre of the frame stays calm and simple (few details), because an object will be placed there later; details live toward the edges. No people, no animals, no text, letters, inscriptions, logo or watermark.
+```
+
+### highlight-scene
+
+```text
+Image 1 is the painted background of this badge. Paint the same image with one object resting on the wooden writing table: an unrolled parchment scroll lying open across the table, its two carved wooden rollers at the sides, its columns of writing painted only as soft brown strokes; one single line in the middle is covered by a bright band of golden light, like a line highlighted with light. Keep everything else exactly as in image 1: same framing, scenery, colours and light. The object is centred horizontally, about 55% of the frame width, resting naturally on the surface with a soft contact shadow, lit by the scene's own light, in the same painterly brushwork. No people, no hands, no text, letters or inscriptions (writing only as soft painted strokes), no logo.
+```
+
+### highlight-support
+
+```text
+Image 1 is a painted scene. Keep ONLY the wooden writing table (its whole top and front, with the red cloth hanging on it) and the scroll lying on it, exactly as painted in image 1: same position, size, shape, colours, light and brushwork, pixel for pixel; anything of it that touches the edges of the frame keeps running off them. Remove everything behind it. Everything else is one perfectly flat, uniform pure chroma green #00FF00 filling the rest of the canvas, used only as a key to be removed afterwards: no shadow, no gradient, no green on the kept part, crisp edges. No text, no people.
+```
+
+### highlight-backonly
+
+```text
+Image 1 is a painted background. Repaint the same image WITHOUT the table and the scroll: the room's floor of packed earth with a woven rug continues down to the bottom of the frame, the shelves and the back wall unchanged. Keep everything else exactly as in image 1: same framing, colours, light and painterly brushwork. Square, painted edge to edge. No object in the centre, no people, no text.
+```
+
+### highlight-light
+
+```text
+Image 1 is the full painted scene of this badge.
+
+The object gives off light: a warm golden light rising from the highlighted line in the middle of the scroll, with soft rays fanning upward, strongest on the object and fading before the edges of the frame. Paint ONLY that light, as a separate light layer for compositing: soft volumetric glow and gentle rays in the same painterly brushwork as image 1, on a perfectly flat pure black #000000 background filling the whole canvas edge to edge (black means no light; the layer will be added over the scene). Do not paint the object, the scenery or any of their edges: light only. Same square framing as image 1, the light placed exactly on the object. No text, no people, no lens flare rings.
+```
+
+### note-backdrop
+
+```text
+Image 1 is a STYLE reference only: a background painting from the same collection of collectible cards. Copy its painterly rendering exactly (bold graphic shapes, visible brushwork, warm colorized light, soft atmospheric perspective, animated-series background-painting look), not its composition, place or objects.
+
+Paint a new square background: a small upper room of an ancient house at blue hour: rough plastered walls in cool blues and lilacs, a small arched window on one side with a deep blue evening sky and a single first star, a little lamp burning in a wall niche on the other side, a woven cloth hanging; the back wall plain at the centre. In the foreground, the flat top of a worn wooden desk crosses the frame horizontally, its upper surface at about 72% of the height, empty, as a place where an object will rest. Square frame, painted edge to edge. It will be cropped into a rounded hexagon, so nothing important touches the corners. The centre of the frame stays calm and simple (few details), because an object will be placed there later; details live toward the edges. No people, no animals, no text, letters, inscriptions, logo or watermark.
+```
+
+### note-scene
+
+```text
+Image 1 is the painted background of this badge. Paint the same image with one object resting on the wooden desk: an open book with a small slip of parchment tucked in its margin, the slip covered with handwritten strokes, a feather quill resting across the open pages and a small round clay inkpot beside the book. Keep everything else exactly as in image 1: same framing, scenery, colours and light. The object is centred horizontally, about 55% of the frame width, resting naturally on the surface with a soft contact shadow, lit by the scene's own light, in the same painterly brushwork. No people, no hands, no text, letters or inscriptions (writing only as soft painted strokes), no logo.
+```
+
+### note-support
+
+```text
+Image 1 is a painted scene. Keep ONLY the wooden desk (its whole top and front) and the open book, quill and inkpot on it, exactly as painted in image 1: same position, size, shape, colours, light and brushwork, pixel for pixel; anything of it that touches the edges of the frame keeps running off them. Remove everything behind it. Everything else is one perfectly flat, uniform pure chroma green #00FF00 filling the rest of the canvas, used only as a key to be removed afterwards: no shadow, no gradient, no green on the kept part, crisp edges. No text, no people.
+```
+
+### note-backonly
+
+```text
+Image 1 is a painted background. Repaint the same image WITHOUT the desk and everything on it: the plastered wall continues down to a floor of pale stone near the bottom of the frame, the niche lamp, cloth and window unchanged. Keep everything else exactly as in image 1: same framing, colours, light and painterly brushwork. Square, painted edge to edge. No object in the centre, no people, no text.
+```
+
+### note-light
+
+```text
+Image 1 is the full painted scene of this badge.
+
+The object gives off light: a soft warm glow rising from the open pages of the book, gentle and intimate, with a few faint rays, strongest on the object and fading before the edges of the frame. Paint ONLY that light, as a separate light layer for compositing: soft volumetric glow and gentle rays in the same painterly brushwork as image 1, on a perfectly flat pure black #000000 background filling the whole canvas edge to edge (black means no light; the layer will be added over the scene). Do not paint the object, the scenery or any of their edges: light only. Same square framing as image 1, the light placed exactly on the object. No text, no people, no lens flare rings.
+```
+
+### build-backdrop
+
+```text
+Image 1 is a STYLE reference only: a background painting from the same collection of collectible cards. Copy its painterly rendering exactly (bold graphic shapes, visible brushwork, warm colorized light, soft atmospheric perspective, animated-series background-painting look), not its composition, place or objects.
+
+Paint a new square background: a scholar's workshop under a canvas awning in warm late-afternoon light: wooden shelves with codices, rolled scrolls and clay jars on the sides, a sunlit street with white walls and a palm tree far behind through the open front, warm golden haze in the centre. In the foreground, the flat top of a large sturdy wooden work table crosses the frame horizontally, its upper surface at about 72% of the height, empty, as a place where an object will rest. Square frame, painted edge to edge. It will be cropped into a rounded hexagon, so nothing important touches the corners. The centre of the frame stays calm and simple (few details), because an object will be placed there later; details live toward the edges. No people, no animals, no text, letters, inscriptions, logo or watermark.
+```
+
+### build-scene
+
+```text
+Image 1 is the painted background of this badge. Paint the same image with one object resting on the work table: the work of a study being built: a stack of three thick codices tied with a cord, several loose parchment sheets spread in a fan beside them, one sheet held down by a smooth stone, and a reed pen. Keep everything else exactly as in image 1: same framing, scenery, colours and light. The object is centred horizontally, about 55% of the frame width, resting naturally on the surface with a soft contact shadow, lit by the scene's own light, in the same painterly brushwork. No people, no hands, no text, letters or inscriptions (writing only as soft painted strokes), no logo.
+```
+
+### build-support
+
+```text
+Image 1 is a painted scene. Keep ONLY the work table (its whole top and front, with the jars and rolled scrolls stored beneath it) and the codices, sheets, stone and pen on it, exactly as painted in image 1: same position, size, shape, colours, light and brushwork, pixel for pixel; anything of it that touches the edges of the frame keeps running off them. Remove everything behind it. Everything else is one perfectly flat, uniform pure chroma green #00FF00 filling the rest of the canvas, used only as a key to be removed afterwards: no shadow, no gradient, no green on the kept part, crisp edges. No text, no people.
+```
+
+### build-backonly
+
+```text
+Image 1 is a painted background. Repaint the same image WITHOUT the work table and everything on and under it: the workshop floor of beaten earth continues down to the bottom of the frame, the shelves, awning and sunlit street unchanged. Keep everything else exactly as in image 1: same framing, colours, light and painterly brushwork. Square, painted edge to edge. No object in the centre, no people, no text.
+```
+
+### build-light
+
+```text
+Image 1 is the full painted scene of this badge.
+
+The object gives off light: a warm golden glow pooling over the stack of codices and the fanned sheets, with soft rays rising from them, strongest on the object and fading before the edges of the frame. Paint ONLY that light, as a separate light layer for compositing: soft volumetric glow and gentle rays in the same painterly brushwork as image 1, on a perfectly flat pure black #000000 background filling the whole canvas edge to edge (black means no light; the layer will be added over the scene). Do not paint the object, the scenery or any of their edges: light only. Same square framing as image 1, the light placed exactly on the object. No text, no people, no lens flare rings.
+```
+
+### deepen-backdrop
+
+```text
+Image 1 is a STYLE reference only: a background painting from the same collection of collectible cards. Copy its painterly rendering exactly (bold graphic shapes, visible brushwork, warm colorized light, soft atmospheric perspective, animated-series background-painting look), not its composition, place or objects.
+
+Paint a new square background: a quiet village courtyard of biblical times at bright midday: sunlit pale stone walls, a palm tree and a fig tree at the sides, a clear blue sky with a few soft clouds, the far wall plain at the centre. In the foreground, a paved stone ground crosses the frame horizontally, its upper surface at about 72% of the height, empty, as a place where an object will rest. Square frame, painted edge to edge. It will be cropped into a rounded hexagon, so nothing important touches the corners. The centre of the frame stays calm and simple (few details), because an object will be placed there later; details live toward the edges. No people, no animals, no text, letters, inscriptions, logo or watermark.
+```
+
+### deepen-scene
+
+```text
+Image 1 is the painted background of this badge. Paint the same image with one object resting on the paved ground: an ancient round stone well with a wooden crossbeam, a rope and a wooden bucket on its rim, seen slightly from above so the dark water deep inside shows, with a glint of light shining up from the depth. Keep everything else exactly as in image 1: same framing, scenery, colours and light. The object is centred horizontally, about 55% of the frame width, resting naturally on the surface with a soft contact shadow, lit by the scene's own light, in the same painterly brushwork. No people, no hands, no text, letters or inscriptions (writing only as soft painted strokes), no logo.
+```
+
+### deepen-support
+
+```text
+Image 1 is a painted scene. Keep ONLY the stone well with its wooden crossbeam, rope and bucket, together with all the paved ground of the courtyard, exactly as painted in image 1: same position, size, shape, colours, light and brushwork, pixel for pixel; anything of it that touches the edges of the frame keeps running off them. Remove everything behind it. Everything else is one perfectly flat, uniform pure chroma green #00FF00 filling the rest of the canvas, used only as a key to be removed afterwards: no shadow, no gradient, no green on the kept part, crisp edges. No text, no people.
+```
+
+### deepen-backonly
+
+```text
+Image 1 is a painted background. Repaint the same image WITHOUT the well, its crossbeam, rope and bucket: the paved courtyard ground continues where the well stood, the walls, trees and sky unchanged. Keep everything else exactly as in image 1: same framing, colours, light and painterly brushwork. Square, painted edge to edge. No object in the centre, no people, no text.
+```
+
+### deepen-light
+
+```text
+Image 1 is the full painted scene of this badge.
+
+The object gives off light: a column of soft golden-white light rising up out of the mouth of the well from the water deep inside, glowing at the rim and fading upward, strongest on the object and fading before the edges of the frame. Paint ONLY that light, as a separate light layer for compositing: soft volumetric glow and gentle rays in the same painterly brushwork as image 1, on a perfectly flat pure black #000000 background filling the whole canvas edge to edge (black means no light; the layer will be added over the scene). Do not paint the object, the scenery or any of their edges: light only. Same square framing as image 1, the light placed exactly on the object. No text, no people, no lens flare rings.
+```
+
+### meditate-backdrop
+
+```text
+Image 1 is a STYLE reference only: a background painting from the same collection of collectible cards. Copy its painterly rendering exactly (bold graphic shapes, visible brushwork, warm colorized light, soft atmospheric perspective, animated-series background-painting look), not its composition, place or objects.
+
+Paint a new square background: a quiet stream among olive trees at twilight: old twisted olive trees at the sides, a still stream reflecting a lavender and deep blue sky with a thin crescent moon and the first stars, soft mist over the water, distant dark hills; the centre calm and open. In the foreground, a grassy bank of the stream crosses the frame horizontally, its upper surface at about 72% of the height, empty, as a place where an object will rest. Square frame, painted edge to edge. It will be cropped into a rounded hexagon, so nothing important touches the corners. The centre of the frame stays calm and simple (few details), because an object will be placed there later; details live toward the edges. No people, no animals, no text, letters, inscriptions, logo or watermark.
+```
+
+### meditate-scene
+
+```text
+Image 1 is the painted background of this badge. Paint the same image with one object resting on the grassy bank: a young olive tree planted by the stream, its roots gripping the bank at the water's edge, silvery-green leaves, a few olives, its crown reaching about the upper quarter of the frame. Keep everything else exactly as in image 1: same framing, scenery, colours and light. The object is centred horizontally, about 55% of the frame width, resting naturally on the surface with a soft contact shadow, lit by the scene's own light, in the same painterly brushwork. No people, no hands, no text, letters or inscriptions (writing only as soft painted strokes), no logo.
+```
+
+### meditate-support
+
+```text
+Image 1 is a painted scene. Keep ONLY the grassy bank in the foreground (its grass and stones) and the young olive tree standing on it with its roots, exactly as painted in image 1: same position, size, shape, colours, light and brushwork, pixel for pixel; anything of it that touches the edges of the frame keeps running off them. Remove everything behind it. Everything else is one perfectly flat, uniform pure chroma green #00FF00 filling the rest of the canvas, used only as a key to be removed afterwards: no shadow, no gradient, no green on the kept part, crisp edges. No text, no people.
+```
+
+### meditate-backonly
+
+```text
+Image 1 is a painted background. Repaint the same image WITHOUT the grassy bank and the young olive tree: the still stream continues down to the bottom of the frame, reflecting the sky, the old olive trees at the sides, the moon and the hills unchanged. Keep everything else exactly as in image 1: same framing, colours, light and painterly brushwork. Square, painted edge to edge. No object in the centre, no people, no text.
+```
+
+### meditate-light
+
+```text
+Image 1 is the full painted scene of this badge.
+
+The object gives off light: a soft silver and pale gold glow around the crown of the young olive tree, like moonlight gathered in its leaves, with a faint shimmer reaching down toward its roots, strongest on the object and fading before the edges of the frame. Paint ONLY that light, as a separate light layer for compositing: soft volumetric glow and gentle rays in the same painterly brushwork as image 1, on a perfectly flat pure black #000000 background filling the whole canvas edge to edge (black means no light; the layer will be added over the scene). Do not paint the object, the scenery or any of their edges: light only. Same square framing as image 1, the light placed exactly on the object. No text, no people, no lens flare rings.
+```
+
+### meet-backdrop
+
+```text
+Image 1 is a STYLE reference only: a background painting from the same collection of collectible cards. Copy its painterly rendering exactly (bold graphic shapes, visible brushwork, warm colorized light, soft atmospheric perspective, animated-series background-painting look), not its composition, place or objects.
+
+Paint a new square background: the open front of a large nomad tent at golden hour: heavy woven cloth and striped rugs framing the sides, beyond the opening a warm desert valley with distant tents, palm trees and soft hills under a golden sky. In the foreground, the flat top of a low wooden table covered with a woven cloth crosses the frame horizontally, its upper surface at about 72% of the height, empty, as a place where an object will rest. Square frame, painted edge to edge. It will be cropped into a rounded hexagon, so nothing important touches the corners. The centre of the frame stays calm and simple (few details), because an object will be placed there later; details live toward the edges. No people, no animals, no text, letters, inscriptions, logo or watermark.
+```
+
+### meet-scene
+
+```text
+Image 1 is the painted background of this badge. Paint the same image with one object resting on the low cloth-covered table: a welcome meal set for guests: a round flat loaf of bread on a woven tray, a tall clay jug, two clay cups and a small bowl of dates. Keep everything else exactly as in image 1: same framing, scenery, colours and light. The object is centred horizontally, about 55% of the frame width, resting naturally on the surface with a soft contact shadow, lit by the scene's own light, in the same painterly brushwork. No people, no hands, no text, letters or inscriptions (writing only as soft painted strokes), no logo.
+```
+
+### meet-support
+
+```text
+Image 1 is a painted scene. Keep ONLY the low table with its striped cloth and fringes, the meal on it (bread, jug, cups, dates) and the rug below it, exactly as painted in image 1: same position, size, shape, colours, light and brushwork, pixel for pixel; anything of it that touches the edges of the frame keeps running off them. Remove everything behind it. Everything else is one perfectly flat, uniform pure chroma green #00FF00 filling the rest of the canvas, used only as a key to be removed afterwards: no shadow, no gradient, no green on the kept part, crisp edges. No text, no people.
+```
+
+### meet-backonly
+
+```text
+Image 1 is a painted background. Repaint the same image WITHOUT the low table and the meal: the rug-covered floor of the tent continues down to the bottom of the frame, the tent cloths and the desert valley beyond unchanged. Keep everything else exactly as in image 1: same framing, colours, light and painterly brushwork. Square, painted edge to edge. No object in the centre, no people, no text.
+```
+
+### meet-light
+
+```text
+Image 1 is the full painted scene of this badge.
+
+The object gives off light: a warm golden glow over the bread, the jug and the cups, like the light of a shared meal, with soft rays rising from the table, strongest on the object and fading before the edges of the frame. Paint ONLY that light, as a separate light layer for compositing: soft volumetric glow and gentle rays in the same painterly brushwork as image 1, on a perfectly flat pure black #000000 background filling the whole canvas edge to edge (black means no light; the layer will be added over the scene). Do not paint the object, the scenery or any of their edges: light only. Same square framing as image 1, the light placed exactly on the object. No text, no people, no lens flare rings.
+```
+
