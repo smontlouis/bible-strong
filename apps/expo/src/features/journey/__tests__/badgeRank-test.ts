@@ -1,37 +1,28 @@
-import { badgeRank, STEP_THRESHOLDS } from '../steps'
-
-const ranks = (total: number) =>
-  Array.from({ length: total }, (_, index) => {
-    const { metal, pip, pips } = badgeRank(index, total)
-    return `${metal} ${pip}/${pips}`
-  })
+import { badgeRank, LEVELS, STEP_THRESHOLDS } from '../steps'
 
 describe('badgeRank', () => {
-  it('ends every badge on the crown and shares the tiers before it between the metals', () => {
-    expect(ranks(4)).toEqual(['bronze 1/1', 'silver 1/1', 'gold 1/1', 'crown 1/1'])
-    expect(ranks(6)).toEqual([
-      'bronze 1/2',
-      'bronze 2/2',
-      'silver 1/2',
-      'silver 2/2',
-      'gold 1/1',
-      'crown 1/1',
-    ])
-    expect(ranks(7)).toEqual([
-      'bronze 1/2',
-      'bronze 2/2',
-      'silver 1/2',
-      'silver 2/2',
-      'gold 1/2',
-      'gold 2/2',
-      'crown 1/1',
+  it('climbs bronze, silver then gold, three chevrons each, the laurel on the ninth level', () => {
+    const ranks = Array.from({ length: LEVELS }, (_, index) => {
+      const { metal, pip, laurel } = badgeRank(index)
+      return `${metal} ${pip}${laurel ? ' laurel' : ''}`
+    })
+    expect(ranks).toEqual([
+      'bronze 1',
+      'bronze 2',
+      'bronze 3',
+      'silver 1',
+      'silver 2',
+      'silver 3',
+      'gold 1',
+      'gold 2',
+      'gold 3 laurel',
     ])
   })
 
-  it('gives every family bronze, silver and gold before its crown', () => {
+  it('gives every family nine rising thresholds', () => {
     for (const thresholds of Object.values(STEP_THRESHOLDS)) {
-      const metals = new Set(ranks(thresholds.length).map(rank => rank.split(' ')[0]))
-      expect([...metals]).toEqual(['bronze', 'silver', 'gold', 'crown'])
+      expect(thresholds).toHaveLength(LEVELS)
+      expect([...thresholds].sort((a, b) => a - b)).toEqual(thresholds)
     }
   })
 })

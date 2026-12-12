@@ -48,7 +48,7 @@ export const celebrationFor = (before: Journey, after: Journey): JourneyCelebrat
     return {
       kind: 'step',
       threshold: thresholds[index],
-      rank: badgeRank(index, thresholds.length),
+      rank: badgeRank(index),
     }
   if (before.streak.status !== 'lit' && after.streak.status === 'lit')
     return { kind: 'lit', days: after.streak.current }

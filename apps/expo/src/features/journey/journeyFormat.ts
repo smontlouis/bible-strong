@@ -80,11 +80,11 @@ export const journeyCelebrationView = (celebration: JourneyCelebration, t: TFunc
       const family = t('journey.steps.families.read.name')
       const { light, mid, dark } = METAL_COLORS[rank.metal]
       return {
-        // A new metal is named; a stripe within the same metal says so.
+        // A new metal is named; a level within the same metal is counted.
         title:
           rank.pip === 1
             ? t('journey.celebration.badgeMetal', { family, metal })
-            : t('journey.celebration.badgeStripe', { family }),
+            : t('journey.celebration.badgeLevel', { family, level: rank.level }),
         detail: t('journey.steps.families.read.tier', { count: celebration.threshold }),
         medal: { light, mid, dark },
       }
