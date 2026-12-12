@@ -122,7 +122,13 @@ const ChapterReadingTracker = ({
       )
       document.removeEventListener('visibilitychange', onVisibilityChange)
       window.removeEventListener('pagehide', onPageHide)
-      flush()
+      // A Tab's page can be torn down with its bridge first (a new Bible Tab on iOS): the tail of
+      // the visit, under 30 s since the last checkpoint, is then lost, without an error.
+      try {
+        flush()
+      } catch {
+        // The bridge is gone.
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [verses, book, chapter, version, readingLine, isActive, isDisabled])
