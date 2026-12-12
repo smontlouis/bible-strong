@@ -30,6 +30,9 @@ const LABEL_WIDTH = 38
 const LABEL_LINE = CELL + CELL_GAP
 /** A chapter square is a mark, drawn at half the radius of a mark. */
 const CELL_RADIUS = radii.mark / 2
+/** A chapter of an opened book: the same square, drawn larger, with the same rounding. */
+const TILE = 36
+const TILE_RADIUS = (TILE * CELL_RADIUS) / CELL
 
 type Testament = 'old' | 'new'
 
@@ -205,9 +208,9 @@ const BibleMapTab = ({
                                 }
                                 onPress={() => onOpenChapter(book.Numero, index + 1)}
                                 style={({ pressed }) => ({
-                                  width: 36,
-                                  height: 36,
-                                  borderRadius: radii.tile,
+                                  width: TILE,
+                                  height: TILE,
+                                  borderRadius: TILE_RADIUS,
                                   alignItems: 'center',
                                   justifyContent: 'center',
                                   backgroundColor: cellColor(record),
