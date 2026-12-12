@@ -1,4 +1,5 @@
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Stop } from 'react-native-svg'
+import { Image } from 'expo-image'
+import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, Stop } from 'react-native-svg'
 
 import Box from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
@@ -7,6 +8,7 @@ import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 
 import { METAL_COLORS } from './badgeMetals'
+import { paintedBadge } from './paintedBadges'
 import type { BadgeRank, StepFamilyId } from './steps'
 import type { LampStatus } from './streak'
 
@@ -189,6 +191,44 @@ export const StepBadge = ({
   const pipWidth = 9
   const pipGap = 4
   const pipsWidth = rank.pips * pipWidth + (rank.pips - 1) * pipGap
+  const pipPaths = Array.from({ length: crowned ? 0 : rank.pips }, (_, index) => {
+    const x = 50 - pipsWidth / 2 + index * (pipWidth + pipGap)
+    return (
+      <Path
+        key={index}
+        d={`M${x} 99l${pipWidth / 2} 5l${pipWidth / 2} -5`}
+        stroke={index < rank.pip ? metal.dark : (colorWithOpacity(metal.dark, 0.25) ?? metal.dark)}
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+    )
+  })
+  const painted = paintedBadge(family, rank.metal)
+  if (painted) {
+    // The painted medal fills the place of the drawn one; the stripes stay drawn beneath it.
+    const medal = size * 0.88
+    return (
+      <Box style={{ width: size, height }}>
+        <Image
+          source={painted}
+          style={{
+            position: 'absolute',
+            left: (size - medal) / 2,
+            top: size * 0.04,
+            width: medal,
+            height: medal,
+          }}
+          contentFit="contain"
+          accessibilityIgnoresInvertColors
+        />
+        <Svg width={size} height={height} viewBox="0 0 100 112">
+          {pipPaths}
+        </Svg>
+      </Box>
+    )
+  }
   return (
     <Box style={{ width: size, height }}>
       <Svg width={size} height={height} viewBox="0 0 100 112">
@@ -229,28 +269,7 @@ export const StepBadge = ({
           strokeOpacity={0.45}
           strokeWidth={1.2}
         />
-        {!crowned && (
-          <G>
-            {Array.from({ length: rank.pips }, (_, index) => {
-              const x = 50 - pipsWidth / 2 + index * (pipWidth + pipGap)
-              return (
-                <Path
-                  key={index}
-                  d={`M${x} 99l${pipWidth / 2} 5l${pipWidth / 2} -5`}
-                  stroke={
-                    index < rank.pip
-                      ? metal.dark
-                      : (colorWithOpacity(metal.dark, 0.25) ?? metal.dark)
-                  }
-                  strokeWidth={3}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
-                />
-              )
-            })}
-          </G>
-        )}
+        {pipPaths}
       </Svg>
       <Box
         className="absolute items-center justify-center"
