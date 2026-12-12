@@ -32,8 +32,10 @@ const LABEL_LINE = CELL + CELL_GAP
 /** A chapter square is a mark, drawn at half the radius of a mark. */
 const CELL_RADIUS = radii.mark / 2
 /** A chapter of an opened book: the same square, drawn larger, with the same rounding. */
-const TILE = 36
+const TILE = 26
 const TILE_RADIUS = (TILE * CELL_RADIUS) / CELL
+const TILE_GAP = 4
+const TILE_SLOP = TILE_GAP / 2
 /** The line of the summary: one bar per book, as tall as a name line and a half. */
 const SPINE_HEIGHT = 22
 const SPINE_GAP = 1.5
@@ -186,7 +188,7 @@ const BookRow = memo(
           style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
         >
           {open ? (
-            <HStack className="items-center justify-between gap-[8px] px-[14px] pt-[12px] pb-[8px]">
+            <HStack className="items-center justify-between gap-[8px] px-[14px] pt-[8px] pb-[6px]">
               <Text className="text-[14px] font-semibold">{t(book.Nom)}</Text>
               <HStack className="items-center gap-[4px]">
                 <Text className="text-[12px] text-grey" style={{ fontVariant: ['tabular-nums'] }}>
@@ -226,8 +228,8 @@ const BookRow = memo(
           )}
         </Pressable>
         {open && (
-          <VStack className="px-[14px] pb-[14px] gap-[10px]">
-            <HStack className="flex-wrap gap-[6px]">
+          <VStack className="px-[14px] pb-[10px] gap-[10px]">
+            <HStack className="flex-wrap" style={{ gap: TILE_GAP }}>
               {records.map((record, index) => (
                 <Pressable
                   key={index}
@@ -241,6 +243,8 @@ const BookRow = memo(
                       : t('journey.bible.chapterUnread', { chapter: index + 1 })
                   }
                   onPress={() => onOpenChapter(book.Numero, index + 1)}
+                  // Half the gap on each side: every point of the grid lands on a chapter.
+                  hitSlop={TILE_SLOP}
                   style={({ pressed }) => ({
                     width: TILE,
                     height: TILE,
@@ -252,7 +256,7 @@ const BookRow = memo(
                   })}
                 >
                   <Text
-                    className="text-[13px] font-semibold"
+                    className="text-[11px] font-semibold"
                     style={{
                       color: record ? colors.reverse : colors.unreadNumber,
                       fontVariant: ['tabular-nums'],
