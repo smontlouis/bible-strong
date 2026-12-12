@@ -117,7 +117,10 @@ export const HexBadgeFront = ({
   const glareRadius = useDerivedValue(() =>
     farthestCorner(glareCenter.get().x, glareCenter.get().y, VIEW.width, VIEW.height)
   )
-  const glare = useDerivedValue(() => motion.glare.get() * (rank ? 0.8 : 0.35))
+  const glare = useDerivedValue(() => motion.glare.get() * (rank ? 0.5 : 0.25))
+  // On a badge the picture is the whole face: at rest its foil would cover it in sparkles, so
+  // it only lights up while the badge is turned, and stays light then.
+  const artFoil = useDerivedValue(() => motion.glare.get() * 0.55)
   const finish = rank ? METAL_FINISH[rank.metal] : undefined
 
   return (
@@ -163,7 +166,9 @@ export const HexBadgeFront = ({
               </Rect>
             )}
             {finish && (
-              <ArtShine finish={finish} width={VIEW.width} height={VIEW.height} motion={motion} />
+              <Group opacity={artFoil}>
+                <ArtShine finish={finish} width={VIEW.width} height={VIEW.height} motion={motion} />
+              </Group>
             )}
             {light && (
               <Group transform={lightTransform} blendMode="screen">
