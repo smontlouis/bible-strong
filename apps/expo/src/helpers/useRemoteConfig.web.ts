@@ -7,6 +7,11 @@ import {
   REMOTE_CONFIG_FETCH_INTERVAL_MS,
   remoteConfigDefaults,
 } from './assistantOpening'
+import {
+  PERSONAL_CONTEXT_DEFAULT,
+  PERSONAL_CONTEXT_KEY,
+  publishPersonalContextOffered,
+} from './assistantPersonalContext'
 import { firebaseApp } from './firebaseApp.web'
 
 /**
@@ -24,13 +29,17 @@ export const useRemoteConfig = (enabled = true) => {
         if (!active || !(await sdk.isSupported())) return
         const rc = sdk.getRemoteConfig(firebaseApp)
         rc.settings.minimumFetchIntervalMillis = REMOTE_CONFIG_FETCH_INTERVAL_MS
-        rc.defaultConfig = remoteConfigDefaults
+        rc.defaultConfig = {
+          ...remoteConfigDefaults,
+          [PERSONAL_CONTEXT_KEY]: PERSONAL_CONTEXT_DEFAULT,
+        }
         const publish = () => {
           if (!active) return
           publishAssistantOpening({
             open: sdk.getValue(rc, ASSISTANT_OPEN_KEY).asBoolean(),
             betaUids: sdk.getValue(rc, BETA_UIDS_KEY).asString(),
           })
+          publishPersonalContextOffered(sdk.getValue(rc, PERSONAL_CONTEXT_KEY).asBoolean())
         }
         // The values of the last visit hold while the fetch runs.
         await sdk.ensureInitialized(rc)

@@ -42,6 +42,7 @@ import { useReadingContext } from './useReadingContext'
 import { onboardingOnScreenAtom } from '~features/onboarding/atom'
 import { useStrobiBubble } from './strobiBubble'
 import { useStrobiTrial } from './useStrobiTrial'
+import { usePersonalData } from './usePersonalData'
 
 const PREMIUM_PATH = '/premium'
 // The daily meditation as stories covers the whole screen; the assistant waits behind it.
@@ -165,11 +166,13 @@ function AccountAssistant({ account }: { account: string }) {
   }, [open, historyOpen, dictation])
   const scripted = useAtomValue(scriptedAnswersAtom)
   const reduceMotion = useReducedMotion()
+  const personalData = usePersonalData(account, true)
   const session = useAssistantSession({
     account,
     signedIn: true,
     liveContext,
     reduceMotion,
+    personalContextFor: personalData.contextFor,
     createRequest: () => (__DEV__ && scripted ? scriptedRequest(scripted) : undefined),
     onAction: action => {
       const tab = createTabForAssistantAction(action)
@@ -268,6 +271,7 @@ function AccountAssistant({ account }: { account: string }) {
     source,
     dictation,
     dictationState,
+    personalData,
   }
   // Published after every render: the page re-renders with the stream, the rest of the app does not.
   useEffect(() => {

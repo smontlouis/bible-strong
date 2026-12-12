@@ -23,6 +23,7 @@ import { returnToAssistant } from './returnToAssistant'
 import StrobiAvatar from './StrobiAvatar'
 import { useStrobiBubble } from './strobiBubble'
 import { useAssistantQuota } from './useAssistantQuota'
+import { usePersonalData } from './usePersonalData'
 
 /**
  * Everything about Strobi in one place: opening it, its subscription, its floating bubble and
@@ -48,6 +49,12 @@ export default function StrobiSettingsScreen() {
   const bubble = useStrobiBubble()
   const aiConsent = useAiConsent(assistantShown ? account : null)
   const feedback = useAssistantFeedback()
+  // Its own agreement, kept apart from the first one, for Premium only.
+  const personalData = usePersonalData(assistantShown ? account : null, isLogged)
+  const personalGranted = personalData.consent.status === 'granted'
+  const personalShown = personalData.available && personalData.consent.status !== 'loading'
+  const togglePersonal = () =>
+    void (personalGranted ? personalData.withdraw() : personalData.grant())
 
   const promptWithdrawAiConsent = async () => {
     const confirmed = await confirm({
@@ -183,6 +190,29 @@ export default function StrobiSettingsScreen() {
                 }
               />
             )}
+          </ListSection>
+        )}
+
+        {/* What Strobi may read of the reader's own notes, highlights, studies and links. */}
+        {assistantShown && personalShown && (
+          <ListSection footer={t('assistant.personal.settingsDetail')}>
+            <ListRow
+              icon={<FeatherIcon name="file-text" size={18} color="grey" />}
+              label={t('assistant.personal.settingsLabel')}
+              onPress={togglePersonal}
+              accessibilityState={{ checked: personalGranted }}
+              trailing={
+                <Switch
+                  accessibilityLabel={t('assistant.personal.settingsLabel')}
+                  accessibilityState={{ checked: personalGranted }}
+                  value={personalGranted}
+                  onValueChange={togglePersonal}
+                  trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
+                  ios_backgroundColor={theme.colors.border}
+                  thumbColor="#ffffff"
+                />
+              }
+            />
           </ListSection>
         )}
       </ScrollView>

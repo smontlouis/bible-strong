@@ -1,6 +1,11 @@
-import { searchUserItems, selectItemsForPassage } from '~features/userItems/selectUserItems'
+import {
+  searchUserItems,
+  selectItemsForPassage,
+  type UserItemsPassage,
+} from '~features/userItems/selectUserItems'
 import type { UserItem, UserItemKind } from '~features/userItems/userItems'
 import verseToReference from '~helpers/verseToReference'
+import type { ReadingContext } from './conversations'
 
 /**
  * The reader's own notes, highlights, studies and links that Strobi may read with a question,
@@ -100,19 +105,20 @@ function formatItem(id: string, item: UserItem, itemChars: number): string {
  */
 export function buildPersonalContext({
   items,
-  passageVerseKeys = [],
+  passage = {},
   question,
   syncComplete = true,
   limits = PERSONAL_CONTEXT_LIMITS,
 }: {
   items: UserItem[]
-  passageVerseKeys?: string[]
+  /** What the reader is looking at: its verses, or its whole chapters. */
+  passage?: UserItemsPassage
   question: string
   /** False while the account's data are still loading: absence then proves nothing. */
   syncComplete?: boolean
   limits?: PersonalContextLimits
 }): PersonalContext | null {
-  const onPassage = selectItemsForPassage(items, passageVerseKeys)
+  const onPassage = selectItemsForPassage(items, passage)
   const passageKeys = new Set(onPassage.map(item => item.key))
   const found = searchUserItems(
     items.filter(item => !passageKeys.has(item.key)),
@@ -156,4 +162,32 @@ export function buildPersonalContext({
   if (!syncComplete)
     parts.push('Les données du compte se chargent encore : des éléments peuvent manquer.')
   return { text: parts.join('\n\n'), refs, truncated }
+}
+
+/**
+ * The passage of a reading context, from its validated identifiers: its verses when it names
+ * them, else its whole chapter. A page about no chapter (a dictionary entry, a book introduction)
+ * has none: only the words of the question then find the reader's material.
+ */
+export function personalPassageOf(context: ReadingContext | null | undefined): UserItemsPassage {
+  const active = context?.activeContext
+  const book = Number(active?.book),
+    chapter = Number(active?.chapter)
+  if (!Number.isInteger(book) || !Number.isInteger(chapter) || book < 1 || chapter < 1) return {}
+  const start = Number(active?.startVerse),
+    end = Number(active?.endVerse ?? active?.startVerse)
+  if (
+    Number.isInteger(start) &&
+    start >= 1 &&
+    Number.isInteger(end) &&
+    end >= start &&
+    end - start < 200
+  )
+    return {
+      verseKeys: Array.from(
+        { length: end - start + 1 },
+        (_, i) => `${book}-${chapter}-${start + i}`
+      ),
+    }
+  return { chapterKeys: [`${book}-${chapter}`] }
 }

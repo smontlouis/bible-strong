@@ -58,6 +58,8 @@ export type AnalyticsEvents = {
     pinned: boolean
     retry: boolean
     length: number
+    /** The reader's own notes went with it (never their text). */
+    personal: boolean
   }>
   assistant_answer_received: Params<{ context: string; turn: number; ms: number }>
   assistant_answer_failed: Params<{ context: string; turn: number; reason: string }>

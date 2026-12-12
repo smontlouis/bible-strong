@@ -16,18 +16,22 @@ const byKindThenRecent = (left: UserItem, right: UserItem) =>
 
 const chapterOf = (verseKey: string) => verseKey.split('-').slice(0, 2).join('-')
 
+/** A passage: some verses, or whole chapters (`book-chapter`). */
+export type UserItemsPassage = { verseKeys?: string[]; chapterKeys?: string[] }
+
 /**
- * The items attached to at least one of the given verses, or bookmarking their whole chapter,
- * notes first, then the most recent.
+ * The items attached to the passage, or bookmarking one of its chapters, notes first, then the
+ * most recent.
  */
-export function selectItemsForPassage(items: UserItem[], verseKeys: string[]): UserItem[] {
-  if (!verseKeys.length) return []
-  const verses = new Set(verseKeys)
-  const chapters = new Set(verseKeys.map(chapterOf))
+export function selectItemsForPassage(items: UserItem[], passage: UserItemsPassage): UserItem[] {
+  const verses = new Set(passage.verseKeys ?? [])
+  const wholeChapters = new Set(passage.chapterKeys ?? [])
+  if (!verses.size && !wholeChapters.size) return []
+  const chapters = new Set([...wholeChapters, ...[...verses].map(chapterOf)])
   return items
     .filter(
       item =>
-        item.verseKeys.some(key => verses.has(key)) ||
+        item.verseKeys.some(key => verses.has(key) || wholeChapters.has(chapterOf(key))) ||
         (!!item.chapterKey && chapters.has(item.chapterKey))
     )
     .sort(byKindThenRecent)

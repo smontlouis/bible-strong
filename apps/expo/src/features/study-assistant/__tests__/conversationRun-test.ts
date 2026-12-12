@@ -403,3 +403,28 @@ it('asks a failed question again under its own identity, so its saved exchange i
   expect(retried[0].id).toBe(first[0].id)
   expect(retried[1].id).not.toBe(first[1].id)
 })
+it('declares the personal context only when it sends one', async () => {
+  const requests: Parameters<Parameters<typeof runConversation>[0]['request']>[0][] = []
+  const run = (personalContext?: string) =>
+    runConversation({
+      conversation: empty,
+      question: 'Explique',
+      context: null,
+      controller: new AbortController(),
+      isCurrent: () => true,
+      onUpdate: () => {},
+      onProgress: () => {},
+      onError: () => {},
+      personalContext,
+      request: async (input, _signal, emit) => {
+        requests.push(input)
+        emit({ type: 'done', requestId: 'r', model: 'm', modelCalls: 1, toolCalls: 0 })
+      },
+    })
+  await run('[p1] Note · Jean 3:16\nLa grâce.')
+  await run()
+  expect(requests[0].clientCapabilities).toContain('personal_context')
+  expect(requests[0].personalContext).toBe('[p1] Note · Jean 3:16\nLa grâce.')
+  expect(requests[1].clientCapabilities).not.toContain('personal_context')
+  expect(requests[1]).not.toHaveProperty('personalContext')
+})
