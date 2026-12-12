@@ -165,6 +165,7 @@ const CommentarySelectorSheet = ({ sheetRef, inline = false, onOpenDetails }: Pr
   const traditionsRef = React.useRef<SheetRef>(null)
   const currentsRef = React.useRef<SheetRef>(null)
   const detailsRef = React.useRef<SheetRef>(null)
+  const listRef = React.useRef<SectionList<CommentaryProjection, CommentarySection>>(null)
   const normalizedQuery = query.trim().toLocaleLowerCase()
   const projections = React.useMemo(
     () =>
@@ -282,7 +283,8 @@ const CommentarySelectorSheet = ({ sheetRef, inline = false, onOpenDetails }: Pr
         snapPoints={[1]}
         backgroundColor={theme.colors.reverse}
         scrollableOptions={{ scrollingExpandsSheet: false }}
-        onPresent={() => {
+        scrollableRef={listRef}
+        onPresentStart={() => {
           setQuery('')
           setLimitReached(false)
         }}
@@ -374,6 +376,7 @@ const CommentarySelectorSheet = ({ sheetRef, inline = false, onOpenDetails }: Pr
         }
       >
         <SectionList<CommentaryProjection, CommentarySection>
+          ref={listRef}
           sections={sections}
           stickySectionHeadersEnabled
           keyboardShouldPersistTaps="handled"

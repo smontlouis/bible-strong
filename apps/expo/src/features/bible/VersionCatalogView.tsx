@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 import FiltersHeader from '~common/FiltersHeader'
 import { supportsOfflineCopies } from '~desktop/isDesktop'
 import { SheetHeader, SheetView, type SheetRef } from '~common/sheet'
+import { useSheetScrollableRef } from '~common/sheetScrollable'
 import Sheet from '~common/ContextualPanel/ContextualSheet'
 import Box from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
@@ -347,6 +348,7 @@ export const VersionCatalogList = ({
   const itemCount = sections.reduce((count, section) => count + section.data.length, 0)
   const { t } = useTranslation()
   const listRef = React.useRef<SectionList<VersionCatalogItem, VersionCatalogSection>>(null)
+  const scrollableRef = useSheetScrollableRef(listRef)
   const listHeightRef = React.useRef(0)
   const previousScrollToTopKeyRef = React.useRef(scrollToTopKey)
   const revealRequestKey = `${revealKey}:${revealVersionId ?? ''}`
@@ -397,7 +399,7 @@ export const VersionCatalogList = ({
 
   return (
     <SectionList<VersionCatalogItem, VersionCatalogSection>
-      ref={listRef}
+      ref={scrollableRef}
       style={isWebPanel ? { maxHeight: Math.min(420, windowHeight * 0.65) } : undefined}
       contentContainerStyle={{
         paddingTop: 0,
