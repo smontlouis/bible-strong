@@ -3716,7 +3716,7 @@
   "journey.settings.resume": "Reprendre l'enregistrement",
   "journey.settings.clear": "Vider mon parcours",
   "journey.settings.clearTitle": "Vider mon parcours ?",
-  "journey.settings.clearMessage": "Les chapitres lus, les jours de la série et les niveaux gardés seront effacés de cet appareil et de votre compte. Vos notes, surlignages, études et cartes ne changent pas.",
+  "journey.settings.clearMessage": "Les chapitres lus et les jours de votre série seront effacés de cet appareil et de votre compte. Les étapes tirées de vos notes, surlignages, études et cartes restent, puisque ces données restent.",
   "journey.settings.clearConfirm": "Vider",
   "journey.settings.paused": "L'enregistrement est arrêté : rien de nouveau n'est ajouté à votre parcours.",
   "journey.reminder.lampWaiting": "Votre lampe attend la lecture d'aujourd'hui.",

@@ -3688,7 +3688,7 @@
   "journey.settings.resume": "Resume recording",
   "journey.settings.clear": "Empty my journey",
   "journey.settings.clearTitle": "Empty my journey?",
-  "journey.settings.clearMessage": "Chapters read, streak days and kept levels will be erased from this device and your account. Your notes, highlights, studies and cards stay as they are.",
+  "journey.settings.clearMessage": "Chapters read and your streak days will be erased from this device and your account. Steps drawn from your notes, highlights, studies and cards stay, since that data stays.",
   "journey.settings.clearConfirm": "Empty",
   "journey.settings.paused": "Recording is stopped: nothing new is added to your journey.",
   "journey.reminder.lampWaiting": "Your lamp is waiting for today's reading.",

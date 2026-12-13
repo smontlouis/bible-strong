@@ -127,17 +127,19 @@ export const computeRealStepFamilies = ({
     ]
   })
 
-  // Construire: studies, by the day they were begun.
-  const studies: Moment[] = Object.entries(sources.studies).flatMap(([id, study]) =>
-    isTime(study?.created_at)
-      ? [
+  // Construire: studies, by the day they were begun (or last edited, for an old one with no start).
+  const studies: Moment[] = Object.entries(sources.studies).flatMap(([id, study]) => {
+    const time = isTime(study?.created_at) ? study.created_at : study?.modified_at
+    return isTime(time)
+      ? [{ date: dayOf(time), item: { kind: 'study' as const, title: study.title, id } }]
+      : // Counted all the same, as of today, the last of the list.
+        [
           {
-            date: dayOf(study.created_at),
-            item: { kind: 'study' as const, title: study.title, id },
+            date: dayOf(Date.now()),
+            item: { kind: 'study' as const, title: study?.title ?? '', id },
           },
         ]
-      : []
-  )
+  })
 
   // Approfondir: Strong entries, by the first day each was opened.
   const words: Moment[] = Object.entries(firstDates(docs, 'words')).map(([code, date]) => ({
