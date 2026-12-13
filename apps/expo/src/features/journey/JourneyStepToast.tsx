@@ -41,7 +41,7 @@ const SHOWN_MS = 4000
 /** From a tablet's width, it comes in at the top right, as on a console; on a phone, centred. */
 const WIDE = 768
 const BADGE_SIZE = 46
-const ENTER_SPRING = { damping: 17, stiffness: 190, mass: 0.9 }
+const ENTER_SPRING = { damping: 24, stiffness: 230, mass: 0.9 }
 const LEAVE = { duration: 240, easing: Easing.in(Easing.cubic) }
 const FADE = { duration: 200 }
 /** A swipe up this far, or this fast, sends it away. */
