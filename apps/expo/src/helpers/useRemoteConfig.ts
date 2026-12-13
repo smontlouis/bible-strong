@@ -24,11 +24,16 @@ import {
   JOURNEY_OPEN_KEY,
   journeyRemoteConfigDefaults,
   publishJourneyOpening,
+  settleJourneyOpening,
 } from '~features/journey/journeyOpening'
 
 export const useRemoteConfig = (enabled = true) => {
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled) {
+      // Nothing will answer: the journey's pages stop waiting.
+      settleJourneyOpening()
+      return
+    }
     const rc = getRemoteConfig()
     const publish = () => {
       publishAssistantOpening({
@@ -67,6 +72,7 @@ export const useRemoteConfig = (enabled = true) => {
         console.warn('[RemoteConfig] The backend did not answer', error)
       }
       publish()
+      settleJourneyOpening()
     })()
     try {
       stopListening = onConfigUpdate(rc, {

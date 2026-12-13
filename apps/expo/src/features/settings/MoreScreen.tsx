@@ -433,7 +433,7 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
               label="Playground · Avatar"
             />
             <ListRow
-              onPress={() => router.push('/journey')}
+              onPress={() => router.push('/journey/bible')}
               icon={<FeatherIcon name="map" size={18} color="primary" />}
               iconTint="primary"
               label="Prototype · Mon parcours"

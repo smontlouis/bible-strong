@@ -18,13 +18,12 @@ import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 
 import { LampIcon } from './JourneyIcons'
-import type { JourneyTab } from './JourneyScreen'
+import { journeyTabPath, type JourneyTab } from './journeyRoutes'
 import { useJourney, useJourneyPrototypeEnabled } from './useJourney'
 
 const useOpenJourney = () => {
   const router = useRouter()
-  return (tab?: JourneyTab) =>
-    router.push({ pathname: '/journey', params: tab ? { tab } : {} } as never)
+  return (tab?: JourneyTab) => router.push(journeyTabPath(tab) as never)
 }
 
 /**

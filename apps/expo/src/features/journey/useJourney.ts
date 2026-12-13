@@ -23,7 +23,7 @@ import {
   type JourneyCelebration,
   type JourneySource,
 } from './journey'
-import { useJourneyOpen } from './journeyOpening'
+import { journeyOpeningSettledAtom, useJourneyOpen } from './journeyOpening'
 import { journeyCelebrationsAtom } from './realCelebrations'
 import { newlyReachedSteps } from './realSteps'
 import { journeyDate } from './streak'
@@ -62,6 +62,17 @@ export const useJourneyPrototypeEnabled = () => {
   const state = useAtomValue(journeyPrototypeAtom)
   const open = useJourneyOpen()
   return open || (__DEV__ && state.enabled)
+}
+
+/**
+ * Whether the pages of « Mon parcours » open: `open`, `closed` once Remote Config has answered,
+ * or `pending` until then, so a link followed at start-up waits instead of leading home.
+ */
+export const useJourneyRouteAccess = (): 'open' | 'closed' | 'pending' => {
+  const enabled = useJourneyPrototypeEnabled()
+  const settled = useAtomValue(journeyOpeningSettledAtom)
+  if (enabled) return 'open'
+  return settled ? 'closed' : 'pending'
 }
 
 /** The source a screen reads: the reader's own journal, unless a prototype scenario is chosen. */

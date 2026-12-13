@@ -35,6 +35,14 @@ export const publishJourneyOpening = (values: { open: boolean; betaUids?: string
     betaUids: parseBetaUids(values.betaUids),
   })
 
+/**
+ * Whether Remote Config has answered this start, or failed to: until then a closed journey may
+ * only be waiting for it, and a link to its pages waits instead of sending the reader home.
+ */
+export const journeyOpeningSettledAtom = atom(false)
+
+export const settleJourneyOpening = () => getDefaultStore().set(journeyOpeningSettledAtom, true)
+
 /** Whether this reader sees « Mon parcours » on the real journal. */
 export const useJourneyOpen = () => {
   const { isLogged, user } = useLogin()

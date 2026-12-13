@@ -13,6 +13,7 @@ import {
   JOURNEY_OPEN_KEY,
   journeyRemoteConfigDefaults,
   publishJourneyOpening,
+  settleJourneyOpening,
 } from '~features/journey/journeyOpening'
 
 /**
@@ -21,7 +22,10 @@ import {
  */
 export const useRemoteConfig = (enabled = true) => {
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled) {
+      settleJourneyOpening()
+      return
+    }
     let active = true
     let stopListening: (() => void) | undefined
     ;(async () => {
@@ -47,6 +51,7 @@ export const useRemoteConfig = (enabled = true) => {
         publish()
         await sdk.fetchAndActivate(rc)
         publish()
+        settleJourneyOpening()
         if (!active) return
         stopListening = sdk.onConfigUpdate(rc, {
           next: () => {
@@ -60,6 +65,9 @@ export const useRemoteConfig = (enabled = true) => {
         })
       } catch (error) {
         console.warn('[RemoteConfig] The backend did not answer', error)
+      } finally {
+        // Answered, failed or unsupported: the journey's pages stop waiting.
+        if (active) settleJourneyOpening()
       }
     })()
     return () => {
