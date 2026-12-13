@@ -3585,7 +3585,6 @@
   "journey.bible.bookLabel_plural": "{{book}}, {{count}} of {{total}} chapters read",
   "journey.bible.chapterRead": "Chapter {{chapter}}, read {{ago}}",
   "journey.bible.chapterUnread": "Chapter {{chapter}}, not read yet",
-  "journey.steps.intro": "Each badge rises through nine levels as you study: three in bronze, three in silver, three in gold. Each level keeps its date and what earned it.",
   "journey.steps.allReached": "Every tier reached",
   "journey.steps.nextTier": "Next tier: {{tier}}",
   "journey.steps.tiers": "Tiers",
