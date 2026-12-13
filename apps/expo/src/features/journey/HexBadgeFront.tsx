@@ -20,13 +20,12 @@ import { useDerivedValue } from 'react-native-reanimated'
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 
-import type { CardFinish } from '~features/entity-cards/cardCatalog'
 import { farthestCorner, foilStops } from '~features/entity-cards/cardGeometry'
 import type { CardMotion } from '~features/entity-cards/cardMotion'
-import { ArtShine, FrameShine } from '~features/entity-cards/CardFinishes'
 import { LITERATA } from '~features/entity-cards/cardParagraphs'
 import { useCardFonts } from '~features/entity-cards/cardResources'
 
+import { BadgeArtShine, BadgeFrameShine } from './BadgeFinishes'
 import { BADGE_ART, FAMILY_COLORS, LAMP_PATHS } from './badgeArt'
 import { METAL_COLORS } from './badgeMetals'
 import {
@@ -42,16 +41,11 @@ import {
 } from './hexGeometry'
 import type { BadgeMetal, BadgeRank, StepFamilyId } from './steps'
 
-/** The foil of each metal, taken from the cards' (ADR-0090): it grows richer with the level. */
-const METAL_FINISH: Record<BadgeMetal, CardFinish> = {
-  bronze: 'reverse',
-  silver: 'glitter',
-  gold: 'v',
-}
-
-/** How much of the picture's foil shows on a still badge, and how much more once it is turned. */
-const FOIL_AT_REST = 0.3
-const FOIL_TURNED = 0.15
+/**
+ * How strong the picture's foil is on a badge turned all the way: at full strength it would cover
+ * the painting in sparkles. A still badge shows no foil at all, only its painting and its metal.
+ */
+const FOIL_TURNED = 0.45
 
 const path = (d: string) => Skia.Path.MakeFromSVGString(d) ?? Skia.Path.Make()
 const OUTER_PATH = path(hexPath(CENTER.x, CENTER.y, OUTER))
@@ -125,10 +119,10 @@ export const HexBadgeFront = ({
     farthestCorner(glareCenter.get().x, glareCenter.get().y, VIEW.width, VIEW.height)
   )
   const glare = useDerivedValue(() => motion.glare.get() * (rank ? 0.5 : 0.25))
-  // On a badge the picture is the whole face: at full strength its foil would cover it in
-  // sparkles. At rest it shows softly, as on the cards, and grows as the badge is turned.
-  const artFoil = useDerivedValue(() => FOIL_AT_REST + motion.glare.get() * FOIL_TURNED)
-  const finish = rank ? METAL_FINISH[rank.metal] : undefined
+  // The foils show only as the badge is turned, and grow with the turn.
+  const artFoil = useDerivedValue(() => motion.glare.get() * FOIL_TURNED)
+  const frameFoil = useDerivedValue(() => motion.glare.get())
+  const finish = rank?.metal
 
   return (
     <Canvas style={{ width: width + 2 * pad, height: height + 2 * pad }}>
@@ -151,7 +145,12 @@ export const HexBadgeFront = ({
             )}
             {finish && (
               <Group opacity={artFoil}>
-                <ArtShine finish={finish} width={VIEW.width} height={VIEW.height} motion={motion} />
+                <BadgeArtShine
+                  metal={finish}
+                  width={VIEW.width}
+                  height={VIEW.height}
+                  motion={motion}
+                />
               </Group>
             )}
             {light && (
@@ -219,8 +218,13 @@ export const HexBadgeFront = ({
           </Group>
           {/* The foil of the metal in the margin, and its fine outline, as on the cards. */}
           {finish && (
-            <Group clip={MARGIN_PATH}>
-              <FrameShine finish={finish} width={VIEW.width} height={VIEW.height} motion={motion} />
+            <Group clip={MARGIN_PATH} opacity={frameFoil}>
+              <BadgeFrameShine
+                metal={finish}
+                width={VIEW.width}
+                height={VIEW.height}
+                motion={motion}
+              />
             </Group>
           )}
           <Path path={RING_PATH} style="stroke" strokeWidth={1.6}>
@@ -295,13 +299,19 @@ export const HexBadgeBackShine = ({
     farthestCorner(glareCenter.get().x, glareCenter.get().y, VIEW.width, VIEW.height)
   )
   const glare = useDerivedValue(() => motion.glare.get() * (rank ? 0.5 : 0.25))
-  const finish = rank ? METAL_FINISH[rank.metal] : undefined
+  const frameFoil = useDerivedValue(() => motion.glare.get())
+  const finish = rank?.metal
   return (
     <Canvas style={{ position: 'absolute', left: 0, top: 0, width, height }} pointerEvents="none">
       <Group transform={[{ scale: unit }]}>
         {finish && (
-          <Group clip={MARGIN_PATH}>
-            <FrameShine finish={finish} width={VIEW.width} height={VIEW.height} motion={motion} />
+          <Group clip={MARGIN_PATH} opacity={frameFoil}>
+            <BadgeFrameShine
+              metal={finish}
+              width={VIEW.width}
+              height={VIEW.height}
+              motion={motion}
+            />
           </Group>
         )}
         <Group clip={OUTER_PATH}>
