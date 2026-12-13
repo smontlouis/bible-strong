@@ -83,9 +83,11 @@ export function ToolTimeline({
                   >
                     {step.verb}
                   </ShimmerLabel>
-                  <span className="bg-foreground/[0.06] text-foreground/70 min-w-0 truncate rounded-md px-1.5 py-0.5 font-mono text-[11px]">
-                    {step.chip}
-                  </span>
+                  {step.chip && (
+                    <span className="bg-foreground/[0.06] text-foreground/70 min-w-0 truncate rounded-md px-1.5 py-0.5 font-mono text-[11px]">
+                      {step.chip}
+                    </span>
+                  )}
                 </div>
                 {/* Under the verb: the icon (0.875rem) and its gap (0.5rem). */}
                 {step.detail && (
