@@ -27,6 +27,7 @@ const LibraryLayout = () => {
         <Stack.Screen name="timeline-home" />
         <Stack.Screen name="timeline/[language]/index" />
         <Stack.Screen name="passage-media" />
+        <Stack.Screen name="passage-media-list" />
       </Stack>
     </IncomingLinkGate>
   )
