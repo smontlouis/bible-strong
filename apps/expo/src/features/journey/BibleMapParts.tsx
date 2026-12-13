@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode, useEffect, useState } from 'react'
 import { AccessibilityInfo, Pressable } from 'react-native'
+import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated'
 
 import Box, { HStack } from '~common/ui/Box'
 import Card from '~common/ui/Card'
@@ -11,14 +12,15 @@ import {
   type BibleMapLayout,
   type BookLine,
   LABEL_LINE,
+  type SectionLayout,
   LABEL_WIDTH,
   OPEN_HEADER,
   ROW_PADDING,
-  TILE,
   TILE_GAP,
   TITLE_HEIGHT,
   CELL,
 } from './bibleMapLayout'
+import { lerp } from './bibleMapMotion'
 
 export type MapColors = {
   read: string
@@ -51,9 +53,12 @@ export type BibleMapGridProps = {
   onOpenChapter: (book: number, chapter: number) => void
 }
 
-/** A chapter square is a mark, drawn at half the radius of a mark; a tile is the same, larger. */
+/** A chapter square is a mark, drawn at half the radius of a mark at CELL; larger, it rounds more. */
 export const CELL_RADIUS = radii.mark / 2
-export const TILE_RADIUS = (TILE * CELL_RADIUS) / CELL
+export const radiusOf = (size: number) => {
+  'worklet'
+  return (size * CELL_RADIUS) / CELL
+}
 
 /** Whether VoiceOver or TalkBack is on, kept up to date. */
 export const useScreenReaderEnabled = () => {
@@ -73,60 +78,143 @@ export const useScreenReaderEnabled = () => {
 }
 
 /**
- * What the grid stands on: its height, a card per Testament and the Testament's title above it,
- * all placed by the layout, so the drawing lands on them exactly.
+ * Where the frame's pieces are at the start and at the end of a move: the grid's height, each
+ * Testament's title and card. Plain numbers, read on the UI thread.
  */
-export const BibleMapFrame = ({
-  layout,
-  titles,
-  children,
+export type FrameScene = {
+  height: [number, number]
+  sections: { title: [number, number]; top: [number, number]; height: [number, number] }[]
+}
+
+export const frameScene = (from: BibleMapLayout, to: BibleMapLayout): FrameScene => ({
+  height: [from.height, to.height],
+  sections: to.sections.map((section, index) => {
+    const start = from.sections[index] ?? section
+    return {
+      title: [start.titleTop, section.titleTop],
+      top: [start.card.y, section.card.y],
+      height: [start.card.height, section.card.height],
+    }
+  }),
+})
+
+/** The grid's scene, read only for its frame: any shared value holding one. */
+type FrameMotion = {
+  scene: { get: () => { frame: FrameScene } }
+  progress: SharedValue<number>
+}
+
+/**
+ * Where a piece of the frame is: as the layout puts it, or on its way during a move. `section` is
+ * the Testament's index, or -1 for the whole grid's height.
+ */
+const useFramePlace = (
+  motion: FrameMotion | undefined,
+  section: number,
+  piece: 'title' | 'top' | 'height',
+  key: 'top' | 'height',
+  fallback: number
+) =>
+  useAnimatedStyle(() => {
+    if (!motion) return { [key]: fallback }
+    const frame = motion.scene.get().frame
+    const ends = section < 0 ? frame.height : frame.sections[section]?.[piece]
+    return { [key]: ends ? lerp(ends[0], ends[1], motion.progress.get()) : fallback }
+  })
+
+/** A Testament's title and card, gliding as a book opens or closes above them. */
+const SectionFrame = ({
+  section,
+  index,
+  motion,
+  title,
 }: {
-  layout: BibleMapLayout
-  titles: BibleMapGridProps['titles']
-  children: ReactNode
-}) => (
-  <Box style={{ height: layout.height }}>
-    {layout.sections.map(section => (
-      <Fragment key={section.key}>
-        <HStack
-          className="justify-between items-center px-[4px]"
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            top: section.titleTop,
-            height: TITLE_HEIGHT,
-          }}
-        >
+  section: SectionLayout
+  index: number
+  motion?: FrameMotion
+  title?: { title: string; count: string }
+}) => {
+  const titleStyle = useFramePlace(motion, index, 'title', 'top', section.titleTop)
+  const topStyle = useFramePlace(motion, index, 'top', 'top', section.card.y)
+  const heightStyle = useFramePlace(motion, index, 'height', 'height', section.card.height)
+  return (
+    <>
+      <Animated.View
+        style={[{ position: 'absolute', left: 0, right: 0, height: TITLE_HEIGHT }, titleStyle]}
+      >
+        <HStack className="justify-between items-center px-[4px]" style={{ height: TITLE_HEIGHT }}>
           <Text className="text-[13px] text-grey" style={{ lineHeight: TITLE_HEIGHT }}>
-            {titles[section.key]?.title}
+            {title?.title}
           </Text>
           <Text
             className="text-[13px] text-grey"
             style={{ lineHeight: TITLE_HEIGHT, fontVariant: ['tabular-nums'] }}
           >
-            {titles[section.key]?.count}
+            {title?.count}
           </Text>
         </HStack>
-        <Card
-          style={{
-            position: 'absolute',
-            left: section.card.x,
-            top: section.card.y,
-            width: section.card.width,
-            height: section.card.height,
-          }}
+      </Animated.View>
+      <Animated.View
+        style={[
+          { position: 'absolute', left: section.card.x, width: section.card.width },
+          topStyle,
+          heightStyle,
+        ]}
+      >
+        <Card style={{ flex: 1 }} />
+      </Animated.View>
+    </>
+  )
+}
+
+/**
+ * What the grid stands on: its height, a card per Testament and the Testament's title above it,
+ * all placed by the layout, so the drawing lands on them exactly. On a phone they glide with the
+ * drawing while a book opens or closes (`scene`, `progress`, the UI thread's).
+ */
+export const BibleMapFrame = ({
+  layout,
+  scene,
+  progress,
+  titles,
+  children,
+}: {
+  layout: BibleMapLayout
+  scene?: FrameMotion['scene']
+  progress?: SharedValue<number>
+  titles: BibleMapGridProps['titles']
+  children: ReactNode
+}) => {
+  const motion = scene && progress ? { scene, progress } : undefined
+  const heightStyle = useFramePlace(motion, -1, 'height', 'height', layout.height)
+  return (
+    <Animated.View style={heightStyle}>
+      {layout.sections.map((section, index) => (
+        <SectionFrame
+          key={section.key}
+          section={section}
+          index={index}
+          motion={motion}
+          title={titles[section.key]}
         />
-      </Fragment>
-    ))}
-    {children}
-  </Box>
-)
+      ))}
+      {children}
+    </Animated.View>
+  )
+}
 
 /** A closed book's short name, on its first line of squares. */
-export const BookAbbreviation = ({ text, colors }: { text: MapBookText; colors: MapColors }) => (
+export const BookAbbreviation = ({
+  text,
+  colors,
+  cell,
+}: {
+  text: MapBookText
+  colors: MapColors
+  cell: number
+}) => (
   <Box
-    style={{ position: 'absolute', left: ROW_PADDING, top: 0, width: LABEL_WIDTH, height: CELL }}
+    style={{ position: 'absolute', left: ROW_PADDING, top: 0, width: LABEL_WIDTH, height: cell }}
   >
     <Text
       className="text-[12px] font-semibold"
@@ -134,7 +222,7 @@ export const BookAbbreviation = ({ text, colors }: { text: MapBookText; colors: 
         position: 'absolute',
         left: 0,
         right: 0,
-        top: -(LABEL_LINE - CELL) / 2,
+        top: (cell - LABEL_LINE) / 2,
         lineHeight: LABEL_LINE,
         color: text.finished ? colors.text : colors.grey,
       }}

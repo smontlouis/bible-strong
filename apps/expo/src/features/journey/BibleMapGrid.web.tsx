@@ -6,11 +6,9 @@ import {
   type BibleMapGridProps,
   BibleMapTargets,
   BookAbbreviation,
-  CELL_RADIUS,
   OpenBookHeader,
-  TILE_RADIUS,
+  radiusOf,
 } from './BibleMapParts'
-import { CELL } from './bibleMapLayout'
 import { MarkShapes } from './MarkShapes'
 
 /**
@@ -52,16 +50,16 @@ const BibleMapGrid = ({
         if (line.open) return <OpenBookHeader text={text} />
         return (
           <>
-            <BookAbbreviation text={text} colors={colors} />
+            <BookAbbreviation text={text} colors={colors} cell={layout.cell} />
             <MarkShapes
               width={line.hit.width}
               height={line.hit.height}
               marks={line.squares.map(square => ({
                 x: square.x - line.hit.x,
                 y: square.y - line.hit.y,
-                width: CELL,
-                height: CELL,
-                radius: CELL_RADIUS,
+                width: square.size,
+                height: square.size,
+                radius: radiusOf(square.size),
                 color: square.read ? colors.read : colors.unread,
               }))}
             />
@@ -74,7 +72,7 @@ const BibleMapGrid = ({
           style={{
             width: tile.width,
             height: tile.height,
-            borderRadius: TILE_RADIUS,
+            borderRadius: radiusOf(tile.width),
             backgroundColor: tile.read ? colors.read : colors.unread,
           }}
         >

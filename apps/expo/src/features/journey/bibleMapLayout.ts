@@ -3,6 +3,7 @@
 // chapters as tiles. One layout for the picture the phone draws, for the views of the Web, for the
 // finger and for the screen reader. Pure: no React, no Skia.
 
+/** A chapter's square, as near this size as fills the line exactly. */
 export const CELL = 11
 export const CELL_GAP = 2
 /** Space between an opened book's separators and the stuck books around it. */
@@ -11,7 +12,7 @@ export const OPEN_SPACING = 8
 export const LABEL_WIDTH = 38
 /** The name's line: one line of squares and the gap under it, so names of stuck books never touch. */
 export const LABEL_LINE = CELL + CELL_GAP
-/** A chapter of an opened book: the same square, drawn larger, with the same rounding. */
+/** A chapter of an opened book: the same square, drawn larger, as near this size as fills the line. */
 export const TILE = 26
 export const TILE_GAP = 4
 /** A book's line is inset by 14 in its card, then its name and a gap of 10 before the squares. */
@@ -38,7 +39,7 @@ export type MapSection<Key extends string = string> = { key: Key; books: MapBook
 
 export type Box = { x: number; y: number; width: number; height: number }
 
-export type Square = { x: number; y: number; read: boolean }
+export type Square = { x: number; y: number; size: number; read: boolean }
 
 export type Tile = Box & { chapter: number; read: boolean }
 
@@ -53,6 +54,8 @@ export type BookLine = {
   squares: Square[]
   /** The opened book's chapters. */
   tiles: Tile[]
+  /** The opened book's rules: above it unless it is the first book, below it unless the last. */
+  rules: Box[]
 }
 
 export type SectionLayout<Key extends string = string> = {
@@ -64,6 +67,11 @@ export type SectionLayout<Key extends string = string> = {
 
 export type BibleMapLayout<Key extends string = string> = {
   width: number
+  /** A closed book's square, and an opened book's tile: stretched so their lines end flush. */
+  cell: number
+  tile: number
+  /** The book opened, if any. */
+  openBook?: number
   height: number
   sections: SectionLayout<Key>[]
   /** The squares of every closed book, for a single picture. */
@@ -72,9 +80,17 @@ export type BibleMapLayout<Key extends string = string> = {
   rules: Box[]
 }
 
-/** How many squares of CELL, CELL_GAP apart, fit in a line of the grid. */
-const perLine = (width: number, size: number, gap: number) =>
-  Math.max(1, Math.floor((width + gap) / (size + gap)))
+/**
+ * How many squares go in a line `width` wide, `gap` apart, and their size: of the counts around
+ * the one that fits at `size`, the one whose squares, stretched to end the line flush, are
+ * nearest to `size`.
+ */
+export const fillLine = (width: number, size: number, gap: number) => {
+  const sizeOf = (count: number) => (width - (count - 1) * gap) / count
+  const fits = Math.max(1, Math.floor((width + gap) / (size + gap)))
+  const count = Math.abs(sizeOf(fits + 1) - size) < Math.abs(sizeOf(fits) - size) ? fits + 1 : fits
+  return { count, size: sizeOf(count) }
+}
 
 /** The width the squares of a closed book have: the card less its insets, the name and its gap. */
 export const gridWidthOf = (width: number) => width - 2 * ROW_PADDING - LABEL_WIDTH - ROW_GAP
@@ -95,8 +111,8 @@ export const layoutBibleMap = <Key extends string>({
   hairline: number
 }): BibleMapLayout<Key> => {
   const gridLeft = ROW_PADDING + LABEL_WIDTH + ROW_GAP
-  const cellsPerLine = perLine(gridWidthOf(width), CELL, CELL_GAP)
-  const tilesPerLine = perLine(width - 2 * ROW_PADDING, TILE, TILE_GAP)
+  const { count: cellsPerLine, size: cell } = fillLine(gridWidthOf(width), CELL, CELL_GAP)
+  const { count: tilesPerLine, size: tile } = fillLine(width - 2 * ROW_PADDING, TILE, TILE_GAP)
   const squares: Square[] = []
   const rules: Box[] = []
   const laid: SectionLayout<Key>[] = []
@@ -113,10 +129,11 @@ export const layoutBibleMap = <Key extends string>({
       const last = index === section.books.length - 1
       if (book.id !== openBook) {
         const rows = Math.ceil(book.read.length / cellsPerLine)
-        const height = rows * CELL + (rows - 1) * CELL_GAP + CELL_GAP
+        const height = rows * cell + (rows - 1) * CELL_GAP + CELL_GAP
         const lineSquares = book.read.map((read, chapter) => ({
-          x: gridLeft + (chapter % cellsPerLine) * (CELL + CELL_GAP),
-          y: y + Math.floor(chapter / cellsPerLine) * (CELL + CELL_GAP),
+          x: gridLeft + (chapter % cellsPerLine) * (cell + CELL_GAP),
+          y: y + Math.floor(chapter / cellsPerLine) * (cell + CELL_GAP),
+          size: cell,
           read,
         }))
         squares.push(...lineSquares)
@@ -127,32 +144,43 @@ export const layoutBibleMap = <Key extends string>({
           open: false,
           squares: lineSquares,
           tiles: [],
+          rules: [],
         }
         y += height
         return line
       }
+      const lineRules: Box[] = []
       if (!first) {
         y += OPEN_SPACING
-        rules.push({ x: ROW_PADDING, y, width: width - ROW_PADDING, height: hairline })
+        lineRules.push({ x: ROW_PADDING, y, width: width - ROW_PADDING, height: hairline })
         y += hairline
       }
       const header = { x: 0, y, width, height: OPEN_HEADER }
       y += OPEN_HEADER
       const tiles = book.read.map((read, chapter) => ({
-        x: ROW_PADDING + (chapter % tilesPerLine) * (TILE + TILE_GAP),
-        y: y + Math.floor(chapter / tilesPerLine) * (TILE + TILE_GAP),
-        width: TILE,
-        height: TILE,
+        x: ROW_PADDING + (chapter % tilesPerLine) * (tile + TILE_GAP),
+        y: y + Math.floor(chapter / tilesPerLine) * (tile + TILE_GAP),
+        width: tile,
+        height: tile,
         chapter: chapter + 1,
         read,
       }))
       const rows = Math.ceil(book.read.length / tilesPerLine)
-      y += rows * TILE + (rows - 1) * TILE_GAP + OPEN_BOTTOM
+      y += rows * tile + (rows - 1) * TILE_GAP + OPEN_BOTTOM
       if (!last) {
-        rules.push({ x: ROW_PADDING, y, width: width - ROW_PADDING, height: hairline })
+        lineRules.push({ x: ROW_PADDING, y, width: width - ROW_PADDING, height: hairline })
         y += hairline + OPEN_SPACING
       }
-      return { book, hit: header, labelTop: header.y, open: true, squares: [], tiles }
+      rules.push(...lineRules)
+      return {
+        book,
+        hit: header,
+        labelTop: header.y,
+        open: true,
+        squares: [],
+        tiles,
+        rules: lineRules,
+      }
     })
     y += CARD_PADDING
     laid.push({
@@ -163,8 +191,18 @@ export const layoutBibleMap = <Key extends string>({
     })
   })
 
-  return { width, height: y, sections: laid, squares, rules }
+  return { width, cell, tile, openBook, height: y, sections: laid, squares, rules }
 }
+
+/** Whether two layouts show the same books, read the same, at the same width: at most the opened book differs. */
+export const sameBooks = (a: BibleMapLayout, b: BibleMapLayout) =>
+  a.width === b.width &&
+  a.sections.length === b.sections.length &&
+  a.sections.every(
+    (section, index) =>
+      section.lines.length === b.sections[index].lines.length &&
+      section.lines.every((line, row) => line.book === b.sections[index].lines[row].book)
+  )
 
 export type MapHit =
   | { kind: 'book'; book: number; box: Box }
