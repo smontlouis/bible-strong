@@ -188,7 +188,9 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
       <VStack className="gap-[10px] mt-[8px]">
         <HStack className="items-baseline gap-[10px] px-[4px]">
           <Text className="text-[28px] font-bold">{streak.daysByYear[year] ?? 0}</Text>
-          <Text className="text-[15px] text-grey">{t('journey.streak.yearDays', { year })}</Text>
+          <Text className="text-[15px] text-grey">
+            {t('journey.streak.yearDays', { year, count: streak.daysByYear[year] ?? 0 })}
+          </Text>
         </HStack>
         <Card
           className="p-[14px]"
