@@ -24,15 +24,21 @@ export type StepFamilyId =
 export type StepTarget =
   | { kind: 'passage'; book: number; chapter: number; verse?: number }
   | { kind: 'journey'; tab: 'streak' | 'cards' }
+  | { kind: 'study'; id: string }
+  | { kind: 'strong'; book: number; reference: string }
+
+type Passage = { book: number; chapter: number; verse: number }
 
 export type StepItem =
   | { kind: 'chapter'; book: number; chapter: number }
   | { kind: 'highlight' | 'note'; book: number; chapter: number; verse: number }
-  | { kind: 'study'; title: string }
-  | { kind: 'word'; word: string; strong: string; book: number; chapter: number; verse: number }
-  | { kind: 'meditation'; book: number; chapter: number; verse: number }
+  | { kind: 'study'; title: string; id?: string }
+  | ({ kind: 'word'; word: string; strong: string } & Partial<Passage>)
+  | ({ kind: 'meditation' } & Partial<Passage>)
   | { kind: 'streak' }
   | { kind: 'card'; name: string }
+  /** A level kept after what reached it was deleted. */
+  | { kind: 'kept' }
 
 export type StepTier = { threshold: number; date: string; item: StepItem; target?: StepTarget }
 
@@ -71,17 +77,25 @@ const targetOf = (item: StepItem): StepTarget | undefined => {
       return { kind: 'journey', tab: 'streak' }
     case 'card':
       return { kind: 'journey', tab: 'cards' }
-    // A study would open itself; the fake ones have nowhere to go.
+    // A study opens itself; the fake ones have nowhere to go.
     case 'study':
-      return undefined
+      return item.id ? { kind: 'study', id: item.id } : undefined
     case 'chapter':
       return { kind: 'passage', book: item.book, chapter: item.chapter }
+    case 'word':
+      return /^[GH]/.test(item.strong)
+        ? { kind: 'strong', book: item.strong.startsWith('H') ? 1 : 40, reference: item.strong }
+        : undefined
+    case 'kept':
+      return undefined
     default:
-      return { kind: 'passage', book: item.book, chapter: item.chapter, verse: item.verse }
+      return item.book && item.chapter
+        ? { kind: 'passage', book: item.book, chapter: item.chapter, verse: item.verse }
+        : undefined
   }
 }
 
-const family = (
+export const family = (
   id: StepFamilyId,
   count: number,
   reached: { threshold: number; date: string; item: StepItem }[]
@@ -93,12 +107,14 @@ const family = (
     thresholds,
     // Newest first: the last stone laid heads the list.
     reached: reached.map(tier => ({ ...tier, target: targetOf(tier.item) })).reverse(),
-    next: thresholds.find(threshold => threshold > count),
+    next: thresholds.find(
+      threshold => threshold > count && !reached.some(tier => tier.threshold === threshold)
+    ),
   }
 }
 
 /** Read: the date each threshold of distinct chapters was crossed, and the chapter that did it. */
-const readFamily = (chapters: Record<string, ChapterRecord>) => {
+export const readFamily = (chapters: Record<string, ChapterRecord>) => {
   const firsts = Object.entries(chapters)
     .map(([key, record]) => ({ key, date: record.first }))
     .sort((a, b) => (a.date === b.date ? 0 : a.date < b.date ? -1 : 1))
@@ -112,7 +128,7 @@ const readFamily = (chapters: Record<string, ChapterRecord>) => {
 }
 
 /** Persevere: when the lamp first burned each threshold of days in a row. */
-const persevereFamily = (states: Record<string, DayState>, record: number) => {
+export const persevereFamily = (states: Record<string, DayState>, record: number) => {
   const reached: { threshold: number; date: string; item: StepItem }[] = []
   let run = 0
   for (const date of Object.keys(states).sort()) {

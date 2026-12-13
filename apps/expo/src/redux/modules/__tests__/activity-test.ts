@@ -1,4 +1,10 @@
-import reducer, { receiveActivityYear, recordActivity } from '../activity'
+import reducer, {
+  clearActivityJournal,
+  receiveActivityYear,
+  recordActivity,
+  recordFirstDate,
+  setJournalPaused,
+} from '../activity'
 import { USER_LOGOUT } from '../user'
 
 // The user module pulls in the app's runtime: the same mocks as the plan's test.
@@ -107,5 +113,25 @@ describe('activity', () => {
     expect(reducer(initial, recordActivity({ date: '12/12/2026', kind: 'read' }))).toBe(initial)
     const state = reducer(initial, recordActivity({ date: '2026-12-12', kind: 'read' }))
     expect(reducer(state, { type: USER_LOGOUT }).journal).toEqual({})
+  })
+
+  it('records nothing while paused, and empties on request', () => {
+    const paused = reducer(initial, setJournalPaused(true))
+    expect(reducer(paused, recordActivity({ date: '2026-12-12', kind: 'read' })).journal).toEqual(
+      {}
+    )
+    const resumed = reducer(paused, setJournalPaused(false))
+    const state = reducer(resumed, recordActivity({ date: '2026-12-12', kind: 'read' }))
+    expect(state.journal['2026'].days['2026-12-12']).toEqual({ read: true })
+    expect(reducer(state, clearActivityJournal()).journal).toEqual({})
+  })
+
+  it('keeps a level reached long ago in the year it names', () => {
+    const state = reducer(
+      initial,
+      recordFirstDate({ field: 'steps', key: 'keep:1', date: '2019-02-02', year: '2026' })
+    )
+    expect(state.journal['2026'].steps).toEqual({ 'keep:1': '2019-02-02' })
+    expect(state.journal['2019']).toBeUndefined()
   })
 })

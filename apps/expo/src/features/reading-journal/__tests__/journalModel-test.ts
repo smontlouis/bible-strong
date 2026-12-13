@@ -3,6 +3,7 @@ import {
   getActivityEntryWrite,
   getChapterReadings,
   getChaptersReadByDay,
+  getFirstDateWrite,
   getJournalDate,
   getMissingActivity,
   mergeActivityYears,
@@ -101,5 +102,36 @@ describe('derived counts', () => {
       count: 2,
     })
     expect(getChapterReadings(year, '2-1')).toBeUndefined()
+  })
+})
+
+describe('first dates (« Mon parcours »)', () => {
+  it('writes a first date once, and moves it only earlier', () => {
+    const write = getFirstDateWrite(undefined, 'words', 'G3056', '2026-12-10')
+    expect(write).toEqual({ words: { G3056: '2026-12-10' } })
+    const year = mergeActivityYears(emptyActivityYear(), write!)
+    expect(getFirstDateWrite(year, 'words', 'G3056', '2026-12-12')).toBeUndefined()
+    expect(getFirstDateWrite(year, 'words', 'G3056', '2026-12-01')).toEqual({
+      words: { G3056: '2026-12-01' },
+    })
+    expect(getFirstDateWrite(year, 'words', 'bad key!', '2026-12-01')).toBeUndefined()
+  })
+
+  it('reads, merges and backfills them', () => {
+    const remote = parseActivityYear({
+      steps: { 'keep:10': '2026-12-01', 'bad key!': '2026-12-01', 'keep:1': 3 },
+    })
+    expect(remote.steps).toEqual({ 'keep:10': '2026-12-01' })
+    expect(parseActivityYear({}).words).toBeUndefined()
+    const local = mergeActivityYears(emptyActivityYear(), {
+      steps: { 'keep:10': '2026-11-20', 'keep:25': '2026-12-11' },
+    })
+    expect(mergeActivityYears(local, remote).steps).toEqual({
+      'keep:10': '2026-11-20',
+      'keep:25': '2026-12-11',
+    })
+    expect(getMissingActivity(local, remote)).toEqual({
+      steps: { 'keep:10': '2026-11-20', 'keep:25': '2026-12-11' },
+    })
   })
 })

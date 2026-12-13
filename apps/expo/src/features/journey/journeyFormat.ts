@@ -70,15 +70,21 @@ export const stepItemLabel = (item: StepItem, t: TFunction) => {
     case 'study':
       return `« ${item.title} »`
     case 'word':
-      return t('journey.steps.item.word', {
-        word: item.word,
-        strong: item.strong,
-        reference: reference(item.book, item.chapter, item.verse),
-      })
+      return item.book && item.chapter
+        ? t('journey.steps.item.word', {
+            word: item.word,
+            strong: item.strong,
+            reference: reference(item.book, item.chapter, item.verse),
+          })
+        : t('journey.steps.item.wordAlone', { word: item.word })
     case 'meditation':
-      return t('journey.steps.item.meditation', {
-        reference: reference(item.book, item.chapter, item.verse),
-      })
+      return item.book && item.chapter
+        ? t('journey.steps.item.meditation', {
+            reference: reference(item.book, item.chapter, item.verse),
+          })
+        : t('journey.steps.item.meditationOfDay')
+    case 'kept':
+      return t('journey.steps.item.kept')
     case 'streak':
       return t('journey.steps.item.streak')
     case 'card':

@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useDispatch, useSelector } from 'react-redux'
 
+import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import Header from '~common/Header'
 import Box from '~common/ui/Box'
 import Container from '~common/ui/Container'
@@ -9,9 +11,12 @@ import { FeatherIcon } from '~common/ui/Icon'
 import { MenuView } from '~common/ui/MenuView'
 import ScrollView from '~common/ui/ScrollView'
 import SegmentedControl from '~common/ui/SegmentedControl'
+import Text from '~common/ui/Text'
 import CardCollectionScreen from '~features/entity-cards/CardCollectionScreen'
 import { getBook } from '~helpers/bibleBookCatalog'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
+import { clearActivityJournal, setJournalPaused } from '~redux/modules/activity'
+import type { RootState } from '~redux/modules/reducer'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 
 import BibleMapTab from './BibleMapTab'
@@ -26,9 +31,9 @@ export type JourneyTab = 'bible' | 'steps' | 'streak' | 'cards'
 const TABS: JourneyTab[] = ['bible', 'steps', 'streak', 'cards']
 
 /**
- * « Mon parcours » (prototype, development builds only): the way the reader has walked in
- * Scripture, in four tabs, Ma Bible, Étapes, Série and the album of the cards. It reads a fake
- * journal (`fakeJourney.ts`) whose scenario the menu changes, plus the chapters opened today.
+ * « Mon parcours » (ADR-0128): the way the reader has walked in Scripture, in four tabs, Ma Bible,
+ * Étapes, Série and the album of the cards, read from their own journal. In development builds a
+ * menu switches to the prototype's fake journals (`fakeJourney.ts`).
  */
 const JourneyScreen = () => {
   const { t } = useTranslation()
@@ -66,24 +71,65 @@ const JourneyScreen = () => {
       setTab(target.tab)
       return
     }
+    if (target.kind === 'study') {
+      pushRouteOnce({ pathname: '/edit-study', params: { studyId: target.id } })
+      return
+    }
+    if (target.kind === 'strong') {
+      pushRouteOnce({
+        pathname: '/strong',
+        params: { book: String(target.book), reference: target.reference },
+      })
+      return
+    }
     openChapter(target.book, target.chapter, target.verse)
   }
 
-  const scenarioMenu = (
+  // The reader's say over the journal (ADR-0128): stop it, resume it, or empty it everywhere.
+  const dispatch = useDispatch()
+  const confirm = useConfirmDialog()
+  const paused = useSelector((state: RootState) => !!state.activity.paused)
+  const clear = async () => {
+    const confirmed = await confirm({
+      title: t('journey.settings.clearTitle'),
+      message: t('journey.settings.clearMessage'),
+      confirmLabel: t('journey.settings.clearConfirm'),
+      cancelLabel: t('Annuler'),
+      destructive: true,
+    })
+    if (confirmed) dispatch(clearActivityJournal())
+  }
+  const scenarios = __DEV__ ? (['real', ...JOURNEY_SCENARIOS] as const) : []
+
+  const menu = (
     <MenuView
-      accessibilityLabel={t('journey.prototype.scenario')}
-      actions={JOURNEY_SCENARIOS.map(scenario => ({
-        id: scenario,
-        title: t(`journey.prototype.scenarios.${scenario}`),
-        state: scenario === journey.scenario ? ('on' as const) : undefined,
-      }))}
+      accessibilityLabel={t('journey.settings.menu')}
+      actions={[
+        paused
+          ? { id: 'resume', title: t('journey.settings.resume'), image: 'play' }
+          : { id: 'pause', title: t('journey.settings.pause'), image: 'pause' },
+        {
+          id: 'clear',
+          title: t('journey.settings.clear'),
+          image: 'trash',
+          attributes: { destructive: true },
+        },
+        ...scenarios.map(scenario => ({
+          id: scenario,
+          title: t(`journey.prototype.scenarios.${scenario}`),
+          state: scenario === journey.scenario ? ('on' as const) : undefined,
+        })),
+      ]}
       onPressAction={({ nativeEvent }) => {
-        const scenario = JOURNEY_SCENARIOS.find(item => item === nativeEvent.event)
+        if (nativeEvent.event === 'pause') dispatch(setJournalPaused(true))
+        else if (nativeEvent.event === 'resume') dispatch(setJournalPaused(false))
+        else if (nativeEvent.event === 'clear') void clear()
+        const scenario = scenarios.find(item => item === nativeEvent.event)
         if (scenario) setScenario(scenario)
       }}
     >
       <Box className="h-[54px] w-[44px] items-center justify-center">
-        <FeatherIcon name="sliders" size={18} />
+        <FeatherIcon name="more-vertical" size={18} />
       </Box>
     </MenuView>
   )
@@ -98,8 +144,15 @@ const JourneyScreen = () => {
             : t('journey.title')
         }
         onCustomBackPress={selectedFamily ? () => setFamily(undefined) : undefined}
-        rightComponent={scenarioMenu}
+        rightComponent={menu}
       />
+      {!selectedFamily && paused && (
+        <Box className="w-full max-w-[600px] self-center px-[20px] pt-[12px]">
+          <Text className="text-[13px] leading-[18px] text-grey">
+            {t('journey.settings.paused')}
+          </Text>
+        </Box>
+      )}
       {!selectedFamily && (
         <Box className="w-full max-w-[600px] self-center px-[20px] pt-[12px] pb-[8px]">
           <SegmentedControl<JourneyTab>

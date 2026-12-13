@@ -15,6 +15,9 @@ export type ActivityYearDoc = {
   days: Record<string, ActivityDayFlags>
   /** Chapter key in the app's own numbering (`43-3`) → the dates it was read on. */
   chapters: Record<string, Record<string, true>>
+  /** Strong entry → first day opened; level of an Étape → first day reached. */
+  words?: Record<string, string>
+  steps?: Record<string, string>
 }
 
 /** What the streak reads of one day: its kinds, and how many chapters were validated that day. */

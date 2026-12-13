@@ -1,0 +1,76 @@
+# ADR-0129: Show « Mon parcours » on the reader's own journal
+
+## Status
+
+Accepted (2026-12-13). « Mon parcours » v1, after the silent journal of ADR-0128.
+
+## Context
+
+ADR-0128 records the reading journal without showing it. The prototype of the screen (Ma Bible,
+Étapes, Série, Cartes) was built on fake journals in development builds and settled with the owner
+on the simulator. The owner asked for a v1 with all four tabs, the Étapes included, on real data,
+behind a feature flag.
+
+Two Étapes need data the application did not keep: Approfondir (Strong entries studied) and the
+levels themselves, which must not drop when a reader deletes the highlight or the note that
+reached them.
+
+## Decision
+
+### Behind two Remote Config keys
+
+`journey_open` (default `false`) shows « Mon parcours » to every reader; `journey_beta_uids` lists
+the Firebase uids that see it while it is closed. Closed, nothing of it shows: no screen entry, no
+lamp in the home header, no word at the foot of a chapter, and the reading reminder is unchanged.
+The journal records in every case, as ADR-0128 decided. Development builds keep the prototype's
+switch and its scenarios, plus « Mes données ».
+
+### What each tab reads
+
+- **Ma Bible and Série** derive from the journal, every year of it. An account listens to the
+  current year (ADR-0128) and reads the past years once per session.
+- **Étapes** count what the application keeps: Lire (distinct chapters of the journal), Garder
+  (highlights), Annoter (notes, on the first verse they annotate), Construire (studies, by their
+  creation), Approfondir (Strong entries, by the first day each was opened), Méditer (days of the
+  meditation followed to its end), Persévérer (the lamp's days in a row), Rencontrer (cards of the
+  album). The n-th item reaches threshold n; its day is the level's date. History before the
+  journal is used where the data proves it (highlights, notes, studies, cards have dates).
+
+### Two maps of first dates in the year document
+
+```ts
+type ActivityYear = {
+  // ADR-0128: days, chapters, plans
+  /** Strong entry → the civil date it was first opened. */
+  words?: Record<string, string>
+  /** Level of an Étape (`keep:10`) → the civil date it was first reached. */
+  steps?: Record<string, string>
+}
+```
+
+Like `plans`, each key keeps its earliest date and only moves earlier; merges, backfills and the
+offline queue work as for the rest of the journal. A level reached is written once, in the
+document of the current year whatever its date, so old notes do not create documents for old
+years. A level whose items are gone stays reached, shown as « Niveau gardé ».
+
+### The reader's say
+
+The screen's menu stops and resumes recording (`activity.paused`, on the device), and empties
+« Mon parcours »: the journal of the device and every year's document of the account are deleted.
+Notes, highlights, studies and cards are not touched.
+
+### The lamp in the reminder
+
+When « Mon parcours » is open to the reader, the daily reminder of a day the lamp waits for says
+« Votre lampe attend la lecture d'aujourd'hui », and a day already held (a chapter read or heard,
+the meditation, a plan's day) loses its daily reminder. Plan reminders are unchanged.
+
+## Consequences
+
+- Turning the flag on needs no build; turning it off hides the screens, never the journal.
+- Approfondir starts from the update that brings this ADR: Strong entries opened before are
+  unknown. Dictionary and cross-references are not counted yet.
+- Card names in Étapes are drawn from the card id, not from the catalogue, to keep the screen
+  free of a network read.
+- Thresholds of a « chapter read » still come from ADR-0128's measures; changing them never
+  rewrites the journal.

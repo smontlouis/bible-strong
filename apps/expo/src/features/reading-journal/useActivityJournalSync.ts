@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useDispatch, useStore } from 'react-redux'
 import { appLogger } from '~helpers/agentObservability'
-import { doc, firebaseDb, onSnapshot, setDoc } from '~helpers/firebase'
+import { collection, doc, firebaseDb, getDocs, onSnapshot, setDoc } from '~helpers/firebase'
 import useLogin from '~helpers/useLogin'
 import { receiveActivityYear } from '~redux/modules/activity'
 import type { RootState } from '~redux/modules/reducer'
@@ -51,4 +51,27 @@ export const useActivityJournalSync = ({ enabled }: { enabled: boolean }) => {
     return unsubscribe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, year])
+
+  // The past years change rarely: read once per account, for « Mon parcours » on a new device.
+  useEffect(() => {
+    if (!userId) return
+    let active = true
+    getDocs(collection(firebaseDb, `users/${userId}/activity`))
+      .then(snapshot => {
+        if (!active) return
+        snapshot.docs.forEach(document => {
+          if (document.id === year) return
+          dispatch(
+            receiveActivityYear({ year: document.id, data: parseActivityYear(document.data()) })
+          )
+        })
+      })
+      .catch(error =>
+        appLogger.warn('sync', 'activity.past_years_failed', { message: String(error) })
+      )
+    return () => {
+      active = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId])
 }
