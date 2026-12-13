@@ -32,6 +32,12 @@ text that is not final.
   `__DEV__` and returns `null` otherwise, so production bundles do not carry it.
 - Shares are computed on the device (`confessionsLogic.ts`) from the population of each tradition
   and the weights of each position, so a figure is changed in one place.
+- Two scales, each where it is fair. A doctrine page shows the share of Christians whose
+  tradition holds each position, and under it the tradition or the number of traditions that
+  hold it. A tradition's profile counts traditions, not believers: « Partagées avec d'autres
+  traditions » and « Ses positions propres ». Weighting a profile by believers made the largest
+  Church share « what most hold » by definition and left smaller ones defined by what they hold
+  alone; counted in traditions, every tradition, the largest included, has positions of its own.
 - The « Voir depuis une tradition » choice is a filter for the session (a Jotai atom). It is not
   stored and never synced.
 - Lists of positions use one row model (`ShareRow`): the share on the left, a band of that width
