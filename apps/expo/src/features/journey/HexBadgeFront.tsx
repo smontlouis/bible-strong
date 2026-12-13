@@ -5,22 +5,27 @@ import {
   LinearGradient,
   PathOp,
   Oval,
+  Paragraph,
   Path,
   RadialGradient,
   Rect,
   Skia,
+  TextAlign,
   useImage,
   vec,
 } from '@shopify/react-native-skia'
+import { useMemo } from 'react'
 import { useDerivedValue } from 'react-native-reanimated'
 
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 
 import type { CardFinish } from '~features/entity-cards/cardCatalog'
-import { farthestCorner } from '~features/entity-cards/cardGeometry'
+import { farthestCorner, foilStops } from '~features/entity-cards/cardGeometry'
 import type { CardMotion } from '~features/entity-cards/cardMotion'
 import { ArtShine, FrameShine } from '~features/entity-cards/CardFinishes'
+import { LITERATA } from '~features/entity-cards/cardParagraphs'
+import { useCardFonts } from '~features/entity-cards/cardResources'
 
 import { BADGE_ART, FAMILY_COLORS, LAMP_PATHS } from './badgeArt'
 import { METAL_COLORS } from './badgeMetals'
@@ -311,6 +316,75 @@ export const HexBadgeBackShine = ({
           </Rect>
         </Group>
       </Group>
+    </Canvas>
+  )
+}
+
+/**
+ * The name of a level on the back, in Literata and in its metal, as the title on the back of a
+ * card: the gleam slides over the letters with the finger. Too long a name is set smaller, never
+ * on two lines. The canvas is silent, so the name is given to VoiceOver as a label.
+ */
+export const FoilRankName = ({
+  text,
+  metal,
+  maxWidth,
+  size,
+  motion,
+}: {
+  text: string
+  metal: BadgeMetal
+  maxWidth: number
+  size: number
+  motion: CardMotion
+}) => {
+  const fonts = useCardFonts()
+  const colors = METAL_COLORS[metal]
+  const positions = useDerivedValue(() => foilStops(motion.pointerX.get()))
+  const paragraph = useMemo(() => {
+    if (!fonts) return null
+    const build = (fontSize: number) => {
+      const builder = Skia.ParagraphBuilder.Make(
+        { textAlign: TextAlign.Center, maxLines: 1 },
+        fonts
+      )
+      builder.pushStyle({
+        color: Skia.Color('#fff'),
+        fontFamilies: [LITERATA],
+        fontSize,
+        fontStyle: { weight: 700 },
+      })
+      builder.addText(text)
+      const built = builder.build()
+      built.layout(maxWidth)
+      return built
+    }
+    const first = build(size)
+    const natural = first.getMaxIntrinsicWidth()
+    return natural > maxWidth ? build(Math.floor((size * maxWidth) / natural)) : first
+  }, [fonts, text, size, maxWidth])
+  const height = paragraph ? paragraph.getHeight() : size * 1.3
+  return (
+    <Canvas
+      style={{ width: maxWidth, height }}
+      pointerEvents="none"
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={text}
+    >
+      {paragraph && (
+        <Group layer>
+          <Paragraph paragraph={paragraph} x={0} y={0} width={maxWidth} />
+          <Rect x={0} y={0} width={maxWidth} height={height} blendMode="srcIn">
+            <LinearGradient
+              start={vec(0, 0)}
+              end={vec(maxWidth, height)}
+              colors={[colors.dark, colors.mid, '#FFF7DC', colors.mid, colors.dark]}
+              positions={positions}
+            />
+          </Rect>
+        </Group>
+      )}
     </Canvas>
   )
 }

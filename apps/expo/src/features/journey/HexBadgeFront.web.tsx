@@ -1,9 +1,11 @@
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 
+import Text from '~common/ui/Text'
 import type { CardMotion } from '~features/entity-cards/cardMotion'
 
+import { METAL_COLORS } from './badgeMetals'
 import { HexBadge } from './HexBadge'
-import type { BadgeRank, StepFamilyId } from './steps'
+import type { BadgeMetal, BadgeRank, StepFamilyId } from './steps'
 
 /**
  * The face of a badge on the Web: the still badge, turned under the pointer. The foils of the
@@ -42,3 +44,25 @@ export const HexBadgeBackShine = (_props: {
   width: number
   motion: CardMotion
 }) => null
+
+/** On the Web the name of a level keeps its metal's colour, without the moving gleam. */
+export const FoilRankName = ({
+  text,
+  metal,
+  maxWidth,
+  size,
+}: {
+  text: string
+  metal: BadgeMetal
+  maxWidth: number
+  size: number
+  motion: CardMotion
+}) => (
+  <Text
+    className="font-bold text-center"
+    style={{ color: METAL_COLORS[metal].light, fontSize: size, maxWidth }}
+    numberOfLines={1}
+  >
+    {text}
+  </Text>
+)

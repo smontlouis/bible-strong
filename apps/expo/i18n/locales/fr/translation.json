@@ -3618,7 +3618,7 @@
   "journey.steps.nextTier": "Prochain palier : {{tier}}",
   "journey.steps.tiers": "Les paliers",
   "journey.steps.reachedWith": "{{item}}, {{ago}}",
-  "journey.steps.reachedAgo": "Obtenu {{ago}}",
+  "journey.steps.reachedLabel": "Obtenu",
   "journey.ago.today": "aujourd’hui",
   "journey.ago.yesterday": "hier",
   "journey.steps.upcoming": "À venir",

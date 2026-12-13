@@ -3590,7 +3590,7 @@
   "journey.steps.nextTier": "Next tier: {{tier}}",
   "journey.steps.tiers": "Tiers",
   "journey.steps.reachedWith": "{{item}}, {{ago}}",
-  "journey.steps.reachedAgo": "Reached {{ago}}",
+  "journey.steps.reachedLabel": "Reached",
   "journey.ago.today": "today",
   "journey.ago.yesterday": "yesterday",
   "journey.steps.upcoming": "Still ahead",

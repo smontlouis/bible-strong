@@ -11,7 +11,7 @@ import { EntityPortraitTiltSensor } from '~features/lexique/EntityPortraitParall
 
 import { METAL_COLORS } from './badgeMetals'
 import { formatJourneyAgo, rankName } from './journeyFormat'
-import { HexBadgeBackShine, HexBadgeFront } from './HexBadgeFront'
+import { FoilRankName, HexBadgeBackShine, HexBadgeFront } from './HexBadgeFront'
 import { CENTER, INNER, OUTER, RING, VIEW, hexPath, hexWidth } from './hexGeometry'
 import { familyRank, type StepFamily } from './steps'
 
@@ -39,6 +39,7 @@ const HexBadgeBack = ({
   const rankInk = rank ? metal.light : 'rgba(244,238,223,0.55)'
   const inner = { width: hexWidth(INNER) * unit, height: 2 * INNER * unit }
   const latest = family.reached[0]
+  const dateWidth = inner.width * 0.62
   return (
     <Box style={{ width, height }}>
       <Svg width={width} height={height} viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}>
@@ -74,14 +75,26 @@ const HexBadgeBack = ({
         >
           {t(`journey.steps.families.${family.id}.name`)}
         </Text>
-        <Text
-          className="text-[24px] font-bold text-center"
-          style={{ color: rankInk, marginTop: 4 * unit }}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-        >
-          {rankName(rank, t)}
-        </Text>
+        {rank ? (
+          <Box style={{ marginTop: 3 * unit }}>
+            <FoilRankName
+              text={rankName(rank, t)}
+              metal={rank.metal}
+              maxWidth={inner.width * 0.8}
+              size={26}
+              motion={motion}
+            />
+          </Box>
+        ) : (
+          <Text
+            className="text-[24px] font-bold text-center"
+            style={{ color: rankInk, marginTop: 4 * unit, width: inner.width * 0.8 }}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {rankName(rank, t)}
+          </Text>
+        )}
         <Svg
           width={44 * unit}
           height={10 * unit}
@@ -101,14 +114,25 @@ const HexBadgeBack = ({
           ))}
         </Svg>
         {latest && (
-          <Text
-            className="text-[11px] text-center"
-            style={{ color: 'rgba(244,238,223,0.55)', marginTop: 8 * unit }}
-          >
-            {t('journey.steps.reachedAgo', {
-              ago: formatJourneyAgo(latest.date, i18n.language, t),
-            })}
-          </Text>
+          // Two short lines kept well inside the hexagon, which narrows below its middle.
+          <VStack className="items-center" style={{ marginTop: 6 * unit, width: dateWidth }}>
+            <Text
+              className="text-[10px] text-center"
+              style={{ color: 'rgba(244,238,223,0.45)' }}
+              numberOfLines={1}
+            >
+              {t('journey.steps.reachedLabel')}
+            </Text>
+            <Text
+              className="text-[10px] text-center"
+              style={{ color: 'rgba(244,238,223,0.6)' }}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
+              {formatJourneyAgo(latest.date, i18n.language, t)}
+            </Text>
+          </VStack>
         )}
       </VStack>
     </Box>
