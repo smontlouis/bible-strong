@@ -142,13 +142,13 @@ const CompareView = ({
                   style={{
                     backgroundColor: row.same
                       ? colorWithOpacity(colors.primary, 0.14)
-                      : colorWithOpacity(colors.default, 0.07),
+                      : colorWithOpacity(colors.quart, 0.14),
                   }}
                 >
                   {row.same ? (
                     <FeatherIcon name="check" size={14} color="primary" />
                   ) : (
-                    <Text className="text-[14px] leading-[16px] font-semibold text-grey">≠</Text>
+                    <FeatherIcon name="x" size={14} color="quart" />
                   )}
                 </Box>
                 <Text className="flex-1 text-[15px] font-semibold">{row.doctrine.title}</Text>
