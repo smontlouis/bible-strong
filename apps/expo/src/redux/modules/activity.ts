@@ -21,8 +21,6 @@ import { USER_LOGOUT } from './user'
 
 type ActivityState = {
   journal: ActivityJournal
-  /** The reader stopped the journal from « Mon parcours »: nothing new is recorded. */
-  paused?: boolean
 }
 
 const initialState: ActivityState = {
@@ -34,7 +32,6 @@ const activitySlice = createSlice({
   initialState,
   reducers: {
     recordActivity(state, action: PayloadAction<ActivityEntry>) {
-      if (state.paused) return
       const entry = action.payload
       if (!isJournalDate(entry.date)) return
       const yearId = getJournalYear(entry.date)
@@ -50,7 +47,6 @@ const activitySlice = createSlice({
       state,
       action: PayloadAction<{ field: FirstDateField; key: string; date: string; year?: string }>
     ) {
-      if (state.paused) return
       const { field, key, date } = action.payload
       // A level reached by old notes is kept in this year's document, not in the old year's.
       const yearId = action.payload.year ?? getJournalYear(date)
@@ -60,10 +56,6 @@ const activitySlice = createSlice({
         state.journal[yearId] ?? emptyActivityYear(),
         write
       )
-    },
-    /** Stops or resumes the journal; what it holds stays. */
-    setJournalPaused(state, action: PayloadAction<boolean>) {
-      state.paused = action.payload || undefined
     },
     /** Empties the journal, here and in the account (each year's document is deleted). */
     clearActivityJournal(state) {
@@ -86,12 +78,7 @@ const activitySlice = createSlice({
   },
 })
 
-export const {
-  recordActivity,
-  recordFirstDate,
-  setJournalPaused,
-  clearActivityJournal,
-  receiveActivityYear,
-} = activitySlice.actions
+export const { recordActivity, recordFirstDate, clearActivityJournal, receiveActivityYear } =
+  activitySlice.actions
 
 export default activitySlice.reducer

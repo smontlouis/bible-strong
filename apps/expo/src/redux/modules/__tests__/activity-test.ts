@@ -3,7 +3,6 @@ import reducer, {
   receiveActivityYear,
   recordActivity,
   recordFirstDate,
-  setJournalPaused,
 } from '../activity'
 import { USER_LOGOUT } from '../user'
 
@@ -115,13 +114,8 @@ describe('activity', () => {
     expect(reducer(state, { type: USER_LOGOUT }).journal).toEqual({})
   })
 
-  it('records nothing while paused, and empties on request', () => {
-    const paused = reducer(initial, setJournalPaused(true))
-    expect(reducer(paused, recordActivity({ date: '2026-12-12', kind: 'read' })).journal).toEqual(
-      {}
-    )
-    const resumed = reducer(paused, setJournalPaused(false))
-    const state = reducer(resumed, recordActivity({ date: '2026-12-12', kind: 'read' }))
+  it('empties on request', () => {
+    const state = reducer(initial, recordActivity({ date: '2026-12-12', kind: 'read' }))
     expect(state.journal['2026'].days['2026-12-12']).toEqual({ read: true })
     expect(reducer(state, clearActivityJournal()).journal).toEqual({})
   })

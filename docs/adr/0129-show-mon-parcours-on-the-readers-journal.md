@@ -55,8 +55,8 @@ years. A level whose items are gone stays reached, shown as « Niveau gardé ».
 
 ### The reader's say
 
-The screen's menu stops and resumes recording (`activity.paused`, on the device), and empties
-« Mon parcours »: the journal of the device and every year's document of the account are deleted.
+There is no switch to stop recording (ADR-0128 had planned one; Stéphane found it of no use,
+2026-12-13). The screen's menu empties « Mon parcours »: the journal of the device and every year's document of the account are deleted.
 Notes, highlights, studies and cards are not touched.
 
 ### The lamp in the reminder

@@ -1,7 +1,7 @@
 import { Redirect, Slot, Stack, useLocalSearchParams, usePathname, useRouter } from 'expo-router'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch } from 'react-redux'
 
 import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import Header from '~common/Header'
@@ -11,12 +11,10 @@ import { FeatherIcon } from '~common/ui/Icon'
 import { MenuView } from '~common/ui/MenuView'
 import ScrollView from '~common/ui/ScrollView'
 import SegmentedControl from '~common/ui/SegmentedControl'
-import Text from '~common/ui/Text'
 import CardCollectionScreen from '~features/entity-cards/CardCollectionScreen'
 import { getBook } from '~helpers/bibleBookCatalog'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
-import { clearActivityJournal, setJournalPaused } from '~redux/modules/activity'
-import type { RootState } from '~redux/modules/reducer'
+import { clearActivityJournal } from '~redux/modules/activity'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import { useTheme } from '~themes/ThemeProvider'
 
@@ -127,7 +125,6 @@ const JourneyMenu = () => {
   const { journey, setScenario } = useJourney()
   const dispatch = useDispatch()
   const confirm = useConfirmDialog()
-  const paused = useSelector((state: RootState) => !!state.activity.paused)
   const clear = async () => {
     const confirmed = await confirm({
       title: t('journey.settings.clearTitle'),
@@ -144,9 +141,6 @@ const JourneyMenu = () => {
     <MenuView
       accessibilityLabel={t('journey.settings.menu')}
       actions={[
-        paused
-          ? { id: 'resume', title: t('journey.settings.resume'), image: 'play' }
-          : { id: 'pause', title: t('journey.settings.pause'), image: 'pause' },
         {
           id: 'clear',
           title: t('journey.settings.clear'),
@@ -166,9 +160,7 @@ const JourneyMenu = () => {
           : []),
       ]}
       onPressAction={({ nativeEvent }) => {
-        if (nativeEvent.event === 'pause') dispatch(setJournalPaused(true))
-        else if (nativeEvent.event === 'resume') dispatch(setJournalPaused(false))
-        else if (nativeEvent.event === 'clear') void clear()
+        if (nativeEvent.event === 'clear') void clear()
         else if (nativeEvent.event === 'announce-one') announceSteps(TRIAL_ONE)
         else if (nativeEvent.event === 'announce-many') announceSteps(TRIAL_MANY)
         const scenario = scenarios.find(item => item === nativeEvent.event)
@@ -194,18 +186,10 @@ export const JourneyTabsLayout = () => {
   const last = usePathname().split('/').pop()
   const [tab, setTab] = useState<JourneyTab>(isJourneyTab(last) ? last : 'steps')
   if (isJourneyTab(last) && last !== tab) setTab(last)
-  const paused = useSelector((state: RootState) => !!state.activity.paused)
 
   return (
     <Container className="bg-canvas">
       <Header hasBackButton title={t('journey.title')} rightComponent={<JourneyMenu />} />
-      {paused && (
-        <Box className="w-full max-w-[600px] self-center px-[20px] pt-[12px]">
-          <Text className="text-[13px] leading-[18px] text-grey">
-            {t('journey.settings.paused')}
-          </Text>
-        </Box>
-      )}
       <Box className="w-full max-w-[600px] self-center px-[20px] pt-[12px] pb-[8px]">
         <SegmentedControl<JourneyTab>
           options={JOURNEY_TABS.map(value => ({ value, label: t(`journey.tabs.${value}`) }))}

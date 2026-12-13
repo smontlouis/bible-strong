@@ -52,15 +52,13 @@ const checkSteps = (state: RootState) => {
 
 /**
  * Watches the reader's study for a step of « Mon parcours » reached on this device, and announces
- * it. Mounted once at the root, for a reader who sees the journey on their own data and has not
- * paused the journal.
+ * it. Mounted once at the root, for a reader who sees the journey on their own data.
  */
 export default function JourneyStepWatcher() {
   const store = useStore<RootState>()
   const shown = useJourneyPrototypeEnabled()
   const real = useJourneyReadsRealData()
-  const paused = useSelector((state: RootState) => !!state.activity.paused)
-  const enabled = shown && real && !paused
+  const enabled = shown && real
   const uid = useSelector((state: RootState) => state.user.id)
   const journal = useSelector((state: RootState) => state.activity.journal)
   const highlights = useSelector((state: RootState) => state.user.bible.highlights)
