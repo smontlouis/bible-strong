@@ -226,6 +226,14 @@ export default function DebateScreen({ id }: { id: string }) {
               />
             ))}
           </RowsCard>
+          {debate.otherVerses ? (
+            <Text className="mt-[10px] mx-[4px] text-[14px] leading-[21px] text-grey">
+              <Text className="text-[14px] font-semibold text-grey">
+                {t('confessions.otherVerses')}
+              </Text>
+              {debate.otherVerses}
+            </Text>
+          ) : null}
         </>
       )}
 
@@ -263,10 +271,6 @@ export default function DebateScreen({ id }: { id: string }) {
         </>
       )}
 
-      <SectionTitle>{t('confessions.verses')}</SectionTitle>
-      <Card className="p-[16px]">
-        <Text className="text-[15px] leading-[22px]">{debate.verses}</Text>
-      </Card>
       <Box className="h-[24px]" />
     </ConfessionsPage>
   )

@@ -70,7 +70,8 @@ export type Debate = {
   passages: { reference: string; readings: [string, string] }[]
   heart: string[]
   history: { date: string; text: string }[]
-  verses: string
+  /** Other verses the traditions cite, beyond the passages above. */
+  otherVerses: string
   voices?: DebateVoices
 }
 
