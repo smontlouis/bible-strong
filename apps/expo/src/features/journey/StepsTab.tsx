@@ -44,9 +44,6 @@ export const StepsList = ({
   const { t, i18n } = useTranslation()
   return (
     <VStack className="gap-[10px]">
-      <Text className="text-[14px] leading-[20px] text-grey px-[4px] mb-[4px]">
-        {t('journey.steps.intro')}
-      </Text>
       <HStack className="flex-wrap justify-center" style={{ rowGap: 18, columnGap: 6 }}>
         {families.map(family => {
           const rank = familyRank(family)
