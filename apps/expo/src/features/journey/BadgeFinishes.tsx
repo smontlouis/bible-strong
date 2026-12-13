@@ -20,13 +20,8 @@ import type { BadgeMetal } from './steps'
 
 type Box = { width: number; height: number; motion: CardMotion }
 
-/**
- * The foil of gold, while Stéphane chooses: `secret`, fine gold sparkles under a warm metal sheen
- * that slides with the light, after the gold secret rares; `radiant`, a lattice of crossed lines
- * that lights up in a diagonal band, after the radiant cards.
- */
-export type GoldFinish = 'secret' | 'radiant'
-export const GOLD_FINISH = 'secret' as GoldFinish
+// Gold: fine gold sparkles under a warm metal sheen that slides with the light, after the gold
+// secret rares (chosen by Stéphane over a radiant lattice, 2026-12-13).
 
 const clamp01 = (value: number) => {
   'worklet'
@@ -118,94 +113,14 @@ const SecretGoldFrame = (box: Box) => (
   </Group>
 )
 
-/** Thin lines every `period`, along the direction of `angle` (degrees), repeated over the box. */
-const Lines = ({
-  width,
-  height,
-  angle,
-  period,
-}: {
-  width: number
-  height: number
-  angle: number
-  period: number
-}) => {
-  const radians = (angle * Math.PI) / 180
-  const dx = Math.cos(radians) * period
-  const dy = Math.sin(radians) * period
-  return (
-    <Rect x={0} y={0} width={width} height={height}>
-      <LinearGradient
-        start={{ x: 0, y: 0 }}
-        end={{ x: dx, y: dy }}
-        mode="repeat"
-        colors={['#000', '#000', '#fff', '#000', '#000']}
-        positions={[0, 0.4, 0.5, 0.6, 1]}
-      />
-    </Rect>
-  )
-}
-
-/**
- * A lattice of crossed lines, gold, lit in a diagonal band that crosses the badge with the light:
- * the lines out of the band stay dark, so the lattice seems to catch the light as it turns.
- */
-const RadiantLattice = ({ width, height, motion, period }: Box & { period: number }) => {
-  const sweep = useDerivedValue(() =>
-    cssLinearEnds(
-      -45,
-      -width * (motion.pointerX.get() / 100 - 0.5),
-      -height * (motion.pointerY.get() / 100 - 0.5),
-      width,
-      height
-    )
-  )
-  const sweepStart = useDerivedValue(() => sweep.get().start)
-  const sweepEnd = useDerivedValue(() => sweep.get().end)
-  return (
-    <Group layer={<Paint blendMode="colorDodge" />}>
-      <Group layer={<Paint />}>
-        <Lines width={width} height={height} angle={45} period={period} />
-        <Group layer={<Paint blendMode="screen" />}>
-          <Lines width={width} height={height} angle={-45} period={period} />
-        </Group>
-      </Group>
-      <Rect x={0} y={0} width={width} height={height} blendMode="multiply">
-        <LinearGradient
-          start={sweepStart}
-          end={sweepEnd}
-          colors={['#000', '#3a2600', '#ffe7a0', '#fffaf0', '#ffd25a', '#3a2600', '#000']}
-          positions={[0, 0.3, 0.44, 0.5, 0.56, 0.7, 1]}
-        />
-      </Rect>
-    </Group>
-  )
-}
-
-const RadiantArt = (box: Box) => (
-  <Group>
-    <GoldSheen {...box} blendMode="softLight" />
-    <RadiantLattice {...box} period={0.075 * box.width} />
-  </Group>
-)
-
-const RadiantFrame = (box: Box) => (
-  <Group>
-    <GoldSheen {...box} blendMode="overlay" />
-    <RadiantLattice {...box} period={0.06 * box.width} />
-  </Group>
-)
-
 /** The foil of the picture of a badge, between its backdrop and its object. */
 export const BadgeArtShine = ({ metal, ...box }: Box & { metal: BadgeMetal }) => {
-  if (metal === 'gold')
-    return GOLD_FINISH === 'radiant' ? <RadiantArt {...box} /> : <SecretGoldArt {...box} />
+  if (metal === 'gold') return <SecretGoldArt {...box} />
   return <ArtShine finish={metal === 'silver' ? 'glitter' : 'reverse'} {...box} />
 }
 
 /** The foil of the margin of a badge, around its picture. */
 export const BadgeFrameShine = ({ metal, ...box }: Box & { metal: BadgeMetal }) => {
-  if (metal === 'gold')
-    return GOLD_FINISH === 'radiant' ? <RadiantFrame {...box} /> : <SecretGoldFrame {...box} />
+  if (metal === 'gold') return <SecretGoldFrame {...box} />
   return <FrameShine finish={metal === 'silver' ? 'glitter' : 'reverse'} {...box} />
 }
