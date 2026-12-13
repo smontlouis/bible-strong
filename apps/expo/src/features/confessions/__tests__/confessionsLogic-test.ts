@@ -60,11 +60,13 @@ describe('confessions logic', () => {
     expect(positionOf(doctrine('sabbat'), 'adv')).toBeGreaterThanOrEqual(0)
   })
 
-  it('splits a tradition into what it shares and what sets it apart', () => {
-    const { shared, distinct, all } = traditionProfile(data, 'adv')
+  it('splits a tradition into what it shares and what is its own, counting traditions', () => {
+    const { shared, own, all } = traditionProfile(data, 'adv')
     expect(all.length).toBeGreaterThan(20)
-    expect(distinct.every(({ share }) => (share ?? 100) < 10)).toBe(true)
-    expect(shared.length).toBeGreaterThan(0)
+    expect(shared.length + own.length).toBe(all.length)
+    expect(own.every(({ position }) => position.traditions.length === 1)).toBe(true)
+    // The largest tradition has positions of its own too.
+    expect(traditionProfile(data, 'cat').own.length).toBeGreaterThan(0)
   })
 
   it('searches without accents or case', () => {

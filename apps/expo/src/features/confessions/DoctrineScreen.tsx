@@ -102,6 +102,13 @@ export default function DoctrineScreen({ id }: { id: string }) {
               share={share}
               atLeast={position.atLeast}
               title={position.label}
+              subtitle={
+                position.traditions.length === 1
+                  ? content.traditions.find(item => item.id === position.traditions[0])?.name
+                  : position.traditions.length
+                    ? t('confessions.traditionsCount', { count: position.traditions.length })
+                    : undefined
+              }
               highlighted={highlighted}
               initiallyOpen={highlighted}
             >

@@ -28,7 +28,7 @@ export default function TraditionScreen({ id }: { id: string }) {
   const tradition = content?.traditions.find(item => item.id === id)
   if (!content || !tradition) return null
 
-  const { all, shared, distinct } = traditionProfile(content, id)
+  const { all, shared, own } = traditionProfile(content, id)
   const closest = content.traditions
     .filter(other => other.id !== id)
     .map(other => ({ other, ...proximity(content.doctrines, id, other.id) }))
@@ -38,7 +38,7 @@ export default function TraditionScreen({ id }: { id: string }) {
     setViewpoint(id)
     router.push({ pathname: '/confessions-doctrine', params: { id: doctrineId } })
   }
-  const rows = (items: TraditionPosition[]) => (
+  const rows = (items: TraditionPosition[], withCompanions = false) => (
     <RowsCard inset={SHARE_ROW_TEXT_INSET}>
       {items.map(({ doctrine, position, share }) => (
         <ShareRow
@@ -46,7 +46,11 @@ export default function TraditionScreen({ id }: { id: string }) {
           share={share}
           atLeast={position.atLeast}
           title={doctrine.title}
-          subtitle={position.label}
+          subtitle={
+            withCompanions
+              ? `${position.label} · ${t('confessions.withOthersCount', { count: position.traditions.length - 1 })}`
+              : position.label
+          }
           onPress={() => openDoctrine(doctrine.id)}
         />
       ))}
@@ -80,7 +84,7 @@ export default function TraditionScreen({ id }: { id: string }) {
           </Text>
         </Card>
         <Card className="flex-1 p-[14px] gap-[2px]">
-          <Text className="text-[24px] font-semibold">{distinct.length}</Text>
+          <Text className="text-[24px] font-semibold">{own.length}</Text>
           <Text className="text-[13px] leading-[18px] text-grey">
             {t('confessions.statDistinct')}
           </Text>
@@ -88,10 +92,10 @@ export default function TraditionScreen({ id }: { id: string }) {
       </HStack>
 
       <SectionTitle>{t('confessions.shared')}</SectionTitle>
-      {shared.length ? rows(shared) : <Note>{t('confessions.noneShared')}</Note>}
+      {shared.length ? rows(shared, true) : <Note>{t('confessions.noneShared')}</Note>}
 
       <SectionTitle>{t('confessions.distinct')}</SectionTitle>
-      {distinct.length ? rows(distinct) : <Note>{t('confessions.noneDistinct')}</Note>}
+      {own.length ? rows(own) : <Note>{t('confessions.noneDistinct')}</Note>}
 
       <SectionTitle>{t('confessions.closest')}</SectionTitle>
       <RowsCard>

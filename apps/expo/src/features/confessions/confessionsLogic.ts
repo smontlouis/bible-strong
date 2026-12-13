@@ -71,19 +71,12 @@ export const traditionProfile = (content: ConfessionsContent, tradition: string)
     const position = doctrine.positions[index]
     all.push({ doctrine, position, share: positionShare(content, position.weights) })
   }
+  // Counted in traditions, not in believers, so that every tradition is read the same way.
   const shared = all
-    .filter(({ doctrine, share }) => {
-      if (share == null) return false
-      const best = Math.max(
-        ...doctrine.positions.map(position => positionShare(content, position.weights) ?? 0)
-      )
-      return share >= best
-    })
-    .sort((a, b) => (b.share ?? 0) - (a.share ?? 0))
-  const distinct = all
-    .filter(({ share }) => share != null && share < 10)
-    .sort((a, b) => (a.share ?? 0) - (b.share ?? 0))
-  return { all, shared, distinct }
+    .filter(({ position }) => position.traditions.length > 1)
+    .sort((a, b) => b.position.traditions.length - a.position.traditions.length)
+  const own = all.filter(({ position }) => position.traditions.length === 1)
+  return { all, shared, own }
 }
 
 /** Whether a doctrine or a tradition matches what the reader typed, accents and case aside. */
