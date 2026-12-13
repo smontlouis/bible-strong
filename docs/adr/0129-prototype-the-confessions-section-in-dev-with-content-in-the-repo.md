@@ -1,0 +1,41 @@
+# ADR-0129: Prototype the « Confessions » section in dev, with its content in the repository
+
+## Status
+
+Accepted (2026-12-13). Development builds only; nothing reaches readers yet.
+
+## Context
+
+A new section, « Confessions », explains what each Christian tradition believes and where they
+differ: 34 doctrines in 7 groups, the position of 11 traditions on each, the share of Christians
+whose tradition officially holds each position, and a longer page per doctrine (« Comprendre le
+débat ») with each position explained, the passages each reads, the heart of the disagreement,
+dates and verses. Every position is described from the tradition's own official texts.
+
+The design was agreed on an HTML prototype. The content will still change a lot while it is
+reviewed by a reader from each tradition, so publishing it now would mean many publications of a
+text that is not final.
+
+## Decision
+
+- The section lives in `apps/expo/src/features/confessions` with four routes: `/confessions`
+  (tabs Doctrines, Traditions, Comparer), `/confessions-doctrine`, `/confessions-tradition` and
+  `/confessions-debate`. Each route redirects home outside `__DEV__`. On native, More › Dev opens
+  it.
+- The content is one JSON file per language, `content/confessions.fr.json`, exported from the
+  editorial source. Screens read it only through `useConfessions()`, which `require`s the file in
+  `__DEV__` and returns `null` otherwise, so production bundles do not carry it.
+- Shares are computed on the device (`confessionsLogic.ts`) from the population of each tradition
+  and the weights of each position, so a figure is changed in one place.
+- The « Voir depuis une tradition » choice is a filter for the session (a Jotai atom). It is not
+  stored and never synced.
+- Lists of positions use one row model (`ShareRow`): the share on the left, a band of that width
+  behind the row. No label is put next to a percentage.
+
+## Consequences
+
+- Content can be iterated freely: re-export the JSON, reload.
+- Before release, the content moves to the media host like the daily readings (ADR-0118): one file
+  per language plus a catalog entry, a copy kept on the device for offline use. Only
+  `useConfessions()` changes; the screens do not.
+- English content does not exist yet; the screens fall back to the French file.
