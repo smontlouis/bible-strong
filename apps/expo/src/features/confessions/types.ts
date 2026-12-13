@@ -14,14 +14,15 @@ export type Population = { millions: number; label: string; source: string }
 export type Tradition = {
   id: string
   name: string
-  origin: string
+  /** When and where it began: a single year (or century) and the event behind it. */
+  origin: { year: string; event: string }
   /** The text the tradition takes as its reference. */
   reference: string
   populations: PopulationKey[]
   description: string
   monogram: string
-  /** Members, as written (« 23,7 M »), for the traditions counted on their own. */
-  members?: string
+  /** Members as written (« 23,7 M », « ≈ 78 M »), with the body or study that counts them. */
+  members: { value: string; source: string }
 }
 
 export type Position = {

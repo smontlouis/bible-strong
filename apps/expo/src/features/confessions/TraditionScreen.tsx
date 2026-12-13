@@ -65,18 +65,27 @@ export default function TraditionScreen({ id }: { id: string }) {
           {tradition.name}
         </Text>
         <Text className="text-[16px] leading-[23px]">{tradition.description}</Text>
-        <Text className="text-[13px] leading-[19px] text-grey">
-          {[
-            t('confessions.origin', { origin: tradition.origin }),
-            t('confessions.reference', { reference: tradition.reference }),
-            tradition.members ? t('confessions.members', { members: tradition.members }) : null,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </Text>
       </VStack>
 
-      <HStack className="gap-[10px] mt-[18px]">
+      <VStack className="gap-[10px] mt-[18px]">
+        <HStack className="gap-[10px]">
+          <InfoTile
+            icon="flag"
+            label={t('confessions.origin')}
+            value={tradition.origin.year}
+            caption={tradition.origin.event}
+          />
+          <InfoTile
+            icon="users"
+            label={t('confessions.members')}
+            value={tradition.members.value}
+            caption={tradition.members.source}
+          />
+        </HStack>
+        <InfoTile icon="book-open" label={t('confessions.reference')} value={tradition.reference} />
+      </VStack>
+
+      <HStack className="gap-[10px] mt-[10px]">
         <Card className="flex-1 p-[14px] gap-[2px]">
           <Text className="text-[24px] font-semibold">{shared.length}</Text>
           <Text className="text-[13px] leading-[18px] text-grey">
@@ -149,5 +158,37 @@ export default function TraditionScreen({ id }: { id: string }) {
       })}
       <Box className="h-[24px]" />
     </ConfessionsPage>
+  )
+}
+
+/** A quick fact about the tradition: an icon, a small label, the value and where it comes from. */
+function InfoTile({
+  icon,
+  label,
+  value,
+  caption,
+}: {
+  icon: 'flag' | 'users' | 'book-open'
+  label: string
+  value: string
+  caption?: string
+}) {
+  const { colors } = useTheme()
+  return (
+    <Card className="flex-1 p-[14px] gap-[8px]">
+      <HStack className="items-center gap-[8px]">
+        <Box
+          className="w-[28px] h-[28px] rounded-full items-center justify-center"
+          style={{ backgroundColor: colorWithOpacity(colors.primary, 0.12) }}
+        >
+          <FeatherIcon name={icon} size={14} color="primary" />
+        </Box>
+        <Text className="text-[13px] text-grey">{label}</Text>
+      </HStack>
+      <VStack className="gap-[2px]">
+        <Text className="text-[18px] leading-[24px] font-semibold">{value}</Text>
+        {caption ? <Text className="text-[12px] leading-[16px] text-grey">{caption}</Text> : null}
+      </VStack>
+    </Card>
   )
 }

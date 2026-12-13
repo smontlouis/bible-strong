@@ -52,106 +52,178 @@
     {
       "id": "cat",
       "name": "Catholiques",
-      "origin": "Ier siècle ; Rome",
+      "origin": {
+        "year": "Ier siècle",
+        "event": "Rome"
+      },
       "reference": "Catéchisme de l’Église catholique",
       "populations": ["C"],
       "description": "La plus grande Église chrétienne, unie autour de l’évêque de Rome : Écriture et Tradition, sept sacrements.",
       "monogram": "CA",
-      "members": "1 273 M"
+      "members": {
+        "value": "1 273 M",
+        "source": "World Christian Database, 2025"
+      }
     },
     {
       "id": "orth",
       "name": "Orthodoxes",
-      "origin": "Ier siècle ; rupture avec Rome en 1054",
+      "origin": {
+        "year": "Ier siècle",
+        "event": "Séparée de Rome en 1054"
+      },
       "reference": "Credo, conciles, liturgie",
       "populations": ["O"],
       "description": "Églises d’Orient en communion, fidèles aux sept conciles ; liturgie et théosis au centre.",
       "monogram": "OR",
-      "members": "292 M"
+      "members": {
+        "value": "292 M",
+        "source": "World Christian Database, 2025 (avec les orientaux)"
+      }
     },
     {
       "id": "luth",
       "name": "Luthériens",
-      "origin": "1517–1530",
+      "origin": {
+        "year": "1517",
+        "event": "Thèses de Luther"
+      },
       "reference": "Confession d’Augsbourg",
       "populations": ["P"],
       "description": "Née de la Réforme de Luther : justification par la foi, baptême et cène.",
-      "monogram": "LU"
+      "monogram": "LU",
+      "members": {
+        "value": "≈ 78 M",
+        "source": "Fédération luthérienne mondiale, 2024"
+      }
     },
     {
       "id": "ref",
       "name": "Réformés",
-      "origin": "1536–1559 (Calvin)",
+      "origin": {
+        "year": "1536",
+        "event": "Calvin à Genève"
+      },
       "reference": "La Rochelle, Westminster",
       "populations": ["P"],
       "description": "Héritière de Calvin et Zwingli : souveraineté de Dieu, Écriture seule, conseils d’anciens.",
-      "monogram": "RÉ"
+      "monogram": "RÉ",
+      "members": {
+        "value": "≈ 100 M",
+        "source": "Communion mondiale d’Églises réformées, 2017"
+      }
     },
     {
       "id": "angl",
       "name": "Anglicans",
-      "origin": "1534",
+      "origin": {
+        "year": "1534",
+        "event": "Acte de suprématie"
+      },
       "reference": "Trente-neuf Articles",
       "populations": ["P"],
       "description": "Église d’Angleterre et Communion anglicane : liturgie et épiscopat, théologie de la Réforme.",
-      "monogram": "AN"
+      "monogram": "AN",
+      "members": {
+        "value": "≈ 95 M",
+        "source": "World Christian Database, 2021"
+      }
     },
     {
       "id": "meth",
       "name": "Méthodistes",
-      "origin": "1738–1784",
+      "origin": {
+        "year": "1738",
+        "event": "Réveil de John Wesley"
+      },
       "reference": "Articles de religion",
       "populations": ["P"],
       "description": "Issue du réveil de John Wesley : grâce offerte à tous, sanctification, engagement social.",
-      "monogram": "MÉ"
+      "monogram": "MÉ",
+      "members": {
+        "value": "≈ 80 M",
+        "source": "Conseil méthodiste mondial, 2018 (avec les sympathisants)"
+      }
     },
     {
       "id": "bapt",
       "name": "Baptistes",
-      "origin": "1609",
+      "origin": {
+        "year": "1609",
+        "event": "John Smyth à Amsterdam"
+      },
       "reference": "Confessions baptistes (1689, 2000)",
       "populations": ["P"],
       "description": "Baptême des croyants par immersion, autonomie de chaque Église locale.",
-      "monogram": "BA"
+      "monogram": "BA",
+      "members": {
+        "value": "≈ 53 M",
+        "source": "Alliance baptiste mondiale, 2025"
+      }
     },
     {
       "id": "pent",
       "name": "Pentecôtistes",
-      "origin": "1901–1906",
+      "origin": {
+        "year": "1901",
+        "event": "Réveil de Topeka"
+      },
       "reference": "Vérités fondamentales (Assemblées de Dieu)",
       "populations": ["P", "I"],
       "description": "Née des réveils de 1901 à 1906 : baptême du Saint-Esprit et dons spirituels.",
-      "monogram": "PE"
+      "monogram": "PE",
+      "members": {
+        "value": "≈ 89 M",
+        "source": "Assemblées de Dieu dans le monde, 2025"
+      }
     },
     {
       "id": "adv",
       "name": "Adventistes",
-      "origin": "1863",
+      "origin": {
+        "year": "1863",
+        "event": "Église organisée à Battle Creek"
+      },
       "reference": "28 croyances fondamentales",
       "populations": ["A"],
       "description": "Issue du mouvement millérite : sabbat, retour du Christ, santé, 28 croyances fondamentales.",
       "monogram": "AD",
-      "members": "23,7 M"
+      "members": {
+        "value": "23,7 M",
+        "source": "Église adventiste, fin 2024"
+      }
     },
     {
       "id": "tj",
       "name": "Témoins de Jéhovah",
-      "origin": "1879",
+      "origin": {
+        "year": "1879",
+        "event": "Revue de Charles T. Russell"
+      },
       "reference": "Publications de la Watch Tower",
       "populations": ["J"],
       "description": "Mouvement né en 1879 autour de Charles Taze Russell ; rejette la Trinité.",
       "monogram": "TJ",
-      "members": "9 M"
+      "members": {
+        "value": "9 M",
+        "source": "Rapport annuel 2024 (proclamateurs)"
+      }
     },
     {
       "id": "lds",
       "name": "Saints des derniers jours",
-      "origin": "1830",
+      "origin": {
+        "year": "1830",
+        "event": "Fondée par Joseph Smith"
+      },
       "reference": "Livre de Mormon, Doctrine et Alliances",
       "populations": ["M"],
       "description": "Fondée par Joseph Smith en 1830 : Livre de Mormon et révélation continue.",
       "monogram": "SD",
-      "members": "17,5 M"
+      "members": {
+        "value": "17,5 M",
+        "source": "Église, fin 2024"
+      }
     }
   ],
   "doctrines": [

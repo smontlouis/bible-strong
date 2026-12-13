@@ -96,8 +96,7 @@ export default function ConfessionsHomeScreen() {
                 <VStack className="gap-[2px]">
                   <Text className="text-[16px] font-semibold">{tradition.name}</Text>
                   <Text className="text-[13px] text-grey">
-                    {tradition.origin}
-                    {tradition.members ? ` · ${tradition.members}` : ''}
+                    {tradition.origin.year} · {tradition.members.value}
                   </Text>
                 </VStack>
               </Card>
