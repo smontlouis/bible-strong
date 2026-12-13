@@ -67,8 +67,11 @@ export const CHEVRONS = [-1, 0, 1].map(slot => {
   return `M${x - 4.5} ${y - 2.5}l4.5 4.5l4.5 -4.5`
 })
 
-/** The laurel of the ninth level: two branches rising along the lower sides, open at the top. */
-const LAUREL_RADIUS = OUTER + 5
+/**
+ * The laurel of the ninth level: two branches rising along the lower sides, open at the top. It
+ * lies inside the picture, between its backdrop and its object, clear of the metal outline.
+ */
+const LAUREL_RADIUS = 38
 const polar = (degrees: number, radius: number) => {
   const angle = (degrees * Math.PI) / 180
   return { x: CENTER.x + radius * Math.cos(angle), y: CENTER.y + radius * Math.sin(angle) }

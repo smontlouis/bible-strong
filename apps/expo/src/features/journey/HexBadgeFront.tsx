@@ -134,29 +134,6 @@ export const HexBadgeFront = ({
     <Canvas style={{ width: width + 2 * pad, height: height + 2 * pad }}>
       <Group transform={turn} origin={center}>
         <Group transform={[{ translateX: pad }, { translateY: pad }, { scale: unit }]}>
-          {rank?.laurel && metal && (
-            <Group>
-              {STEM_PATHS.map((stem, index) => (
-                <Path key={index} path={stem} style="stroke" strokeWidth={1.4} color={metal.dark} />
-              ))}
-              {LAUREL_LEAVES.map(leaf => (
-                <Group
-                  key={leaf.key}
-                  transform={[{ rotate: (leaf.rotate * Math.PI) / 180 }]}
-                  origin={vec(leaf.cx, leaf.cy)}
-                >
-                  <Oval
-                    x={leaf.cx - 4.2}
-                    y={leaf.cy - 1.9}
-                    width={8.4}
-                    height={3.8}
-                    color={metal.mid}
-                  />
-                </Group>
-              ))}
-            </Group>
-          )}
-
           {/* The picture, in three depths, and the foil of the metal between them. */}
           <Group clip={OUTER_PATH}>
             {backdrop ? (
@@ -180,6 +157,35 @@ export const HexBadgeFront = ({
             {light && (
               <Group transform={lightTransform} blendMode="screen">
                 <Image image={light} fit="cover" {...ART_BOX} />
+              </Group>
+            )}
+            {/* The laurel of the ninth level, in the middle depth: behind the object. */}
+            {rank?.laurel && metal && (
+              <Group transform={lightTransform}>
+                {STEM_PATHS.map((stem, index) => (
+                  <Path
+                    key={index}
+                    path={stem}
+                    style="stroke"
+                    strokeWidth={1.4}
+                    color={metal.dark}
+                  />
+                ))}
+                {LAUREL_LEAVES.map(leaf => (
+                  <Group
+                    key={leaf.key}
+                    transform={[{ rotate: (leaf.rotate * Math.PI) / 180 }]}
+                    origin={vec(leaf.cx, leaf.cy)}
+                  >
+                    <Oval
+                      x={leaf.cx - 4.2}
+                      y={leaf.cy - 1.9}
+                      width={8.4}
+                      height={3.8}
+                      color={metal.mid}
+                    />
+                  </Group>
+                ))}
               </Group>
             )}
             {object ? (

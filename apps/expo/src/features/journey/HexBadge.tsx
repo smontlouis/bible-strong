@@ -122,27 +122,6 @@ export const HexBadge = ({
           </ClipPath>
         </Defs>
 
-        {rank?.laurel && metal && (
-          <G>
-            {LAUREL_STEMS.map(d => (
-              <Path key={d} d={d} stroke={metal.dark} strokeWidth={1.4} fill="none" />
-            ))}
-            {LAUREL_LEAVES.map(leaf => (
-              <Ellipse
-                key={leaf.key}
-                cx={leaf.cx}
-                cy={leaf.cy}
-                rx={4.2}
-                ry={1.9}
-                fill={metal.mid}
-                stroke={metal.dark}
-                strokeWidth={0.5}
-                transform={`rotate(${leaf.rotate} ${leaf.cx} ${leaf.cy})`}
-              />
-            ))}
-          </G>
-        )}
-
         <G clipPath="url(#hex-face)">
           {art ? (
             // The three depths already laid on each other: one small picture, not three.
@@ -156,6 +135,27 @@ export const HexBadge = ({
             />
           ) : (
             <Rect {...ART_BOX} fill={`url(#${artId})`} />
+          )}
+          {/* The laurel of the ninth level, inside the picture (over it: the still badge is one image). */}
+          {rank?.laurel && metal && (
+            <G>
+              {LAUREL_STEMS.map(d => (
+                <Path key={d} d={d} stroke={metal.dark} strokeWidth={1.4} fill="none" />
+              ))}
+              {LAUREL_LEAVES.map(leaf => (
+                <Ellipse
+                  key={leaf.key}
+                  cx={leaf.cx}
+                  cy={leaf.cy}
+                  rx={4.2}
+                  ry={1.9}
+                  fill={metal.mid}
+                  stroke={metal.dark}
+                  strokeWidth={0.5}
+                  transform={`rotate(${leaf.rotate} ${leaf.cx} ${leaf.cy})`}
+                />
+              ))}
+            </G>
           )}
           {!rank && <Rect {...ART_BOX} fill={theme.colors.canvas} opacity={0.75} />}
         </G>
