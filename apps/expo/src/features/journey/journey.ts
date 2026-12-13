@@ -62,12 +62,19 @@ export const computeRealJourney = (
   return { today, scenario: 'real', days, chapters, streak, families }
 }
 
-/** What reading one more chapter today changes, worth a word at its foot. */
-export const celebrationFor = (before: Journey, after: Journey): JourneyCelebration | undefined => {
+/**
+ * What reading one more chapter today changes, worth a word at its foot. Without `steps`, a level of
+ * Lire is left to the announcement at the top of the screen.
+ */
+export const celebrationFor = (
+  before: Journey,
+  after: Journey,
+  { steps = true }: { steps?: boolean } = {}
+): JourneyCelebration | undefined => {
   const read = (journey: Journey) => Object.keys(journey.chapters).length
   const thresholds = STEP_THRESHOLDS.read
   const index = thresholds.findIndex(value => read(before) < value && read(after) >= value)
-  if (index >= 0)
+  if (steps && index >= 0)
     return {
       kind: 'step',
       threshold: thresholds[index],

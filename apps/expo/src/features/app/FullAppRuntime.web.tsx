@@ -1,5 +1,6 @@
 import AssistantLauncher from '~features/study-assistant/AssistantLauncher.web'
 import JourneyStepToast from '~features/journey/JourneyStepToast'
+import JourneyStepWatcher from '~features/journey/JourneyStepWatcher'
 import StrobiTrialHandoff from '~features/onboarding/StrobiTrialHandoff'
 import WorkspaceOnboarding from '~features/onboarding/workspace/WorkspaceOnboarding.web'
 import { trackAnalyticsScreen } from '~helpers/analytics'
@@ -145,6 +146,7 @@ const FullAppRuntime = ({ theme, children }: { theme: Theme; children?: ReactNod
               <ThemedToaster />
               {/* A step of « Mon parcours » reached, above the toasts and the sheets. */}
               <JourneyStepToast />
+              <JourneyStepWatcher />
               <NewsRuntime />
               <UnifiedTagsModal />
               <ReferencePreviewHost />

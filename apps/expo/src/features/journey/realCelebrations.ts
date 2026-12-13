@@ -1,6 +1,6 @@
 /**
- * What a chapter read changed in the reader's own journey (the lamp lit, a day caught up, a level
- * reached), said once at its foot. Computed when the journal records the chapter, only for a reader
+ * What a chapter read changed in the reader's own journey (the lamp lit, a day caught up, a reserve
+ * of oil), said once at its foot; a level reached is announced at the top of the screen instead. Computed when the journal records the chapter, only for a reader
  * who sees « Mon parcours ».
  */
 import { atom, getDefaultStore } from 'jotai/vanilla'
@@ -17,7 +17,8 @@ export const journeyCelebrationsAtom = atom<{
   byChapter: Record<string, JourneyCelebration>
 }>({ day: '', byChapter: {} })
 
-const journeyOf = (state: RootState, today: string) => {
+/** The reader's own journey, from the store's state. */
+export const realJourneyOf = (state: RootState, today: string) => {
   const relations = selectRelations(state)
   return computeRealJourney(today, Object.values(state.activity.journal), {
     highlights: state.user.bible.highlights ?? {},
@@ -41,11 +42,12 @@ export const withChapterCelebration = (
     return
   }
   const today = journeyDate()
-  const previous = journeyOf(before, today)
+  const previous = realJourneyOf(before, today)
   record()
   const after = getState()
   if (after.activity.journal === before.activity.journal) return
-  const celebration = celebrationFor(previous, journeyOf(after, today))
+  // A level of Lire is announced at the top of the screen with the others (`JourneyStepWatcher`).
+  const celebration = celebrationFor(previous, realJourneyOf(after, today), { steps: false })
   if (!celebration) return
   const current = jotai.get(journeyCelebrationsAtom)
   jotai.set(journeyCelebrationsAtom, {

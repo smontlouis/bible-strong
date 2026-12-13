@@ -4,14 +4,12 @@
  * scenario, the chapters opened today added as the reading detection would add them.
  */
 import { useAtom, useAtomValue } from 'jotai/react'
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDispatch, useSelector } from 'react-redux'
+import { useSelector } from 'react-redux'
 
 import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import { useCardCatalog } from '~features/lexique/entityCardManifest'
-import { getJournalYear } from '~features/reading-journal/journalModel'
-import { recordFirstDate } from '~redux/modules/activity'
 import type { RootState } from '~redux/modules/reducer'
 import { getRelationVerseKeysForEntity, selectRelations } from '~redux/selectors/bible'
 
@@ -25,7 +23,6 @@ import {
 } from './journey'
 import { journeyOpeningSettledAtom, useJourneyOpen } from './journeyOpening'
 import { journeyCelebrationsAtom } from './realCelebrations'
-import { newlyReachedSteps } from './realSteps'
 import { journeyDate } from './streak'
 
 export type { JourneyCelebration }
@@ -81,10 +78,13 @@ const useSource = (): JourneySource => {
   return __DEV__ ? state.scenario : 'real'
 }
 
-/** Levels already sent to the journal in this session. */
-const recordedSteps = new Set<string>()
+/** Whether the journey shows the reader's own data, not a scenario of the prototype. */
+export const useJourneyReadsRealData = () => useSource() === 'real'
 
-/** The reader's own journey, computed again only when the journal or their data change. */
+/**
+ * The reader's own journey, computed again only when the journal or their data change. The levels
+ * it reaches are kept in the journal by `JourneyStepWatcher`.
+ */
 const useRealJourney = (enabled: boolean) => {
   const today = journeyDate()
   const journal = useSelector((state: RootState) => state.activity.journal)
@@ -105,8 +105,7 @@ const useRealJourney = (enabled: boolean) => {
     })
     return labels
   }, [catalog, language])
-  const dispatch = useDispatch()
-  const journey = useMemo(
+  return useMemo(
     () =>
       enabled
         ? computeRealJourney(today, Object.values(journal), {
@@ -120,19 +119,6 @@ const useRealJourney = (enabled: boolean) => {
         : undefined,
     [enabled, today, journal, highlights, notes, studies, relations, cards, cardLabels]
   )
-  // A level reached is kept in this year's journal, so deleting what reached it never takes it back.
-  useEffect(() => {
-    if (!journey) return
-    const year = getJournalYear(today)
-    newlyReachedSteps(journey.families, Object.values(journal)).forEach(({ key, date }) => {
-      // Several entries (header, tile, profile, screen) compute the journey: record each level once.
-      if (recordedSteps.has(key)) return
-      recordedSteps.add(key)
-      dispatch(recordFirstDate({ field: 'steps', key, date, year }))
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [journey])
-  return journey
 }
 
 /**
