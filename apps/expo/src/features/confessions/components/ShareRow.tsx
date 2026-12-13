@@ -84,7 +84,10 @@ const ShareRow = ({
         </Box>
       </TouchableBox>
       {expandable && open ? (
-        <Box className="pb-[14px] pr-[16px]" style={{ paddingLeft: SHARE_ROW_TEXT_INSET - 12 }}>
+        <Box
+          className="pt-[10px] pb-[14px] pr-[16px]"
+          style={{ paddingLeft: SHARE_ROW_TEXT_INSET - 12 }}
+        >
           {children}
         </Box>
       ) : null}
