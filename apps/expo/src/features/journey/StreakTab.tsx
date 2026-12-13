@@ -9,9 +9,10 @@ import Text from '~common/ui/Text'
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 
-import { LampIcon, OilVialIcon } from './JourneyIcons'
+import { OilVialIcon } from './JourneyIcons'
 import { formatJourneyDate } from './journeyFormat'
 import type { Journey } from './journey'
+import LampSprite from './LampSprite'
 import { addDays, STREAK_RULES, type DayState } from './streak'
 import YearGrid from './YearGrid'
 import { layoutYearGrid } from './yearGridLayout'
@@ -27,6 +28,7 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
   const { streak, today, days } = journey
   const { primary, default: ink, reverse } = theme.colors
   const year = today.slice(0, 4)
+  const rim = colorWithOpacity(ink, 0.12) ?? theme.colors.border
   // The year fills its card: 31 squares a line, as large as the width allows, the lines touching.
   // Known from the screen at once, so the year draws in the first pass; the layout corrects it.
   const window = useWindowDimensions()
@@ -115,9 +117,7 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
     <VStack className="gap-[16px]">
       <Card className="p-[20px] gap-[16px]">
         <HStack className="items-center gap-[16px]">
-          <Box className="w-[64px] h-[64px] rounded-full items-center justify-center bg-light-primary">
-            <LampIcon status={streak.status} size={34} />
-          </Box>
+          <LampSprite status={streak.status} size={88} rim={rim} />
           <VStack className="gap-[2px]">
             <Text className="text-[34px] leading-[40px] font-bold">
               {streak.status === 'out'
