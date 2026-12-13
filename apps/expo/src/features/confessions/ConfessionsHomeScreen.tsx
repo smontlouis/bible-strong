@@ -71,32 +71,42 @@ export default function ConfessionsHomeScreen() {
     </>
   )
 
+  const shownTraditions = content.traditions.filter(tradition =>
+    matchesQuery(tradition.name, query)
+  )
+  // Two by two; a lone last card keeps half the width.
+  const traditionRows = shownTraditions.flatMap((tradition, index) =>
+    index % 2 ? [] : [shownTraditions.slice(index, index + 2)]
+  )
   const traditions = (
-    <HStack className="flex-wrap gap-[10px] mt-[16px]">
-      {content.traditions
-        .filter(tradition => matchesQuery(tradition.name, query))
-        .map(tradition => (
-          <TouchableBox
-            key={tradition.id}
-            onPress={() =>
-              router.push({ pathname: '/confessions-tradition', params: { id: tradition.id } })
-            }
-            accessibilityLabel={tradition.name}
-            style={{ flexBasis: '47%', flexGrow: 1 }}
-          >
-            <Card className="flex-1 p-[14px] gap-[10px]">
-              <Monogram letters={tradition.monogram} />
-              <VStack className="gap-[2px]">
-                <Text className="text-[16px] font-semibold">{tradition.name}</Text>
-                <Text className="text-[13px] text-grey">
-                  {tradition.origin}
-                  {tradition.members ? ` · ${tradition.members}` : ''}
-                </Text>
-              </VStack>
-            </Card>
-          </TouchableBox>
-        ))}
-    </HStack>
+    <VStack className="gap-[10px] mt-[16px]">
+      {traditionRows.map(row => (
+        <HStack key={row[0].id} className="gap-[10px]">
+          {row.map(tradition => (
+            <TouchableBox
+              key={tradition.id}
+              onPress={() =>
+                router.push({ pathname: '/confessions-tradition', params: { id: tradition.id } })
+              }
+              accessibilityLabel={tradition.name}
+              className="flex-1"
+            >
+              <Card className="flex-1 p-[14px] gap-[10px]">
+                <Monogram letters={tradition.monogram} />
+                <VStack className="gap-[2px]">
+                  <Text className="text-[16px] font-semibold">{tradition.name}</Text>
+                  <Text className="text-[13px] text-grey">
+                    {tradition.origin}
+                    {tradition.members ? ` · ${tradition.members}` : ''}
+                  </Text>
+                </VStack>
+              </Card>
+            </TouchableBox>
+          ))}
+          {row.length === 1 ? <Box className="flex-1" /> : null}
+        </HStack>
+      ))}
+    </VStack>
   )
 
   return (
