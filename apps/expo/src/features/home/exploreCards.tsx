@@ -2,7 +2,6 @@ import { Image, type ImageSource } from 'expo-image'
 import { useTranslation } from 'react-i18next'
 import Link, { type LinkProps } from '~common/Link'
 import Box from '~common/ui/Box'
-import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import { useComputedPlanItems } from '~features/plans/plan.hooks'
 import useLanguage from '~helpers/useLanguage'
@@ -17,7 +16,7 @@ export type ExploreCardData = {
   /** Read aloud with the title; the card itself shows the title alone. */
   hint: string
   /** A square flat illustration, cropped to the card; faces sit in its upper part. */
-  image?: ImageSource
+  image: ImageSource
   link: Pick<LinkProps<keyof MainStackProps>, 'route' | 'params' | 'onPress'>
   /** Shown in the home's row; every card is on the Explorer page. */
   onHome: boolean
@@ -58,12 +57,13 @@ export const useExploreCards = (): ExploreCardData[] => {
       link: { route: 'TimelineHome' },
       onHome: true,
     },
-    // In development only until its content is reviewed (ADR-0130); its illustration comes later.
+    // In development only until its content is reviewed (ADR-0130).
     __DEV__
       ? {
           id: 'confessions',
           title: t('confessions.title'),
           hint: t('confessions.lead'),
+          image: require('~assets/images/home/explore/confessions.webp'),
           link: { onPress: () => pushRoute({ pathname: '/confessions' }) },
           onHome: true,
         }
@@ -110,19 +110,13 @@ export const ExploreCard = ({
     className="rounded-[16px] bg-surface overflow-hidden"
     style={width ? { width } : undefined}
   >
-    {card.image ? (
-      <Image
-        source={card.image}
-        contentFit="cover"
-        contentPosition={ART_POSITION}
-        accessible={false}
-        style={{ width: '100%', height: artHeight }}
-      />
-    ) : (
-      <Box className="items-center justify-center bg-light-primary" style={{ height: artHeight }}>
-        <FeatherIcon name="layers" size={32} color="primary" />
-      </Box>
-    )}
+    <Image
+      source={card.image}
+      contentFit="cover"
+      contentPosition={ART_POSITION}
+      accessible={false}
+      style={{ width: '100%', height: artHeight }}
+    />
     <Box className="px-[12px] pt-[10px] pb-[12px]" style={{ minHeight: EXPLORE_TITLE_HEIGHT }}>
       <Text className="text-[15px] leading-[19px] font-bold" numberOfLines={2}>
         {card.title}
