@@ -129,7 +129,6 @@ export default function TraditionScreen({ id }: { id: string }) {
           </TouchableBox>
         ))}
       </RowsCard>
-      <Note>{t('confessions.closestHint')}</Note>
 
       <SectionTitle>{t('confessions.allPositions')}</SectionTitle>
       {content.groups.map((group, index) => {

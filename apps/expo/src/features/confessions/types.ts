@@ -45,6 +45,8 @@ export type Doctrine = {
   question: string
   /** What every tradition holds on this question. */
   common?: string
+  /** Words a reader may search for: other names, people, verses, dates. */
+  keywords?: string[]
   positions: Position[]
 }
 

@@ -3622,7 +3622,6 @@
   "confessions.noPosition": "Pas de position officielle sur ce point.",
   "confessions.positions": "Les positions",
   "confessions.source": "Texte : {{source}}",
-  "confessions.bandHint": "La bande bleue derrière chaque ligne montre la part des chrétiens dont l’Église tient cette position. Touchez une ligne pour voir qui la tient.",
   "confessions.understand": "Comprendre le débat",
   "confessions.understandDetail": "Chaque position expliquée, les passages et leurs lectures, l’histoire",
   "confessions.schoolOfThought": "Courant théologique, sans Église qui l’enseigne officiellement",
@@ -3636,7 +3635,6 @@
   "confessions.noneShared": "Aucune.",
   "confessions.noneDistinct": "Aucune position sous les 10 %.",
   "confessions.closest": "Les plus proches",
-  "confessions.closestHint": "Part des doctrines où les deux tiennent la même position. Touchez une ligne pour comparer.",
   "confessions.allPositions": "Toutes ses positions",
   "confessions.percent": "{{value}} %",
   "confessions.firstTradition": "Première tradition",
@@ -3658,6 +3656,5 @@
   "confessions.history": "Histoire",
   "confessions.passagesTitle": "Les passages et leurs lectures",
   "confessions.heartTitle": "Le cœur du désaccord",
-  "confessions.verses": "Versets invoqués",
-  "confessions.sourcesNote": "Chaque position cite le texte officiel de la tradition qui la tient."
+  "confessions.verses": "Versets invoqués"
 }

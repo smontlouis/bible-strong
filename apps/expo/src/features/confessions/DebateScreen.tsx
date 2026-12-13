@@ -267,7 +267,6 @@ export default function DebateScreen({ id }: { id: string }) {
       <Card className="p-[16px]">
         <Text className="text-[15px] leading-[22px]">{debate.verses}</Text>
       </Card>
-      <Note>{t('confessions.sourcesNote')}</Note>
       <Box className="h-[24px]" />
     </ConfessionsPage>
   )

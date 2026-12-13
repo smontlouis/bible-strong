@@ -92,3 +92,15 @@ export const matchesQuery = (text: string, query: string) => {
   const q = fold(query.trim())
   return !q || fold(text).includes(q)
 }
+
+/** Whether a doctrine answers a search: its title, question, keywords or one of its positions. */
+export const doctrineMatches = (doctrine: Doctrine, query: string) =>
+  matchesQuery(
+    [
+      doctrine.title,
+      doctrine.question,
+      ...(doctrine.keywords ?? []),
+      ...doctrine.positions.map(position => position.label),
+    ].join(' · '),
+    query
+  )

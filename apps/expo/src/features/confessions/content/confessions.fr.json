@@ -161,6 +161,19 @@
       "title": "Écriture et Tradition",
       "question": "Où se trouve l’autorité ultime en matière de foi ?",
       "common": "Toutes les traditions reçoivent la Bible comme Parole de Dieu inspirée et normative. Le désaccord porte sur ce qui l’accompagne : une Tradition, un magistère, d’autres écritures, ou rien.",
+      "keywords": [
+        "Bible",
+        "sola scriptura",
+        "Écriture seule",
+        "tradition",
+        "magistère",
+        "autorité",
+        "Parole de Dieu",
+        "inspiration",
+        "inerrance",
+        "interprétation",
+        "pape"
+      ],
       "positions": [
         {
           "label": "Écriture et Tradition, interprétées par le Magistère",
@@ -212,6 +225,19 @@
       "title": "Canon biblique",
       "question": "Quels livres font partie de la Bible ?",
       "common": "Toutes les traditions reçoivent les 27 livres du Nouveau Testament et les 39 livres de la Bible hébraïque. L’Église éthiopienne a un canon plus large, qui ajoute quelques livres, dont 1 Hénoch.",
+      "keywords": [
+        "livres de la Bible",
+        "deutérocanoniques",
+        "apocryphes",
+        "Septante",
+        "Maccabées",
+        "Tobie",
+        "Siracide",
+        "Sagesse",
+        "73 livres",
+        "66 livres",
+        "Ancien Testament"
+      ],
       "positions": [
         {
           "label": "73 livres, dont les deutérocanoniques",
@@ -249,6 +275,20 @@
       "title": "Prophétie après la Bible",
       "question": "Dieu parle-t-il encore par des prophètes, et avec quelle autorité ?",
       "common": "Le Nouveau Testament parle d’un don de prophétie dans l’Église (1 Corinthiens 12–14 ; Éphésiens 4.11) et demande d’éprouver les prophètes (1 Thessaloniciens 5.20–21 ; 1 Jean 4.1). Pour toutes les traditions, aucune parole ultérieure ne peut contredire la révélation accomplie en Jésus-Christ.",
+      "keywords": [
+        "prophète",
+        "prophètes",
+        "révélation",
+        "Ellen White",
+        "Joseph Smith",
+        "apparitions",
+        "Lourdes",
+        "Fatima",
+        "esprit de prophétie",
+        "révélations privées",
+        "Collège central",
+        "prophète vivant"
+      ],
       "positions": [
         {
           "label": "Révélations privées possibles, jamais nécessaires au salut",
@@ -315,6 +355,17 @@
       "title": "Trinité",
       "question": "Dieu est-il un en trois personnes, et Jésus est-il pleinement Dieu ?",
       "common": "Toutes les traditions nomment le Père, le Fils et l’Esprit, et baptisent en leur nom (Matthieu 28.19). Toutes confessent Jésus comme Fils de Dieu et Sauveur. Le désaccord porte sur ce que ces trois noms désignent.",
+      "keywords": [
+        "Dieu",
+        "Père Fils Saint-Esprit",
+        "trois personnes",
+        "Jéhovah",
+        "divinité de Jésus",
+        "Jésus est-il Dieu",
+        "unitarisme",
+        "Nicée",
+        "Athanase"
+      ],
       "positions": [
         {
           "label": "Un seul Dieu en trois personnes ; le Fils pleinement Dieu",
@@ -360,6 +411,15 @@
       "title": "Saint-Esprit et Filioque",
       "question": "L’Esprit procède-t-il du Père seul, ou du Père et du Fils ?",
       "common": "Toutes les Églises trinitaires confessent que l’Esprit est Dieu, « Seigneur, qui donne la vie », et récitent le Credo de Nicée-Constantinople (381), qui dit qu’il « procède du Père ». Toutes admettent que le Fils envoie l’Esprit aux croyants.",
+      "keywords": [
+        "Esprit saint",
+        "Saint-Esprit",
+        "procession",
+        "Credo",
+        "symbole de Nicée",
+        "schisme de 1054",
+        "Orient et Occident"
+      ],
       "positions": [
         {
           "label": "Du Père et du Fils (Filioque)",
@@ -394,6 +454,17 @@
       "title": "Nature du Christ",
       "question": "Comment Jésus est-il à la fois Dieu et homme ?",
       "common": "Toutes les traditions confessent que Jésus est né de Marie, a vécu sans péché, est mort sur la croix et est ressuscité corporellement. Toutes l’appellent Fils de Dieu et Seigneur.",
+      "keywords": [
+        "Jésus",
+        "deux natures",
+        "Chalcédoine",
+        "humanité de Jésus",
+        "divinité de Jésus",
+        "Michel",
+        "archange",
+        "Fils de Dieu",
+        "incarnation"
+      ],
       "positions": [
         {
           "label": "Une personne en deux natures, sans confusion ni séparation (Chalcédoine)",
@@ -439,6 +510,18 @@
       "title": "Expiation",
       "question": "Que s’est-il passé à la croix, et comment la mort du Christ sauve-t-elle ?",
       "common": "Toutes les traditions confessent que le Christ est mort « pour nos péchés » (1 Corinthiens 15.3) et que sa mort réconcilie avec Dieu. Aucune ne pense que l’homme peut se racheter seul.",
+      "keywords": [
+        "croix",
+        "sacrifice",
+        "rédemption",
+        "rançon",
+        "pardon",
+        "satisfaction",
+        "substitution",
+        "mort de Jésus",
+        "sang du Christ",
+        "messe"
+      ],
       "positions": [
         {
           "label": "Satisfaction et sacrifice, rendu présent à la messe",
@@ -497,6 +580,17 @@
       "title": "Création et évolution",
       "question": "Comment lire Genèse 1, et l’évolution est-elle compatible avec la foi ?",
       "common": "Dieu a créé toutes choses, librement et à partir de rien ; la création est bonne ; l’être humain est créé à l’image de Dieu. Aucune Église ne fait de la science un adversaire de la foi en soi.",
+      "keywords": [
+        "création",
+        "évolution",
+        "Genèse",
+        "six jours",
+        "âge de la terre",
+        "Adam et Ève",
+        "darwinisme",
+        "créationnisme",
+        "big bang"
+      ],
       "positions": [
         {
           "label": "Création par Dieu ; l’évolution du corps est admissible si l’âme est créée directement",
@@ -555,6 +649,15 @@
       "title": "Péché originel",
       "question": "Qu’hérite-t-on d’Adam : une culpabilité, une nature blessée, ou la mortalité ?",
       "common": "L’humanité est tombée ; « tous ont péché » (Romains 3.23) ; personne ne peut se sauver sans la grâce. Toutes les traditions rejettent l’idée de Pélage, pour qui chacun pourrait éviter le péché par ses seules forces.",
+      "keywords": [
+        "péché",
+        "Adam",
+        "chute",
+        "nature humaine",
+        "concupiscence",
+        "Augustin",
+        "Romains 5"
+      ],
       "positions": [
         {
           "label": "Péché originel transmis à tous, effacé par le baptême",
@@ -613,6 +716,17 @@
       "title": "Satan et la grande controverse",
       "question": "Qui est Satan, et quel est le sens du conflit entre le bien et le mal ?",
       "common": "Satan est un être personnel, créé bon, devenu mauvais par sa propre décision ; le Christ l’a vaincu ; le mal aura une fin. Dieu n’est pas l’auteur du mal.",
+      "keywords": [
+        "diable",
+        "démon",
+        "démons",
+        "Lucifer",
+        "mal",
+        "souffrance",
+        "anges déchus",
+        "combat spirituel",
+        "souveraineté de Dieu"
+      ],
       "positions": [
         {
           "label": "Satan, ange déchu ; combat spirituel réel, victoire acquise à la croix",
@@ -657,6 +771,19 @@
       "title": "Nombre de sacrements",
       "question": "Combien de sacrements, et sont-ils des moyens de grâce ou des signes ?",
       "common": "Presque toutes les Églises pratiquent le baptême et la cène, parce que le Christ les a commandés (Matthieu 28.19 ; 1 Corinthiens 11.23–26). L’Armée du Salut et les quakers, hors de cette carte, font exception. Toutes disent aussi qu’un rite sans foi ni conversion ne sert à rien.",
+      "keywords": [
+        "sacrement",
+        "ordonnance",
+        "confirmation",
+        "confession",
+        "onction des malades",
+        "ordination",
+        "mariage",
+        "baptême",
+        "eucharistie",
+        "pénitence",
+        "temple"
+      ],
       "positions": [
         {
           "label": "Sept sacrements",
@@ -709,6 +836,20 @@
       "title": "Gouvernement de l’Église",
       "question": "Qui dirige l’Église, et à quel niveau se prennent les décisions ?",
       "common": "Le Christ est la tête de l’Église (Éphésiens 1.22 ; Colossiens 1.18). Toutes les traditions reconnaissent un ministère de direction et d’enseignement, et des conditions de vie pour l’exercer (1 Timothée 3 ; Tite 1).",
+      "keywords": [
+        "pape",
+        "évêque",
+        "évêques",
+        "pasteur",
+        "anciens",
+        "synode",
+        "conférence générale",
+        "congrégationalisme",
+        "presbytérien",
+        "épiscopal",
+        "hiérarchie",
+        "Collège central"
+      ],
       "positions": [
         {
           "label": "Épiscopal, avec la primauté du pape",
@@ -783,6 +924,20 @@
       "title": "Église, État et armes",
       "question": "Quel rapport entre l’Église et l’État, et un chrétien peut-il porter les armes ?",
       "common": "Les autorités civiles existent par la permission ou l’ordre de Dieu, et le chrétien respecte les lois, paie l’impôt et prie pour les dirigeants (Romains 13.1–7 ; 1 Timothée 2.1–2). Quand la loi humaine contredit Dieu, il faut obéir à Dieu (Actes 5.29). Toutes les traditions tiennent la paix pour un bien et la guerre pour un mal.",
+      "keywords": [
+        "politique",
+        "vote",
+        "armée",
+        "service militaire",
+        "guerre",
+        "guerre juste",
+        "pacifisme",
+        "non-violence",
+        "laïcité",
+        "liberté religieuse",
+        "objection de conscience",
+        "neutralité"
+      ],
       "positions": [
         {
           "label": "Coopération entre Église et État ; doctrine de la guerre juste",
@@ -835,6 +990,19 @@
       "title": "Mariage et divorce",
       "question": "Le mariage est-il indissoluble, et le remariage est-il permis ?",
       "common": "Dieu a créé l’homme et la femme et institué le mariage (Genèse 2.24). Jésus le présente comme une union que l’homme ne doit pas séparer (Matthieu 19.6). Le divorce est toujours une blessure, et toutes les traditions cherchent à accompagner les personnes concernées.",
+      "keywords": [
+        "divorce",
+        "remariage",
+        "couple",
+        "famille",
+        "annulation",
+        "nullité",
+        "mariage éternel",
+        "scellement",
+        "homosexualité",
+        "sexualité",
+        "célibat"
+      ],
       "positions": [
         {
           "label": "Sacrement indissoluble ; reconnaissance de nullité possible, pas de divorce",
@@ -895,6 +1063,22 @@
       "title": "Lecture de la prophétie",
       "question": "Daniel et l’Apocalypse parlent-ils du passé, de toute l’histoire, ou de la fin ?",
       "common": "Dieu conduit l’histoire. Le Christ reviendra et le mal sera vaincu (Apocalypse 19–22). Nul ne connaît le jour ni l’heure (Matthieu 24.36). Ces livres veulent soutenir la fidélité des croyants dans l’épreuve.",
+      "keywords": [
+        "Apocalypse",
+        "Daniel",
+        "fin des temps",
+        "prophétie",
+        "1914",
+        "1844",
+        "Babylone",
+        "bête",
+        "666",
+        "antichrist",
+        "historicisme",
+        "futurisme",
+        "prétérisme",
+        "dispensationalisme"
+      ],
       "positions": [
         {
           "label": "Lecture surtout spirituelle et liturgique de l’Apocalypse",
@@ -946,6 +1130,20 @@
       "title": "Justification",
       "question": "Comment le pécheur devient-il juste devant Dieu ?",
       "common": "Le salut est une initiative de Dieu, obtenue par la mort et la résurrection du Christ. Personne ne se sauve par ses propres forces. La foi véritable porte du fruit. Même le concile de Trente et les Réformateurs s’accordaient sur ces trois points.",
+      "keywords": [
+        "salut",
+        "foi",
+        "œuvres",
+        "grâce",
+        "sola fide",
+        "foi seule",
+        "pardon",
+        "être sauvé",
+        "Luther",
+        "Trente",
+        "Romains",
+        "Jacques 2"
+      ],
       "positions": [
         {
           "label": "Justification qui pardonne et transforme ; les œuvres faites dans la grâce font grandir la justice",
@@ -997,6 +1195,18 @@
       "title": "Prédestination et libre arbitre",
       "question": "Dieu choisit-il qui sera sauvé, ou l’homme peut-il refuser la grâce ?",
       "common": "Le salut commence par l’initiative de Dieu : personne ne se tourne vers lui sans sa grâce. Et chacun reste responsable de sa réponse. Toutes les traditions rejettent l’idée qu’on puisse se sauver par ses propres forces.",
+      "keywords": [
+        "calvinisme",
+        "arminianisme",
+        "élection",
+        "élus",
+        "libre arbitre",
+        "Calvin",
+        "TULIP",
+        "prédestiné",
+        "choix",
+        "souveraineté de Dieu"
+      ],
       "positions": [
         {
           "label": "Prédestination inconditionnelle (calvinisme, Dordrecht)",
@@ -1066,6 +1276,14 @@
       "title": "Assurance du salut",
       "question": "Un croyant peut-il perdre son salut ?",
       "common": "Toutes les traditions invitent à une confiance ferme dans la fidélité de Dieu, et toutes mettent en garde à la fois contre la présomption et contre le désespoir.",
+      "keywords": [
+        "perdre son salut",
+        "une fois sauvé toujours sauvé",
+        "persévérance des saints",
+        "certitude du salut",
+        "apostasie",
+        "péché mortel"
+      ],
       "positions": [
         {
           "label": "Persévérance des saints : le vrai croyant ne peut le perdre",
@@ -1111,6 +1329,17 @@
       "title": "Sanctification et théosis",
       "question": "Jusqu’où le croyant est-il transformé dès cette vie ?",
       "common": "La sainteté est la volonté de Dieu pour les croyants (1 Thessaloniciens 4.3) ; l’Esprit transforme réellement ; les bonnes œuvres suivent la foi ; la transformation sera complète à la résurrection.",
+      "keywords": [
+        "sainteté",
+        "théosis",
+        "divinisation",
+        "perfection",
+        "sanctifié",
+        "seconde bénédiction",
+        "vie chrétienne",
+        "Wesley",
+        "exaltation"
+      ],
       "positions": [
         {
           "label": "Divinisation (théosis) : participer à la nature divine",
@@ -1155,6 +1384,17 @@
       "title": "Baptême",
       "question": "Qui baptiser, comment, et que fait le baptême ?",
       "common": "Le Christ a commandé de baptiser au nom du Père, du Fils et du Saint-Esprit (Matthieu 28.19). Le baptême unit au Christ dans sa mort et sa résurrection (Romains 6.3–4) et fait entrer dans l’Église. Il se donne une seule fois.",
+      "keywords": [
+        "baptême des enfants",
+        "baptême des adultes",
+        "pédobaptisme",
+        "immersion",
+        "aspersion",
+        "baptême du Saint-Esprit",
+        "nouvelle naissance",
+        "régénération",
+        "baptême pour les morts"
+      ],
       "positions": [
         {
           "label": "Baptême des enfants, qui régénère",
@@ -1194,6 +1434,18 @@
       "title": "Cène et eucharistie",
       "question": "Comment le Christ est-il présent dans le pain et le vin ?",
       "common": "Jésus a institué ce repas la nuit où il fut livré et a demandé de le refaire « en mémoire de moi » (1 Corinthiens 11.23–26). Il annonce sa mort jusqu’à son retour. Le sacrifice de la croix est unique et suffisant (Hébreux 10.10–14) : aucune tradition ne dit qu’on y ajoute un nouveau sacrifice.",
+      "keywords": [
+        "eucharistie",
+        "communion",
+        "sainte cène",
+        "messe",
+        "transsubstantiation",
+        "présence réelle",
+        "pain et vin",
+        "Mémorial",
+        "repas du Seigneur",
+        "lavement des pieds"
+      ],
       "positions": [
         {
           "label": "Transsubstantiation ; la messe rend présent le sacrifice",
@@ -1261,6 +1513,18 @@
       "title": "Ministères et femmes pasteures",
       "question": "Qui peut être ordonné, et les femmes peuvent-elles exercer le ministère pastoral ?",
       "common": "Hommes et femmes sont créés à l’image de Dieu (Genèse 1.27) et également sauvés en Christ (Galates 3.28). L’Esprit donne des dons à tous (Actes 2.17–18 ; 1 Corinthiens 12). Le Nouveau Testament nomme des femmes qui servent l’Église (Romains 16).",
+      "keywords": [
+        "femmes pasteurs",
+        "ordination des femmes",
+        "prêtre",
+        "prêtres",
+        "prêtrise",
+        "pasteure",
+        "diacre",
+        "célibat des prêtres",
+        "succession apostolique",
+        "clergé"
+      ],
       "positions": [
         {
           "label": "Sacerdoce ordonné, succession apostolique, réservé aux hommes",
@@ -1307,6 +1571,18 @@
       "title": "Marie et les saints",
       "question": "Quelle place donner à Marie et aux saints ?",
       "common": "Marie a conçu Jésus par l’Esprit saint en restant vierge (Luc 1.35). Elle est bénie entre les femmes (Luc 1.42) et modèle de foi et d’obéissance (Luc 1.38). Le Christ est le seul médiateur du salut (1 Timothée 2.5), ce que toutes les traditions affirment à leur manière. Les témoins de la foi sont des exemples à suivre (Hébreux 11–12).",
+      "keywords": [
+        "Vierge Marie",
+        "mère de Dieu",
+        "saints",
+        "intercession",
+        "immaculée conception",
+        "assomption",
+        "virginité perpétuelle",
+        "prière aux saints",
+        "icônes",
+        "reliques"
+      ],
       "positions": [
         {
           "label": "Mère de Dieu, Immaculée Conception, Assomption ; intercession des saints",
@@ -1351,6 +1627,16 @@
       "title": "Sabbat et jour de culte",
       "question": "Le quatrième commandement oblige-t-il encore, et quel jour ?",
       "common": "Dieu a béni le septième jour à la création (Genèse 2.2–3) ; le sabbat biblique est le samedi ; les chrétiens se réunissent très tôt le dimanche pour célébrer la résurrection. Le repos et le culte sont un bien voulu par Dieu (Marc 2.27).",
+      "keywords": [
+        "samedi",
+        "dimanche",
+        "repos",
+        "jour du Seigneur",
+        "quatrième commandement",
+        "shabbat",
+        "septième jour",
+        "culte"
+      ],
       "positions": [
         {
           "label": "Le dimanche accomplit le sabbat",
@@ -1418,6 +1704,17 @@
       "title": "Loi et grâce",
       "question": "Le Décalogue reste-t-il la règle de vie du chrétien ?",
       "common": "Le salut est un don de la grâce, non une récompense de l’obéissance (Éphésiens 2.8–9). La loi montre le péché (Romains 3.20). Le Christ accomplit la loi (Matthieu 5.17), et l’amour de Dieu et du prochain la résume (Matthieu 22.37–40). Les sacrifices et le culte du Temple ont pris fin.",
+      "keywords": [
+        "Dix commandements",
+        "Décalogue",
+        "loi de Moïse",
+        "grâce",
+        "légalisme",
+        "antinomisme",
+        "commandements",
+        "ancienne alliance",
+        "nouvelle alliance"
+      ],
       "positions": [
         {
           "label": "Le Décalogue reste la norme morale ; le jour de repos relève de l’Église ou passe au dimanche",
@@ -1456,6 +1753,19 @@
       "title": "Dons de l’Esprit et langues",
       "question": "Le don des langues existe-t-il encore, et s’agit-il de vraies langues ?",
       "common": "Le Nouveau Testament décrit un vrai don des langues (Actes 2, 10, 19 ; 1 Corinthiens 12–14). Paul ne l’interdit pas (1 Corinthiens 14.39), le place après l’amour et la prophétie, et demande l’ordre et l’interprétation dans l’assemblée. L’Esprit donne ses dons pour l’édification de l’Église (1 Corinthiens 12.7).",
+      "keywords": [
+        "parler en langues",
+        "glossolalie",
+        "charismes",
+        "miracles",
+        "guérison",
+        "guérisons",
+        "prophétie",
+        "cessationnisme",
+        "pentecôte",
+        "baptême de l'Esprit",
+        "réveil"
+      ],
       "positions": [
         {
           "label": "Pentecôtistes et charismatiques de toutes Églises : les dons sont actifs ; pour les pentecôtistes classiques, les langues sont le signe initial du baptême de l’Esprit",
@@ -1519,6 +1829,24 @@
       "title": "Alimentation, santé, alcool",
       "question": "Y a-t-il des règles alimentaires pour le chrétien ?",
       "common": "La nourriture est un don de Dieu, reçu avec reconnaissance (1 Timothée 4.4–5). Le corps est le temple du Saint-Esprit (1 Corinthiens 6.19–20) ; l’ivrognerie est condamnée (Éphésiens 5.18). On ne juge pas son frère pour ce qu’il mange (Romains 14).",
+      "keywords": [
+        "nourriture",
+        "viande",
+        "porc",
+        "végétarien",
+        "alcool",
+        "vin",
+        "tabac",
+        "café",
+        "thé",
+        "jeûne",
+        "carême",
+        "transfusion",
+        "sang",
+        "santé",
+        "Parole de Sagesse",
+        "aliments impurs"
+      ],
       "positions": [
         {
           "label": "Pas d’interdit alimentaire ; jeûnes et abstinences selon le calendrier",
@@ -1579,6 +1907,16 @@
       "title": "Dîme et offrandes",
       "question": "Le chrétien doit-il donner 10 % de ses revenus ?",
       "common": "Tout appartient à Dieu (Psaume 24.1) et le croyant est un gérant. Il donne avec joie (2 Corinthiens 9.7), soutient ceux qui annoncent l’Évangile (1 Corinthiens 9.14) et aide les pauvres. Le don ne sauve pas.",
+      "keywords": [
+        "dîme",
+        "argent",
+        "offrandes",
+        "dons",
+        "10 %",
+        "générosité",
+        "Malachie 3",
+        "impôt d'Église"
+      ],
       "positions": [
         {
           "label": "Contribution libre ou impôt d’Église ; pas de dîme obligatoire",
@@ -1617,6 +1955,18 @@
       "title": "État des morts",
       "question": "Que devient une personne entre sa mort et la résurrection ?",
       "common": "Toutes les traditions confessent la résurrection corporelle future : « J’attends la résurrection des morts et la vie du monde à venir » (Credo de Nicée-Constantinople). Aucune ne réduit l’espérance chrétienne à la survie de l’âme seule. La mort est une ennemie que le Christ a vaincue (1 Corinthiens 15.26).",
+      "keywords": [
+        "mort",
+        "âme",
+        "âme immortelle",
+        "sommeil de l'âme",
+        "après la mort",
+        "paradis",
+        "résurrection",
+        "esprits",
+        "conditionnalisme",
+        "Luc 23.43"
+      ],
       "positions": [
         {
           "label": "L’âme immortelle survit ; jugement particulier ; ciel, purgatoire ou enfer",
@@ -1675,6 +2025,17 @@
       "title": "Enfer",
       "question": "Le sort final des perdus est-il un tourment éternel ou une destruction ?",
       "common": "Il y a un jugement final ; le refus de Dieu a des conséquences définitives et graves ; le mal ne triomphera pas. Plusieurs mots bibliques sont souvent traduits par « enfer » : le shéol et l’hadès (le séjour des morts), la géhenne (image du jugement final par le feu) et le tartare (pour les anges déchus, 2 Pierre 2.4). Les distinguer aide chacun à lire.",
+      "keywords": [
+        "damnation",
+        "feu éternel",
+        "châtiment éternel",
+        "annihilationnisme",
+        "destruction des méchants",
+        "universalisme",
+        "géhenne",
+        "lac de feu",
+        "jugement"
+      ],
       "positions": [
         {
           "label": "Peine éternelle consciente",
@@ -1717,6 +2078,14 @@
       "title": "Purgatoire et prière pour les morts",
       "question": "Peut-on aider les défunts, et existe-t-il une purification après la mort ?",
       "common": "La mort n’a pas le dernier mot : le Christ est ressuscité et les morts ressusciteront (1 Corinthiens 15). Le salut vient du Christ, non des mérites de ceux qui prient. Toutes les traditions honorent la mémoire des défunts et consolent ceux qui restent (1 Thessaloniciens 4.13).",
+      "keywords": [
+        "prière pour les morts",
+        "indulgences",
+        "défunts",
+        "messe pour les morts",
+        "purification",
+        "baptême pour les morts"
+      ],
       "positions": [
         {
           "label": "Purgatoire, indulgences, prière pour les défunts",
@@ -1769,6 +2138,20 @@
       "title": "Retour du Christ et millénium",
       "question": "Comment le Christ reviendra-t-il, et qu’est-ce que le millénium ?",
       "common": "Le Christ reviendra en personne pour juger les vivants et les morts (Credo de Nicée). Les morts ressusciteront. Dieu fera toutes choses nouvelles (Apocalypse 21.5). Nul ne connaît le jour (Matthieu 24.36), et le croyant vit en veillant.",
+      "keywords": [
+        "retour de Jésus",
+        "seconde venue",
+        "millénium",
+        "mille ans",
+        "enlèvement",
+        "rapture",
+        "fin du monde",
+        "prémillénarisme",
+        "amillénarisme",
+        "postmillénarisme",
+        "Armageddon",
+        "1914"
+      ],
       "positions": [
         {
           "label": "Le millénium est le temps de l’Église (amillénarisme)",
@@ -1824,6 +2207,16 @@
       "title": "Jugement et sanctuaire céleste",
       "question": "Quand et comment Dieu juge-t-il ?",
       "common": "Dieu jugera le monde avec justice par le Christ (Actes 17.31). Tous comparaîtront devant lui (2 Corinthiens 5.10). Ceux qui sont unis au Christ n’ont pas à craindre la condamnation (Romains 8.1). Le Christ intercède aujourd’hui pour les siens auprès du Père (Hébreux 7.25).",
+      "keywords": [
+        "jugement",
+        "jugement investigatif",
+        "1844",
+        "sanctuaire céleste",
+        "Christ grand prêtre",
+        "Daniel 8",
+        "Hébreux",
+        "jour des expiations"
+      ],
       "positions": [
         {
           "label": "Jugement particulier à la mort, jugement dernier au retour du Christ",
@@ -1867,6 +2260,17 @@
       "title": "L’Église et le reste",
       "question": "Où se trouve la véritable Église ?",
       "common": "Il y a un seul corps, un seul Esprit, un seul Seigneur, une seule foi, un seul baptême (Éphésiens 4.4–6). Le Christ a prié pour l’unité des siens (Jean 17.21). Dieu seul connaît ceux qui sont à lui (2 Timothée 2.19).",
+      "keywords": [
+        "vraie Église",
+        "seule Église",
+        "Église catholique",
+        "reste",
+        "œcuménisme",
+        "Babylone",
+        "restauration",
+        "salut hors de l'Église",
+        "Apocalypse 12"
+      ],
       "positions": [
         {
           "label": "L’Église du Christ subsiste dans l’Église catholique",

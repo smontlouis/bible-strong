@@ -12,7 +12,7 @@ import ConfessionsPage from './components/ConfessionsPage'
 import Monogram from './components/Monogram'
 import { Note, RowsCard, SectionTitle } from './components/Section'
 import { ShareMeter } from './components/ShareRow'
-import { matchesQuery, rankPositions } from './confessionsLogic'
+import { doctrineMatches, matchesQuery, rankPositions } from './confessionsLogic'
 import { useConfessions } from './useConfessions'
 
 type Tab = 'doctrines' | 'traditions' | 'compare'
@@ -31,9 +31,7 @@ export default function ConfessionsHomeScreen() {
     <>
       {content.groups.map((group, index) => {
         const items = content.doctrines.filter(
-          doctrine =>
-            doctrine.group === index &&
-            matchesQuery(`${doctrine.title} ${doctrine.question}`, query)
+          doctrine => doctrine.group === index && doctrineMatches(doctrine, query)
         )
         if (!items.length) return null
         return (
@@ -67,9 +65,7 @@ export default function ConfessionsHomeScreen() {
           </Box>
         )
       })}
-      {!content.doctrines.some(doctrine =>
-        matchesQuery(`${doctrine.title} ${doctrine.question}`, query)
-      ) ? (
+      {!content.doctrines.some(doctrine => doctrineMatches(doctrine, query)) ? (
         <Note>{t('confessions.noDoctrine')}</Note>
       ) : null}
     </>

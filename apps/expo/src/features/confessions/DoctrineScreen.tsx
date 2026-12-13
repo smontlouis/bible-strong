@@ -9,7 +9,7 @@ import Text from '~common/ui/Text'
 import { selectFontFamily } from '~redux/selectors/user'
 import { resolveFontFamily } from '~themes/styleValues'
 import ConfessionsPage from './components/ConfessionsPage'
-import { Eyebrow, Note, RowsCard, SectionTitle } from './components/Section'
+import { Eyebrow, RowsCard, SectionTitle } from './components/Section'
 import ShareRow, { SHARE_ROW_TEXT_INSET } from './components/ShareRow'
 import TraditionChips from './components/TraditionChips'
 import TraditionTags from './components/TraditionTags'
@@ -121,7 +121,6 @@ export default function DoctrineScreen({ id }: { id: string }) {
           )
         })}
       </RowsCard>
-      <Note>{t('confessions.bandHint')}</Note>
 
       {content.debates[doctrine.id] ? (
         <TouchableBox

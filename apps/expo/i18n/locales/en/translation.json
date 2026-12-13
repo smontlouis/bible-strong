@@ -3594,7 +3594,6 @@
   "confessions.noPosition": "No official position on this point.",
   "confessions.positions": "Positions",
   "confessions.source": "Text: {{source}}",
-  "confessions.bandHint": "The blue band behind each row shows the share of Christians whose Church holds that position. Tap a row to see who holds it.",
   "confessions.understand": "Understand the debate",
   "confessions.understandDetail": "Each position explained, the passages and how they are read, the history",
   "confessions.schoolOfThought": "A school of thought, taught officially by no Church",
@@ -3608,7 +3607,6 @@
   "confessions.noneShared": "None.",
   "confessions.noneDistinct": "No position under 10%.",
   "confessions.closest": "Closest",
-  "confessions.closestHint": "Share of the doctrines where both hold the same position. Tap a row to compare.",
   "confessions.allPositions": "All its positions",
   "confessions.percent": "{{value}}%",
   "confessions.firstTradition": "First tradition",
@@ -3630,6 +3628,5 @@
   "confessions.history": "History",
   "confessions.passagesTitle": "The passages and how they are read",
   "confessions.heartTitle": "The heart of the disagreement",
-  "confessions.verses": "Verses cited",
-  "confessions.sourcesNote": "Each position cites the official text of the tradition that holds it."
+  "confessions.verses": "Verses cited"
 }

@@ -1,5 +1,6 @@
 import content from '../content/confessions.fr.json'
 import {
+  doctrineMatches,
   formatShare,
   matchesQuery,
   positionOf,
@@ -70,5 +71,15 @@ describe('confessions logic', () => {
     expect(matchesQuery('Baptême', 'bapteme')).toBe(true)
     expect(matchesQuery('Sabbat', '  ')).toBe(true)
     expect(matchesQuery('Enfer', 'ciel')).toBe(false)
+  })
+
+  it('finds doctrines by their keywords and positions', () => {
+    const ids = (query: string) =>
+      data.doctrines.filter(d => doctrineMatches(d, query)).map(d => d.id)
+    expect(ids('glossolalie')).toContain('dons')
+    expect(ids('samedi')).toContain('sabbat')
+    expect(ids('calvinisme')).toContain('predestination')
+    expect(ids('Lucifer')).toContain('controverse')
+    expect(ids('transsubstantiation')).toContain('cene')
   })
 })
