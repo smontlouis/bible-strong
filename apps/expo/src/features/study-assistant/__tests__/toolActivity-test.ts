@@ -87,6 +87,15 @@ describe('tool activity shown to the reader', () => {
           .join(';')})`
       : key
 
+  it('never names the tool, nor a note, while the reader’s notes are searched', () => {
+    const notes = tool('search_personal_notes', '', 'running')
+    expect(toolActivityKind(notes)).toBe('notes')
+    expect(toolActivityChip(notes, t)).toBe('')
+    expect(toolActivityChip({ ...notes, state: 'complete', summary: { count: 2 } }, t)).toBe(
+      'assistant.tools.count.notes(count=2)'
+    )
+  })
+
   it('says how many texts a library search found, never their works or traditions', () => {
     const search = {
       ...tool('search_library', { query: 'le sabbat' }),

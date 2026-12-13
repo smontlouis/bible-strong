@@ -108,8 +108,11 @@ export default function ThreadStrobi({ floating = false }: { floating?: boolean 
   if (!visible) return null
 
   const reading = busy && progressKey !== 'assistant.writing' ? runningTool(tools) : undefined
+  const readingChip = reading && toolActivityChip(reading, t)
   const line = reading
-    ? `${t(`assistant.tools.${toolActivityKind(reading)}`)} · ${toolActivityChip(reading, t)}`
+    ? toolActivityKind(reading) === 'notes'
+      ? t('assistant.readingNotes')
+      : `${t(`assistant.tools.${toolActivityKind(reading)}`)}${readingChip ? ` · ${readingChip}` : ''}`
     : busy
       ? progress
       : ''
