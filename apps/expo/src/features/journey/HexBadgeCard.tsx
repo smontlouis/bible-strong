@@ -6,12 +6,12 @@ import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg'
 
 import Box, { VStack } from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import { useCardMotion } from '~features/entity-cards/cardMotion'
+import { useCardMotion, type CardMotion } from '~features/entity-cards/cardMotion'
 import { EntityPortraitTiltSensor } from '~features/lexique/EntityPortraitParallax'
 
 import { METAL_COLORS } from './badgeMetals'
 import { formatJourneyAgo, rankName } from './journeyFormat'
-import { HexBadgeFront } from './HexBadgeFront'
+import { HexBadgeBackShine, HexBadgeFront } from './HexBadgeFront'
 import { CENTER, INNER, OUTER, RING, VIEW, hexPath, hexWidth } from './hexGeometry'
 import { familyRank, type StepFamily } from './steps'
 
@@ -22,7 +22,15 @@ const RING_PATH = hexPath(CENTER.x, CENTER.y, RING, RING * 0.15)
 const NIGHT = '#151B2E'
 
 /** The back of a badge: its family and the nine levels, three to a metal, those reached lit. */
-const HexBadgeBack = ({ family, width }: { family: StepFamily; width: number }) => {
+const HexBadgeBack = ({
+  family,
+  width,
+  motion,
+}: {
+  family: StepFamily
+  width: number
+  motion: CardMotion
+}) => {
   const { t, i18n } = useTranslation()
   const unit = width / VIEW.width
   const height = VIEW.height * unit
@@ -49,6 +57,7 @@ const HexBadgeBack = ({ family, width }: { family: StepFamily; width: number }) 
           strokeWidth={1.6}
         />
       </Svg>
+      <HexBadgeBackShine rank={rank} width={width} motion={motion} />
       <VStack
         className="absolute items-center justify-center"
         style={{
@@ -152,11 +161,13 @@ export const HexBadgeCard = ({
     transform: [{ perspective: 1200 }, { rotateY: `${motion.flip.get()}deg` }],
     opacity: Math.cos((motion.flip.get() * Math.PI) / 180) >= 0 ? 1 : 0,
   }))
+  // The back turns with the finger or the phone as the face does, as the back of a card does:
+  // the same turn, seen from behind (hence the tilt mirrored around the horizontal axis).
   const backStyle = useAnimatedStyle(() => ({
     transform: [
       { perspective: 1200 },
-      { rotateY: `${motion.flip.get() + 180}deg` },
-      { rotateX: `${motion.rotateY.get() * 0.5}deg` },
+      { rotateY: `${motion.flip.get() + motion.rotateX.get() + 180}deg` },
+      { rotateX: `${-motion.rotateY.get()}deg` },
     ],
     opacity: Math.cos((motion.flip.get() * Math.PI) / 180) < 0 ? 1 : 0,
   }))
@@ -170,7 +181,7 @@ export const HexBadgeCard = ({
         </Animated.View>
         {turned && (
           <Animated.View style={[{ position: 'absolute', left: pad, top: pad }, backStyle]}>
-            <HexBadgeBack family={family} width={width} />
+            <HexBadgeBack family={family} width={width} motion={motion} />
           </Animated.View>
         )}
       </Box>

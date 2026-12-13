@@ -35,3 +35,10 @@ export const HexBadgeFront = ({
     </Animated.View>
   )
 }
+
+/** On the Web the back keeps no foil, as the face keeps none. */
+export const HexBadgeBackShine = (_props: {
+  rank?: BadgeRank
+  width: number
+  motion: CardMotion
+}) => null

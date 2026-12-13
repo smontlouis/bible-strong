@@ -260,3 +260,57 @@ export const HexBadgeFront = ({
     </Canvas>
   )
 }
+
+/**
+ * The light on the back of a badge, as on the back of a card: the foil of its metal in the margin
+ * and the glare over the whole face, both following the finger or the phone's tilt.
+ */
+export const HexBadgeBackShine = ({
+  rank,
+  width,
+  motion,
+}: {
+  rank?: BadgeRank
+  width: number
+  motion: CardMotion
+}) => {
+  const unit = width / VIEW.width
+  const height = VIEW.height * unit
+  const glareCenter = useDerivedValue(() => ({
+    x: (motion.pointerX.get() / 100) * VIEW.width,
+    y: (motion.pointerY.get() / 100) * VIEW.height,
+  }))
+  const glareRadius = useDerivedValue(() =>
+    farthestCorner(glareCenter.get().x, glareCenter.get().y, VIEW.width, VIEW.height)
+  )
+  const glare = useDerivedValue(() => motion.glare.get() * (rank ? 0.5 : 0.25))
+  const finish = rank ? METAL_FINISH[rank.metal] : undefined
+  return (
+    <Canvas style={{ position: 'absolute', left: 0, top: 0, width, height }} pointerEvents="none">
+      <Group transform={[{ scale: unit }]}>
+        {finish && (
+          <Group clip={MARGIN_PATH}>
+            <FrameShine finish={finish} width={VIEW.width} height={VIEW.height} motion={motion} />
+          </Group>
+        )}
+        <Group clip={OUTER_PATH}>
+          <Rect
+            x={0}
+            y={0}
+            width={VIEW.width}
+            height={VIEW.height}
+            blendMode="overlay"
+            opacity={glare}
+          >
+            <RadialGradient
+              c={glareCenter}
+              r={glareRadius}
+              colors={['rgba(255,255,255,0.8)', 'rgba(255,255,255,0.6)', 'rgba(0,0,0,0.5)']}
+              positions={[0.1, 0.2, 0.9]}
+            />
+          </Rect>
+        </Group>
+      </Group>
+    </Canvas>
+  )
+}
