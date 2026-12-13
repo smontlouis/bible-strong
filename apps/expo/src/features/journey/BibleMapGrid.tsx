@@ -50,7 +50,7 @@ import {
   planMotion,
   waveProgress,
 } from './bibleMapMotion'
-import { type JourneyTypefaces, useJourneyTypefaces } from './journeyFont'
+import { baselineAt, type JourneyTypefaces, useJourneyTypefaces } from './journeyFont'
 
 /** A press fades what is pressed to 70 %, as a pressed button of the app does. */
 const PRESSED_VEIL = 0.3
@@ -70,19 +70,6 @@ const LABEL_SIZE = 12
 
 const advance = (font: SkFont, text: string) =>
   font.getGlyphWidths(font.getGlyphIDs(text)).reduce((sum, width) => sum + width, 0)
-
-/**
- * Skia reads Pulp Display's ascent and descent from other tables than iOS does: centred by them,
- * its letters sit this share of their size lower than the app's text views put them (measured on
- * the names of Ma Bible, 12 points: 2 pixels at 3×).
- */
-const TEXT_RAISE = 0.0555
-
-/** The baseline that centres a line of the font on `middle`, as the text views of the app do. */
-const baselineAt = (font: SkFont, middle: number) => {
-  const { ascent, descent } = font.getMetrics()
-  return middle - (ascent + descent) / 2 - TEXT_RAISE * font.getSize()
-}
 
 /** A closed book's name is centred on its first line of squares. */
 const labelMiddle = (line: BookLine) => line.labelTop + (line.squares[0]?.size ?? CELL) / 2

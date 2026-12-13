@@ -2,7 +2,7 @@
 // counts and chapter numbers): its regular and semibold weights. Loaded once for the run of the
 // app: Skia keeps no font cache.
 
-import { Skia, type SkTypeface } from '@shopify/react-native-skia'
+import { type SkFont, Skia, type SkTypeface } from '@shopify/react-native-skia'
 import { useEffect, useState } from 'react'
 import { Image } from 'react-native'
 
@@ -47,4 +47,17 @@ export const useJourneyTypefaces = () => {
     }
   }, [])
   return typefaces ?? loaded ?? null
+}
+
+/**
+ * Skia reads Pulp Display's ascent and descent from other tables than iOS does: centred by them,
+ * its letters sit this share of their size lower than the app's text views put them (measured on
+ * the names of Ma Bible, 12 points: 2 pixels at 3×).
+ */
+const TEXT_RAISE = 0.0555
+
+/** The baseline that centres a line of the font on `middle`, as the text views of the app do. */
+export const baselineAt = (font: SkFont, middle: number) => {
+  const { ascent, descent } = font.getMetrics()
+  return middle - (ascent + descent) / 2 - TEXT_RAISE * font.getSize()
 }
