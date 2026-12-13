@@ -107,7 +107,6 @@ export default function TraditionScreen({ id }: { id: string }) {
               icon="compass"
               label={t('confessions.aboutTileLabel')}
               value={t('confessions.about')}
-              caption={t('confessions.aboutDetail')}
               onPress={() =>
                 router.push({
                   pathname: '/confessions-tradition-about',
