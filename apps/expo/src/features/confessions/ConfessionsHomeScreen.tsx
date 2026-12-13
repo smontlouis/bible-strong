@@ -84,7 +84,7 @@ export default function ConfessionsHomeScreen() {
             accessibilityLabel={tradition.name}
             style={{ flexBasis: '47%', flexGrow: 1 }}
           >
-            <Card className="p-[14px] gap-[10px] h-full">
+            <Card className="flex-1 p-[14px] gap-[10px]">
               <Monogram letters={tradition.monogram} />
               <VStack className="gap-[2px]">
                 <Text className="text-[16px] font-semibold">{tradition.name}</Text>
