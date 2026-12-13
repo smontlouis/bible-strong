@@ -45,14 +45,16 @@ const items: UserItem[] = [
 ]
 
 describe('createPersonalSession', () => {
-  it('lists the open passage by title, then reads and finds the full items with the same ids', () => {
+  it('lists the open passage in full, then reads and finds items with the same ids', () => {
     const session = createPersonalSession({ items, passage: { verseKeys: ['43-3-16'] } })
     expect(session.listing).toBe(
       [
-        'Sur le passage ouvert (titres seulement)',
+        'Sur le passage ouvert',
         '',
         '[p1] Note · Jean 3:16 · 2026-03-03 · tags : Grâce',
         'Titre : Le don du Fils',
+        'La grâce\nprécède la foi.',
+        '',
         '[p2] Surlignage · Jean 3:16-17 · 2026-01-01 · couleur « Promesse »',
       ].join('\n')
     )
@@ -84,6 +86,56 @@ describe('createPersonalSession', () => {
     expect(loading.search({ query: 'Melchisédek' })).toMatch(/se chargent encore/)
   })
 
+  it('puts the selected verses first, and lists by title what no longer fits', () => {
+    const chapter = [
+      item({
+        key: 'note:43-3-1',
+        kind: 'note',
+        verseKeys: ['43-3-1'],
+        title: 'Nicodème',
+        text: 'y'.repeat(1400),
+        date: 3,
+      }),
+      item({
+        key: 'note:43-3-2',
+        kind: 'note',
+        verseKeys: ['43-3-2'],
+        title: 'La nuit',
+        text: 'z'.repeat(1400),
+        date: 2,
+      }),
+      ...Array.from({ length: 6 }, (_, index) =>
+        item({
+          key: `note:43-3-${index + 3}`,
+          kind: 'note',
+          verseKeys: [`43-3-${index + 3}`],
+          title: `Note ${index}`,
+          text: 'w'.repeat(1400),
+          date: 1,
+        })
+      ),
+      item({
+        key: 'note:43-3-16',
+        kind: 'note',
+        verseKeys: ['43-3-16'],
+        title: 'Le don du Fils',
+        text: 'Choisi.',
+      }),
+    ]
+    const { listing } = createPersonalSession({
+      items: chapter,
+      passage: { chapterKeys: ['43-3'], focusVerseKeys: ['43-3-16'] },
+    })
+    expect(listing).toMatch(
+      /^Sur le passage ouvert \(versets sélectionnés en premier\)\n\n\[p1\] Note · Jean 3:16/
+    )
+    expect(listing).toContain('Choisi.')
+    expect(listing).toContain('y'.repeat(1400))
+    // Past the budget an item keeps its title only, to read with search_personal_notes (ids).
+    expect(listing).toMatch(/\[p9\] Note · Jean 3:8 · 1970-01-01\nTitre : Note 5$/)
+    expect(listing!.length).toBeLessThanOrEqual(PERSONAL_CONTEXT_LIMITS.totalChars + 100)
+  })
+
   it('cuts a long text and stops before a result runs over', () => {
     const long = Array.from({ length: 10 }, (_, index) =>
       item({ key: `note:${index}`, kind: 'note', title: 'grâce', text: 'x'.repeat(2000) })
@@ -99,18 +151,20 @@ describe('personalPassageOf', () => {
   const context = (activeContext: Record<string, unknown>) =>
     ({ key: 'k', label: 'l', detail: 'd', kind: 'passage', activeContext }) as never
 
-  it('takes the verses a context names, else its whole chapter', () => {
+  it('takes the whole chapter, with the verses a context names in focus', () => {
     expect(
       personalPassageOf(
         context({ kind: 'passage', book: 43, chapter: 3, startVerse: 16, endVerse: 17 })
       )
     ).toEqual({
-      verseKeys: ['43-3-16', '43-3-17'],
+      chapterKeys: ['43-3'],
+      focusVerseKeys: ['43-3-16', '43-3-17'],
     })
     expect(
       personalPassageOf(context({ kind: 'word', book: 43, chapter: 3, startVerse: 16 }))
     ).toEqual({
-      verseKeys: ['43-3-16'],
+      chapterKeys: ['43-3'],
+      focusVerseKeys: ['43-3-16'],
     })
     expect(personalPassageOf(context({ kind: 'passage', book: 43, chapter: 3 }))).toEqual({
       chapterKeys: ['43-3'],
