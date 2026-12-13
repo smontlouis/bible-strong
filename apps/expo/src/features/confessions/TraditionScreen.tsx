@@ -107,7 +107,7 @@ export default function TraditionScreen({ id }: { id: string }) {
             accessibilityLabel={`${other.name}, ${Math.round(ratio)} %`}
             className="flex-row items-center px-[16px] py-[11px] gap-[12px]"
           >
-            <Text className="w-[120px] text-[15px]" numberOfLines={1}>
+            <Text className="w-[128px] text-[15px] leading-[20px]" numberOfLines={2}>
               {other.name}
             </Text>
             <Box className="flex-1 h-[6px] rounded-full bg-opacity5 overflow-hidden">
