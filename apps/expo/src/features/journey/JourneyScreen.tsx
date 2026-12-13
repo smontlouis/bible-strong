@@ -30,6 +30,7 @@ import {
   journeyTabPath,
   type JourneyTab,
 } from './journeyRoutes'
+import { announceSteps, type ReachedStep } from './stepAnnouncements'
 import { StepFamilyDetail, StepsList } from './StepsTab'
 import type { StepTarget } from './steps'
 import StreakTab from './StreakTab'
@@ -110,6 +111,16 @@ const useJourneyNavigation = () => {
   return { openChapter, openTarget }
 }
 
+/** In development, the menu tries the announcement of one step reached, and of five at once. */
+const TRIAL_ONE: ReachedStep[] = [{ family: 'annotate', level: 7 }]
+const TRIAL_MANY: ReachedStep[] = [
+  { family: 'keep', level: 8 },
+  { family: 'annotate', level: 4 },
+  { family: 'build', level: 3 },
+  { family: 'meet', level: 1 },
+  { family: 'read', level: 0 },
+]
+
 /** The reader's say over the journal (ADR-0128): stop it, resume it, or empty it everywhere. */
 const JourneyMenu = () => {
   const { t } = useTranslation()
@@ -147,11 +158,19 @@ const JourneyMenu = () => {
           title: t(`journey.prototype.scenarios.${scenario}`),
           state: scenario === journey.scenario ? ('on' as const) : undefined,
         })),
+        ...(__DEV__
+          ? [
+              { id: 'announce-one', title: t('journey.prototype.announceOne') },
+              { id: 'announce-many', title: t('journey.prototype.announceMany') },
+            ]
+          : []),
       ]}
       onPressAction={({ nativeEvent }) => {
         if (nativeEvent.event === 'pause') dispatch(setJournalPaused(true))
         else if (nativeEvent.event === 'resume') dispatch(setJournalPaused(false))
         else if (nativeEvent.event === 'clear') void clear()
+        else if (nativeEvent.event === 'announce-one') announceSteps(TRIAL_ONE)
+        else if (nativeEvent.event === 'announce-many') announceSteps(TRIAL_MANY)
         const scenario = scenarios.find(item => item === nativeEvent.event)
         if (scenario) setScenario(scenario)
       }}

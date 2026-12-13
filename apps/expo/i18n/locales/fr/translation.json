@@ -3724,5 +3724,11 @@
   "journey.prototype.scenarios.beginner": "Nouveau lecteur",
   "journey.prototype.scenarios.catchUp": "Un jour à rattraper",
   "journey.prototype.scenarios.out": "Lampe éteinte",
+  "journey.toast.reached": "Étape atteinte",
+  "journey.toast.more": "+ {{count}} autre étape",
+  "journey.toast.more_plural": "+ {{count}} autres étapes",
+  "journey.toast.openHint": "Ouvre la page du badge",
+  "journey.prototype.announceOne": "Tester l’annonce d’une étape",
+  "journey.prototype.announceMany": "Tester l’annonce de cinq étapes",
   "journey.streak.outTitle": "Lampe éteinte"
 }

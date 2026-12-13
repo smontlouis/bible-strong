@@ -1,5 +1,6 @@
 import ReadingReminders from '~features/daily-reading/ReadingReminders'
 import AssistantLauncher from '~features/study-assistant/AssistantLauncher'
+import JourneyStepToast from '~features/journey/JourneyStepToast'
 import WorkspaceLayout from '~features/app-switcher/WorkspaceLayout'
 import { SheetProvider } from '~common/sheet'
 import { trackAnalyticsScreen } from '~helpers/analytics'
@@ -234,6 +235,8 @@ const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
                     {/* Above the assistant's button, under the toasts. */}
                     <BibleAudioPlayerSheet />
                     <ThemedToaster />
+                    {/* A step of « Mon parcours » reached, above the toasts and the sheets. */}
+                    <JourneyStepToast />
                     <AutomaticUpdates />
                     <DeferredModals />
                   </StrongAudioProvider>

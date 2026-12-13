@@ -41,6 +41,7 @@ import { useAssistantSession } from './useAssistantSession'
 import { useReadingContext } from './useReadingContext'
 import { onboardingOnScreenAtom } from '~features/onboarding/atom'
 import { useStrobiBubble } from './strobiBubble'
+import { useStrobiCheer } from './strobiCheer'
 import { useStrobiTrial } from './useStrobiTrial'
 
 const PREMIUM_PATH = '/premium'
@@ -140,6 +141,8 @@ function AccountAssistant({ account }: { account: string }) {
   // Strobi falls asleep when its button is left alone, and wakes up when it is touched.
   const [avatarSleeping, setAvatarSleeping] = useState(false)
   const [avatarDragged, setAvatarDragged] = useState(false)
+  // A step of « Mon parcours » announced: the bubble hops and Strobi celebrates.
+  const strobiCheer = useStrobiCheer()
   const [dictationState, setDictationState] = useState<DictationState>('idle')
   const [dictation] = useState(
     () =>
@@ -251,9 +254,11 @@ function AccountAssistant({ account }: { account: string }) {
     ? 'thinking'
     : avatarDragged
       ? 'excited'
-      : avatarSleeping || resting
-        ? 'sleeping'
-        : 'idle'
+      : strobiCheer.cheering
+        ? 'celebrate'
+        : avatarSleeping || resting
+          ? 'sleeping'
+          : 'idle'
   const sheet: AssistantSheet = {
     session,
     liveContext,
@@ -283,6 +288,7 @@ function AccountAssistant({ account }: { account: string }) {
       <AssistantLauncherButton
         animation={avatarAnimation}
         accessibilityLabel={t('assistant.modal.open')}
+        cheer={strobiCheer.cheer}
         hidden={open || covered}
         onPress={() => {
           if (open) return

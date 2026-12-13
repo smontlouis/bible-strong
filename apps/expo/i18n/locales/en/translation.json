@@ -3696,5 +3696,11 @@
   "journey.prototype.scenarios.beginner": "New reader",
   "journey.prototype.scenarios.catchUp": "A day to catch up",
   "journey.prototype.scenarios.out": "Lamp out",
+  "journey.toast.reached": "Step reached",
+  "journey.toast.more": "+ {{count}} more step",
+  "journey.toast.more_plural": "+ {{count}} more steps",
+  "journey.toast.openHint": "Opens the badge's page",
+  "journey.prototype.announceOne": "Try the announcement of a step",
+  "journey.prototype.announceMany": "Try the announcement of five steps",
   "journey.streak.outTitle": "Lamp out"
 }
