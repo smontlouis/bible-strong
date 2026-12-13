@@ -22,6 +22,11 @@ text that is not final.
   (tabs Doctrines, Traditions, Comparer), `/confessions-doctrine`, `/confessions-tradition` and
   `/confessions-debate`. Each route redirects home outside `__DEV__`. On native, More › Dev opens
   it.
+- Readers see the section as « Une foi, des traditions » (en: « One faith, many traditions »);
+  `confessions` stays the name in code and routes. Its entry is a card in Home › Explorer. The
+  home row shows a selection of editorial entries and a « Tout voir » (title link, and a last tile
+  on phones, as in « Avec Strobi ») that opens `/explore`, the page listing every entry. A new
+  editorial entry is added to that page first; the home row stays short.
 - The content is one JSON file per language, `content/confessions.fr.json`, exported from the
   editorial source. Screens read it only through `useConfessions()`, which `require`s the file in
   `__DEV__` and returns `null` otherwise, so production bundles do not carry it.
