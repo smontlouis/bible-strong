@@ -3632,5 +3632,14 @@
   "confessions.history": "History",
   "confessions.passagesTitle": "The passages and how they are read",
   "confessions.heartTitle": "The heart of the disagreement",
-  "confessions.otherVerses": "Other verses cited: "
+  "confessions.otherVerses": "Other verses cited: ",
+  "confessions.about": "Get to know this tradition",
+  "confessions.aboutDetail": "Its origins, key dates and church life today",
+  "confessions.aboutPortrait": "Portrait",
+  "confessions.aboutCenter": "What it puts at the centre",
+  "confessions.aboutMilestones": "Key dates",
+  "confessions.aboutLife": "Church life",
+  "confessions.aboutToday": "Today",
+  "confessions.aboutSources": "Sources: {{sources}}",
+  "confessions.aboutTexts": "Its texts"
 }

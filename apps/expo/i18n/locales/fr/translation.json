@@ -3660,5 +3660,14 @@
   "confessions.history": "Histoire",
   "confessions.passagesTitle": "Les passages et leurs lectures",
   "confessions.heartTitle": "Le cœur du désaccord",
-  "confessions.otherVerses": "Autres versets cités : "
+  "confessions.otherVerses": "Autres versets cités : ",
+  "confessions.about": "Connaître cette tradition",
+  "confessions.aboutDetail": "Ses origines, ses grandes dates, sa vie d’Église aujourd’hui",
+  "confessions.aboutPortrait": "Portrait",
+  "confessions.aboutCenter": "Ce qu’elle met au centre",
+  "confessions.aboutMilestones": "Grandes dates",
+  "confessions.aboutLife": "Sa vie d’Église",
+  "confessions.aboutToday": "Aujourd’hui",
+  "confessions.aboutSources": "Sources : {{sources}}",
+  "confessions.aboutTexts": "Ses textes"
 }

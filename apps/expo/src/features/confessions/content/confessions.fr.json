@@ -63,6 +63,75 @@
       "members": {
         "value": "1 273 M",
         "source": "World Christian Database, 2025"
+      },
+      "about": {
+        "portrait": [
+          "L’Église catholique se comprend comme l’Église que le Christ a fondée sur les apôtres. Ses évêques en sont les successeurs, unis à l’évêque de Rome, successeur de Pierre. « Catholique » veut dire « universelle » : une même foi, célébrée dans des langues et des rites très divers.",
+          "Elle fait remonter son histoire aux premières communautés chrétiennes, et à Rome, où la tradition situe le martyre de Pierre et de Paul. Elle a traversé la rupture avec les Églises d’Orient au XIe siècle, puis celle de la Réforme au XVIe, à laquelle le concile de Trente a répondu. Au XXe siècle, le concile Vatican II l’a ouverte au dialogue avec les autres chrétiens et a fait célébrer la messe dans la langue de chaque pays."
+        ],
+        "center": [
+          "Dieu se révèle par l’Écriture et par la Tradition vivante de l’Église, que le Magistère, le pape et les évêques, a la charge d’interpréter fidèlement.",
+          "Le salut est une grâce : reçue dans la foi et les sacrements, elle transforme la personne et la rend capable d’aimer. L’eucharistie est « la source et le sommet » de toute la vie chrétienne. Marie, Mère de Dieu, et les saints accompagnent les croyants dans une même communion."
+        ],
+        "milestones": [
+          {
+            "date": "vers 64",
+            "text": "Martyre de Pierre et de Paul à Rome, selon la tradition"
+          },
+          {
+            "date": "325",
+            "text": "Concile de Nicée : le Credo commun des chrétiens"
+          },
+          {
+            "date": "1054",
+            "text": "Rupture avec les Églises d’Orient"
+          },
+          {
+            "date": "1545",
+            "text": "Ouverture du concile de Trente, réponse à la Réforme"
+          },
+          {
+            "date": "1870",
+            "text": "Vatican I définit l’infaillibilité pontificale"
+          },
+          {
+            "date": "1962",
+            "text": "Ouverture du concile Vatican II"
+          },
+          {
+            "date": "1992",
+            "text": "Publication du Catéchisme de l’Église catholique"
+          },
+          {
+            "date": "1999",
+            "text": "Déclaration commune avec les luthériens sur la justification"
+          }
+        ],
+        "life": [
+          "La messe du dimanche est au centre : la Parole lue et commentée, puis l’eucharistie. L’Église célèbre sept sacrements, du baptême au mariage et à l’onction des malades, et rythme l’année par les temps liturgiques (Avent, Carême, Pâques) et les fêtes des saints.",
+          "Chaque fidèle appartient à une paroisse, confiée à un prêtre, au sein d’un diocèse dirigé par un évêque. Les ordres religieux, comme les bénédictins, les franciscains ou les jésuites, y tiennent une grande place. À côté du rite latin, 23 Églises orientales catholiques gardent leur propre liturgie."
+        ],
+        "today": [
+          "Le Vatican compte 1,42 milliard de baptisés en 2024. Près de la moitié vit sur le continent américain, environ un cinquième en Europe et un cinquième en Afrique, où elle grandit le plus vite. Le pape Léon XIV, élu en 2025, est le premier pape né aux États-Unis."
+        ],
+        "texts": [
+          {
+            "title": "Catéchisme de l’Église catholique (1992)",
+            "note": "L’exposé complet de la foi catholique",
+            "url": "https://www.vatican.va/archive/FRA0013/_INDEX.HTM"
+          },
+          {
+            "title": "Documents du concile Vatican II",
+            "note": "Dont Lumen gentium sur l’Église et Dei Verbum sur la Révélation",
+            "url": "https://www.vatican.va/archive/hist_councils/ii_vatican_council/index_fr.htm"
+          },
+          {
+            "title": "Code de droit canonique (1983)",
+            "note": "L’organisation de l’Église latine",
+            "url": "https://www.vatican.va/archive/cod-iuris-canonici/cic_index_fr.html"
+          }
+        ],
+        "sources": "Lumen gentium 8 et 11 ; Dei Verbum 10 ; CEC 830, 1113, 1324 ; Annuaire pontifical 2026 (chiffres 2024)"
       }
     },
     {
@@ -159,6 +228,75 @@
       "members": {
         "value": "≈ 53 M",
         "source": "Alliance baptiste mondiale, 2025"
+      },
+      "about": {
+        "portrait": [
+          "Les baptistes forment une famille d’Églises protestantes unies par une conviction : l’Église est l’assemblée de celles et ceux qui ont personnellement confessé leur foi en Christ, et le baptême, par immersion, suit cette confession.",
+          "Ils sont nés au début du XVIIe siècle parmi des chrétiens anglais séparés de l’Église d’Angleterre. Réfugiés à Amsterdam, John Smyth et Thomas Helwys y fondent en 1609 une Église de croyants baptisés. De retour à Londres, Helwys réclame la liberté de conscience pour tous, chrétiens ou non. Deux courants se forment ensuite, l’un proche de Calvin, l’autre non. Le mouvement prend son essor en Amérique, puis, avec William Carey, dans la mission vers l’Asie et le reste du monde."
+        ],
+        "center": [
+          "La Bible est l’autorité suffisante pour la foi et la vie. Chacun est appelé à répondre personnellement à l’Évangile : nul ne peut croire à la place d’un autre, ni être baptisé avant de pouvoir confesser sa foi.",
+          "Chaque Église locale est autonome sous l’autorité du Christ. L’Église et l’État doivent rester séparés, pour que la foi reste libre. L’annonce de l’Évangile et la mission sont au cœur de la vie de chaque croyant."
+        ],
+        "milestones": [
+          {
+            "date": "1609",
+            "text": "Smyth et Helwys fondent à Amsterdam une Église de croyants baptisés"
+          },
+          {
+            "date": "1612",
+            "text": "Première Église baptiste en Angleterre ; Helwys plaide pour la liberté de conscience"
+          },
+          {
+            "date": "1638",
+            "text": "Première Église baptiste d’Amérique, à Providence"
+          },
+          {
+            "date": "1689",
+            "text": "Adoption de la Confession de foi de Londres"
+          },
+          {
+            "date": "1792",
+            "text": "Fondation de la Société missionnaire baptiste ; William Carey part pour l’Inde l’année suivante"
+          },
+          {
+            "date": "1845",
+            "text": "Fondation de la Convention baptiste du Sud aux États-Unis"
+          },
+          {
+            "date": "1905",
+            "text": "Fondation de l’Alliance baptiste mondiale à Londres"
+          },
+          {
+            "date": "2000",
+            "text": "Révision de la confession Baptist Faith and Message"
+          }
+        ],
+        "life": [
+          "Le culte est centré sur la lecture de la Bible et la prédication, avec une large place au chant. Les baptistes pratiquent deux ordonnances, instituées par le Christ : le baptême des croyants par immersion et le repas du Seigneur, célébré en mémoire de sa mort.",
+          "L’assemblée des membres prend les décisions importantes et appelle ses pasteurs, aidés de diacres. Les Églises restent indépendantes mais s’associent librement en unions, en fédérations ou en conventions, pour la formation et la mission."
+        ],
+        "today": [
+          "L’Alliance baptiste mondiale réunit environ 53 millions de membres baptisés dans 138 pays en 2025. Très présents aux États-Unis, où la Convention baptiste du Sud est la plus grande Église protestante, les baptistes sont aussi nombreux au Nigeria, au Brésil, dans le nord-est de l’Inde ou en Birmanie. Il n’existe pas de confession de foi imposée à toutes leurs Églises : chaque union adopte la sienne."
+        ],
+        "texts": [
+          {
+            "title": "Confession de foi de Londres (1689)",
+            "note": "La grande confession des baptistes proches de Calvin",
+            "url": "https://www.the1689confession.com/"
+          },
+          {
+            "title": "Baptist Faith and Message (2000)",
+            "note": "La confession de la Convention baptiste du Sud",
+            "url": "https://bfm.sbc.net/bfm2000/"
+          },
+          {
+            "title": "Alliance baptiste mondiale",
+            "note": "Les Églises membres dans le monde",
+            "url": "https://baptistworld.org/"
+          }
+        ],
+        "sources": "Baptist Faith and Message 2000, art. 1, 6, 7, 11 et 17 ; Confession de Londres 1689, chap. 26 et 29 ; Alliance baptiste mondiale, 2025"
       }
     },
     {
@@ -202,7 +340,7 @@
       },
       "reference": "Publications de la Watch Tower",
       "populations": ["J"],
-      "description": "Mouvement né en 1879 autour de Charles Taze Russell ; rejette la Trinité.",
+      "description": "Né des Étudiants de la Bible de Charles T. Russell : le nom de Jéhovah, son Royaume et la prédication de maison en maison.",
       "monogram": "TJ",
       "members": {
         "value": "9 M",

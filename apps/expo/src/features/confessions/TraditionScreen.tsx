@@ -85,6 +85,26 @@ export default function TraditionScreen({ id }: { id: string }) {
         <InfoTile icon="book-open" label={t('confessions.reference')} value={tradition.reference} />
       </VStack>
 
+      {tradition.about ? (
+        <TouchableBox
+          onPress={() =>
+            router.push({ pathname: '/confessions-tradition-about', params: { id: tradition.id } })
+          }
+          accessibilityLabel={t('confessions.about')}
+          className="mt-[10px]"
+        >
+          <Card className="flex-row items-center p-[16px] gap-[12px]">
+            <VStack className="flex-1 gap-[2px]">
+              <Text className="text-[16px] font-semibold text-link">{t('confessions.about')}</Text>
+              <Text className="text-[13px] leading-[18px] text-grey">
+                {t('confessions.aboutDetail')}
+              </Text>
+            </VStack>
+            <FeatherIcon name="chevron-right" size={18} color="grey" />
+          </Card>
+        </TouchableBox>
+      ) : null}
+
       <HStack className="gap-[10px] mt-[10px]">
         <Card className="flex-1 p-[14px] gap-[2px]">
           <Text className="text-[24px] font-semibold">{shared.length}</Text>

@@ -23,6 +23,19 @@ export type Tradition = {
   monogram: string
   /** Members as written (« 23,7 M », « ≈ 78 M »), with the body or study that counts them. */
   members: { value: string; source: string }
+  /** « Connaître cette tradition »: a longer text to read, once written. */
+  about?: TraditionAbout
+}
+
+/** The same sections for every tradition, so that none is told at greater length than another. */
+export type TraditionAbout = {
+  portrait: string[]
+  center: string[]
+  milestones: { date: string; text: string }[]
+  life: string[]
+  today: string[]
+  texts: { title: string; note: string; url: string }[]
+  sources: string
 }
 
 export type Position = {
