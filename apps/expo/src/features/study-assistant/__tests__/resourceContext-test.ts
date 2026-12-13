@@ -4,6 +4,7 @@ import {
   dictionaryContext,
   naveContext,
   bookContext,
+  bibleContext,
   passageContext,
   pickReadingContext,
 } from '../resourceContext'
@@ -146,5 +147,35 @@ describe('assistant resource context', () => {
       kind: 'passage',
       book: 1,
     })
+  })
+
+  it('puts the selected verses of the open chapter in focus, and nothing else', () => {
+    const tab = (selectedVerses: Record<string, true>) =>
+      ({
+        id: 't1',
+        type: 'bible',
+        data: {
+          selectedVersion: 'LSG',
+          selectedBook: { Numero: 43, Nom: 'Jean' },
+          selectedChapter: 3,
+          selectedVerses,
+        },
+      }) as never
+    expect(bibleContext(tab({ '43-3-18': true, '43-3-16': true })).activeContext).toEqual({
+      kind: 'passage',
+      bibleVersion: 'LSG',
+      book: 43,
+      chapter: 3,
+      startVerse: 16,
+      endVerse: 18,
+    })
+    expect(bibleContext(tab({})).activeContext).toEqual({
+      kind: 'passage',
+      bibleVersion: 'LSG',
+      book: 43,
+      chapter: 3,
+    })
+    // A selection left on another chapter says nothing of this one.
+    expect(bibleContext(tab({ '43-4-1': true })).activeContext).not.toHaveProperty('startVerse')
   })
 })

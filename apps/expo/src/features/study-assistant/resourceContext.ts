@@ -145,6 +145,17 @@ export function bibleContext(tab: import('~state/tabs').BibleTab): ReadingContex
           verses: data.focusVerses,
         })
   const detail = `${label} · ${data.selectedVersion}`.slice(0, 500)
+  // The selected verses of the open chapter are the passage in focus (and the reader's notes on
+  // them go in full with the question, ADR-0114).
+  const selected = keys.flatMap(key => {
+    const [book, chapter, verse] = key.split('-').map(Number)
+    return book === data.selectedBook.Numero && chapter === data.selectedChapter && verse >= 1
+      ? [verse]
+      : []
+  })
+  const selectedRange = selected.length
+    ? { startVerse: Math.min(...selected), endVerse: Math.max(...selected) }
+    : {}
   return {
     key: `${tab.id}:${detail}`,
     label: label.slice(0, 450),
@@ -155,7 +166,7 @@ export function bibleContext(tab: import('~state/tabs').BibleTab): ReadingContex
       kind: 'passage',
       bibleVersion: data.selectedVersion,
       book: data.selectedBook.Numero,
-      ...(isIntroduction ? {} : { chapter: data.selectedChapter }),
+      ...(isIntroduction ? {} : { chapter: data.selectedChapter, ...selectedRange }),
     },
   }
 }

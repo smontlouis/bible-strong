@@ -10,19 +10,23 @@ import type { ReadingContext } from './conversations'
 /**
  * The reader's own notes, highlights, studies and links that Strobi may read during one answer
  * (ADR-0113 and ADR-0114 of the service): a list of the items on the open passage goes with the
- * question, titles only, and the model reads them, or searches the others, with
- * search_personal_notes, which the app runs. Everything is cut to fit.
+ * question in full (the selected verses first, then the rest of the chapter, titles only past the
+ * budget), and the model reads the others, or searches the rest, with search_personal_notes, which
+ * the app runs. Everything is cut to fit.
  */
 export const PERSONAL_CONTEXT_LIMITS = {
   /** Characters of one item's text. */
   itemChars: 1500,
-  /** Characters of one search result (the service accepts 8,000). */
+  /** Characters of the list sent with the question, and of one search result (the service accepts 8,000). */
   totalChars: 7000,
   /** Items of the open passage listed with the question. */
   passageItems: 20,
   /** Items found by the words of one search. */
   searchItems: 8,
 } as const
+
+/** The open passage, and the verses the reader selected in it (listed first). */
+export type PersonalPassage = UserItemsPassage & { focusVerseKeys?: string[] }
 
 export type PersonalContextLimits = { [K in keyof typeof PERSONAL_CONTEXT_LIMITS]: number }
 
@@ -98,7 +102,7 @@ function formatItem(id: string, item: UserItem, itemChars: number): string {
 export type PersonalSearchArgs = { query?: string; ids?: string[] }
 
 export type PersonalSession = {
-  /** What goes with the question: the items of the open passage, titles only; null if none. */
+  /** What goes with the question: the items of the open passage, in full while they fit. */
   listing: string | null
   /** The search the model asks for, run here; its items keep the ids they already have. */
   search: (args: PersonalSearchArgs) => string
@@ -119,8 +123,8 @@ export function createPersonalSession({
   limits = PERSONAL_CONTEXT_LIMITS,
 }: {
   items: UserItem[]
-  /** What the reader is looking at: its verses, or its whole chapters. */
-  passage?: UserItemsPassage
+  /** What the reader is looking at, and the verses they selected in it. */
+  passage?: PersonalPassage
   /** False while the account's data are still loading: absence then proves nothing. */
   syncComplete?: boolean
   limits?: PersonalContextLimits
@@ -139,15 +143,35 @@ export function createPersonalSession({
     return id
   }
 
+  // The open chapter goes in full, the selected verses first; what does not fit is listed by
+  // title, to read with search_personal_notes (ids).
+  const focus = new Set(passage.focusVerseKeys ?? [])
+  const inFocus = (item: UserItem) => item.verseKeys.some(key => focus.has(key))
   const onPassage = selectItemsForPassage(items, passage)
-  const listed = onPassage.slice(0, limits.passageItems)
-  const listing = listed.length
+  const ordered = focus.size
+    ? [...onPassage.filter(inFocus), ...onPassage.filter(item => !inFocus(item))]
+    : onPassage
+  const blocks: string[] = []
+  let size = 0
+  for (const item of ordered.slice(0, limits.passageItems)) {
+    const id = ids.get(item.key) ?? `p${refs.length + 1}`
+    const block = [limits.itemChars, 0]
+      .map(chars => formatItem(id, item, chars))
+      .find(text => size + text.length + 2 <= limits.totalChars)
+    if (!block) break
+    idOf(item)
+    size += block.length + 2
+    blocks.push(block)
+  }
+  const listing = blocks.length
     ? [
-        'Sur le passage ouvert (titres seulement)',
+        focus.size
+          ? 'Sur le passage ouvert (versets sélectionnés en premier)'
+          : 'Sur le passage ouvert',
         '',
-        ...listed.map(item => formatItem(idOf(item), item, 0)),
-        ...(onPassage.length > listed.length
-          ? ['', `Et ${onPassage.length - listed.length} autres sur ce passage.`]
+        blocks.join('\n\n'),
+        ...(ordered.length > blocks.length
+          ? ['', `Et ${ordered.length - blocks.length} autres sur ce passage.`]
           : []),
         ...(syncComplete ? [] : ['', LOADING]),
       ].join('\n')
@@ -174,15 +198,16 @@ export function createPersonalSession({
 }
 
 /**
- * The passage of a reading context, from its validated identifiers: its verses when it names
- * them, else its whole chapter. A page about no chapter (a dictionary entry, a book introduction)
- * has none: only the words of the question then find the reader's material.
+ * The passage of a reading context, from its validated identifiers: its whole chapter, with the
+ * verses it names in focus. A page about no chapter (a dictionary entry, a book introduction) has
+ * none: only the words of the question then find the reader's material.
  */
-export function personalPassageOf(context: ReadingContext | null | undefined): UserItemsPassage {
+export function personalPassageOf(context: ReadingContext | null | undefined): PersonalPassage {
   const active = context?.activeContext
   const book = Number(active?.book),
     chapter = Number(active?.chapter)
   if (!Number.isInteger(book) || !Number.isInteger(chapter) || book < 1 || chapter < 1) return {}
+  const chapterKeys = [`${book}-${chapter}`]
   const start = Number(active?.startVerse),
     end = Number(active?.endVerse ?? active?.startVerse)
   if (
@@ -193,10 +218,11 @@ export function personalPassageOf(context: ReadingContext | null | undefined): U
     end - start < 200
   )
     return {
-      verseKeys: Array.from(
+      chapterKeys,
+      focusVerseKeys: Array.from(
         { length: end - start + 1 },
         (_, i) => `${book}-${chapter}-${start + i}`
       ),
     }
-  return { chapterKeys: [`${book}-${chapter}`] }
+  return { chapterKeys }
 }
