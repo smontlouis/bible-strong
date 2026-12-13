@@ -27,6 +27,8 @@ export type StepSources = {
   studies: StudiesObj
   /** Card id → when it was collected. */
   cards: Record<string, number>
+  /** The name a card is shown under, from the catalog, when the catalog is known. */
+  cardLabel?: (cardId: string) => string | undefined
 }
 
 type Moment = { date: string; item: StepItem }
@@ -43,9 +45,12 @@ const verseOf = (key: string | undefined) => {
   return book && chapter && verse ? { book, chapter, verse } : undefined
 }
 
-/** A card id is the entity's unique name, with its stage after a colon: « abraham:called ». */
+/**
+ * A card id is the entity's unique name, with its stage after a tilde: « Samuel@1Sa.1.20 Heb~enfant ».
+ * Without the catalog, the name before the reference stands for the card.
+ */
 const cardName = (id: string) => {
-  const base = id.split(':')[0].replace(/[_-]+/g, ' ').trim()
+  const base = id.split(/[~:]/)[0].split('@')[0].replace(/[_-]+/g, ' ').trim()
   return base ? base.charAt(0).toUpperCase() + base.slice(1) : id
 }
 
@@ -150,7 +155,12 @@ export const computeRealStepFamilies = ({
   // Rencontrer: the cards of the album, by the day each was collected.
   const cards: Moment[] = Object.entries(sources.cards).flatMap(([id, collectedAt]) =>
     isTime(collectedAt)
-      ? [{ date: dayOf(collectedAt), item: { kind: 'card' as const, name: cardName(id) } }]
+      ? [
+          {
+            date: dayOf(collectedAt),
+            item: { kind: 'card' as const, name: sources.cardLabel?.(id) ?? cardName(id) },
+          },
+        ]
       : []
   )
 

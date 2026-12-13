@@ -73,7 +73,8 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
     streak.status === 'lit'
       ? t('journey.streak.lit')
       : streak.status === 'out'
-        ? t('journey.streak.out')
+        ? // A lamp never lit has no record to keep: the reader is asked to light it, not to relight it.
+          t(streak.record ? 'journey.streak.out' : 'journey.streak.unlit')
         : catchUp.length
           ? t('journey.streak.catchUp', {
               count: catchUp.length + 1,

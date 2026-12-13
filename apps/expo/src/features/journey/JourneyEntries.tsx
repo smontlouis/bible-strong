@@ -114,7 +114,7 @@ export const HomeJourneyTile = () => {
               <Text className="text-[16px] font-semibold text-default">{t('journey.title')}</Text>
               <Text className="text-[13px] text-grey" numberOfLines={2}>
                 {t('journey.summary', {
-                  chapters: chaptersRead(journey),
+                  chapters: t('journey.chaptersCount', { count: chaptersRead(journey) }),
                   days: journey.streak.current,
                 })}
               </Text>
@@ -147,7 +147,7 @@ const ProfileRow = () => {
         iconTint="primary"
         label={t('journey.title')}
         description={t('journey.profileSummary', {
-          chapters: chaptersRead(journey),
+          chapters: t('journey.chaptersCount', { count: chaptersRead(journey) }),
           count: stepsThisMonth,
         })}
       />

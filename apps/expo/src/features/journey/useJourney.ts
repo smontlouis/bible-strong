@@ -5,9 +5,11 @@
  */
 import { useAtom, useAtomValue } from 'jotai/react'
 import { useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 
 import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
+import { useCardCatalog } from '~features/lexique/entityCardManifest'
 import { getJournalYear } from '~features/reading-journal/journalModel'
 import { recordFirstDate } from '~redux/modules/activity'
 import type { RootState } from '~redux/modules/reducer'
@@ -77,6 +79,18 @@ const useRealJourney = (enabled: boolean) => {
   const studies = useSelector((state: RootState) => state.user.bible.studies)
   const relations = useSelector(selectRelations)
   const cards = useSelector((state: RootState) => state.cards.collected)
+  const catalog = useCardCatalog()
+  const { i18n } = useTranslation()
+  const language = i18n.language.startsWith('fr') ? 'fr' : 'en'
+  // A card is named as the album names it: its character, then its stage when it has one.
+  const cardLabels = useMemo(() => {
+    const labels = new Map<string, string>()
+    catalog?.cards.forEach(card => {
+      const text = card.text[language]
+      labels.set(card.id, card.stage ? `${text.name} · ${text.title}` : text.name)
+    })
+    return labels
+  }, [catalog, language])
   const dispatch = useDispatch()
   const journey = useMemo(
     () =>
@@ -87,9 +101,10 @@ const useRealJourney = (enabled: boolean) => {
             noteVerse: id => getRelationVerseKeysForEntity(relations, 'note', id, 'annotates')[0],
             studies: studies ?? {},
             cards: cards ?? {},
+            cardLabel: id => cardLabels.get(id),
           })
         : undefined,
-    [enabled, today, journal, highlights, notes, studies, relations, cards]
+    [enabled, today, journal, highlights, notes, studies, relations, cards, cardLabels]
   )
   // A level reached is kept in this year's journal, so deleting what reached it never takes it back.
   useEffect(() => {

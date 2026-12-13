@@ -58,6 +58,19 @@ describe('the real Étapes', () => {
     expect(of('meet').reached[0].item).toEqual({ kind: 'card', name: 'Abraham' })
   })
 
+  it('names a card as the catalog does, or by its character without it', () => {
+    const card = { 'Samuel@1Sa.1.20 Heb~enfant': at('2026-11-20') }
+    const meet = (extra: object) =>
+      computeRealJourney(TODAY, docs, { ...sources, cards: card, ...extra }).families.find(
+        family => family.id === 'meet'
+      )!.reached[0].item
+    expect(meet({})).toEqual({ kind: 'card', name: 'Samuel' })
+    expect(meet({ cardLabel: () => 'Samuel · L’enfant consacré' })).toEqual({
+      kind: 'card',
+      name: 'Samuel · L’enfant consacré',
+    })
+  })
+
   it('keeps a level once its highlights are deleted', () => {
     const kept = [{ ...docs[0], steps: { 'keep:10': '2026-09-10', 'keep:1': '2026-01-10' } }]
     const { families } = computeRealJourney(TODAY, kept, { ...sources, highlights: {} })
