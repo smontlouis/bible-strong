@@ -82,43 +82,44 @@ export default function TraditionScreen({ id }: { id: string }) {
             caption={tradition.members.source}
           />
         </HStack>
-        <InfoTile icon="book-open" label={t('confessions.reference')} value={tradition.reference} />
+        <HStack className="gap-[10px]">
+          <InfoTile
+            icon="book-open"
+            label={t('confessions.reference')}
+            value={tradition.reference}
+          />
+          <InfoTile
+            icon="link"
+            label={t('confessions.tileShared')}
+            value={String(shared.length)}
+            caption={t('confessions.tileSharedCaption')}
+          />
+        </HStack>
+        <HStack className="gap-[10px]">
+          <InfoTile
+            icon="target"
+            label={t('confessions.tileOwn')}
+            value={String(own.length)}
+            caption={t('confessions.tileOwnCaption')}
+          />
+          {tradition.about ? (
+            <InfoTile
+              icon="compass"
+              label={t('confessions.aboutTileLabel')}
+              value={t('confessions.about')}
+              caption={t('confessions.aboutDetail')}
+              onPress={() =>
+                router.push({
+                  pathname: '/confessions-tradition-about',
+                  params: { id: tradition.id },
+                })
+              }
+            />
+          ) : (
+            <Box className="flex-1" />
+          )}
+        </HStack>
       </VStack>
-
-      {tradition.about ? (
-        <TouchableBox
-          onPress={() =>
-            router.push({ pathname: '/confessions-tradition-about', params: { id: tradition.id } })
-          }
-          accessibilityLabel={t('confessions.about')}
-          className="mt-[10px]"
-        >
-          <Card className="flex-row items-center p-[16px] gap-[12px]">
-            <VStack className="flex-1 gap-[2px]">
-              <Text className="text-[16px] font-semibold text-link">{t('confessions.about')}</Text>
-              <Text className="text-[13px] leading-[18px] text-grey">
-                {t('confessions.aboutDetail')}
-              </Text>
-            </VStack>
-            <FeatherIcon name="chevron-right" size={18} color="grey" />
-          </Card>
-        </TouchableBox>
-      ) : null}
-
-      <HStack className="gap-[10px] mt-[10px]">
-        <Card className="flex-1 p-[14px] gap-[2px]">
-          <Text className="text-[24px] font-semibold">{shared.length}</Text>
-          <Text className="text-[13px] leading-[18px] text-grey">
-            {t('confessions.statShared')}
-          </Text>
-        </Card>
-        <Card className="flex-1 p-[14px] gap-[2px]">
-          <Text className="text-[24px] font-semibold">{own.length}</Text>
-          <Text className="text-[13px] leading-[18px] text-grey">
-            {t('confessions.statDistinct')}
-          </Text>
-        </Card>
-      </HStack>
 
       <SectionTitle>{t('confessions.shared')}</SectionTitle>
       {shared.length ? rows(shared, true) : <Note>{t('confessions.noneShared')}</Note>}
@@ -187,28 +188,59 @@ function InfoTile({
   label,
   value,
   caption,
+  onPress,
 }: {
-  icon: 'flag' | 'users' | 'book-open'
+  icon: 'flag' | 'users' | 'link' | 'target' | 'book-open' | 'compass'
   label: string
   value: string
   caption?: string
+  /** Makes the tile a link, filled with the primary colour so it reads as the way in. */
+  onPress?: () => void
 }) {
   const { colors } = useTheme()
-  return (
-    <Card className="flex-1 p-[14px] gap-[8px]">
+  const filled = !!onPress
+  const body = (
+    <Card
+      className="flex-1 p-[14px] gap-[8px]"
+      style={filled ? { backgroundColor: colors.primary } : undefined}
+    >
       <HStack className="items-center gap-[8px]">
         <Box
           className="w-[28px] h-[28px] rounded-full items-center justify-center"
-          style={{ backgroundColor: colorWithOpacity(colors.primary, 0.12) }}
+          style={{
+            backgroundColor: filled
+              ? 'rgba(255,255,255,0.2)'
+              : colorWithOpacity(colors.primary, 0.12),
+          }}
         >
-          <FeatherIcon name={icon} size={14} color="primary" />
+          <FeatherIcon name={icon} size={14} color={filled ? 'white' : 'primary'} />
         </Box>
-        <Text className="text-[13px] text-grey">{label}</Text>
+        <Text className={`flex-1 text-[13px] ${filled ? 'text-white' : 'text-grey'}`}>{label}</Text>
+        {filled ? <FeatherIcon name="chevron-right" size={18} color="white" /> : null}
       </HStack>
       <VStack className="gap-[2px]">
-        <Text className="text-[18px] leading-[24px] font-semibold">{value}</Text>
-        {caption ? <Text className="text-[12px] leading-[16px] text-grey">{caption}</Text> : null}
+        <Text
+          className={`${value.length > 18 ? 'text-[15px] leading-[20px]' : 'text-[18px] leading-[24px]'} font-semibold ${filled ? 'text-white' : ''}`}
+        >
+          {value}
+        </Text>
+        {caption ? (
+          <Text className={`text-[12px] leading-[16px] ${filled ? 'text-white/80' : 'text-grey'}`}>
+            {caption}
+          </Text>
+        ) : null}
       </VStack>
     </Card>
+  )
+  if (!onPress) return <Box className="flex-1">{body}</Box>
+  return (
+    <TouchableBox
+      onPress={onPress}
+      accessibilityRole="link"
+      accessibilityLabel={value}
+      className="flex-1"
+    >
+      {body}
+    </TouchableBox>
   )
 }
