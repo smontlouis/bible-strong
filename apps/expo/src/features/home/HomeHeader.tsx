@@ -53,13 +53,17 @@ const HomeHeader = () => {
         <Text className="text-[12px] leading-[16px] font-medium uppercase tracking-[1.5px] text-grey">
           {date}
         </Text>
+        {/* The name always on its own line, so the buttons beside it never cut it. */}
         <Text
           accessibilityRole="header"
-          numberOfLines={1}
+          accessibilityLabel={
+            firstName ? t('home.greeting', { name: firstName }) : t('home.greetingAnonymous')
+          }
           className="mt-[4px] text-[30px] leading-[38px]"
           style={titleFontStyle(theme)}
         >
-          {firstName ? t('home.greeting', { name: firstName }) : t('home.greetingAnonymous')}
+          {t('home.greetingAnonymous')}
+          {firstName ? `\n${firstName}` : ''}
         </Text>
       </Box>
       {search ? (
