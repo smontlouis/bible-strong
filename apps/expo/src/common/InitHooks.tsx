@@ -33,6 +33,7 @@ import useLiveUpdates from '~helpers/useLiveUpdates'
 import { useAccountMigrations } from '~helpers/useAccountMigrations'
 import type { RootState } from '~redux/modules/reducer'
 import { useTabGroupsSync } from '~state/useTabGroupsSync'
+import { useActivityJournalSync } from '~features/reading-journal/useActivityJournalSync'
 import { resumePendingAnnotationMigration } from '~helpers/annotationMigrationJournal'
 import { canStartRemoteHydration } from '~helpers/accountEntry'
 
@@ -210,6 +211,10 @@ const InitHooks = (_props: InitHooksProps) => {
     resumeToken: accountMigrations.resumeToken,
   })
   // While the session is lost nothing comes from the server, and local changes wait in the queue.
+  // The reading journal of the current year (ADR-0128).
+  useActivityJournalSync({
+    enabled: accountEntryHydrationEnabled && accountMigrations.isAccountSyncReady,
+  })
   useTabGroupsSync({
     incomingEnabled:
       accountEntryHydrationEnabled && accountMigrations.isAccountSyncReady && !isSessionLost,

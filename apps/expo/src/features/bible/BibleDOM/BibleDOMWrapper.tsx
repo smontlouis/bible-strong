@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBibleOverlayOpenAtom, isFullScreenBibleAtom } from 'src/state/app'
 import { isRepairingBibleDatabaseAtom } from '~state/bibleDatabaseRepair'
 import {
+  appSwitcherModeAtom,
   BibleContextDisplayMode,
   ParallelColumnWidth,
   ParallelDisplayMode,
@@ -74,6 +75,8 @@ import {
 import { subscribeToHardwareBackPress } from '~helpers/hardwareBackPress'
 import type { ReaderIntentHandler, ReaderPageSignal } from '../readerIntent/types'
 import type { BibleDOMPaint } from '../sharedBibleDOMPaint'
+import { decodeChapterVisit } from '~features/reading-journal/readingDetection'
+import { recordChapterVisit } from '~features/reading-journal/recordReading'
 
 /**
  * A parallel column numbered differently from the main version (LSG beside the KJV): which of
@@ -157,6 +160,11 @@ const decodePageSignal = (value: unknown): ReaderPageSignal | undefined => {
         typeof value.chapter === 'number'
         ? { kind: value.kind, tabId: value.tabId, book: value.book, chapter: value.chapter }
         : undefined
+    case 'reading': {
+      const visit = decodeChapterVisit(value)
+      if (!visit) return undefined
+      return { kind: value.kind, ...visit, ...(value.checkpoint === true && { checkpoint: true }) }
+    }
     default:
       return undefined
   }
@@ -386,6 +394,16 @@ export const BibleDOMWrapper = ({
   const setIsBibleOverlayOpen = useSetAtom(isBibleOverlayOpenAtom)
   const isBibleOverlayOpenRef = useRef(false)
   const [isPageOverlayOpen, setIsPageOverlayOpen] = useState(false)
+  // The page measures reading only while the reader is in front, the app active and the tab grid
+  // closed (ADR-0128).
+  const appSwitcherMode = useAtomValue(appSwitcherModeAtom)
+  const [isAppActive, setIsAppActive] = useState(AppState.currentState !== 'background')
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state =>
+      setIsAppActive(state === 'active')
+    )
+    return () => subscription.remove()
+  }, [])
   const [closeOverlayTrigger, setCloseOverlayTrigger] = useState(0)
   const wasFullScreenBeforeOverlayRef = useRef(false)
   const theme = useTheme()
@@ -581,6 +599,10 @@ export const BibleDOMWrapper = ({
         onContentPainted?.({ tabId: signal.tabId, book: signal.book, chapter: signal.chapter })
         return
       }
+      case 'reading': {
+        recordChapterVisit(signal)
+        return
+      }
       case 'mounted': {
         appLogger.info('webview', 'bible_dom.mounted', {
           version,
@@ -749,6 +771,7 @@ export const BibleDOMWrapper = ({
         isFormSheet={isFormSheet}
         keepControlsVisible={keepControlsVisible}
         isConnected={isConnected}
+        trackReading={isReaderInFront && isAppActive && appSwitcherMode === 'view'}
       />
       {Platform.OS === 'android' && Number(Platform.Version) < 30 && (
         <AndroidWebViewWarningModal top={headerHeight + TOP_INSET} />

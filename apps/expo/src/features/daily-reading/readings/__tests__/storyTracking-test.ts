@@ -1,5 +1,7 @@
 import { createStoryVisit } from '../storyTracking'
 
+jest.mock('~redux/modules/activity', () => ({ recordActivity: jest.fn() }))
+
 describe('createStoryVisit', () => {
   it('says where the reader stopped, once', () => {
     let time = 0
