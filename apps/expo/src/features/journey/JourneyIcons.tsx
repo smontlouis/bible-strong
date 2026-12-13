@@ -47,7 +47,7 @@ export const OilVialIcon = ({ full, size = 26 }: { full: boolean; size?: number 
   const { primary, grey } = theme.colors
   return (
     <Svg width={(size * 22) / 26} height={size} viewBox="0 0 22 26" fill="none">
-      {full && <Path d="M4.6 14h12.8v8a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill={primary} />}
+      {full && <Path d="M4 12.5h14v9.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill={primary} />}
       <Path
         d="M8 2h6v4l4 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V11l4-5z"
         stroke={full ? primary : (colorWithOpacity(grey, 0.5) ?? grey)}
