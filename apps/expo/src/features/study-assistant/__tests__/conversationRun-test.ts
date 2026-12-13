@@ -403,9 +403,15 @@ it('asks a failed question again under its own identity, so its saved exchange i
   expect(retried[0].id).toBe(first[0].id)
   expect(retried[1].id).not.toBe(first[1].id)
 })
-it('declares the personal context only when it sends one', async () => {
+it('declares the reader’s notes only when it sends them', async () => {
   const requests: Parameters<Parameters<typeof runConversation>[0]['request']>[0][] = []
-  const run = (personalContext?: string) =>
+  const personal = (context: string | null) => ({
+    context,
+    search: () => '',
+    refs: () => [],
+    send: async () => {},
+  })
+  const run = (with_?: ReturnType<typeof personal>) =>
     runConversation({
       conversation: empty,
       question: 'Explique',
@@ -415,25 +421,32 @@ it('declares the personal context only when it sends one', async () => {
       onUpdate: () => {},
       onProgress: () => {},
       onError: () => {},
-      personalContext,
+      personal: with_,
       request: async (input, _signal, emit) => {
         requests.push(input)
         emit({ type: 'done', requestId: 'r', model: 'm', modelCalls: 1, toolCalls: 0 })
       },
     })
-  await run('[p1] Note · Jean 3:16\nLa grâce.')
+  await run(personal('[p1] Note · Jean 3:16'))
+  await run(personal(null))
   await run()
-  expect(requests[0].clientCapabilities).toContain('personal_context')
-  expect(requests[0].personalContext).toBe('[p1] Note · Jean 3:16\nLa grâce.')
+  expect(requests[0].clientCapabilities).toEqual(
+    expect.arrayContaining(['personal_context', 'personal_tools'])
+  )
+  expect(requests[0].personalContext).toBe('[p1] Note · Jean 3:16')
+  expect(requests[1].clientCapabilities).toContain('personal_tools')
   expect(requests[1].clientCapabilities).not.toContain('personal_context')
   expect(requests[1]).not.toHaveProperty('personalContext')
+  expect(requests[2].clientCapabilities).not.toContain('personal_tools')
 })
 
-it('points the answer’s citations of the reader’s notes at the notes themselves', async () => {
+it('runs the search the model asks for, sends its result, and points the citations at the items', async () => {
   let saved: Conversation | undefined
+  const sent: unknown[] = []
+  const searched: unknown[] = []
   await runConversation({
     conversation: empty,
-    question: 'Explique',
+    question: 'Qu’avais-je noté sur la grâce ?',
     context: null,
     controller: new AbortController(),
     isCurrent: () => true,
@@ -442,16 +455,36 @@ it('points the answer’s citations of the reader’s notes at the notes themsel
     },
     onProgress: () => {},
     onError: () => {},
-    personalContext: '[p1] Note · Jean 3:16\nLa grâce.',
-    personalRefs: [{ id: 'p1', key: 'note:n1' }],
+    personal: {
+      context: null,
+      search: args => {
+        searched.push(args)
+        return '[p1] Note · Jean 3:16\nLa grâce.'
+      },
+      refs: () => (searched.length ? [{ id: 'p1', key: 'note:n1' }] : []),
+      send: async result => {
+        sent.push(result)
+      },
+    },
     request: async (_input, _signal, emit) => {
+      emit({
+        type: 'client_tool',
+        runId: 'run-12345678',
+        callId: 'c1',
+        name: 'search_personal_notes',
+        args: { query: 'grâce' },
+      })
       emit({
         type: 'delta',
         text: 'Comme [ta note](https://bible-strong.app/assistant-source/p1) le dit.',
       })
-      emit({ type: 'done', requestId: 'r', model: 'm', modelCalls: 1, toolCalls: 0 })
+      emit({ type: 'done', requestId: 'r', model: 'm', modelCalls: 1, toolCalls: 1 })
     },
   })
+  expect(searched).toEqual([{ query: 'grâce' }])
+  expect(sent).toEqual([
+    { runId: 'run-12345678', callId: 'c1', result: '[p1] Note · Jean 3:16\nLa grâce.' },
+  ])
   expect(saved?.messages.at(-1)?.text).toBe(
     'Comme [ta note](https://bible-strong.app/assistant-source/personal/note%3An1) le dit.'
   )

@@ -9,7 +9,7 @@ import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import type { RootState } from '~redux/modules/reducer'
 import { usePersonalDataConsent } from './aiConsent'
 import type { ReadingContext } from './conversations'
-import { buildPersonalContext, personalPassageOf } from './personalContext'
+import { createPersonalSession, personalPassageOf } from './personalContext'
 
 /** Whether every collection of the account has come from the server at least once. */
 const syncComplete = (sync: RootState['user']['sync'] | undefined) =>
@@ -70,17 +70,17 @@ export function usePersonalData(account: string | null | undefined, signedIn: bo
     offer: available && consent.status === 'missing' && !dismissed,
     acceptOffer: () => void consent.accept().catch(() => {}),
     dismissOffer: () => setDismissed(true),
-    /** The block for one question and what its `pN` name, read from the store when it is asked. */
-    contextFor: (question: string, context: ReadingContext | null) => {
+    /** The reader's own material for one answer, read from the store when it is asked. */
+    sessionFor: (context: ReadingContext | null) => {
       if (!on) return undefined
       const state = store.getState()
-      const built = buildPersonalContext({
-        items: buildUserItems(state.user.bible),
+      const items = buildUserItems(state.user.bible)
+      if (!items.length) return undefined
+      return createPersonalSession({
+        items,
         passage: personalPassageOf(context),
-        question,
         syncComplete: syncComplete(state.user.sync),
       })
-      return built ? { text: built.text, refs: built.refs } : undefined
     },
   }
 }

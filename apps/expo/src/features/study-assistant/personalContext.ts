@@ -8,18 +8,19 @@ import verseToReference from '~helpers/verseToReference'
 import type { ReadingContext } from './conversations'
 
 /**
- * The reader's own notes, highlights, studies and links that Strobi may read with a question,
- * cut to fit. Nothing here is sent yet: the agreement, the Premium check and the contract come
- * with the next step (design doc « Strobi et les données de l'utilisateur »).
+ * The reader's own notes, highlights, studies and links that Strobi may read during one answer
+ * (ADR-0113 and ADR-0114 of the service): a list of the items on the open passage goes with the
+ * question, titles only, and the model reads them, or searches the others, with
+ * search_personal_notes, which the app runs. Everything is cut to fit.
  */
 export const PERSONAL_CONTEXT_LIMITS = {
   /** Characters of one item's text. */
   itemChars: 1500,
-  /** Characters of the whole block. */
-  totalChars: 6000,
-  /** Items of the open passage. */
-  passageItems: 12,
-  /** Items found by the words of the question. */
+  /** Characters of one search result (the service accepts 8,000). */
+  totalChars: 7000,
+  /** Items of the open passage listed with the question. */
+  passageItems: 20,
+  /** Items found by the words of one search. */
   searchItems: 8,
 } as const
 
@@ -30,13 +31,6 @@ export type PersonalContextRef = {
   id: string
   /** The item's key (`note:…`), to open or check what was cited. */
   key: string
-}
-
-export type PersonalContext = {
-  text: string
-  refs: PersonalContextRef[]
-  /** Some items or some text were left out to stay within the limits. */
-  truncated: boolean
 }
 
 const KIND_LABELS: Record<UserItemKind, string> = {
@@ -88,7 +82,10 @@ function formatItem(id: string, item: UserItem, itemChars: number): string {
     .join(' · ')
   // A highlight's title is its colour's name, already in the head; a word annotation's, its words.
   const title = item.kind === 'highlight' ? '' : oneLine(item.title)
-  const text = item.kind === 'wordAnnotation' || item.kind === 'highlight' ? '' : plain(item.text)
+  const text =
+    itemChars <= 0 || item.kind === 'wordAnnotation' || item.kind === 'highlight'
+      ? ''
+      : plain(item.text)
   return [
     head,
     title ? `${item.kind === 'wordAnnotation' ? 'Mots' : 'Titre'} : ${cut(title, 200)}` : '',
@@ -98,70 +95,82 @@ function formatItem(id: string, item: UserItem, itemChars: number): string {
     .join('\n')
 }
 
+export type PersonalSearchArgs = { query?: string; ids?: string[] }
+
+export type PersonalSession = {
+  /** What goes with the question: the items of the open passage, titles only; null if none. */
+  listing: string | null
+  /** The search the model asks for, run here; its items keep the ids they already have. */
+  search: (args: PersonalSearchArgs) => string
+  /** Every item numbered so far in this answer, to point its citations at them. */
+  refs: () => PersonalContextRef[]
+}
+
+const LOADING = 'Les données du compte se chargent encore : des éléments peuvent manquer.'
+
 /**
- * The block of the reader's own material for one question: first what is attached to the open
- * passage, then what the words of the question find elsewhere, each item numbered `p1`, `p2`… in
- * that order. Returns null when nothing fits.
+ * The reader's own material for one answer. Items are numbered `p1`, `p2`… once, the first time
+ * they are listed or found, so the list and every search of the answer agree.
  */
-export function buildPersonalContext({
+export function createPersonalSession({
   items,
   passage = {},
-  question,
   syncComplete = true,
   limits = PERSONAL_CONTEXT_LIMITS,
 }: {
   items: UserItem[]
   /** What the reader is looking at: its verses, or its whole chapters. */
   passage?: UserItemsPassage
-  question: string
   /** False while the account's data are still loading: absence then proves nothing. */
   syncComplete?: boolean
   limits?: PersonalContextLimits
-}): PersonalContext | null {
-  const onPassage = selectItemsForPassage(items, passage)
-  const passageKeys = new Set(onPassage.map(item => item.key))
-  const found = searchUserItems(
-    items.filter(item => !passageKeys.has(item.key)),
-    question,
-    limits.searchItems
-  )
-  const sections: { title: string; items: UserItem[]; dropped: number }[] = [
-    {
-      title: 'Sur le passage ouvert',
-      items: onPassage.slice(0, limits.passageItems),
-      dropped: Math.max(0, onPassage.length - limits.passageItems),
-    },
-    { title: 'Trouvé ailleurs pour cette question', items: found, dropped: 0 },
-  ]
-
+}): PersonalSession {
   const refs: PersonalContextRef[] = []
-  const parts: string[] = []
-  let truncated = sections.some(section => section.dropped > 0)
-  let size = 0
-
-  for (const section of sections) {
-    const blocks: string[] = []
-    for (const item of section.items) {
-      const id = `p${refs.length + 1}`
-      const block = formatItem(id, item, limits.itemChars)
-      if (plain(item.text).length > limits.itemChars) truncated = true
-      // The section's title and the blank lines count too.
-      const cost = block.length + 2 + (blocks.length ? 0 : section.title.length + 2)
-      if (size + cost > limits.totalChars) {
-        truncated = true
-        continue
-      }
-      size += cost
-      blocks.push(block)
+  const ids = new Map<string, string>()
+  const byId = new Map<string, UserItem>()
+  const idOf = (item: UserItem) => {
+    let id = ids.get(item.key)
+    if (!id) {
+      id = `p${refs.length + 1}`
+      ids.set(item.key, id)
+      byId.set(id, item)
       refs.push({ id, key: item.key })
     }
-    if (blocks.length) parts.push(`${section.title}\n\n${blocks.join('\n\n')}`)
+    return id
   }
 
-  if (!refs.length) return null
-  if (!syncComplete)
-    parts.push('Les données du compte se chargent encore : des éléments peuvent manquer.')
-  return { text: parts.join('\n\n'), refs, truncated }
+  const onPassage = selectItemsForPassage(items, passage)
+  const listed = onPassage.slice(0, limits.passageItems)
+  const listing = listed.length
+    ? [
+        'Sur le passage ouvert (titres seulement)',
+        '',
+        ...listed.map(item => formatItem(idOf(item), item, 0)),
+        ...(onPassage.length > listed.length
+          ? ['', `Et ${onPassage.length - listed.length} autres sur ce passage.`]
+          : []),
+        ...(syncComplete ? [] : ['', LOADING]),
+      ].join('\n')
+    : null
+
+  const search = ({ query, ids: wanted = [] }: PersonalSearchArgs) => {
+    const chosen = [
+      ...wanted.flatMap(id => byId.get(id) ?? []),
+      ...(query ? searchUserItems(items, query, limits.searchItems) : []),
+    ].filter((item, index, all) => all.findIndex(other => other.key === item.key) === index)
+    const blocks: string[] = []
+    let size = 0
+    for (const item of chosen) {
+      const block = formatItem(idOf(item), item, limits.itemChars)
+      if (size + block.length + 2 > limits.totalChars) break
+      size += block.length + 2
+      blocks.push(block)
+    }
+    if (!blocks.length) return syncComplete ? '' : LOADING
+    return [...blocks, ...(syncComplete ? [] : [LOADING])].join('\n\n')
+  }
+
+  return { listing, search, refs: () => [...refs] }
 }
 
 /**

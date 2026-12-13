@@ -15,6 +15,7 @@ export type ToolActivityKind =
   | 'tab'
   | 'access'
   | 'search'
+  | 'notes'
 
 /** Tools whose name says nothing a general rule could read. */
 const KIND_BY_NAME: Record<string, ToolActivityKind> = {
@@ -30,6 +31,7 @@ const KIND_BY_NAME: Record<string, ToolActivityKind> = {
   compare_translations: 'passage',
   open_tab: 'tab',
   request_tool_access: 'access',
+  search_personal_notes: 'notes',
 }
 
 /** The resource a tool call was aimed at, as a short readable label. */
@@ -100,7 +102,9 @@ const countKey = (kind: ToolActivityKind) =>
         ? 'assistant.tools.count.verses'
         : kind === 'commentary'
           ? 'assistant.tools.count.commentaries'
-          : 'assistant.tools.count.results'
+          : kind === 'notes'
+            ? 'assistant.tools.count.notes'
+            : 'assistant.tools.count.results'
 
 /**
  * The chip of a call: what it was aimed at, or, when its request names nothing readable (a
