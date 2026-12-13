@@ -172,7 +172,7 @@ function AccountAssistant({ account }: { account: string }) {
     signedIn: true,
     liveContext,
     reduceMotion,
-    personalContextFor: personalData.contextFor,
+    personalFor: personalData.sessionFor,
     createRequest: () => (__DEV__ && scripted ? scriptedRequest(scripted) : undefined),
     onAction: action => {
       const tab = createTabForAssistantAction(action)

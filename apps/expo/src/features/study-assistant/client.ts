@@ -7,7 +7,9 @@ import { store } from '~redux/store'
 import { fetch as expoFetch } from 'expo/fetch'
 import { readStudyStream } from '@bible-strong/ai-contract/stream'
 import {
+  CLIENT_TOOL_RESULT_PATH,
   parseStudyQuota,
+  type ClientToolResult,
   type StudyQuota,
   type StudyRequest,
   type StudyEvent,
@@ -153,6 +155,23 @@ export async function askAssistant(
     if (event.type === 'quota') recordAssistantQuota(user.uid, event.quota)
     onEvent(event)
   }
+}
+
+/**
+ * Hands the result of a tool the app ran to the answer that waits for it (ADR-0114 of the
+ * service). A failure leaves the answer to go on without it once its wait ends.
+ */
+export async function sendClientToolResult(result: ClientToolResult) {
+  const base = process.env.EXPO_PUBLIC_AI_API_URL
+  const user = getCurrentAuthUser()
+  if (!base || !user) throw new Error('SIGN_IN_REQUIRED')
+  const auth = await assistantAuthHeaders(user)
+  const response = await expoFetch(`${base.replace(/\/$/, '')}${CLIENT_TOOL_RESULT_PATH}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...auth },
+    body: JSON.stringify(result),
+  })
+  if (!response.ok) throw new Error('CLIENT_TOOL_RESULT_REFUSED')
 }
 
 /** The code and quota a refusal carries in its JSON body; nothing when it carries none. */

@@ -9,6 +9,8 @@ import type {
   ToolActivity,
   RoutingDecision,
   AssistantAction,
+  ClientToolResult,
+  PersonalSearchArgs,
 } from '@bible-strong/ai-contract/contract'
 import { type Conversation, type LocalMessage, type ReadingContext } from './conversations'
 import { type PersonalCitationRef, resolvePersonalCitations } from './personalCitations'
@@ -43,8 +45,7 @@ export async function runConversation({
   onError,
   onAction,
   onFollowUps,
-  personalContext,
-  personalRefs = [],
+  personal,
 }: {
   conversation: Conversation
   preferences?: Pick<
@@ -66,12 +67,17 @@ export async function runConversation({
   /** Questions the reader may ask after this answer, received before it completes. */
   onFollowUps?: (answerId: string, questions: string[]) => void
   /**
-   * The reader's own notes chosen for this question (personalContext.ts), sent only once the
-   * reader agreed and the service reads them (ADR-0113 of the service).
+   * The reader's own notes, sent only once the reader agreed and the service reads them
+   * (ADR-0113 and ADR-0114 of the service): the list of the open passage that goes with the
+   * question, the search the model may ask the app to run, and what every `pN` names.
    */
-  personalContext?: string
-  /** What the `pN` of that block name: the answer's citations are pointed at the items. */
-  personalRefs?: readonly PersonalCitationRef[]
+  personal?: {
+    context?: string | null
+    search: (args: PersonalSearchArgs) => string
+    refs: () => readonly PersonalCitationRef[]
+    /** Hands a search's result to the answer that waits for it. */
+    send: (result: ClientToolResult) => Promise<void>
+  }
 }) {
   const preferenceSnapshot = { ...preferences }
   const timestamp = Date.now(),
@@ -109,7 +115,7 @@ export async function runConversation({
         m.id === answer.id
           ? {
               ...m,
-              text: resolvePersonalCitations(text, personalRefs),
+              text: resolvePersonalCitations(text, personal?.refs() ?? []),
               state,
               routing,
               sources,
@@ -161,9 +167,10 @@ export async function runConversation({
           'open_public_tab',
           'inline_widgets',
           'follow_ups',
-          ...(personalContext ? (['personal_context'] as const) : []),
+          ...(personal?.context ? (['personal_context'] as const) : []),
+          ...(personal ? (['personal_tools'] as const) : []),
         ],
-        ...(personalContext ? { personalContext } : {}),
+        ...(personal?.context ? { personalContext: personal.context } : {}),
         ...(snapshot?.bibleVersion ? { readingBibleVersion: snapshot.bibleVersion } : {}),
         history: memory.history,
         memorySummary: memory.memorySummary,
@@ -215,6 +222,20 @@ export async function runConversation({
         if (event.type === 'action' && !handledActionIds.has(event.action.id)) {
           handledActionIds.add(event.action.id)
           onAction?.(event.action)
+        }
+        // The model searches the reader's notes: the app runs it and the answer waits for it.
+        if (event.type === 'client_tool') {
+          let result = ''
+          try {
+            result = personal?.search(event.args) ?? ''
+          } catch {
+            result = ''
+          }
+          void (
+            personal?.send({ runId: event.runId, callId: event.callId, result }) ??
+            Promise.resolve()
+          ).catch(() => {})
+          onProgress('assistant.readingNotes')
         }
         if (event.type === 'follow_ups') onFollowUps?.(answer.id, event.questions)
         if (event.type === 'status') onProgress(statusProgressKey(event.message))

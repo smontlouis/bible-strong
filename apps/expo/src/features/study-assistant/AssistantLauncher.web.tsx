@@ -256,7 +256,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
     signedIn,
     liveContext,
     reduceMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
-    personalContextFor: personalData.contextFor,
+    personalFor: personalData.sessionFor,
     createRequest: ({ isCurrent }) => {
       if (__DEV__ && scripted) return scriptedRequest(scripted)
       const debug = __DEV__ && debugOpen ? debugSession : null

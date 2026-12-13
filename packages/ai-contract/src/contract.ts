@@ -33,6 +33,7 @@ export const CLIENT_CAPABILITIES = [
   'follow_ups',
   'quota',
   'personal_context',
+  'personal_tools',
 ] as const
 export type ClientCapability = (typeof CLIENT_CAPABILITIES)[number]
 export const STUDY_SURFACE_KINDS = [
@@ -170,6 +171,79 @@ export type StudyEvent =
   | { type: 'quota'; quota: StudyQuota }
   | { type: 'done'; requestId: string; model: string; modelCalls: number; toolCalls: number }
   | { type: 'error'; code: string }
+  /**
+   * A tool only the app can run (ADR-0114 of the service): the app runs it and sends its result
+   * to CLIENT_TOOL_RESULT_PATH with the run and call ids. Sent only to clients that declare
+   * personal_tools.
+   */
+  | ClientToolCall
+
+/** The search in the reader's own notes, highlights, studies and links. */
+export type PersonalSearchArgs = {
+  /** Words to look for in every item. */
+  query?: string
+  /** Items already listed to the model (`p1`…) to read in full. */
+  ids?: string[]
+}
+export type ClientToolCall = {
+  type: 'client_tool'
+  runId: string
+  callId: string
+  name: 'search_personal_notes'
+  args: PersonalSearchArgs
+}
+export const CLIENT_TOOL_RESULT_PATH = '/v1/study-assistant/client-tool'
+/** The longest result of one client tool call. */
+export const CLIENT_TOOL_RESULT_MAX_CHARS = 8000
+const RUN_ID = /^[A-Za-z0-9-]{8,100}$/
+const CALL_ID = /^c\d{1,2}$/
+const PERSONAL_ID = /^p\d{1,3}$/
+
+export function parsePersonalSearchArgs(value: unknown): PersonalSearchArgs {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('INVALID_TOOL_ARGS')
+  const args = value as Record<string, unknown>
+  if (Object.keys(args).some(key => key !== 'query' && key !== 'ids'))
+    throw new Error('INVALID_TOOL_ARGS')
+  const query = args.query === undefined ? undefined : args.query
+  const ids = args.ids === undefined ? undefined : args.ids
+  if (query !== undefined && (typeof query !== 'string' || query.length > 300))
+    throw new Error('INVALID_TOOL_ARGS')
+  if (
+    ids !== undefined &&
+    (!Array.isArray(ids) ||
+      ids.length > 12 ||
+      ids.some(id => typeof id !== 'string' || !PERSONAL_ID.test(id)))
+  )
+    throw new Error('INVALID_TOOL_ARGS')
+  const trimmed = typeof query === 'string' ? query.trim() : ''
+  if (!trimmed && !(ids as string[] | undefined)?.length) throw new Error('INVALID_TOOL_ARGS')
+  return {
+    ...(trimmed ? { query: trimmed } : {}),
+    ...((ids as string[] | undefined)?.length ? { ids: [...new Set(ids as string[])] } : {}),
+  }
+}
+
+/** What the app sends back for one client tool call. */
+export type ClientToolResult = { runId: string; callId: string; result: string }
+
+export function parseClientToolResult(value: unknown): ClientToolResult {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('INVALID_REQUEST')
+  const input = value as Record<string, unknown>
+  if (Object.keys(input).some(key => !['runId', 'callId', 'result'].includes(key)))
+    throw new Error('INVALID_REQUEST')
+  if (
+    typeof input.runId !== 'string' ||
+    !RUN_ID.test(input.runId) ||
+    typeof input.callId !== 'string' ||
+    !CALL_ID.test(input.callId) ||
+    typeof input.result !== 'string' ||
+    input.result.length > CLIENT_TOOL_RESULT_MAX_CHARS
+  )
+    throw new Error('INVALID_REQUEST')
+  return { runId: input.runId, callId: input.callId, result: input.result }
+}
 
 export function parseStudyRequest(value: unknown): StudyRequest {
   if (!value || typeof value !== 'object') throw new Error('INVALID_REQUEST')
@@ -365,6 +439,21 @@ export function parseStudyEvent(value: unknown): StudyEvent {
     return { type: 'status', message: event.message }
   if (event.type === 'error' && typeof event.code === 'string')
     return { type: 'error', code: event.code }
+  if (
+    event.type === 'client_tool' &&
+    typeof event.runId === 'string' &&
+    RUN_ID.test(event.runId) &&
+    typeof event.callId === 'string' &&
+    CALL_ID.test(event.callId) &&
+    event.name === 'search_personal_notes'
+  )
+    return {
+      type: 'client_tool',
+      runId: event.runId,
+      callId: event.callId,
+      name: 'search_personal_notes',
+      args: parsePersonalSearchArgs(event.args),
+    }
   if (
     event.type === 'done' &&
     typeof event.requestId === 'string' &&
