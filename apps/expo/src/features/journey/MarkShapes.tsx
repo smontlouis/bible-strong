@@ -13,9 +13,10 @@ export type Mark = {
 }
 
 /**
- * Many small rounded marks (the squares of a book, the bars of the Bible, the days of a year)
- * drawn as one picture: a path per colour, in the order the colours first appear, instead of a
- * native view per mark. The Web draws them as views (MarkShapes.web.tsx), Skia being for phones.
+ * Many small rounded marks (the bars of the Bible, the days of a year) drawn as one picture: a
+ * path per colour, in the order the colours first appear, instead of a native view per mark. The
+ * Web draws them as views (MarkShapes.web.tsx), Skia being for phones; Ma Bible's squares use them
+ * there too.
  */
 export const MarkShapes = ({
   width,
