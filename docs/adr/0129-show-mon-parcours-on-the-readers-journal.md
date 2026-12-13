@@ -70,7 +70,7 @@ the meditation, a plan's day) loses its daily reminder. Plan reminders are uncha
 - Turning the flag on needs no build; turning it off hides the screens, never the journal.
 - Approfondir starts from the update that brings this ADR: Strong entries opened before are
   unknown. Dictionary and cross-references are not counted yet.
-- Card names in Étapes are drawn from the card id, not from the catalogue, to keep the screen
-  free of a network read.
+- Card names in Étapes come from the card catalogue, as in the album; until the catalogue is
+  known, the name in the card id stands in.
 - Thresholds of a « chapter read » still come from ADR-0128's measures; changing them never
   rewrites the journal.

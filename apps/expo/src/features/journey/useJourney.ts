@@ -70,6 +70,9 @@ const useSource = (): JourneySource => {
   return __DEV__ ? state.scenario : 'real'
 }
 
+/** Levels already sent to the journal in this session. */
+const recordedSteps = new Set<string>()
+
 /** The reader's own journey, computed again only when the journal or their data change. */
 const useRealJourney = (enabled: boolean) => {
   const today = journeyDate()
@@ -110,9 +113,12 @@ const useRealJourney = (enabled: boolean) => {
   useEffect(() => {
     if (!journey) return
     const year = getJournalYear(today)
-    newlyReachedSteps(journey.families, Object.values(journal)).forEach(({ key, date }) =>
+    newlyReachedSteps(journey.families, Object.values(journal)).forEach(({ key, date }) => {
+      // Several entries (header, tile, profile, screen) compute the journey: record each level once.
+      if (recordedSteps.has(key)) return
+      recordedSteps.add(key)
       dispatch(recordFirstDate({ field: 'steps', key, date, year }))
-    )
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [journey])
   return journey
