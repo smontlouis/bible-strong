@@ -1,4 +1,4 @@
-# ADR-0129: Prototype the « Confessions » section in dev, with its content in the repository
+# ADR-0130: Prototype the « Confessions » section in dev, with its content in the repository
 
 ## Status
 

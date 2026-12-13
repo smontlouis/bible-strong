@@ -1,18 +1,41 @@
 import { useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Sheet from '~common/ModalSheet'
+import { SheetHeader, SheetScrollView, type SheetRef } from '~common/sheet'
 import Box, { HStack, TouchableBox, VStack } from '~common/ui/Box'
-import Card from '~common/ui/Card'
+import { ListSeparator } from '~common/ui/ListSection'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
-import { RowsCard, SectionTitle } from './components/Section'
+import Monogram from './components/Monogram'
+import { RowsCard } from './components/Section'
 import TraditionChips from './components/TraditionChips'
 import { positionOf, proximity } from './confessionsLogic'
-import type { ConfessionsContent } from './types'
+import type { ConfessionsContent, Tradition } from './types'
 
 type Filter = 'all' | 'same' | 'different'
+type Side = 'a' | 'b'
+
+/** One side of the comparison: the tradition's monogram and name; a tap opens the list. */
+const Pick = ({ tradition, onPress }: { tradition?: Tradition; onPress: () => void }) => {
+  const { t } = useTranslation()
+  return (
+    <TouchableBox
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${tradition?.name ?? ''}, ${t('confessions.change')}`}
+      className="flex-1 items-center gap-[6px] rounded-[16px] bg-surface p-[12px]"
+    >
+      <Monogram letters={tradition?.monogram ?? ''} large />
+      <Text className="text-[14px] font-semibold text-center" numberOfLines={1}>
+        {tradition?.name}
+      </Text>
+      <Text className="text-[12px] text-grey">{t('confessions.change')}</Text>
+    </TouchableBox>
+  )
+}
 
 /** Two traditions side by side: on how many doctrines they agree, and where they part. */
 const CompareView = ({
@@ -27,12 +50,14 @@ const CompareView = ({
   const { t } = useTranslation()
   const router = useRouter()
   const { colors } = useTheme()
+  const sheet = useRef<SheetRef>(null)
   const ids = content.traditions.map(tradition => tradition.id)
   const [a, setA] = useState(initialA && ids.includes(initialA) ? initialA : ids[0])
   const [b, setB] = useState(initialB && ids.includes(initialB) ? initialB : ids[1])
+  const [picking, setPicking] = useState<Side>('a')
   const [filter, setFilter] = useState<Filter>('all')
-  const name = (id: string) => content.traditions.find(tradition => tradition.id === id)?.name ?? id
-  const options = content.traditions.map(tradition => ({ id: tradition.id, label: tradition.name }))
+  const traditionOf = (id: string) => content.traditions.find(tradition => tradition.id === id)
+  const name = (id: string) => traditionOf(id)?.name ?? id
   const score = proximity(content.doctrines, a, b)
   const rows = content.doctrines.flatMap(doctrine => {
     const x = positionOf(doctrine, a)
@@ -56,30 +81,52 @@ const CompareView = ({
       label: t('confessions.compareDifferent', { count: rows.length - score.same }),
     },
   ]
+  const open = (side: Side) => {
+    setPicking(side)
+    sheet.current?.present()
+  }
+  const choose = (id: string) => {
+    if (picking === 'a') setA(id)
+    else setB(id)
+    setFilter('all')
+    sheet.current?.dismiss()
+  }
+  const current = picking === 'a' ? a : b
   return (
     <Box>
-      <SectionTitle>{t('confessions.firstTradition')}</SectionTitle>
-      <TraditionChips options={options} value={a} onChange={id => id && setA(id)} />
-      <SectionTitle>{t('confessions.secondTradition')}</SectionTitle>
-      <TraditionChips options={options} value={b} onChange={id => id && setB(id)} />
-      <Card className="mt-[20px] p-[16px] items-center gap-[2px]">
-        <Text className="text-[22px] font-semibold">
+      <HStack className="mt-[16px] items-center gap-[8px]">
+        <Pick tradition={traditionOf(a)} onPress={() => open('a')} />
+        <TouchableBox
+          onPress={() => {
+            setA(b)
+            setB(a)
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={t('confessions.swap')}
+          className="w-[36px] h-[36px] rounded-full items-center justify-center bg-opacity5"
+        >
+          <FeatherIcon name="repeat" size={15} color="grey" />
+        </TouchableBox>
+        <Pick tradition={traditionOf(b)} onPress={() => open('b')} />
+      </HStack>
+      <VStack className="items-center mt-[20px] mb-[10px]">
+        <Text className="text-[44px] leading-[52px] font-semibold tracking-[-0.9px]">
           {t('confessions.compareScore', { same: score.same, compared: score.compared })}
         </Text>
-        <Text className="text-[13px] text-grey text-center">
-          {t('confessions.compareScoreDetail', { a: name(a), b: name(b) })}
+        <Text className="text-[14px] text-grey text-center">
+          {t('confessions.compareScoreDetail')}
         </Text>
-      </Card>
-      <Box className="mt-[14px]">
+      </VStack>
+      <HStack className="justify-center">
         <TraditionChips
           wrap
           options={filters}
           value={filter}
           onChange={id => setFilter((id as Filter) ?? 'all')}
         />
-      </Box>
+      </HStack>
       <Box className="mt-[12px]">
-        <RowsCard inset={48}>
+        <RowsCard inset={46}>
           {shown.map(row => (
             <TouchableBox
               key={row.doctrine.id}
@@ -87,37 +134,39 @@ const CompareView = ({
                 router.push({ pathname: '/confessions-doctrine', params: { id: row.doctrine.id } })
               }
               accessibilityLabel={`${row.doctrine.title}, ${row.same ? t('confessions.agree') : t('confessions.disagree')}`}
-              className="flex-row px-[14px] py-[12px] gap-[12px]"
+              className="px-[16px] py-[12px]"
             >
-              <Box
-                className="w-[22px] h-[22px] rounded-full items-center justify-center mt-[1px]"
-                style={{
-                  backgroundColor: colorWithOpacity(row.same ? colors.success : colors.grey, 0.15),
-                }}
-              >
-                <FeatherIcon
-                  name={row.same ? 'check' : 'x'}
-                  size={13}
-                  color={row.same ? 'success' : 'grey'}
-                />
-              </Box>
-              <VStack className="flex-1 gap-[4px]">
-                <HStack className="items-center">
-                  <Text className="flex-1 text-[15px] font-semibold">{row.doctrine.title}</Text>
-                  <FeatherIcon name="chevron-right" size={16} color="grey" />
-                </HStack>
+              <HStack className="items-center gap-[8px]">
+                <Box
+                  className="w-[22px] h-[22px] rounded-full items-center justify-center"
+                  style={{
+                    backgroundColor: row.same
+                      ? colorWithOpacity(colors.primary, 0.14)
+                      : colorWithOpacity(colors.default, 0.07),
+                  }}
+                >
+                  {row.same ? (
+                    <FeatherIcon name="check" size={14} color="primary" />
+                  ) : (
+                    <Text className="text-[14px] leading-[16px] font-semibold text-grey">≠</Text>
+                  )}
+                </Box>
+                <Text className="flex-1 text-[15px] font-semibold">{row.doctrine.title}</Text>
+                <FeatherIcon name="chevron-right" size={16} color="grey" />
+              </HStack>
+              <VStack className="ml-[30px] mt-[6px] gap-[4px]">
                 {row.same ? (
-                  <Text className="text-[13px] leading-[18px] text-grey">{row.left}</Text>
+                  <Text className="text-[14px] leading-[20px] text-grey">{row.left}</Text>
                 ) : (
                   <>
-                    <Text className="text-[13px] leading-[18px] text-grey">
-                      <Text className="text-[13px] font-semibold">
+                    <Text className="text-[14px] leading-[20px] text-grey">
+                      <Text className="text-[14px] font-semibold">
                         {t('confessions.holder', { name: name(a) })}
                       </Text>
                       {row.left}
                     </Text>
-                    <Text className="text-[13px] leading-[18px] text-grey">
-                      <Text className="text-[13px] font-semibold">
+                    <Text className="text-[14px] leading-[20px] text-grey">
+                      <Text className="text-[14px] font-semibold">
                         {t('confessions.holder', { name: name(b) })}
                       </Text>
                       {row.right}
@@ -129,6 +178,30 @@ const CompareView = ({
           ))}
         </RowsCard>
       </Box>
+      <Sheet
+        ref={sheet}
+        snapPoints={[0.7, 1]}
+        header={<SheetHeader title={t('confessions.chooseTradition')} />}
+      >
+        <SheetScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
+          {content.traditions.map((tradition, index) => (
+            <Box key={tradition.id}>
+              {index > 0 && <ListSeparator />}
+              <TouchableBox
+                onPress={() => choose(tradition.id)}
+                accessibilityRole="button"
+                accessibilityLabel={tradition.name}
+                accessibilityState={{ selected: tradition.id === current }}
+                className="flex-row items-center gap-[12px] py-[10px]"
+              >
+                <Monogram letters={tradition.monogram} />
+                <Text className="flex-1 text-[16px] font-semibold">{tradition.name}</Text>
+                {tradition.id === current && <FeatherIcon name="check" size={18} color="primary" />}
+              </TouchableBox>
+            </Box>
+          ))}
+        </SheetScrollView>
+      </Sheet>
     </Box>
   )
 }
