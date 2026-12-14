@@ -61,6 +61,15 @@ describe('computeStreak', () => {
     expect(streak.catchUp).toHaveLength(1)
   })
 
+  it('keeps a later missed day open when an earlier one puts the lamp out', () => {
+    // Read, missed, read, missed, then two chapters today: the second missed day is caught up.
+    const streak = computeStreak(pattern(1, '.', 1, '.', 2), TODAY)
+    expect(streak.states[addDays(TODAY, -3)]).toBe('missed')
+    expect(streak.states[addDays(TODAY, -1)]).toBe('caught')
+    expect(streak.current).toBe(3)
+    expect(streak.catchUp).toEqual([])
+  })
+
   it('keeps a missed day open to catch up until its window passes', () => {
     const streak = computeStreak(pattern(1, 1, '.', '.'), TODAY)
     expect(streak.status).toBe('waiting')
