@@ -431,6 +431,12 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
               label="Playground · Avatar"
             />
             <ListRow
+              onPress={() => router.push('/confessions')}
+              icon={<FeatherIcon name="layers" size={18} color="primary" />}
+              iconTint="primary"
+              label="Une foi, des traditions (prototype)"
+            />
+            <ListRow
               onPress={promptNuke}
               icon={<FeatherIcon name="trash-2" size={18} color="quart" />}
               iconTint="quart"
