@@ -34,9 +34,11 @@ const GLOW = {
   /** A warm amber, the light of a flame, the same by day and by night (red, green, blue). */
   color: [255, 168, 64] as const,
   /** The colour's opacity at the round's rim, at the weakest and the strongest of the flame. */
-  intensity: { min: 0.15, max: 0.35 },
+  intensity: { min: 0.25, max: 0.35 },
   /** The glow's size, at the weakest and the strongest of the flame: 1 is its full reach, never more. */
   scale: { min: 0.85, max: 1 },
+  /** While a missed day waits to be caught up, the intensity is multiplied by this: a weaker light. */
+  catchUp: 0.5,
   /** Three waves of unrelated lengths: a slow breath and a faint quiver (seconds, weight, phase). */
   waves: [
     { period: 2.6, weight: 0.5, phase: 0 },
@@ -59,18 +61,21 @@ const glowColor = (alpha: number) =>
  * state's sheet at ten frames a second; only a new frame redraws the canvas. It holds the first
  * frame when motion is reduced, and stops while the screen is covered or the app is away.
  * With `glow`, a burning lamp casts a warm light around its round that breathes and flickers
- * like a flame, slow and uneven; it holds still when motion is reduced.
+ * like a flame, slow and uneven; it holds still when motion is reduced. `dim` weakens it while a
+ * missed day waits to be caught up.
  */
 const LampSprite = ({
   status,
   size,
   rim,
   glow = false,
+  dim = false,
 }: {
   status: LampStatus
   size: number
   rim: string
   glow?: boolean
+  dim?: boolean
 }) => {
   const sheet = useImage(LAMP_SHEETS[status])
   const reduced = useReducedMotion()
@@ -117,8 +122,9 @@ const LampSprite = ({
   const glowSize = size + 2 * reach
   const center = glowSize / 2
   const outer = radius + reach
+  const strength = dim ? GLOW.catchUp : 1
   const glowOpacity = useDerivedValue(
-    () => GLOW.intensity.min + (GLOW.intensity.max - GLOW.intensity.min) * flame.get()
+    () => strength * (GLOW.intensity.min + (GLOW.intensity.max - GLOW.intensity.min) * flame.get())
   )
   const glowScale = useDerivedValue(() => [
     { scale: GLOW.scale.min + (GLOW.scale.max - GLOW.scale.min) * flame.get() },

@@ -99,7 +99,13 @@ export const StreakSummary = ({
   return (
     <>
       <HStack className="items-center gap-[16px]">
-        <LampSprite status={streak.status} size={lampSize} rim={rim} glow />
+        <LampSprite
+          status={streak.status}
+          size={lampSize}
+          rim={rim}
+          glow
+          dim={catchUp.length > 0}
+        />
         <VStack className="flex-1 min-w-0 gap-[4px] pr-[20px]">
           <Text className="text-[34px] leading-[40px] font-bold">
             {streak.status === 'out'
