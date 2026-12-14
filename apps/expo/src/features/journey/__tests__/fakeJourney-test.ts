@@ -25,6 +25,15 @@ describe('the fake journeys', () => {
     expect(after.streak.current).toBe(before.streak.current + 2)
   })
 
+  it('asks the reader with two days to catch up for three things today', () => {
+    const before = computeJourney('catchUpTwo', TODAY, [])
+    expect(before.streak.status).toBe('waiting')
+    expect(before.streak.catchUp).toHaveLength(2)
+    const after = computeJourney('catchUpTwo', TODAY, ['43-4', '43-5', '43-6'])
+    expect(after.streak.catchUp).toHaveLength(0)
+    expect(after.streak.current).toBe(before.streak.current + 3)
+  })
+
   it('shows a lamp gone out, record kept', () => {
     const { streak } = computeJourney('out', TODAY, [])
     expect(streak.status).toBe('out')

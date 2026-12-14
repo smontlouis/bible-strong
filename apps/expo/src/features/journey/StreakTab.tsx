@@ -73,9 +73,11 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
   const catchUp = streak.catchUp
   // Only what to do today: a day still to catch up first, even once today is lit; a lit lamp with
   // nothing pending needs no line, the day's filled circle says it.
+  // Before today is done, the line counts today's own thing too: one more per day to catch up.
   const message = catchUp.length
-    ? t('journey.streak.catchUp', {
+    ? t(streak.status === 'lit' ? 'journey.streak.catchUp' : 'journey.streak.catchUpToday', {
         count: catchUp.length,
+        total: catchUp.length + 1,
         until: formatJourneyDate(catchUp[0].until, i18n.language, {
           year: false,
           weekday: true,

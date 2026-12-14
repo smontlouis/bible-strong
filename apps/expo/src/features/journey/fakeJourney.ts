@@ -1,7 +1,7 @@
 /**
  * Fake reading journals for the « Mon parcours » prototype, in the shape of the real journal
  * (`activity.ts`). Each scenario is a reader the screens must hold: a faithful one, a beginner,
- * one with a day to catch up, one whose lamp went out. The history is drawn by a seeded random,
+ * one with a day to catch up, one with two, one whose lamp went out. The history is drawn by a seeded random,
  * so a scenario looks the same at every opening of the same day.
  */
 import books from '~assets/bible_versions/books-desc'
@@ -9,9 +9,15 @@ import books from '~assets/bible_versions/books-desc'
 import { chapterKey, type ActivityDayFlags, type ActivityYearDoc } from './activity'
 import { addDays } from './streak'
 
-export type JourneyScenario = 'faithful' | 'beginner' | 'catchUp' | 'out'
+export type JourneyScenario = 'faithful' | 'beginner' | 'catchUp' | 'catchUpTwo' | 'out'
 
-export const JOURNEY_SCENARIOS: JourneyScenario[] = ['faithful', 'beginner', 'catchUp', 'out']
+export const JOURNEY_SCENARIOS: JourneyScenario[] = [
+  'faithful',
+  'beginner',
+  'catchUp',
+  'catchUpTwo',
+  'out',
+]
 
 /** One day of a fake history: the chapters read that day, or other things done with the Word. */
 type FakeDay = { chapters: number; other?: keyof ActivityDayFlags }
@@ -204,6 +210,15 @@ const RECENT: Record<Exclude<JourneyScenario, 'beginner'>, FakeDay[]> = {
     { chapters: 2 },
     { chapters: 1 },
     { chapters: 1 },
+    { chapters: 0 },
+  ],
+  // The last two days missed: three things today keep the lamp whole.
+  catchUpTwo: [
+    { chapters: 1 },
+    { chapters: 1 },
+    { chapters: 1 },
+    { chapters: 1 },
+    { chapters: 0 },
     { chapters: 0 },
   ],
   // Six days without the Word: the reserves covered two, the lamp went out.
