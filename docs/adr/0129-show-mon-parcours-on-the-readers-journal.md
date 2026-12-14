@@ -56,7 +56,7 @@ years. A level whose items are gone stays reached, shown as « Niveau gardé ».
 ### The reader's say
 
 There is no switch to stop recording (ADR-0128 had planned one; Stéphane found it of no use,
-2026-12-13). The screen's menu empties « Mon parcours »: the journal of the device and every year's document of the account are deleted.
+2026-12-13). The screen's menu empties « Mon parcours »: the journal of the device is emptied, and every year's document of the account is replaced by the time it was emptied (`clearedAt`). Another device that holds an older journal takes the account's year in its place instead of writing its copy back, so the reader's other devices empty too.
 Notes, highlights, studies and cards are not touched.
 
 ### The lamp in the reminder
