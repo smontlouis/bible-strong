@@ -33,7 +33,7 @@ import HomeToday from './HomeToday'
 import SessionExpiredNotice from './SessionExpiredNotice'
 import { HOME_MAX_WIDTH, HomeLayout } from './homeLayout'
 import './homeStyles'
-import ProfileStats from '~features/profile/components/ProfileStats'
+import ProfileStats, { HomeSyncingSpinner } from '~features/profile/components/ProfileStats'
 import HomeStrobiExperiences from '~features/strobi-experiences/HomeStrobiExperiences'
 import { HomeJourneyTile } from '~features/journey/JourneyEntries'
 import { useJourneyPrototypeEnabled } from '~features/journey/useJourney'
@@ -96,7 +96,7 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
       {/* The day needs no title: the date of the header already says it. */}
       <Box className="h-[12px]" />
       <HomeToday />
-      <HomeSectionTitle title={t('home.myLibrary')} />
+      <HomeSectionTitle title={t('home.myLibrary')} action={<HomeSyncingSpinner />} />
       <ProfileStats home />
       {journeyEnabled ? (
         <>
