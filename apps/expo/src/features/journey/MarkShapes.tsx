@@ -2,6 +2,8 @@ import { Canvas, Path, rect, rrect, Skia, type SkPathBuilder } from '@shopify/re
 import { useMemo } from 'react'
 import { PixelRatio } from 'react-native'
 
+import { useSkiaRedrawKey } from './useSkiaRedrawKey'
+
 /** A rounded square or bar to draw, in points within its canvas. */
 export type Mark = {
   x: number
@@ -51,8 +53,11 @@ export const MarkShapes = ({
     return [...byColor].map(([color, builder]) => [color, builder.detach()] as const)
   }, [marks])
 
+  // Drawn again once the screen has arrived: see useSkiaRedrawKey.
+  const redrawKey = useSkiaRedrawKey()
+
   return (
-    <Canvas style={{ width, height }} pointerEvents="none">
+    <Canvas key={redrawKey} style={{ width, height }} pointerEvents="none">
       {paths.map(([color, path]) => (
         <Path key={color} path={path} color={color} />
       ))}

@@ -29,6 +29,7 @@ import {
   type MapBookText,
   useScreenReaderEnabled,
 } from './BibleMapParts'
+import { useSkiaRedrawKey } from './useSkiaRedrawKey'
 import {
   type BibleMapLayout,
   type BookLine,
@@ -467,6 +468,8 @@ const BibleMapGrid = ({
   onOpenChapter,
 }: BibleMapGridProps) => {
   const typefaces = useJourneyTypefaces()
+  // Drawn again once the screen has arrived: see useSkiaRedrawKey.
+  const redrawKey = useSkiaRedrawKey()
   const screenReader = useScreenReaderEnabled()
   const fonts = fontsOf(typefaces)
 
@@ -578,7 +581,7 @@ const BibleMapGrid = ({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <Canvas style={{ width: layout.width, height }}>
+          <Canvas key={redrawKey} style={{ width: layout.width, height }}>
             <Picture picture={picture} />
             <RoundedRect rect={veilRect} color={colors.surface} opacity={PRESSED_VEIL} />
           </Canvas>
