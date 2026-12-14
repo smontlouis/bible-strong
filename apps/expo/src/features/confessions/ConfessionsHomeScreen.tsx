@@ -1,12 +1,18 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
+import Link from '~common/Link'
+import Sheet from '~common/ModalSheet'
 import SearchInput from '~common/SearchInput'
+import { SheetHeader, SheetScrollView, type SheetRef } from '~common/sheet'
 import Box, { HStack, TouchableBox, VStack } from '~common/ui/Box'
 import Card from '~common/ui/Card'
 import { FeatherIcon } from '~common/ui/Icon'
 import SegmentedControl from '~common/ui/SegmentedControl'
 import Text from '~common/ui/Text'
+import { selectFontFamily } from '~redux/selectors/user'
+import { resolveFontFamily } from '~themes/styleValues'
 import CompareView from './CompareView'
 import ConfessionsPage from './components/ConfessionsPage'
 import Monogram from './components/Monogram'
@@ -25,6 +31,8 @@ export default function ConfessionsHomeScreen() {
   const content = useConfessions()
   const [tab, setTab] = useState<Tab>(params.tab ?? 'doctrines')
   const [query, setQuery] = useState('')
+  const whySheet = useRef<SheetRef>(null)
+  const readingFont = resolveFontFamily(useSelector(selectFontFamily))
   if (!content) return null
 
   const doctrines = (
@@ -109,10 +117,18 @@ export default function ConfessionsHomeScreen() {
   )
 
   return (
-    <ConfessionsPage title={t('confessions.title')}>
-      <Text className="text-[15px] leading-[21px] text-grey mb-[14px] mx-[4px]">
-        {t('confessions.lead')}
-      </Text>
+    <ConfessionsPage
+      title={t('confessions.title')}
+      rightComponent={
+        <Link
+          onPress={() => whySheet.current?.present()}
+          accessibilityLabel={t('confessions.whyTitle')}
+          className="items-center justify-center h-[54px] w-[54px]"
+        >
+          <FeatherIcon name="info" size={20} />
+        </Link>
+      }
+    >
       {tab !== 'compare' ? (
         <SearchInput
           value={query}
@@ -141,6 +157,27 @@ export default function ConfessionsHomeScreen() {
       {tab === 'compare' ? (
         <CompareView content={content} initialA={params.a} initialB={params.b} />
       ) : null}
+      <Sheet
+        ref={whySheet}
+        snapPoints={[0.7, 1]}
+        header={<SheetHeader title={t('confessions.whyTitle')} />}
+      >
+        <SheetScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
+          <VStack className="gap-[14px]">
+            {t('confessions.whyText')
+              .split('\n\n')
+              .map((paragraph, index) => (
+                <Text
+                  key={index}
+                  className="text-[17px] leading-[28px]"
+                  style={{ fontFamily: readingFont }}
+                >
+                  {paragraph}
+                </Text>
+              ))}
+          </VStack>
+        </SheetScrollView>
+      </Sheet>
     </ConfessionsPage>
   )
 }

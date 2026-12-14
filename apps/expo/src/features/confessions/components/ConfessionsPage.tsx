@@ -12,13 +12,15 @@ const ConfessionsPage = ({
   title,
   children,
   scrollRef,
+  rightComponent,
 }: {
   title: string
   children: ReactNode
   scrollRef?: Ref<NativeScrollView>
+  rightComponent?: ReactNode
 }) => (
   <SafeAreaBox className="border-continuous overflow-hidden bg-canvas">
-    <Header hasBackButton title={title} />
+    <Header hasBackButton title={title} rightComponent={rightComponent} />
     <ScrollView
       ref={scrollRef}
       backgroundColor="canvas"
