@@ -1,22 +1,14 @@
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { Pressable } from 'react-native'
-import { useSelector } from 'react-redux'
 
-import Box, { HStack, VStack } from '~common/ui/Box'
-import Card from '~common/ui/Card'
-import { FeatherIcon } from '~common/ui/Icon'
+import Box from '~common/ui/Box'
 import ListSection, { ListRow } from '~common/ui/ListSection'
 import Text from '~common/ui/Text'
-import { getEntityCardView, type CardLanguage } from '~features/entity-cards/cardCatalog'
-import { getFanCards } from '~features/entity-cards/cardCollection'
-import { CardFan } from '~features/entity-cards/CardFan'
-import { useCardCatalog } from '~features/lexique/entityCardManifest'
-import { useEntityPortraitCatalog } from '~features/lexique/entityPortraitManifest'
-import type { RootState } from '~redux/modules/reducer'
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 
+import JourneyHome from './JourneyHome'
 import { LampIcon } from './JourneyIcons'
 import { journeyTabPath, type JourneyTab } from './journeyRoutes'
 import { useJourney, useJourneyPrototypeEnabled } from './useJourney'
@@ -75,55 +67,15 @@ const chaptersRead = (journey: ReturnType<typeof useJourney>['journey']) =>
   Object.keys(journey.chapters).length
 
 /**
- * The home tile of « Mon parcours », in place of the album's: chapters read, the lamp's days,
- * and the last cards collected, since the album became one of its tabs.
+ * « Mon parcours » on the home, in place of the album's tile: its card cut in four, each quarter
+ * opening its page. The journey has no home of its own.
  */
 export const HomeJourneyTile = () => {
-  const { t, i18n } = useTranslation()
-  const openJourney = useOpenJourney()
   const { journey } = useJourney()
-  const language: CardLanguage = i18n.language.startsWith('fr') ? 'fr' : 'en'
-  const catalog = useCardCatalog()
-  const portraits = useEntityPortraitCatalog()
-  const collected = useSelector((state: RootState) => state.cards.collected)
-  const latest =
-    catalog && portraits
-      ? getFanCards(catalog, collected).flatMap(card => {
-          const view = getEntityCardView(card, catalog, portraits, language, {
-            portrait: 'w256',
-            backdrop: 'w384',
-          })
-          return view ? [view] : []
-        })
-      : []
-
   return (
-    <VStack className="px-[20px] mt-[12px]">
-      <Card>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => openJourney()}
-          style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-        >
-          <HStack className="items-center gap-[14px] px-[16px] py-[14px]">
-            <Box className="w-[44px] h-[44px] rounded-full items-center justify-center bg-light-primary">
-              <LampIcon status={journey.streak.status} size={26} />
-            </Box>
-            <VStack className="flex-1 min-w-0 gap-[2px]">
-              <Text className="text-[16px] font-semibold text-default">{t('journey.title')}</Text>
-              <Text className="text-[13px] text-grey" numberOfLines={2}>
-                {t('journey.summary', {
-                  chapters: t('journey.chaptersCount', { count: chaptersRead(journey) }),
-                  days: journey.streak.current,
-                })}
-              </Text>
-            </VStack>
-            {latest.length > 0 && <CardFan cards={latest} cardWidth={26} />}
-            <FeatherIcon name="chevron-right" size={18} color="grey" />
-          </HStack>
-        </Pressable>
-      </Card>
-    </VStack>
+    <Box className="px-[20px]">
+      <JourneyHome journey={journey} />
+    </Box>
   )
 }
 

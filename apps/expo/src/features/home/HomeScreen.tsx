@@ -98,7 +98,14 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
       <HomeToday />
       <HomeSectionTitle title={t('home.myLibrary')} />
       <ProfileStats home />
-      {journeyEnabled ? <HomeJourneyTile /> : <HomeCardCollection />}
+      {journeyEnabled ? (
+        <>
+          <HomeSectionTitle title={t('journey.title')} />
+          <HomeJourneyTile />
+        </>
+      ) : (
+        <HomeCardCollection />
+      )}
       <LoginPrompt className="mt-[12px]" />
     </>
   )

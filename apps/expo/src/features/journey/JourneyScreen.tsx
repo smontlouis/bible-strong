@@ -20,7 +20,6 @@ import { useTheme } from '~themes/ThemeProvider'
 
 import BibleMapTab from './BibleMapTab'
 import { JOURNEY_SCENARIOS } from './fakeJourney'
-import JourneyHome from './JourneyHome'
 import {
   isJourneyTab,
   isStepFamilyId,
@@ -59,19 +58,8 @@ export const JourneyLayout = () => {
   )
 }
 
-/** `/journey`: the home, a tile per page. */
-export const JourneyIndex = () => {
-  const { t } = useTranslation()
-  const { journey } = useJourney()
-  return (
-    <Container className="bg-canvas">
-      <Header hasBackButton title={t('journey.title')} rightComponent={<JourneyMenu />} />
-      <TabPage>
-        <JourneyHome journey={journey} />
-      </TabPage>
-    </Container>
-  )
-}
+/** `/journey`, from older links: the journey's summary is on the app's home, so Série opens. */
+export const JourneyIndex = () => <Redirect href={journeyTabPath('streak')} />
 
 /** Where a page of the journey leads: the Bible, a study, a Strong word, a tab or a badge. */
 const useJourneyNavigation = () => {
