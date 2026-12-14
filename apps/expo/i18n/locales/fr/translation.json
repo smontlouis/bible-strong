@@ -3733,6 +3733,8 @@
   "journey.settings.clearMessage": "Les chapitres lus et les jours de votre série seront effacés de cet appareil et de votre compte. Les étapes tirées de vos notes, surlignages, études et cartes restent, puisque ces données restent.",
   "journey.settings.clearConfirm": "Vider",
   "journey.reminder.lampWaiting": "Votre lampe attend la lecture d'aujourd'hui.",
+  "journey.reminder.catchUp": "Un jour à rattraper : votre lampe vous attend.",
+  "journey.reminder.catchUp_plural": "{{count}} jours à rattraper : votre lampe vous attend.",
   "journey.prototype.scenarios.faithful": "Lecteur fidèle",
   "journey.prototype.scenarios.beginner": "Nouveau lecteur",
   "journey.prototype.scenarios.catchUp": "Un jour à rattraper",

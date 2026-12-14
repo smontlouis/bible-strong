@@ -20,6 +20,11 @@ export type ActivityYear = {
   words?: Record<string, string>
   /** Level of an Étape (`keep:10`) → the civil date it was first reached; kept if items go away. */
   steps?: Record<string, string>
+  /**
+   * When the reader emptied « Mon parcours » (ISO time). A device that holds an older journal
+   * takes the account's in its place instead of writing its own back.
+   */
+  clearedAt?: string
 }
 
 /** The maps of a year that keep the first date of something, never moved later. */
@@ -106,6 +111,8 @@ export const parseActivityYear = (value: unknown): ActivityYear => {
       if (planId && typeof date === 'string' && isJournalDate(date)) year.plans[planId] = date
     })
   }
+  if (typeof value.clearedAt === 'string' && !Number.isNaN(Date.parse(value.clearedAt)))
+    year.clearedAt = value.clearedAt
   FIRST_DATE_FIELDS.forEach(field => {
     const map = value[field]
     if (!isRecord(map)) return
@@ -153,6 +160,8 @@ export const mergeActivityYears = (
     if (plans[planId] === undefined || date < plans[planId]) plans[planId] = date
   })
   const merged: ActivityYear = { days, chapters, plans }
+  const clearedAt = [current.clearedAt, added.clearedAt].filter(Boolean).sort().pop()
+  if (clearedAt) merged.clearedAt = clearedAt
   FIRST_DATE_FIELDS.forEach(field => {
     if (!current[field] && !added[field]) return
     const map = { ...current[field] }
@@ -163,6 +172,10 @@ export const mergeActivityYears = (
   })
   return merged
 }
+
+/** Whether the account's year was emptied after what the device holds: then it replaces it. */
+export const isClearedSince = (local: ActivityYear | undefined, remote: ActivityYear) =>
+  !!remote.clearedAt && remote.clearedAt > (local?.clearedAt ?? '')
 
 /** What `local` holds that `remote` lacks: the flags to write back to the account. */
 export const getMissingActivity = (

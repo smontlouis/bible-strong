@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector, useStore } from 'react-redux'
 import { lampForReminder } from '~features/journey/journey'
 import { useJourneyOpen } from '~features/journey/journeyOpening'
-import { journeyDate } from '~features/journey/streak'
+import { useJourneyToday } from '~features/journey/useJourneyToday'
 import { getCurrentAuthUser } from '~helpers/firebaseAuthRuntime'
 import { addPlan, fetchPlan } from '~redux/modules/plan'
 import type { RootState } from '~redux/modules/reducer'
@@ -41,7 +41,7 @@ export const useReadingReminderSchedule = (
   // already held by a reading, a chapter heard, the meditation or a plan's day.
   const journeyOpen = useJourneyOpen()
   const journal = useSelector((state: RootState) => state.activity.journal)
-  const lampDay = journeyDate()
+  const lampDay = useJourneyToday()
   const lamp = journeyOpen ? lampForReminder(Object.values(journal), lampDay) : undefined
 
   useEffect(() => {
@@ -105,9 +105,13 @@ export const useReadingReminderSchedule = (
           ...reminder,
           title: reminder.title ?? t('dailyReading.title'),
           body:
-            lamp?.waiting && reminder.id === `reading:daily:${lampDay}`
-              ? t('journey.reminder.lampWaiting')
-              : t('dailyReading.reminderBody'),
+            reminder.id !== `reading:daily:${lampDay}` || !lamp
+              ? t('dailyReading.reminderBody')
+              : lamp.catchUp
+                ? t('journey.reminder.catchUp', { count: lamp.catchUp })
+                : lamp.waiting
+                  ? t('journey.reminder.lampWaiting')
+                  : t('dailyReading.reminderBody'),
         })),
         owner
       )
@@ -144,6 +148,7 @@ export const useReadingReminderSchedule = (
     setRuntime,
     lamp?.held,
     lamp?.waiting,
+    lamp?.catchUp,
     lampDay,
   ])
 }

@@ -3705,6 +3705,8 @@
   "journey.settings.clearMessage": "Chapters read and your streak days will be erased from this device and your account. Steps drawn from your notes, highlights, studies and cards stay, since that data stays.",
   "journey.settings.clearConfirm": "Empty",
   "journey.reminder.lampWaiting": "Your lamp is waiting for today's reading.",
+  "journey.reminder.catchUp": "A day to catch up: your lamp is waiting.",
+  "journey.reminder.catchUp_plural": "{{count}} days to catch up: your lamp is waiting.",
   "journey.prototype.scenarios.faithful": "Faithful reader",
   "journey.prototype.scenarios.beginner": "New reader",
   "journey.prototype.scenarios.catchUp": "A day to catch up",

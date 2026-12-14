@@ -1,3 +1,5 @@
+import { readFamily } from '../steps'
+import { addDays } from '../streak'
 import { computeRealJourney, lampForReminder } from '../journey'
 import { newlyReachedSteps } from '../realSteps'
 
@@ -93,10 +95,33 @@ describe('the real Étapes', () => {
 
 describe('the lamp of the reminder', () => {
   it('waits while today is not read, and holds once it is', () => {
-    expect(lampForReminder(docs, TODAY)).toEqual({ held: false, waiting: true })
+    expect(lampForReminder(docs, TODAY)).toEqual({ held: false, waiting: true, catchUp: 0 })
     const read = [
       { ...docs[0], chapters: { ...docs[0].chapters, '43-2': { [TODAY]: true as const } } },
     ]
-    expect(lampForReminder(read, TODAY)).toEqual({ held: true, waiting: false })
+    expect(lampForReminder(read, TODAY)).toEqual({ held: true, waiting: false, catchUp: 0 })
+  })
+
+  it('keeps the reminder of a lit lamp that still owes a missed day', () => {
+    const owing = [
+      {
+        days: {},
+        chapters: {
+          '43-1': { [addDays(TODAY, -2)]: true as const },
+          '43-2': { [TODAY]: true as const },
+        },
+      },
+    ]
+    expect(lampForReminder(owing, TODAY)).toEqual({ held: false, waiting: false, catchUp: 1 })
+  })
+})
+
+describe('the Read badge', () => {
+  it('counts only the chapters of the 66 books', () => {
+    const family = readFamily({
+      '1-1': { first: TODAY, last: TODAY, count: 1 },
+      '67-1': { first: TODAY, last: TODAY, count: 1 },
+    })
+    expect(family.count).toBe(1)
   })
 })
