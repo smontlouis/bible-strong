@@ -11,6 +11,7 @@ import Text from '~common/ui/Text'
 import { getEntityCardView, type CardLanguage } from '~features/entity-cards/cardCatalog'
 import { getCardAlbum, getFanCards } from '~features/entity-cards/cardCollection'
 import { CardFan } from '~features/entity-cards/CardFan'
+import { useCardCollectionEnabled } from '~features/entity-cards/useCardCollectionEnabled'
 import { useCardCatalog } from '~features/lexique/entityCardManifest'
 import { useEntityPortraitCatalog } from '~features/lexique/entityPortraitManifest'
 import { colorWithOpacity } from '~themes/colorValues'
@@ -205,6 +206,7 @@ const JourneyHome = ({ journey }: { journey: Journey }) => {
   const badges = journey.families.filter(family => family.reached.length).length
   const latest = latestBadges(journey.families, 3)
   const cards = useLatestCards()
+  const cardsEnabled = useCardCollectionEnabled()
   // Two words under the days, only when today asks something: a day to catch up comes first.
   const todo = streak.catchUp.length
     ? t('journey.home.catchUp')
@@ -273,21 +275,24 @@ const JourneyHome = ({ journey }: { journey: Journey }) => {
         >
           <BadgeRow families={latest} />
         </Cell>
-        <ColumnSeparator />
-        <Cell
-          tab="cards"
-          accessibilityLabel={
-            cards
-              ? `${t('journey.tabs.cards')}, ${cards.found} / ${cards.total}`
-              : t('journey.tabs.cards')
-          }
-          picture={<CardFan cards={cards?.latest ?? []} cardWidth={20} />}
-        >
-          <Figure
-            value={cards ? `${number(cards.found)} / ${number(cards.total)}` : '–'}
-            word={t('journey.home.cardsWord')}
-          />
-        </Cell>
+        {/* Cards turned off in the settings: Badges takes the whole row. */}
+        {cardsEnabled && <ColumnSeparator />}
+        {cardsEnabled && (
+          <Cell
+            tab="cards"
+            accessibilityLabel={
+              cards
+                ? `${t('journey.tabs.cards')}, ${cards.found} / ${cards.total}`
+                : t('journey.tabs.cards')
+            }
+            picture={<CardFan cards={cards?.latest ?? []} cardWidth={20} />}
+          >
+            <Figure
+              value={cards ? `${number(cards.found)} / ${number(cards.total)}` : '–'}
+              word={t('journey.home.cardsWord')}
+            />
+          </Cell>
+        )}
       </HStack>
     </Card>
   )

@@ -2,9 +2,8 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions } from 'react-native'
-import { useDispatch, useSelector } from 'react-redux'
+import { useSelector } from 'react-redux'
 
-import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import Empty from '~common/Empty'
 import FiltersHeader, { type FiltersHeaderItem } from '~common/FiltersHeader'
 import Loading from '~common/Loading'
@@ -17,9 +16,7 @@ import Text from '~common/ui/Text'
 import { useCardCatalog } from '~features/lexique/entityCardManifest'
 import { useEntityPortraitCatalog } from '~features/lexique/entityPortraitManifest'
 import { buildPublicStrongEntityPath } from '~features/lexique/publicStrongRoutes'
-import { resetCards } from '~redux/modules/cards'
 import type { RootState } from '~redux/modules/reducer'
-import { setSettingsCardCollection } from '~redux/modules/user/settings'
 import { titleFontStyle } from '~themes/styleValues'
 import { useTheme } from '~themes/ThemeProvider'
 
@@ -37,6 +34,7 @@ import {
 } from './cardCollection'
 import { CardSpotlight } from './CardSpotlight'
 import { isCardCollected } from './chapterCards'
+import { useCardAlbumActions } from './useCardAlbumActions'
 
 const GUTTER = 20
 const GAP = 10
@@ -60,7 +58,7 @@ const rowsOf = <Item,>(items: Item[], size: number) =>
  * A collected card opens large. Its menu sorts the album by the cards found last, turns the
  * cards off, or empties the collection to find them all again.
  * Embedded as the « Cartes » tab of « Mon parcours », the page's header gives way to the tab's:
- * the album keeps its filter button and its menu above the cards.
+ * the album keeps its filter button above the cards, its menu's actions joining the tab's menu.
  */
 const CardCollectionScreen = ({
   embedded = false,
@@ -73,8 +71,6 @@ const CardCollectionScreen = ({
   const { t, i18n } = useTranslation()
   const theme = useTheme()
   const router = useRouter()
-  const dispatch = useDispatch()
-  const confirm = useConfirmDialog()
   const { width: windowWidth } = useWindowDimensions()
   const language: CardLanguage = i18n.language.startsWith('fr') ? 'fr' : 'en'
   const catalog = useCardCatalog()
@@ -115,31 +111,7 @@ const CardCollectionScreen = ({
         })
       : undefined
 
-  // The cards the reader found, God's held from the start left aside: what a reset takes away.
-  const collectedCount = Object.keys(collected).length
-
-  const turnOff = async () => {
-    const confirmed = await confirm({
-      title: t('collection.disableTitle'),
-      message: t('collection.disableMessage'),
-      confirmLabel: t('collection.disableConfirm'),
-      cancelLabel: t('Annuler'),
-    })
-    if (!confirmed) return
-    dispatch(setSettingsCardCollection(false))
-    router.back()
-  }
-
-  const reset = async () => {
-    const confirmed = await confirm({
-      title: t('collection.resetTitle'),
-      message: t('collection.resetMessage', { count: collectedCount }),
-      confirmLabel: t('collection.resetConfirm'),
-      cancelLabel: t('Annuler'),
-      destructive: true,
-    })
-    if (confirmed) dispatch(resetCards())
-  }
+  const { turnOff, reset, collectedCount } = useCardAlbumActions()
 
   const resetFilters = () => {
     setFilter('all')
@@ -192,7 +164,7 @@ const CardCollectionScreen = ({
       onPressAction={({ nativeEvent }) => {
         switch (nativeEvent.event) {
           case 'disable':
-            void turnOff()
+            void turnOff(() => router.back())
             break
           case 'reset':
             void reset()
@@ -207,6 +179,7 @@ const CardCollectionScreen = ({
     </MenuView>
   )
 
+  // In « Mon parcours » the menu's actions join the page's own menu: one menu per page.
   const header = embedded ? (
     <HStack className="items-center justify-end">
       <FiltersHeader
@@ -215,7 +188,6 @@ const CardCollectionScreen = ({
         filters={filters}
         onReset={resetFilters}
       />
-      {menu}
     </HStack>
   ) : (
     <FiltersHeader

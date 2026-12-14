@@ -12,6 +12,8 @@ import { type MenuAction, MenuView } from '~common/ui/MenuView'
 import ScrollView from '~common/ui/ScrollView'
 import SegmentedControl from '~common/ui/SegmentedControl'
 import CardCollectionScreen from '~features/entity-cards/CardCollectionScreen'
+import { useCardAlbumActions } from '~features/entity-cards/useCardAlbumActions'
+import { useCardCollectionEnabled } from '~features/entity-cards/useCardCollectionEnabled'
 import { getBook } from '~helpers/bibleBookCatalog'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { clearActivityJournal } from '~redux/modules/activity'
@@ -132,6 +134,10 @@ const TRIAL_MANY: ReachedStep[] = [
 const JourneyMenu = () => {
   const { t } = useTranslation()
   const { journey, setScenario, cases, setCase, resetCases } = useJourney()
+  const router = useRouter()
+  // On Cartes, the album's own actions join this menu: one menu per page.
+  const onCards = usePathname().split('/').pop() === 'cards'
+  const album = useCardAlbumActions()
   const dispatch = useDispatch()
   const confirm = useConfirmDialog()
   const clear = async () => {
@@ -208,6 +214,17 @@ const JourneyMenu = () => {
       accessibilityLabel={t('journey.settings.menu')}
       actions={[
         ...devActions,
+        ...(onCards
+          ? ([
+              { id: 'cards-disable', title: t('collection.disable'), image: 'xmark.circle' },
+              {
+                id: 'cards-reset',
+                title: t('collection.reset'),
+                image: 'trash',
+                attributes: { destructive: true, disabled: album.collectedCount === 0 },
+              },
+            ] satisfies MenuAction[])
+          : []),
         {
           id: 'clear',
           title: t('journey.settings.clear'),
@@ -218,6 +235,9 @@ const JourneyMenu = () => {
       onPressAction={({ nativeEvent }) => {
         const event = nativeEvent.event
         if (event === 'clear') void clear()
+        else if (event === 'cards-disable')
+          void album.turnOff(() => router.replace(journeyTabPath('streak') as never))
+        else if (event === 'cards-reset') void album.reset()
         else if (event === 'announce-one') announceSteps(TRIAL_ONE)
         else if (event === 'announce-many') announceSteps(TRIAL_MANY)
         else if (event === 'cases-reset') resetCases()
@@ -246,6 +266,8 @@ const JourneyMenu = () => {
 export const JourneyTabsLayout = () => {
   const { t } = useTranslation()
   const router = useRouter()
+  // Cards turned off in the settings: the journey has no Cartes tab.
+  const cardsEnabled = useCardCollectionEnabled()
   // The address names the tab, except under a badge's page, pushed over the tabs: they keep the
   // one they showed (Étapes, the only way to a badge).
   const last = usePathname().split('/').pop()
@@ -257,7 +279,10 @@ export const JourneyTabsLayout = () => {
       <Header hasBackButton title={t('journey.title')} rightComponent={<JourneyMenu />} />
       <Box className="w-full max-w-[600px] self-center px-[20px] pt-[12px] pb-[8px]">
         <SegmentedControl<JourneyTab>
-          options={JOURNEY_TABS.map(value => ({ value, label: t(`journey.tabs.${value}`) }))}
+          options={JOURNEY_TABS.filter(value => value !== 'cards' || cardsEnabled).map(value => ({
+            value,
+            label: t(`journey.tabs.${value}`),
+          }))}
           value={tab}
           onChange={value => router.replace(journeyTabPath(value) as never)}
         />
@@ -310,11 +335,16 @@ export const JourneyStreakTab = () => {
   )
 }
 
-export const JourneyCardsTab = () => (
-  <Box className="flex-1 w-full max-w-[860px] self-center">
-    <CardCollectionScreen embedded collected={useJourneyCollectedCards()} />
-  </Box>
-)
+export const JourneyCardsTab = () => {
+  const collected = useJourneyCollectedCards()
+  // Cards turned off in the settings: an old link to the tab opens Série.
+  if (!useCardCollectionEnabled()) return <Redirect href={journeyTabPath('streak')} />
+  return (
+    <Box className="flex-1 w-full max-w-[860px] self-center">
+      <CardCollectionScreen embedded collected={collected} />
+    </Box>
+  )
+}
 
 /** The page of one badge, `/journey/steps/[family]`: an unknown badge leads to the badges. */
 export const JourneyStepScreen = () => {
