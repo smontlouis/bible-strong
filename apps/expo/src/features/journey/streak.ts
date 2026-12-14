@@ -152,11 +152,16 @@ export const computeStreak = (
         continue
       }
       states[missed] = 'missed'
-      for (const later of pending) states[later] = 'missed'
-      pending = []
       // What was read after the missed day still burns: the new lamp starts there.
       counted = counted.filter(day => day > missed)
       current = counted.length
+      // A later missed day stays open in the new lamp when a reading came before it; one with
+      // nothing read before it had no lamp to keep and is missed with the old one.
+      const firstLit = counted[0]
+      for (const later of pending) {
+        if (!firstLit || later < firstLit) states[later] = 'missed'
+      }
+      pending = pending.filter(later => firstLit && later > firstLit)
     }
 
     const day = days[date]
