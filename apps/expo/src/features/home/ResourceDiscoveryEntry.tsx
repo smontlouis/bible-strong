@@ -81,10 +81,11 @@ export default function ResourceDiscoveryEntry({
             key={JSON.stringify([original, title])}
             className="bs-home-discovery-fade min-w-0 items-start"
           >
+            {/* A title beside a picture (an event, a video) may run long: it wraps once. */}
             <Text
-              className="text-[20px] leading-[26px]"
+              className={renderMedia ? 'text-[17px] leading-[22px]' : 'text-[20px] leading-[26px]'}
               style={{ fontFamily: 'Literata Book' }}
-              numberOfLines={1}
+              numberOfLines={renderMedia ? 2 : 1}
             >
               {original ?? title}
             </Text>
