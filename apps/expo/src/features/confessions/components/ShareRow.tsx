@@ -97,16 +97,22 @@ const ShareRow = ({
 
 export default ShareRow
 
-/** A thin stacked bar of a doctrine's positions, the widest first, fading as they shrink. */
+const SHARE_METER_MIN_WIDTH = 12
+
+/** A stacked bar of a doctrine's positions, the widest first, fading as they shrink. */
 export const ShareMeter = ({ shares }: { shares: number[] }) => {
   const { colors } = useTheme()
   return (
-    <HStack className="h-[4px] rounded-full overflow-hidden gap-[2px] mt-[6px] bg-opacity5">
+    <HStack className="h-[8px] gap-[4px] mt-[8px]">
       {shares.map((share, index) => (
         <Box
           key={index}
+          className="rounded-full"
           style={{
-            flex: share,
+            // A small share stays visible: every segment keeps a minimum width.
+            flexGrow: share,
+            flexBasis: 0,
+            minWidth: SHARE_METER_MIN_WIDTH,
             backgroundColor: colorWithOpacity(colors.primary, Math.max(0.25, 1 - index * 0.25)),
           }}
         />
