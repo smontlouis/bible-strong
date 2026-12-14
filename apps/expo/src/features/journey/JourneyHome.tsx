@@ -15,6 +15,7 @@ import { useCardCollectionEnabled } from '~features/entity-cards/useCardCollecti
 import { useCardCatalog } from '~features/lexique/entityCardManifest'
 import { useEntityPortraitCatalog } from '~features/lexique/entityPortraitManifest'
 import { colorWithOpacity } from '~themes/colorValues'
+import { isDarkTheme } from '~themes/bibleBookColors'
 import { useTheme } from '~themes/ThemeProvider'
 
 import { HexBadge } from './HexBadge'
@@ -247,7 +248,15 @@ const JourneyHome = ({ journey }: { journey: Journey }) => {
           ]
             .filter(Boolean)
             .join(', ')}
-          picture={<LampSprite status={streak.status} size={PICTURE} rim={rim} />}
+          picture={
+            <LampSprite
+              status={streak.status}
+              size={PICTURE}
+              rim={rim}
+              glow={isDarkTheme(theme)}
+              dim={streak.catchUp.length > 0}
+            />
+          }
         >
           <Figure
             inline

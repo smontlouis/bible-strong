@@ -5,11 +5,13 @@ import { Pressable } from 'react-native'
 import Box from '~common/ui/Box'
 import ListSection, { ListRow } from '~common/ui/ListSection'
 import Text from '~common/ui/Text'
+import { isDarkTheme } from '~themes/bibleBookColors'
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 
 import JourneyHome from './JourneyHome'
 import { LampIcon } from './JourneyIcons'
+import LampSprite from './LampSprite'
 import { journeyTabPath, type JourneyTab } from './journeyRoutes'
 import { useJourney, useJourneyPrototypeEnabled } from './useJourney'
 
@@ -19,8 +21,8 @@ const useOpenJourney = () => {
 }
 
 /**
- * The lamp in the home header: lit once today is done, waiting in outline, grey once out, with
- * its days. It opens the series. Nothing else is said: no badge, no reminder.
+ * The lamp in the home header: the painted lamp of « Série » in its round, with its days and, on
+ * a dark theme, its glow. It opens the series. Nothing else is said: no badge, no reminder.
  */
 export const HomeJourneyLamp = ({ size = 44 }: { size?: number }) =>
   useJourneyPrototypeEnabled() ? <Lamp size={size} /> : null
@@ -31,6 +33,8 @@ const Lamp = ({ size }: { size: number }) => {
   const openJourney = useOpenJourney()
   const { journey } = useJourney()
   const { status, current } = journey.streak
+  const picture = size - 8
+  const rim = colorWithOpacity(theme.colors.default, 0.12) ?? theme.colors.border
   return (
     <Pressable
       accessibilityRole="button"
@@ -39,18 +43,25 @@ const Lamp = ({ size }: { size: number }) => {
       style={({ pressed }) => ({
         height: size,
         minWidth: size,
-        paddingHorizontal: current > 0 ? 10 : 0,
+        paddingLeft: current > 0 ? 4 : 0,
+        paddingRight: current > 0 ? 10 : 0,
         borderRadius: size / 2,
         borderCurve: 'continuous',
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 4,
+        gap: 6,
         backgroundColor: colorWithOpacity(theme.colors.default, 0.06),
         opacity: pressed ? 0.7 : 1,
       })}
     >
-      <LampIcon status={status} size={22} />
+      <LampSprite
+        status={status}
+        size={picture}
+        rim={rim}
+        glow={isDarkTheme(theme)}
+        dim={journey.streak.catchUp.length > 0}
+      />
       {current > 0 && (
         <Text
           className={`text-[15px] font-semibold ${status === 'lit' ? 'text-link' : 'text-grey'}`}
