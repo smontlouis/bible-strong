@@ -40,6 +40,7 @@ import {
   hexWidth,
 } from './hexGeometry'
 import type { BadgeMetal, BadgeRank, StepFamilyId } from './steps'
+import { useSkiaRedrawKey } from './useSkiaRedrawKey'
 
 /**
  * How strong the picture's foil is on a badge turned all the way: at full strength it would cover
@@ -82,6 +83,8 @@ export const HexBadgeFront = ({
   motion: CardMotion
 }) => {
   const theme = useTheme()
+  // Drawn again once the screen has arrived: see useSkiaRedrawKey.
+  const redrawKey = useSkiaRedrawKey()
   const unit = width / VIEW.width
   const height = VIEW.height * unit
   const art = BADGE_ART[family]
@@ -125,7 +128,7 @@ export const HexBadgeFront = ({
   const finish = rank?.metal
 
   return (
-    <Canvas style={{ width: width + 2 * pad, height: height + 2 * pad }}>
+    <Canvas key={redrawKey} style={{ width: width + 2 * pad, height: height + 2 * pad }}>
       <Group transform={turn} origin={center}>
         <Group transform={[{ translateX: pad }, { translateY: pad }, { scale: unit }]}>
           {/* The picture, in three depths, and the foil of the metal between them. */}
@@ -301,8 +304,14 @@ export const HexBadgeBackShine = ({
   const glare = useDerivedValue(() => motion.glare.get() * (rank ? 0.5 : 0.25))
   const frameFoil = useDerivedValue(() => motion.glare.get())
   const finish = rank?.metal
+  // Drawn again once the screen has arrived: see useSkiaRedrawKey.
+  const redrawKey = useSkiaRedrawKey()
   return (
-    <Canvas style={{ position: 'absolute', left: 0, top: 0, width, height }} pointerEvents="none">
+    <Canvas
+      key={redrawKey}
+      style={{ position: 'absolute', left: 0, top: 0, width, height }}
+      pointerEvents="none"
+    >
       <Group transform={[{ scale: unit }]}>
         {finish && (
           <Group clip={MARGIN_PATH} opacity={frameFoil}>
@@ -355,6 +364,8 @@ export const FoilRankName = ({
   motion: CardMotion
 }) => {
   const fonts = useCardFonts()
+  // Drawn again once the screen has arrived: see useSkiaRedrawKey.
+  const redrawKey = useSkiaRedrawKey()
   const colors = METAL_COLORS[metal]
   const positions = useDerivedValue(() => foilStops(motion.pointerX.get()))
   const paragraph = useMemo(() => {
@@ -382,6 +393,7 @@ export const FoilRankName = ({
   const height = paragraph ? paragraph.getHeight() : size * 1.3
   return (
     <Canvas
+      key={redrawKey}
       style={{ width: maxWidth, height }}
       pointerEvents="none"
       accessible

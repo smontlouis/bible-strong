@@ -11,6 +11,7 @@ import {
 
 import { LAMP_FPS, LAMP_FRAMES, LAMP_SHEETS } from './lampSprites'
 import type { LampStatus } from './streak'
+import { useSkiaRedrawKey } from './useSkiaRedrawKey'
 
 /**
  * The painted lamp of « Série » in a round with a thin rim. The UI thread steps through the
@@ -20,6 +21,8 @@ import type { LampStatus } from './streak'
 const LampSprite = ({ status, size, rim }: { status: LampStatus; size: number; rim: string }) => {
   const sheet = useImage(LAMP_SHEETS[status])
   const reduced = useReducedMotion()
+  // Drawn again once the screen has arrived: see useSkiaRedrawKey.
+  const redrawKey = useSkiaRedrawKey()
   const focused = useIsFocused()
   const [active, setActive] = useState(AppState.currentState === 'active')
   useEffect(() => {
@@ -44,7 +47,7 @@ const LampSprite = ({ status, size, rim }: { status: LampStatus; size: number; r
 
   return (
     <View style={{ width: size, height: size }}>
-      <Canvas style={{ width: size, height: size }}>
+      <Canvas key={redrawKey} style={{ width: size, height: size }}>
         <Group clip={rrect(rect(0, 0, size, size), radius, radius)}>
           <Image image={sheet} x={x} y={0} width={size * LAMP_FRAMES} height={size} fit="fill" />
         </Group>

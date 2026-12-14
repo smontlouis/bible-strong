@@ -4,6 +4,7 @@ import { PixelRatio, View } from 'react-native'
 import { useScreenReaderEnabled } from './BibleMapParts'
 import { baselineAt, useJourneyTypefaces } from './journeyFont'
 import { MONTH_LABEL_SIZE, type YearGridLayout } from './yearGridLayout'
+import { useSkiaRedrawKey } from './useSkiaRedrawKey'
 
 export type YearGridProps = {
   layout: YearGridLayout
@@ -32,6 +33,8 @@ const YearGrid = ({
   monthLabels,
 }: YearGridProps) => {
   const typefaces = useJourneyTypefaces()
+  // Drawn again once the screen has arrived: see useSkiaRedrawKey.
+  const redrawKey = useSkiaRedrawKey()
   const screenReader = useScreenReaderEnabled()
   const { width, height, cell } = layout
 
@@ -77,7 +80,7 @@ const YearGrid = ({
       accessible={!screenReader}
       accessibilityLabel={accessibilityLabel}
     >
-      <Canvas style={{ width, height }} pointerEvents="none">
+      <Canvas key={redrawKey} style={{ width, height }} pointerEvents="none">
         <Picture picture={picture} />
       </Canvas>
       {screenReader &&
