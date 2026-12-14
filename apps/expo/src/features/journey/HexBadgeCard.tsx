@@ -41,6 +41,10 @@ const HexBadgeBack = ({
   const rankInk = rank ? metal.light : 'rgba(244,238,223,0.55)'
   const inner = { width: hexWidth(INNER) * unit, height: 2 * INNER * unit }
   const frameId = useSvgId('hex-back-frame')
+  const lockedName = rankName(undefined, t)
+  // The size follows the length of the words (a bold letter is about 0.6 of its size wide), so
+  // « À débloquer » fits whole: the Web does not shrink a line, and a phone shrank it too little.
+  const lockedSize = Math.min(22, (inner.width * 0.8) / (lockedName.length * 0.6))
   const latest = family.reached[0]
   const dateWidth = inner.width * 0.62
   return (
@@ -90,12 +94,17 @@ const HexBadgeBack = ({
           </Box>
         ) : (
           <Text
-            className="text-[24px] font-bold text-center"
-            style={{ color: rankInk, marginTop: 4 * unit, width: inner.width * 0.8 }}
+            className="font-bold text-center"
+            style={{
+              color: rankInk,
+              marginTop: 4 * unit,
+              width: inner.width * 0.8,
+              fontSize: lockedSize,
+            }}
             numberOfLines={1}
             adjustsFontSizeToFit
           >
-            {rankName(rank, t)}
+            {lockedName}
           </Text>
         )}
         <Svg
