@@ -8,6 +8,7 @@ import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import { selectFontFamily } from '~redux/selectors/user'
 import { resolveFontFamily } from '~themes/styleValues'
+import { useTheme } from '~themes/ThemeProvider'
 import ConfessionsPage from './components/ConfessionsPage'
 import { Eyebrow, RowsCard, SectionTitle } from './components/Section'
 import ShareRow, { SHARE_ROW_TEXT_INSET } from './components/ShareRow'
@@ -22,6 +23,7 @@ export default function DoctrineScreen({ id }: { id: string }) {
   const router = useRouter()
   const content = useConfessions()
   const [viewpoint, setViewpoint] = useAtom(confessionsViewpointAtom)
+  const { colors } = useTheme()
   const readingFont = resolveFontFamily(useSelector(selectFontFamily))
   const doctrine = content?.doctrines.find(item => item.id === id)
   if (!content || !doctrine) return null
@@ -51,6 +53,33 @@ export default function DoctrineScreen({ id }: { id: string }) {
           <Text className="text-[13px] font-semibold text-grey">{t('confessions.common')}</Text>
           <Text className="text-[15px] leading-[22px]">{doctrine.common}</Text>
         </Card>
+      ) : null}
+
+      {content.debates[doctrine.id] ? (
+        <TouchableBox
+          onPress={() =>
+            router.push({ pathname: '/confessions-debate', params: { id: doctrine.id } })
+          }
+          accessibilityRole="link"
+          accessibilityLabel={t('confessions.understand')}
+          className="mt-[10px]"
+        >
+          <Card
+            className="flex-row items-center px-[16px] py-[14px] gap-[12px]"
+            style={{ backgroundColor: colors.primary }}
+          >
+            <Box
+              className="w-[28px] h-[28px] rounded-full items-center justify-center"
+              style={{ backgroundColor: 'rgba(255,255,255,0.2)' }}
+            >
+              <FeatherIcon name="book-open" size={14} color="white" />
+            </Box>
+            <Text className="flex-1 text-[16px] font-semibold text-white">
+              {t('confessions.understand')}
+            </Text>
+            <FeatherIcon name="chevron-right" size={18} color="white" />
+          </Card>
+        </TouchableBox>
       ) : null}
 
       <SectionTitle>{t('confessions.viewFrom')}</SectionTitle>
@@ -129,27 +158,6 @@ export default function DoctrineScreen({ id }: { id: string }) {
         })}
       </RowsCard>
 
-      {content.debates[doctrine.id] ? (
-        <TouchableBox
-          onPress={() =>
-            router.push({ pathname: '/confessions-debate', params: { id: doctrine.id } })
-          }
-          accessibilityLabel={t('confessions.understand')}
-          className="mt-[24px]"
-        >
-          <Card className="flex-row items-center p-[16px] gap-[12px]">
-            <VStack className="flex-1 gap-[2px]">
-              <Text className="text-[16px] font-semibold text-link">
-                {t('confessions.understand')}
-              </Text>
-              <Text className="text-[13px] leading-[18px] text-grey">
-                {t('confessions.understandDetail')}
-              </Text>
-            </VStack>
-            <FeatherIcon name="chevron-right" size={18} color="grey" />
-          </Card>
-        </TouchableBox>
-      ) : null}
       <Box className="h-[24px]" />
     </ConfessionsPage>
   )
