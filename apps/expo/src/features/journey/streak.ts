@@ -5,8 +5,9 @@ import type { ActivityDay } from './activity'
  * recomputed from it every time, so two devices always agree and nothing about it is stored.
  *
  * - A day counts once one thing is done: a chapter read or heard, the meditation, a plan day.
- * - A missed day can be caught up during the 2 days after it, by reading one more chapter per
- *   missed day.
+ * - A missed day can be caught up during the 2 days after it, by one more thing per missed day:
+ *   a chapter, the meditation or a plan day (the journal keeps one meditation and one plan day
+ *   per day, chapters are counted).
  * - Each week the lamp burns earns an oil reserve, 2 at most. A reserve covers on its own a
  *   missed day that was not caught up, once its window has passed. Reserves are never bought.
  * - No rest day. When the lamp goes out, nothing is lost but the current count: the record and
@@ -16,7 +17,7 @@ import type { ActivityDay } from './activity'
 export type DayState =
   /** Something was done that day. */
   | 'read'
-  /** Missed, then caught up by an extra chapter on a later day. */
+  /** Missed, then caught up by one more thing done on a later day. */
   | 'caught'
   /** Missed, covered by an oil reserve. */
   | 'reserve'
@@ -85,6 +86,12 @@ export const journeyDate = (now: Date = new Date()) => {
 
 const isActive = (day: ActivityDay | undefined) =>
   !!day && (day.kinds.length > 0 || day.chapters > 0)
+
+/** How many things a day holds: its chapters, plus the meditation and a plan day. */
+const gestures = (day: ActivityDay) =>
+  Math.max(day.chapters, day.kinds.includes('read') || day.kinds.includes('audio') ? 1 : 0) +
+  (day.kinds.includes('meditation') ? 1 : 0) +
+  (day.kinds.includes('plan') ? 1 : 0)
 
 export const computeStreak = (
   days: Record<string, ActivityDay>,
@@ -156,8 +163,8 @@ export const computeStreak = (
     if (isActive(day)) {
       states[date] = 'read'
       count(date)
-      // One more chapter catches up one missed day, the oldest first.
-      let extra = Math.max(day.chapters, 1) - 1
+      // One more thing (chapter, meditation, plan day) catches up one missed day, oldest first.
+      let extra = Math.max(gestures(day), 1) - 1
       while (extra > 0 && pending.length) {
         const missed = pending.shift() as string
         states[missed] = 'caught'

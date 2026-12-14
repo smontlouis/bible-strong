@@ -35,6 +35,32 @@ describe('computeStreak', () => {
     expect(streak.catchUp).toEqual([])
   })
 
+  it('catches up a missed day with the meditation or a plan day done on top of a chapter', () => {
+    const days = pattern(1, 1, '.', 1, '.')
+    days[TODAY] = { kinds: ['read', 'meditation'], chapters: 1 }
+    const streak = computeStreak(days, TODAY)
+    expect(streak.states[addDays(TODAY, -1)]).toBe('read')
+    expect(streak.states[addDays(TODAY, -2)]).toBe('caught')
+    expect(streak.catchUp).toEqual([])
+  })
+
+  it('catches up two missed days with a chapter, the meditation and a plan day', () => {
+    const days = pattern(1, 1, '.', '.', '.')
+    days[TODAY] = { kinds: ['read', 'meditation', 'plan'], chapters: 1 }
+    const streak = computeStreak(days, TODAY)
+    expect(streak.states[addDays(TODAY, -1)]).toBe('caught')
+    expect(streak.states[addDays(TODAY, -2)]).toBe('caught')
+    expect(streak.current).toBe(5)
+  })
+
+  it('does not catch up with the meditation alone', () => {
+    const days = pattern(1, 1, '.', '.')
+    days[TODAY] = { kinds: ['meditation'], chapters: 0 }
+    const streak = computeStreak(days, TODAY)
+    expect(streak.states[addDays(TODAY, -1)]).toBe('pending')
+    expect(streak.catchUp).toHaveLength(1)
+  })
+
   it('keeps a missed day open to catch up until its window passes', () => {
     const streak = computeStreak(pattern(1, 1, '.', '.'), TODAY)
     expect(streak.status).toBe('waiting')
