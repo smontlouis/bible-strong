@@ -128,7 +128,8 @@ const StepToast = ({ announcement }: { announcement: StepAnnouncement }) => {
     )
   }
   const open = () => {
-    router.push(journeyStepPath(family))
+    // From anywhere in the app: the tabs come under the badge's page, so Back leads to them.
+    router.push(journeyStepPath(family), { withAnchor: true })
     leave()
   }
 
