@@ -13,6 +13,7 @@ import ConfessionsPage from './components/ConfessionsPage'
 import { Eyebrow, Note, RowsCard, SectionTitle } from './components/Section'
 import ShareRow, { SHARE_ROW_TEXT_INSET } from './components/ShareRow'
 import TraditionChips from './components/TraditionChips'
+import TraditionPicker from './components/TraditionPicker'
 import TraditionTags from './components/TraditionTags'
 import { rankPositions } from './confessionsLogic'
 import { confessionsViewpointAtom, useConfessions } from './useConfessions'
@@ -177,15 +178,14 @@ export default function DebateScreen({ id }: { id: string }) {
                   {debate.voices.intro}
                 </Text>
               ) : null}
-              <TraditionChips
+              <TraditionPicker
+                label={t('confessions.tradition')}
+                traditions={debate.voices.items.flatMap(
+                  item =>
+                    content.traditions.find(tradition => tradition.id === item.tradition) ?? []
+                )}
                 value={voice}
                 onChange={id => id && setVoice(id)}
-                options={debate.voices.items.map(item => ({
-                  id: item.tradition,
-                  label:
-                    content.traditions.find(tradition => tradition.id === item.tradition)?.name ??
-                    item.tradition,
-                }))}
               />
               {selectedVoice ? (
                 <Box className="mt-[12px]">

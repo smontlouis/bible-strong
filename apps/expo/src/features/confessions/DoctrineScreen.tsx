@@ -12,7 +12,7 @@ import { useTheme } from '~themes/ThemeProvider'
 import ConfessionsPage from './components/ConfessionsPage'
 import { Eyebrow, RowsCard, SectionTitle } from './components/Section'
 import ShareRow, { SHARE_ROW_TEXT_INSET } from './components/ShareRow'
-import TraditionChips from './components/TraditionChips'
+import TraditionPicker from './components/TraditionPicker'
 import TraditionTags from './components/TraditionTags'
 import { formatShare, positionOf, positionShare, rankPositions } from './confessionsLogic'
 import { confessionsViewpointAtom, useConfessions } from './useConfessions'
@@ -82,15 +82,15 @@ export default function DoctrineScreen({ id }: { id: string }) {
         </TouchableBox>
       ) : null}
 
-      <SectionTitle>{t('confessions.viewFrom')}</SectionTitle>
-      <TraditionChips
-        value={viewpoint}
-        onChange={setViewpoint}
-        options={[
-          { id: null, label: t('confessions.none') },
-          ...content.traditions.map(item => ({ id: item.id, label: item.name })),
-        ]}
-      />
+      <Box className="mt-[24px]">
+        <TraditionPicker
+          label={t('confessions.viewFrom')}
+          traditions={content.traditions}
+          value={viewpoint}
+          onChange={setViewpoint}
+          allowNone
+        />
+      </Box>
 
       {tradition ? (
         <Card className="mt-[14px] p-[16px] gap-[4px]">
