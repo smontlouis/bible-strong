@@ -5,6 +5,7 @@ import { useDispatch } from 'react-redux'
 
 import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import Header from '~common/Header'
+import Loading from '~common/Loading'
 import Box from '~common/ui/Box'
 import Container from '~common/ui/Container'
 import { FeatherIcon } from '~common/ui/Icon'
@@ -55,8 +56,16 @@ import { useJourney, useJourneyCollectedCards, useJourneyRouteAccess } from './u
 /** The pages of « Mon parcours », once Remote Config lets this reader in: blank while it answers. */
 export const JourneyLayout = () => {
   const theme = useTheme()
+  const { t } = useTranslation()
   const access = useJourneyRouteAccess()
-  if (access === 'pending') return <Box className="flex-1 bg-canvas" />
+  // A link opened at a cold start waits for Remote Config: the page says so, and Back leaves it.
+  if (access === 'pending')
+    return (
+      <Container className="bg-canvas">
+        <Header hasBackButton title={t('journey.title')} />
+        <Loading />
+      </Container>
+    )
   if (access === 'closed') return <Redirect href="/" />
   return (
     <Stack
