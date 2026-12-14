@@ -1,11 +1,16 @@
 import ContactDeveloperSheet from './ContactDeveloperSheet'
 import { useJourneyPrototypeSwitch } from '~features/journey/useJourney'
+import {
+  HOME_HEADER_VARIANT_LABELS,
+  homeHeaderVariantAtom,
+  nextHomeHeaderVariant,
+} from '~features/home/homeHeaderVariant'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 import { resolveUniverseColors } from '~themes/universeColors'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { useStoreReviewing } from '~helpers/storeReviewing'
 import { Image } from 'expo-image'
-import { useAtomValue } from 'jotai/react'
+import { useAtom, useAtomValue } from 'jotai/react'
 import { premiumStatusAtom } from '~features/premium/premiumStatus'
 import { usePremiumVisible } from '~features/premium/premiumVisibility'
 import BetaChip from '~features/study-assistant/BetaChip'
@@ -100,6 +105,7 @@ type MoreProps = {
 export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
   const router = useRouter()
   const [journeyPrototype, setJourneyPrototype] = useJourneyPrototypeSwitch()
+  const [homeHeaderVariant, setHomeHeaderVariant] = useAtom(homeHeaderVariantAtom)
   const { isLogged, user, logout } = useLogin()
   const theme = useTheme()
   const bottomInset = usePageBottomInset()
@@ -453,6 +459,13 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
                   ? 'Mon parcours : entrées affichées (accueil, profil, chapitres)'
                   : 'Mon parcours : entrées masquées'
               }
+              hasChevron={false}
+            />
+            <ListRow
+              onPress={() => setHomeHeaderVariant(nextHomeHeaderVariant(homeHeaderVariant))}
+              icon={<FeatherIcon name="layout" size={18} color="primary" />}
+              iconTint="primary"
+              label={`En-tête de l'accueil : ${HOME_HEADER_VARIANT_LABELS[homeHeaderVariant]}`}
               hasChevron={false}
             />
             <ListRow
