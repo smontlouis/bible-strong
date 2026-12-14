@@ -117,14 +117,17 @@ const Figure = ({
   )
 }
 
-/** The badges last reached, as wide as their quarter lets them. */
+/**
+ * The badges last reached, as wide as their quarter lets them. Their row keeps the other cells'
+ * picture height, the badges spilling over the padding, so the two rows of the card stay equal.
+ */
 const BadgeRow = ({ families }: { families: StepFamily[] }) => {
   const [width, setWidth] = useState(0)
   const size = width ? Math.floor((width - BADGE_GAP * (families.length - 1)) / families.length) : 0
   return (
     <HStack
       className="items-center"
-      style={{ gap: BADGE_GAP, minHeight: PICTURE }}
+      style={{ gap: BADGE_GAP, height: PICTURE, overflow: 'visible' }}
       onLayout={event => setWidth(event.nativeEvent.layout.width)}
     >
       {size > 0 &&
