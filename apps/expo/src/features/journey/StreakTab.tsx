@@ -156,7 +156,7 @@ export const StreakSummary = ({
           )
         })}
       </HStack>
-      {!!message && <Text className="text-[14px] leading-[19px]">{message}</Text>}
+      {!!message && <Text className="text-[14px] leading-[19px] text-center">{message}</Text>}
     </>
   )
 }

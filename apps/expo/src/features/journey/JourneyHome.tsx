@@ -76,10 +76,23 @@ const ColumnSeparator = () => (
 )
 
 /** A figure and, under it or beside it, the word that says what it counts. */
-const Figure = ({ value, word, inline }: { value: string; word?: string; inline?: boolean }) => {
+const Figure = ({
+  value,
+  word,
+  inline,
+  small,
+}: {
+  value: string
+  word?: string
+  inline?: boolean
+  /** A word in place of a number (« À rallumer »), a size below the figures. */
+  small?: boolean
+}) => {
   const figure = (
     <Text
-      className="text-[20px] leading-[24px] font-bold"
+      className={
+        small ? 'text-[18px] leading-[24px] font-bold' : 'text-[20px] leading-[24px] font-bold'
+      }
       style={{ fontVariant: ['tabular-nums'] }}
     >
       {value}
@@ -236,6 +249,7 @@ const JourneyHome = ({ journey }: { journey: Journey }) => {
           <Figure
             inline
             value={out ? outLabel : number(streak.current)}
+            small={out}
             word={out ? undefined : t('journey.home.days', { count: streak.current })}
           />
           {todo ? (
