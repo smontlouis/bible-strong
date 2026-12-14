@@ -88,7 +88,7 @@ const HomeHeader = () => {
 
   return (
     <Box
-      className="gap-[10px] px-[20px]"
+      className="gap-[4px] px-[20px]"
       style={{ paddingTop: sidebarButtonClearance }}
       dataSet={windowDragRegion(workspaceHeaderInset)}
     >
