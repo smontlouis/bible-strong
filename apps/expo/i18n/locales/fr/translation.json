@@ -3789,5 +3789,6 @@
   "journey.prototype.cases.cardsValues.none": "Aucune",
   "journey.prototype.cases.cardsValues.few": "Quelques-unes",
   "journey.prototype.cases.cardsValues.many": "Beaucoup",
-  "journey.prototype.cases.cardsValues.all": "Toutes"
+  "journey.prototype.cases.cardsValues.all": "Toutes",
+  "journey.home.unlit": "À allumer"
 }

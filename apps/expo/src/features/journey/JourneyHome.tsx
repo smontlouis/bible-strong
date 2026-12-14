@@ -212,6 +212,8 @@ const JourneyHome = ({ journey }: { journey: Journey }) => {
       ? t('journey.home.readToday')
       : undefined
   const out = streak.status === 'out'
+  // A lamp never lit is waiting to be lit, not out: « Éteinte » only once there was a record.
+  const outLabel = streak.record > 0 ? t('journey.home.out') : t('journey.home.unlit')
   const number = (value: number) => value.toLocaleString(i18n.language)
   const total = number(BIBLE_CHAPTERS)
 
@@ -222,7 +224,7 @@ const JourneyHome = ({ journey }: { journey: Journey }) => {
           tab="streak"
           accessibilityLabel={[
             t('journey.tabs.streak'),
-            out ? t('journey.home.out') : t('journey.streak.days', { count: streak.current }),
+            out ? outLabel : t('journey.streak.days', { count: streak.current }),
             todo,
           ]
             .filter(Boolean)
@@ -231,7 +233,7 @@ const JourneyHome = ({ journey }: { journey: Journey }) => {
         >
           <Figure
             inline
-            value={out ? t('journey.home.out') : number(streak.current)}
+            value={out ? outLabel : number(streak.current)}
             word={out ? undefined : t('journey.home.days', { count: streak.current })}
           />
           {todo ? (

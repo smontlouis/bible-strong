@@ -3761,5 +3761,6 @@
   "journey.prototype.cases.cardsValues.none": "None",
   "journey.prototype.cases.cardsValues.few": "A few",
   "journey.prototype.cases.cardsValues.many": "Many",
-  "journey.prototype.cases.cardsValues.all": "All"
+  "journey.prototype.cases.cardsValues.all": "All",
+  "journey.home.unlit": "To light"
 }

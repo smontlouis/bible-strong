@@ -58,6 +58,7 @@ const COLLECT_CARD = 'cards/collectCard'
 const ADD_HIGHLIGHT = 'user/ADD_HIGHLIGHT'
 const ADD_NOTE = 'user/ADD_NOTE'
 const CREATE_STUDY = 'user/CREATE_STUDY'
+const UPDATE_STUDY = 'user/UPDATE_STUDY'
 /** A sign-in, a sign-out, a backup restored or a file imported: the data is someone else's now. */
 const RESETS = ['user/onUserLoginSuccess', 'user/onUserLogout', 'user/importData', CLEAR_JOURNAL]
 
@@ -81,6 +82,11 @@ export const familiesRaisedBy = (action: StoreAction): StepFamilyId[] | 'reset' 
       return ['annotate']
     case CREATE_STUDY:
       return ['build']
+    case UPDATE_STUDY:
+      // Studies are created by their first update, the one that carries their creation date.
+      return (action.payload as { created_at?: number } | undefined)?.created_at
+        ? ['build']
+        : undefined
     case COLLECT_CARD:
       return ['meet']
   }

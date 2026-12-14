@@ -116,6 +116,13 @@ describe('familiesRaisedBy', () => {
       familiesRaisedBy({ type: 'activity/recordActivity', payload: { kind: 'plan' } })
     ).toEqual(['persevere'])
     expect(familiesRaisedBy({ type: 'user/ADD_HIGHLIGHT', payload: {} })).toEqual(['keep'])
+    // A study is created by its first update, which carries its creation date; later ones raise nothing.
+    expect(
+      familiesRaisedBy({ type: 'user/UPDATE_STUDY', payload: { id: 's', created_at: 1 } })
+    ).toEqual(['build'])
+    expect(
+      familiesRaisedBy({ type: 'user/UPDATE_STUDY', payload: { id: 's', title: 'T' } })
+    ).toBeUndefined()
     expect(
       familiesRaisedBy({ type: 'cards/collectCard', payload: { id: 'a', collectedAt: 1 } })
     ).toEqual(['meet'])
