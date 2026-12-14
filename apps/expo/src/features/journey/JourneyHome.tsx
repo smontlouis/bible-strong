@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, useWindowDimensions } from 'react-native'
 import { useSelector } from 'react-redux'
+import Svg, { Circle } from 'react-native-svg'
 
 import Box, { HStack, VStack } from '~common/ui/Box'
 import Card from '~common/ui/Card'
@@ -14,58 +15,115 @@ import { CardFan } from '~features/entity-cards/CardFan'
 import { useCardCatalog } from '~features/lexique/entityCardManifest'
 import { useEntityPortraitCatalog } from '~features/lexique/entityPortraitManifest'
 import type { RootState } from '~redux/modules/reducer'
+import { colorWithOpacity } from '~themes/colorValues'
+import { useTheme } from '~themes/ThemeProvider'
 
-import { BibleSummary, bibleProgress, useBibleMapColors } from './BibleMapTab'
 import { HexBadge } from './HexBadge'
 import type { Journey } from './journey'
 import { journeyTabPath, type JourneyTab } from './journeyRoutes'
-import { familyRank, type StepFamily } from './steps'
-import { StreakSummary } from './StreakTab'
+import LampSprite from './LampSprite'
+import { BIBLE_CHAPTERS, familyRank, type StepFamily } from './steps'
 
 /** The home's column, as wide as a phone on a larger screen, and its margins. */
 const CONTENT_MAX = 600
 const PADDING = 20
-const TILE_PADDING = 16
+const TILE_PADDING = 14
 const GAP = 12
 
 /**
- * One tile of the home: its name and a chevron over a summary of its page, the whole tile a button
- * that opens the page over the home.
+ * One square tile of the home: the page's name and a chevron, one picture, and under it at most one
+ * figure. The whole tile opens the page over the home.
  */
 const Tile = ({
   tab,
-  label,
-  children,
-  style,
+  size,
+  accessibilityLabel,
+  picture,
+  figure,
 }: {
   tab: JourneyTab
-  label: string
-  children: ReactNode
-  style?: object
+  size: number
+  accessibilityLabel: string
+  picture: ReactNode
+  figure?: ReactNode
 }) => {
   const { t } = useTranslation()
   const router = useRouter()
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       onPress={() => router.push(journeyTabPath(tab) as never)}
-      style={({ pressed }) => [{ opacity: pressed ? 0.75 : 1 }, style]}
+      style={({ pressed }) => ({ width: size, height: size, opacity: pressed ? 0.75 : 1 })}
     >
-      <Card className="flex-1 gap-[14px]" style={{ padding: TILE_PADDING }}>
+      <Card className="flex-1" style={{ padding: TILE_PADDING }}>
         <HStack className="items-center justify-between">
-          <Text className="text-[16px] font-semibold">{t(`journey.tabs.${tab}`)}</Text>
-          <FeatherIcon name="chevron-right" size={18} color="grey" />
+          <Text className="text-[15px] font-semibold">{t(`journey.tabs.${tab}`)}</Text>
+          <FeatherIcon name="chevron-right" size={16} color="grey" />
         </HStack>
-        {children}
+        <Box className="flex-1 items-center justify-center">{picture}</Box>
+        {figure}
       </Card>
     </Pressable>
   )
 }
 
+/** A big figure and the word that says what it counts, on one line. */
+const Figure = ({ value, word }: { value: string; word?: string }) => (
+  <HStack className="items-baseline gap-[5px]">
+    <Text
+      className="text-[24px] leading-[28px] font-bold"
+      style={{ fontVariant: ['tabular-nums'] }}
+    >
+      {value}
+    </Text>
+    {!!word && <Text className="text-[14px] text-grey">{word}</Text>}
+  </HStack>
+)
+
+/** A ring filled to the share of the Bible read, the share written inside. */
+const Ring = ({ share, size }: { share: number; size: number }) => {
+  const theme = useTheme()
+  const { i18n } = useTranslation()
+  const stroke = Math.round(size / 9)
+  const radius = (size - stroke) / 2
+  const length = 2 * Math.PI * radius
+  return (
+    <Box style={{ width: size, height: size }} className="items-center justify-center">
+      <Svg width={size} height={size} style={{ position: 'absolute' }}>
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke={colorWithOpacity(theme.colors.default, 0.08) ?? theme.colors.border}
+          strokeWidth={stroke}
+          fill="none"
+        />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke={theme.colors.primary}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={`${length * share} ${length}`}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          fill="none"
+        />
+      </Svg>
+      <Text
+        className="text-[15px] font-bold text-primary"
+        style={{ fontVariant: ['tabular-nums'] }}
+      >
+        {`${Math.floor(share * 100).toLocaleString(i18n.language)} %`}
+      </Text>
+    </Box>
+  )
+}
+
 /**
  * The badges last reached, newest first, one per badge at its present rank; before any, the first
- * badges still locked, each showing how near its first level is.
+ * badges still locked.
  */
 const latestBadges = (families: StepFamily[], count: number) => {
   const reached = families
@@ -82,67 +140,102 @@ const useLatestCards = () => {
   const catalog = useCardCatalog()
   const portraits = useEntityPortraitCatalog()
   const collected = useSelector((state: RootState) => state.cards.collected)
-  return useMemo(() => {
-    if (!catalog || !portraits) return undefined
-    const album = getCardAlbum(catalog, collected, language)
-    const latest = getFanCards(catalog, collected).flatMap(card => {
-      const view = getEntityCardView(card, catalog, portraits, language, {
-        portrait: 'w256',
-        backdrop: 'w384',
-      })
-      return view ? [view] : []
+  if (!catalog || !portraits) return undefined
+  const album = getCardAlbum(catalog, collected, language)
+  const latest = getFanCards(catalog, collected).flatMap(card => {
+    const view = getEntityCardView(card, catalog, portraits, language, {
+      portrait: 'w256',
+      backdrop: 'w384',
     })
-    return { latest, found: album.found, total: album.total }
-  }, [catalog, portraits, collected, language])
+    return view ? [view] : []
+  })
+  return { latest, found: album.found, total: album.total }
 }
 
 /**
- * The home of « Mon parcours »: the lamp and its week across the top, the chapters read under it,
- * then the last badges and the last cards side by side. Each tile opens its page.
+ * The home of « Mon parcours »: four square tiles, a summary of each page that makes the reader
+ * want to open it, the detail in the page. Série says, in two words, when today asks something.
  */
 const JourneyHome = ({ journey }: { journey: Journey }) => {
   const { t, i18n } = useTranslation()
+  const theme = useTheme()
   const window = useWindowDimensions()
-  const colors = useBibleMapColors()
   const [measured, setMeasured] = useState<number>()
   const width = measured ?? Math.min(window.width, CONTENT_MAX) - 2 * PADDING
-  const half = (width - GAP) / 2
-  const progress = useMemo(() => bibleProgress(journey.chapters), [journey.chapters])
+  const tile = Math.floor((width - GAP) / 2)
+  const picture = tile - 2 * TILE_PADDING - 58
+  const { streak } = journey
+  const rim = colorWithOpacity(theme.colors.default, 0.12) ?? theme.colors.border
+  const read = Object.keys(journey.chapters).length
   const badges = latestBadges(journey.families, 4)
-  const levels = journey.families.reduce((sum, family) => sum + family.reached.length, 0)
   const cards = useLatestCards()
-  const badgeSize = Math.floor((half - 2 * TILE_PADDING - 8) / 2)
+  // Two words under the days, only when today asks something: a day to catch up comes first.
+  const todo = streak.catchUp.length
+    ? t('journey.home.catchUp')
+    : streak.status === 'waiting'
+      ? t('journey.home.readToday')
+      : undefined
+  const days =
+    streak.status === 'out'
+      ? t('journey.home.out')
+      : t('journey.streak.days', { count: streak.current })
+  const badgeSize = Math.floor((picture - 4) / 2) + 6
 
   return (
     <VStack
-      className="gap-[12px]"
+      style={{ gap: GAP }}
       onLayout={event => {
         const next = Math.round(event.nativeEvent.layout.width)
         if (next !== measured) setMeasured(next)
       }}
     >
-      <Tile tab="streak" label={t('journey.tabs.streak')}>
-        <VStack className="gap-[16px]">
-          <StreakSummary journey={journey} lampSize={72} />
-        </VStack>
-      </Tile>
-
-      <Tile tab="bible" label={t('journey.tabs.bible')}>
-        <Box>
-          <BibleSummary
-            read={progress.read}
-            shares={progress.shares}
-            finished={progress.finished}
-            width={width - 2 * TILE_PADDING}
-            colors={colors}
-          />
-        </Box>
-      </Tile>
-
       <HStack style={{ gap: GAP }}>
-        <Tile tab="steps" label={t('journey.tabs.steps')} style={{ width: half }}>
-          <VStack className="gap-[10px]">
-            <HStack className="flex-wrap justify-between" style={{ rowGap: 6 }}>
+        <Tile
+          tab="streak"
+          size={tile}
+          accessibilityLabel={[t('journey.tabs.streak'), days, todo].filter(Boolean).join(', ')}
+          picture={<LampSprite status={streak.status} size={picture} rim={rim} />}
+          figure={
+            <VStack>
+              <Figure value={days} />
+              {todo ? (
+                <Text
+                  className="text-[13px] font-semibold"
+                  style={{
+                    color: streak.catchUp.length ? theme.colors.quart : theme.colors.primary,
+                  }}
+                >
+                  {todo}
+                </Text>
+              ) : null}
+            </VStack>
+          }
+        />
+        <Tile
+          tab="bible"
+          size={tile}
+          accessibilityLabel={`${t('journey.tabs.bible')}, ${t('journey.home.chapters', {
+            count: read,
+            total: BIBLE_CHAPTERS.toLocaleString(i18n.language),
+          })}`}
+          picture={<Ring share={Math.min(1, read / BIBLE_CHAPTERS)} size={picture} />}
+          figure={
+            <Figure
+              value={read.toLocaleString(i18n.language)}
+              word={t('journey.home.ofTotal', {
+                total: BIBLE_CHAPTERS.toLocaleString(i18n.language),
+              })}
+            />
+          }
+        />
+      </HStack>
+      <HStack style={{ gap: GAP }}>
+        <Tile
+          tab="steps"
+          size={tile}
+          accessibilityLabel={t('journey.tabs.steps')}
+          picture={
+            <HStack className="flex-wrap justify-center" style={{ width: picture + 16, gap: 2 }}>
               {badges.map(family => (
                 <HexBadge
                   key={family.id}
@@ -152,27 +245,28 @@ const JourneyHome = ({ journey }: { journey: Journey }) => {
                 />
               ))}
             </HStack>
-            <Text className="text-[13px] text-grey">
-              {t('journey.home.levels', { count: levels })}
-            </Text>
-          </VStack>
-        </Tile>
-
-        <Tile tab="cards" label={t('journey.tabs.cards')} style={{ width: half }}>
-          <VStack className="flex-1 gap-[10px]">
-            <Box className="items-center justify-center" style={{ minHeight: badgeSize * 2 }}>
-              <CardFan cards={cards?.latest ?? []} cardWidth={Math.round(half / 3.2)} />
-            </Box>
-            <Text className="text-[13px] text-grey">
-              {cards
-                ? t('journey.home.cards', {
-                    count: cards.found,
-                    total: cards.total.toLocaleString(i18n.language),
-                  })
-                : ' '}
-            </Text>
-          </VStack>
-        </Tile>
+          }
+        />
+        <Tile
+          tab="cards"
+          size={tile}
+          accessibilityLabel={
+            cards
+              ? `${t('journey.tabs.cards')}, ${cards.found} / ${cards.total}`
+              : t('journey.tabs.cards')
+          }
+          picture={<CardFan cards={cards?.latest ?? []} cardWidth={Math.round(picture / 2.3)} />}
+          figure={
+            cards ? (
+              <Figure
+                value={cards.found.toLocaleString(i18n.language)}
+                word={t('journey.home.ofTotal', {
+                  total: cards.total.toLocaleString(i18n.language),
+                })}
+              />
+            ) : undefined
+          }
+        />
       </HStack>
     </VStack>
   )

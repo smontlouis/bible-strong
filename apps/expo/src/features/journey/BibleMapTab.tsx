@@ -190,24 +190,6 @@ export const useBibleMapColors = () => {
   )
 }
 
-/** What the journal says of each book and each Testament: the chapters read and the books done. */
-export const bibleProgress = (chapters: Journey['chapters']) => {
-  const read = { old: 0, new: 0 } as Record<Testament, number>
-  const shares = { old: [], new: [] } as Record<Testament, number[]>
-  let finished = 0
-  for (const testament of TESTAMENTS) {
-    for (const book of TESTAMENT_BOOKS[testament]) {
-      let count = 0
-      for (let chapter = 1; chapter <= book.Chapitres; chapter++)
-        if (chapters[chapterKey(book.Numero, chapter)]) count += 1
-      read[testament] += count
-      shares[testament].push(count / book.Chapitres)
-      if (count === book.Chapitres) finished += 1
-    }
-  }
-  return { read, shares, finished }
-}
-
 /**
  * « Ma Bible »: the chapters of the Bible (1 190 in the app's numbering), each a small square that
  * colours in once read. A book opens its chapters with the dates of the first and last reading; a
