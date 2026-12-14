@@ -93,7 +93,8 @@ const HomeHeader = () => {
       dataSet={windowDragRegion(workspaceHeaderInset)}
     >
       <Box className="flex-row items-center justify-between gap-[12px]">
-        <Box className="flex-1 min-w-0">{dateLine}</Box>
+        {/* The date sits at the foot of the buttons, level with their bottom edge. */}
+        <Box className="flex-1 min-w-0 self-end">{dateLine}</Box>
         <Box className="flex-row items-center gap-[10px]">
           {/* The lamp of « Mon parcours », once it is open to this reader. */}
           <HomeJourneyLamp size={AVATAR_SIZE} />
