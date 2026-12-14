@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useWindowDimensions } from 'react-native'
+import { Pressable, useWindowDimensions } from 'react-native'
 
+import type { SheetRef } from '~common/sheet'
 import Box, { HStack, VStack } from '~common/ui/Box'
 import Card from '~common/ui/Card'
+import { FeatherIcon } from '~common/ui/Icon'
 import { radii } from '~common/ui/surfaces'
 import Text from '~common/ui/Text'
 import { colorWithOpacity } from '~themes/colorValues'
@@ -13,14 +15,16 @@ import { OilVialIcon } from './JourneyIcons'
 import { formatJourneyDate } from './journeyFormat'
 import type { Journey } from './journey'
 import LampSprite from './LampSprite'
+import StreakHelpSheet from './StreakHelpSheet'
 import { addDays, STREAK_RULES, type DayState } from './streak'
 import YearGrid from './YearGrid'
 import { layoutYearGrid } from './yearGridLayout'
 
 /**
- * « Série »: the lamp and its days in a row, the last seven days, the oil reserves, and the year
- * where every day with the Word is marked. A lamp that went out is grey, never red, and the
- * record and the days of the year stay.
+ * « Série »: the lamp and its days in a row, the oil reserves beside the record, the last seven
+ * days, and the year where every day with the Word is marked. A line says what to do today only
+ * when there is something to do; the rules live in a sheet behind the (i). A lamp that went out
+ * is grey, never red, and the record and the days of the year stay.
  */
 const StreakTab = ({ journey }: { journey: Journey }) => {
   const { t, i18n } = useTranslation()
@@ -29,6 +33,7 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
   const { primary, default: ink, reverse } = theme.colors
   const year = today.slice(0, 4)
   const rim = colorWithOpacity(ink, 0.12) ?? theme.colors.border
+  const helpRef = useRef<SheetRef>(null)
   // The year fills its card: 31 squares a line, as large as the width allows, the lines touching.
   // Known from the screen at once, so the year draws in the first pass; the layout corrects it.
   const window = useWindowDimensions()
@@ -66,21 +71,22 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
   }
 
   const catchUp = streak.catchUp
-  const message =
-    streak.status === 'lit'
-      ? t('journey.streak.lit')
+  // Only what to do today: a day still to catch up first, even once today is lit; a lit lamp with
+  // nothing pending needs no line, the day's filled circle says it.
+  const message = catchUp.length
+    ? t('journey.streak.catchUp', {
+        count: catchUp.length,
+        until: formatJourneyDate(catchUp[0].until, i18n.language, {
+          year: false,
+          weekday: true,
+        }),
+      })
+    : streak.status === 'lit'
+      ? null
       : streak.status === 'out'
         ? // A lamp never lit has no record to keep: the reader is asked to light it, not to relight it.
           t(streak.record ? 'journey.streak.out' : 'journey.streak.unlit')
-        : catchUp.length
-          ? t('journey.streak.catchUp', {
-              count: catchUp.length + 1,
-              until: formatJourneyDate(catchUp[0].until, i18n.language, {
-                year: false,
-                weekday: true,
-              }),
-            })
-          : t('journey.streak.waiting')
+        : t('journey.streak.waiting')
 
   const yearLayout = layoutYearGrid(Number(year), yearWidth)
   const yearColors = yearLayout.months.map(month =>
@@ -118,17 +124,46 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
       <Card className="p-[20px] gap-[16px]">
         <HStack className="items-center gap-[16px]">
           <LampSprite status={streak.status} size={88} rim={rim} />
-          <VStack className="gap-[2px]">
+          <VStack className="flex-1 min-w-0 gap-[4px] pr-[20px]">
             <Text className="text-[34px] leading-[40px] font-bold">
               {streak.status === 'out'
                 ? t('journey.streak.outTitle')
                 : t('journey.streak.days', { count: streak.current })}
             </Text>
-            <Text className="text-[14px] text-grey">
-              {t('journey.streak.record', { count: streak.record })}
-            </Text>
+            <HStack className="items-center gap-[10px]">
+              <Text className="text-[14px] text-grey">
+                {t('journey.streak.record', { count: streak.record })}
+              </Text>
+              <HStack
+                accessible
+                accessibilityLabel={t('journey.streak.reserves', { count: streak.reserves })}
+                className="gap-[3px]"
+              >
+                {Array.from({ length: STREAK_RULES.maxReserves }, (_, index) => (
+                  <OilVialIcon key={index} full={index < streak.reserves} size={17} />
+                ))}
+              </HStack>
+            </HStack>
           </VStack>
         </HStack>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('journey.streak.help.title')}
+          hitSlop={8}
+          onPress={() => helpRef.current?.present()}
+          style={({ pressed }) => ({
+            position: 'absolute',
+            top: 8,
+            right: 8,
+            width: 36,
+            height: 36,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.5 : 1,
+          })}
+        >
+          <FeatherIcon name="info" size={20} color="grey" />
+        </Pressable>
         <HStack className="justify-between">
           {week.map(date => {
             const state = streak.states[date]
@@ -162,27 +197,7 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
             )
           })}
         </HStack>
-        <Text className="text-[13px] leading-[18px] text-grey">{message}</Text>
-      </Card>
-
-      <Card className="p-[16px]">
-        <HStack className="items-center gap-[14px]">
-          <HStack className="gap-[6px]">
-            {Array.from({ length: STREAK_RULES.maxReserves }, (_, index) => (
-              <OilVialIcon key={index} full={index < streak.reserves} />
-            ))}
-          </HStack>
-          <VStack className="flex-1 min-w-0 gap-[2px]">
-            <Text className="text-[15px] font-semibold">
-              {t('journey.streak.reserves', { count: streak.reserves })}
-            </Text>
-            <Text className="text-[12px] leading-[16px] text-grey">
-              {streak.nextReserveIn === null
-                ? t('journey.streak.reservesFull')
-                : t('journey.streak.nextReserve', { count: streak.nextReserveIn })}
-            </Text>
-          </VStack>
-        </HStack>
+        {!!message && <Text className="text-[14px] leading-[19px]">{message}</Text>}
       </Card>
 
       <VStack className="gap-[10px] mt-[8px]">
@@ -214,10 +229,7 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
         </Card>
       </VStack>
 
-      <Card className="p-[16px] gap-[8px]">
-        <Text className="text-[14px] font-semibold">{t('journey.streak.howTitle')}</Text>
-        <Text className="text-[13px] leading-[18px] text-grey">{t('journey.streak.how')}</Text>
-      </Card>
+      <StreakHelpSheet sheetRef={helpRef} streak={streak} />
     </VStack>
   )
 }
