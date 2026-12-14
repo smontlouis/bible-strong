@@ -1,3 +1,4 @@
+import type { JourneyCelebrationView } from './JourneyCelebration'
 import { getPassageContextHeaderHeight } from '../passagePreviewPresentation'
 import type { PlanDayStepView } from './PlanDayStepCard'
 import type { LabeledCommentaryChip } from './InlineCommentaryChips'
@@ -257,6 +258,8 @@ export type WebViewProps = {
   chapterEntityPortraits: EntityPortraitSources
   /** The chapter's characters whose card is new to the reader: unique name → card (ADR-0090). */
   chapterNewCards: Record<string, string>
+  /** What the foot of the chapter says once its reading changed « Mon parcours » (prototype). */
+  journeyCelebration?: JourneyCelebrationView
   /** What the reader gathers under the studied verse of a focus (ADR-0088). */
   focusStudy?: FocusVerseStudy
   focusStudyTranslations?: FocusStudyTranslations
@@ -369,6 +372,7 @@ export const BibleDOMWrapper = ({
   chapterEntitiesLoaded,
   chapterEntityPortraits,
   chapterNewCards,
+  journeyCelebration,
   focusStudy,
   focusStudyTranslations,
   chapterIntroduction,
@@ -748,6 +752,7 @@ export const BibleDOMWrapper = ({
         chapterEntitiesLoaded={chapterEntitiesLoaded}
         chapterEntityPortraits={chapterEntityPortraits}
         chapterNewCards={chapterNewCards}
+        journeyCelebration={journeyCelebration}
         bookIntroduction={bookIntroduction}
         focusStudy={focusStudy}
         focusStudyTranslations={focusStudyTranslations}

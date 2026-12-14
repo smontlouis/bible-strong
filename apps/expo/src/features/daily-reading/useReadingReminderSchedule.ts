@@ -3,6 +3,9 @@ import { useAtom } from 'jotai/react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector, useStore } from 'react-redux'
+import { lampForReminder } from '~features/journey/journey'
+import { useJourneyOpen } from '~features/journey/journeyOpening'
+import { useJourneyToday } from '~features/journey/useJourneyToday'
 import { getCurrentAuthUser } from '~helpers/firebaseAuthRuntime'
 import { addPlan, fetchPlan } from '~redux/modules/plan'
 import type { RootState } from '~redux/modules/reducer'
@@ -34,6 +37,12 @@ export const useReadingReminderSchedule = (
   const dispatch = useDispatch<AppDispatch>()
   const queryClient = useQueryClient()
   const { t } = useTranslation()
+  // « Mon parcours » (ADR-0128): the daily reminder speaks of the lamp, and is withdrawn for a day
+  // already held by a reading, a chapter heard, the meditation or a plan's day.
+  const journeyOpen = useJourneyOpen()
+  const journal = useSelector((state: RootState) => state.activity.journal)
+  const lampDay = useJourneyToday()
+  const lamp = journeyOpen ? lampForReminder(Object.values(journal), lampDay) : undefined
 
   useEffect(() => {
     const owner = getCurrentAuthUser()?.uid ?? ''
@@ -84,17 +93,25 @@ export const useReadingReminderSchedule = (
   useEffect(() => {
     let active = true
     const owner = getCurrentAuthUser()?.uid ?? ''
-    const desired =
+    const desired = (
       owner === userId
         ? buildReadingReminderSchedule({ sourceId, time, plans, ongoing, owner })
         : []
+    ).filter(reminder => !(lamp?.held && reminder.id === `reading:daily:${lampDay}`))
     setRuntime(current => ({ ...current, phase: 'busy' }))
     void readingReminderQueue
       .reconcile(
         desired.map(reminder => ({
           ...reminder,
           title: reminder.title ?? t('dailyReading.title'),
-          body: t('dailyReading.reminderBody'),
+          body:
+            reminder.id !== `reading:daily:${lampDay}` || !lamp
+              ? t('dailyReading.reminderBody')
+              : lamp.catchUp
+                ? t('journey.reminder.catchUp', { count: lamp.catchUp })
+                : lamp.waiting
+                  ? t('journey.reminder.lampWaiting')
+                  : t('dailyReading.reminderBody'),
         })),
         owner
       )
@@ -129,5 +146,9 @@ export const useReadingReminderSchedule = (
     runtime.retry,
     t,
     setRuntime,
+    lamp?.held,
+    lamp?.waiting,
+    lamp?.catchUp,
+    lampDay,
   ])
 }

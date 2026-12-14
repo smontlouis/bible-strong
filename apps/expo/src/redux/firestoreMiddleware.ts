@@ -127,8 +127,13 @@ import {
   setPlanReminder,
 } from './modules/plan'
 import { collectCard, parseCollectedCards, resetCards } from './modules/cards'
-import { recordActivity } from './modules/activity'
-import { getActivityEntryWrite, getJournalYear } from '~features/reading-journal/journalModel'
+import { clearActivityJournal, recordActivity, recordFirstDate } from './modules/activity'
+import {
+  getActivityEntryWrite,
+  getFirstDateWrite,
+  getJournalDate,
+  getJournalYear,
+} from '~features/reading-journal/journalModel'
 import { canonicalizeImportedDataForFirestore } from './firestoreImportDataCanonicalization'
 import { buildCompareSettingsWrite } from './compareSelectionSync'
 import { createStudySyncIntent } from './studySyncIntent'
@@ -728,6 +733,42 @@ const firestoreMiddleware: Middleware = store => next => async action => {
     const intent: FirestoreSyncIntent = { kind: 'document-set', path, data, merge: true }
     await syncIntents('activity_sync', [intent], () =>
       setDoc(doc(firebaseDb, path.join('/')), data, { merge: true })
+    )
+    return result
+  }
+
+  // A first date (« Approfondir », a level reached) goes to the same document, as a merge too.
+  if (recordFirstDate.match(action)) {
+    const { field, key, date } = action.payload
+    const yearId = action.payload.year ?? getJournalYear(date)
+    const data = getFirstDateWrite(oldState.activity.journal[yearId], field, key, date)
+    if (!data || state.activity.journal === oldState.activity.journal) return result
+    const path = ['users', userId, 'activity', yearId]
+    const intent: FirestoreSyncIntent = { kind: 'document-set', path, data, merge: true }
+    await syncIntents('activity_sync', [intent], () =>
+      setDoc(doc(firebaseDb, path.join('/')), data, { merge: true })
+    )
+    return result
+  }
+
+  // Emptying the journal replaces the document of every year the device knew, and of this year,
+  // by the time it was emptied: the reader's other devices then drop their copy instead of
+  // writing it back.
+  if (clearActivityJournal.match(action)) {
+    const years = new Set([
+      ...Object.keys(oldState.activity.journal),
+      getJournalYear(getJournalDate(new Date())),
+    ])
+    const data = { clearedAt: new Date().toISOString() }
+    const paths = [...years].map(yearId => ['users', userId, 'activity', yearId])
+    const intents: FirestoreSyncIntent[] = paths.map(path => ({
+      kind: 'document-set',
+      path,
+      data,
+      merge: false,
+    }))
+    await syncIntents('activity_clear', intents, () =>
+      Promise.all(paths.map(path => setDoc(doc(firebaseDb, path.join('/')), data)))
     )
     return result
   }

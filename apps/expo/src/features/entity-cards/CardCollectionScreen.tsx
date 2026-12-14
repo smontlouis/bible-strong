@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router'
+import { useAtom } from 'jotai'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions } from 'react-native'
-import { useDispatch, useSelector } from 'react-redux'
+import { useSelector } from 'react-redux'
 
-import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import Empty from '~common/Empty'
-import FiltersHeader, { type FiltersHeaderItem } from '~common/FiltersHeader'
+import FiltersHeader from '~common/FiltersHeader'
 import Loading from '~common/Loading'
 import Box, { HStack, VStack } from '~common/ui/Box'
 import Container from '~common/ui/Container'
@@ -17,9 +17,7 @@ import Text from '~common/ui/Text'
 import { useCardCatalog } from '~features/lexique/entityCardManifest'
 import { useEntityPortraitCatalog } from '~features/lexique/entityPortraitManifest'
 import { buildPublicStrongEntityPath } from '~features/lexique/publicStrongRoutes'
-import { resetCards } from '~redux/modules/cards'
 import type { RootState } from '~redux/modules/reducer'
-import { setSettingsCardCollection } from '~redux/modules/user/settings'
 import { titleFontStyle } from '~themes/styleValues'
 import { useTheme } from '~themes/ThemeProvider'
 
@@ -37,15 +35,14 @@ import {
 } from './cardCollection'
 import { CardSpotlight } from './CardSpotlight'
 import { isCardCollected } from './chapterCards'
+import { useCardAlbumActions } from './useCardAlbumActions'
+import { cardAlbumFilters, journeyCardAlbumViewAtom } from './cardAlbumView'
 
 const GUTTER = 20
 const GAP = 10
 /** A card of the album is about this wide: three on a phone, more on a larger screen. */
 const TILE_WIDTH = 120
 const MAX_WIDTH = 860
-
-const FILTERS: CardAlbumFilter[] = ['all', 'found', 'missing']
-const ORDERS: CardAlbumOrder[] = ['bible', 'recent']
 
 /** Splits a list into rows of a given length. */
 const rowsOf = <Item,>(items: Item[], size: number) =>
@@ -59,20 +56,37 @@ const rowsOf = <Item,>(items: Item[], size: number) =>
  * clay ground with only the book where their character is met, a riddle to solve while reading.
  * A collected card opens large. Its menu sorts the album by the cards found last, turns the
  * cards off, or empties the collection to find them all again.
+ * Embedded as the « Cartes » tab of « Mon parcours », the page's header gives way to the tab's:
+ * the album keeps its filter button above the cards, its menu's actions joining the tab's menu.
  */
-const CardCollectionScreen = () => {
+const CardCollectionScreen = ({
+  embedded = false,
+  collected: shown,
+}: {
+  embedded?: boolean
+  /** The cards to show as collected, in place of the reader's (the journey's test cases). */
+  collected?: Record<string, number>
+}) => {
   const { t, i18n } = useTranslation()
   const theme = useTheme()
   const router = useRouter()
-  const dispatch = useDispatch()
-  const confirm = useConfirmDialog()
   const { width: windowWidth } = useWindowDimensions()
   const language: CardLanguage = i18n.language.startsWith('fr') ? 'fr' : 'en'
   const catalog = useCardCatalog()
   const portraits = useEntityPortraitCatalog()
-  const collected = useSelector((state: RootState) => state.cards.collected)
-  const [filter, setFilter] = useState<CardAlbumFilter>('all')
-  const [order, setOrder] = useState<CardAlbumOrder>('bible')
+  const own = useSelector((state: RootState) => state.cards.collected)
+  const collected = shown ?? own
+  const [ownFilter, setOwnFilter] = useState<CardAlbumFilter>('all')
+  const [ownOrder, setOwnOrder] = useState<CardAlbumOrder>('bible')
+  // Embedded in « Mon parcours », the page's menu sets the filter and the order.
+  const [journeyView, setJourneyView] = useAtom(journeyCardAlbumViewAtom)
+  const filter = embedded ? journeyView.filter : ownFilter
+  const order = embedded ? journeyView.order : ownOrder
+  const setView = (view: { filter: CardAlbumFilter; order: CardAlbumOrder }) => {
+    if (embedded) return setJourneyView(view)
+    setOwnFilter(view.filter)
+    setOwnOrder(view.order)
+  }
   const [opened, setOpened] = useState<EntityCardView>()
 
   // The page's own width: beside a sidebar (a tablet, the Web) it is narrower than the window.
@@ -105,110 +119,62 @@ const CardCollectionScreen = () => {
         })
       : undefined
 
-  // The cards the reader found, God's held from the start left aside: what a reset takes away.
-  const collectedCount = Object.keys(collected).length
+  const { turnOff, reset, collectedCount } = useCardAlbumActions()
 
-  const turnOff = async () => {
-    const confirmed = await confirm({
-      title: t('collection.disableTitle'),
-      message: t('collection.disableMessage'),
-      confirmLabel: t('collection.disableConfirm'),
-      cancelLabel: t('Annuler'),
-    })
-    if (!confirmed) return
-    dispatch(setSettingsCardCollection(false))
-    router.back()
-  }
+  const resetFilters = () => setView({ filter: 'all', order: 'bible' })
 
-  const reset = async () => {
-    const confirmed = await confirm({
-      title: t('collection.resetTitle'),
-      message: t('collection.resetMessage', { count: collectedCount }),
-      confirmLabel: t('collection.resetConfirm'),
-      cancelLabel: t('Annuler'),
-      destructive: true,
-    })
-    if (confirmed) dispatch(resetCards())
-  }
+  const filters = cardAlbumFilters({ filter, order }, setView, t)
 
-  const filters: FiltersHeaderItem[] = [
-    {
-      key: 'show',
-      icon: 'filter',
-      label: t('collection.show'),
-      value: t(`collection.filters.${filter}`),
-      active: filter !== 'all',
-      onPress: () => {},
-      options: FILTERS.map(item => ({
-        key: item,
-        label: t(`collection.filters.${item}`),
-        selected: item === filter,
-        onSelect: () => setFilter(item),
-      })),
-    },
-    {
-      key: 'order',
-      icon: 'clock',
-      label: t('collection.order'),
-      value: t(`collection.sort.${order}`),
-      active: order !== 'bible',
-      onPress: () => {},
-      options: ORDERS.map(item => ({
-        key: item,
-        label: t(`collection.sort.${item}`),
-        selected: item === order,
-        onSelect: () => setOrder(item),
-      })),
-    },
-  ]
+  const menu = (
+    <MenuView
+      accessibilityLabel={t('collection.menu')}
+      actions={[
+        { id: 'disable', title: t('collection.disable'), image: 'xmark.circle' },
+        {
+          id: 'reset',
+          title: t('collection.reset'),
+          image: 'trash',
+          attributes: { destructive: true, disabled: collectedCount === 0 },
+        },
+      ]}
+      onPressAction={({ nativeEvent }) => {
+        switch (nativeEvent.event) {
+          case 'disable':
+            void turnOff(() => router.back())
+            break
+          case 'reset':
+            void reset()
+            break
+        }
+      }}
+    >
+      {/* Close to the filter button, whose own margin it takes back; the same edge as before. */}
+      <Box className="flex-row items-center justify-center h-[54px] w-[36px] -ml-[10px] mr-[9px]">
+        <FeatherIcon name="more-vertical" size={18} />
+      </Box>
+    </MenuView>
+  )
 
-  const header = (
+  // In « Mon parcours » the filter, the order and the menu's actions join the page's own menu.
+  const header = embedded ? null : (
     <FiltersHeader
       hasBackButton
       title={t('collection.title')}
       filters={filters}
-      onReset={() => {
-        setFilter('all')
-        setOrder('bible')
-      }}
-      actions={
-        <MenuView
-          accessibilityLabel={t('collection.menu')}
-          actions={[
-            { id: 'disable', title: t('collection.disable'), image: 'xmark.circle' },
-            {
-              id: 'reset',
-              title: t('collection.reset'),
-              image: 'trash',
-              attributes: { destructive: true, disabled: collectedCount === 0 },
-            },
-          ]}
-          onPressAction={({ nativeEvent }) => {
-            switch (nativeEvent.event) {
-              case 'disable':
-                void turnOff()
-                break
-              case 'reset':
-                void reset()
-                break
-            }
-          }}
-        >
-          {/* Close to the filter button, whose own margin it takes back; the same edge as before. */}
-          <Box className="flex-row items-center justify-center h-[54px] w-[36px] -ml-[10px] mr-[9px]">
-            <FeatherIcon name="more-vertical" size={18} />
-          </Box>
-        </MenuView>
-      }
+      onReset={resetFilters}
+      actions={menu}
     />
   )
 
+  // The tab of « Mon parcours » already sits in a page.
+  const Page = embedded ? Box : Container
+
   if (!album) {
     return (
-      <Container>
+      <Page className="flex-1">
         {header}
         <Loading message={t('Chargement...')} />
-      </Container>
+      </Page>
     )
   }
 
@@ -256,7 +222,7 @@ const CardCollectionScreen = () => {
   }))
 
   return (
-    <Container>
+    <Page className="flex-1">
       {header}
       <SectionList
         onLayout={event => setPageWidth(event.nativeEvent.layout.width)}
@@ -328,7 +294,7 @@ const CardCollectionScreen = () => {
           onClose={() => setOpened(undefined)}
         />
       )}
-    </Container>
+    </Page>
   )
 }
 

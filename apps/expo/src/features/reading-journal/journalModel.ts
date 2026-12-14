@@ -16,7 +16,20 @@ export type ActivityYear = {
   chapters: Record<string, Record<string, true>>
   /** Plan id → the civil date it was completed. */
   plans: Record<string, string>
+  /** Strong entry (`G3056`, `H7965`) → the civil date it was first opened (« Approfondir »). */
+  words?: Record<string, string>
+  /** Level of an Étape (`keep:10`) → the civil date it was first reached; kept if items go away. */
+  steps?: Record<string, string>
+  /**
+   * When the reader emptied « Mon parcours » (ISO time). A device that holds an older journal
+   * takes the account's in its place instead of writing its own back.
+   */
+  clearedAt?: string
 }
+
+/** The maps of a year that keep the first date of something, never moved later. */
+export const FIRST_DATE_FIELDS = ['words', 'steps'] as const
+export type FirstDateField = (typeof FIRST_DATE_FIELDS)[number]
 
 /** Civil year (`2026`) → its journal. */
 export type ActivityJournal = Record<string, ActivityYear>
@@ -49,6 +62,24 @@ export const getChapterKey = (book: number, chapter: number) => `${book}-${chapt
 
 const isChapterKey = (value: string) => /^\d{1,2}-\d{1,3}$/.test(value)
 
+const isFirstDateKey = (value: string) => /^[A-Za-z0-9:_-]{1,40}$/.test(value)
+
+/**
+ * The write of a first date (a Strong entry opened, a level reached): undefined when the year
+ * already holds it at that date or earlier.
+ */
+export const getFirstDateWrite = (
+  year: ActivityYear | undefined,
+  field: FirstDateField,
+  key: string,
+  date: string
+): Partial<ActivityYear> | undefined => {
+  if (!isFirstDateKey(key) || !isJournalDate(date)) return undefined
+  const current = year?.[field]?.[key]
+  if (current !== undefined && current <= date) return undefined
+  return { [field]: { [key]: date } }
+}
+
 export const emptyActivityYear = (): ActivityYear => ({ days: {}, chapters: {}, plans: {} })
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -80,6 +111,17 @@ export const parseActivityYear = (value: unknown): ActivityYear => {
       if (planId && typeof date === 'string' && isJournalDate(date)) year.plans[planId] = date
     })
   }
+  if (typeof value.clearedAt === 'string' && !Number.isNaN(Date.parse(value.clearedAt)))
+    year.clearedAt = value.clearedAt
+  FIRST_DATE_FIELDS.forEach(field => {
+    const map = value[field]
+    if (!isRecord(map)) return
+    const kept = Object.entries(map).filter(
+      (entry): entry is [string, string] =>
+        isFirstDateKey(entry[0]) && typeof entry[1] === 'string' && isJournalDate(entry[1])
+    )
+    if (kept.length) year[field] = Object.fromEntries(kept)
+  })
   return year
 }
 
@@ -117,8 +159,23 @@ export const mergeActivityYears = (
   Object.entries(added.plans ?? {}).forEach(([planId, date]) => {
     if (plans[planId] === undefined || date < plans[planId]) plans[planId] = date
   })
-  return { days, chapters, plans }
+  const merged: ActivityYear = { days, chapters, plans }
+  const clearedAt = [current.clearedAt, added.clearedAt].filter(Boolean).sort().pop()
+  if (clearedAt) merged.clearedAt = clearedAt
+  FIRST_DATE_FIELDS.forEach(field => {
+    if (!current[field] && !added[field]) return
+    const map = { ...current[field] }
+    Object.entries(added[field] ?? {}).forEach(([key, date]) => {
+      if (map[key] === undefined || date < map[key]) map[key] = date
+    })
+    merged[field] = map
+  })
+  return merged
 }
+
+/** Whether the account's year was emptied after what the device holds: then it replaces it. */
+export const isClearedSince = (local: ActivityYear | undefined, remote: ActivityYear) =>
+  !!remote.clearedAt && remote.clearedAt > (local?.clearedAt ?? '')
 
 /** What `local` holds that `remote` lacks: the flags to write back to the account. */
 export const getMissingActivity = (
@@ -144,6 +201,13 @@ export const getMissingActivity = (
     if (remote.plans[planId] !== undefined && remote.plans[planId] <= date) return
     write.plans ??= {}
     write.plans[planId] = date
+  })
+  FIRST_DATE_FIELDS.forEach(field => {
+    Object.entries(local[field] ?? {}).forEach(([key, date]) => {
+      const known = remote[field]?.[key]
+      if (known !== undefined && known <= date) return
+      write[field] = { ...write[field], [key]: date }
+    })
   })
   return Object.keys(write).length ? write : undefined
 }
