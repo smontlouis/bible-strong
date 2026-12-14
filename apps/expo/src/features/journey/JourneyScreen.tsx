@@ -8,7 +8,7 @@ import Header from '~common/Header'
 import Box from '~common/ui/Box'
 import Container from '~common/ui/Container'
 import { FeatherIcon } from '~common/ui/Icon'
-import { MenuView } from '~common/ui/MenuView'
+import { type MenuAction, MenuView } from '~common/ui/MenuView'
 import ScrollView from '~common/ui/ScrollView'
 import SegmentedControl from '~common/ui/SegmentedControl'
 import CardCollectionScreen from '~features/entity-cards/CardCollectionScreen'
@@ -28,11 +28,20 @@ import {
   journeyTabPath,
   type JourneyTab,
 } from './journeyRoutes'
+import {
+  BADGE_CASES,
+  CARD_CASES,
+  CHAPTER_CASES,
+  type JourneyCasePart,
+  type JourneyCases,
+  RESERVE_CASES,
+  STREAK_CASES,
+} from './prototypeCases'
 import { announceSteps, type ReachedStep } from './stepAnnouncements'
 import { StepFamilyDetail, StepsList } from './StepsTab'
 import type { StepTarget } from './steps'
 import StreakTab from './StreakTab'
-import { useJourney, useJourneyRouteAccess } from './useJourney'
+import { useJourney, useJourneyCollectedCards, useJourneyRouteAccess } from './useJourney'
 
 /**
  * « Mon parcours » (ADR-0128): the way the reader has walked in Scripture, in four tabs, Ma Bible,
@@ -122,7 +131,7 @@ const TRIAL_MANY: ReachedStep[] = [
 /** The reader's say over the journal (ADR-0128): stop it, resume it, or empty it everywhere. */
 const JourneyMenu = () => {
   const { t } = useTranslation()
-  const { journey, setScenario } = useJourney()
+  const { journey, setScenario, cases, setCase, resetCases } = useJourney()
   const dispatch = useDispatch()
   const confirm = useConfirmDialog()
   const clear = async () => {
@@ -137,34 +146,90 @@ const JourneyMenu = () => {
   }
   const scenarios = __DEV__ ? (['real', ...JOURNEY_SCENARIOS] as const) : []
 
+  // In development builds, a submenu per part sets its test case; « Selon le scénario » gives it
+  // back to the journal shown.
+  const casePart = <Part extends JourneyCasePart>(
+    part: Part,
+    values: readonly NonNullable<JourneyCases[Part]>[]
+  ): MenuAction => ({
+    id: `case:${part}`,
+    // The menu has no subtitles: the case chosen follows the part's name.
+    title:
+      cases[part] === undefined
+        ? t(`journey.prototype.cases.${part}`)
+        : `${t(`journey.prototype.cases.${part}`)} · ${t(
+            `journey.prototype.cases.${part}Values.${String(cases[part])}`
+          )}`,
+    subactions: [
+      {
+        id: `case:${part}:`,
+        title: t('journey.prototype.cases.fromScenario'),
+        state: cases[part] === undefined ? 'on' : undefined,
+      },
+      ...values.map(value => ({
+        id: `case:${part}:${String(value)}`,
+        title: t(`journey.prototype.cases.${part}Values.${String(value)}`),
+        state: cases[part] === value ? ('on' as const) : undefined,
+      })),
+    ],
+  })
+  const devActions: MenuAction[] = __DEV__
+    ? [
+        {
+          id: 'scenario',
+          title: `${t('journey.prototype.scenario')} · ${t(
+            `journey.prototype.scenarios.${journey.scenario}`
+          )}`,
+          subactions: scenarios.map(scenario => ({
+            id: `scenario:${scenario}`,
+            title: t(`journey.prototype.scenarios.${scenario}`),
+            state: scenario === journey.scenario ? ('on' as const) : undefined,
+          })),
+        },
+        casePart('streak', STREAK_CASES),
+        casePart('reserves', RESERVE_CASES),
+        casePart('chapters', CHAPTER_CASES),
+        casePart('badges', BADGE_CASES),
+        casePart('cards', CARD_CASES),
+        { id: 'cases-reset', title: t('journey.prototype.cases.reset') },
+        {
+          id: 'announce',
+          title: t('journey.prototype.announce'),
+          subactions: [
+            { id: 'announce-one', title: t('journey.prototype.announceOne') },
+            { id: 'announce-many', title: t('journey.prototype.announceMany') },
+          ],
+        },
+      ]
+    : []
+
   return (
     <MenuView
       accessibilityLabel={t('journey.settings.menu')}
       actions={[
+        ...devActions,
         {
           id: 'clear',
           title: t('journey.settings.clear'),
           image: 'trash',
           attributes: { destructive: true },
         },
-        ...scenarios.map(scenario => ({
-          id: scenario,
-          title: t(`journey.prototype.scenarios.${scenario}`),
-          state: scenario === journey.scenario ? ('on' as const) : undefined,
-        })),
-        ...(__DEV__
-          ? [
-              { id: 'announce-one', title: t('journey.prototype.announceOne') },
-              { id: 'announce-many', title: t('journey.prototype.announceMany') },
-            ]
-          : []),
       ]}
       onPressAction={({ nativeEvent }) => {
-        if (nativeEvent.event === 'clear') void clear()
-        else if (nativeEvent.event === 'announce-one') announceSteps(TRIAL_ONE)
-        else if (nativeEvent.event === 'announce-many') announceSteps(TRIAL_MANY)
-        const scenario = scenarios.find(item => item === nativeEvent.event)
-        if (scenario) setScenario(scenario)
+        const event = nativeEvent.event
+        if (event === 'clear') void clear()
+        else if (event === 'announce-one') announceSteps(TRIAL_ONE)
+        else if (event === 'announce-many') announceSteps(TRIAL_MANY)
+        else if (event === 'cases-reset') resetCases()
+        else if (event.startsWith('scenario:')) {
+          const scenario = scenarios.find(item => `scenario:${item}` === event)
+          if (scenario) setScenario(scenario)
+        } else if (event.startsWith('case:')) {
+          const [, part, value] = event.split(':') as [string, JourneyCasePart, string]
+          if (!value) setCase(part, undefined)
+          else if (part === 'reserves') setCase(part, Number(value) as JourneyCases['reserves'])
+          else setCase(part, value as never)
+        }
       }}
     >
       <Box className="h-[54px] w-[44px] items-center justify-center">
@@ -247,7 +312,7 @@ export const JourneyStreakTab = () => {
 
 export const JourneyCardsTab = () => (
   <Box className="flex-1 w-full max-w-[860px] self-center">
-    <CardCollectionScreen embedded />
+    <CardCollectionScreen embedded collected={useJourneyCollectedCards()} />
   </Box>
 )
 

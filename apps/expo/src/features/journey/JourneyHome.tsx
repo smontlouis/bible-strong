@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet } from 'react-native'
-import { useSelector } from 'react-redux'
 import Svg, { Circle } from 'react-native-svg'
 
 import Box, { HStack, VStack } from '~common/ui/Box'
@@ -14,7 +13,6 @@ import { getCardAlbum, getFanCards } from '~features/entity-cards/cardCollection
 import { CardFan } from '~features/entity-cards/CardFan'
 import { useCardCatalog } from '~features/lexique/entityCardManifest'
 import { useEntityPortraitCatalog } from '~features/lexique/entityPortraitManifest'
-import type { RootState } from '~redux/modules/reducer'
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 
@@ -23,6 +21,7 @@ import type { Journey } from './journey'
 import { journeyTabPath, type JourneyTab } from './journeyRoutes'
 import LampSprite from './LampSprite'
 import { BIBLE_CHAPTERS, familyRank, type StepFamily } from './steps'
+import { useJourneyCollectedCards } from './useJourney'
 
 const CELL_PADDING = 14
 /** The height of a cell's picture, the same in the four so their figures line up. */
@@ -180,7 +179,7 @@ const useLatestCards = () => {
   const language: CardLanguage = i18n.language.startsWith('fr') ? 'fr' : 'en'
   const catalog = useCardCatalog()
   const portraits = useEntityPortraitCatalog()
-  const collected = useSelector((state: RootState) => state.cards.collected)
+  const collected = useJourneyCollectedCards()
   if (!catalog || !portraits) return undefined
   const album = getCardAlbum(catalog, collected, language)
   const latest = getFanCards(catalog, collected).flatMap(card => {

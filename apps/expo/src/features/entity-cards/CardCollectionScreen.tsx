@@ -62,7 +62,14 @@ const rowsOf = <Item,>(items: Item[], size: number) =>
  * Embedded as the « Cartes » tab of « Mon parcours », the page's header gives way to the tab's:
  * the album keeps its filter button and its menu above the cards.
  */
-const CardCollectionScreen = ({ embedded = false }: { embedded?: boolean }) => {
+const CardCollectionScreen = ({
+  embedded = false,
+  collected: shown,
+}: {
+  embedded?: boolean
+  /** The cards to show as collected, in place of the reader's (the journey's test cases). */
+  collected?: Record<string, number>
+}) => {
   const { t, i18n } = useTranslation()
   const theme = useTheme()
   const router = useRouter()
@@ -72,7 +79,8 @@ const CardCollectionScreen = ({ embedded = false }: { embedded?: boolean }) => {
   const language: CardLanguage = i18n.language.startsWith('fr') ? 'fr' : 'en'
   const catalog = useCardCatalog()
   const portraits = useEntityPortraitCatalog()
-  const collected = useSelector((state: RootState) => state.cards.collected)
+  const own = useSelector((state: RootState) => state.cards.collected)
+  const collected = shown ?? own
   const [filter, setFilter] = useState<CardAlbumFilter>('all')
   const [order, setOrder] = useState<CardAlbumOrder>('bible')
   const [opened, setOpened] = useState<EntityCardView>()

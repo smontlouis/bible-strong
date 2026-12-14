@@ -22,6 +22,7 @@ import {
   type JourneySource,
 } from './journey'
 import { journeyOpeningSettledAtom, useJourneyOpen } from './journeyOpening'
+import { applyJourneyCases, casesCollectedCards, type JourneyCases } from './prototypeCases'
 import { journeyCelebrationsAtom } from './realCelebrations'
 import { journeyDate } from './streak'
 
@@ -36,6 +37,8 @@ type PrototypeState = {
   readToday: string[]
   /** The celebration each chapter of today earned, shown at its foot. */
   celebrations: Record<string, JourneyCelebration>
+  /** The test case of each part, over the journal shown (`prototypeCases.ts`). */
+  cases?: JourneyCases
 }
 
 const INITIAL: PrototypeState = {
@@ -180,13 +183,34 @@ export const useJourney = () => {
     [source, today, readKey]
   )
 
+  const cases = __DEV__ ? state.cases : undefined
+  const base = (real ?? fake)!
+  const journey = useMemo(
+    () => (cases && Object.keys(cases).length ? applyJourneyCases(base, cases) : base),
+    [base, cases]
+  )
+
   return {
     enabled: open || (__DEV__ && state.enabled),
-    journey: (real ?? fake)!,
+    journey,
+    cases: cases ?? {},
     setScenario: (scenario: JourneySource) =>
       setState({ ...state, scenario, readToday: [], celebrations: {} }),
+    /** Sets the case of one part, or gives it back to the journal with `undefined`. */
+    setCase: <Part extends keyof JourneyCases>(part: Part, value: JourneyCases[Part]) =>
+      setState({ ...state, cases: { ...state.cases, [part]: value } }),
+    resetCases: () => setState({ ...state, cases: {} }),
     setEnabled: (enabled: boolean) => setState({ ...state, enabled }),
   }
+}
+
+/** The cards the journey shows as collected: the reader's, unless a case of Cartes is chosen. */
+export const useJourneyCollectedCards = () => {
+  const stored = useAtomValue(journeyPrototypeAtom)
+  const collected = useSelector((state: RootState) => state.cards.collected)
+  const catalog = useCardCatalog()
+  const cards = __DEV__ ? stored.cases?.cards : undefined
+  return cards && catalog ? casesCollectedCards(cards, catalog) : collected
 }
 
 /** The switch of the prototype, in the Dev section of « Plus ». */
