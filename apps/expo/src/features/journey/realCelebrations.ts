@@ -6,28 +6,16 @@
 import { atom, getDefaultStore } from 'jotai/vanilla'
 
 import type { RootState } from '~redux/modules/reducer'
-import { getRelationVerseKeysForEntity, selectRelations } from '~redux/selectors/bible'
 
-import { celebrationFor, computeRealJourney, type JourneyCelebration } from './journey'
+import { celebrationFor, type JourneyCelebration } from './journey'
 import { hasJourneyAccess, journeyOpeningAtom } from './journeyOpening'
+import { realJourneyOfState } from './realJourney'
 import { journeyDate } from './streak'
 
 export const journeyCelebrationsAtom = atom<{
   day: string
   byChapter: Record<string, JourneyCelebration>
 }>({ day: '', byChapter: {} })
-
-/** The reader's own journey, from the store's state. */
-export const realJourneyOf = (state: RootState, today: string) => {
-  const relations = selectRelations(state)
-  return computeRealJourney(today, Object.values(state.activity.journal), {
-    highlights: state.user.bible.highlights ?? {},
-    notes: state.user.bible.notes ?? {},
-    noteVerse: id => getRelationVerseKeysForEntity(relations, 'note', id, 'annotates')[0],
-    studies: state.user.bible.studies ?? {},
-    cards: state.cards.collected ?? {},
-  })
-}
 
 /** Records a chapter in the journal through `record`, and keeps what it earned for its foot. */
 export const withChapterCelebration = (
@@ -42,12 +30,12 @@ export const withChapterCelebration = (
     return
   }
   const today = journeyDate()
-  const previous = realJourneyOf(before, today)
+  const previous = realJourneyOfState(before, today)
   record()
   const after = getState()
   if (after.activity.journal === before.activity.journal) return
   // A level of Lire is announced at the top of the screen with the others (`JourneyStepWatcher`).
-  const celebration = celebrationFor(previous, realJourneyOf(after, today), { steps: false })
+  const celebration = celebrationFor(previous, realJourneyOfState(after, today), { steps: false })
   if (!celebration) return
   const current = jotai.get(journeyCelebrationsAtom)
   jotai.set(journeyCelebrationsAtom, {

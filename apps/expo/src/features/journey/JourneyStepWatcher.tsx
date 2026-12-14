@@ -6,7 +6,7 @@ import { storage } from '~helpers/storage'
 import { recordFirstDate } from '~redux/modules/activity'
 import type { RootState } from '~redux/modules/reducer'
 
-import { realJourneyOf } from './realCelebrations'
+import { realJourneyOfState } from './realJourney'
 import { newlyReachedSteps } from './realSteps'
 import { announceSteps } from './stepAnnouncements'
 import { levelsOf, stepsToAnnounce, takeStepActions, type StepLevels } from './stepWatch'
@@ -33,7 +33,7 @@ const readReference = (uid: string): StepLevels | undefined => {
 const checkSteps = (state: RootState) => {
   const today = journeyDate()
   const docs = Object.values(state.activity.journal)
-  const journey = realJourneyOf(state, today)
+  const journey = realJourneyOfState(state, today)
   const year = getJournalYear(today)
   // A level reached is kept in this year's journal, so deleting what reached it never takes it back.
   const kept = newlyReachedSteps(journey.families, docs).map(({ key, date }) =>

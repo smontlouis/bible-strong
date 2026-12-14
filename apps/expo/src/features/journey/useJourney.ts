@@ -11,19 +11,19 @@ import { useSelector } from 'react-redux'
 import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import { useCardCatalog } from '~features/lexique/entityCardManifest'
 import type { RootState } from '~redux/modules/reducer'
-import { getRelationVerseKeysForEntity, selectRelations } from '~redux/selectors/bible'
+import { selectRelations } from '~redux/selectors/bible'
 
 import { chapterKey } from './activity'
 import {
   celebrationFor,
   computeJourney,
-  computeRealJourney,
   type JourneyCelebration,
   type JourneySource,
 } from './journey'
 import { journeyOpeningSettledAtom, useJourneyOpen } from './journeyOpening'
 import { applyJourneyCases, casesCollectedCards, type JourneyCases } from './prototypeCases'
 import { journeyCelebrationsAtom } from './realCelebrations'
+import { realJourney } from './realJourney'
 import { journeyDate } from './streak'
 
 export type { JourneyCelebration }
@@ -99,29 +99,20 @@ const useRealJourney = (enabled: boolean) => {
   const catalog = useCardCatalog()
   const { i18n } = useTranslation()
   const language = i18n.language.startsWith('fr') ? 'fr' : 'en'
-  // A card is named as the album names it: its character, then its stage when it has one.
-  const cardLabels = useMemo(() => {
-    const labels = new Map<string, string>()
-    catalog?.cards.forEach(card => {
-      const text = card.text[language]
-      labels.set(card.id, card.stage ? `${text.name} · ${text.title}` : text.name)
-    })
-    return labels
-  }, [catalog, language])
-  return useMemo(
-    () =>
-      enabled
-        ? computeRealJourney(today, Object.values(journal), {
-            highlights: highlights ?? {},
-            notes: notes ?? {},
-            noteVerse: id => getRelationVerseKeysForEntity(relations, 'note', id, 'annotates')[0],
-            studies: studies ?? {},
-            cards: cards ?? {},
-            cardLabel: id => cardLabels.get(id),
-          })
-        : undefined,
-    [enabled, today, journal, highlights, notes, studies, relations, cards, cardLabels]
-  )
+  // Every screen asks with the same data: the journey is computed once for all of them.
+  return enabled
+    ? realJourney({
+        today,
+        journal,
+        highlights,
+        notes,
+        studies,
+        relations,
+        cards,
+        catalog,
+        language,
+      })
+    : undefined
 }
 
 /**
