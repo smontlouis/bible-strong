@@ -139,6 +139,22 @@ const TRIAL_MANY: ReachedStep[] = [
   { family: 'read', level: 0 },
 ]
 
+/**
+ * In development, under the title, what the page shows in place of the reader's journal: the
+ * prototype's scenario and how many parts follow a chosen case. Nothing on the reader's own data.
+ */
+const useTestMarker = () => {
+  const { t } = useTranslation()
+  const { source, cases } = useJourney()
+  if (!__DEV__) return undefined
+  const count = Object.values(cases).filter(value => value !== undefined).length
+  if (source === 'real' && count === 0) return undefined
+  const scenario = t(`journey.prototype.scenarios.${source}`)
+  return count
+    ? t('journey.prototype.markerCases', { scenario, count })
+    : t('journey.prototype.marker', { scenario })
+}
+
 /** The reader's say over the journal (ADR-0128): stop it, resume it, or empty it everywhere. */
 const JourneyMenu = () => {
   const { t } = useTranslation()
@@ -285,7 +301,12 @@ export const JourneyTabsLayout = () => {
 
   return (
     <Container className="bg-canvas">
-      <Header hasBackButton title={t('journey.title')} rightComponent={<JourneyMenu />} />
+      <Header
+        hasBackButton
+        title={t('journey.title')}
+        subTitle={useTestMarker()}
+        rightComponent={<JourneyMenu />}
+      />
       <Box className="w-full max-w-[600px] self-center px-[20px] pt-[12px] pb-[8px]">
         <SegmentedControl<JourneyTab>
           options={JOURNEY_TABS.filter(value => value !== 'cards' || cardsEnabled).map(value => ({

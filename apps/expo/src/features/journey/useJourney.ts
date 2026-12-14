@@ -183,6 +183,8 @@ export const useJourney = () => {
   return {
     enabled: open || (__DEV__ && state.enabled),
     journey,
+    /** The scenario the journey shows, `real` for the reader's own journal. */
+    source,
     cases: cases ?? {},
     setScenario: (scenario: JourneySource) =>
       setState({ ...state, scenario, readToday: [], celebrations: {} }),

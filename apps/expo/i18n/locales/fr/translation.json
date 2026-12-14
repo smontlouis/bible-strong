@@ -3792,5 +3792,8 @@
   "journey.prototype.cases.cardsValues.few": "Quelques-unes",
   "journey.prototype.cases.cardsValues.many": "Beaucoup",
   "journey.prototype.cases.cardsValues.all": "Toutes",
-  "journey.home.unlit": "À allumer"
+  "journey.home.unlit": "À allumer",
+  "journey.prototype.marker": "DEV · {{scenario}}",
+  "journey.prototype.markerCases": "DEV · {{scenario}} · {{count}} cas choisi",
+  "journey.prototype.markerCases_plural": "DEV · {{scenario}} · {{count}} cas choisis"
 }

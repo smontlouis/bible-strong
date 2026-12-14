@@ -3764,5 +3764,8 @@
   "journey.prototype.cases.cardsValues.few": "A few",
   "journey.prototype.cases.cardsValues.many": "Many",
   "journey.prototype.cases.cardsValues.all": "All",
-  "journey.home.unlit": "To light"
+  "journey.home.unlit": "To light",
+  "journey.prototype.marker": "DEV · {{scenario}}",
+  "journey.prototype.markerCases": "DEV · {{scenario}} · {{count}} case chosen",
+  "journey.prototype.markerCases_plural": "DEV · {{scenario}} · {{count}} cases chosen"
 }
