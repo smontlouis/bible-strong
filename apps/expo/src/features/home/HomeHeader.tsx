@@ -21,6 +21,8 @@ import HomeSearch from './HomeSearch'
 const AVATAR_SIZE = 44
 // A drawn avatar is square: it sits inside the circle with room around it.
 const DRAWN_AVATAR_SIZE = 28
+/** Middle of the « Bonjour » line: the date (16) and its gap (4), then half the 38 pt line. */
+const GREETING_LINE_CENTER = 16 + 4 + 38 / 2
 
 /**
  * Date, greeting with the first name, the background music and the avatar that opens the profile.
@@ -78,7 +80,11 @@ const HomeHeader = () => {
           <MusicButton placement="bottom" />
         </Box>
       ) : (
-        <Box className="flex-row items-center gap-[10px]">
+        // The buttons sit on the « Bonjour » line, at the top: the name wraps below them.
+        <Box
+          className="flex-row items-center gap-[10px] self-start"
+          style={{ marginTop: GREETING_LINE_CENTER - AVATAR_SIZE / 2 }}
+        >
           {/* The lamp of « Mon parcours » (prototype, development builds only). */}
           <HomeJourneyLamp size={AVATAR_SIZE} />
           {/* The background music plays anywhere: the home is where a reader starts it. */}
