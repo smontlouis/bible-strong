@@ -16,7 +16,7 @@ import { formatJourneyDate } from './journeyFormat'
 import type { Journey } from './journey'
 import LampSprite from './LampSprite'
 import StreakHelpSheet from './StreakHelpSheet'
-import { addDays, STREAK_RULES, type DayState } from './streak'
+import { addDays, daysBetween, STREAK_RULES, type DayState } from './streak'
 import YearGrid from './YearGrid'
 import { layoutYearGrid } from './yearGridLayout'
 
@@ -71,6 +71,12 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
   }
 
   const catchUp = streak.catchUp
+  // The window is 2 days at most, so the deadline reads as a word: ce soir, demain, après-demain.
+  const catchUpDeadline = (until: string) => {
+    const left = daysBetween(today, until)
+    if (left >= 0 && left <= 2) return t(`journey.streak.until.${left}`)
+    return formatJourneyDate(until, i18n.language, { year: false, weekday: true })
+  }
   // Only what to do today: a day still to catch up first, even once today is lit; a lit lamp with
   // nothing pending needs no line, the day's filled circle says it.
   // Before today is done, the line counts today's own thing too: one more per day to catch up.
@@ -78,10 +84,7 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
     ? t(streak.status === 'lit' ? 'journey.streak.catchUp' : 'journey.streak.catchUpToday', {
         count: catchUp.length,
         total: catchUp.length + 1,
-        until: formatJourneyDate(catchUp[0].until, i18n.language, {
-          year: false,
-          weekday: true,
-        }),
+        until: catchUpDeadline(catchUp[0].until),
       })
     : streak.status === 'lit'
       ? null
