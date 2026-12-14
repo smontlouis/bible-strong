@@ -1,3 +1,5 @@
+import { getJournalDate } from '~features/reading-journal/journalModel'
+
 import type { ActivityDay } from './activity'
 
 /**
@@ -76,13 +78,11 @@ export const addDays = (date: string, days: number) => toDate(toTime(date) + day
 export const daysBetween = (from: string, to: string) =>
   Math.round((toTime(to) - toTime(from)) / DAY)
 
-/** The reader's calendar date: a reading before 3 a.m. counts for the day before. */
-export const journeyDate = (now: Date = new Date()) => {
-  const shifted = new Date(now.getTime() - 3 * 60 * 60 * 1000)
-  const month = `${shifted.getMonth() + 1}`.padStart(2, '0')
-  const day = `${shifted.getDate()}`.padStart(2, '0')
-  return `${shifted.getFullYear()}-${month}-${day}`
-}
+/**
+ * The reader's calendar date: a reading before 3 a.m. counts for the day before. The journal's own
+ * rule, so a chapter read during a clock change lights the day it was written for.
+ */
+export const journeyDate = (now: Date = new Date()) => getJournalDate(now)
 
 const isActive = (day: ActivityDay | undefined) =>
   !!day && (day.kinds.length > 0 || day.chapters > 0)

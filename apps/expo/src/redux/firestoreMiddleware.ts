@@ -751,16 +751,24 @@ const firestoreMiddleware: Middleware = store => next => async action => {
     return result
   }
 
-  // Emptying the journal deletes the document of every year the device knew, and of this year.
+  // Emptying the journal replaces the document of every year the device knew, and of this year,
+  // by the time it was emptied: the reader's other devices then drop their copy instead of
+  // writing it back.
   if (clearActivityJournal.match(action)) {
     const years = new Set([
       ...Object.keys(oldState.activity.journal),
       getJournalYear(getJournalDate(new Date())),
     ])
+    const data = { clearedAt: new Date().toISOString() }
     const paths = [...years].map(yearId => ['users', userId, 'activity', yearId])
-    const intents: FirestoreSyncIntent[] = paths.map(path => ({ kind: 'document-delete', path }))
+    const intents: FirestoreSyncIntent[] = paths.map(path => ({
+      kind: 'document-set',
+      path,
+      data,
+      merge: false,
+    }))
     await syncIntents('activity_clear', intents, () =>
-      Promise.all(paths.map(path => deleteDoc(doc(firebaseDb, path.join('/')))))
+      Promise.all(paths.map(path => setDoc(doc(firebaseDb, path.join('/')), data)))
     )
     return result
   }

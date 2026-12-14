@@ -24,7 +24,7 @@ import { journeyOpeningSettledAtom, useJourneyOpen } from './journeyOpening'
 import { applyJourneyCases, casesCollectedCards, type JourneyCases } from './prototypeCases'
 import { journeyCelebrationsAtom } from './realCelebrations'
 import { realJourney } from './realJourney'
-import { journeyDate } from './streak'
+import { useJourneyToday } from './useJourneyToday'
 
 export type { JourneyCelebration }
 
@@ -89,7 +89,7 @@ export const useJourneyReadsRealData = () => useSource() === 'real'
  * it reaches are kept in the journal by `JourneyStepWatcher`.
  */
 const useRealJourney = (enabled: boolean) => {
-  const today = journeyDate()
+  const today = useJourneyToday()
   const journal = useSelector((state: RootState) => state.activity.journal)
   const highlights = useSelector((state: RootState) => state.user.bible.highlights)
   const notes = useSelector((state: RootState) => state.user.bible.notes)
@@ -124,9 +124,9 @@ export const useJourneyReading = () => {
   const open = useJourneyOpen()
   const source = useSource()
   const realCelebrations = useAtomValue(journeyCelebrationsAtom)
+  const today = useJourneyToday()
   if (source === 'real') {
     // The journal records a chapter once it is read (ADR-0128); what it changed is said here.
-    const today = journeyDate()
     return {
       enabled: open || (__DEV__ && stored.enabled),
       celebrations: realCelebrations.day === today ? realCelebrations.byChapter : {},
@@ -134,7 +134,6 @@ export const useJourneyReading = () => {
     }
   }
   const enabled = __DEV__ && stored.enabled
-  const today = journeyDate()
   const state = todayOf(stored, today)
 
   /** Counts a chapter as read today, once, and keeps what it earned for its foot. */
@@ -159,7 +158,7 @@ export const useJourneyReading = () => {
 
 export const useJourney = () => {
   const [stored, setState] = useAtom(journeyPrototypeAtom)
-  const today = journeyDate()
+  const today = useJourneyToday()
   const state = todayOf(stored, today)
   const source = useSource()
   const open = useJourneyOpen()

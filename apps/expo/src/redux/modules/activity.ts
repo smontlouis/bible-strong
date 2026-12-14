@@ -9,6 +9,7 @@ import {
   getActivityEntryWrite,
   getFirstDateWrite,
   getJournalYear,
+  isClearedSince,
   isJournalDate,
   mergeActivityYears,
   parseActivityYear,
@@ -17,7 +18,7 @@ import { USER_LOGOUT } from './user'
 
 // The reading journal (ADR-0128): one year of flags per civil year, synced as the documents of
 // the `activity` subcollection of the user, one write per new flag. It only grows: an account's
-// snapshot is merged into it, never put in its place.
+// snapshot is merged into it, never put in its place, unless the account was emptied since.
 
 type ActivityState = {
   journal: ActivityJournal
@@ -57,7 +58,7 @@ const activitySlice = createSlice({
         write
       )
     },
-    /** Empties the journal, here and in the account (each year's document is deleted). */
+    /** Empties the journal, here and in the account (each year's document keeps only the time). */
     clearActivityJournal(state) {
       state.journal = {}
     },
@@ -65,10 +66,13 @@ const activitySlice = createSlice({
     receiveActivityYear(state, action: PayloadAction<{ year: string; data: ActivityYear }>) {
       const { year, data } = action.payload
       if (!/^\d{4}$/.test(year)) return
-      state.journal[year] = mergeActivityYears(
-        state.journal[year] ?? emptyActivityYear(),
-        parseActivityYear(data)
-      )
+      const remote = parseActivityYear(data)
+      // Emptied on another device since: the account's year takes the device's place.
+      if (isClearedSince(state.journal[year], remote)) {
+        state.journal[year] = remote
+        return
+      }
+      state.journal[year] = mergeActivityYears(state.journal[year] ?? emptyActivityYear(), remote)
     },
   },
   extraReducers: builder => {

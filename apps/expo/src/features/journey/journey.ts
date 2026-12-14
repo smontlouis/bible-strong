@@ -96,5 +96,11 @@ export const celebrationFor = (
 export const lampForReminder = (docs: ActivityYearDoc[], today: string) => {
   const days = deriveDays(docs)
   const streak = computeStreak(days, today)
-  return { held: streak.status === 'lit', waiting: streak.status === 'waiting' }
+  // A lit lamp that still owes a missed day keeps its reminder: it speaks of the day to catch up.
+  const catchUp = streak.catchUp.length
+  return {
+    held: streak.status === 'lit' && !catchUp,
+    waiting: streak.status === 'waiting',
+    catchUp,
+  }
 }

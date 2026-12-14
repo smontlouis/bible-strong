@@ -120,6 +120,28 @@ describe('activity', () => {
     expect(reducer(state, clearActivityJournal()).journal).toEqual({})
   })
 
+  it('takes the account year in its place once it was emptied on another device', () => {
+    const state = reducer(initial, recordActivity({ date: '2026-12-12', kind: 'read' }))
+    const emptied = reducer(
+      state,
+      receiveActivityYear({
+        year: '2026',
+        data: { days: {}, chapters: {}, plans: {}, clearedAt: '2026-12-13T10:00:00.000Z' },
+      })
+    )
+    expect(emptied.journal['2026'].days).toEqual({})
+    // The same time again changes nothing: what was read since is merged as usual.
+    const read = reducer(emptied, recordActivity({ date: '2026-12-14', kind: 'read' }))
+    const again = reducer(
+      read,
+      receiveActivityYear({
+        year: '2026',
+        data: { days: {}, chapters: {}, plans: {}, clearedAt: '2026-12-13T10:00:00.000Z' },
+      })
+    )
+    expect(again.journal['2026'].days).toEqual({ '2026-12-14': { read: true } })
+  })
+
   it('keeps a level reached long ago in the year it names', () => {
     const state = reducer(
       initial,

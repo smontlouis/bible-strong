@@ -115,7 +115,9 @@ export const family = (
 
 /** Read: the date each threshold of distinct chapters was crossed, and the chapter that did it. */
 export const readFamily = (chapters: Record<string, ChapterRecord>) => {
+  // Only the 66 books count: a deuterocanonical chapter never fills the last stone of Read.
   const firsts = Object.entries(chapters)
+    .filter(([key]) => Number(key.split('-')[0]) <= 66)
     .map(([key, record]) => ({ key, date: record.first }))
     .sort((a, b) => (a.date === b.date ? 0 : a.date < b.date ? -1 : 1))
   const reached = STEP_THRESHOLDS.read.flatMap(threshold => {

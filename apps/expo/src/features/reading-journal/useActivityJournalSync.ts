@@ -10,6 +10,7 @@ import {
   getJournalDate,
   getJournalYear,
   getMissingActivity,
+  isClearedSince,
   parseActivityYear,
 } from './journalModel'
 
@@ -37,7 +38,10 @@ export const useActivityJournalSync = ({ enabled }: { enabled: boolean }) => {
         if (isFirstSnapshot) {
           isFirstSnapshot = false
           const local = store.getState().activity.journal[year] ?? emptyActivityYear()
-          const missing = getMissingActivity(local, remote)
+          // Emptied on another device since: nothing of this device's journal goes back.
+          const missing = isClearedSince(local, remote)
+            ? undefined
+            : getMissingActivity(local, remote)
           if (missing) {
             setDoc(doc(firebaseDb, path), missing, { merge: true }).catch(error =>
               appLogger.captureError('sync', 'activity.backfill_failed', error)
