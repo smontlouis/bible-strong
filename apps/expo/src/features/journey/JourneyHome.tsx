@@ -238,8 +238,13 @@ const JourneyHome = ({ journey }: { journey: Journey }) => {
           {todo ? (
             <Text
               numberOfLines={1}
-              className="text-[13px] font-semibold"
-              style={{ color: streak.catchUp.length ? theme.colors.quart : theme.colors.primary }}
+              className="text-[13px] font-medium"
+              style={{
+                // A day to catch up is said softly: a washed red, not an alarm.
+                color: streak.catchUp.length
+                  ? (colorWithOpacity(theme.colors.quart, 0.6) ?? theme.colors.quart)
+                  : theme.colors.primary,
+              }}
             >
               {todo}
             </Text>
