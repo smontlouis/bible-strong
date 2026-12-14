@@ -24,25 +24,19 @@ import type { LampStatus } from './streak'
 import { useSkiaRedrawKey } from './useSkiaRedrawKey'
 
 /**
- * The glow of a burning lamp, every setting in one place. `flame` goes from about 0.4 to 1 and
- * back as the waves add up; the opacity and the radius follow it between their bounds.
+ * The glow of a burning lamp, every setting in one place: a soft gradient of one colour, from the
+ * round's rim out to nothing, whose intensity and size follow the flame. `flame` goes from 0 to 1
+ * and back as the waves add up.
  */
 const GLOW = {
-  /** How far the glow reaches past the round, as a share of its size: inside a card's padding. */
-  reach: 0.22,
+  /** How far the glow reaches past the round at its full size, as a share of the round's size. */
+  reach: 0.3,
   /** A warm amber, the light of a flame, the same by day and by night (red, green, blue). */
   color: [255, 168, 64] as const,
-  /** The alpha at the round's rim, half-way out, and at the edge. */
-  alpha: { rim: 0.6, middle: 0.22, edge: 0 },
-  /** Where « half-way out » sits, as a share of the reach. */
-  middle: 0.45,
-  /** The whole glow's opacity at the weakest and the strongest of the flame. */
-  opacity: { min: 0.55, max: 1 },
-  /** The glow's radius past the round, as a share of the reach, weakest and strongest. */
-  radius: { min: 0.72, max: 1 },
-  /** The flame's rest, and how far the waves move it around that rest. */
-  rest: 0.7,
-  swing: 0.3,
+  /** The colour's opacity at the round's rim, at the weakest and the strongest of the flame. */
+  intensity: { min: 0.15, max: 0.35 },
+  /** The glow's size, at the weakest and the strongest of the flame: 1 is its full reach, never more. */
+  scale: { min: 0.85, max: 1 },
   /** Three waves of unrelated lengths: a slow breath and a faint quiver (seconds, weight, phase). */
   waves: [
     { period: 2.6, weight: 0.5, phase: 0 },
@@ -50,6 +44,13 @@ const GLOW = {
     { period: 0.43, weight: 0.2, phase: 2.1 },
   ],
 }
+/** How the colour fades from the rim (0) to the glow's edge (1): soft, never a line. */
+const FADE = [
+  { at: 0, alpha: 1 },
+  { at: 0.3, alpha: 0.5 },
+  { at: 0.65, alpha: 0.15 },
+  { at: 1, alpha: 0 },
+]
 const glowColor = (alpha: number) =>
   `rgba(${GLOW.color[0]}, ${GLOW.color[1]}, ${GLOW.color[2]}, ${alpha})`
 
@@ -85,7 +86,7 @@ const LampSprite = ({
   const frame = useSharedValue(0)
   const burning = glow && status !== 'out'
   // From 0 to 1: how strong the flame's light is at this instant.
-  const flame = useSharedValue(GLOW.rest)
+  const flame = useSharedValue(0.5)
   const clock = useFrameCallback(({ timeSinceFirstFrame }) => {
     'worklet'
     const next = Math.floor(timeSinceFirstFrame / (1000 / LAMP_FPS)) % LAMP_FRAMES
@@ -93,16 +94,19 @@ const LampSprite = ({
     if (!burning) return
     const t = timeSinceFirstFrame / 1000
     let breath = 0
-    for (const wave of GLOW.waves)
+    let weights = 0
+    for (const wave of GLOW.waves) {
       breath += wave.weight * Math.sin((t * 2 * Math.PI) / wave.period + wave.phase)
-    flame.set(GLOW.rest + GLOW.swing * breath)
+      weights += wave.weight
+    }
+    flame.set((breath / weights + 1) / 2)
   }, false)
   const running = focused && active && !reduced && !!sheet
   useEffect(() => {
     clock.setActive(running)
     if (reduced) {
       frame.set(0)
-      flame.set(GLOW.rest)
+      flame.set(0.5)
     }
   }, [clock, running, reduced, frame, flame])
 
@@ -114,11 +118,13 @@ const LampSprite = ({
   const center = glowSize / 2
   const outer = radius + reach
   const glowOpacity = useDerivedValue(
-    () => GLOW.opacity.min + (GLOW.opacity.max - GLOW.opacity.min) * flame.get()
+    () => GLOW.intensity.min + (GLOW.intensity.max - GLOW.intensity.min) * flame.get()
   )
-  const glowRadius = useDerivedValue(
-    () => radius + reach * (GLOW.radius.min + (GLOW.radius.max - GLOW.radius.min) * flame.get())
-  )
+  const glowScale = useDerivedValue(() => [
+    { scale: GLOW.scale.min + (GLOW.scale.max - GLOW.scale.min) * flame.get() },
+  ])
+  // The colour fills the round and fades past its rim; the round hides what lies under it.
+  const rimStop = radius / outer
 
   return (
     <View style={{ width: size, height: size }}>
@@ -134,18 +140,13 @@ const LampSprite = ({
             height: glowSize,
           }}
         >
-          <Group opacity={glowOpacity}>
-            <Circle cx={center} cy={center} r={glowRadius}>
+          <Group opacity={glowOpacity} origin={vec(center, center)} transform={glowScale}>
+            <Circle cx={center} cy={center} r={outer}>
               <RadialGradient
                 c={vec(center, center)}
                 r={outer}
-                colors={[
-                  glowColor(GLOW.alpha.rim),
-                  glowColor(GLOW.alpha.rim),
-                  glowColor(GLOW.alpha.middle),
-                  glowColor(GLOW.alpha.edge),
-                ]}
-                positions={[0, radius / outer, (radius + reach * GLOW.middle) / outer, 1]}
+                colors={[glowColor(1), ...FADE.map(stop => glowColor(stop.alpha))]}
+                positions={[0, ...FADE.map(stop => rimStop + (1 - rimStop) * stop.at)]}
               />
             </Circle>
           </Group>
