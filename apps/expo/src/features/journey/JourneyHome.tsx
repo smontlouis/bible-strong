@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router'
-import { useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, useWindowDimensions } from 'react-native'
+import { Pressable, StyleSheet } from 'react-native'
 import { useSelector } from 'react-redux'
 import Svg, { Circle } from 'react-native-svg'
 
 import Box, { HStack, VStack } from '~common/ui/Box'
 import Card from '~common/ui/Card'
+import { ListSeparator } from '~common/ui/ListSection'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import { getEntityCardView, type CardLanguage } from '~features/entity-cards/cardCatalog'
@@ -24,61 +25,60 @@ import { journeyTabPath, type JourneyTab } from './journeyRoutes'
 import LampSprite from './LampSprite'
 import { BIBLE_CHAPTERS, familyRank, type StepFamily } from './steps'
 
-/** The home's column, as wide as a phone on a larger screen, and its margins. */
-const CONTENT_MAX = 600
-const PADDING = 20
-const TILE_PADDING = 14
-const GAP = 12
+const CELL_PADDING = 16
+/** The height of a cell's picture, the same in the four so their figures line up. */
+const PICTURE = 64
 
 /**
- * One square tile of the home: the page's name and a chevron, one picture, and under it at most one
- * figure. The whole tile opens the page over the home.
+ * One quarter of the home's card: a small picture, a figure and its word under it. The whole
+ * quarter opens its page over the home.
  */
-const Tile = ({
+const Cell = ({
   tab,
-  size,
   accessibilityLabel,
   picture,
-  figure,
+  children,
 }: {
   tab: JourneyTab
-  size: number
   accessibilityLabel: string
   picture: ReactNode
-  figure?: ReactNode
+  children: ReactNode
 }) => {
-  const { t } = useTranslation()
   const router = useRouter()
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={() => router.push(journeyTabPath(tab) as never)}
-      style={({ pressed }) => ({ width: size, height: size, opacity: pressed ? 0.75 : 1 })}
+      style={({ pressed }) => ({ flex: 1, padding: CELL_PADDING, opacity: pressed ? 0.6 : 1 })}
     >
-      <Card className="flex-1" style={{ padding: TILE_PADDING }}>
-        <HStack className="items-center justify-between">
-          <Text className="text-[15px] font-semibold">{t(`journey.tabs.${tab}`)}</Text>
-          <FeatherIcon name="chevron-right" size={16} color="grey" />
-        </HStack>
-        <Box className="flex-1 items-center justify-center">{picture}</Box>
-        {figure}
-      </Card>
+      <HStack className="items-start justify-between">
+        <Box style={{ height: PICTURE }} className="justify-center">
+          {picture}
+        </Box>
+        <FeatherIcon name="chevron-right" size={16} color="grey" />
+      </HStack>
+      <Box className="mt-[12px]">{children}</Box>
     </Pressable>
   )
 }
 
-/** A big figure and the word that says what it counts, on one line. */
+/** The hairline between two cells of a row. */
+const ColumnSeparator = () => (
+  <Box className="bg-separator" style={{ width: StyleSheet.hairlineWidth }} />
+)
+
+/** A big figure and, under it, the word that says what it counts. */
 const Figure = ({ value, word }: { value: string; word?: string }) => (
-  <HStack className="items-baseline gap-[5px]">
+  <VStack>
     <Text
-      className="text-[24px] leading-[28px] font-bold"
+      className="text-[26px] leading-[30px] font-bold"
       style={{ fontVariant: ['tabular-nums'] }}
     >
       {value}
     </Text>
     {!!word && <Text className="text-[14px] text-grey">{word}</Text>}
-  </HStack>
+  </VStack>
 )
 
 /** A ring filled to the share of the Bible read, the share written inside. */
@@ -153,21 +153,17 @@ const useLatestCards = () => {
 }
 
 /**
- * The home of « Mon parcours »: four square tiles, a summary of each page that makes the reader
+ * The home of « Mon parcours »: one card cut in four, a summary of each page that makes the reader
  * want to open it, the detail in the page. Série says, in two words, when today asks something.
  */
 const JourneyHome = ({ journey }: { journey: Journey }) => {
   const { t, i18n } = useTranslation()
   const theme = useTheme()
-  const window = useWindowDimensions()
-  const [measured, setMeasured] = useState<number>()
-  const width = measured ?? Math.min(window.width, CONTENT_MAX) - 2 * PADDING
-  const tile = Math.floor((width - GAP) / 2)
-  const picture = tile - 2 * TILE_PADDING - 58
   const { streak } = journey
   const rim = colorWithOpacity(theme.colors.default, 0.12) ?? theme.colors.border
   const read = Object.keys(journey.chapters).length
-  const badges = latestBadges(journey.families, 4)
+  const badges = journey.families.filter(family => family.reached.length).length
+  const latest = latestBadges(journey.families, 3)
   const cards = useLatestCards()
   // Two words under the days, only when today asks something: a day to catch up comes first.
   const todo = streak.catchUp.length
@@ -175,100 +171,83 @@ const JourneyHome = ({ journey }: { journey: Journey }) => {
     : streak.status === 'waiting'
       ? t('journey.home.readToday')
       : undefined
-  const days =
-    streak.status === 'out'
-      ? t('journey.home.out')
-      : t('journey.streak.days', { count: streak.current })
-  const badgeSize = Math.floor((picture - 4) / 2) + 6
+  const out = streak.status === 'out'
+  const number = (value: number) => value.toLocaleString(i18n.language)
+  const total = number(BIBLE_CHAPTERS)
 
   return (
-    <VStack
-      style={{ gap: GAP }}
-      onLayout={event => {
-        const next = Math.round(event.nativeEvent.layout.width)
-        if (next !== measured) setMeasured(next)
-      }}
-    >
-      <HStack style={{ gap: GAP }}>
-        <Tile
+    <Card>
+      <HStack>
+        <Cell
           tab="streak"
-          size={tile}
-          accessibilityLabel={[t('journey.tabs.streak'), days, todo].filter(Boolean).join(', ')}
-          picture={<LampSprite status={streak.status} size={picture} rim={rim} />}
-          figure={
-            <VStack>
-              <Figure value={days} />
-              {todo ? (
-                <Text
-                  className="text-[13px] font-semibold"
-                  style={{
-                    color: streak.catchUp.length ? theme.colors.quart : theme.colors.primary,
-                  }}
-                >
-                  {todo}
-                </Text>
-              ) : null}
-            </VStack>
-          }
-        />
-        <Tile
+          accessibilityLabel={[
+            t('journey.tabs.streak'),
+            out ? t('journey.home.out') : t('journey.streak.days', { count: streak.current }),
+            todo,
+          ]
+            .filter(Boolean)
+            .join(', ')}
+          picture={<LampSprite status={streak.status} size={PICTURE} rim={rim} />}
+        >
+          <Figure
+            value={out ? t('journey.home.out') : number(streak.current)}
+            word={out ? undefined : t('journey.home.days', { count: streak.current })}
+          />
+          {todo ? (
+            <Text
+              className="mt-[2px] text-[13px] font-semibold"
+              style={{ color: streak.catchUp.length ? theme.colors.quart : theme.colors.primary }}
+            >
+              {todo}
+            </Text>
+          ) : null}
+        </Cell>
+        <ColumnSeparator />
+        <Cell
           tab="bible"
-          size={tile}
           accessibilityLabel={`${t('journey.tabs.bible')}, ${t('journey.home.chapters', {
             count: read,
-            total: BIBLE_CHAPTERS.toLocaleString(i18n.language),
+            total,
           })}`}
-          picture={<Ring share={Math.min(1, read / BIBLE_CHAPTERS)} size={picture} />}
-          figure={
-            <Figure
-              value={read.toLocaleString(i18n.language)}
-              word={t('journey.home.ofTotal', {
-                total: BIBLE_CHAPTERS.toLocaleString(i18n.language),
-              })}
-            />
-          }
-        />
+          picture={<Ring share={Math.min(1, read / BIBLE_CHAPTERS)} size={PICTURE} />}
+        >
+          <Figure value={number(read)} word={t('journey.home.chaptersRead', { count: read })} />
+        </Cell>
       </HStack>
-      <HStack style={{ gap: GAP }}>
-        <Tile
+      <ListSeparator inset={0} />
+      <HStack>
+        <Cell
           tab="steps"
-          size={tile}
-          accessibilityLabel={t('journey.tabs.steps')}
+          accessibilityLabel={`${t('journey.tabs.steps')}, ${t('journey.home.badges', {
+            count: badges,
+          })}`}
           picture={
-            <HStack className="flex-wrap justify-center" style={{ width: picture + 16, gap: 2 }}>
-              {badges.map(family => (
-                <HexBadge
-                  key={family.id}
-                  family={family.id}
-                  rank={familyRank(family)}
-                  size={badgeSize}
-                />
+            <HStack className="items-center" style={{ gap: 2 }}>
+              {latest.map(family => (
+                <HexBadge key={family.id} family={family.id} rank={familyRank(family)} size={40} />
               ))}
             </HStack>
           }
-        />
-        <Tile
+        >
+          <Figure value={number(badges)} word={t('journey.home.badgesWord', { count: badges })} />
+        </Cell>
+        <ColumnSeparator />
+        <Cell
           tab="cards"
-          size={tile}
           accessibilityLabel={
             cards
               ? `${t('journey.tabs.cards')}, ${cards.found} / ${cards.total}`
               : t('journey.tabs.cards')
           }
-          picture={<CardFan cards={cards?.latest ?? []} cardWidth={Math.round(picture / 2.3)} />}
-          figure={
-            cards ? (
-              <Figure
-                value={cards.found.toLocaleString(i18n.language)}
-                word={t('journey.home.ofTotal', {
-                  total: cards.total.toLocaleString(i18n.language),
-                })}
-              />
-            ) : undefined
-          }
-        />
+          picture={<CardFan cards={cards?.latest ?? []} cardWidth={34} />}
+        >
+          <Figure
+            value={cards ? `${number(cards.found)} / ${number(cards.total)}` : '–'}
+            word={t('journey.home.cardsWord')}
+          />
+        </Cell>
       </HStack>
-    </VStack>
+    </Card>
   )
 }
 
