@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router'
+import { useAtom } from 'jotai'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions } from 'react-native'
 import { useSelector } from 'react-redux'
 
 import Empty from '~common/Empty'
-import FiltersHeader, { type FiltersHeaderItem } from '~common/FiltersHeader'
+import FiltersHeader from '~common/FiltersHeader'
 import Loading from '~common/Loading'
 import Box, { HStack, VStack } from '~common/ui/Box'
 import Container from '~common/ui/Container'
@@ -35,15 +36,13 @@ import {
 import { CardSpotlight } from './CardSpotlight'
 import { isCardCollected } from './chapterCards'
 import { useCardAlbumActions } from './useCardAlbumActions'
+import { cardAlbumFilters, journeyCardAlbumViewAtom } from './cardAlbumView'
 
 const GUTTER = 20
 const GAP = 10
 /** A card of the album is about this wide: three on a phone, more on a larger screen. */
 const TILE_WIDTH = 120
 const MAX_WIDTH = 860
-
-const FILTERS: CardAlbumFilter[] = ['all', 'found', 'missing']
-const ORDERS: CardAlbumOrder[] = ['bible', 'recent']
 
 /** Splits a list into rows of a given length. */
 const rowsOf = <Item,>(items: Item[], size: number) =>
@@ -77,8 +76,17 @@ const CardCollectionScreen = ({
   const portraits = useEntityPortraitCatalog()
   const own = useSelector((state: RootState) => state.cards.collected)
   const collected = shown ?? own
-  const [filter, setFilter] = useState<CardAlbumFilter>('all')
-  const [order, setOrder] = useState<CardAlbumOrder>('bible')
+  const [ownFilter, setOwnFilter] = useState<CardAlbumFilter>('all')
+  const [ownOrder, setOwnOrder] = useState<CardAlbumOrder>('bible')
+  // Embedded in « Mon parcours », the page's menu sets the filter and the order.
+  const [journeyView, setJourneyView] = useAtom(journeyCardAlbumViewAtom)
+  const filter = embedded ? journeyView.filter : ownFilter
+  const order = embedded ? journeyView.order : ownOrder
+  const setView = (view: { filter: CardAlbumFilter; order: CardAlbumOrder }) => {
+    if (embedded) return setJourneyView(view)
+    setOwnFilter(view.filter)
+    setOwnOrder(view.order)
+  }
   const [opened, setOpened] = useState<EntityCardView>()
 
   // The page's own width: beside a sidebar (a tablet, the Web) it is narrower than the window.
@@ -113,41 +121,9 @@ const CardCollectionScreen = ({
 
   const { turnOff, reset, collectedCount } = useCardAlbumActions()
 
-  const resetFilters = () => {
-    setFilter('all')
-    setOrder('bible')
-  }
+  const resetFilters = () => setView({ filter: 'all', order: 'bible' })
 
-  const filters: FiltersHeaderItem[] = [
-    {
-      key: 'show',
-      icon: 'filter',
-      label: t('collection.show'),
-      value: t(`collection.filters.${filter}`),
-      active: filter !== 'all',
-      onPress: () => {},
-      options: FILTERS.map(item => ({
-        key: item,
-        label: t(`collection.filters.${item}`),
-        selected: item === filter,
-        onSelect: () => setFilter(item),
-      })),
-    },
-    {
-      key: 'order',
-      icon: 'clock',
-      label: t('collection.order'),
-      value: t(`collection.sort.${order}`),
-      active: order !== 'bible',
-      onPress: () => {},
-      options: ORDERS.map(item => ({
-        key: item,
-        label: t(`collection.sort.${item}`),
-        selected: item === order,
-        onSelect: () => setOrder(item),
-      })),
-    },
-  ]
+  const filters = cardAlbumFilters({ filter, order }, setView, t)
 
   const menu = (
     <MenuView
@@ -179,17 +155,8 @@ const CardCollectionScreen = ({
     </MenuView>
   )
 
-  // In « Mon parcours » the menu's actions join the page's own menu: one menu per page.
-  const header = embedded ? (
-    <HStack className="items-center justify-end">
-      <FiltersHeader
-        buttonOnly
-        title={t('collection.title')}
-        filters={filters}
-        onReset={resetFilters}
-      />
-    </HStack>
-  ) : (
+  // In « Mon parcours » the filter, the order and the menu's actions join the page's own menu.
+  const header = embedded ? null : (
     <FiltersHeader
       hasBackButton
       title={t('collection.title')}

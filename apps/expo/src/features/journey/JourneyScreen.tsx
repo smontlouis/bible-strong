@@ -1,18 +1,21 @@
 import { Redirect, Slot, Stack, useLocalSearchParams, usePathname, useRouter } from 'expo-router'
+import { useAtom } from 'jotai'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 
 import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
+import FiltersHeader from '~common/FiltersHeader'
 import Header from '~common/Header'
 import Loading from '~common/Loading'
-import Box from '~common/ui/Box'
+import Box, { HStack } from '~common/ui/Box'
 import Container from '~common/ui/Container'
 import { FeatherIcon } from '~common/ui/Icon'
 import { type MenuAction, MenuView } from '~common/ui/MenuView'
 import ScrollView from '~common/ui/ScrollView'
 import SegmentedControl from '~common/ui/SegmentedControl'
 import CardCollectionScreen from '~features/entity-cards/CardCollectionScreen'
+import { cardAlbumFilters, journeyCardAlbumViewAtom } from '~features/entity-cards/cardAlbumView'
 import { useCardAlbumActions } from '~features/entity-cards/useCardAlbumActions'
 import { useCardCollectionEnabled } from '~features/entity-cards/useCardCollectionEnabled'
 import { getBook } from '~helpers/bibleBookCatalog'
@@ -153,6 +156,20 @@ const useTestMarker = () => {
   return count
     ? t('journey.prototype.markerCases', { scenario, count })
     : t('journey.prototype.marker', { scenario })
+}
+
+/** On Cartes, beside the menu: the album's filter button, as on the album's own page. */
+const JourneyCardsFilter = () => {
+  const { t } = useTranslation()
+  const [view, setView] = useAtom(journeyCardAlbumViewAtom)
+  return (
+    <FiltersHeader
+      buttonOnly
+      title={t('collection.title')}
+      filters={cardAlbumFilters(view, setView, t)}
+      onReset={() => setView({ filter: 'all', order: 'bible' })}
+    />
+  )
 }
 
 /** The reader's say over the journal (ADR-0128): stop it, resume it, or empty it everywhere. */
@@ -305,7 +322,16 @@ export const JourneyTabsLayout = () => {
         hasBackButton
         title={t('journey.title')}
         subTitle={useTestMarker()}
-        rightComponent={<JourneyMenu />}
+        rightComponent={
+          tab === 'cards' ? (
+            <HStack className="items-center">
+              <JourneyCardsFilter />
+              <JourneyMenu />
+            </HStack>
+          ) : (
+            <JourneyMenu />
+          )
+        }
       />
       <Box className="w-full max-w-[600px] self-center px-[20px] pt-[12px] pb-[8px]">
         <SegmentedControl<JourneyTab>
