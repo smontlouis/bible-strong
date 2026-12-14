@@ -9,6 +9,7 @@ import { FeatherIcon } from '~common/ui/Icon'
 import { radii } from '~common/ui/surfaces'
 import Text from '~common/ui/Text'
 import { colorWithOpacity } from '~themes/colorValues'
+import { isDarkTheme } from '~themes/bibleBookColors'
 import { useTheme } from '~themes/ThemeProvider'
 
 import { OilVialIcon } from './JourneyIcons'
@@ -103,7 +104,8 @@ export const StreakSummary = ({
           status={streak.status}
           size={lampSize}
           rim={rim}
-          glow
+          // The lamp's glow only shows on a dark theme: on a light one it reads as a stain.
+          glow={isDarkTheme(theme)}
           dim={catchUp.length > 0}
         />
         <VStack className="flex-1 min-w-0 gap-[4px] pr-[20px]">
