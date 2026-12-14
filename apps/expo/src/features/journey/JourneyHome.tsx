@@ -214,7 +214,7 @@ const JourneyHome = ({ journey }: { journey: Journey }) => {
       ? t('journey.home.readToday')
       : undefined
   const out = streak.status === 'out'
-  // A lamp never lit is waiting to be lit, not out: « Éteinte » only once there was a record.
+  // An out lamp asks to be lit: « À rallumer » once there was a record, « À allumer » before.
   const outLabel = streak.record > 0 ? t('journey.home.out') : t('journey.home.unlit')
   const number = (value: number) => value.toLocaleString(i18n.language)
   const total = number(BIBLE_CHAPTERS)

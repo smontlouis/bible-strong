@@ -3565,7 +3565,7 @@
   "journey.tabs.cards": "Cards",
   "journey.home.catchUp": "To catch up",
   "journey.home.readToday": "To read today",
-  "journey.home.out": "Out",
+  "journey.home.out": "Relight",
   "journey.home.days": "day",
   "journey.home.days_plural": "days",
   "journey.home.chaptersRead": "chapter read",
@@ -3764,7 +3764,7 @@
   "journey.prototype.cases.cardsValues.few": "A few",
   "journey.prototype.cases.cardsValues.many": "Many",
   "journey.prototype.cases.cardsValues.all": "All",
-  "journey.home.unlit": "To light",
+  "journey.home.unlit": "Light it",
   "journey.prototype.marker": "DEV · {{scenario}}",
   "journey.prototype.markerCases": "DEV · {{scenario}} · {{count}} case chosen",
   "journey.prototype.markerCases_plural": "DEV · {{scenario}} · {{count}} cases chosen"
