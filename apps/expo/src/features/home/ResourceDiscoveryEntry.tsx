@@ -6,6 +6,11 @@ import Text from '~common/ui/Text'
 import Box from '~common/ui/Box'
 import type { MainStackProps } from '~navigation/type'
 
+/** Height of an entry's picture in a tall card's header row, the height of its shuffle button. */
+const MEDIA_HEIGHT = 36
+/** Height of an entry's picture in a compact card: the whole height of its content. */
+const COMPACT_MEDIA_HEIGHT = 52
+
 /** Set by the home around each card: the resource icon shown before the category. */
 export const DiscoveryCardContext = createContext<{ icon: ReactNode; compact?: boolean } | null>(
   null
@@ -17,11 +22,15 @@ export const DiscoveryCardContext = createContext<{ icon: ReactNode; compact?: b
  * the reader; only the entry remounts when the word changes, which fades it in on Web.
  * A compact card (the wider home) sets it all on one row: the icon, the word above its category
  * and gloss, then the shuffle button.
+ * An entry with a picture (a character, a place, an event, a video) shows it in place of the
+ * icon, its title in the lettering of the words and a line under it (`subtitle`).
  */
 export default function ResourceDiscoveryEntry({
   title,
   category,
   original,
+  subtitle,
+  renderMedia,
   detail,
   onShuffle,
   isRefreshing,
@@ -29,6 +38,10 @@ export default function ResourceDiscoveryEntry({
   title: string
   category: string
   original?: string
+  /** A line under the title of an entry with a picture: who, where or when. */
+  subtitle?: string
+  /** The entry's picture at the given height, in place of the resource icon. */
+  renderMedia?: (height: number) => ReactNode
   detail: LinkProps<keyof MainStackProps>
   onShuffle: () => void
   isRefreshing?: boolean
@@ -51,7 +64,13 @@ export default function ResourceDiscoveryEntry({
   if (card?.compact)
     return (
       <Box className="flex-1 min-w-0 flex-row items-center gap-[12px]">
-        {card.icon}
+        {renderMedia ? (
+          <Box key={title} className="bs-home-discovery-fade">
+            {renderMedia(COMPACT_MEDIA_HEIGHT)}
+          </Box>
+        ) : (
+          card.icon
+        )}
         <Link
           {...detail}
           className="flex-1 min-w-0"
@@ -76,6 +95,8 @@ export default function ResourceDiscoveryEntry({
                   {' · '}
                   <Text className="text-[13px] leading-[18px] font-bold">{title}</Text>
                 </>
+              ) : subtitle ? (
+                ` · ${subtitle}`
               ) : null}
             </Text>
           </Box>
@@ -88,7 +109,13 @@ export default function ResourceDiscoveryEntry({
     <Box className="flex-1 min-w-0 gap-[10px]">
       <Box className="flex-row items-center justify-between gap-[8px]">
         <Box className="flex-1 min-w-0 flex-row items-center gap-[8px]">
-          {card?.icon}
+          {renderMedia ? (
+            <Box key={title} className="bs-home-discovery-fade">
+              {renderMedia(MEDIA_HEIGHT)}
+            </Box>
+          ) : (
+            card?.icon
+          )}
           <Text className="shrink text-[13px] text-tertiary" numberOfLines={1}>
             {category}
           </Text>
@@ -114,9 +141,26 @@ export default function ResourceDiscoveryEntry({
               {original}
             </Text>
           ) : null}
-          <Text className="text-[15px] leading-[20px] font-bold" numberOfLines={1}>
-            {title}
-          </Text>
+          {renderMedia ? (
+            <>
+              <Text
+                className="text-[19px] leading-[24px]"
+                style={{ fontFamily: 'Literata Book' }}
+                numberOfLines={subtitle ? 2 : 3}
+              >
+                {title}
+              </Text>
+              {subtitle ? (
+                <Text className="text-[13px] leading-[18px] text-tertiary" numberOfLines={1}>
+                  {subtitle}
+                </Text>
+              ) : null}
+            </>
+          ) : (
+            <Text className="text-[15px] leading-[20px] font-bold" numberOfLines={1}>
+              {title}
+            </Text>
+          )}
         </Box>
       </Link>
     </Box>
