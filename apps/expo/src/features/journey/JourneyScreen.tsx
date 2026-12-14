@@ -1,6 +1,8 @@
 import { Redirect, Slot, Stack, useLocalSearchParams, usePathname, useRouter } from 'expo-router'
+import { useAtom, useAtomValue } from 'jotai/react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Platform } from 'react-native'
 import { useDispatch } from 'react-redux'
 
 import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
@@ -12,6 +14,7 @@ import { MenuView } from '~common/ui/MenuView'
 import ScrollView from '~common/ui/ScrollView'
 import SegmentedControl from '~common/ui/SegmentedControl'
 import CardCollectionScreen from '~features/entity-cards/CardCollectionScreen'
+import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import { getBook } from '~helpers/bibleBookCatalog'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { clearActivityJournal } from '~redux/modules/activity'
@@ -20,6 +23,7 @@ import { useTheme } from '~themes/ThemeProvider'
 
 import BibleMapTab from './BibleMapTab'
 import { JOURNEY_SCENARIOS } from './fakeJourney'
+import JourneyHome from './JourneyHome'
 import {
   isJourneyTab,
   isStepFamilyId,
@@ -58,8 +62,66 @@ export const JourneyLayout = () => {
   )
 }
 
-/** `/journey` alone opens the first tab. */
-export const JourneyIndex = () => <Redirect href={journeyTabPath()} />
+/**
+ * The prototype's two ways between the pages of the journey on iOS: Back to the home only, or also
+ * the bottom toolbar, one icon per page. Switched from the menu in development builds.
+ */
+const journeyBottomBarAtom = atomWithAsyncStorage<boolean>('journeyBottomBar', true)
+
+/** The pages in the order of the home, with their SF Symbol in the bottom toolbar. */
+const BAR_TABS: {
+  tab: JourneyTab
+  icon: 'flame' | 'book.closed' | 'hexagon' | 'rectangle.stack'
+}[] = [
+  { tab: 'streak', icon: 'flame' },
+  { tab: 'bible', icon: 'book.closed' },
+  { tab: 'steps', icon: 'hexagon' },
+  { tab: 'cards', icon: 'rectangle.stack' },
+]
+
+/**
+ * The iOS bottom toolbar of a page (variant B of the prototype): an icon per page, the current one
+ * selected. A page replaces the other, so Back still returns to the home.
+ */
+const JourneyBottomBar = ({ tab }: { tab: JourneyTab }) => {
+  const { t } = useTranslation()
+  const router = useRouter()
+  const bar = useAtomValue(journeyBottomBarAtom)
+  if (Platform.OS !== 'ios' || !bar) return null
+  return (
+    <Stack.Toolbar>
+      {BAR_TABS.flatMap(({ tab: value, icon }) => [
+        <Stack.Toolbar.Spacer key={`space-${value}`} />,
+        <Stack.Toolbar.Button
+          key={value}
+          icon={icon}
+          selected={value === tab}
+          accessibilityLabel={t(`journey.tabs.${value}`)}
+          onPress={() => {
+            if (value !== tab) router.replace(journeyTabPath(value) as never)
+          }}
+        >
+          {t(`journey.tabs.${value}`)}
+        </Stack.Toolbar.Button>,
+      ])}
+      <Stack.Toolbar.Spacer />
+    </Stack.Toolbar>
+  )
+}
+
+/** `/journey`: the home, a tile per page. */
+export const JourneyIndex = () => {
+  const { t } = useTranslation()
+  const { journey } = useJourney()
+  return (
+    <Container className="bg-canvas">
+      <Header hasBackButton title={t('journey.title')} rightComponent={<JourneyMenu />} />
+      <TabPage>
+        <JourneyHome journey={journey} />
+      </TabPage>
+    </Container>
+  )
+}
 
 /** Where a page of the journey leads: the Bible, a study, a Strong word, a tab or a badge. */
 const useJourneyNavigation = () => {
@@ -123,6 +185,7 @@ const TRIAL_MANY: ReachedStep[] = [
 const JourneyMenu = () => {
   const { t } = useTranslation()
   const { journey, setScenario } = useJourney()
+  const [bar, setBar] = useAtom(journeyBottomBarAtom)
   const dispatch = useDispatch()
   const confirm = useConfirmDialog()
   const clear = async () => {
@@ -154,6 +217,16 @@ const JourneyMenu = () => {
         })),
         ...(__DEV__
           ? [
+              {
+                id: 'bar-off',
+                title: t('journey.prototype.barOff'),
+                state: bar ? undefined : ('on' as const),
+              },
+              {
+                id: 'bar-on',
+                title: t('journey.prototype.barOn'),
+                state: bar ? ('on' as const) : undefined,
+              },
               { id: 'announce-one', title: t('journey.prototype.announceOne') },
               { id: 'announce-many', title: t('journey.prototype.announceMany') },
             ]
@@ -161,6 +234,8 @@ const JourneyMenu = () => {
       ]}
       onPressAction={({ nativeEvent }) => {
         if (nativeEvent.event === 'clear') void clear()
+        else if (nativeEvent.event === 'bar-off') setBar(false)
+        else if (nativeEvent.event === 'bar-on') setBar(true)
         else if (nativeEvent.event === 'announce-one') announceSteps(TRIAL_ONE)
         else if (nativeEvent.event === 'announce-many') announceSteps(TRIAL_MANY)
         const scenario = scenarios.find(item => item === nativeEvent.event)
@@ -175,8 +250,9 @@ const JourneyMenu = () => {
 }
 
 /**
- * The frame of the four tabs: the title, the menu and the tabs over the page of the tab. A tab
- * replaces the other, so Back leaves the journey rather than walking through the tabs seen.
+ * The frame of the four pages, pushed over the home: the page's title and the menu. On the Web the
+ * tabs stay over the page; on a phone a page is left by Back, or by the bottom toolbar on iOS
+ * (variant B). A page replaces the other, so Back returns to the home.
  */
 export const JourneyTabsLayout = () => {
   const { t } = useTranslation()
@@ -189,35 +265,46 @@ export const JourneyTabsLayout = () => {
 
   return (
     <Container className="bg-canvas">
-      <Header hasBackButton title={t('journey.title')} rightComponent={<JourneyMenu />} />
-      <Box className="w-full max-w-[600px] self-center px-[20px] pt-[12px] pb-[8px]">
-        <SegmentedControl<JourneyTab>
-          options={JOURNEY_TABS.map(value => ({ value, label: t(`journey.tabs.${value}`) }))}
-          value={tab}
-          onChange={value => router.replace(journeyTabPath(value) as never)}
-        />
-      </Box>
+      <Header
+        hasBackButton
+        title={Platform.OS === 'web' ? t('journey.title') : t(`journey.tabs.${tab}`)}
+        rightComponent={<JourneyMenu />}
+      />
+      {Platform.OS === 'web' && (
+        <Box className="w-full max-w-[600px] self-center px-[20px] pt-[12px] pb-[8px]">
+          <SegmentedControl<JourneyTab>
+            options={JOURNEY_TABS.map(value => ({ value, label: t(`journey.tabs.${value}`) }))}
+            value={tab}
+            onChange={value => router.replace(journeyTabPath(value) as never)}
+          />
+        </Box>
+      )}
       <Slot />
     </Container>
   )
 }
 
 /** The scrolling column of a tab, as wide as a phone on a larger screen. */
-const TabPage = ({ children }: { children: ReactNode }) => (
-  <ScrollView
-    backgroundColor="canvas"
-    style={{ flex: 1 }}
-    contentContainerStyle={{ paddingTop: 12, paddingBottom: 40 }}
-  >
-    <Box className="w-full max-w-[600px] self-center px-[20px]">{children}</Box>
-  </ScrollView>
-)
+const TabPage = ({ children }: { children: ReactNode }) => {
+  // The bottom toolbar floats over the page: its end scrolls clear of it.
+  const bar = useAtomValue(journeyBottomBarAtom) && Platform.OS === 'ios'
+  return (
+    <ScrollView
+      backgroundColor="canvas"
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingTop: 12, paddingBottom: bar ? 100 : 40 }}
+    >
+      <Box className="w-full max-w-[600px] self-center px-[20px]">{children}</Box>
+    </ScrollView>
+  )
+}
 
 export const JourneyBibleTab = () => {
   const { journey } = useJourney()
   const { openChapter } = useJourneyNavigation()
   return (
     <TabPage>
+      <JourneyBottomBar tab="bible" />
       <BibleMapTab journey={journey} onOpenChapter={openChapter} />
     </TabPage>
   )
@@ -228,6 +315,7 @@ export const JourneyStepsTab = () => {
   const { journey } = useJourney()
   return (
     <TabPage>
+      <JourneyBottomBar tab="steps" />
       <StepsList
         families={journey.families}
         onSelect={family => router.push(journeyStepPath(family) as never)}
@@ -240,6 +328,7 @@ export const JourneyStreakTab = () => {
   const { journey } = useJourney()
   return (
     <TabPage>
+      <JourneyBottomBar tab="streak" />
       <StreakTab journey={journey} />
     </TabPage>
   )
@@ -247,6 +336,7 @@ export const JourneyStreakTab = () => {
 
 export const JourneyCardsTab = () => (
   <Box className="flex-1 w-full max-w-[860px] self-center">
+    <JourneyBottomBar tab="cards" />
     <CardCollectionScreen embedded />
   </Box>
 )

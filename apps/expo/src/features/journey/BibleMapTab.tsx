@@ -99,6 +99,116 @@ const spineMarks = (shares: Record<Testament, number[]>, width: number, colors: 
 }
 
 /**
+ * The head of « Chapitres lus »: the chapters read over the whole Bible, a bar per book filled to
+ * the share read, the Testaments apart, and the books finished. The home of the journey shows it
+ * as its tile.
+ */
+export const BibleSummary = ({
+  read: byTestament,
+  shares,
+  finished,
+  width,
+  colors,
+}: {
+  read: Record<Testament, number>
+  shares: Record<Testament, number[]>
+  finished: number
+  width: number
+  colors: MapColors
+}) => {
+  const { t } = useTranslation()
+  const theme = useTheme()
+  const spine = useMemo(() => spineMarks(shares, width, colors), [shares, width, colors])
+  const read = byTestament.old + byTestament.new
+  return (
+    <>
+      <HStack className="items-baseline justify-between gap-[8px]">
+        <HStack className="items-baseline gap-[8px] flex-shrink">
+          <Text className="text-[34px] font-bold" style={{ fontVariant: ['tabular-nums'] }}>
+            {read}
+          </Text>
+          <Text className="text-[16px] text-grey">
+            {t('journey.bible.chaptersRead', { count: read })}
+          </Text>
+        </HStack>
+        <Text
+          className="text-[20px] font-bold"
+          style={{ color: theme.colors.primary, fontVariant: ['tabular-nums'] }}
+        >
+          {read > 0 && read < TOTAL / 100
+            ? t('journey.bible.underOnePercent')
+            : t('journey.bible.percent', { percent: Math.floor((read / TOTAL) * 100) })}
+        </Text>
+      </HStack>
+      {/* The Bible in one line: a bar per book, filled to the share read, the Testaments apart. */}
+      <Box
+        className="mt-[12px]"
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+      >
+        <MarkShapes width={width} height={SPINE_HEIGHT} marks={spine} />
+      </Box>
+      <HStack className="mt-[6px] justify-between gap-[8px]">
+        {TESTAMENTS.map(testament => {
+          return (
+            <Text
+              key={testament}
+              className="text-[12px] text-grey"
+              style={{ fontVariant: ['tabular-nums'] }}
+            >
+              {t(testament === 'new' ? 'journey.bible.newShort' : 'journey.bible.oldShort', {
+                read: byTestament[testament],
+                total: TESTAMENT_TOTALS[testament],
+              })}
+            </Text>
+          )
+        })}
+      </HStack>
+      <Text className="mt-[10px] text-[13px] text-grey">
+        {t('journey.bible.finishedBooksOf', { count: finished, total: BIBLE.length })}
+      </Text>
+    </>
+  )
+}
+
+/** The colours of the map and of its summary, from the theme. */
+export const useBibleMapColors = () => {
+  const theme = useTheme()
+  return useMemo<MapColors>(
+    () => ({
+      read: theme.colors.primary,
+      unread: colorWithOpacity(theme.colors.default, 0.08) ?? theme.colors.border,
+      // The number of a chapter not read yet is washed out, so the read ones stand out.
+      unreadNumber: colorWithOpacity(theme.colors.default, 0.4) ?? theme.colors.grey,
+      reverse: theme.colors.reverse,
+      text: theme.colors.default,
+      grey: theme.colors.grey,
+      separator: theme.colors.separator,
+      surface: theme.colors.surface,
+    }),
+    [theme]
+  )
+}
+
+/** What the journal says of each book and each Testament: the chapters read and the books done. */
+export const bibleProgress = (chapters: Journey['chapters']) => {
+  const read = { old: 0, new: 0 } as Record<Testament, number>
+  const shares = { old: [], new: [] } as Record<Testament, number[]>
+  let finished = 0
+  for (const testament of TESTAMENTS) {
+    for (const book of TESTAMENT_BOOKS[testament]) {
+      let count = 0
+      for (let chapter = 1; chapter <= book.Chapitres; chapter++)
+        if (chapters[chapterKey(book.Numero, chapter)]) count += 1
+      read[testament] += count
+      shares[testament].push(count / book.Chapitres)
+      if (count === book.Chapitres) finished += 1
+    }
+  }
+  return { read, shares, finished }
+}
+
+/**
  * « Ma Bible »: the chapters of the Bible (1 190 in the app's numbering), each a small square that
  * colours in once read. A book opens its chapters with the dates of the first and last reading; a
  * chapter opens in a tab. Nothing of this shows in the text while reading.
@@ -114,7 +224,6 @@ const BibleMapTab = ({
   onOpenChapter: (book: number, chapter: number) => void
 }) => {
   const { t, i18n } = useTranslation()
-  const theme = useTheme()
   const window = useWindowDimensions()
   const [openBook, setOpenBook] = useState<number>()
   const [measured, setMeasured] = useState<number>()
@@ -122,20 +231,7 @@ const BibleMapTab = ({
   const contentWidth = measured ?? Math.min(window.width, CONTENT_MAX) - 2 * CONTENT_PADDING
   const spineWidth = contentWidth - 2 * SUMMARY_PADDING
 
-  const colors = useMemo<MapColors>(
-    () => ({
-      read: theme.colors.primary,
-      unread: colorWithOpacity(theme.colors.default, 0.08) ?? theme.colors.border,
-      // The number of a chapter not read yet is washed out, so the read ones stand out.
-      unreadNumber: colorWithOpacity(theme.colors.default, 0.4) ?? theme.colors.grey,
-      reverse: theme.colors.reverse,
-      text: theme.colors.default,
-      grey: theme.colors.grey,
-      separator: theme.colors.separator,
-      surface: theme.colors.surface,
-    }),
-    [theme]
-  )
+  const colors = useBibleMapColors()
 
   // One pass over the chapters: each book's chapters read, and what is read by Testament.
   const map = useMemo(() => {
@@ -205,12 +301,6 @@ const BibleMapTab = ({
       : t('journey.bible.chapterUnread', { chapter })
   }
 
-  const spine = useMemo(
-    () => spineMarks(map.shares, spineWidth, colors),
-    [map.shares, spineWidth, colors]
-  )
-  const read = map.total
-
   return (
     <VStack
       className="gap-[20px]"
@@ -220,51 +310,13 @@ const BibleMapTab = ({
       }}
     >
       <Card className="p-[20px]">
-        <HStack className="items-baseline justify-between gap-[8px]">
-          <HStack className="items-baseline gap-[8px] flex-shrink">
-            <Text className="text-[34px] font-bold" style={{ fontVariant: ['tabular-nums'] }}>
-              {read}
-            </Text>
-            <Text className="text-[16px] text-grey">
-              {t('journey.bible.chaptersRead', { count: read })}
-            </Text>
-          </HStack>
-          <Text
-            className="text-[20px] font-bold"
-            style={{ color: theme.colors.primary, fontVariant: ['tabular-nums'] }}
-          >
-            {read > 0 && read < TOTAL / 100
-              ? t('journey.bible.underOnePercent')
-              : t('journey.bible.percent', { percent: Math.floor((read / TOTAL) * 100) })}
-          </Text>
-        </HStack>
-        {/* The Bible in one line: a bar per book, filled to the share read, the Testaments apart. */}
-        <Box
-          className="mt-[12px]"
-          importantForAccessibility="no-hide-descendants"
-          accessibilityElementsHidden
-        >
-          <MarkShapes width={spineWidth} height={SPINE_HEIGHT} marks={spine} />
-        </Box>
-        <HStack className="mt-[6px] justify-between gap-[8px]">
-          {TESTAMENTS.map(testament => {
-            return (
-              <Text
-                key={testament}
-                className="text-[12px] text-grey"
-                style={{ fontVariant: ['tabular-nums'] }}
-              >
-                {t(testament === 'new' ? 'journey.bible.newShort' : 'journey.bible.oldShort', {
-                  read: map.read[testament],
-                  total: TESTAMENT_TOTALS[testament],
-                })}
-              </Text>
-            )
-          })}
-        </HStack>
-        <Text className="mt-[10px] text-[13px] text-grey">
-          {t('journey.bible.finishedBooksOf', { count: map.finished, total: BIBLE.length })}
-        </Text>
+        <BibleSummary
+          read={map.read}
+          shares={map.shares}
+          finished={map.finished}
+          width={spineWidth}
+          colors={colors}
+        />
       </Card>
 
       <BibleMapGrid

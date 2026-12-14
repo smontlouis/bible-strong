@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, useWindowDimensions } from 'react-native'
 
@@ -26,18 +26,21 @@ import { layoutYearGrid } from './yearGridLayout'
  * when there is something to do; the rules live in a sheet behind the (i). A lamp that went out
  * is grey, never red, and the record and the days of the year stay.
  */
-const StreakTab = ({ journey }: { journey: Journey }) => {
+export const StreakSummary = ({
+  journey,
+  lampSize = 88,
+  corner,
+}: {
+  journey: Journey
+  lampSize?: number
+  /** What sits in the top right corner of the card: the (i) on the page, a chevron on the home. */
+  corner?: ReactNode
+}) => {
   const { t, i18n } = useTranslation()
   const theme = useTheme()
-  const { streak, today, days } = journey
+  const { streak, today } = journey
   const { primary, default: ink, reverse } = theme.colors
-  const year = today.slice(0, 4)
   const rim = colorWithOpacity(ink, 0.12) ?? theme.colors.border
-  const helpRef = useRef<SheetRef>(null)
-  // The year fills its card: 31 squares a line, as large as the width allows, the lines touching.
-  // Known from the screen at once, so the year draws in the first pass; the layout corrects it.
-  const window = useWindowDimensions()
-  const [yearWidth, setYearWidth] = useState(Math.min(window.width, 600) - 40 - 28)
 
   const week = Array.from({ length: 7 }, (_, index) => addDays(today, index - 6))
   const dayLook = (state: DayState | undefined) => {
@@ -93,6 +96,83 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
           t(streak.record ? 'journey.streak.out' : 'journey.streak.unlit')
         : t('journey.streak.waiting')
 
+  return (
+    <>
+      <HStack className="items-center gap-[16px]">
+        <LampSprite status={streak.status} size={lampSize} rim={rim} />
+        <VStack className="flex-1 min-w-0 gap-[4px] pr-[20px]">
+          <Text className="text-[34px] leading-[40px] font-bold">
+            {streak.status === 'out'
+              ? t('journey.streak.outTitle')
+              : t('journey.streak.days', { count: streak.current })}
+          </Text>
+          <HStack className="items-center gap-[10px]">
+            <Text className="text-[14px] text-grey">
+              {t('journey.streak.record', { count: streak.record })}
+            </Text>
+            <HStack
+              accessible
+              accessibilityLabel={t('journey.streak.reserves', { count: streak.reserves })}
+              className="gap-[3px]"
+            >
+              {Array.from({ length: STREAK_RULES.maxReserves }, (_, index) => (
+                <OilVialIcon key={index} full={index < streak.reserves} size={17} />
+              ))}
+            </HStack>
+          </HStack>
+        </VStack>
+      </HStack>
+      {corner}
+      <HStack className="justify-between">
+        {week.map(date => {
+          const state = streak.states[date]
+          const look = dayLook(state)
+          const [y, m, d] = date.split('-').map(Number)
+          return (
+            <VStack key={date} className="items-center gap-[6px]">
+              <Text className={`text-[12px] ${date === today ? 'text-link' : 'text-grey'}`}>
+                {new Date(y, m - 1, d).toLocaleDateString(i18n.language, { weekday: 'short' })}
+              </Text>
+              <Box
+                accessibilityLabel={`${formatJourneyDate(date, i18n.language)}, ${t(`journey.streak.state.${state ?? 'none'}`)}`}
+                className="w-[38px] h-[38px] rounded-full items-center justify-center"
+                style={{
+                  backgroundColor: look.backgroundColor,
+                  borderColor: look.borderColor,
+                  borderWidth: look.borderWidth ?? 1,
+                  borderStyle: look.borderStyle ?? 'solid',
+                }}
+              >
+                <Text className="text-[14px] font-semibold" style={{ color: look.color }}>
+                  {d}
+                </Text>
+              </Box>
+              <Text className="text-[10px] h-[12px] text-grey">
+                {state === 'caught' || state === 'reserve' || state === 'pending'
+                  ? t(`journey.streak.tag.${state}`)
+                  : ''}
+              </Text>
+            </VStack>
+          )
+        })}
+      </HStack>
+      {!!message && <Text className="text-[14px] leading-[19px]">{message}</Text>}
+    </>
+  )
+}
+
+const StreakTab = ({ journey }: { journey: Journey }) => {
+  const { t, i18n } = useTranslation()
+  const theme = useTheme()
+  const { streak, today, days } = journey
+  const { primary, default: ink } = theme.colors
+  const year = today.slice(0, 4)
+  const helpRef = useRef<SheetRef>(null)
+  // The year fills its card: 31 squares a line, as large as the width allows, the lines touching.
+  // Known from the screen at once, so the year draws in the first pass; the layout corrects it.
+  const window = useWindowDimensions()
+  const [yearWidth, setYearWidth] = useState(Math.min(window.width, 600) - 40 - 28)
+
   const yearLayout = layoutYearGrid(Number(year), yearWidth)
   const yearColors = yearLayout.months.map(month =>
     month.days.map(({ date }) => {
@@ -127,82 +207,29 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
   return (
     <VStack className="gap-[16px]">
       <Card className="p-[20px] gap-[16px]">
-        <HStack className="items-center gap-[16px]">
-          <LampSprite status={streak.status} size={88} rim={rim} />
-          <VStack className="flex-1 min-w-0 gap-[4px] pr-[20px]">
-            <Text className="text-[34px] leading-[40px] font-bold">
-              {streak.status === 'out'
-                ? t('journey.streak.outTitle')
-                : t('journey.streak.days', { count: streak.current })}
-            </Text>
-            <HStack className="items-center gap-[10px]">
-              <Text className="text-[14px] text-grey">
-                {t('journey.streak.record', { count: streak.record })}
-              </Text>
-              <HStack
-                accessible
-                accessibilityLabel={t('journey.streak.reserves', { count: streak.reserves })}
-                className="gap-[3px]"
-              >
-                {Array.from({ length: STREAK_RULES.maxReserves }, (_, index) => (
-                  <OilVialIcon key={index} full={index < streak.reserves} size={17} />
-                ))}
-              </HStack>
-            </HStack>
-          </VStack>
-        </HStack>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('journey.streak.help.title')}
-          hitSlop={8}
-          onPress={() => helpRef.current?.present()}
-          style={({ pressed }) => ({
-            position: 'absolute',
-            top: 8,
-            right: 8,
-            width: 36,
-            height: 36,
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: pressed ? 0.5 : 1,
-          })}
-        >
-          <FeatherIcon name="info" size={20} color="grey" />
-        </Pressable>
-        <HStack className="justify-between">
-          {week.map(date => {
-            const state = streak.states[date]
-            const look = dayLook(state)
-            const [y, m, d] = date.split('-').map(Number)
-            return (
-              <VStack key={date} className="items-center gap-[6px]">
-                <Text className={`text-[12px] ${date === today ? 'text-link' : 'text-grey'}`}>
-                  {new Date(y, m - 1, d).toLocaleDateString(i18n.language, { weekday: 'short' })}
-                </Text>
-                <Box
-                  accessibilityLabel={`${formatJourneyDate(date, i18n.language)}, ${t(`journey.streak.state.${state ?? 'none'}`)}`}
-                  className="w-[38px] h-[38px] rounded-full items-center justify-center"
-                  style={{
-                    backgroundColor: look.backgroundColor,
-                    borderColor: look.borderColor,
-                    borderWidth: look.borderWidth ?? 1,
-                    borderStyle: look.borderStyle ?? 'solid',
-                  }}
-                >
-                  <Text className="text-[14px] font-semibold" style={{ color: look.color }}>
-                    {d}
-                  </Text>
-                </Box>
-                <Text className="text-[10px] h-[12px] text-grey">
-                  {state === 'caught' || state === 'reserve' || state === 'pending'
-                    ? t(`journey.streak.tag.${state}`)
-                    : ''}
-                </Text>
-              </VStack>
-            )
-          })}
-        </HStack>
-        {!!message && <Text className="text-[14px] leading-[19px]">{message}</Text>}
+        <StreakSummary
+          journey={journey}
+          corner={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('journey.streak.help.title')}
+              hitSlop={8}
+              onPress={() => helpRef.current?.present()}
+              style={({ pressed }) => ({
+                position: 'absolute',
+                top: 8,
+                right: 8,
+                width: 36,
+                height: 36,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: pressed ? 0.5 : 1,
+              })}
+            >
+              <FeatherIcon name="info" size={20} color="grey" />
+            </Pressable>
+          }
+        />
       </Card>
 
       <VStack className="gap-[10px] mt-[8px]">
