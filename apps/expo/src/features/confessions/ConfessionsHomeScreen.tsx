@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import { Image } from 'expo-image'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -10,6 +11,7 @@ import Box, { HStack, TouchableBox, VStack } from '~common/ui/Box'
 import Card from '~common/ui/Card'
 import { FeatherIcon } from '~common/ui/Icon'
 import SegmentedControl from '~common/ui/SegmentedControl'
+import { radii } from '~common/ui/surfaces'
 import Text from '~common/ui/Text'
 import { selectFontFamily } from '~redux/selectors/user'
 import { resolveFontFamily } from '~themes/styleValues'
@@ -22,6 +24,9 @@ import { doctrineMatches, matchesQuery, rankPositions } from './confessionsLogic
 import { useConfessions } from './useConfessions'
 
 type Tab = 'doctrines' | 'traditions' | 'compare'
+
+/** The illustration atop « Pourquoi cette page ? » stops growing on a wide screen. */
+const WHY_IMAGE_MAX_WIDTH = 520
 
 /** The section's home: the doctrines by group, the traditions, and two traditions compared. */
 export default function ConfessionsHomeScreen() {
@@ -163,6 +168,20 @@ export default function ConfessionsHomeScreen() {
         header={<SheetHeader title={t('confessions.whyTitle')} />}
       >
         <SheetScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
+          <Image
+            source={require('~assets/images/home/explore/confessions.webp')}
+            contentFit="cover"
+            contentPosition={{ left: '50%', top: '40%' }}
+            accessible={false}
+            style={{
+              width: '100%',
+              maxWidth: WHY_IMAGE_MAX_WIDTH,
+              aspectRatio: 3 / 2,
+              alignSelf: 'center',
+              borderRadius: radii.card,
+              marginBottom: 20,
+            }}
+          />
           <VStack className="gap-[14px]">
             {t('confessions.whyText')
               .split('\n\n')
