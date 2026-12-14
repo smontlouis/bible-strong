@@ -5,7 +5,7 @@ import { STEP_THRESHOLDS, type StepFamilyId } from './steps'
  * `/journey/streak`, `/journey/cards`, and one per badge, `/journey/steps/annotate`. A link to a
  * badge opens it; Back returns to the badges.
  */
-export const JOURNEY_TABS = ['bible', 'steps', 'streak', 'cards'] as const
+export const JOURNEY_TABS = ['streak', 'bible', 'steps', 'cards'] as const
 
 export type JourneyTab = (typeof JOURNEY_TABS)[number]
 
