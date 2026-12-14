@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Platform } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
@@ -10,6 +11,7 @@ import { useCardMotion, type CardMotion } from '~features/entity-cards/cardMotio
 import { EntityPortraitTiltSensor } from '~features/lexique/EntityPortraitParallax'
 
 import { METAL_COLORS } from './badgeMetals'
+import { useSvgId } from './svgId'
 import { formatJourneyAgo, rankName } from './journeyFormat'
 import { FoilRankName, HexBadgeBackShine, HexBadgeFront } from './HexBadgeFront'
 import { CENTER, INNER, OUTER, RING, VIEW, hexPath, hexWidth } from './hexGeometry'
@@ -38,13 +40,14 @@ const HexBadgeBack = ({
   const metal = METAL_COLORS[rank?.metal ?? 'bronze']
   const rankInk = rank ? metal.light : 'rgba(244,238,223,0.55)'
   const inner = { width: hexWidth(INNER) * unit, height: 2 * INNER * unit }
+  const frameId = useSvgId('hex-back-frame')
   const latest = family.reached[0]
   const dateWidth = inner.width * 0.62
   return (
     <Box style={{ width, height }}>
       <Svg width={width} height={height} viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}>
         <Defs>
-          <LinearGradient id="hex-back-frame" x1="0" y1="0" x2="1" y2="1">
+          <LinearGradient id={frameId} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={metal.light} />
             <Stop offset="0.5" stopColor={metal.mid} />
             <Stop offset="1" stopColor={metal.dark} />
@@ -54,7 +57,7 @@ const HexBadgeBack = ({
         <Path
           d={RING_PATH}
           fill="none"
-          stroke={rank ? 'url(#hex-back-frame)' : '#8A93A3'}
+          stroke={rank ? `url(#${frameId})` : '#8A93A3'}
           strokeWidth={1.6}
         />
       </Svg>
@@ -126,7 +129,8 @@ const HexBadgeBack = ({
             <Text
               className="text-[10px] text-center"
               style={{ color: 'rgba(244,238,223,0.6)' }}
-              numberOfLines={1}
+              // The Web does not shrink a line to fit: a long date takes a second line there.
+              numberOfLines={Platform.OS === 'web' ? 2 : 1}
               adjustsFontSizeToFit
               minimumFontScale={0.75}
             >

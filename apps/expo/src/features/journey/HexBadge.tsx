@@ -18,6 +18,7 @@ import { useTheme } from '~themes/ThemeProvider'
 
 import { BADGE_ART, FAMILY_COLORS, FAMILY_GLYPHS, LAMP_PATHS } from './badgeArt'
 import { METAL_COLORS } from './badgeMetals'
+import { useSvgId } from './svgId'
 import {
   CENTER,
   CHEVRONS,
@@ -101,8 +102,9 @@ export const HexBadge = ({
   const [deep, lit] = FAMILY_COLORS[family]
   const metal = rank ? METAL_COLORS[rank.metal] : undefined
   const faint = colorWithOpacity(theme.colors.default, 0.12) ?? theme.colors.border
-  const frameId = `hex-frame-${rank?.metal ?? 'locked'}`
-  const artId = `hex-art-${family}`
+  const frameId = useSvgId('hex-frame')
+  const artId = useSvgId('hex-art')
+  const faceId = useSvgId('hex-face')
   const glyph = 34 * unit
   return (
     <Box style={{ width: size, height }}>
@@ -117,12 +119,12 @@ export const HexBadge = ({
             <Stop offset="0" stopColor={lit} />
             <Stop offset="1" stopColor={deep} />
           </RadialGradient>
-          <ClipPath id="hex-face">
+          <ClipPath id={faceId}>
             <Path d={OUTER_PATH} />
           </ClipPath>
         </Defs>
 
-        <G clipPath="url(#hex-face)">
+        <G clipPath={`url(#${faceId})`}>
           {art ? (
             // The three depths already laid on each other: one small picture, not three.
             <SvgImage
