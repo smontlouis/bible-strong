@@ -87,7 +87,8 @@ const TraditionPicker = ({
       </Card>
       <Sheet
         ref={sheet}
-        snapPoints={[0.7, 1]}
+        // A short list sizes the sheet to its rows; the full list can grow to the top.
+        snapPoints={options.length > 6 ? [0.7, 1] : ['auto']}
         header={<SheetHeader title={t('confessions.chooseTradition')} />}
       >
         <SheetScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
