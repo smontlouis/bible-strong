@@ -22,7 +22,7 @@ import { useTheme } from '~themes/ThemeProvider'
 import { HexBadge } from './HexBadge'
 import type { Journey } from './journey'
 import { journeyTabPath, type JourneyTab } from './journeyRoutes'
-import LampSprite from './LampSprite'
+import LampStill from './LampStill'
 import { BIBLE_CHAPTERS, familyRank, type StepFamily } from './steps'
 
 const CELL_PADDING = 16
@@ -187,7 +187,7 @@ const JourneyHome = ({ journey }: { journey: Journey }) => {
           ]
             .filter(Boolean)
             .join(', ')}
-          picture={<LampSprite status={streak.status} size={PICTURE} rim={rim} />}
+          picture={<LampStill status={streak.status} size={PICTURE} rim={rim} />}
         >
           <Figure
             value={out ? t('journey.home.out') : number(streak.current)}
