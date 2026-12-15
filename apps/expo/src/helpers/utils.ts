@@ -1,46 +1,30 @@
-import { Dimensions } from 'react-native'
+import { useCallback } from 'react'
+import { useWindowDimensions } from 'react-native'
 
 import { MAX_WIDTH } from '~helpers/useDimensions'
 
-export const { width: viewportWidth, height: viewportHeight } = Dimensions.get('window')
-
-export const smallSize = viewportWidth < 340
-
-export const wp = (percentage: number, maxWidth?: boolean | number) => {
-  let value
-  if (maxWidth === true) {
-    value = (percentage * (viewportWidth > MAX_WIDTH ? MAX_WIDTH : viewportWidth)) / 100
-  } else if (typeof maxWidth === 'number') {
-    value = (percentage * (viewportWidth > maxWidth ? maxWidth : viewportWidth)) / 100
-  } else {
-    value = (percentage * viewportWidth) / 100
-  }
-
-  return Math.round(value)
+/** `percentage` % of `size`, capped at `max` first (`true` caps at MAX_WIDTH). */
+export const percentOf = (size: number, percentage: number, max?: boolean | number) => {
+  const cap = max === true ? MAX_WIDTH : typeof max === 'number' ? max : Infinity
+  return Math.round((percentage * Math.min(size, cap)) / 100)
 }
 
-export const wpUI = (percentage: number, maxWidth?: boolean | number) => {
-  'worklet'
-
-  let value
-  if (maxWidth === true) {
-    value = (percentage * (viewportWidth > MAX_WIDTH ? MAX_WIDTH : viewportWidth)) / 100
-  } else if (typeof maxWidth === 'number') {
-    value = (percentage * (viewportWidth > maxWidth ? maxWidth : viewportWidth)) / 100
-  } else {
-    value = (percentage * viewportWidth) / 100
-  }
-
-  return Math.round(value)
-}
-
-export const hp = (percentage: number, maxHeight?: number) => {
-  let value = (percentage * viewportHeight) / 100
-  if (maxHeight) {
-    value = value > maxHeight ? maxHeight : value
-  }
-  value = (percentage * viewportHeight) / 100
-  return Math.round(value)
+/**
+ * Percent of the window's width or height, re-read whenever the window changes size. The window
+ * is not fixed for the app's life: an iPhone Duo folds and unfolds under a running app, and iPad
+ * Split View and rotation resize it, so sizes taken once at launch go stale.
+ */
+export const useViewportPercent = () => {
+  const { width, height } = useWindowDimensions()
+  const wp = useCallback(
+    (percentage: number, maxWidth?: boolean | number) => percentOf(width, percentage, maxWidth),
+    [width]
+  )
+  const hp = useCallback(
+    (percentage: number, maxHeight?: number) => percentOf(height, percentage, maxHeight),
+    [height]
+  )
+  return { wp, hp }
 }
 
 export const cleanParams = () => ({

@@ -15,8 +15,9 @@ import { useAppSwitcherContext } from '../AppSwitcherContext'
 import { LinearTransition } from 'react-native-reanimated'
 import useCurrentThemeSelector from '~helpers/useCurrentThemeSelector'
 import { getContrastTextColor } from '~helpers/highlightUtils'
-import { wp } from '~helpers/utils'
+import { useViewportPercent } from '~helpers/utils'
 const GroupTitleButton = () => {
+  const { wp } = useViewportPercent()
   const stylingTheme = useStylingTheme()
 
   const { t } = useTranslation()

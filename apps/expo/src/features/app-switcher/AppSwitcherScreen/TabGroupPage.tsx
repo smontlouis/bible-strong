@@ -25,7 +25,7 @@ import StaticTabPreview from './StaticTabPreview'
 import TabPreview from './TabPreview'
 import useAppSwitcher from './useAppSwitcher'
 import { useAutoFontSize } from '~helpers/useAutoFontSize'
-import { wp } from '~helpers/utils'
+import { useViewportPercent } from '~helpers/utils'
 interface TabGroupPageProps {
   group: TabGroup
   index: number
@@ -46,6 +46,7 @@ const GroupHeader = ({
 }) => {
   const stylingTheme = useStylingTheme()
 
+  const { wp } = useViewportPercent()
   const insets = useSafeAreaInsets()
   const { SCREEN_MARGIN } = useTabConstants()
   const { colorScheme } = useCurrentThemeSelector()

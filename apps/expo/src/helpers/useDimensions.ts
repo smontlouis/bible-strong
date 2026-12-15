@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Dimensions, type ScaledSize } from 'react-native'
 
-const window = Dimensions.get('window')
-const screen = Dimensions.get('screen')
-
 export const MAX_WIDTH = 700
 
 export default function useDimensions() {
-  const [dimensions, setDimensions] = useState({
-    window,
-    screen,
-  })
+  // Read on mount, not at import: the window changes size while the app runs (an iPhone Duo
+  // folding or unfolding, iPad Split View, rotation).
+  const [dimensions, setDimensions] = useState(() => ({
+    window: Dimensions.get('window'),
+    screen: Dimensions.get('screen'),
+  }))
 
   useEffect(() => {
     const onChange = ({ window, screen }: { window: ScaledSize; screen: ScaledSize }) => {
@@ -20,7 +19,7 @@ export default function useDimensions() {
     const event = Dimensions.addEventListener('change', onChange)
 
     return () => event.remove()
-  })
+  }, [])
 
   return dimensions
 }

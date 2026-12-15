@@ -5,7 +5,7 @@ import Box, { HStack } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import HighlightTypeIndicator from '~common/HighlightTypeIndicator'
 import type { HighlightType } from '~redux/modules/user'
-import { wp } from '~helpers/utils'
+import { useViewportPercent } from '~helpers/utils'
 import { COLOR_CIRCLE_MIN_WIDTH } from '~helpers/constants'
 export interface ColorItem {
   key: string
@@ -56,6 +56,7 @@ const ColorCircleGrid = ({
   itemHeight = 60,
   itemWidth: fixedItemWidth,
 }: ColorCircleGridProps) => {
+  const { wp } = useViewportPercent()
   const { t } = useTranslation()
 
   if (layout === 'grid') {

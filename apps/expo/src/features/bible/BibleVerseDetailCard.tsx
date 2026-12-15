@@ -48,7 +48,7 @@ import {
   type StrongBibleVersionId,
 } from '~helpers/strongBiblePublications'
 import { areStrongIdentitiesEqual, type StrongIdentity } from '~helpers/strongIdentities'
-import { wp } from '~helpers/utils'
+import { useViewportPercent } from '~helpers/utils'
 import { selectDefaultStrongBibleVersionId } from '~redux/selectors/user'
 import type { RootState } from '~redux/modules/reducer'
 import { useResourcesLanguageValue } from '~state/resourcesLanguage'
@@ -62,9 +62,6 @@ import {
 } from './strongResourceCardContext'
 import { StrongResourceScrollProvider } from './StrongResourceScrollContext'
 
-const slideWidth = wp(60)
-const itemHorizontalMargin = wp(2)
-const nativeItemWidth = slideWidth + itemHorizontalMargin * 2
 const itemGap = 10
 const WEB_STRONG_CARD_MAX_WIDTH = 250
 const WEB_STRONG_CARD_MAX_HEIGHT = 600
@@ -211,6 +208,8 @@ const BibleVerseDetailCard: React.FC<Props> = ({
   const [modalContentHeight, setModalContentHeight] = useState(0)
   const [modalContentWidth, setModalContentWidth] = useState(0)
   const isWeb = Platform.OS === 'web'
+  const { wp } = useViewportPercent()
+  const nativeItemWidth = wp(60) + wp(2) * 2
   const itemWidth = isWeb
     ? Math.max(1, Math.min(WEB_STRONG_CARD_MAX_WIDTH, modalContentWidth - 40))
     : nativeItemWidth
