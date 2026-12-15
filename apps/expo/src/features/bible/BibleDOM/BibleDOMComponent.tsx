@@ -1735,7 +1735,7 @@ const LoadedBibleContent = ({
             {/* A passage shown for itself (plan, context, focus) opens on its verses */}
             {!focusVerses?.length && !inPlan && (
               <m.div
-                layout="position"
+                layout={bookPages.containerStyle ? false : 'position'}
                 layoutDependency={passageMedia.isIntroductionStartChapter}
                 transition={{ layout: getOverlayLayoutTransition(shouldReduceMotion) }}
                 style={{ order: passageMedia.isIntroductionStartChapter ? -1 : 1 }}
@@ -1803,7 +1803,9 @@ const LoadedBibleContent = ({
               <m.div
                 ref={versesContentRef}
                 style={{ position: 'relative' }}
-                {...versePositionLayoutProps}
+                // Turning a page slides the columns: a layout animation would read it as the verses
+                // moving and slide them back.
+                {...(bookPages.containerStyle ? undefined : versePositionLayoutProps)}
               >
                 {/* Highlight layer drawn inside the columns it marks */}
                 {isHorizontalParallelMode && highlightLayer}
