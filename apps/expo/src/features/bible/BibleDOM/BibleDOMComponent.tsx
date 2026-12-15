@@ -163,6 +163,14 @@ const GlobalStyles = createGlobalStyles`
     -webkit-column-break-inside: avoid;
   }
 
+  /* A verse stays whole on its page: WebKit paints a positioned block cut between two columns
+     unreliably (its continuation shows, then leaves a hole). A verse longer than a page still
+     runs on. */
+  .bible-book-pages [id^='verset-'] {
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
+  }
+
   .bible-book-pages h1,
   .bible-book-pages h2,
   .bible-book-pages h3 {
@@ -1256,6 +1264,11 @@ const LoadedBibleContent = ({
           ? scrollToAdjacentColumn
           : undefined
         : direction => {
+            // Reading as a book, a swipe turns the page; the chapter changes past its last one.
+            if (bookPages.containerStyle) {
+              bookPages.turnPage(direction === 'left' ? 'next' : 'previous')
+              return
+            }
             void sendReaderIntent({
               kind: direction === 'left' ? 'next-chapter' : 'previous-chapter',
             })
