@@ -21,7 +21,6 @@ export const BOOK_GUTTER = 56
 const BOOK_EDGE_MARGIN = 24
 /** Room kept under the text for the reader's footer (chapter arrows, audio) and the home bar. */
 export const BOOK_FOOTER_ROOM = 110
-const SWIPE_MIN_DISTANCE = 50
 /** Room a selected or highlighted word may take past its column. */
 const BOOK_CLIP_SLACK = 8
 
@@ -287,14 +286,15 @@ export const useBookPages = ({
     setSpread(to)
   }
 
-  const turn = useEffectEvent((direction: BookPageTurn['direction']) => {
+  const turnPage = (direction: BookPageTurn['direction']) => {
     opensAtEnd.current = false
     if (direction == 'next') {
       if (spread < spreadCount - 1) goToSpread(spread + 1)
       else onEdge('next')
     } else if (spread > 0) goToSpread(spread - 1)
     else onEdge('previous')
-  })
+  }
+  const turn = useEffectEvent(turnPage)
 
   const turnId = pageTurn?.id
   const lastTurnId = useRef(turnId)
@@ -305,35 +305,8 @@ export const useBookPages = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, turnId])
 
-  // A sideways swipe turns the page.
-  useEffect(() => {
-    const surface = surfaceRef.current
-    if (!enabled || !surface) return
-    let start: { x: number; y: number } | undefined
-    const onStart = (event: TouchEvent) => {
-      const touch = event.touches[0]
-      start =
-        event.touches.length == 1 && touch ? { x: touch.clientX, y: touch.clientY } : undefined
-    }
-    const onEnd = (event: TouchEvent) => {
-      const touch = event.changedTouches[0]
-      if (!start || !touch) return
-      const dx = touch.clientX - start.x
-      const dy = touch.clientY - start.y
-      start = undefined
-      if (Math.abs(dx) < SWIPE_MIN_DISTANCE || Math.abs(dx) < Math.abs(dy) * 1.5) return
-      if (window.getSelection()?.toString()) return
-      turn(dx < 0 ? 'next' : 'previous')
-    }
-    surface.addEventListener('touchstart', onStart, { passive: true })
-    surface.addEventListener('touchend', onEnd, { passive: true })
-    return () => {
-      surface.removeEventListener('touchstart', onStart)
-      surface.removeEventListener('touchend', onEnd)
-    }
-  }, [enabled, surfaceRef])
-
-  if (!enabled) return { surfaceStyle: undefined, containerStyle: undefined, spread, spreadCount }
+  if (!enabled)
+    return { surfaceStyle: undefined, containerStyle: undefined, spread, spreadCount, turnPage }
 
   // The spreads either side would show in the wider margin: only the two pages on screen show.
   const clipLeft = Math.max(0, geometry.paddingLeft - BOOK_CLIP_SLACK)
@@ -356,5 +329,5 @@ export const useBookPages = ({
     columnFill: 'auto',
     transform: `translateX(${-spread * geometry.stride}px)`,
   }
-  return { surfaceStyle, containerStyle, spread, spreadCount }
+  return { surfaceStyle, containerStyle, spread, spreadCount, turnPage }
 }
