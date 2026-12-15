@@ -119,7 +119,7 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
         <>
           <HomeSectionTitle title={t('home.explore')} />
           <HomeExploreGrid />
-          <HomeSubsectionTitle title={t('home.randomWord')} className="pt-[16px] pb-[4px]" />
+          <HomeSubsectionTitle title={t('home.discovery.random')} className="pt-[16px] pb-[4px]" />
           <HomeDiscovery />
           <HomeSectionTitle title={t('Aller plus loin')} />
           <HomeGoFurther />

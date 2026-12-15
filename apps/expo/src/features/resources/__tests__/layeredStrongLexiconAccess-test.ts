@@ -48,6 +48,7 @@ const source = (value?: StrongLexiconEntry): StrongLexiconAccess => ({
   loadEntity: async () => undefined,
   loadChapterEntities: async () => [],
   loadPlaces: async () => [],
+  listEntities: async () => [],
   listEntries: async () => ({ entries: [] }),
   search: async () => [],
   browseByGlossPrefix: async () => [],
