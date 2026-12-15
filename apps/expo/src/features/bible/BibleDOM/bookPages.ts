@@ -72,6 +72,7 @@ export const useBookPages = ({
   contentKey,
   layoutKey,
   onEdge,
+  footerRoom = BOOK_FOOTER_ROOM,
 }: {
   enabled: boolean
   containerRef: RefObject<HTMLDivElement | null>
@@ -84,6 +85,8 @@ export const useBookPages = ({
   layoutKey: string
   /** Past the first or the last spread: the reader turns to the adjacent chapter. */
   onEdge: (direction: BookPageTurn['direction']) => void
+  /** Room under the text when the audio player floats there (at least the footer's). */
+  footerRoom?: number
 }) => {
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window === 'undefined' ? 0 : window.innerWidth
@@ -130,7 +133,7 @@ export const useBookPages = ({
       cancelAnimationFrame(frame)
       clearTimeout(late)
     }
-  }, [enabled, contentKey, layoutKey, viewportWidth, creaseX])
+  }, [enabled, contentKey, layoutKey, viewportWidth, creaseX, footerRoom])
 
   const turn = useEffectEvent((direction: BookPageTurn['direction']) => {
     opensAtEnd.current = false
@@ -194,7 +197,7 @@ export const useBookPages = ({
     margin: 0,
     paddingLeft: geometry.paddingLeft,
     paddingRight: geometry.paddingRight,
-    paddingBottom: BOOK_FOOTER_ROOM,
+    paddingBottom: Math.max(BOOK_FOOTER_ROOM, footerRoom),
     columnCount: 2,
     columnGap: BOOK_GUTTER,
     columnFill: 'auto',

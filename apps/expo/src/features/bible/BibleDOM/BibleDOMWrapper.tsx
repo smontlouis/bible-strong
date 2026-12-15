@@ -2,6 +2,7 @@ import type { JourneyCelebrationView } from './JourneyCelebration'
 import { useTopBarArea } from '~helpers/useTopBarArea'
 import { useBookPose } from '~helpers/useBookPose'
 import { bookPageTurnAtom } from '../bookPageTurn'
+import { floatingMiniPlayerHeightAtom } from '~features/app-switcher/utils/floatingMiniPlayer'
 import type { View } from 'react-native'
 import { getPassageContextHeaderHeight } from '../passagePreviewPresentation'
 import type { PlanDayStepView } from './PlanDayStepCard'
@@ -646,6 +647,10 @@ export const BibleDOMWrapper = ({
   // down the window's middle.
   const bookMode = useBookPose() && !isFormSheet
   const bookPageTurn = useAtomValue(bookPageTurnAtom)
+  // The audio player floats over the fold, 12 pt above the home bar (WorkspaceLayout).
+  const floatingPlayerHeight = useAtomValue(floatingMiniPlayerHeightAtom)
+  const bookFooterRoom =
+    floatingPlayerHeight > 0 ? 12 + insets.bottom + floatingPlayerHeight + 4 : undefined
   const readerFrameRef = useRef<View>(null)
   const [bookCreaseX, setBookCreaseX] = useState<number>()
   const measureBookCrease = () => {
@@ -805,6 +810,7 @@ export const BibleDOMWrapper = ({
         trackReading={isReaderInFront && isAppActive && appSwitcherMode === 'view'}
         bookMode={bookMode}
         bookCreaseX={bookMode ? bookCreaseX : undefined}
+        bookFooterRoom={bookMode ? bookFooterRoom : undefined}
         bookPageTurn={
           bookMode && bookPageTurn?.tabId == tabId
             ? { direction: bookPageTurn.direction, id: bookPageTurn.id }

@@ -277,6 +277,8 @@ type Props = Pick<
   bookCreaseX?: number
   /** The footer's arrows turn the page (book mode). */
   bookPageTurn?: BookPageTurn
+  /** Room under the text, from the page's bottom edge, when the audio player floats there. */
+  bookFooterRoom?: number
 }
 
 const extractParallelVersionTitles = (parallelVerses: ParallelVerse[], currentVersion: string) => {
@@ -756,6 +758,7 @@ const LoadedBibleContent = ({
   bookMode = false,
   bookCreaseX,
   bookPageTurn,
+  bookFooterRoom,
 }: Props) => {
   // Ref for highlight layer
   const containerRef = useRef<HTMLDivElement>(null)
@@ -775,6 +778,7 @@ const LoadedBibleContent = ({
     surfaceRef: readerSurfaceRef,
     creaseX: bookCreaseX,
     pageTurn: bookPageTurn,
+    footerRoom: bookFooterRoom,
     contentKey: `${version}:${verses[0]?.Livre}:${verses[0]?.Chapitre}`,
     layoutKey: `${verses.length}:${JSON.stringify(textSettings)}`,
     onEdge: direction => {

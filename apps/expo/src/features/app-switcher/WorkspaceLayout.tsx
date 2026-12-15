@@ -7,7 +7,7 @@ import { usePathname, useRouter } from 'expo-router'
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { useAtom, useSetAtom } from 'jotai'
-import { Platform } from 'react-native'
+import { Platform, useWindowDimensions } from 'react-native'
 import { cubicBezier, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -54,14 +54,20 @@ const FLOATING_MINI_PLAYER_WIDTH = 300
 const FLOATING_MINI_PLAYER_GAP = 8
 
 /** The small audio player over the page; the reader's footer rises above it. */
-function FloatingMiniPlayer({ bottom }: { bottom: number }) {
+function FloatingMiniPlayer({ bottom, centered }: { bottom: number; centered: boolean }) {
   const setHeight = useSetAtom(floatingMiniPlayerHeightAtom)
+  const { width } = useWindowDimensions()
   useEffect(() => () => setHeight(0), [setHeight])
 
   return (
     <Box
       className="absolute z-20 gap-[8px]"
-      style={{ left: 12, bottom, width: FLOATING_MINI_PLAYER_WIDTH }}
+      style={{
+        // Held like a book, it sits in the middle, over the fold, between the two pages.
+        left: centered ? (width - FLOATING_MINI_PLAYER_WIDTH) / 2 : 12,
+        bottom,
+        width: FLOATING_MINI_PLAYER_WIDTH,
+      }}
       onLayout={event => {
         const { height } = event.nativeEvent.layout
         setHeight(height > 0 ? height + FLOATING_MINI_PLAYER_GAP : 0)
@@ -356,7 +362,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           </StatusBarRoomProvider>
         </WorkspaceHeaderInsetProvider>
         {/* With the sidebar hidden, the small audio player floats where it would be. */}
-        {isWide && !sidebarVisible && <FloatingMiniPlayer bottom={12 + insets.bottom} />}
+        {isWide && !sidebarVisible && (
+          <FloatingMiniPlayer bottom={12 + insets.bottom} centered={bookPose} />
+        )}
       </Box>
     </HStack>
   )
