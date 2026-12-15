@@ -55,8 +55,20 @@ jest.mock('../WorkspaceSidebar', () => 'WorkspaceSidebar')
 jest.mock('~features/bible-audio/ui/BibleAudioMiniPlayer', () => 'BibleAudioMiniPlayer')
 jest.mock('../commandPalette/GlobalCommandPalette', () => 'GlobalCommandPalette')
 jest.mock('../context/TabContext', () => ({ TabContextProvider: 'TabContextProvider' }))
+let mockIsWide = true
+const mockReaderMounts = jest.fn()
+jest.mock('../WorkspaceReader', () => {
+  const ReactModule = jest.requireActual<typeof React>('react')
+  return {
+    WorkspaceReader: (props: { layout: string }) => {
+      ReactModule.useEffect(() => mockReaderMounts(), [])
+      return ReactModule.createElement('WorkspaceReader', props)
+    },
+    WorkspaceReaderHost: 'WorkspaceReaderHost',
+  }
+})
 jest.mock('../utils/useResponsiveWorkspace', () => ({
-  useResponsiveWorkspace: () => true,
+  useResponsiveWorkspace: () => mockIsWide,
   WORKSPACE_SIDEBAR_WIDTH: 260,
   WORKSPACE_FRAME_GAP: 8,
   useWorkspaceSidebarWidth: () => 260,
@@ -105,6 +117,7 @@ function readerZIndex() {
 afterEach(() => {
   mockPlatform.OS = 'web'
   mockBasePath = undefined
+  mockIsWide = true
 })
 
 it('keeps the underlying tab active while an auxiliary panel is open', () => {
@@ -133,4 +146,30 @@ it('leaves an Android page pushed over the reader on top of it', () => {
   mockBasePath = '/'
   mockShowsStudy = false
   expect(readerZIndex()).toBeUndefined()
+})
+
+// An iPhone Duo folding or unfolding crosses the wide layout's width: the reader must be moved
+// between the layouts' hosts, not rebuilt.
+it('keeps one native reader mounted when the layout switches between wide and compact', () => {
+  mockPlatform.OS = 'ios'
+  mockPath = '/'
+  mockShowsStudy = false
+  mockReaderMounts.mockClear()
+  const { view, cleanup } = renderLayout()
+  expect(view.root.findByType('WorkspaceReader' as never).props.layout).toBe('wide')
+  expect(view.root.findAllByType('WorkspaceReaderHost' as never)).toHaveLength(1)
+
+  mockIsWide = false
+  act(() => {
+    view.update(
+      <WorkspaceLayout>
+        <span />
+      </WorkspaceLayout>
+    )
+  })
+  expect(view.root.findByType('WorkspaceReader' as never).props.layout).toBe('compact')
+  // Mounted once: React kept it across the switch.
+  expect(mockReaderMounts).toHaveBeenCalledTimes(1)
+  expect(view.root.findAllByType('WorkspaceReaderHost' as never)).toHaveLength(0)
+  cleanup()
 })

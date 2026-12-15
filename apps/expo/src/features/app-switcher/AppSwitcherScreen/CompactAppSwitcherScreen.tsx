@@ -1,7 +1,7 @@
 import { compactWorkspaceDrawerAtom } from '../workspaceViewTracking'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { StyleSheet, useWindowDimensions } from 'react-native'
+import { Platform, StyleSheet, useWindowDimensions } from 'react-native'
 import { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import Box, { AnimatedBox } from '~common/ui/Box'
 import BottomTabBar from '~features/app-switcher/BottomTabBar/BottomTabBar'
@@ -13,6 +13,7 @@ import { runAfterInteractions } from '~helpers/runAfterInteractions'
 import { tabsCountAtom } from '../../../state/tabs'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from '../CachedTabScreens'
+import { WorkspaceReaderHost } from '../WorkspaceReader'
 import { TabContextProvider } from '../context/TabContext'
 import TabPreviewCarousel from '../TabPreviewCarousel/TabPreviewCarousel'
 import TabGroupPager from './TabGroupPager'
@@ -33,8 +34,15 @@ const AppSwitcherScreen = ({ openHome, openMenu }: AppSwitcherScreenFuncs) => (
   <TabContextProvider>
     <Box nativeID="compact-workspace" className="flex-1 bg-canvas overflow-hidden">
       <TabGroupPager />
-      <CachedTabScreens />
-      <SharedBibleDOM />
+      {/* Native mounts the reader once in WorkspaceLayout and shows it here (WorkspaceReader). */}
+      {Platform.OS === 'web' ? (
+        <>
+          <CachedTabScreens />
+          <SharedBibleDOM />
+        </>
+      ) : (
+        <WorkspaceReaderHost layout="compact" />
+      )}
       <TabPreviewCarousel />
       <TabBarNewsMessagePeek />
       <BottomTabBar openMenu={openMenu} openHome={openHome} />

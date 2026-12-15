@@ -12,6 +12,7 @@ import * as Sentry from '@sentry/react-native'
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { Platform, useWindowDimensions, type LayoutChangeEvent } from 'react-native'
 import { useIsFocused, usePathname } from 'expo-router'
+import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { useDispatch, useSelector, useStore } from 'react-redux'
 import Box, {
   RightInsetCleared,
@@ -1290,6 +1291,9 @@ const BibleViewer = ({
   const isViewerOnScreen = isFormSheet || !isInTab || isActiveBibleTab
   // A screen opened over the reader (a Strong page, an entity) is in front of it.
   const isScreenFocused = useIsFocused()
+  // Native mounts the reader outside the routes (WorkspaceReader), where focus says nothing:
+  // narrow, a route open at all covers it.
+  const isReaderNotCovered = useResponsiveWorkspace() || !sheetRouteAbove
 
   useEffect(() => {
     if (!isPassageLoaded) return
@@ -1810,7 +1814,7 @@ const BibleViewer = ({
     chapterEntityModuleStatus,
     chapterEntityDownloadState,
     isFormSheet,
-    isReaderInFront: isScreenFocused && isViewerOnScreen,
+    isReaderInFront: isScreenFocused && isViewerOnScreen && isReaderNotCovered,
     error,
   } satisfies Parameters<typeof BibleDOMWrapper>[0]
 

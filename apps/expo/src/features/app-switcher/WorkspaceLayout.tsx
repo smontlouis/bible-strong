@@ -18,6 +18,7 @@ import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
+import { WorkspaceReader, WorkspaceReaderHost } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
 import NewsMessagePeek from '~features/news/NewsMessagePeek'
@@ -244,17 +245,28 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                 dataSet={Platform.OS === 'web' ? { assistantSurface: 'reader' } : undefined}
                 className="absolute inset-0"
                 style={{
-                  display: showsReader ? 'flex' : 'none',
+                  // Native keeps the reader's host mounted while hidden, so the reader is not
+                  // moved back out of it (WorkspaceReader).
+                  ...(Platform.OS === 'web'
+                    ? { display: showsReader ? 'flex' : 'none' }
+                    : {
+                        opacity: showsReader ? 1 : 0,
+                        pointerEvents: showsReader ? 'auto' : 'none',
+                      }),
                   right: panel.open ? panel.reservedWidth : 0,
                   // The stack stays mounted to present the sheet, but its empty index screen
                   // must not cover the tab; UIKit presents the sheet above both.
                   zIndex: sheetOverReader ? 1 : undefined,
                 }}
               >
-                <TabContextProvider>
-                  <CachedTabScreens />
-                  <SharedBibleDOM />
-                </TabContextProvider>
+                {Platform.OS === 'web' ? (
+                  <TabContextProvider>
+                    <CachedTabScreens />
+                    <SharedBibleDOM />
+                  </TabContextProvider>
+                ) : (
+                  <WorkspaceReaderHost layout="wide" />
+                )}
               </Box>
             )}
             <Box
@@ -280,6 +292,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
             >
               {children}
             </Box>
+            {/* Mounted once for both layouts: crossing the wide layout's width moves the reader
+            into the other layout's host instead of rebuilding it. */}
+            {Platform.OS !== 'web' && <WorkspaceReader layout={isWide ? 'wide' : 'compact'} />}
           </Box>
         </WorkspaceHeaderInsetProvider>
         {/* With the sidebar hidden, the small audio player floats where it would be. */}

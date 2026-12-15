@@ -1,4 +1,3 @@
-import { useCallback } from 'react'
 import { useWindowDimensions } from 'react-native'
 
 import { MAX_WIDTH } from '~helpers/useDimensions'
@@ -16,14 +15,9 @@ export const percentOf = (size: number, percentage: number, max?: boolean | numb
  */
 export const useViewportPercent = () => {
   const { width, height } = useWindowDimensions()
-  const wp = useCallback(
-    (percentage: number, maxWidth?: boolean | number) => percentOf(width, percentage, maxWidth),
-    [width]
-  )
-  const hp = useCallback(
-    (percentage: number, maxHeight?: number) => percentOf(height, percentage, maxHeight),
-    [height]
-  )
+  const wp = (percentage: number, maxWidth?: boolean | number) =>
+    percentOf(width, percentage, maxWidth)
+  const hp = (percentage: number, maxHeight?: number) => percentOf(height, percentage, maxHeight)
   return { wp, hp }
 }
 
