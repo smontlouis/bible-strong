@@ -153,6 +153,22 @@ const GlobalStyles = createGlobalStyles`
     animation: chapter-entity-spin 900ms linear infinite;
   }
 
+  /* Book reading: a card, a row of portraits or a picture stays whole on one page, and a heading
+     stays with the text it opens. */
+  .bible-book-pages section,
+  .bible-book-pages figure,
+  .bible-book-pages button,
+  .bible-book-pages img {
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
+  }
+
+  .bible-book-pages h1,
+  .bible-book-pages h2,
+  .bible-book-pages h3 {
+    break-after: avoid;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .chapter-entity-loader {
       animation: none;
@@ -1633,6 +1649,7 @@ const LoadedBibleContent = ({
         <Container
           ref={containerRef}
           style={bookPages.containerStyle}
+          className={bookPages.containerStyle ? 'bible-book-pages' : undefined}
           data-book-spread={
             bookPages.containerStyle
               ? `${bookPages.spread + 1}/${bookPages.spreadCount}`
