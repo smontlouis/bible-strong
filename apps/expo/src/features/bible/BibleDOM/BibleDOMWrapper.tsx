@@ -638,6 +638,7 @@ export const BibleDOMWrapper = ({
   )
   const topBar = useTopBarArea()
   const TOP_INSET = isFormSheet ? 0 : topBar.top
+  const contentInsetTop = Platform.OS === 'ios' ? Math.min(0, TOP_INSET - insets.top) : 0
   const headerHeight =
     (isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT) +
     getPassageContextHeaderHeight(focusVerses, annotationMode, inPlan)
@@ -695,7 +696,7 @@ export const BibleDOMWrapper = ({
           // iOS insets the page by the whole top safe area: on an open iPhone Duo in portrait the
           // header rises beside the status bar (useTopBarArea), and the text rises with it.
           ...(Platform.OS === 'ios' &&
-            TOP_INSET < insets.top && { contentInset: { top: TOP_INSET - insets.top } }),
+            contentInsetTop < 0 && { contentInset: { top: contentInsetTop } }),
           injectedJavaScriptBeforeContentLoaded: DOM_WEBVIEW_INITIAL_SCRIPT,
           // Android only. Expo still reloads the WebView after this handler runs.
           onRenderProcessGone: ({ nativeEvent }) => {
@@ -748,6 +749,7 @@ export const BibleDOMWrapper = ({
         selectedAnnotationId={selectedAnnotationId}
         // Full-page overlays in the page clear the whole status bar area.
         safeAreaTop={Platform.OS === 'ios' && !isFormSheet ? insets.top : 0}
+        contentInsetTop={contentInsetTop}
         wordAnnotationsInOtherVersions={wordAnnotationsInOtherVersions}
         taggedVersesInChapter={taggedVersesInChapter}
         versesWithNonHighlightTags={versesWithNonHighlightTags}

@@ -220,9 +220,11 @@ const Header = ({
   const fullScreenTranslateY = isHeaderCollapsed ? -4 : 0
   // An open iPhone Duo in portrait: the row rises beside the status bar and leaves its corner.
   const topBar = useTopBarArea()
-  // Collapsed in full screen, the band keeps covering the whole status bar area as the text scrolls.
-  const TOP_INSET = isFormSheet ? 0 : isHeaderCollapsed ? insets.top : topBar.top
+  const TOP_INSET = isFormSheet ? 0 : topBar.top
   const statusBarRoom = isFormSheet ? 0 : topBar.trailing
+  // Raised beside the status bar, the collapsed header keeps the band's full height: its small
+  // title stays on the time's line and the text never scrolls under the status bar.
+  const collapsedHeight = statusBarRoom > 0 ? headerHeight + TOP_INSET : 20 + TOP_INSET
   // The header spans the reader edge to edge: narrow, no sidebar covers the left safe area (an
   // iPhone Duo folded in landscape keeps its camera there), so the header clears it itself.
   const isWide = useResponsiveWorkspace()
@@ -614,8 +616,8 @@ const Header = ({
           borderBottomWidth: StyleSheet.hairlineWidth,
         },
         {
-          height: isHeaderCollapsed ? 20 + TOP_INSET : undefined,
-          minHeight: isHeaderCollapsed ? 20 + TOP_INSET : headerHeight + TOP_INSET,
+          height: isHeaderCollapsed ? collapsedHeight : undefined,
+          minHeight: isHeaderCollapsed ? collapsedHeight : headerHeight + TOP_INSET,
           transitionProperty: 'height',
           transitionDuration: 300,
         },

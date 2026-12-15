@@ -239,7 +239,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         {isWide && (
           <Box
             className="absolute z-20 bg-transparent"
-            style={{ top: topBar.top, left: sidebarButtonLeft }}
+            // Over the reader, on the row its header raises beside an iPhone Duo's status bar.
+            style={{ top: showsReader ? topBar.top : insets.top, left: sidebarButtonLeft }}
           >
             <TouchableBox
               testID="workspace-sidebar-toggle"
