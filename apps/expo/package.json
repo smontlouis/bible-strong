@@ -294,6 +294,7 @@
     "moduleNameMapper": {
       "^@sentry/react-native$": "<rootDir>/test/jestSentryMock.js",
       "^expo/virtual/env$": "<rootDir>/test/jestExpoEnvMock.js",
+      "^expo-hinge$": "<rootDir>/test/jestExpoHingeMock.js",
       "/modules/bible-strong-archive$": "<rootDir>/test/jestBibleStrongArchiveMock.js",
       "(^\\.|/helpers)/analytics$": "<rootDir>/test/jestAnalyticsMock.js"
     },

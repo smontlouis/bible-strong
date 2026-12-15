@@ -1,4 +1,5 @@
 import BibleVerseKeyboardDialog from './BibleVerseKeyboardDialog'
+import { useTopBarArea } from '~helpers/useTopBarArea'
 import { requestFeatureOnboarding } from '~features/feature-onboarding/featureOnboardingRequests'
 import { ONBOARDING_IDS } from '~features/feature-onboarding/onboardingConfig'
 import DisplayModeTrigger from './DisplayModeTrigger'
@@ -217,7 +218,10 @@ const Header = ({
   const headerHeight = isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT
   const fullScreenOpacity = isHeaderCollapsed ? 0 : 1
   const fullScreenTranslateY = isHeaderCollapsed ? -4 : 0
-  const TOP_INSET = isFormSheet ? 0 : insets.top
+  // An open iPhone Duo in portrait: the row rises beside the status bar and leaves its corner.
+  const topBar = useTopBarArea()
+  const TOP_INSET = isFormSheet ? 0 : topBar.top
+  const statusBarRoom = isFormSheet ? 0 : topBar.trailing
   // The header spans the reader edge to edge: narrow, no sidebar covers the left safe area (an
   // iPhone Duo folded in landscape keeps its camera there), so the header clears it itself.
   const isWide = useResponsiveWorkspace()
@@ -524,6 +528,7 @@ const Header = ({
         key="annotation-mode-header"
         style={{
           paddingTop: TOP_INSET,
+          paddingRight: 15 + statusBarRoom,
           height: headerHeight + TOP_INSET,
           zIndex: nativeHeaderZIndex,
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -564,6 +569,7 @@ const Header = ({
         key="selected-verses-header"
         style={{
           paddingTop: TOP_INSET,
+          paddingRight: 15 + statusBarRoom,
           height: headerHeight + TOP_INSET,
           zIndex: nativeHeaderZIndex,
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -602,6 +608,7 @@ const Header = ({
         {
           paddingTop: TOP_INSET,
           paddingLeft: workspaceHeaderInset + leftInset,
+          paddingRight: statusBarRoom,
           zIndex: nativeHeaderZIndex,
           borderBottomWidth: StyleSheet.hairlineWidth,
         },

@@ -1,4 +1,5 @@
 import SidebarAccountCard from './SidebarAccountCard'
+import { useTopBarArea } from '~helpers/useTopBarArea'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
 import { resolveUniverseColors } from '~themes/universeColors'
 import {
@@ -74,6 +75,7 @@ const WorkspaceSidebar = ({
 
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
+  const topBar = useTopBarArea()
   // The desktop app on macOS sets its window buttons over the sidebar's top.
   const windowControlsStripHeight = useWindowControlsStripHeight()
   // Docked, the sidebar lets the shell's tinted material through; over the page it stays opaque.
@@ -126,7 +128,7 @@ const WorkspaceSidebar = ({
             // The docked sidebar is set off from the page by a hairline.
             borderRightWidth: workspaceSidebarVariant === 'sidebar' ? StyleSheet.hairlineWidth : 0,
             ...(seeThrough ? { backgroundColor: 'transparent' } : {}),
-            paddingTop: insets.top,
+            paddingTop: topBar.top,
             paddingBottom: insets.bottom,
             // Keep the rows clear of a landscape iPhone's camera.
             paddingLeft: insets.left,

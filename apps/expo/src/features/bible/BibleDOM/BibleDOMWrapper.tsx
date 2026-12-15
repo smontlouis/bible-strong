@@ -1,4 +1,5 @@
 import type { JourneyCelebrationView } from './JourneyCelebration'
+import { useTopBarArea } from '~helpers/useTopBarArea'
 import { getPassageContextHeaderHeight } from '../passagePreviewPresentation'
 import type { PlanDayStepView } from './PlanDayStepCard'
 import type { LabeledCommentaryChip } from './InlineCommentaryChips'
@@ -635,7 +636,8 @@ export const BibleDOMWrapper = ({
       wordAnnotations,
     }
   )
-  const TOP_INSET = isFormSheet ? 0 : insets.top
+  const topBar = useTopBarArea()
+  const TOP_INSET = isFormSheet ? 0 : topBar.top
   const headerHeight =
     (isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT) +
     getPassageContextHeaderHeight(focusVerses, annotationMode, inPlan)

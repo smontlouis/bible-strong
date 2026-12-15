@@ -1,4 +1,5 @@
 import WorkspaceKeyboardShortcuts from './WorkspaceKeyboardShortcuts'
+import { useTopBarArea } from '~helpers/useTopBarArea'
 import GlobalCommandPalette from './commandPalette/GlobalCommandPalette'
 import { finishPageTransition, navigateWithPageTransition } from '~navigation/pageTransition'
 import { usePathname, useRouter } from 'expo-router'
@@ -90,6 +91,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
     finishPageTransition()
   }, [pathname])
   const isWide = useResponsiveWorkspace()
+  const topBar = useTopBarArea()
   const panel = useWorkspaceRoutePanel()
   const [sidebarHidden, setSidebarHidden] = useAtom(workspaceSidebarHiddenAtom)
   const [overlayOpen, setOverlayOpen] = useState(false)
@@ -237,7 +239,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         {isWide && (
           <Box
             className="absolute z-20 bg-transparent"
-            style={{ top: insets.top, left: sidebarButtonLeft }}
+            style={{ top: topBar.top, left: sidebarButtonLeft }}
           >
             <TouchableBox
               testID="workspace-sidebar-toggle"
