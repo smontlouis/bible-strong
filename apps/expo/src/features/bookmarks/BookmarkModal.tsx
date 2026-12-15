@@ -255,7 +255,7 @@ const BookmarkModal = ({
     <Sheet
       ref={sheetRef}
       onDismiss={onClose}
-      onPresent={handlePresent}
+      onPresentStart={handlePresent}
       header={<SheetHeader title={t('Marque-page')} subTitle={reference} />}
       footer={props =>
         mode === 'select' ? null : (

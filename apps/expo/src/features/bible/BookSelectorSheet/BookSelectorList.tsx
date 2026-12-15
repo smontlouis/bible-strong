@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { SharedValue } from 'react-native-reanimated'
 import { BibleTab } from 'src/state/tabs'
 import { BookShortItem } from './BookShortItem'
+import { useSheetScrollableRef } from '~common/sheetScrollable'
 import ChapterGrid from './ChapterGrid'
 import { getBookListRows, type BookListRow, type TestamentGroup } from './bookListRows'
 import TestamentTitle from './TestamentTitle'
@@ -112,6 +113,9 @@ export const BookSelectorList = ({
     return () => clearTimeout(scrollTimer)
   }, [rows.length, flatListRef, initialScrollOffset, listMetrics, mountScrollOffset])
 
+  const flatListScrollableRef = useSheetScrollableRef(flatListRef)
+  const gridScrollableRef = useSheetScrollableRef<ScrollView>()
+
   if (selectionMode === 'grid') {
     if (gridBook) {
       return (
@@ -125,6 +129,7 @@ export const BookSelectorList = ({
 
     return (
       <ScrollView
+        ref={gridScrollableRef}
         contentContainerStyle={{
           // A title brings its own top margin
           paddingTop: groups[0]?.testament ? 0 : 10,
@@ -153,7 +158,7 @@ export const BookSelectorList = ({
 
   return (
     <FlatList
-      ref={flatListRef}
+      ref={flatListScrollableRef}
       data={rows}
       renderItem={renderItem}
       keyExtractor={row => (row.type === 'book' ? row.book.Numero.toString() : row.testament)}

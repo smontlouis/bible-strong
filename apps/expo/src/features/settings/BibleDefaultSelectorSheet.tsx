@@ -107,7 +107,7 @@ const BibleDefaultSelectorSheet = ({
         }
         snapPoints={[1]}
         backgroundColor={readerRows ? theme.colors.reverse : undefined}
-        onPresent={() => {
+        onPresentStart={() => {
           versionCatalog.resetSearch()
           setRevealKey(current => current + 1)
         }}

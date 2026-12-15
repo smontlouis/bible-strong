@@ -2731,7 +2731,7 @@ __metadata:
     "@internationalized/date": "npm:^3.12.4"
     "@invertase/react-native-apple-authentication": "npm:^2.3.0"
     "@legendapp/list": "npm:^2.0.19"
-    "@lodev09/react-native-true-sheet": "patch:@lodev09/react-native-true-sheet@npm%3A3.11.18#~/.yarn/patches/@lodev09-react-native-true-sheet-npm-3.11.18-251c699709.patch"
+    "@lodev09/react-native-true-sheet": "npm:4.2.1"
     "@lottiefiles/dotlottie-react": "npm:^0.13.5"
     "@native-html/render": "npm:^1.0.3"
     "@notifee/react-native": "npm:^7.8.2"
@@ -8561,55 +8561,38 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lodev09/react-native-true-sheet@npm:3.11.18":
-  version: 3.11.18
-  resolution: "@lodev09/react-native-true-sheet@npm:3.11.18"
+"@lodev09/react-native-true-sheet@npm:4.2.1":
+  version: 4.2.1
+  resolution: "@lodev09/react-native-true-sheet@npm:4.2.1"
   peerDependencies:
     "@radix-ui/react-dialog": ">=1"
     "@radix-ui/react-presence": ">=1"
-    "@react-navigation/core": ">=7"
+    "@react-navigation/native": ">=7.3.0"
+    expo-router: ">=57.0.0"
     react: "*"
-    react-native: "*"
-    react-native-reanimated: ">=4"
-    react-native-worklets: "*"
+    react-dom: "*"
+    react-native: ">=0.82.0"
+    react-native-reanimated: ">=4.1.0"
+    react-native-worklets: ">=0.5.0"
+    standard-navigation: ">=0.0.9"
   peerDependenciesMeta:
     "@radix-ui/react-dialog":
       optional: true
     "@radix-ui/react-presence":
       optional: true
-    "@react-navigation/core":
+    "@react-navigation/native":
+      optional: true
+    expo-router:
+      optional: true
+    react-dom:
       optional: true
     react-native-reanimated:
       optional: true
     react-native-worklets:
       optional: true
-  checksum: 10c0/e42d284e9c3d2d2a129acbd81bba8375ca3329d12b81902962f6812829195c38401111dc8a116e07ca0a76173aca01f6c565f45775e72658d7fbfca6116f8546
-  languageName: node
-  linkType: hard
-
-"@lodev09/react-native-true-sheet@patch:@lodev09/react-native-true-sheet@npm%3A3.11.18#~/.yarn/patches/@lodev09-react-native-true-sheet-npm-3.11.18-251c699709.patch":
-  version: 3.11.18
-  resolution: "@lodev09/react-native-true-sheet@patch:@lodev09/react-native-true-sheet@npm%3A3.11.18#~/.yarn/patches/@lodev09-react-native-true-sheet-npm-3.11.18-251c699709.patch::version=3.11.18&hash=61a40a"
-  peerDependencies:
-    "@radix-ui/react-dialog": ">=1"
-    "@radix-ui/react-presence": ">=1"
-    "@react-navigation/core": ">=7"
-    react: "*"
-    react-native: "*"
-    react-native-reanimated: ">=4"
-    react-native-worklets: "*"
-  peerDependenciesMeta:
-    "@radix-ui/react-dialog":
+    standard-navigation:
       optional: true
-    "@radix-ui/react-presence":
-      optional: true
-    "@react-navigation/core":
-      optional: true
-    react-native-reanimated:
-      optional: true
-    react-native-worklets:
-      optional: true
-  checksum: 10c0/213015657a5bd99df7805f297d088debe40bfb31d3c01e936057e2b07a1aef4583420b2d1de88275419f158e9435c4d935b35d564498646dea1299529feedc14
+  checksum: 10c0/446c00e10732d10d10b744bc07ee92d7b2a62023b2db24d544dcc4f837e9595e7591f19fb4007999e6dc91490a4a7e65d555619bcaabc1557b65722fa078f71f
   languageName: node
   linkType: hard
 

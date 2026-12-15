@@ -1,6 +1,6 @@
 import React from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
-import { Sheet, type SheetRef } from '../sheet'
+import { Sheet, SheetFlatList, SheetScrollView, type SheetRef } from '../sheet'
 const mockNativeDismiss = jest.fn(() => Promise.resolve())
 const mockNativePresent = jest.fn(() => Promise.resolve())
 let mockNativeSheetProps: Record<string, (...args: never[]) => void> = {}
@@ -158,5 +158,91 @@ describe('Sheet lifecycle commands', () => {
     await act(async () => {})
 
     expect(action).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Sheet scrollable', () => {
+  type NativeProps = {
+    scrollableRef?: React.RefObject<{ id: string } | null>
+    style?: unknown
+    footerOptions?: unknown
+    scrollableOptions?: unknown
+  }
+  const nativeProps = () => mockNativeSheetProps as unknown as NativeProps
+  const createNodeMock = (element: React.ReactElement<{ testID?: string }>) => ({
+    id: element.props.testID ?? 'unknown',
+  })
+  let renderer: ReactTestRenderer
+
+  beforeEach(() => {
+    ;(
+      globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+    ).IS_REACT_ACT_ENVIRONMENT = true
+  })
+
+  afterEach(() => {
+    act(() => renderer.unmount())
+  })
+
+  it('plugs the first vertical list of a sheet with fixed snap points', () => {
+    act(() => {
+      renderer = create(
+        <Sheet snapPoints={[1]}>
+          <SheetScrollView horizontal testID="chips" />
+          <SheetFlatList testID="results" data={[]} renderItem={() => null} />
+          <SheetScrollView testID="other" />
+        </Sheet>,
+        { createNodeMock }
+      )
+    })
+
+    expect(nativeProps().scrollableRef?.current).toEqual({ id: 'results' })
+    expect(nativeProps().style).toEqual({ flex: 1 })
+    expect(nativeProps().scrollableOptions).toEqual({ contentInsetAdjustment: 'never' })
+    expect(nativeProps().footerOptions).toEqual({ position: 'absolute' })
+  })
+
+  it('plugs the next list once the plugged one unmounts', () => {
+    const renderSheet = (showResults: boolean) => (
+      <Sheet snapPoints={[1]}>
+        {showResults ? <SheetFlatList testID="results" data={[]} renderItem={() => null} /> : null}
+        <SheetScrollView testID="other" />
+      </Sheet>
+    )
+    act(() => {
+      renderer = create(renderSheet(true), { createNodeMock })
+    })
+    expect(nativeProps().scrollableRef?.current).toEqual({ id: 'results' })
+
+    act(() => renderer.update(renderSheet(false)))
+    expect(nativeProps().scrollableRef?.current).toEqual({ id: 'other' })
+  })
+
+  it('prefers the list the caller passes', () => {
+    const listRef = React.createRef<{ id: string }>()
+    act(() => {
+      renderer = create(
+        <Sheet snapPoints={[0.75]} scrollableRef={listRef}>
+          <SheetScrollView testID="inner" />
+        </Sheet>,
+        { createNodeMock }
+      )
+    })
+
+    expect(nativeProps().scrollableRef).toBe(listRef)
+  })
+
+  it('leaves a sheet sized to its content unplugged', () => {
+    act(() => {
+      renderer = create(
+        <Sheet>
+          <SheetScrollView testID="content" />
+        </Sheet>,
+        { createNodeMock }
+      )
+    })
+
+    expect(nativeProps().scrollableRef).toBeUndefined()
+    expect(nativeProps().style).toBeUndefined()
   })
 })
