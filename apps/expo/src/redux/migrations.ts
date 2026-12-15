@@ -19,6 +19,7 @@ import {
 import { migrateLegacyBibleVersionId } from '../migrations/legacyBibleVersionMigration'
 import { normalizeCompareSelection } from './compareSelectionMigration'
 import { pickStoredThemeColors } from '~themes/themePalette'
+import { isStrongBibleInReadingLanguage } from '~helpers/strongBiblePublications'
 import {
   getDefaultCommentarySelection,
   normalizeCommentarySelection,
@@ -687,4 +688,29 @@ export default {
       },
     },
   }),
+  // The « Default Strong Bible » was LSG for everyone, whatever their language: English readers
+  // got French concordances in the lexicon (#608). A Strong default of the other language than the
+  // reading Bible is dropped; the app then reads the one of the reading Bible's language.
+  40: (state: RootState) => {
+    const settings = state.user.bible.settings
+    const { defaultBibleVersion, defaultStrongBibleVersionId } = settings ?? {}
+    if (
+      !defaultBibleVersion ||
+      !defaultStrongBibleVersionId ||
+      isStrongBibleInReadingLanguage(defaultStrongBibleVersionId, defaultBibleVersion)
+    ) {
+      return state
+    }
+    const { defaultStrongBibleVersionId: _dropped, ...rest } = settings
+    return {
+      ...state,
+      user: {
+        ...state.user,
+        bible: {
+          ...state.user.bible,
+          settings: rest,
+        },
+      },
+    } as RootState
+  },
 }

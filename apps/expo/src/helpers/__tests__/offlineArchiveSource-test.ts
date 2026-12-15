@@ -6,9 +6,33 @@ const mockUnzip = jest.fn((_source: string, _target: string, _charset: string) =
 const encryptedSha256 = 'e'.repeat(64)
 const plainSha256 = 'a'.repeat(64)
 
-jest.mock('../../../modules/bible-strong-archive', () => ({
-  isEncryptedArchiveSupported: (keyVersion: number) => mockIsSupported(keyVersion),
-  extractEncryptedArchive: (options: unknown) => mockExtractEncrypted(options),
+const mockCaptureError = jest.fn()
+let mockPlainReachable = true
+
+jest.mock('../../../modules/bible-strong-archive', () => {
+  class EncryptedArchiveError extends Error {
+    code: string
+    cause?: unknown
+    constructor(mockCode: string, mockCause?: unknown) {
+      super(mockCode)
+      this.name = 'EncryptedArchiveError'
+      this.code = mockCode
+      this.cause = mockCause
+    }
+  }
+  return {
+    EncryptedArchiveError,
+    isEncryptedArchiveSupported: (keyVersion: number) => mockIsSupported(keyVersion),
+    extractEncryptedArchive: (options: unknown) => mockExtractEncrypted(options),
+  }
+})
+jest.mock('../agentObservability', () => ({
+  appLogger: { captureError: (...args: unknown[]) => mockCaptureError(...args) },
+}))
+jest.mock('../plainOfflineArchives', () => ({
+  get PLAIN_OFFLINE_ARCHIVES_REACHABLE() {
+    return mockPlainReachable
+  },
 }))
 jest.mock('react-native-zip-archive', () => ({
   unzip: (source: string, target: string, charset: string) => mockUnzip(source, target, charset),
@@ -32,15 +56,23 @@ jest.mock('../mobileResourceCatalog', () => ({
   },
 }))
 
-import { resolveOfflineArchiveSource, unzipOfflineArchive } from '../offlineArchiveSource'
+import { EncryptedArchiveError } from '../../../modules/bible-strong-archive'
+import {
+  resetRefusedEncryptedArchives,
+  resolveOfflineArchiveSource,
+  unzipOfflineArchive,
+} from '../offlineArchiveSource'
 
 const plainUrl = 'https://api.bible-strong.app/v1/offline-artifacts/bibles/bible-lsg.json.zip'
 
 describe('Offline-copy archive source', () => {
   beforeEach(() => {
     mockIsSupported.mockReset().mockReturnValue(true)
-    mockExtractEncrypted.mockClear()
+    mockExtractEncrypted.mockReset().mockResolvedValue('/extract')
     mockUnzip.mockClear()
+    mockCaptureError.mockClear()
+    mockPlainReachable = true
+    resetRefusedEncryptedArchives()
   })
 
   it('prefers the encrypted copy when this binary holds its key version', () => {
@@ -99,5 +131,65 @@ describe('Offline-copy archive source', () => {
       archiveSha256: plainSha256,
       keyVersion: 1,
     })
+  })
+
+  it('reports the native cause and installs from the plain archive after a refused encrypted copy', async () => {
+    mockExtractEncrypted.mockRejectedValueOnce(
+      new EncryptedArchiveError(
+        'ARCHIVE_EXTRACTION_FAILED',
+        new Error('Encrypted archive extraction failed: Wrong password!')
+      )
+    )
+    const source = resolveOfflineArchiveSource(plainUrl, plainSha256)
+    await expect(unzipOfflineArchive('/cache/a.zip', '/cache/out/', source)).rejects.toThrow(
+      'ARCHIVE_EXTRACTION_FAILED'
+    )
+    expect(mockCaptureError).toHaveBeenCalledWith(
+      'download',
+      'resource_artifact.encrypted_extraction_failed',
+      expect.any(EncryptedArchiveError),
+      expect.objectContaining({
+        errorCode: 'ARCHIVE_EXTRACTION_FAILED',
+        nativeMessage: 'Encrypted archive extraction failed: Wrong password!',
+        resourceId: 'bible:LSG',
+        keyVersion: 1,
+        fallsBackToPlain: true,
+      })
+    )
+
+    // The download queue's retry now fetches the plain archive.
+    expect(resolveOfflineArchiveSource(plainUrl, plainSha256)).toEqual({
+      kind: 'plain',
+      url: plainUrl,
+      archiveSha256: plainSha256,
+    })
+  })
+
+  it('keeps the encrypted copy where plain archives are out of reach (desktop)', async () => {
+    mockPlainReachable = false
+    mockExtractEncrypted.mockRejectedValueOnce(
+      new EncryptedArchiveError('ARCHIVE_EXTRACTION_FAILED')
+    )
+    const source = resolveOfflineArchiveSource(plainUrl, plainSha256)
+    await expect(unzipOfflineArchive('/cache/a.zip', '/cache/out/', source)).rejects.toThrow(
+      'ARCHIVE_EXTRACTION_FAILED'
+    )
+    expect(mockCaptureError).toHaveBeenCalledWith(
+      'download',
+      'resource_artifact.encrypted_extraction_failed',
+      expect.any(EncryptedArchiveError),
+      expect.objectContaining({ fallsBackToPlain: false })
+    )
+    expect(resolveOfflineArchiveSource(plainUrl, plainSha256).kind).toBe('encrypted')
+  })
+
+  it("leaves errors that are not the extractor's own untouched", async () => {
+    mockExtractEncrypted.mockRejectedValueOnce(new Error('CANCELLED'))
+    const source = resolveOfflineArchiveSource(plainUrl, plainSha256)
+    await expect(unzipOfflineArchive('/cache/a.zip', '/cache/out/', source)).rejects.toThrow(
+      'CANCELLED'
+    )
+    expect(mockCaptureError).not.toHaveBeenCalled()
+    expect(resolveOfflineArchiveSource(plainUrl, plainSha256).kind).toBe('encrypted')
   })
 })

@@ -28,7 +28,7 @@ import { getStrongBibleFallbackPriority } from '~helpers/strongBiblePublications
 import useConnection from '~helpers/useConnection'
 import verseToReference from '~helpers/verseToReference'
 import { getLanguage } from '~i18n'
-import { selectCompareVersions } from '~redux/selectors/user'
+import { selectCompareVersions, selectDefaultStrongBibleVersionId } from '~redux/selectors/user'
 import type { RootState } from '~redux/modules/reducer'
 import { resourcesLanguageAtom } from '~state/resourcesLanguage'
 import type { VersionCode } from '~state/tabs'
@@ -107,9 +107,7 @@ export const useFocusVerseStudy = ({
   const isConnected = useConnection()
   const languages = useAtomValue(resourcesLanguageAtom)
   const compareVersions = useSelector(selectCompareVersions)
-  const defaultStrongVersion = useSelector(
-    (state: RootState) => state.user.bible.settings.defaultStrongBibleVersionId ?? 'LSG'
-  )
+  const defaultStrongVersion = useSelector(selectDefaultStrongBibleVersionId)
   const selectedCommentaries = useSelector(
     (state: RootState) => state.user.bible.settings.commentarySelection
   )

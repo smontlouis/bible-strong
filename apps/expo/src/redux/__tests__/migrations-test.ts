@@ -192,4 +192,39 @@ describe('redux migrations', () => {
     })
     expect(migrated.user.bible.settings.theme).toBe('dark')
   })
+
+  describe('40: Strong default of the reading language (#608)', () => {
+    const withSettings = (settings: Record<string, unknown>) =>
+      ({ user: { bible: { settings } } }) as any
+
+    it('drops a French Strong default kept under an English reading Bible', () => {
+      const migrated = migrations[40](
+        withSettings({
+          defaultBibleVersion: 'KJV',
+          defaultStrongBibleVersionId: 'LSG',
+          theme: 'dark',
+        })
+      )
+      expect(migrated.user.bible.settings).toEqual({ defaultBibleVersion: 'KJV', theme: 'dark' })
+    })
+
+    it('drops an English Strong default kept under a French reading Bible', () => {
+      const migrated = migrations[40](
+        withSettings({ defaultBibleVersion: 'LSG', defaultStrongBibleVersionId: 'KJV' })
+      )
+      expect(migrated.user.bible.settings).toEqual({ defaultBibleVersion: 'LSG' })
+    })
+
+    it.each([
+      ['NIV', 'NASB2020'],
+      ['BDS', 'DBY'],
+      ['LSG', 'LSG'],
+    ])('keeps a Strong default of the reading language (%s, %s)', (reading, strong) => {
+      const state = withSettings({
+        defaultBibleVersion: reading,
+        defaultStrongBibleVersionId: strong,
+      })
+      expect(migrations[40](state)).toBe(state)
+    })
+  })
 })

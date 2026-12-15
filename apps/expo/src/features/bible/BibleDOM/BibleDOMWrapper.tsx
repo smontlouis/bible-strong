@@ -1,3 +1,4 @@
+import type { JourneyCelebrationView } from './JourneyCelebration'
 import { getPassageContextHeaderHeight } from '../passagePreviewPresentation'
 import type { PlanDayStepView } from './PlanDayStepCard'
 import type { LabeledCommentaryChip } from './InlineCommentaryChips'
@@ -18,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBibleOverlayOpenAtom, isFullScreenBibleAtom } from 'src/state/app'
 import { isRepairingBibleDatabaseAtom } from '~state/bibleDatabaseRepair'
 import {
+  appSwitcherModeAtom,
   BibleContextDisplayMode,
   ParallelColumnWidth,
   ParallelDisplayMode,
@@ -65,10 +67,16 @@ import type { ResolvedPassageMediaChapter } from '../passageMedia'
 import type { BookIntroductionView } from '~features/bookIntroduction/bookIntroductionView'
 import useConnection from '~helpers/useConnection'
 import { getOriginalBookTitle } from '~helpers/originalBookTitles'
-import { getReadingBookName, translateForReading } from '~helpers/readingLanguage'
+import {
+  getReadingBookName,
+  getVersionTextLanguage,
+  translateForReading,
+} from '~helpers/readingLanguage'
 import { subscribeToHardwareBackPress } from '~helpers/hardwareBackPress'
 import type { ReaderIntentHandler, ReaderPageSignal } from '../readerIntent/types'
 import type { BibleDOMPaint } from '../sharedBibleDOMPaint'
+import { decodeChapterVisit } from '~features/reading-journal/readingDetection'
+import { recordChapterVisit } from '~features/reading-journal/recordReading'
 
 /**
  * A parallel column numbered differently from the main version (LSG beside the KJV): which of
@@ -152,10 +160,23 @@ const decodePageSignal = (value: unknown): ReaderPageSignal | undefined => {
         typeof value.chapter === 'number'
         ? { kind: value.kind, tabId: value.tabId, book: value.book, chapter: value.chapter }
         : undefined
+    case 'reading': {
+      const visit = decodeChapterVisit(value)
+      if (!visit) return undefined
+      return { kind: value.kind, ...visit, ...(value.checkpoint === true && { checkpoint: true }) }
+    }
     default:
       return undefined
   }
 }
+
+const getTextLanguages = (versionIds: string[]) =>
+  Object.fromEntries(
+    versionIds.flatMap(versionId => {
+      const language = getVersionTextLanguage(versionId)
+      return language ? [[versionId, language]] : []
+    })
+  )
 
 const DOM_WEBVIEW_BACKGROUND_COLOR = 'transparent'
 const DOM_WEBVIEW_INITIAL_SCRIPT =
@@ -237,6 +258,8 @@ export type WebViewProps = {
   chapterEntityPortraits: EntityPortraitSources
   /** The chapter's characters whose card is new to the reader: unique name → card (ADR-0090). */
   chapterNewCards: Record<string, string>
+  /** What the foot of the chapter says once its reading changed « Mon parcours » (prototype). */
+  journeyCelebration?: JourneyCelebrationView
   /** What the reader gathers under the studied verse of a focus (ADR-0088). */
   focusStudy?: FocusVerseStudy
   focusStudyTranslations?: FocusStudyTranslations
@@ -349,6 +372,7 @@ export const BibleDOMWrapper = ({
   chapterEntitiesLoaded,
   chapterEntityPortraits,
   chapterNewCards,
+  journeyCelebration,
   focusStudy,
   focusStudyTranslations,
   chapterIntroduction,
@@ -370,6 +394,16 @@ export const BibleDOMWrapper = ({
   const setIsBibleOverlayOpen = useSetAtom(isBibleOverlayOpenAtom)
   const isBibleOverlayOpenRef = useRef(false)
   const [isPageOverlayOpen, setIsPageOverlayOpen] = useState(false)
+  // The page measures reading only while the reader is in front, the app active and the tab grid
+  // closed (ADR-0128).
+  const appSwitcherMode = useAtomValue(appSwitcherModeAtom)
+  const [isAppActive, setIsAppActive] = useState(AppState.currentState !== 'background')
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state =>
+      setIsAppActive(state === 'active')
+    )
+    return () => subscription.remove()
+  }, [])
   const [closeOverlayTrigger, setCloseOverlayTrigger] = useState(0)
   const wasFullScreenBeforeOverlayRef = useRef(false)
   const theme = useTheme()
@@ -495,6 +529,7 @@ export const BibleDOMWrapper = ({
       passages: t('bible.passageMedia.sections.passages'),
       chapterResources: t('bible.passageMedia.sections.chapterResources'),
     },
+    textLanguages: getTextLanguages([version, ...parallelVerses.map(column => column.id)]),
     // The frame of the text speaks the version's language (the app's for Hebrew, Greek, Latin)
     chapterOpening: {
       bookName: getReadingBookName(book, version),
@@ -562,6 +597,10 @@ export const BibleDOMWrapper = ({
       }
       case 'painted': {
         onContentPainted?.({ tabId: signal.tabId, book: signal.book, chapter: signal.chapter })
+        return
+      }
+      case 'reading': {
+        recordChapterVisit(signal)
         return
       }
       case 'mounted': {
@@ -713,6 +752,7 @@ export const BibleDOMWrapper = ({
         chapterEntitiesLoaded={chapterEntitiesLoaded}
         chapterEntityPortraits={chapterEntityPortraits}
         chapterNewCards={chapterNewCards}
+        journeyCelebration={journeyCelebration}
         bookIntroduction={bookIntroduction}
         focusStudy={focusStudy}
         focusStudyTranslations={focusStudyTranslations}
@@ -731,6 +771,7 @@ export const BibleDOMWrapper = ({
         isFormSheet={isFormSheet}
         keepControlsVisible={keepControlsVisible}
         isConnected={isConnected}
+        trackReading={isReaderInFront && isAppActive && appSwitcherMode === 'view'}
       />
       {Platform.OS === 'android' && Number(Platform.Version) < 30 && (
         <AndroidWebViewWarningModal top={headerHeight + TOP_INSET} />

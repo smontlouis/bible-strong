@@ -1,6 +1,6 @@
 import { versions } from '~helpers/bibleVersions'
 import { getDefaultBibleVersion } from '~helpers/languageUtils'
-import { resolveStrongNavigationVersionId } from '~helpers/strongBiblePublications'
+import { resolveDefaultStrongBibleVersionId } from '~helpers/strongBiblePublications'
 import { assistantLanguagePreferences } from './languagePreferences'
 import { getLanguage } from '~i18n'
 import { store } from '~redux/store'
@@ -70,13 +70,15 @@ export async function connectAssistantDictation(signal: AbortSignal): Promise<Di
 }
 export function captureAssistantPreferences(readingBibleVersion?: string) {
   const settings = store.getState().user.bible.settings
-  return assistantLanguagePreferences(
-    getLanguage(),
+  const defaultBibleVersion =
     settings.defaultBibleVersion && versions[settings.defaultBibleVersion]
       ? settings.defaultBibleVersion
-      : getDefaultBibleVersion(getLanguage()),
+      : getDefaultBibleVersion(getLanguage())
+  return assistantLanguagePreferences(
+    getLanguage(),
+    defaultBibleVersion,
     readingBibleVersion,
-    resolveStrongNavigationVersionId(settings.defaultStrongBibleVersionId || '') || 'LSG'
+    resolveDefaultStrongBibleVersionId(settings.defaultStrongBibleVersionId, defaultBibleVersion)
   )
 }
 /**

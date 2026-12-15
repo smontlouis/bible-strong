@@ -8,6 +8,13 @@ import {
   remoteConfigDefaults,
 } from './assistantOpening'
 import { firebaseApp } from './firebaseApp.web'
+import {
+  JOURNEY_BETA_UIDS_KEY,
+  JOURNEY_OPEN_KEY,
+  journeyRemoteConfigDefaults,
+  publishJourneyOpening,
+  settleJourneyOpening,
+} from '~features/journey/journeyOpening'
 
 /**
  * Remote Config in the browser and the desktop app, for who sees the assistant and Premium
@@ -15,7 +22,10 @@ import { firebaseApp } from './firebaseApp.web'
  */
 export const useRemoteConfig = (enabled = true) => {
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled) {
+      settleJourneyOpening()
+      return
+    }
     let active = true
     let stopListening: (() => void) | undefined
     ;(async () => {
@@ -24,12 +34,16 @@ export const useRemoteConfig = (enabled = true) => {
         if (!active || !(await sdk.isSupported())) return
         const rc = sdk.getRemoteConfig(firebaseApp)
         rc.settings.minimumFetchIntervalMillis = REMOTE_CONFIG_FETCH_INTERVAL_MS
-        rc.defaultConfig = remoteConfigDefaults
+        rc.defaultConfig = { ...remoteConfigDefaults, ...journeyRemoteConfigDefaults }
         const publish = () => {
           if (!active) return
           publishAssistantOpening({
             open: sdk.getValue(rc, ASSISTANT_OPEN_KEY).asBoolean(),
             betaUids: sdk.getValue(rc, BETA_UIDS_KEY).asString(),
+          })
+          publishJourneyOpening({
+            open: sdk.getValue(rc, JOURNEY_OPEN_KEY).asBoolean(),
+            betaUids: sdk.getValue(rc, JOURNEY_BETA_UIDS_KEY).asString(),
           })
         }
         // The values of the last visit hold while the fetch runs.
@@ -37,6 +51,7 @@ export const useRemoteConfig = (enabled = true) => {
         publish()
         await sdk.fetchAndActivate(rc)
         publish()
+        settleJourneyOpening()
         if (!active) return
         stopListening = sdk.onConfigUpdate(rc, {
           next: () => {
@@ -50,6 +65,9 @@ export const useRemoteConfig = (enabled = true) => {
         })
       } catch (error) {
         console.warn('[RemoteConfig] The backend did not answer', error)
+      } finally {
+        // Answered, failed or unsupported: the journey's pages stop waiting.
+        if (active) settleJourneyOpening()
       }
     })()
     return () => {

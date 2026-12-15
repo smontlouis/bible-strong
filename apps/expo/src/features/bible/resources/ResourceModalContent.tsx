@@ -3,7 +3,8 @@ import { useTheme } from '~themes/ThemeProvider'
 import { MenuView, type MenuAction } from '~common/ui/MenuView'
 import { useAtomValue } from 'jotai/react'
 import { PrimitiveAtom } from 'jotai/vanilla'
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
+import { NavigationContext } from 'expo-router/build/react-navigation/core/NavigationContext'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { useResourceLanguage } from 'src/state/resourcesLanguage'
@@ -242,14 +243,20 @@ const ResourcesModal = ({
     resourceModalRef.current?.close()
   }
 
+  const navigation = useContext(NavigationContext)
+
   useEffect(() => {
+    // The sheet answers Android's back itself (TrueSheet), and only while it is visible: under a
+    // page pushed over the reader, the back belongs to that page. The inline page (passage
+    // resources) goes back or home, as its header does, unless another page covers it.
+    if (!inline) return
     return subscribeToHardwareBackPress(() => {
-      if (!isOpen) return false
+      if (navigation?.isFocused() === false) return false
 
       resourceModalRef.current?.close()
       return true
     })
-  }, [isOpen, resourceModalRef])
+  }, [inline, navigation, resourceModalRef])
 
   const renderRightComponent = () => {
     const menuActions = getMenuActionsByResourceType()

@@ -40,11 +40,10 @@ import {
   getPendingSubcollectionTargets,
   isPendingWriteTarget,
   keepPendingWrites,
+  mergeStudiesSnapshot,
   withoutPendingWriteTargets,
 } from './pendingWritesOverlay'
 import { useConnectionStatus } from './useConnection'
-
-let isFirstSnapshotListener = true
 
 // Store unsubscribe functions at module level for cleanup before logout
 let currentUnsubscribeUsers: (() => void) | undefined
@@ -72,7 +71,6 @@ const isTrackedSyncCollection = (collection: string): collection is UserDataSync
  */
 export const cleanupFirestoreSubscriptions = () => {
   console.log('[LiveUpdates] Cleaning up Firestore subscriptions before logout...')
-  isFirstSnapshotListener = true
   currentUnsubscribeUsers?.()
   currentUnsubscribeStudies?.()
   currentSubcollectionUnsubscribes.forEach(unsubscribe => unsubscribe())
@@ -150,6 +148,8 @@ const useLiveUpdates = ({ enabled, runBeforeSync, resumeToken }: AccountMigratio
     let syncFallbackTimeout: ReturnType<typeof setTimeout> | undefined
     let slowSyncReportTimeout: ReturnType<typeof setTimeout> | undefined
     let disposed = false
+    // The first snapshot of this subscription lists the whole account; later ones only what changed.
+    let hasReceivedStudies = false
     const authoritativeSubcollections = new Set<string>()
     // Collections whose listener answered, from the server, the cache or local pending writes.
     const answeredCollections = new Set<UserDataSyncCollection>()
@@ -385,23 +385,41 @@ const useLiveUpdates = ({ enabled, runBeforeSync, resumeToken }: AccountMigratio
           // A study a queued write will still change keeps its local value (a refused or
           // signed-out write is not in Firestore yet).
           const pendingStudies = getPendingStudyTargets(firestoreSyncOutbox.getPending(userId))
-          if (studiesSyncMode.isNewlyLogged || !studiesSyncMode.hasStudies) {
+          const readSnapshotStudies = () => {
             const studies = {} as { [key: string]: Study }
             querySnapshot.forEach((docSnap: QueryDocumentSnapshot) => {
               const study = docSnap.data() as Study
               studies[study.id] = study
             })
-
+            return studies
+          }
+          if (studiesSyncMode.isNewlyLogged || !studiesSyncMode.hasStudies) {
             console.log('[LiveUpdates] Add all studies')
             dispatch(
               addStudies(
-                keepPendingWrites(studies, store.getState().user.bible.studies, pendingStudies)
+                keepPendingWrites(
+                  readSnapshotStudies(),
+                  store.getState().user.bible.studies,
+                  pendingStudies
+                )
               )
             )
+          } else if (!hasReceivedStudies) {
+            // The store already had studies, but not necessarily all of the account's: a copy
+            // saved before the other devices added theirs, or a guest's studies kept through a
+            // sign-in. The later snapshots only carry what changed since this one, so whatever the
+            // store lacks here must come in now or it never will.
+            const merged = mergeStudiesSnapshot(
+              readSnapshotStudies(),
+              store.getState().user.bible.studies,
+              pendingStudies
+            )
+            if (merged) {
+              console.log('[LiveUpdates] Add the studies missing from the store')
+              dispatch(addStudies(merged))
+            }
           } else {
             querySnapshot.docChanges().forEach((change: DocumentChange) => {
-              // Ignore first listener adding all documents
-              if (isFirstSnapshotListener) return
               if (isPendingWriteTarget(pendingStudies, change.doc.id)) return
 
               // Already in Firestore: the store takes them without writing them back.
@@ -435,7 +453,7 @@ const useLiveUpdates = ({ enabled, runBeforeSync, resumeToken }: AccountMigratio
             })
           }
 
-          isFirstSnapshotListener = false
+          hasReceivedStudies = true
           markCollectionAnswered('studies')
         },
         error => {

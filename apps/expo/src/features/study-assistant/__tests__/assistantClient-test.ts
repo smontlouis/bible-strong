@@ -18,7 +18,7 @@ jest.mock('~redux/store', () => ({
 jest.mock('~helpers/bibleVersions', () => ({ versions: {} }))
 jest.mock('~helpers/languageUtils', () => ({ getDefaultBibleVersion: () => 'LSG' }))
 jest.mock('~helpers/strongBiblePublications', () => ({
-  resolveStrongNavigationVersionId: () => 'LSG',
+  resolveDefaultStrongBibleVersionId: () => 'LSG',
 }))
 jest.mock('~i18n', () => ({ getLanguage: () => 'fr' }))
 

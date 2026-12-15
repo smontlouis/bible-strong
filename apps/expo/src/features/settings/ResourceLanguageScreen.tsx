@@ -19,7 +19,12 @@ import Text from '~common/ui/Text'
 import ScrollView from '~common/ui/ScrollView'
 import { FeatherIcon } from '~common/ui/Icon'
 import { radii } from '~common/ui/surfaces'
-import { resetCompareVersion, setDefaultBibleVersion } from '~redux/modules/user'
+import {
+  resetCompareVersion,
+  setDefaultBibleVersion,
+  setDefaultStrongBibleVersion,
+} from '~redux/modules/user'
+import { getLanguageDefaultStrongBibleVersionId } from '~helpers/strongBiblePublications'
 import {
   resourcesLanguageAtom,
   resetAllResourcesLanguage,
@@ -255,6 +260,8 @@ const ResourceLanguageScreen = () => {
     resetAllResourcesLanguage(lang)
 
     dispatch(setDefaultBibleVersion(defaultVersion))
+    // The Strong default follows the language too, or English readers keep French concordances.
+    dispatch(setDefaultStrongBibleVersion(getLanguageDefaultStrongBibleVersionId(defaultVersion)))
     dispatch(resetCompareVersion())
   }
 

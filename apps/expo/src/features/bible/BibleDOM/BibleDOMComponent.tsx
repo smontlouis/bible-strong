@@ -67,8 +67,10 @@ import { withColorAlpha } from './themeOverlayColor'
 import { getAlignedRowVerseNumber, getScrollTargetVerse } from './verseRenderingModel'
 import { shouldSuppressVerseGestures } from '~helpers/interlinearDisplayMode'
 import ChapterEntities from './ChapterEntities'
+import JourneyCelebration from './JourneyCelebration'
 import FocusVerseStudy from './FocusVerseStudy'
 import ReadingPositionKeeper from './ReadingPositionKeeper'
+import ChapterReadingTracker from './ChapterReadingTracker'
 import ChapterOpening from './ChapterOpening'
 import BookIntroductionPage from './BookIntroductionPage'
 import { getOverlayLayoutTransition } from './overlayStagger'
@@ -193,6 +195,7 @@ type Props = Pick<
   | 'chapterEntitiesLoaded'
   | 'chapterEntityPortraits'
   | 'chapterNewCards'
+  | 'journeyCelebration'
   | 'bookIntroduction'
   | 'focusStudy'
   | 'focusStudyTranslations'
@@ -245,6 +248,8 @@ type Props = Pick<
   isResettingDatabase?: boolean
   isConnected: boolean
   onlineOnly?: boolean
+  /** The application lets the page measure reading: reader in front, app active (ADR-0128). */
+  trackReading?: boolean
 }
 
 const extractParallelVersionTitles = (parallelVerses: ParallelVerse[], currentVersion: string) => {
@@ -694,6 +699,7 @@ const LoadedBibleContent = ({
   chapterEntitiesLoaded,
   chapterEntityPortraits,
   chapterNewCards,
+  journeyCelebration,
   focusStudy,
   focusStudyTranslations,
   chapterEntityModuleStatus,
@@ -719,6 +725,7 @@ const LoadedBibleContent = ({
   annotationRelationItems,
   isFormSheet,
   keepControlsVisible = false,
+  trackReading = false,
 }: Props) => {
   // Ref for highlight layer
   const containerRef = useRef<HTMLDivElement>(null)
@@ -1702,6 +1709,15 @@ const LoadedBibleContent = ({
                   void onFocusedMetadataPress?.(type, id)
                 }}
               />
+              <ChapterReadingTracker
+                verses={verses}
+                book={book.Numero}
+                chapter={chapter}
+                version={version}
+                readingLine={headerHeight}
+                isActive={trackReading}
+                isDisabled={isContextFocused || Boolean(focusVerses?.length) || !!isSelectionMode}
+              />
               <ReadingPositionKeeper
                 verses={verses}
                 version={version}
@@ -1831,6 +1847,9 @@ const LoadedBibleContent = ({
               void sendReaderIntent({ kind: 'hide-contextual-information' })
             }}
           />
+          {journeyCelebration && !annotationMode && !isContextFocused && (
+            <JourneyCelebration celebration={journeyCelebration} settings={settings} />
+          )}
           {planDayStep && !annotationMode && (
             <PlanDayStepCard
               step={planDayStep}

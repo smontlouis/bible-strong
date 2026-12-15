@@ -22,3 +22,13 @@ export const translateForReading = (key: string, versionId?: string) =>
 /** The book's name in the reading's language. */
 export const getReadingBookName = (book: Pick<Book, 'Nom'>, versionId?: string) =>
   translateForReading(book.Nom, versionId)
+
+/**
+ * The language of a version's own text, as a `lang` tag: the reader marks each verse with it, so a
+ * screen reader pronounces the KJV in English in a French app. None for a version mixing two
+ * languages (the Hebrew and Greek interlinear), which keeps the page's.
+ */
+export const getVersionTextLanguage = (versionId: string): string | undefined => {
+  const language = versions[versionId]?.language
+  return language && language !== 'he-grc' ? language : undefined
+}

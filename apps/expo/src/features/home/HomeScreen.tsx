@@ -33,8 +33,10 @@ import HomeToday from './HomeToday'
 import SessionExpiredNotice from './SessionExpiredNotice'
 import { HOME_MAX_WIDTH, HomeLayout } from './homeLayout'
 import './homeStyles'
-import ProfileStats from '~features/profile/components/ProfileStats'
+import ProfileStats, { HomeSyncingSpinner } from '~features/profile/components/ProfileStats'
 import HomeStrobiExperiences from '~features/strobi-experiences/HomeStrobiExperiences'
+import { HomeJourneyTile } from '~features/journey/JourneyEntries'
+import { useJourneyPrototypeEnabled } from '~features/journey/useJourney'
 
 /** Width of the column that stays in place beside the scrolling one on a large Web window. */
 const HOME_SIDE_WIDTH = 440
@@ -70,6 +72,9 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
   const page = useWidePage(HOME_SIDE_WIDTH + HOME_MAX_WIDTH)
   const [sideHeight, setSideHeight] = useState(0)
   const split = inWorkspace && page.wide
+  // « Mon parcours » (prototype, development builds only) takes the album's tile: the album is
+  // one of its tabs.
+  const journeyEnabled = useJourneyPrototypeEnabled()
   // Same clearance as HomeHeader: its greeting starts below the sidebar button.
   const headerClearance = useWorkspaceHeaderInset() ? WORKSPACE_SIDEBAR_BUTTON_HEIGHT : 20
   const sideStays = sideHeight > 0 && sideHeight <= page.height
@@ -91,9 +96,16 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
       {/* The day needs no title: the date of the header already says it. */}
       <Box className="h-[12px]" />
       <HomeToday />
-      <HomeSectionTitle title={t('home.myLibrary')} />
+      <HomeSectionTitle title={t('home.myLibrary')} action={<HomeSyncingSpinner />} />
       <ProfileStats home />
-      <HomeCardCollection />
+      {journeyEnabled ? (
+        <>
+          <HomeSectionTitle title={t('journey.title')} />
+          <HomeJourneyTile />
+        </>
+      ) : (
+        <HomeCardCollection />
+      )}
       <LoginPrompt className="mt-[12px]" />
     </>
   )
@@ -107,7 +119,7 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
         <>
           <HomeSectionTitle title={t('home.explore')} />
           <HomeExploreGrid />
-          <HomeSubsectionTitle title={t('home.randomWord')} className="pt-[16px] pb-[4px]" />
+          <HomeSubsectionTitle title={t('home.discovery.random')} className="pt-[16px] pb-[4px]" />
           <HomeDiscovery />
           <HomeSectionTitle title={t('Aller plus loin')} />
           <HomeGoFurther />

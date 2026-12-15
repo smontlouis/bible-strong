@@ -8,6 +8,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
+  withSequence,
   withSpring,
   withTiming,
 } from 'react-native-reanimated'
@@ -27,12 +28,14 @@ const AVATAR_SIZE = 54
 const DISC_COLOR = 'rgba(91, 127, 229, 0.5)'
 const IDLE_DISC_COLOR = 'rgba(122, 122, 122, 0.5)'
 // Idle, the disc shrinks around Strobi's standby light and fades, its shadow with it
-// (2026-12-10): it stays a faint ring rather than a large grey circle.
+// (2026-12-10): it stays a faint ring rather than a large grey circle. Only the disc fades:
+// Strobi's light keeps its full colour (2026-12-12; with the whole button at half opacity, it
+// could barely be found on the page). 0.2 is the disc as it was, 0.4 of a button at half opacity.
 const IDLE_DISC_SCALE = 0.5
-const IDLE_DISC_OPACITY = 0.4
+const IDLE_DISC_OPACITY = 0.2
 // Left alone this long, Strobi falls asleep, still in colour.
 const ASLEEP_AFTER_MS = 5000
-// Once it has dozed off, the button fades and greys out and Strobi powers down into its standby
+// Once it has dozed off, the disc fades and greys out and Strobi powers down into its standby
 // light, pulsing slowly (2026-12-10, rather than greyed and frozen asleep), until it is touched
 // again.
 const IDLE_AFTER_MS = ASLEEP_AFTER_MS + 3000
@@ -45,6 +48,9 @@ const SHOW_SPRING = { duration: 500, dampingRatio: 0.6 }
 const APPEAR_SPRING = { duration: 550, dampingRatio: 0.5 }
 const PUT_AWAY_MS = 200
 const EDGE_MARGIN = 10
+// Asked to cheer, it jumps up this far and lands with a bounce.
+const HOP_HEIGHT = 18
+const HOP_SPRING = { damping: 7, stiffness: 260, mass: 0.8 }
 // Below this distance the touch is a tap, as in Expo's button.
 const DRAG_THRESHOLD = 10
 // Share of the throw's projected travel that carries the avatar on, as in Expo's button.
@@ -105,6 +111,8 @@ type Props = {
   dismissLabel: string
   /** Strobi fell asleep, left alone, or was touched again. */
   onAsleepChange: (asleep: boolean) => void
+  /** The time something asked it to cheer (0 for none): on screen, it wakes and hops once. */
+  cheer?: number
 }
 
 /**
@@ -123,6 +131,7 @@ export default function AssistantLauncherButton({
   onDismiss,
   dismissLabel,
   onAsleepChange,
+  cheer = 0,
 }: Props) {
   const insets = useSafeAreaInsets()
   // The small audio player raises the tab bar: the bubble and its cross stay above it.
@@ -139,7 +148,7 @@ export default function AssistantLauncherButton({
 
   useEffect(() => {
     if (touching) return
-    // It falls asleep first, then the button greys out: the reader sees it doze off.
+    // It falls asleep first, then the disc greys out: the reader sees it doze off.
     const asleepTimer = setTimeout(() => setAsleep(true), ASLEEP_AFTER_MS)
     const idleTimer = setTimeout(() => setIdle(true), IDLE_AFTER_MS)
     return () => {
@@ -168,6 +177,8 @@ export default function AssistantLauncherButton({
 
   const x = useSharedValue(0)
   const y = useSharedValue(0)
+  // The hop of a cheer, over its resting place.
+  const hop = useSharedValue(0)
   const scale = useSharedValue(1)
   // Shrinks the bubble into the cross when it is dropped there.
   const dismissScale = useSharedValue(1)
@@ -393,14 +404,22 @@ export default function AssistantLauncherButton({
       runOnJS(settle)(side, (restY - minY) / Math.max(maxY - minY, 1))
     })
 
+  const cheerOnScreen = useEffectEvent(() => {
+    if (hidden || putAway) return
+    setAsleep(false)
+    setIdle(false)
+    setReleasedAt(Date.now())
+    hop.set(withSequence(withTiming(-HOP_HEIGHT, { duration: 170 }), withSpring(0, HOP_SPRING)))
+  })
+  useEffect(() => {
+    if (cheer) cheerOnScreen()
+  }, [cheer])
+
   const style = useAnimatedStyle(() => ({
-    opacity:
-      Math.min(Math.max(visibility.get(), 0), 1) *
-      Math.min(Math.max(presence.get(), 0), 1) *
-      (1 - idleProgress.get() * 0.5),
+    opacity: Math.min(Math.max(visibility.get(), 0), 1) * Math.min(Math.max(presence.get(), 0), 1),
     transform: [
       { translateX: x.get() + hideOffset.get() },
-      { translateY: y.get() },
+      { translateY: y.get() + hop.get() },
       // The spring overshoots 1 on the way back: the bounce.
       { scale: scale.get() * dismissScale.get() * (0.3 + 0.7 * presence.get()) },
     ],

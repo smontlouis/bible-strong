@@ -1,4 +1,6 @@
 import { analyticsMiddleware } from './analyticsMiddleware'
+import { journeyStepsMiddleware } from './journeyStepsMiddleware'
+import { readingJournalMiddleware } from './readingJournalMiddleware'
 import { configureStore as createRTKStore } from '@reduxjs/toolkit'
 import {
   persistStore,
@@ -42,7 +44,7 @@ function configureStore() {
     keyPrefix: '',
     storage: mmkvStorage,
     stateReconciler: autoMergeLevel2,
-    version: 39,
+    version: 40,
     throttle: PERSIST_THROTTLE_MS,
     // debug: true,
     blacklist: ['plan'],
@@ -94,7 +96,9 @@ function configureStore() {
         crashReporter,
         themeAppearanceMiddleware,
         firestoreMiddleware,
-        analyticsMiddleware
+        analyticsMiddleware,
+        readingJournalMiddleware,
+        journeyStepsMiddleware
       ),
     devTools: false,
     enhancers: defaultEnhancers =>

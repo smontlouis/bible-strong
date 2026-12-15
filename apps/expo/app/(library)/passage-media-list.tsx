@@ -1,0 +1,3 @@
+import PassageMediaListScreen from '~features/passageMediaLibrary/PassageMediaListScreen'
+
+export default PassageMediaListScreen

@@ -170,6 +170,7 @@ jest.mock('~helpers/strongBiblePublications', () => ({
   FRENCH_STRONG_BIBLE_PRIORITY: ['LSG', 'DBY', 'DBR'],
   ENGLISH_STRONG_BIBLE_PRIORITY: ['KJV'],
   getStrongBibleFallbackPriority: () => ['LSG', 'DBY', 'DBR'],
+  resolveDefaultStrongBibleVersionId: (stored?: string) => stored ?? 'LSG',
 }))
 
 jest.mock('~common/Empty', () => {

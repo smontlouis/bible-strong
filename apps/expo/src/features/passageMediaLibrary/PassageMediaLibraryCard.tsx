@@ -1,24 +1,54 @@
 import { resolveFontFamily, titleFontStyle } from '~themes/styleValues'
 import { useTheme as useStylingTheme } from '~themes/ThemeProvider'
 import { Image } from 'expo-image'
-import { useTranslation } from 'react-i18next'
 import Box, { TouchableBox, VStack } from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import {
-  formatPassageMediaDuration,
-  type ResolvedPassageMediaLibraryItem,
-} from '~features/bible/passageMedia'
+import { radii } from '~common/ui/surfaces'
+import { formatPassageMediaDuration, type ResolvedPassageMedia } from '~features/bible/passageMedia'
+
 type Props = {
-  item: ResolvedPassageMediaLibraryItem
-  episodeNumber: number
+  item: ResolvedPassageMedia
+  /** A short line above the title, such as the episode of a series. */
+  eyebrow?: string
+  /** Shows where the video lands in the Bible after its duration. */
+  showReference?: boolean
   thumbnailWidth: number
   onPress: () => void
 }
 
-const PassageMediaLibraryCard = ({ item, episodeNumber, thumbnailWidth, onPress }: Props) => {
-  const stylingTheme = useStylingTheme()
+/** A video's thumbnail, in the 16:9 of the player. */
+export const VideoThumbnail = ({ item }: { item: ResolvedPassageMedia }) => (
+  <Box
+    className="border-continuous overflow-hidden bg-light-grey"
+    style={{ aspectRatio: 16 / 9, borderRadius: radii.tile }}
+  >
+    <Image
+      source={{ uri: item.thumbnailUrl }}
+      placeholder={{ blurhash: item.blurHash }}
+      placeholderContentFit="cover"
+      contentFit="cover"
+      cachePolicy="memory-disk"
+      transition={180}
+      accessible={false}
+      style={{ width: '100%', height: '100%' }}
+    />
+  </Box>
+)
 
-  const { t } = useTranslation()
+export const videoMeta = (item: ResolvedPassageMedia, showReference = false) =>
+  [formatPassageMediaDuration(item.durationSeconds), showReference ? item.reference : '']
+    .filter(Boolean)
+    .join(' · ')
+
+/** A video in a list: the thumbnail on the left, its title and duration beside it. */
+const PassageMediaLibraryCard = ({
+  item,
+  eyebrow,
+  showReference,
+  thumbnailWidth,
+  onPress,
+}: Props) => {
+  const stylingTheme = useStylingTheme()
 
   return (
     <TouchableBox
@@ -28,29 +58,11 @@ const PassageMediaLibraryCard = ({ item, episodeNumber, thumbnailWidth, onPress 
       activeOpacity={0.82}
       onPress={onPress}
     >
-      <Box
-        className="border-continuous overflow-visible rounded-[12px]"
-        style={{ width: thumbnailWidth }}
-      >
-        <Box
-          className="border-continuous overflow-visible rounded-[12px] bg-light-grey"
-          style={{ aspectRatio: 16 / 9 }}
-        >
-          <Image
-            source={{ uri: item.thumbnailUrl }}
-            placeholder={{ blurhash: item.blurHash }}
-            placeholderContentFit="cover"
-            contentFit="cover"
-            cachePolicy="memory-disk"
-            transition={180}
-            style={{ width: '100%', height: '100%', borderRadius: 12 }}
-          />
-        </Box>
+      <Box style={{ width: thumbnailWidth }}>
+        <VideoThumbnail item={item} />
       </Box>
       <VStack className="overflow-hidden border-continuous flex-[1] gap-[4px] py-[2px]">
-        <Text className="text-grey text-[13px] leading-[16px]">
-          {t('passageMediaLibrary.episode', { number: episodeNumber })}
-        </Text>
+        {eyebrow ? <Text className="text-grey text-[13px] leading-[16px]">{eyebrow}</Text> : null}
         <Text
           className="text-[16px] leading-[20px]"
           numberOfLines={2}
@@ -60,9 +72,10 @@ const PassageMediaLibraryCard = ({ item, episodeNumber, thumbnailWidth, onPress 
         </Text>
         <Text
           className="text-grey text-[12px] leading-[16px]"
+          numberOfLines={1}
           style={{ fontFamily: resolveFontFamily(stylingTheme.fontFamily.text) }}
         >
-          {formatPassageMediaDuration(item.durationSeconds)}
+          {videoMeta(item, showReference)}
         </Text>
       </VStack>
     </TouchableBox>

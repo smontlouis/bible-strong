@@ -32,6 +32,8 @@ export interface BibleDOMTranslations {
     passages: string
     chapterResources: string
   }
+  /** The language of each version's text (its `lang`), by version; a version left out keeps the page's. */
+  textLanguages: Record<string, string>
   // Opening of the chapter, above the text
   chapterOpening: {
     bookName: string

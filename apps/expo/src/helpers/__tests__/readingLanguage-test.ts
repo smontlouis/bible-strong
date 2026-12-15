@@ -1,5 +1,10 @@
 import { getOriginalBookTitle } from '../originalBookTitles'
-import { getReadingBookName, getReadingLanguage, translateForReading } from '../readingLanguage'
+import {
+  getReadingBookName,
+  getReadingLanguage,
+  getVersionTextLanguage,
+  translateForReading,
+} from '../readingLanguage'
 
 let mockAppLanguage = 'fr'
 const englishBooks: Record<string, string> = {
@@ -51,6 +56,22 @@ describe('reading language', () => {
     mockAppLanguage = 'en'
     expect(getReadingLanguage('UNKNOWN')).toBe('en')
     expect(getReadingLanguage()).toBe('en')
+  })
+})
+
+describe('version text language', () => {
+  it('marks a version with its own language, whatever the app speaks', () => {
+    mockAppLanguage = 'fr'
+    expect(getVersionTextLanguage('KJV')).toBe('en')
+    expect(getVersionTextLanguage('LSG')).toBe('fr')
+    expect(getVersionTextLanguage('BHS')).toBe('he')
+    expect(getVersionTextLanguage('SBLGNT')).toBe('grc')
+    expect(getVersionTextLanguage('VUL')).toBe('la')
+  })
+
+  it('leaves the Hebrew and Greek interlinear and an unknown version to the page language', () => {
+    expect(getVersionTextLanguage('BHG')).toBeUndefined()
+    expect(getVersionTextLanguage('UNKNOWN')).toBeUndefined()
   })
 })
 

@@ -49,6 +49,7 @@ import {
 } from '~helpers/strongBiblePublications'
 import { areStrongIdentitiesEqual, type StrongIdentity } from '~helpers/strongIdentities'
 import { wp } from '~helpers/utils'
+import { selectDefaultStrongBibleVersionId } from '~redux/selectors/user'
 import type { RootState } from '~redux/modules/reducer'
 import { useResourcesLanguageValue } from '~state/resourcesLanguage'
 import type { VersionCode } from '~state/tabs'
@@ -187,9 +188,7 @@ const BibleVerseDetailCard: React.FC<Props> = ({
 }) => {
   const theme = useTheme()
   const { t } = useTranslation()
-  const defaultStrongVersion = useSelector(
-    (rootState: RootState) => rootState.user.bible.settings.defaultStrongBibleVersionId ?? 'LSG'
-  )
+  const defaultStrongVersion = useSelector(selectDefaultStrongBibleVersionId)
   const fontSizeScale = useSelector(
     (rootState: RootState) => rootState.user.bible.settings.fontSizeScale
   )

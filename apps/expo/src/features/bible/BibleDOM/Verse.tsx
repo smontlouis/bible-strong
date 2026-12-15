@@ -761,6 +761,8 @@ const Verse = ({
               JSON.stringify(redWords?.[verseKey] || []),
             ].join(':')}
             settings={settings}
+            // The version's language, not the app's: a screen reader reads the KJV in English
+            lang={translations.textLanguages[version]}
             data-verse-text
             data-version={version}
             data-verse-key={verseKey}

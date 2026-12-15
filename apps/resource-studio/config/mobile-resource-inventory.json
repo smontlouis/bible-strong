@@ -1496,13 +1496,13 @@
   },
   {
     "id": "strong-lexicon:entities",
-    "resourceRevision": "strong-lexicon-entities-80dcc630ed8cde929cf14752",
+    "resourceRevision": "strong-lexicon-entities-0c17d4a643a12f9931fa37e4",
     "coreRevision": "strong-lexicon-core-3fb2dba66a58e4b46d2a36ea",
     "artifactUrl": "https://assets.bible-strong.app/databases/bible_entities.production.sqlite.zip",
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/7dd3ab6fa2a0833ae95b01f07e913fef8b663d99ffd60ddcbd657568a55f09f8/databases/bible_entities.production.sqlite.zip",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/adda11547f92d537b2bce4766665fb148affe1309c73a3a6d6b7cbd0325313a6/databases/bible_entities.production.sqlite.zip",
         "entry": "bible_entities.production.sqlite"
       }
     ],

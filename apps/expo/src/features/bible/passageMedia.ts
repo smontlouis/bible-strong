@@ -15,6 +15,12 @@ type PassageMediaRelevance = 'primary' | 'related'
 
 export type PassageMediaCategory =
   | 'how-to-read'
+  | 'book-overview'
+  | 'book-collection'
+  | 'visual-commentary'
+  | 'theme'
+  | 'word-study'
+  | 'short'
   | 'podcast'
   | 'classroom'
   | 'long-form'
@@ -157,7 +163,7 @@ const getWorkStrongCodes = (work: PassageMediaWork): string[] => {
   return Array.from(strongCodes)
 }
 
-const getLocalizedBookName = (book: number, language: ActiveLanguage): string => {
+export const getLocalizedBookName = (book: number, language: ActiveLanguage): string => {
   const bookName = getBook(book)?.Nom
   if (!bookName) return language === 'en' ? `Book ${book}` : `Livre ${book}`
   if (language === 'fr') return bookName
@@ -174,17 +180,24 @@ const formatPassageAnchorReference = (
   const bookName = getLocalizedBookName(anchor.book, language)
   if (anchor.kind === 'book' || anchor.chapterStart === undefined) return bookName
 
-  const chapterEnd = anchor.chapterEnd ?? anchor.chapterStart
-  const start = anchor.verseStart
-    ? `${anchor.chapterStart}:${anchor.verseStart}`
-    : `${anchor.chapterStart}`
-  const end = anchor.verseEnd
-    ? chapterEnd === anchor.chapterStart
-      ? `${anchor.verseEnd}`
-      : `${chapterEnd}:${anchor.verseEnd}`
+  const chapterStart = anchor.chapterStart
+  const chapterEnd = anchor.chapterEnd ?? chapterStart
+  const { verseStart, verseEnd } = anchor
+  // From the first verse with no last verse: whole chapters.
+  const start =
+    verseStart && (verseStart > 1 || verseEnd) ? `${chapterStart}:${verseStart}` : `${chapterStart}`
+  const end = verseEnd
+    ? chapterEnd === chapterStart
+      ? `${verseEnd}`
+      : `${chapterEnd}:${verseEnd}`
     : `${chapterEnd}`
+  const isOneVerse =
+    chapterEnd === chapterStart && verseEnd !== undefined && verseEnd === verseStart
+  const isOneChapter = chapterEnd === chapterStart && verseEnd === undefined
 
-  return start === end ? `${bookName} ${start}` : `${bookName} ${start}–${end}`
+  return isOneVerse || isOneChapter || start === end
+    ? `${bookName} ${start}`
+    : `${bookName} ${start}–${end}`
 }
 
 const getWorkReference = (work: PassageMediaWork, language: ActiveLanguage): string => {
@@ -420,3 +433,58 @@ export const getPassageMediaForBook = (
     const edition = resolveEdition(work, language, passageMediaCatalog.attribution.label)
     return edition ? [edition] : []
   })
+
+/** A video of the whole catalogue, with what places it in the Bible. */
+export type PassageMediaVideo = ResolvedPassageMediaLibraryItem & {
+  /** Books the video is primarily about (book and passage anchors), in canonical order. */
+  books: number[]
+  /** Per book, where the video lands in it (chapter * 1000 + verse), to sort in reading order. */
+  bookPositions: Record<number, number>
+}
+
+const getWorkBookPositions = (work: PassageMediaWork): Record<number, number> => {
+  const positions: Record<number, number> = {}
+  work.anchors.forEach(anchor => {
+    if (
+      (anchor.kind !== 'book' && anchor.kind !== 'passage') ||
+      anchor.relevance !== 'primary' ||
+      anchor.book === undefined
+    )
+      return
+    const position = (anchor.chapterStart ?? 0) * 1_000 + (anchor.verseStart ?? 0)
+    positions[anchor.book] = Math.min(positions[anchor.book] ?? Number.MAX_SAFE_INTEGER, position)
+  })
+  return positions
+}
+
+/**
+ * Every video of the catalogue published in the language, once each (a work with several
+ * categories keeps them all). Strict language: no fallback to another edition.
+ */
+export const resolvePassageMediaVideos = (
+  catalog: PassageMediaCatalog,
+  { language }: ResolvePassageMediaLibraryInput
+): PassageMediaVideo[] => {
+  const result: PassageMediaVideo[] = []
+  const seen = new Set<string>()
+
+  for (const work of catalog.works) {
+    const edition = resolveEdition(work, language, catalog.attribution.label)
+    if (!edition || seen.has(edition.editionId)) continue
+    seen.add(edition.editionId)
+    const bookPositions = getWorkBookPositions(work)
+    result.push({
+      ...edition,
+      categories: work.categories?.length ? work.categories : ['uncategorized'],
+      books: Object.keys(bookPositions)
+        .map(Number)
+        .sort((left, right) => left - right),
+      bookPositions,
+    })
+  }
+
+  return result
+}
+
+export const getPassageMediaVideos = (language: ActiveLanguage) =>
+  resolvePassageMediaVideos(passageMediaCatalog, { language })
