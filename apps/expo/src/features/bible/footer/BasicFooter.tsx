@@ -9,7 +9,6 @@ import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import type { RootState } from '~redux/modules/reducer'
 import { isFooterAudioEnabled } from '~redux/modules/user'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBibleOverlayOpenAtom } from 'src/state/app'
 import { floatingMiniPlayerHeightAtom } from '~features/app-switcher/utils/floatingMiniPlayer'
 import { useFooterFullScreen } from './footerFullScreen'
@@ -22,9 +21,11 @@ import Box, { AnimatedBox, AnimatedHStack, AnimatedTouchableBox } from '~common/
 import { colorTransition, popIn } from '~common/ui/motion'
 import { FeatherIcon } from '~common/ui/Icon'
 import { useBottomBarHeightInTab } from '~features/app-switcher/context/TabContext'
-import { HEADER_HEIGHT } from '~features/app-switcher/utils/constants'
 import AudioButton from './AudioButton'
 import MusicButton, { MUSIC_BUTTON_SIZE } from '~features/bible-audio/ui/MusicButton'
+/** Past the tallest footer button, so that a hidden footer leaves nothing on screen. */
+const FOOTER_HIDDEN_MARGIN = 60
+
 export interface BasicFooterProps {
   isParallel?: boolean
   onPlay: () => void
@@ -51,10 +52,9 @@ const BasicFooter = ({
   type,
   hidesAudio = false,
 }: BasicFooterProps) => {
-  const { bottomBarHeight, miniPlayerHeight } = useBottomBarHeightInTab()
+  const { bottomBarHeight } = useBottomBarHeightInTab()
   const isWide = useResponsiveWorkspace()
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
   const isFullScreenBible = useFooterFullScreen()
   const isBibleOverlayOpen = useAtomValue(isBibleOverlayOpenAtom)
   // The reader can hide the play and music block in the Bible settings; the chapter arrows stay.
@@ -67,13 +67,8 @@ const BasicFooter = ({
   const floatingPlayerHeight = useAtomValue(floatingMiniPlayerHeightAtom)
   const bottomOffset =
     10 + bottomBarHeight + (isWide && Platform.OS !== 'web' ? floatingPlayerHeight : 0)
-
-  // In full screen the tab bar, with the small audio player in it, slides away: the chapter
-  // buttons leave the screen and the play button comes down where the bar was.
-  const fullScreenTranslateY = isFullScreenBible
-    ? HEADER_HEIGHT + miniPlayerHeight + insets.bottom + 60
-    : 0
-  const centerTranslateY = isFullScreenBible ? HEADER_HEIGHT + miniPlayerHeight : 0
+  // In full screen the whole footer slides out below the screen: arrows, play and music.
+  const fullScreenTranslateY = isFullScreenBible ? bottomOffset + FOOTER_HIDDEN_MARGIN : 0
 
   if (isBibleOverlayOpen) return null
 
@@ -120,7 +115,7 @@ const BasicFooter = ({
           isLoading={isLoading}
           hasError={hasError}
           type={type}
-          centerTranslateY={centerTranslateY}
+          hiddenTranslateY={fullScreenTranslateY}
           bottom={bottomOffset}
         />
       )}
@@ -161,7 +156,7 @@ type PlayableButtonsProps = Pick<
   BasicFooterProps,
   'onPlay' | 'isPlaying' | 'isDisabled' | 'isLoading' | 'hasError' | 'type'
 > & {
-  centerTranslateY: number
+  hiddenTranslateY: number
   bottom: number
 }
 
@@ -172,7 +167,7 @@ const PlayableButtons = ({
   isLoading,
   hasError,
   type,
-  centerTranslateY,
+  hiddenTranslateY,
   bottom,
 }: PlayableButtonsProps) => {
   const stylingTheme = useStylingTheme()
@@ -197,7 +192,7 @@ const PlayableButtons = ({
           ...floatingShadow,
         },
         {
-          transform: [{ translateY: centerTranslateY }],
+          transform: [{ translateY: hiddenTranslateY }],
           transitionProperty: ['transform', 'bottom'],
           transitionDuration: 300,
         },
