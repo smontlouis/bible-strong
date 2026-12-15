@@ -1,4 +1,5 @@
 import { motify, MotiTransitionProp, StyleValueWithReplacedTransforms } from '@alloc/moti'
+import { useTopBarArea } from '~helpers/useTopBarArea'
 import { ImageStyle } from 'expo-image'
 import React, { createContext, useContext } from 'react'
 import { Platform, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native'
@@ -112,7 +113,9 @@ export const SafeAreaBox = ({
   // A page opened over a sheet is a sheet itself on iOS (sheetPresentation): room for its grabber
   // rather than the status bar, the home indicator rather than the tab bar.
   const overSheet = usePageOverSheet()
-  const topSpace = overSheet ? SHEET_GRABBER_ROOM : insets.top
+  // On an iPhone Duo open in portrait, the page's header row rises beside the status bar.
+  const topBar = useTopBarArea()
+  const topSpace = overSheet ? SHEET_GRABBER_ROOM : topBar.top
   const bottomSpace = overSheet || !isPadding ? insets.bottom : bottomBarHeight
   // A sheet clears its own side safe areas (ModalRouteFrame).
   const leftSpace = overSheet ? 0 : leftInset

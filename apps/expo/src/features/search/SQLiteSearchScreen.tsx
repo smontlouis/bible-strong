@@ -111,7 +111,10 @@ import {
   getSearchAnalyticsInputKind,
 } from './searchAnalyticsModel'
 import { createSearchExperienceController } from './searchExperience'
-import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
+import {
+  useHeaderRowPadding,
+  useWorkspaceHeaderInset,
+} from '~features/app-switcher/workspaceHeaderInset'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
 type Props = {
   searchValue: string
@@ -148,6 +151,7 @@ const SQLiteSearchScreen = ({
   onFiltersChange,
 }: Props) => {
   const workspaceHeaderInset = useWorkspaceHeaderInset()
+  const headerRowPadding = useHeaderRowPadding()
   const { t, i18n } = useTranslation()
   const theme = useTheme()
   const keyboardFooterBottom = useKeyboardFooterBottom(SEARCH_ALPHABET_FOOTER_HEIGHT)
@@ -1342,7 +1346,7 @@ const SQLiteSearchScreen = ({
       <Box
         testID="workspace-page-header"
         className="border-separator"
-        style={{ borderBottomWidth: StyleSheet.hairlineWidth, paddingLeft: workspaceHeaderInset }}
+        style={{ borderBottomWidth: StyleSheet.hairlineWidth, ...headerRowPadding }}
         dataSet={windowDragRegion(workspaceHeaderInset)}
       >
         <PageContent>

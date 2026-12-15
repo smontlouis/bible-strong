@@ -5,8 +5,7 @@ import { finishPageTransition, navigateWithPageTransition } from '~navigation/pa
 import { usePathname, useRouter } from 'expo-router'
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { useAtom, useAtomValue, useSetAtom } from 'jotai'
-import { activeBibleTabIdAtom } from '../../state/tabs'
+import { useAtom, useSetAtom } from 'jotai'
 import { Platform } from 'react-native'
 import { cubicBezier, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -38,6 +37,7 @@ import { shortcutTitle } from '~features/keyboard-shortcuts/shortcutTitle'
 import {
   WORKSPACE_SIDEBAR_BUTTON_HEIGHT,
   WORKSPACE_SIDEBAR_BUTTON_WIDTH,
+  StatusBarRoomProvider,
   WorkspaceHeaderInsetProvider,
 } from './workspaceHeaderInset'
 import { useWindowControlsInset, useWindowMaterial } from './windowChrome'
@@ -132,9 +132,6 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // A form sheet opened over a tab leaves the tab on screen and selected in the sidebar.
   const basePath = panel.basePath ?? pathname
   const showsReader = basePath === '/' || panel.showsStudy
-  // Only the Bible reader's header rises beside an iPhone Duo's status bar (useTopBarArea).
-  const activeBibleTabId = useAtomValue(activeBibleTabIdAtom)
-  const readerHeaderRaised = showsReader && activeBibleTabId != null
   // Only iOS presents these routes as sheets above the reader. Android pushes them as pages inside
   // the stack (createFormSheetOptions), so lifting the reader would hide them (#531).
   const sheetOverReader = Platform.OS === 'ios' && basePath === '/' && !isWorkspace
@@ -243,8 +240,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         {isWide && (
           <Box
             className="absolute z-20 bg-transparent"
-            // Over a Bible tab, on the row its header raises beside an iPhone Duo's status bar.
-            style={{ top: readerHeaderRaised ? topBar.top : insets.top, left: sidebarButtonLeft }}
+            // On the row page headers raise beside an iPhone Duo's status bar (useTopBarArea).
+            style={{ top: topBar.top, left: sidebarButtonLeft }}
           >
             <TouchableBox
               testID="workspace-sidebar-toggle"
@@ -270,70 +267,72 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         <WorkspaceHeaderInsetProvider
           value={isWide ? sidebarButtonLeft + WORKSPACE_SIDEBAR_BUTTON_WIDTH : 0}
         >
-          <Box className="flex-1 min-h-0">
-            {/* Native mounts it once for both layouts. Parked (always on iOS, between Bible tabs
+          <StatusBarRoomProvider value={topBar.trailing}>
+            <Box className="flex-1 min-h-0">
+              {/* Native mounts it once for both layouts. Parked (always on iOS, between Bible tabs
             on Android), its page must stay under every page: inside the moved reader it would
             cover the compact tab grid. A Bible tab still pulls it into its own host. */}
-            {Platform.OS !== 'web' && <SharedBibleDOM />}
-            {isWide && (
-              <Box
-                testID="workspace-reader-motion"
-                dataSet={Platform.OS === 'web' ? { assistantSurface: 'reader' } : undefined}
-                className="absolute inset-0"
-                style={{
-                  // Native keeps the reader's host mounted while hidden, so the reader is not
-                  // moved back out of it (WorkspaceReader).
-                  ...(Platform.OS === 'web'
-                    ? { display: showsReader ? 'flex' : 'none' }
-                    : {
-                        opacity: showsReader ? 1 : 0,
-                        pointerEvents: showsReader ? 'auto' : 'none',
-                      }),
-                  right: panel.open ? panel.reservedWidth : 0,
-                  // The stack stays mounted to present the sheet, but its empty index screen
-                  // must not cover the tab; UIKit presents the sheet above both.
-                  zIndex: sheetOverReader ? 1 : undefined,
-                }}
-              >
-                {Platform.OS === 'web' ? (
-                  <TabContextProvider>
-                    <CachedTabScreens />
-                    <SharedBibleDOM />
-                  </TabContextProvider>
-                ) : (
-                  <WorkspaceReaderHost layout="wide" />
-                )}
-              </Box>
-            )}
-            {/* Mounted once for both layouts: crossing the wide layout's width moves the reader
+              {Platform.OS !== 'web' && <SharedBibleDOM />}
+              {isWide && (
+                <Box
+                  testID="workspace-reader-motion"
+                  dataSet={Platform.OS === 'web' ? { assistantSurface: 'reader' } : undefined}
+                  className="absolute inset-0"
+                  style={{
+                    // Native keeps the reader's host mounted while hidden, so the reader is not
+                    // moved back out of it (WorkspaceReader).
+                    ...(Platform.OS === 'web'
+                      ? { display: showsReader ? 'flex' : 'none' }
+                      : {
+                          opacity: showsReader ? 1 : 0,
+                          pointerEvents: showsReader ? 'auto' : 'none',
+                        }),
+                    right: panel.open ? panel.reservedWidth : 0,
+                    // The stack stays mounted to present the sheet, but its empty index screen
+                    // must not cover the tab; UIKit presents the sheet above both.
+                    zIndex: sheetOverReader ? 1 : undefined,
+                  }}
+                >
+                  {Platform.OS === 'web' ? (
+                    <TabContextProvider>
+                      <CachedTabScreens />
+                      <SharedBibleDOM />
+                    </TabContextProvider>
+                  ) : (
+                    <WorkspaceReaderHost layout="wide" />
+                  )}
+                </Box>
+              )}
+              {/* Mounted once for both layouts: crossing the wide layout's width moves the reader
             into the other layout's host instead of rebuilding it. Its own view sends the touches
             over the host to the reader: it stays under the pages and the compact switcher, so
             their bars and drawers get their touches first. */}
-            {Platform.OS !== 'web' && <WorkspaceReader layout={isWide ? 'wide' : 'compact'} />}
-            <Box
-              testID={panel.showsStudy ? 'workspace-panel-slot' : undefined}
-              dataSet={
-                Platform.OS === 'web'
-                  ? { assistantSurface: panel.showsStudy ? 'panel' : 'reader' }
-                  : undefined
-              }
-              className="flex-1 overflow-hidden"
-              style={{
-                display: isWide && isWorkspace ? 'none' : 'flex',
-                ...(panel.showsStudy
-                  ? {
-                      position: 'absolute',
-                      top: 0,
-                      bottom: 0,
-                      right: 0,
-                      width: panel.reservedWidth,
-                    }
-                  : undefined),
-              }}
-            >
-              {children}
+              {Platform.OS !== 'web' && <WorkspaceReader layout={isWide ? 'wide' : 'compact'} />}
+              <Box
+                testID={panel.showsStudy ? 'workspace-panel-slot' : undefined}
+                dataSet={
+                  Platform.OS === 'web'
+                    ? { assistantSurface: panel.showsStudy ? 'panel' : 'reader' }
+                    : undefined
+                }
+                className="flex-1 overflow-hidden"
+                style={{
+                  display: isWide && isWorkspace ? 'none' : 'flex',
+                  ...(panel.showsStudy
+                    ? {
+                        position: 'absolute',
+                        top: 0,
+                        bottom: 0,
+                        right: 0,
+                        width: panel.reservedWidth,
+                      }
+                    : undefined),
+                }}
+              >
+                {children}
+              </Box>
             </Box>
-          </Box>
+          </StatusBarRoomProvider>
         </WorkspaceHeaderInsetProvider>
         {/* With the sidebar hidden, the small audio player floats where it would be. */}
         {isWide && !sidebarVisible && <FloatingMiniPlayer bottom={12 + insets.bottom} />}

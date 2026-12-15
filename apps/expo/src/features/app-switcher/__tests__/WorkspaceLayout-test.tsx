@@ -22,7 +22,6 @@ jest.mock('jotai', () => ({
   useAtomValue: () => null,
   useSetAtom: () => jest.fn(),
 }))
-jest.mock('../../../state/tabs', () => ({ activeBibleTabIdAtom: {} }))
 jest.mock('react-native-reanimated', () => ({
   cubicBezier: () => 'cubic-bezier',
   useReducedMotion: () => false,

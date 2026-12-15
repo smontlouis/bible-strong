@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef as UIComponentProps } from 'react'
+import { useTopBarArea } from '~helpers/useTopBarArea'
 import React from 'react'
 import {
   ScrollViewProps,
@@ -73,6 +74,7 @@ export const HomeScrollView = ({
   const orientation = useDeviceOrientation()
   const theme = useTheme()
   const insets = useSafeAreaInsets()
+  const topBar = useTopBarArea()
   return (
     <ScrollView
       {...props}
@@ -82,7 +84,7 @@ export const HomeScrollView = ({
       contentContainerStyle={{
         ...(!props.horizontal && pageContentStyle),
         backgroundColor: theme.colors.canvas,
-        paddingTop: insets.top,
+        paddingTop: topBar.top,
         paddingBottom: insets.bottom,
         ...StyleSheet.flatten(contentContainerStyle),
       }}
