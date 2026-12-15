@@ -1,4 +1,6 @@
-import { useAtomValue, useStore } from 'jotai/react'
+import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
+import { useBookPose } from '~helpers/useBookPose'
+import { bookPageTurnAtom } from '../bookPageTurn'
 import { PrimitiveAtom } from 'jotai/vanilla'
 import { Book } from '~assets/bible_versions/books-desc'
 import {
@@ -64,6 +66,8 @@ const BibleFooter = ({
   useAtomValue(bibleAudioCatalogAtom)
   const getIsCurrentTab = useIsCurrentTab()
   const isCurrentTab = getIsCurrentTab(bibleAtom)
+  const bookPose = useBookPose()
+  const setBookPageTurn = useSetAtom(bookPageTurnAtom)
 
   if (isInTab && !isCurrentTab) {
     return null
@@ -108,13 +112,23 @@ const BibleFooter = ({
     openBibleAudioPlayer()
   }
 
+  // Held like a book, the arrows turn the page; the page moves on to the chapter past its last one.
+  const turnsPages =
+    bookPose && isInTab && !isIntroduction && !bibleTab.data.parallelVersions?.length
+  const turnPage = (direction: 'next' | 'previous') =>
+    setBookPageTurn({ tabId: bibleTab.id, direction, id: Date.now() })
+
   return (
     <BasicFooter
       isParallel={Boolean(bibleTab.data.parallelVersions?.length)}
       hidesAudio={isIntroduction}
       onPlay={onPlay}
-      onPrevChapter={hasPreviousChapter ? goToPrevChapter : undefined}
-      onNextChapter={hasNextChapter ? goToNextChapter : undefined}
+      onPrevChapter={
+        turnsPages ? () => turnPage('previous') : hasPreviousChapter ? goToPrevChapter : undefined
+      }
+      onNextChapter={
+        turnsPages ? () => turnPage('next') : hasNextChapter ? goToNextChapter : undefined
+      }
       // The button turns to its playing look, with a spinner, as soon as the chapter loads.
       isPlaying={isPlaying || isLoading}
       isDisabled={disabled}

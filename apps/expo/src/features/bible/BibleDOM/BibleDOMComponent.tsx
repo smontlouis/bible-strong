@@ -78,6 +78,7 @@ import PlanDayStepCard, { type PlanDayStepView } from './PlanDayStepCard'
 import PassageMediaThumbnails from './PassageMediaThumbnails'
 import { getPassageMediaGalleryItems, getPassageMediaGallerySections } from './passageMediaGallery'
 import { createVersePositionLayoutProps } from './annotationLayoutLifecycle'
+import { useBookPages, type BookPageTurn } from './bookPages'
 import {
   addDOMScrollListener,
   getDOMScrollHeight,
@@ -254,6 +255,12 @@ type Props = Pick<
   onlineOnly?: boolean
   /** The application lets the page measure reading: reader in front, app active (ADR-0128). */
   trackReading?: boolean
+  /** A foldable half open and held like a book: the chapter reads two pages at a time. */
+  bookMode?: boolean
+  /** Where the fold runs, from the page's left edge (book mode). */
+  bookCreaseX?: number
+  /** The footer's arrows turn the page (book mode). */
+  bookPageTurn?: BookPageTurn
 }
 
 const extractParallelVersionTitles = (parallelVerses: ParallelVerse[], currentVersion: string) => {
@@ -730,6 +737,9 @@ const LoadedBibleContent = ({
   isFormSheet,
   keepControlsVisible = false,
   trackReading = false,
+  bookMode = false,
+  bookCreaseX,
+  bookPageTurn,
 }: Props) => {
   // Ref for highlight layer
   const containerRef = useRef<HTMLDivElement>(null)
@@ -738,6 +748,29 @@ const LoadedBibleContent = ({
   const readerSurfaceRef = useRef<HTMLDivElement>(null)
   const shouldReduceMotion = useReducedMotion()
   const sendReaderIntent = useReaderIntent()
+  // Book reading keeps to one plain text column: right-to-left text, parallel versions, annotating
+  // and the Book introduction still scroll.
+  const isRightToLeft = version === 'BHS' || (version === 'BHG' && Number(verses[0]?.Livre) < 40)
+  const { colors: _colors, ...textSettings } = settings
+  const bookPages = useBookPages({
+    enabled:
+      bookMode && !isRightToLeft && !parallelVerses?.length && !annotationMode && !bookIntroduction,
+    containerRef,
+    surfaceRef: readerSurfaceRef,
+    creaseX: bookCreaseX,
+    pageTurn: bookPageTurn,
+    contentKey: `${version}:${verses[0]?.Livre}:${verses[0]?.Chapitre}`,
+    layoutKey: `${verses.length}:${JSON.stringify(textSettings)}`,
+    onEdge: direction => {
+      // The chapter before opens on its last spread.
+      if (direction == 'previous') window.bookOpensAtEnd = true
+      void sendReaderIntent({
+        kind: direction == 'next' ? 'next-chapter' : 'previous-chapter',
+      }).then(outcome => {
+        if (outcome.status != 'done') window.bookOpensAtEnd = false
+      })
+    },
+  })
   // The scroll listener keeps its own state between events: an effect event leaves it subscribed.
   const sendControlsIntent = useEffectEvent((kind: 'hide-controls' | 'show-controls') => {
     void sendReaderIntent({ kind })
@@ -1596,9 +1629,15 @@ const LoadedBibleContent = ({
   return (
     <TranslationsProvider translations={translations}>
       <GlobalStyles />
-      <div ref={readerSurfaceRef} style={{ width: '100%' }}>
+      <div ref={readerSurfaceRef} style={{ width: '100%', ...bookPages.surfaceStyle }}>
         <Container
           ref={containerRef}
+          style={bookPages.containerStyle}
+          data-book-spread={
+            bookPages.containerStyle
+              ? `${bookPages.spread + 1}/${bookPages.spreadCount}`
+              : undefined
+          }
           // Printed without the room kept for the header and the footer (print.css)
           data-print-flush
           rtl={isHebreu}
