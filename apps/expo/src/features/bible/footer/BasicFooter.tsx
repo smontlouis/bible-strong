@@ -14,6 +14,7 @@ import { isBibleOverlayOpenAtom } from 'src/state/app'
 import { useFooterFullScreen } from './footerFullScreen'
 import {
   CHAPTER_NAV_ICON_SIZE,
+  CHAPTER_NAV_SIDE_OFFSET,
   chapterNavButtonStyle,
   chapterNavSideOffset,
 } from './chapterNavButton'
@@ -88,7 +89,10 @@ const BasicFooter = ({
           chapterNavButtonStyle,
           {
             // Narrow, no sidebar covers the left safe area (a folded iPhone Duo's camera column).
-            left: chapterNavSideOffset(isParallel) + (isWide ? 0 : insets.left),
+            left:
+              !isWide && insets.left > 0
+                ? CHAPTER_NAV_SIDE_OFFSET + insets.left
+                : chapterNavSideOffset(isParallel),
             opacity: isDisabled || !onPrevChapter ? 0.6 : 1,
           },
           [
