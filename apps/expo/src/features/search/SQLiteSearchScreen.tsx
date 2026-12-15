@@ -1346,11 +1346,18 @@ const SQLiteSearchScreen = ({
       <Box
         testID="workspace-page-header"
         className="border-separator"
-        style={{ borderBottomWidth: StyleSheet.hairlineWidth, ...headerRowPadding }}
+        style={{
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          paddingLeft: headerRowPadding.paddingLeft,
+        }}
         dataSet={windowDragRegion(workspaceHeaderInset)}
       >
         <PageContent>
-          <HStack className="items-center gap-[4px] pl-[20px] pt-[6px] pb-[4px]">
+          <HStack
+            className="items-center gap-[4px] pl-[20px] pt-[6px] pb-[4px]"
+            // Only the field row sits beside the status bar; the facet chips run under it.
+            style={{ paddingRight: headerRowPadding.paddingRight }}
+          >
             <Box className="flex-1 pt-[5px]">
               <SearchQueryInput
                 inputRef={searchInputRef}
