@@ -11,7 +11,7 @@ import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import * as Sentry from '@sentry/react-native'
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { Platform, useWindowDimensions, type LayoutChangeEvent } from 'react-native'
-import { useIsFocused } from 'expo-router'
+import { useIsFocused, usePathname } from 'expo-router'
 import { useDispatch, useSelector, useStore } from 'react-redux'
 import Box, {
   RightInsetCleared,
@@ -1097,13 +1097,19 @@ const BibleViewer = ({
   // The selection sheet is up while verses are selected or words annotated. Going from one to the
   // other keeps it up: only its content changes.
   const isAnnotating = annotationMode.enabled && !hidePersonalBibleData
+  // A sheet route opened from the selection (a Strong page, a note) stays in front of it. The
+  // reader is rebuilt when the window crosses the wide layout's width (rotating or folding an
+  // iPhone Duo): its selection sheet then waits for that route to close rather than coming up
+  // over it.
+  const pathname = usePathname()
+  const sheetRouteAbove = !isFormSheet && pathname !== '/'
   useEffect(() => {
     if ((!hidePersonalBibleData && hasSelectedVerses(selectedVerses)) || isAnnotating) {
-      selectionSheet.open()
+      if (!sheetRouteAbove) selectionSheet.open()
     } else {
       selectionSheet.close()
     }
-  }, [selectedVerses, isAnnotating, hidePersonalBibleData, selectionSheet])
+  }, [selectedVerses, isAnnotating, hidePersonalBibleData, selectionSheet, sheetRouteAbove])
 
   // Use displayed values for selectors to keep annotations in sync with verses
   const highlightsInChapter = useSelector((state: RootState) =>
