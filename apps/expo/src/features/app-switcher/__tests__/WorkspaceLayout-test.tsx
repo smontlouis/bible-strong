@@ -55,6 +55,7 @@ jest.mock('../WorkspaceSidebar', () => 'WorkspaceSidebar')
 jest.mock('~features/bible-audio/ui/BibleAudioMiniPlayer', () => 'BibleAudioMiniPlayer')
 jest.mock('../commandPalette/GlobalCommandPalette', () => 'GlobalCommandPalette')
 jest.mock('../context/TabContext', () => ({ TabContextProvider: 'TabContextProvider' }))
+jest.mock('../utils/floatingMiniPlayer', () => ({ floatingMiniPlayerHeightAtom: {} }))
 let mockIsWide = true
 const mockReaderMounts = jest.fn()
 jest.mock('../WorkspaceReader', () => {

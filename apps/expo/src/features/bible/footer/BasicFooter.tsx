@@ -11,6 +11,7 @@ import type { RootState } from '~redux/modules/reducer'
 import { isFooterAudioEnabled } from '~redux/modules/user'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBibleOverlayOpenAtom } from 'src/state/app'
+import { floatingMiniPlayerHeightAtom } from '~features/app-switcher/utils/floatingMiniPlayer'
 import { useFooterFullScreen } from './footerFullScreen'
 import {
   CHAPTER_NAV_ICON_SIZE,
@@ -61,6 +62,11 @@ const BasicFooter = ({
     isFooterAudioEnabled(state.user.bible.settings.footerAudio)
   )
   const showAudio = audioSetting && !hidesAudio
+  // Native, wide with the sidebar hidden or floating: the small audio player floats at the bottom
+  // left, and the footer row rises above it rather than slide under it.
+  const floatingPlayerHeight = useAtomValue(floatingMiniPlayerHeightAtom)
+  const bottomOffset =
+    10 + bottomBarHeight + (isWide && Platform.OS !== 'web' ? floatingPlayerHeight : 0)
 
   // In full screen the tab bar, with the small audio player in it, slides away: the chapter
   // buttons leave the screen and the play button comes down where the bar was.
@@ -93,7 +99,7 @@ const BasicFooter = ({
           [
             {
               // Native keeps the arrows down by the play button, wide or narrow.
-              bottom: Platform.OS === 'web' ? '50%' : 10 + bottomBarHeight,
+              bottom: Platform.OS === 'web' ? '50%' : bottomOffset,
               opacity: isDisabled || !onPrevChapter ? 0.6 : 1,
             },
             {
@@ -115,6 +121,7 @@ const BasicFooter = ({
           hasError={hasError}
           type={type}
           centerTranslateY={centerTranslateY}
+          bottom={bottomOffset}
         />
       )}
       <AnimatedTouchableBox
@@ -133,7 +140,7 @@ const BasicFooter = ({
           [
             {
               // Native keeps the arrows down by the play button, wide or narrow.
-              bottom: Platform.OS === 'web' ? '50%' : 10 + bottomBarHeight,
+              bottom: Platform.OS === 'web' ? '50%' : bottomOffset,
               opacity: isDisabled || !onNextChapter ? 0.6 : 1,
             },
             {
@@ -155,6 +162,7 @@ type PlayableButtonsProps = Pick<
   'onPlay' | 'isPlaying' | 'isDisabled' | 'isLoading' | 'hasError' | 'type'
 > & {
   centerTranslateY: number
+  bottom: number
 }
 
 const PlayableButtons = ({
@@ -165,11 +173,11 @@ const PlayableButtons = ({
   hasError,
   type,
   centerTranslateY,
+  bottom,
 }: PlayableButtonsProps) => {
   const stylingTheme = useStylingTheme()
 
   const { t } = useTranslation()
-  const { bottomBarHeight } = useBottomBarHeightInTab()
   const accessibilityLabel = hasError
     ? t('accessibility.audioUnavailable')
     : isLoading
@@ -184,7 +192,7 @@ const PlayableButtons = ({
       className="border-continuous overflow-visible absolute self-center flex-row items-center rounded-full p-[5px] gap-[6px]"
       style={[
         {
-          bottom: 10 + bottomBarHeight,
+          bottom,
           backgroundColor: resolveThemeColor(stylingTheme, 'surfaceRaised'),
           ...floatingShadow,
         },

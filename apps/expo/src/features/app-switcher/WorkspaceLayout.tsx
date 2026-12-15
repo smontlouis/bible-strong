@@ -23,6 +23,7 @@ import WorkspaceSidebar from './WorkspaceSidebar'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
 import NewsMessagePeek from '~features/news/NewsMessagePeek'
 import { TabContextProvider } from './context/TabContext'
+import { floatingMiniPlayerHeightAtom } from './utils/floatingMiniPlayer'
 import { radii } from '~common/ui/surfaces'
 import {
   useResponsiveWorkspace,
@@ -43,6 +44,28 @@ import { useWindowControlsInset, useWindowMaterial } from './windowChrome'
 const SIDEBAR_BUTTON_ICON_INSET = 12
 /** The small audio player's width when it floats over a page, the sidebar hidden. */
 const FLOATING_MINI_PLAYER_WIDTH = 300
+/** Room kept between the floating player and the reader's footer above it. */
+const FLOATING_MINI_PLAYER_GAP = 8
+
+/** The small audio player over the page; the reader's footer rises above it. */
+function FloatingMiniPlayer({ bottom }: { bottom: number }) {
+  const setHeight = useSetAtom(floatingMiniPlayerHeightAtom)
+  useEffect(() => () => setHeight(0), [setHeight])
+
+  return (
+    <Box
+      className="absolute z-20 gap-[8px]"
+      style={{ left: 12, bottom, width: FLOATING_MINI_PLAYER_WIDTH }}
+      onLayout={event => {
+        const { height } = event.nativeEvent.layout
+        setHeight(height > 0 ? height + FLOATING_MINI_PLAYER_GAP : 0)
+      }}
+    >
+      <NewsMessagePeek floating />
+      <BibleAudioMiniPlayer variant="card" />
+    </Box>
+  )
+}
 
 // global.web.css animates the sidebar on the web; native runs the same motion through Reanimated.
 const SidebarMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
@@ -306,15 +329,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           </Box>
         </WorkspaceHeaderInsetProvider>
         {/* With the sidebar hidden, the small audio player floats where it would be. */}
-        {isWide && !sidebarVisible && (
-          <Box
-            className="absolute z-20 gap-[8px]"
-            style={{ left: 12, bottom: 12 + insets.bottom, width: FLOATING_MINI_PLAYER_WIDTH }}
-          >
-            <NewsMessagePeek floating />
-            <BibleAudioMiniPlayer variant="card" />
-          </Box>
-        )}
+        {isWide && !sidebarVisible && <FloatingMiniPlayer bottom={12 + insets.bottom} />}
       </Box>
     </HStack>
   )
