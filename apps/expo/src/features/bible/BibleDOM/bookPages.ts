@@ -63,6 +63,132 @@ export const countBookSpreads = (scrollWidth: number, geometry: BookGeometry) =>
   return Math.ceil(columns / 2)
 }
 
+const LEAF_DURATION = 560
+const LEAF_PERSPECTIVE = 1800
+const LEAF_SHADE = 0.28
+
+type LeafOptions = {
+  surface: HTMLElement
+  container: HTMLElement
+  from: number
+  to: number
+  geometry: BookGeometry
+  creaseX: number
+  width: number
+  pageColor: string
+}
+
+/**
+ * Turns a leaf of the book over the fold. The page underneath already shows the spread turned to;
+ * a still copy of the text (cloned, not captured: a page cannot picture itself quickly) gives the
+ * leaf its two faces, and covers the half the leaf has not reached yet.
+ */
+export const turnLeaf = ({
+  surface,
+  container,
+  from,
+  to,
+  geometry,
+  creaseX,
+  width,
+  pageColor,
+}: LeafOptions) => {
+  const forward = to > from
+  const clipLeft = Math.max(0, geometry.paddingLeft - BOOK_CLIP_SLACK)
+  const clipRight = Math.max(0, geometry.paddingRight - BOOK_CLIP_SLACK)
+  const origin = `${creaseX}px 50%`
+
+  const face = (spread: number, side: 'left' | 'right') => {
+    const element = document.createElement('div')
+    element.setAttribute('aria-hidden', 'true')
+    Object.assign(element.style, {
+      position: 'absolute',
+      inset: '0',
+      overflow: 'hidden',
+      pointerEvents: 'none',
+      background: pageColor,
+      backfaceVisibility: 'hidden',
+      webkitBackfaceVisibility: 'hidden',
+      clipPath:
+        side == 'left'
+          ? `inset(0 ${width - creaseX}px 0 ${clipLeft}px)`
+          : `inset(0 ${clipRight}px 0 ${creaseX}px)`,
+    })
+    const copy = container.cloneNode(true) as HTMLElement
+    copy.style.transition = 'none'
+    copy.style.animation = 'none'
+    copy.style.transform = `translateX(${-spread * geometry.stride}px)`
+    element.appendChild(copy)
+    // The light on the leaf: darker by the fold as it lifts.
+    const shade = document.createElement('div')
+    Object.assign(shade.style, {
+      position: 'absolute',
+      inset: '0',
+      opacity: '0',
+      // Darkest along the fold, where the paper bends.
+      background:
+        side == 'left'
+          ? `linear-gradient(to right, rgba(0,0,0,0) ${creaseX * 0.4}px, rgba(0,0,0,0.9) ${creaseX}px)`
+          : `linear-gradient(to right, rgba(0,0,0,0.9) ${creaseX}px, rgba(0,0,0,0) ${creaseX + (width - creaseX) * 0.6}px)`,
+    })
+    element.appendChild(shade)
+    return { element, shade }
+  }
+
+  // The half the leaf leaves from shows the old spread until the leaf comes down over it.
+  const cover = face(from, forward ? 'left' : 'right')
+  cover.element.style.zIndex = '2'
+  const front = face(from, forward ? 'right' : 'left')
+  const back = face(to, forward ? 'left' : 'right')
+  back.element.style.transformOrigin = origin
+  back.element.style.transform = 'rotateY(180deg)'
+
+  const leaf = document.createElement('div')
+  leaf.setAttribute('aria-hidden', 'true')
+  Object.assign(leaf.style, {
+    position: 'absolute',
+    inset: '0',
+    zIndex: '3',
+    pointerEvents: 'none',
+    transformStyle: 'preserve-3d',
+    webkitTransformStyle: 'preserve-3d',
+    transformOrigin: origin,
+  })
+  leaf.append(front.element, back.element)
+  surface.append(cover.element, leaf)
+
+  const angle = forward ? -180 : 180
+  const timing = { duration: LEAF_DURATION, easing: 'cubic-bezier(0.3, 0.1, 0.25, 1)' }
+  const animations = [
+    leaf.animate(
+      [
+        { transform: `perspective(${LEAF_PERSPECTIVE}px) rotateY(0deg)` },
+        { transform: `perspective(${LEAF_PERSPECTIVE}px) rotateY(${angle}deg)` },
+      ],
+      timing
+    ),
+    front.shade.animate(
+      [{ opacity: 0 }, { opacity: LEAF_SHADE, offset: 0.5 }, { opacity: LEAF_SHADE }],
+      timing
+    ),
+    back.shade.animate(
+      [{ opacity: LEAF_SHADE }, { opacity: LEAF_SHADE, offset: 0.5 }, { opacity: 0 }],
+      timing
+    ),
+    // The page under the leaf darkens as the leaf comes over it.
+    cover.shade.animate(
+      [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: LEAF_SHADE * 0.6 }],
+      timing
+    ),
+  ]
+  const remove = () => {
+    cover.element.remove()
+    leaf.remove()
+  }
+  animations[0]!.finished.then(remove, remove)
+  return () => animations.forEach(animation => animation.finish())
+}
+
 export const useBookPages = ({
   enabled,
   containerRef,
@@ -73,6 +199,7 @@ export const useBookPages = ({
   layoutKey,
   onEdge,
   footerRoom = BOOK_FOOTER_ROOM,
+  pageColor,
 }: {
   enabled: boolean
   containerRef: RefObject<HTMLDivElement | null>
@@ -87,6 +214,8 @@ export const useBookPages = ({
   onEdge: (direction: BookPageTurn['direction']) => void
   /** Room under the text when the audio player floats there (at least the footer's). */
   footerRoom?: number
+  /** The page's ground, under the leaf's copies of the text. */
+  pageColor: string
 }) => {
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window === 'undefined' ? 0 : window.innerWidth
@@ -135,12 +264,35 @@ export const useBookPages = ({
     }
   }, [enabled, contentKey, layoutKey, viewportWidth, creaseX, footerRoom])
 
+  const finishLeaf = useRef<(() => void) | undefined>(undefined)
+  const goToSpread = (to: number) => {
+    finishLeaf.current?.()
+    finishLeaf.current = undefined
+    const surface = surfaceRef.current
+    const container = containerRef.current
+    const reducesMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (surface && container && !reducesMotion) {
+      // Copies taken before the page moves under them.
+      finishLeaf.current = turnLeaf({
+        surface,
+        container,
+        from: spread,
+        to,
+        geometry,
+        creaseX: creaseX ?? viewportWidth / 2,
+        width: viewportWidth,
+        pageColor,
+      })
+    }
+    setSpread(to)
+  }
+
   const turn = useEffectEvent((direction: BookPageTurn['direction']) => {
     opensAtEnd.current = false
     if (direction == 'next') {
-      if (spread < spreadCount - 1) setSpread(spread + 1)
+      if (spread < spreadCount - 1) goToSpread(spread + 1)
       else onEdge('next')
-    } else if (spread > 0) setSpread(spread - 1)
+    } else if (spread > 0) goToSpread(spread - 1)
     else onEdge('previous')
   })
 
@@ -187,6 +339,7 @@ export const useBookPages = ({
   const clipLeft = Math.max(0, geometry.paddingLeft - BOOK_CLIP_SLACK)
   const clipRight = Math.max(0, geometry.paddingRight - BOOK_CLIP_SLACK)
   const surfaceStyle: CSSProperties = {
+    position: 'relative',
     height: '100vh',
     overflow: 'hidden',
     clipPath: `inset(0 ${clipRight}px 0 ${clipLeft}px)`,
@@ -202,7 +355,6 @@ export const useBookPages = ({
     columnGap: BOOK_GUTTER,
     columnFill: 'auto',
     transform: `translateX(${-spread * geometry.stride}px)`,
-    transition: 'transform 280ms ease',
   }
   return { surfaceStyle, containerStyle, spread, spreadCount }
 }

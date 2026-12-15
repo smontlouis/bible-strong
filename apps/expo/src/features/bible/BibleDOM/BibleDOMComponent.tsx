@@ -779,6 +779,7 @@ const LoadedBibleContent = ({
     creaseX: bookCreaseX,
     pageTurn: bookPageTurn,
     footerRoom: bookFooterRoom,
+    pageColor: settings.colors[settings.theme].reverse,
     contentKey: `${version}:${verses[0]?.Livre}:${verses[0]?.Chapitre}`,
     layoutKey: `${verses.length}:${JSON.stringify(textSettings)}`,
     onEdge: direction => {
