@@ -78,6 +78,23 @@ type LeafOptions = {
 }
 
 /**
+ * A copied picture has no size until it decodes again, which would pull the text up and lay out
+ * the copy's columns differently from the page: each copy keeps the size the page gave it.
+ */
+const keepMediaSizes = (source: HTMLElement, copy: HTMLElement) => {
+  const selector = 'img, video, canvas, iframe, svg'
+  const sources = source.querySelectorAll<HTMLElement>(selector)
+  const copies = copy.querySelectorAll<HTMLElement>(selector)
+  sources.forEach((element, index) => {
+    const target = copies[index]
+    if (!target) return
+    const { width, height } = element.getBoundingClientRect()
+    target.style.width = `${width}px`
+    target.style.height = `${height}px`
+  })
+}
+
+/**
  * Turns a leaf of the book over the fold. The page underneath already shows the spread turned to;
  * a still copy of the text (cloned, not captured: a page cannot picture itself quickly) gives the
  * leaf its two faces, and covers the half the leaf has not reached yet.
@@ -114,6 +131,7 @@ export const turnLeaf = ({
           : `inset(0 ${clipRight}px 0 ${creaseX}px)`,
     })
     const copy = container.cloneNode(true) as HTMLElement
+    keepMediaSizes(container, copy)
     copy.style.transition = 'none'
     copy.style.animation = 'none'
     copy.style.transform = `translateX(${-spread * geometry.stride}px)`
