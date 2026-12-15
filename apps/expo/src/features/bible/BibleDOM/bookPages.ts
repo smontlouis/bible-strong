@@ -22,6 +22,8 @@ const BOOK_EDGE_MARGIN = 24
 /** Room kept under the text for the reader's footer (chapter arrows, audio) and the home bar. */
 export const BOOK_FOOTER_ROOM = 110
 const SWIPE_MIN_DISTANCE = 50
+/** Room a selected or highlighted word may take past its column. */
+const BOOK_CLIP_SLACK = 8
 
 export type BookGeometry = {
   columnWidth: number
@@ -178,7 +180,14 @@ export const useBookPages = ({
 
   if (!enabled) return { surfaceStyle: undefined, containerStyle: undefined, spread, spreadCount }
 
-  const surfaceStyle: CSSProperties = { height: '100vh', overflow: 'hidden' }
+  // The spreads either side would show in the wider margin: only the two pages on screen show.
+  const clipLeft = Math.max(0, geometry.paddingLeft - BOOK_CLIP_SLACK)
+  const clipRight = Math.max(0, geometry.paddingRight - BOOK_CLIP_SLACK)
+  const surfaceStyle: CSSProperties = {
+    height: '100vh',
+    overflow: 'hidden',
+    clipPath: `inset(0 ${clipRight}px 0 ${clipLeft}px)`,
+  }
   const containerStyle: CSSProperties = {
     height: '100vh',
     maxWidth: 'none',
