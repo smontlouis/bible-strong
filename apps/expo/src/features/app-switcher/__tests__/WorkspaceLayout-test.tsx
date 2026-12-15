@@ -17,7 +17,12 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'web' },
   useWindowDimensions: () => ({ width: 1600 }),
 }))
-jest.mock('jotai', () => ({ useAtom: () => [false, jest.fn()], useSetAtom: () => jest.fn() }))
+jest.mock('jotai', () => ({
+  useAtom: () => [false, jest.fn()],
+  useAtomValue: () => null,
+  useSetAtom: () => jest.fn(),
+}))
+jest.mock('../../../state/tabs', () => ({ activeBibleTabIdAtom: {} }))
 jest.mock('react-native-reanimated', () => ({
   cubicBezier: () => 'cubic-bezier',
   useReducedMotion: () => false,

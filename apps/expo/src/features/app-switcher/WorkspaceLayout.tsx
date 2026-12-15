@@ -5,7 +5,8 @@ import { finishPageTransition, navigateWithPageTransition } from '~navigation/pa
 import { usePathname, useRouter } from 'expo-router'
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { useAtom, useSetAtom } from 'jotai'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai'
+import { activeBibleTabIdAtom } from '../../state/tabs'
 import { Platform } from 'react-native'
 import { cubicBezier, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -131,6 +132,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // A form sheet opened over a tab leaves the tab on screen and selected in the sidebar.
   const basePath = panel.basePath ?? pathname
   const showsReader = basePath === '/' || panel.showsStudy
+  // Only the Bible reader's header rises beside an iPhone Duo's status bar (useTopBarArea).
+  const activeBibleTabId = useAtomValue(activeBibleTabIdAtom)
+  const readerHeaderRaised = showsReader && activeBibleTabId != null
   // Only iOS presents these routes as sheets above the reader. Android pushes them as pages inside
   // the stack (createFormSheetOptions), so lifting the reader would hide them (#531).
   const sheetOverReader = Platform.OS === 'ios' && basePath === '/' && !isWorkspace
@@ -239,8 +243,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         {isWide && (
           <Box
             className="absolute z-20 bg-transparent"
-            // Over the reader, on the row its header raises beside an iPhone Duo's status bar.
-            style={{ top: showsReader ? topBar.top : insets.top, left: sidebarButtonLeft }}
+            // Over a Bible tab, on the row its header raises beside an iPhone Duo's status bar.
+            style={{ top: readerHeaderRaised ? topBar.top : insets.top, left: sidebarButtonLeft }}
           >
             <TouchableBox
               testID="workspace-sidebar-toggle"

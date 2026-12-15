@@ -220,11 +220,12 @@ const Header = ({
   const isHeaderCollapsed = !isFormSheet && isFullScreenBible
   const headerHeight = isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT
   const fullScreenOpacity = isHeaderCollapsed ? 0 : 1
-  const fullScreenTranslateY = isHeaderCollapsed ? -4 : 0
   // An open iPhone Duo in portrait: the row rises beside the status bar and leaves its corner.
   const topBar = useTopBarArea()
   const TOP_INSET = isFormSheet ? 0 : topBar.top
   const statusBarRoom = isFormSheet ? 0 : topBar.trailing
+  // Raised beside the status bar, the small title stays centred on the time's line.
+  const fullScreenTranslateY = isHeaderCollapsed && statusBarRoom == 0 ? -4 : 0
   // Raised beside the status bar, the collapsed header keeps the band's full height: its small
   // title stays on the time's line and the text never scrolls under the status bar.
   // Without a top safe area (an iPhone Duo folded, its camera on the side), the small title keeps
