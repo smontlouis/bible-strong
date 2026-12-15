@@ -87,7 +87,8 @@ const BasicFooter = ({
         style={[
           chapterNavButtonStyle,
           {
-            left: chapterNavSideOffset(isParallel),
+            // Narrow, no sidebar covers the left safe area (a folded iPhone Duo's camera column).
+            left: chapterNavSideOffset(isParallel) + (isWide ? 0 : insets.left),
             opacity: isDisabled || !onPrevChapter ? 0.6 : 1,
           },
           [
