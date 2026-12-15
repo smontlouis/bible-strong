@@ -10,10 +10,15 @@ const useTabConstants = () => {
   const GAP = 20
   const TEXTBOX_HEIGHT = 20
   const HEIGHT_REDUCER_COEFFICIENT = IS_LARGE_SCREEN ? 1 : 0.7
-  const TAB_PREVIEW_WIDTH = (WIDTH - SCREEN_MARGIN * 2 - (TABS_PER_ROW - 1) * GAP) / TABS_PER_ROW
+  const insets = useSafeAreaInsets()
+  // The grid keeps clear of a side safe area (a folded iPhone Duo's camera column, a phone in
+  // landscape): the previews share the width between them.
+  const GRID_WIDTH = WIDTH - insets.left - insets.right
+  const TAB_PREVIEW_WIDTH =
+    (GRID_WIDTH - SCREEN_MARGIN * 2 - (TABS_PER_ROW - 1) * GAP) / TABS_PER_ROW
   const TAB_PREVIEW_HEIGHT = ((TAB_PREVIEW_WIDTH * HEIGHT) / WIDTH) * HEIGHT_REDUCER_COEFFICIENT
   const TAB_BORDER_RADIUS = radii.card
-  const STATUS_BAR_HEIGHT = useSafeAreaInsets().top
+  const STATUS_BAR_HEIGHT = insets.top
 
   return {
     TABS_PER_ROW,

@@ -90,6 +90,9 @@ interface BibleHeaderProps {
   onOpenTextMode: (kind: BibleTextModeKind, column: BibleTextModeColumn) => void
 }
 
+/** Least room above the collapsed header's title, where no top safe area gives any. */
+const COLLAPSED_HEADER_MIN_TOP = 12
+
 const Header = ({
   isFormSheet,
   bibleAtom,
@@ -224,7 +227,10 @@ const Header = ({
   const statusBarRoom = isFormSheet ? 0 : topBar.trailing
   // Raised beside the status bar, the collapsed header keeps the band's full height: its small
   // title stays on the time's line and the text never scrolls under the status bar.
-  const collapsedHeight = statusBarRoom > 0 ? headerHeight + TOP_INSET : 20 + TOP_INSET
+  // Without a top safe area (an iPhone Duo folded, its camera on the side), the small title keeps
+  // off the screen's edge.
+  const collapsedTop = Math.max(TOP_INSET, COLLAPSED_HEADER_MIN_TOP)
+  const collapsedHeight = statusBarRoom > 0 ? headerHeight + TOP_INSET : 20 + collapsedTop
   // The header spans the reader edge to edge: narrow, no sidebar covers the left safe area (an
   // iPhone Duo folded in landscape keeps its camera there), so the header clears it itself.
   const isWide = useResponsiveWorkspace()
@@ -609,7 +615,7 @@ const Header = ({
       className="border-continuous overflow-visible justify-center w-[100%] bg-reverse border-separator absolute top-[0px] left-[0px]"
       style={[
         {
-          paddingTop: TOP_INSET,
+          paddingTop: isHeaderCollapsed && statusBarRoom == 0 ? collapsedTop : TOP_INSET,
           paddingLeft: workspaceHeaderInset + leftInset,
           paddingRight: statusBarRoom,
           zIndex: nativeHeaderZIndex,
