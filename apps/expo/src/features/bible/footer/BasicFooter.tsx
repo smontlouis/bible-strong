@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import type { RootState } from '~redux/modules/reducer'
 import { isFooterAudioEnabled } from '~redux/modules/user'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBibleOverlayOpenAtom } from 'src/state/app'
 import { floatingMiniPlayerHeightAtom } from '~features/app-switcher/utils/floatingMiniPlayer'
 import { useFooterFullScreen } from './footerFullScreen'
@@ -23,7 +24,7 @@ import { FeatherIcon } from '~common/ui/Icon'
 import { useBottomBarHeightInTab } from '~features/app-switcher/context/TabContext'
 import AudioButton from './AudioButton'
 import MusicButton, { MUSIC_BUTTON_SIZE } from '~features/bible-audio/ui/MusicButton'
-/** Past the tallest footer button, so that a hidden footer leaves nothing on screen. */
+/** Past the chapter buttons' height, so that they leave nothing on screen when hidden. */
 const FOOTER_HIDDEN_MARGIN = 60
 
 export interface BasicFooterProps {
@@ -55,6 +56,7 @@ const BasicFooter = ({
   const { bottomBarHeight } = useBottomBarHeightInTab()
   const isWide = useResponsiveWorkspace()
   const { t } = useTranslation()
+  const insets = useSafeAreaInsets()
   const isFullScreenBible = useFooterFullScreen()
   const isBibleOverlayOpen = useAtomValue(isBibleOverlayOpenAtom)
   // The reader can hide the play and music block in the Bible settings; the chapter arrows stay.
@@ -67,8 +69,10 @@ const BasicFooter = ({
   const floatingPlayerHeight = useAtomValue(floatingMiniPlayerHeightAtom)
   const bottomOffset =
     10 + bottomBarHeight + (isWide && Platform.OS !== 'web' ? floatingPlayerHeight : 0)
-  // In full screen the whole footer slides out below the screen: arrows, play and music.
+  // In full screen the arrows slide out below the screen. Play and music stay, down where the tab
+  // bar was (narrow) or where they are (wide: no bar leaves), always clear of the home indicator.
   const fullScreenTranslateY = isFullScreenBible ? bottomOffset + FOOTER_HIDDEN_MARGIN : 0
+  const playTranslateY = isFullScreenBible ? Math.max(0, bottomBarHeight - insets.bottom) : 0
 
   if (isBibleOverlayOpen) return null
 
@@ -115,7 +119,7 @@ const BasicFooter = ({
           isLoading={isLoading}
           hasError={hasError}
           type={type}
-          hiddenTranslateY={fullScreenTranslateY}
+          translateY={playTranslateY}
           bottom={bottomOffset}
         />
       )}
@@ -156,7 +160,7 @@ type PlayableButtonsProps = Pick<
   BasicFooterProps,
   'onPlay' | 'isPlaying' | 'isDisabled' | 'isLoading' | 'hasError' | 'type'
 > & {
-  hiddenTranslateY: number
+  translateY: number
   bottom: number
 }
 
@@ -167,7 +171,7 @@ const PlayableButtons = ({
   isLoading,
   hasError,
   type,
-  hiddenTranslateY,
+  translateY,
   bottom,
 }: PlayableButtonsProps) => {
   const stylingTheme = useStylingTheme()
@@ -192,7 +196,7 @@ const PlayableButtons = ({
           ...floatingShadow,
         },
         {
-          transform: [{ translateY: hiddenTranslateY }],
+          transform: [{ translateY }],
           transitionProperty: ['transform', 'bottom'],
           transitionDuration: 300,
         },
