@@ -51,6 +51,7 @@ import { getBookIntroductionShareUrl, getChapterShareUrl } from '~helpers/public
 import { SHARE_LINK_ACTION, shareResourceLink } from '~features/share/resourceShare'
 import truncate from '~helpers/truncate'
 import useDimensions from '~helpers/useDimensions'
+import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import verseToReference from '~helpers/verseToReference'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import { RootState } from '~redux/modules/reducer'
@@ -104,7 +105,7 @@ const Header = ({
   const router = useRouter()
   const { t } = useTranslation()
   const dimensions = useDimensions()
-  const isSmall = dimensions.screen.width < 400
+  const isSmall = dimensions.window.width < 400
   const actions = useBibleTabActions(bibleAtom)
   const insets = useSafeAreaInsets()
   const workspaceHeaderInset = useWorkspaceHeaderInset()
@@ -217,6 +218,10 @@ const Header = ({
   const fullScreenOpacity = isHeaderCollapsed ? 0 : 1
   const fullScreenTranslateY = isHeaderCollapsed ? -4 : 0
   const TOP_INSET = isFormSheet ? 0 : insets.top
+  // The header spans the reader edge to edge: narrow, no sidebar covers the left safe area (an
+  // iPhone Duo folded in landscape keeps its camera there), so the header clears it itself.
+  const isWide = useResponsiveWorkspace()
+  const leftInset = isFormSheet || isWide ? 0 : insets.left
 
   const opacityTransitionStyle = {
     opacity: fullScreenOpacity,
@@ -596,7 +601,7 @@ const Header = ({
       style={[
         {
           paddingTop: TOP_INSET,
-          paddingLeft: workspaceHeaderInset,
+          paddingLeft: workspaceHeaderInset + leftInset,
           zIndex: nativeHeaderZIndex,
           borderBottomWidth: StyleSheet.hairlineWidth,
         },
