@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useBottomBarHeightInTab } from '~features/app-switcher/context/TabContext'
+import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { WithoutWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
 import { usePageOverSheet } from '~navigation/sheetPresentation'
 import Text, { AnimatedText, TextProps } from './Text'
@@ -71,6 +72,16 @@ export const useRightInsetToClear = () => {
   return useContext(RightInsetClearedContext) ? 0 : insets.right
 }
 
+/**
+ * Read the left safe area left to clear. Wide, the workspace sidebar covers it; narrow, nothing
+ * does, and an iPhone Duo folded in landscape keeps its camera in a column on the left.
+ */
+export const useLeftInsetToClear = () => {
+  const insets = useSafeAreaInsets()
+  const isWide = useResponsiveWorkspace()
+  return useContext(RightInsetClearedContext) || isWide ? 0 : insets.left
+}
+
 export const RightInsetCleared = ({ children }: { children: React.ReactNode }) => (
   <RightInsetClearedContext.Provider value>{children}</RightInsetClearedContext.Provider>
 )
@@ -96,12 +107,15 @@ export const SafeAreaBox = ({
 }) => {
   const insets = useSafeAreaInsets()
   const rightInset = useRightInsetToClear()
+  const leftInset = useLeftInsetToClear()
   const { bottomBarHeight } = useBottomBarHeightInTab()
   // A page opened over a sheet is a sheet itself on iOS (sheetPresentation): room for its grabber
   // rather than the status bar, the home indicator rather than the tab bar.
   const overSheet = usePageOverSheet()
   const topSpace = overSheet ? SHEET_GRABBER_ROOM : insets.top
   const bottomSpace = overSheet || !isPadding ? insets.bottom : bottomBarHeight
+  // A sheet clears its own side safe areas (ModalRouteFrame).
+  const leftSpace = overSheet ? 0 : leftInset
   const page = (
     <Box
       {...props}
@@ -114,11 +128,13 @@ export const SafeAreaBox = ({
           ? {
               paddingTop: topSpace,
               paddingRight: rightInset,
+              paddingLeft: leftSpace,
               paddingBottom: reserveBottom ? bottomSpace : 0,
             }
           : {
               marginTop: topSpace,
               marginRight: rightInset,
+              marginLeft: leftSpace,
               marginBottom: reserveBottom ? bottomSpace : 0,
             },
         style,

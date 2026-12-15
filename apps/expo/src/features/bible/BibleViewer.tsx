@@ -13,7 +13,12 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useSta
 import { Platform, useWindowDimensions, type LayoutChangeEvent } from 'react-native'
 import { useIsFocused } from 'expo-router'
 import { useDispatch, useSelector, useStore } from 'react-redux'
-import Box, { RightInsetCleared, TouchableBox, useRightInsetToClear } from '~common/ui/Box'
+import Box, {
+  RightInsetCleared,
+  TouchableBox,
+  useLeftInsetToClear,
+  useRightInsetToClear,
+} from '~common/ui/Box'
 import Text from '~common/ui/Text'
 import BibleViewport from './BibleViewport'
 import BibleReaderShortcuts from './BibleReaderShortcuts'
@@ -257,6 +262,7 @@ const BibleViewer = ({
   initialAnnotationId,
 }: BibleViewerProps) => {
   const rightInset = useRightInsetToClear()
+  const leftInset = useLeftInsetToClear()
   const { t } = useTranslation()
   const confirmDeletion = useConfirmDialog()
   const pushRouteOnce = usePushRouteOnce()
@@ -1882,7 +1888,7 @@ const BibleViewer = ({
     <BibleViewport
       className="overflow-hidden border-continuous flex-[1] bg-reverse"
       // Clear a landscape iPhone's camera, as SafeAreaBox does for other pages.
-      style={{ paddingRight: isFormSheet ? 0 : rightInset }}
+      style={isFormSheet ? undefined : { paddingRight: rightInset, paddingLeft: leftInset }}
     >
       <RightInsetCleared>
         <BibleReaderShortcuts

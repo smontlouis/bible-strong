@@ -309,9 +309,17 @@ const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
     [effectiveFooterHeight, hasFooter]
   )
 
-  const renderedFooter = footer
-    ? React.createElement(footer as React.ComponentType<SheetFooterProps>)
-    : undefined
+  // The header and footer sit outside the content: they clear the side safe areas too.
+  const renderedFooter = footer ? (
+    <SafeAreaView edges={sheetSideEdges}>
+      {React.createElement(footer as React.ComponentType<SheetFooterProps>)}
+    </SafeAreaView>
+  ) : undefined
+  const renderedHeader = header ? (
+    <SafeAreaView edges={sheetSideEdges}>
+      {React.isValidElement(header) ? header : React.createElement(header)}
+    </SafeAreaView>
+  ) : undefined
 
   const runAfterDismiss = () => {
     const action = afterDismissRef.current
@@ -383,7 +391,7 @@ const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
           draggable={draggable}
           footer={renderedFooter}
           footerOptions={footerOptions}
-          header={header}
+          header={renderedHeader}
           grabber
           {...(Platform.OS === 'android'
             ? {
