@@ -5,11 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 /**
  * An iPhone Duo open (or half open) in portrait gives a full-width top safe area of 82 pt, while
  * its status bar only holds the top right corner. Native bars rise beside it; our header rows do
- * the same. Measured on the iOS 27.3 simulator: the time starts near x = 545 of 669, centred
- * near y = 45. A native module reading UIKit's corner-adapted safe area could replace these.
+ * the same. Measured on the iOS 27.3 simulator (open and half open alike): time and Wi-Fi span
+ * x 549–642 of 669 and y 28–69, centred near y = 48; a device also shows its battery, so the room
+ * kept is wider. A native module reading UIKit's corner-adapted safe area could replace these.
  */
-export const DUO_TOP_BAR_TOP = 18
-export const DUO_STATUS_BAR_ROOM = 130
+/** Top of a 54 pt header row centred on the status bar. */
+export const DUO_TOP_BAR_TOP = 21
+export const DUO_STATUS_BAR_ROOM = 150
 
 export const isDuoTopBarPose = ({
   hingeStatus,
