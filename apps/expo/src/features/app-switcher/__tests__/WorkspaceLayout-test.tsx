@@ -158,6 +158,7 @@ it('keeps one native reader mounted when the layout switches between wide and co
   const { view, cleanup } = renderLayout()
   expect(view.root.findByType('WorkspaceReader' as never).props.layout).toBe('wide')
   expect(view.root.findAllByType('WorkspaceReaderHost' as never)).toHaveLength(1)
+  expect(view.root.findAllByType('SharedBibleDOM' as never)).toHaveLength(1)
 
   mockIsWide = false
   act(() => {
@@ -171,5 +172,7 @@ it('keeps one native reader mounted when the layout switches between wide and co
   // Mounted once: React kept it across the switch.
   expect(mockReaderMounts).toHaveBeenCalledTimes(1)
   expect(view.root.findAllByType('WorkspaceReaderHost' as never)).toHaveLength(0)
+  // The parked Bible page stays out of the moved reader, under every page of both layouts.
+  expect(view.root.findAllByType('SharedBibleDOM' as never)).toHaveLength(1)
   cleanup()
 })

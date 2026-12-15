@@ -239,6 +239,10 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           value={isWide ? sidebarButtonLeft + WORKSPACE_SIDEBAR_BUTTON_WIDTH : 0}
         >
           <Box className="flex-1 min-h-0">
+            {/* Native mounts it once for both layouts. Parked (always on iOS, between Bible tabs
+            on Android), its page must stay under every page: inside the moved reader it would
+            cover the compact tab grid. A Bible tab still pulls it into its own host. */}
+            {Platform.OS !== 'web' && <SharedBibleDOM />}
             {isWide && (
               <Box
                 testID="workspace-reader-motion"
