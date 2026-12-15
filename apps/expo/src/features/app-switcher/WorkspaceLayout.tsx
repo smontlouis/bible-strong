@@ -44,6 +44,9 @@ import { useWindowControlsInset, useWindowMaterial } from './windowChrome'
 
 /** Room between the sidebar button's edge and its icon. */
 const SIDEBAR_BUTTON_ICON_INSET = 12
+// Native draws the sidebar button in a grey circle, a little off the page's edge.
+const NATIVE_SIDEBAR_BUTTON_MARGIN = 8
+const NATIVE_SIDEBAR_BUTTON_CIRCLE = 36
 /** The small audio player's width when it floats over a page, the sidebar hidden. */
 const FLOATING_MINI_PLAYER_WIDTH = 300
 /** Room kept between the floating player and the reader's footer above it. */
@@ -113,9 +116,12 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const windowControlsInset = useWindowControlsInset()
   // Over the macOS window's tinted material, the shell paints no ground (`windowChrome`).
   const windowMaterial = useWindowMaterial()
-  const sidebarButtonLeft = sidebarBesideContent
-    ? 0
-    : Math.max(0, windowControlsInset - contentLeft - SIDEBAR_BUTTON_ICON_INSET)
+  const sidebarButtonLeft =
+    Platform.OS !== 'web'
+      ? NATIVE_SIDEBAR_BUTTON_MARGIN
+      : sidebarBesideContent
+        ? 0
+        : Math.max(0, windowControlsInset - contentLeft - SIDEBAR_BUTTON_ICON_INSET)
   useEffect(() => {
     setOverlayOpen(false)
   }, [overlayMode, isWide, pathname])
@@ -260,7 +266,19 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                 sidebarVisible ? 'workspace.hideSidebar' : 'workspace.showSidebar'
               )}
             >
-              <FeatherIcon name="sidebar" size={18} />
+              {Platform.OS !== 'web' ? (
+                <Box
+                  className="items-center justify-center rounded-full bg-light-grey"
+                  style={{
+                    width: NATIVE_SIDEBAR_BUTTON_CIRCLE,
+                    height: NATIVE_SIDEBAR_BUTTON_CIRCLE,
+                  }}
+                >
+                  <FeatherIcon name="sidebar" size={18} />
+                </Box>
+              ) : (
+                <FeatherIcon name="sidebar" size={18} />
+              )}
             </TouchableBox>
           </Box>
         )}
