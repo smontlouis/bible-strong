@@ -1,4 +1,5 @@
 import WorkspaceKeyboardShortcuts from './WorkspaceKeyboardShortcuts'
+import { useTopBarArea } from '~helpers/useTopBarArea'
 import GlobalCommandPalette from './commandPalette/GlobalCommandPalette'
 import { finishPageTransition, navigateWithPageTransition } from '~navigation/pageTransition'
 import { usePathname, useRouter } from 'expo-router'
@@ -18,10 +19,12 @@ import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
+import { WorkspaceReader, WorkspaceReaderHost } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
 import NewsMessagePeek from '~features/news/NewsMessagePeek'
 import { TabContextProvider } from './context/TabContext'
+import { floatingMiniPlayerHeightAtom } from './utils/floatingMiniPlayer'
 import { radii } from '~common/ui/surfaces'
 import {
   useResponsiveWorkspace,
@@ -34,14 +37,40 @@ import { shortcutTitle } from '~features/keyboard-shortcuts/shortcutTitle'
 import {
   WORKSPACE_SIDEBAR_BUTTON_HEIGHT,
   WORKSPACE_SIDEBAR_BUTTON_WIDTH,
+  StatusBarRoomProvider,
   WorkspaceHeaderInsetProvider,
 } from './workspaceHeaderInset'
 import { useWindowControlsInset, useWindowMaterial } from './windowChrome'
 
 /** Room between the sidebar button's edge and its icon. */
 const SIDEBAR_BUTTON_ICON_INSET = 12
+// Native draws the sidebar button in a grey circle, a little off the page's edge.
+const NATIVE_SIDEBAR_BUTTON_MARGIN = 8
+const NATIVE_SIDEBAR_BUTTON_CIRCLE = 36
 /** The small audio player's width when it floats over a page, the sidebar hidden. */
 const FLOATING_MINI_PLAYER_WIDTH = 300
+/** Room kept between the floating player and the reader's footer above it. */
+const FLOATING_MINI_PLAYER_GAP = 8
+
+/** The small audio player over the page; the reader's footer rises above it. */
+function FloatingMiniPlayer({ bottom }: { bottom: number }) {
+  const setHeight = useSetAtom(floatingMiniPlayerHeightAtom)
+  useEffect(() => () => setHeight(0), [setHeight])
+
+  return (
+    <Box
+      className="absolute z-20 gap-[8px]"
+      style={{ left: 12, bottom, width: FLOATING_MINI_PLAYER_WIDTH }}
+      onLayout={event => {
+        const { height } = event.nativeEvent.layout
+        setHeight(height > 0 ? height + FLOATING_MINI_PLAYER_GAP : 0)
+      }}
+    >
+      <NewsMessagePeek floating />
+      <BibleAudioMiniPlayer variant="card" />
+    </Box>
+  )
+}
 
 // global.web.css animates the sidebar on the web; native runs the same motion through Reanimated.
 const SidebarMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
@@ -66,13 +95,16 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
     finishPageTransition()
   }, [pathname])
   const isWide = useResponsiveWorkspace()
+  const topBar = useTopBarArea()
   const panel = useWorkspaceRoutePanel()
   const [sidebarHidden, setSidebarHidden] = useAtom(workspaceSidebarHiddenAtom)
   const [overlayOpen, setOverlayOpen] = useState(false)
   const setSidebarDocked = useSetAtom(workspaceSidebarDockedAtom)
-  const overlayMode = Platform.OS === 'web' && !panel.sidebarDocked
+  // Too narrow for the sidebar beside the page (an iPhone Duo or a small iPad in portrait), it
+  // opens over the page, as on the web, instead of squeezing it.
+  const overlayMode = !panel.sidebarDocked
   useLayoutEffect(() => {
-    if (Platform.OS === 'web') setSidebarDocked(panel.sidebarDocked)
+    setSidebarDocked(panel.sidebarDocked)
   }, [panel.sidebarDocked, setSidebarDocked])
   const sidebarVisible = isWide && (overlayMode ? overlayOpen : !sidebarHidden)
   const sidebarBesideContent = isWide && !overlayMode && !sidebarHidden
@@ -84,9 +116,12 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const windowControlsInset = useWindowControlsInset()
   // Over the macOS window's tinted material, the shell paints no ground (`windowChrome`).
   const windowMaterial = useWindowMaterial()
-  const sidebarButtonLeft = sidebarBesideContent
-    ? 0
-    : Math.max(0, windowControlsInset - contentLeft - SIDEBAR_BUTTON_ICON_INSET)
+  const sidebarButtonLeft =
+    Platform.OS !== 'web'
+      ? NATIVE_SIDEBAR_BUTTON_MARGIN
+      : sidebarBesideContent
+        ? 0
+        : Math.max(0, windowControlsInset - contentLeft - SIDEBAR_BUTTON_ICON_INSET)
   useEffect(() => {
     setOverlayOpen(false)
   }, [overlayMode, isWide, pathname])
@@ -137,7 +172,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           aria-hidden={!sidebarVisible}
           style={{
             ...sidebarTransition,
-            ...(Platform.OS === 'web' ? {} : { transitionProperty: 'width' }),
+            ...(Platform.OS === 'web' ? {} : { transitionProperty: ['width', 'transform'] }),
             width: overlayMode || sidebarVisible ? sidebarWidth : collapsedSidebarWidth,
             overflow: 'hidden',
             alignSelf: 'stretch',
@@ -211,7 +246,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         {isWide && (
           <Box
             className="absolute z-20 bg-transparent"
-            style={{ top: insets.top, left: sidebarButtonLeft }}
+            // On the row page headers raise beside an iPhone Duo's status bar (useTopBarArea).
+            style={{ top: topBar.top, left: sidebarButtonLeft }}
           >
             <TouchableBox
               testID="workspace-sidebar-toggle"
@@ -230,68 +266,94 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                 sidebarVisible ? 'workspace.hideSidebar' : 'workspace.showSidebar'
               )}
             >
-              <FeatherIcon name="sidebar" size={18} />
+              {Platform.OS !== 'web' ? (
+                <Box
+                  className="items-center justify-center rounded-full bg-light-grey"
+                  style={{
+                    width: NATIVE_SIDEBAR_BUTTON_CIRCLE,
+                    height: NATIVE_SIDEBAR_BUTTON_CIRCLE,
+                  }}
+                >
+                  <FeatherIcon name="sidebar" size={18} />
+                </Box>
+              ) : (
+                <FeatherIcon name="sidebar" size={18} />
+              )}
             </TouchableBox>
           </Box>
         )}
         <WorkspaceHeaderInsetProvider
           value={isWide ? sidebarButtonLeft + WORKSPACE_SIDEBAR_BUTTON_WIDTH : 0}
         >
-          <Box className="flex-1 min-h-0">
-            {isWide && (
+          <StatusBarRoomProvider value={topBar.trailing}>
+            <Box className="flex-1 min-h-0">
+              {/* Native mounts it once for both layouts. Parked (always on iOS, between Bible tabs
+            on Android), its page must stay under every page: inside the moved reader it would
+            cover the compact tab grid. A Bible tab still pulls it into its own host. */}
+              {Platform.OS !== 'web' && <SharedBibleDOM />}
+              {isWide && (
+                <Box
+                  testID="workspace-reader-motion"
+                  dataSet={Platform.OS === 'web' ? { assistantSurface: 'reader' } : undefined}
+                  className="absolute inset-0"
+                  style={{
+                    // Native keeps the reader's host mounted while hidden, so the reader is not
+                    // moved back out of it (WorkspaceReader).
+                    ...(Platform.OS === 'web'
+                      ? { display: showsReader ? 'flex' : 'none' }
+                      : {
+                          opacity: showsReader ? 1 : 0,
+                          pointerEvents: showsReader ? 'auto' : 'none',
+                        }),
+                    right: panel.open ? panel.reservedWidth : 0,
+                    // The stack stays mounted to present the sheet, but its empty index screen
+                    // must not cover the tab; UIKit presents the sheet above both.
+                    zIndex: sheetOverReader ? 1 : undefined,
+                  }}
+                >
+                  {Platform.OS === 'web' ? (
+                    <TabContextProvider>
+                      <CachedTabScreens />
+                      <SharedBibleDOM />
+                    </TabContextProvider>
+                  ) : (
+                    <WorkspaceReaderHost layout="wide" />
+                  )}
+                </Box>
+              )}
+              {/* Mounted once for both layouts: crossing the wide layout's width moves the reader
+            into the other layout's host instead of rebuilding it. Its own view sends the touches
+            over the host to the reader: it stays under the pages and the compact switcher, so
+            their bars and drawers get their touches first. */}
+              {Platform.OS !== 'web' && <WorkspaceReader layout={isWide ? 'wide' : 'compact'} />}
               <Box
-                testID="workspace-reader-motion"
-                dataSet={Platform.OS === 'web' ? { assistantSurface: 'reader' } : undefined}
-                className="absolute inset-0"
+                testID={panel.showsStudy ? 'workspace-panel-slot' : undefined}
+                dataSet={
+                  Platform.OS === 'web'
+                    ? { assistantSurface: panel.showsStudy ? 'panel' : 'reader' }
+                    : undefined
+                }
+                className="flex-1 overflow-hidden"
                 style={{
-                  display: showsReader ? 'flex' : 'none',
-                  right: panel.open ? panel.reservedWidth : 0,
-                  // The stack stays mounted to present the sheet, but its empty index screen
-                  // must not cover the tab; UIKit presents the sheet above both.
-                  zIndex: sheetOverReader ? 1 : undefined,
+                  display: isWide && isWorkspace ? 'none' : 'flex',
+                  ...(panel.showsStudy
+                    ? {
+                        position: 'absolute',
+                        top: 0,
+                        bottom: 0,
+                        right: 0,
+                        width: panel.reservedWidth,
+                      }
+                    : undefined),
                 }}
               >
-                <TabContextProvider>
-                  <CachedTabScreens />
-                  <SharedBibleDOM />
-                </TabContextProvider>
+                {children}
               </Box>
-            )}
-            <Box
-              testID={panel.showsStudy ? 'workspace-panel-slot' : undefined}
-              dataSet={
-                Platform.OS === 'web'
-                  ? { assistantSurface: panel.showsStudy ? 'panel' : 'reader' }
-                  : undefined
-              }
-              className="flex-1 overflow-hidden"
-              style={{
-                display: isWide && isWorkspace ? 'none' : 'flex',
-                ...(panel.showsStudy
-                  ? {
-                      position: 'absolute',
-                      top: 0,
-                      bottom: 0,
-                      right: 0,
-                      width: panel.reservedWidth,
-                    }
-                  : undefined),
-              }}
-            >
-              {children}
             </Box>
-          </Box>
+          </StatusBarRoomProvider>
         </WorkspaceHeaderInsetProvider>
         {/* With the sidebar hidden, the small audio player floats where it would be. */}
-        {isWide && !sidebarVisible && (
-          <Box
-            className="absolute z-20 gap-[8px]"
-            style={{ left: 12, bottom: 12 + insets.bottom, width: FLOATING_MINI_PLAYER_WIDTH }}
-          >
-            <NewsMessagePeek floating />
-            <BibleAudioMiniPlayer variant="card" />
-          </Box>
-        )}
+        {isWide && !sidebarVisible && <FloatingMiniPlayer bottom={12 + insets.bottom} />}
       </Box>
     </HStack>
   )

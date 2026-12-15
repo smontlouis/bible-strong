@@ -90,6 +90,8 @@ import {
 declare global {
   interface Window {
     disableSwipeDownEvent: boolean
+    /** Until then, a scroll is the page moving under a changed inset, not the reader's swipe. */
+    readerSwipeIgnoredUntil?: number
   }
 }
 
@@ -241,6 +243,8 @@ type Props = Pick<
   selectedAnnotationId?: string | null
   // Safe area inset from native side (CSS env vars don't work in Expo DOM WebView)
   safeAreaTop?: number
+  /** iOS content inset the native side gives the page (an open iPhone Duo's raised header). */
+  contentInsetTop?: number
   isFormSheet?: boolean
   keepControlsVisible?: boolean
   error?: BibleError | null
@@ -1280,6 +1284,7 @@ const LoadedBibleContent = ({
     let lastScrollTop = getDOMScrollTop(scrollTarget)
     let lastScrollTime = Date.now()
     const VELOCITY_THRESHOLD = 400
+    const HIDE_CONTROLS_MIN_SCROLL_TOP = 120
     let canSwipeDown = true
     let canSwipeUp = true
     let reachedBoundaries = false
@@ -1289,6 +1294,13 @@ const LoadedBibleContent = ({
       const currentTime = Date.now()
       const timeDiff = currentTime - lastScrollTime
       const scrollDiff = currentScrollTop - lastScrollTop
+
+      // A changed content inset moves the page at once: not a swipe, and not to hide the header.
+      if (currentTime < (window.readerSwipeIgnoredUntil ?? 0)) {
+        lastScrollTop = currentScrollTop
+        lastScrollTime = currentTime
+        return
+      }
 
       // Calculate velocity (pixels per millisecond)
       const velocity = Math.abs(scrollDiff / timeDiff)
@@ -1311,7 +1323,9 @@ const LoadedBibleContent = ({
 
       // Only trigger if velocity is above threshold
       if (velocity * 1000 > VELOCITY_THRESHOLD) {
-        if (scrollDiff > 0 && canSwipeDown) {
+        // Near the top of the chapter the header stays: a page moved by the native side (an iPhone
+        // Duo's content inset on load, on return to the tab, on folding) must not hide it.
+        if (scrollDiff > 0 && canSwipeDown && currentScrollTop > HIDE_CONTROLS_MIN_SCROLL_TOP) {
           if (window.disableSwipeDownEvent) return
           sendControlsIntent('hide-controls')
           document.documentElement.style.setProperty('--header-height', `${HEADER_HEIGHT_MIN}px`)
@@ -2064,6 +2078,15 @@ const VersesRendererContent = ({ settings, translations, verses, ...rest }: Prop
     document.documentElement.style.backgroundColor = reverseColor
     document.body.style.backgroundColor = reverseColor
   }, [headerHeight, rest.safeAreaTop, settings.colors, settings.theme])
+
+  // Folding or unfolding an iPhone Duo changes the page's content inset, which moves it at once.
+  const contentInsetTop = rest.contentInsetTop ?? 0
+  const previousContentInsetTop = useRef(contentInsetTop)
+  useEffect(() => {
+    if (previousContentInsetTop.current == contentInsetTop) return
+    previousContentInsetTop.current = contentInsetTop
+    window.readerSwipeIgnoredUntil = Date.now() + 500
+  }, [contentInsetTop])
 
   // Keep the WebView document background in sync when Expo DOM reuses the same page.
   useEffect(() => {

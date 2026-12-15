@@ -2809,6 +2809,7 @@ __metadata:
     expo-file-system: "npm:~58.0.13"
     expo-font: "npm:~58.0.11"
     expo-haptics: "npm:~58.0.7"
+    expo-hinge: "npm:~58.0.2"
     expo-image: "npm:~58.0.18"
     expo-keep-awake: "npm:~58.0.3"
     expo-linear-gradient: "npm:~58.0.3"
@@ -20664,6 +20665,24 @@ __metadata:
   peerDependencies:
     expo: "*"
   checksum: 10c0/79d65fc738d4374b057237ec8e3d79ecffcf764b750c4ab8d8c8e68b347d1455c167340543b2afdec8b6a4d837410794ff2eb91a9118b3be266bb38fcd99b7b4
+  languageName: node
+  linkType: hard
+
+"expo-hinge@npm:~58.0.2":
+  version: 58.0.2
+  resolution: "expo-hinge@npm:58.0.2"
+  peerDependencies:
+    expo: "*"
+    react: "*"
+    react-native: "*"
+    react-native-reanimated: "*"
+    react-native-worklets: "*"
+  peerDependenciesMeta:
+    react-native-reanimated:
+      optional: true
+    react-native-worklets:
+      optional: true
+  checksum: 10c0/3abd553f61c8c6c829a1841005fa7bad9807fbd50640faf2985a1f2a031d5661830bb1653ee371af56f4b500fcd9c588afd238f0aaae8dc8691baa50e90a8127
   languageName: node
   linkType: hard
 

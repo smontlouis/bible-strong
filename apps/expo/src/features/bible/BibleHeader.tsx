@@ -1,4 +1,5 @@
 import BibleVerseKeyboardDialog from './BibleVerseKeyboardDialog'
+import { useTopBarArea } from '~helpers/useTopBarArea'
 import { requestFeatureOnboarding } from '~features/feature-onboarding/featureOnboardingRequests'
 import { ONBOARDING_IDS } from '~features/feature-onboarding/onboardingConfig'
 import DisplayModeTrigger from './DisplayModeTrigger'
@@ -51,6 +52,7 @@ import { getBookIntroductionShareUrl, getChapterShareUrl } from '~helpers/public
 import { SHARE_LINK_ACTION, shareResourceLink } from '~features/share/resourceShare'
 import truncate from '~helpers/truncate'
 import useDimensions from '~helpers/useDimensions'
+import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import verseToReference from '~helpers/verseToReference'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import { RootState } from '~redux/modules/reducer'
@@ -88,6 +90,9 @@ interface BibleHeaderProps {
   onOpenTextMode: (kind: BibleTextModeKind, column: BibleTextModeColumn) => void
 }
 
+/** Least room above the collapsed header's title, where no top safe area gives any. */
+const COLLAPSED_HEADER_MIN_TOP = 12
+
 const Header = ({
   isFormSheet,
   bibleAtom,
@@ -104,7 +109,7 @@ const Header = ({
   const router = useRouter()
   const { t } = useTranslation()
   const dimensions = useDimensions()
-  const isSmall = dimensions.screen.width < 400
+  const isSmall = dimensions.window.width < 400
   const actions = useBibleTabActions(bibleAtom)
   const insets = useSafeAreaInsets()
   const workspaceHeaderInset = useWorkspaceHeaderInset()
@@ -215,8 +220,22 @@ const Header = ({
   const isHeaderCollapsed = !isFormSheet && isFullScreenBible
   const headerHeight = isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT
   const fullScreenOpacity = isHeaderCollapsed ? 0 : 1
-  const fullScreenTranslateY = isHeaderCollapsed ? -4 : 0
-  const TOP_INSET = isFormSheet ? 0 : insets.top
+  // An open iPhone Duo in portrait: the row rises beside the status bar and leaves its corner.
+  const topBar = useTopBarArea()
+  const TOP_INSET = isFormSheet ? 0 : topBar.top
+  const statusBarRoom = isFormSheet ? 0 : topBar.trailing
+  // Raised beside the status bar, the small title stays centred on the time's line.
+  const fullScreenTranslateY = isHeaderCollapsed && statusBarRoom == 0 ? -4 : 0
+  // Raised beside the status bar, the collapsed header keeps the band's full height: its small
+  // title stays on the time's line and the text never scrolls under the status bar.
+  // Without a top safe area (an iPhone Duo folded, its camera on the side), the small title keeps
+  // off the screen's edge.
+  const collapsedTop = Math.max(TOP_INSET, COLLAPSED_HEADER_MIN_TOP)
+  const collapsedHeight = statusBarRoom > 0 ? headerHeight + TOP_INSET : 20 + collapsedTop
+  // The header spans the reader edge to edge: narrow, no sidebar covers the left safe area (an
+  // iPhone Duo folded in landscape keeps its camera there), so the header clears it itself.
+  const isWide = useResponsiveWorkspace()
+  const leftInset = isFormSheet || isWide ? 0 : insets.left
 
   const opacityTransitionStyle = {
     opacity: fullScreenOpacity,
@@ -519,6 +538,7 @@ const Header = ({
         key="annotation-mode-header"
         style={{
           paddingTop: TOP_INSET,
+          paddingRight: 15 + statusBarRoom,
           height: headerHeight + TOP_INSET,
           zIndex: nativeHeaderZIndex,
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -559,6 +579,7 @@ const Header = ({
         key="selected-verses-header"
         style={{
           paddingTop: TOP_INSET,
+          paddingRight: 15 + statusBarRoom,
           height: headerHeight + TOP_INSET,
           zIndex: nativeHeaderZIndex,
           borderBottomWidth: StyleSheet.hairlineWidth,
@@ -595,14 +616,15 @@ const Header = ({
       className="border-continuous overflow-visible justify-center w-[100%] bg-reverse border-separator absolute top-[0px] left-[0px]"
       style={[
         {
-          paddingTop: TOP_INSET,
-          paddingLeft: workspaceHeaderInset,
+          paddingTop: isHeaderCollapsed && statusBarRoom == 0 ? collapsedTop : TOP_INSET,
+          paddingLeft: workspaceHeaderInset + leftInset,
+          paddingRight: statusBarRoom,
           zIndex: nativeHeaderZIndex,
           borderBottomWidth: StyleSheet.hairlineWidth,
         },
         {
-          height: isHeaderCollapsed ? 20 + TOP_INSET : undefined,
-          minHeight: isHeaderCollapsed ? 20 + TOP_INSET : headerHeight + TOP_INSET,
+          height: isHeaderCollapsed ? collapsedHeight : undefined,
+          minHeight: isHeaderCollapsed ? collapsedHeight : headerHeight + TOP_INSET,
           transitionProperty: 'height',
           transitionDuration: 300,
         },

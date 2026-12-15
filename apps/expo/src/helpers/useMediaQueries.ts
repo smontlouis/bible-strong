@@ -3,8 +3,10 @@ import useDimensions from './useDimensions'
 type MediaQuerySize = 'xs' | 'sm' | 'md' | 'lg'
 
 const useMediaQueries = (): MediaQuerySize => {
+  // The window, not the screen: in iPad Split View or on a folded iPhone Duo the app only has
+  // part of the screen.
   const {
-    screen: { width },
+    window: { width },
   } = useDimensions()
 
   if (width <= 320) {

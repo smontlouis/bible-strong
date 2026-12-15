@@ -8,7 +8,10 @@ import Back from '~common/Back'
 import Box, { HStack, VStack } from '~common/ui/Box'
 import Text from '~common/ui/Text'
 import { FeatherIcon } from './ui/Icon'
-import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
+import {
+  useHeaderRowPadding,
+  useWorkspaceHeaderInset,
+} from '~features/app-switcher/workspaceHeaderInset'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
 interface Props {
   maxWidth?: number
@@ -41,6 +44,7 @@ const Header = ({
   ...props
 }: Props) => {
   const workspaceHeaderInset = useWorkspaceHeaderInset()
+  const headerRowPadding = useHeaderRowPadding()
   // A page laid out in two columns gives its header their width.
   const pageWidth = usePageHeaderWidth()
   const maxWidth = ownMaxWidth ?? pageWidth
@@ -53,7 +57,7 @@ const Header = ({
         'overflow-hidden border-continuous border-separator',
         background ? 'bg-reverse' : ''
       )}
-      style={{ borderBottomWidth: StyleSheet.hairlineWidth, paddingLeft: workspaceHeaderInset }}
+      style={{ borderBottomWidth: StyleSheet.hairlineWidth, ...headerRowPadding }}
     >
       <PageContent style={maxWidth ? { maxWidth } : undefined}>
         <Box

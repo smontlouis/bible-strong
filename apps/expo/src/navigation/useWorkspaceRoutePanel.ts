@@ -52,7 +52,8 @@ export function useWorkspaceRoutePanel() {
       : undefined
   return {
     basePath,
-    sidebarDocked: Platform.OS === 'web' ? sidebarDocked : true,
+    // Too narrow to keep it beside the page, the sidebar floats over it (web, open iPhone Duo).
+    sidebarDocked,
     closeTarget,
     enabled,
     open,

@@ -15,13 +15,14 @@ import { HStack } from '~common/ui/Stack'
 import { floatingShadow } from '~common/ui/surfaces'
 import Text from '~common/ui/Text'
 import TouchableSvgIcon from '~features/bible/TouchableSvgIcon'
-import { wp } from '~helpers/utils'
+import { useViewportPercent } from '~helpers/utils'
 type Props = {
   resourceType: BibleResource | null
   onChangeResourceType: (resourceType: BibleResource) => void
 }
 
 const ResourcesModalFooter = memo(({ resourceType, onChangeResourceType }: Props) => {
+  const { wp } = useViewportPercent()
   const { t } = useTranslation()
 
   const onPress = (newResourceType: BibleResource) => {

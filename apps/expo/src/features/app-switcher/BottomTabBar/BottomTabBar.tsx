@@ -57,7 +57,13 @@ const BottomTabBar = ({ openMenu, openHome }: BottomTabBarProps) => {
           className="overflow-hidden border-continuous flex-row items-center justify-around px-[20px] absolute left-[0px] right-[0px] bottom-[0px]"
           // The rows sit on the bar's foot at their own height, so it folds above them.
           style={[
-            { height: TAB_ICON_SIZE + insets.bottom, paddingBottom: insets.bottom },
+            {
+              height: TAB_ICON_SIZE + insets.bottom,
+              paddingBottom: insets.bottom,
+              // Clear of a side safe area (a folded iPhone Duo's camera column).
+              paddingLeft: 20 + insets.left,
+              paddingRight: 20 + insets.right,
+            },
             viewStyles,
           ]}
           accessibilityElementsHidden={!isViewMode}
@@ -74,7 +80,13 @@ const BottomTabBar = ({ openMenu, openHome }: BottomTabBarProps) => {
       <AnimatedBox
         className="overflow-hidden border-continuous flex-row items-center justify-around px-[20px] absolute left-[0px] right-[0px] bottom-[0px]"
         style={[
-          { height: TAB_ICON_SIZE + insets.bottom, paddingBottom: insets.bottom },
+          {
+            height: TAB_ICON_SIZE + insets.bottom,
+            paddingBottom: insets.bottom,
+            // Clear of a side safe area (a folded iPhone Duo's camera column).
+            paddingLeft: 20 + insets.left,
+            paddingRight: 20 + insets.right,
+          },
           listStyles,
         ]}
         accessibilityElementsHidden={isViewMode}

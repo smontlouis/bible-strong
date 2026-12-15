@@ -11,9 +11,15 @@ import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import * as Sentry from '@sentry/react-native'
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { Platform, useWindowDimensions, type LayoutChangeEvent } from 'react-native'
-import { useIsFocused } from 'expo-router'
+import { useIsFocused, usePathname } from 'expo-router'
+import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { useDispatch, useSelector, useStore } from 'react-redux'
-import Box, { RightInsetCleared, TouchableBox, useRightInsetToClear } from '~common/ui/Box'
+import Box, {
+  RightInsetCleared,
+  TouchableBox,
+  useLeftInsetToClear,
+  useRightInsetToClear,
+} from '~common/ui/Box'
 import Text from '~common/ui/Text'
 import BibleViewport from './BibleViewport'
 import BibleReaderShortcuts from './BibleReaderShortcuts'
@@ -257,6 +263,7 @@ const BibleViewer = ({
   initialAnnotationId,
 }: BibleViewerProps) => {
   const rightInset = useRightInsetToClear()
+  const leftInset = useLeftInsetToClear()
   const { t } = useTranslation()
   const confirmDeletion = useConfirmDialog()
   const pushRouteOnce = usePushRouteOnce()
@@ -1091,13 +1098,19 @@ const BibleViewer = ({
   // The selection sheet is up while verses are selected or words annotated. Going from one to the
   // other keeps it up: only its content changes.
   const isAnnotating = annotationMode.enabled && !hidePersonalBibleData
+  // A sheet route opened from the selection (a Strong page, a note) stays in front of it. The
+  // reader is rebuilt when the window crosses the wide layout's width (rotating or folding an
+  // iPhone Duo): its selection sheet then waits for that route to close rather than coming up
+  // over it.
+  const pathname = usePathname()
+  const sheetRouteAbove = !isFormSheet && pathname !== '/'
   useEffect(() => {
     if ((!hidePersonalBibleData && hasSelectedVerses(selectedVerses)) || isAnnotating) {
-      selectionSheet.open()
+      if (!sheetRouteAbove) selectionSheet.open()
     } else {
       selectionSheet.close()
     }
-  }, [selectedVerses, isAnnotating, hidePersonalBibleData, selectionSheet])
+  }, [selectedVerses, isAnnotating, hidePersonalBibleData, selectionSheet, sheetRouteAbove])
 
   // Use displayed values for selectors to keep annotations in sync with verses
   const highlightsInChapter = useSelector((state: RootState) =>
@@ -1278,6 +1291,9 @@ const BibleViewer = ({
   const isViewerOnScreen = isFormSheet || !isInTab || isActiveBibleTab
   // A screen opened over the reader (a Strong page, an entity) is in front of it.
   const isScreenFocused = useIsFocused()
+  // Native mounts the reader outside the routes (WorkspaceReader), where focus says nothing:
+  // narrow, a route open at all covers it.
+  const isReaderNotCovered = useResponsiveWorkspace() || !sheetRouteAbove
 
   useEffect(() => {
     if (!isPassageLoaded) return
@@ -1798,7 +1814,7 @@ const BibleViewer = ({
     chapterEntityModuleStatus,
     chapterEntityDownloadState,
     isFormSheet,
-    isReaderInFront: isScreenFocused && isViewerOnScreen,
+    isReaderInFront: isScreenFocused && isViewerOnScreen && isReaderNotCovered,
     error,
   } satisfies Parameters<typeof BibleDOMWrapper>[0]
 
@@ -1882,7 +1898,7 @@ const BibleViewer = ({
     <BibleViewport
       className="overflow-hidden border-continuous flex-[1] bg-reverse"
       // Clear a landscape iPhone's camera, as SafeAreaBox does for other pages.
-      style={{ paddingRight: isFormSheet ? 0 : rightInset }}
+      style={isFormSheet ? undefined : { paddingRight: rightInset, paddingLeft: leftInset }}
     >
       <RightInsetCleared>
         <BibleReaderShortcuts
@@ -2048,18 +2064,26 @@ const BibleViewer = ({
         </Box>
         {!isContextFocused && (
           <FooterInSheetProvider value={!!isFormSheet}>
-            <BibleFooter
-              bibleAtom={bibleAtom}
-              disabled={isLoading}
-              book={book}
-              chapter={chapter}
-              coverage={coverageData}
-              goToPrevChapter={goToPrevAvailableChapter}
-              goToNextChapter={goToNextAvailableChapter}
-              version={version}
-              isInTab={isInTab}
-              bookIntroductions={bookIntroductions}
-            />
+            {/* The footer floats over the text, not over the side safe areas the viewport clears:
+            its buttons centre on the text and stay clear of a camera column (iPhone Duo). */}
+            <Box
+              pointerEvents="box-none"
+              className="absolute top-[0px] bottom-[0px]"
+              style={{ left: isFormSheet ? 0 : leftInset, right: isFormSheet ? 0 : rightInset }}
+            >
+              <BibleFooter
+                bibleAtom={bibleAtom}
+                disabled={isLoading}
+                book={book}
+                chapter={chapter}
+                coverage={coverageData}
+                goToPrevChapter={goToPrevAvailableChapter}
+                goToNextChapter={goToNextAvailableChapter}
+                version={version}
+                isInTab={isInTab}
+                bookIntroductions={bookIntroductions}
+              />
+            </Box>
           </FooterInSheetProvider>
         )}
         <CreateEntityRelationModal

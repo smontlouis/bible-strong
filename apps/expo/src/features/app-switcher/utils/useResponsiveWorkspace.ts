@@ -20,8 +20,20 @@ export const WORKSPACE_FRAME_GAP = 8
 export const workspaceSidebarVariant: WorkspaceSidebarVariant =
   Platform.OS === 'web' ? WORKSPACE_SIDEBAR_VARIANT : 'sidebar'
 
-export const useResponsiveWorkspace = () =>
-  useWindowDimensions().width >= WORKSPACE_SIDEBAR_BREAKPOINT
+/**
+ * On a phone or tablet, a window that is roomy both ways takes the tablet layout below the
+ * breakpoint too: an iPhone Duo open in portrait (669 x 951 pt) is a small tablet. Folded in
+ * landscape (678 x 466) it stays a phone, as does a narrow iPad Split View.
+ */
+export const WORKSPACE_SIDEBAR_ROOMY_MIN = 640
+
+export const isResponsiveWorkspace = ({ width, height }: { width: number; height: number }) =>
+  width >= WORKSPACE_SIDEBAR_BREAKPOINT ||
+  (Platform.OS !== 'web' &&
+    width >= WORKSPACE_SIDEBAR_ROOMY_MIN &&
+    height >= WORKSPACE_SIDEBAR_ROOMY_MIN)
+
+export const useResponsiveWorkspace = () => isResponsiveWorkspace(useWindowDimensions())
 
 /** The sidebar also covers the left safe area, under a landscape iPhone's camera. */
 export const useWorkspaceSidebarWidth = () => WORKSPACE_SIDEBAR_WIDTH + useSafeAreaInsets().left

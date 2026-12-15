@@ -1,4 +1,5 @@
 import { PrimitiveAtom } from 'jotai/vanilla'
+import { useTopBarArea } from '~helpers/useTopBarArea'
 import { SheetHeader, SheetScrollView, type SheetRef } from '~common/sheet'
 import Sheet from '~common/ContextualPanel/ContextualSheet'
 import { useAtom } from 'jotai/react'
@@ -24,6 +25,7 @@ const NewTabScreen = ({ newAtom }: NewTabScreenProps) => {
   const { t } = useTranslation()
   const theme = useTheme()
   const insets = useSafeAreaInsets()
+  const topBar = useTopBarArea()
   const { width } = useWindowDimensions()
   // Matches the phone layout of NewTabContent (available width under 660px, native only).
   const dense = Platform.OS !== 'web' && width < 660
@@ -49,7 +51,7 @@ const NewTabScreen = ({ newAtom }: NewTabScreenProps) => {
           style={{
             maxWidth: 800,
             paddingHorizontal: dense ? 20 : 24,
-            paddingTop: insets.top + (dense ? 24 : 44),
+            paddingTop: topBar.top + (dense ? 24 : 44),
             paddingBottom: bottomBarHeight + 40,
           }}
         >

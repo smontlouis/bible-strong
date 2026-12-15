@@ -14,7 +14,10 @@ import { usePageHeaderWidth } from '~common/ui/pageHeaderWidth'
 import Back from './Back'
 import ContextualPanel from './ContextualPanel'
 import type { PanelScreen } from './ContextualPanel/types'
-import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
+import {
+  useHeaderRowPadding,
+  useWorkspaceHeaderInset,
+} from '~features/app-switcher/workspaceHeaderInset'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
 export type FiltersHeaderItem = {
   key: string
@@ -56,6 +59,7 @@ export default function FiltersHeader({
   const { t } = useTranslation()
   const theme = useTheme()
   const workspaceHeaderInset = useWorkspaceHeaderInset()
+  const headerRowPadding = useHeaderRowPadding()
   // A page laid out in two columns gives its header their width.
   const pageWidth = usePageHeaderWidth()
   const [searches, setSearches] = useState<Record<string, string>>({})
@@ -172,7 +176,7 @@ export default function FiltersHeader({
   return (
     <Box
       className="border-separator"
-      style={{ borderBottomWidth: StyleSheet.hairlineWidth, paddingLeft: workspaceHeaderInset }}
+      style={{ borderBottomWidth: StyleSheet.hairlineWidth, ...headerRowPadding }}
       testID="workspace-page-header"
       dataSet={windowDragRegion(workspaceHeaderInset)}
     >

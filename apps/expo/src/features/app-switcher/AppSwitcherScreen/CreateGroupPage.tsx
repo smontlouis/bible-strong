@@ -158,7 +158,10 @@ const CreateGroupPage = memo(
     return (
       <AnimatedBox
         className="overflow-hidden border-continuous flex-[1] bg-surface rounded-[24px]"
-        style={[{ paddingTop: insets.top }, [{ width }, animatedStyle]]}
+        style={[
+          { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right },
+          [{ width }, animatedStyle],
+        ]}
       >
         <ScrollView
           contentContainerStyle={{ flexGrow: 1 }}
