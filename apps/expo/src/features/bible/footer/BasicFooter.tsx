@@ -14,7 +14,6 @@ import { isBibleOverlayOpenAtom } from 'src/state/app'
 import { useFooterFullScreen } from './footerFullScreen'
 import {
   CHAPTER_NAV_ICON_SIZE,
-  CHAPTER_NAV_SIDE_OFFSET,
   chapterNavButtonStyle,
   chapterNavSideOffset,
 } from './chapterNavButton'
@@ -88,16 +87,13 @@ const BasicFooter = ({
         style={[
           chapterNavButtonStyle,
           {
-            // Narrow, no sidebar covers the left safe area (a folded iPhone Duo's camera column).
-            left:
-              !isWide && insets.left > 0
-                ? CHAPTER_NAV_SIDE_OFFSET + insets.left
-                : chapterNavSideOffset(isParallel),
+            left: chapterNavSideOffset(isParallel),
             opacity: isDisabled || !onPrevChapter ? 0.6 : 1,
           },
           [
             {
-              bottom: Platform.OS === 'web' ? '50%' : isWide ? '25%' : 10 + bottomBarHeight,
+              // Native keeps the arrows down by the play button, wide or narrow.
+              bottom: Platform.OS === 'web' ? '50%' : 10 + bottomBarHeight,
               opacity: isDisabled || !onPrevChapter ? 0.6 : 1,
             },
             {
@@ -136,7 +132,8 @@ const BasicFooter = ({
           },
           [
             {
-              bottom: Platform.OS === 'web' ? '50%' : isWide ? '25%' : 10 + bottomBarHeight,
+              // Native keeps the arrows down by the play button, wide or narrow.
+              bottom: Platform.OS === 'web' ? '50%' : 10 + bottomBarHeight,
               opacity: isDisabled || !onNextChapter ? 0.6 : 1,
             },
             {

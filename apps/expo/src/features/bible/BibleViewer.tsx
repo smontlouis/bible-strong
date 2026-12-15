@@ -2064,18 +2064,26 @@ const BibleViewer = ({
         </Box>
         {!isContextFocused && (
           <FooterInSheetProvider value={!!isFormSheet}>
-            <BibleFooter
-              bibleAtom={bibleAtom}
-              disabled={isLoading}
-              book={book}
-              chapter={chapter}
-              coverage={coverageData}
-              goToPrevChapter={goToPrevAvailableChapter}
-              goToNextChapter={goToNextAvailableChapter}
-              version={version}
-              isInTab={isInTab}
-              bookIntroductions={bookIntroductions}
-            />
+            {/* The footer floats over the text, not over the side safe areas the viewport clears:
+            its buttons centre on the text and stay clear of a camera column (iPhone Duo). */}
+            <Box
+              pointerEvents="box-none"
+              className="absolute top-[0px] bottom-[0px]"
+              style={{ left: isFormSheet ? 0 : leftInset, right: isFormSheet ? 0 : rightInset }}
+            >
+              <BibleFooter
+                bibleAtom={bibleAtom}
+                disabled={isLoading}
+                book={book}
+                chapter={chapter}
+                coverage={coverageData}
+                goToPrevChapter={goToPrevAvailableChapter}
+                goToNextChapter={goToNextAvailableChapter}
+                version={version}
+                isInTab={isInTab}
+                bookIntroductions={bookIntroductions}
+              />
+            </Box>
           </FooterInSheetProvider>
         )}
         <CreateEntityRelationModal
