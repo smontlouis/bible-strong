@@ -22,6 +22,9 @@ const parked = StyleSheet.flatten([fill, { opacity: 0, pointerEvents: 'none' as 
  * View) moves their native views into the other layout's host instead of rebuilding them: the
  * reader keeps its state, its sheets and its loaded page. Native only (react-native-teleport):
  * the web keeps rendering them in each layout.
+ *
+ * The portal's own view, laid over the host, passes every touch there to the reader whatever
+ * covers the host: render it under the views that must keep their touches (WorkspaceLayout).
  */
 export function WorkspaceReader({ layout }: { layout: WorkspaceReaderLayout }) {
   const compactHostMounted = useAtomValue(compactReaderHostMountedAtom)

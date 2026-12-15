@@ -269,6 +269,11 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                 )}
               </Box>
             )}
+            {/* Mounted once for both layouts: crossing the wide layout's width moves the reader
+            into the other layout's host instead of rebuilding it. Its own view sends the touches
+            over the host to the reader: it stays under the pages and the compact switcher, so
+            their bars and drawers get their touches first. */}
+            {Platform.OS !== 'web' && <WorkspaceReader layout={isWide ? 'wide' : 'compact'} />}
             <Box
               testID={panel.showsStudy ? 'workspace-panel-slot' : undefined}
               dataSet={
@@ -292,9 +297,6 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
             >
               {children}
             </Box>
-            {/* Mounted once for both layouts: crossing the wide layout's width moves the reader
-            into the other layout's host instead of rebuilding it. */}
-            {Platform.OS !== 'web' && <WorkspaceReader layout={isWide ? 'wide' : 'compact'} />}
           </Box>
         </WorkspaceHeaderInsetProvider>
         {/* With the sidebar hidden, the small audio player floats where it would be. */}
