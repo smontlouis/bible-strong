@@ -19,7 +19,7 @@ import {
 } from 'react-native'
 import { TrueSheet, TrueSheetProvider, type TrueSheetProps } from '@lodev09/react-native-true-sheet'
 import { FlashList, type FlashListProps, type FlashListRef } from '@shopify/flash-list'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import Back from '~common/Back'
 import Box, { FadingText, type BoxProps, TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
@@ -219,6 +219,7 @@ const runSheetCommand = (
 }
 
 const fillStyle = { flex: 1 }
+const sheetSideEdges = ['left', 'right'] as const
 // Floats over the content and rises above the keyboard, as in TrueSheet 3. The content keeps
 // clear of it with `footerHeight` (SheetView, Sheet* lists).
 const footerOptions = { position: 'absolute' } as const
@@ -429,7 +430,13 @@ const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
             runAfterDismiss()
           }}
         >
-          <WithoutWorkspaceHeaderInset>{children}</WithoutWorkspaceHeaderInset>
+          <WithoutWorkspaceHeaderInset>
+            {/* Only where the sheet itself runs under a side safe area: an iPhone Duo folded keeps
+            its camera in a column on the side, and a full-width sheet reaches under it. */}
+            <SafeAreaView edges={sheetSideEdges} style={scrollable ? fillStyle : undefined}>
+              {children}
+            </SafeAreaView>
+          </WithoutWorkspaceHeaderInset>
         </TrueSheet>
       </SheetScrollableContext.Provider>
     </SheetContext.Provider>

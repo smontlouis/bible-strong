@@ -178,6 +178,11 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           </SidebarMotionBox>
         </SidebarMotionBox>
       )}
+      {/* Narrow, there is no sidebar to cover the left safe area: an iPhone Duo folded in landscape
+      keeps its camera and status bar in a column on the left. */}
+      {!isWide && insets.left > 0 && (
+        <Box testID="workspace-left-safe-area" style={{ width: insets.left }} />
+      )}
       {isWide && overlayMode && (
         <TouchableBox
           testID="workspace-sidebar-backdrop"

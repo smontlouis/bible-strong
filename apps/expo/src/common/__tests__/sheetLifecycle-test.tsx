@@ -18,6 +18,7 @@ jest.mock('~themes/ThemeProvider', () => ({
   useTheme: () => ({ colors: { reverse: '#fff', default: '#000' } }),
 }))
 jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: ({ children }: { children?: React.ReactNode }) => children,
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }))
 jest.mock('@shopify/flash-list', () => ({ FlashList: 'FlashList' }))
