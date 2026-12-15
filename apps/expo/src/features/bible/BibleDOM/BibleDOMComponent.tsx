@@ -1284,6 +1284,7 @@ const LoadedBibleContent = ({
     let lastScrollTop = getDOMScrollTop(scrollTarget)
     let lastScrollTime = Date.now()
     const VELOCITY_THRESHOLD = 400
+    const HIDE_CONTROLS_MIN_SCROLL_TOP = 120
     let canSwipeDown = true
     let canSwipeUp = true
     let reachedBoundaries = false
@@ -1322,7 +1323,9 @@ const LoadedBibleContent = ({
 
       // Only trigger if velocity is above threshold
       if (velocity * 1000 > VELOCITY_THRESHOLD) {
-        if (scrollDiff > 0 && canSwipeDown) {
+        // Near the top of the chapter the header stays: a page moved by the native side (an iPhone
+        // Duo's content inset on load, on return to the tab, on folding) must not hide it.
+        if (scrollDiff > 0 && canSwipeDown && currentScrollTop > HIDE_CONTROLS_MIN_SCROLL_TOP) {
           if (window.disableSwipeDownEvent) return
           sendControlsIntent('hide-controls')
           document.documentElement.style.setProperty('--header-height', `${HEADER_HEIGHT_MIN}px`)
