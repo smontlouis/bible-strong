@@ -12,6 +12,7 @@ import { isFooterAudioEnabled } from '~redux/modules/user'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBibleOverlayOpenAtom } from 'src/state/app'
 import { floatingMiniPlayerHeightAtom } from '~features/app-switcher/utils/floatingMiniPlayer'
+import { useBookPose } from '~helpers/useBookPose'
 import { useFooterFullScreen } from './footerFullScreen'
 import {
   CHAPTER_NAV_ICON_SIZE,
@@ -63,12 +64,14 @@ const BasicFooter = ({
   const audioSetting = useSelector((state: RootState) =>
     isFooterAudioEnabled(state.user.bible.settings.footerAudio)
   )
-  const showAudio = audioSetting && !hidesAudio
   // Native, wide with the sidebar hidden or floating: the small audio player floats at the bottom
-  // left, and the footer row rises above it rather than slide under it.
+  // left, and the footer row rises above it rather than slide under it. Held like a book, the
+  // player sits in the middle, over the fold, in place of play and music; the arrows stay down.
   const floatingPlayerHeight = useAtomValue(floatingMiniPlayerHeightAtom)
+  const bookPose = useBookPose()
+  const showAudio = audioSetting && !hidesAudio && !(bookPose && floatingPlayerHeight > 0)
   const bottomOffset =
-    10 + bottomBarHeight + (isWide && Platform.OS !== 'web' ? floatingPlayerHeight : 0)
+    10 + bottomBarHeight + (isWide && Platform.OS !== 'web' && !bookPose ? floatingPlayerHeight : 0)
   // In full screen the arrows slide out below the screen. Play and music stay, down where the tab
   // bar was (narrow) or where they are (wide: no bar leaves), always clear of the home indicator.
   const fullScreenTranslateY = isFullScreenBible ? bottomOffset + FOOTER_HIDDEN_MARGIN : 0
