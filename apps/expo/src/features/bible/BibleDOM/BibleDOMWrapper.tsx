@@ -1,5 +1,8 @@
 import type { JourneyCelebrationView } from './JourneyCelebration'
 import { useTopBarArea } from '~helpers/useTopBarArea'
+import { useBookPose } from '~helpers/useBookPose'
+import { bookPageTurnAtom } from '../bookPageTurn'
+import type { View } from 'react-native'
 import { getPassageContextHeaderHeight } from '../passagePreviewPresentation'
 import type { PlanDayStepView } from './PlanDayStepCard'
 import type { LabeledCommentaryChip } from './InlineCommentaryChips'
@@ -384,7 +387,8 @@ export const BibleDOMWrapper = ({
   personalBibleDataEnabled = true,
   error,
 }: WebViewProps) => {
-  const keepControlsVisible = useWindowDimensions().width >= 768
+  const { width: windowWidth } = useWindowDimensions()
+  const keepControlsVisible = windowWidth >= 768
   const isConnected = useConnection()
 
   const setIsFullScreenBible = useSetAtom(isFullScreenBibleAtom)
@@ -638,6 +642,20 @@ export const BibleDOMWrapper = ({
   )
   const topBar = useTopBarArea()
   const TOP_INSET = isFormSheet ? 0 : topBar.top
+  // Held like a book, the page reads two pages at a time, one on each side of the fold, which runs
+  // down the window's middle.
+  const bookMode = useBookPose() && !isFormSheet
+  const bookPageTurn = useAtomValue(bookPageTurnAtom)
+  const readerFrameRef = useRef<View>(null)
+  const [bookCreaseX, setBookCreaseX] = useState<number>()
+  const measureBookCrease = () => {
+    if (!bookMode) return
+    readerFrameRef.current?.measureInWindow(x => setBookCreaseX(windowWidth / 2 - x))
+  }
+  useEffect(() => {
+    measureBookCrease()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookMode, windowWidth])
   const contentInsetTop = Platform.OS === 'ios' ? Math.min(0, TOP_INSET - insets.top) : 0
   const headerHeight =
     (isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT) +
@@ -658,6 +676,8 @@ export const BibleDOMWrapper = ({
 
   return (
     <Box
+      ref={readerFrameRef}
+      onLayout={measureBookCrease}
       className="overflow-hidden border-continuous"
       style={{
         backgroundColor: theme.colors.reverse,
@@ -697,6 +717,8 @@ export const BibleDOMWrapper = ({
           // header rises beside the status bar (useTopBarArea), and the text rises with it.
           ...(Platform.OS === 'ios' &&
             contentInsetTop < 0 && { contentInset: { top: contentInsetTop } }),
+          // Book reading turns pages: the page itself never scrolls.
+          ...(bookMode && { scrollEnabled: false, bounces: false }),
           injectedJavaScriptBeforeContentLoaded: DOM_WEBVIEW_INITIAL_SCRIPT,
           // Android only. Expo still reloads the WebView after this handler runs.
           onRenderProcessGone: ({ nativeEvent }) => {
@@ -781,6 +803,13 @@ export const BibleDOMWrapper = ({
         keepControlsVisible={keepControlsVisible}
         isConnected={isConnected}
         trackReading={isReaderInFront && isAppActive && appSwitcherMode === 'view'}
+        bookMode={bookMode}
+        bookCreaseX={bookMode ? bookCreaseX : undefined}
+        bookPageTurn={
+          bookMode && bookPageTurn?.tabId == tabId
+            ? { direction: bookPageTurn.direction, id: bookPageTurn.id }
+            : undefined
+        }
       />
       {Platform.OS === 'android' && Number(Platform.Version) < 30 && (
         <AndroidWebViewWarningModal top={headerHeight + TOP_INSET} />

@@ -1,5 +1,6 @@
 import WorkspaceKeyboardShortcuts from './WorkspaceKeyboardShortcuts'
 import { useTopBarArea } from '~helpers/useTopBarArea'
+import { useBookPose } from '~helpers/useBookPose'
 import GlobalCommandPalette from './commandPalette/GlobalCommandPalette'
 import { finishPageTransition, navigateWithPageTransition } from '~navigation/pageTransition'
 import { usePathname, useRouter } from 'expo-router'
@@ -102,10 +103,12 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const setSidebarDocked = useSetAtom(workspaceSidebarDockedAtom)
   // Too narrow for the sidebar beside the page (an iPhone Duo or a small iPad in portrait), it
   // opens over the page, as on the web, instead of squeezing it.
-  const overlayMode = !panel.sidebarDocked
+  // Held like a book, the page takes the whole screen: the sidebar folds away and opens over it.
+  const bookPose = useBookPose()
+  const overlayMode = !panel.sidebarDocked || bookPose
   useLayoutEffect(() => {
-    setSidebarDocked(panel.sidebarDocked)
-  }, [panel.sidebarDocked, setSidebarDocked])
+    setSidebarDocked(!overlayMode)
+  }, [overlayMode, setSidebarDocked])
   const sidebarVisible = isWide && (overlayMode ? overlayOpen : !sidebarHidden)
   const sidebarBesideContent = isWide && !overlayMode && !sidebarHidden
   const inset = isWide && workspaceSidebarVariant === 'inset'
