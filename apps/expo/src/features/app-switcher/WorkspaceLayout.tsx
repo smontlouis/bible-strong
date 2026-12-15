@@ -71,9 +71,11 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const [sidebarHidden, setSidebarHidden] = useAtom(workspaceSidebarHiddenAtom)
   const [overlayOpen, setOverlayOpen] = useState(false)
   const setSidebarDocked = useSetAtom(workspaceSidebarDockedAtom)
-  const overlayMode = Platform.OS === 'web' && !panel.sidebarDocked
+  // Too narrow for the sidebar beside the page (an iPhone Duo or a small iPad in portrait), it
+  // opens over the page, as on the web, instead of squeezing it.
+  const overlayMode = !panel.sidebarDocked
   useLayoutEffect(() => {
-    if (Platform.OS === 'web') setSidebarDocked(panel.sidebarDocked)
+    setSidebarDocked(panel.sidebarDocked)
   }, [panel.sidebarDocked, setSidebarDocked])
   const sidebarVisible = isWide && (overlayMode ? overlayOpen : !sidebarHidden)
   const sidebarBesideContent = isWide && !overlayMode && !sidebarHidden
@@ -138,7 +140,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           aria-hidden={!sidebarVisible}
           style={{
             ...sidebarTransition,
-            ...(Platform.OS === 'web' ? {} : { transitionProperty: 'width' }),
+            ...(Platform.OS === 'web' ? {} : { transitionProperty: ['width', 'transform'] }),
             width: overlayMode || sidebarVisible ? sidebarWidth : collapsedSidebarWidth,
             overflow: 'hidden',
             alignSelf: 'stretch',

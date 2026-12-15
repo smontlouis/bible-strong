@@ -120,3 +120,14 @@ it('names the page that stays under native sheets', () => {
   mockRoutes = [{ name: 'index' }, { name: 'home' }]
   expect(readPanel()?.basePath).toBeUndefined()
 })
+it('floats the native sidebar over the page when the page would be too narrow beside it', () => {
+  mockPlatform = 'ios'
+  mockSegments = ['index']
+  mockRoutes = [{ name: 'index' }]
+  // An iPhone Duo open in portrait.
+  mockWidth = 669
+  expect(readPanel()?.sidebarDocked).toBe(false)
+  // Open in landscape.
+  mockWidth = 951
+  expect(readPanel()?.sidebarDocked).toBe(true)
+})
