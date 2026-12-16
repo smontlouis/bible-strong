@@ -1697,13 +1697,12 @@ export default function BookIntroductionPage({
       '--bleed-left': `${spread.paddingLeft + BLEED}px`,
       '--bleed-right': `${half + BLEED}px`,
     } as React.CSSProperties
-    // The right-hand page scrolls between the room kept for the running title and the page
-    // number: what scrolls never shows above the timeline's head, held at its top.
+    // The right-hand page scrolls from the screen's top to its bottom: its text starts and ends
+    // in the room of the running title and the page number, and the timeline's head holds at the
+    // very top.
     const right = {
       width: spread.columnWidth,
-      height: `calc(100% - ${spread.paddingTop + spread.paddingBottom}px)`,
-      marginTop: spread.paddingTop,
-      padding: `0 ${BLEED}px 24px`,
+      padding: `${spread.paddingTop}px ${BLEED}px ${spread.paddingBottom}px`,
       '--header-height': '0px',
     } as React.CSSProperties
     return (
