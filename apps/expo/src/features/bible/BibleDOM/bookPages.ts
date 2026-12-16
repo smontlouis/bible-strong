@@ -320,8 +320,16 @@ export const useBookPages = ({
     if (!enabled) return
     const update = () => setViewportWidth(window.innerWidth)
     window.addEventListener('resize', update)
+    // The page can change width without a resize event reaching it (a sidebar folding away as
+    // reading mode starts): the surface's own size says it.
+    const observer = typeof ResizeObserver == 'undefined' ? undefined : new ResizeObserver(update)
+    if (surfaceRef.current) observer?.observe(surfaceRef.current)
     update()
-    return () => window.removeEventListener('resize', update)
+    return () => {
+      window.removeEventListener('resize', update)
+      observer?.disconnect()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled])
 
   // A leaf turning to another chapter waits, over a still copy of the spread, for it to lay out.

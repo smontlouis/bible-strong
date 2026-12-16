@@ -42,10 +42,13 @@ export default class BookPositionKeeper extends Component<BookPositionKeeperProp
 
   componentDidUpdate(previous: BookPositionKeeperProps) {
     const { bookMode, geometry, readingLine, containerRef, onSpread } = this.props
-    if (previous.bookMode === bookMode || !this.kept) return
+    if (previous.bookMode === bookMode) return
+    const container = containerRef.current
+    // The pages stand at the top of the page: nothing scrolls in reading mode.
+    if (bookMode && container) scrollDOMTo(getDOMScrollTarget(container), { top: 0 })
+    if (!this.kept) return
     const element = document.getElementById(this.kept)
     this.kept = null
-    const container = containerRef.current
     if (!element || !container) return
     if (bookMode) {
       const column = Math.round(
