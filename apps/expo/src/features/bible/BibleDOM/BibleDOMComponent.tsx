@@ -155,14 +155,6 @@ const GlobalStyles = createGlobalStyles`
 
   /* Book reading: a card, a row of portraits or a picture stays whole on one page, and a heading
      stays with the text it opens. */
-  /* Book reading: iOS enlarges text it judges too small for a wide page (text autosizing), and
-     does it on its own schedule. The pages then count one more spread than a fresh copy of them,
-     and the copy the turning leaf shows no longer matches the page underneath. */
-  .bible-book-pages {
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
-
   .bible-book-pages section,
   .bible-book-pages figure,
   .bible-book-pages button,
@@ -177,6 +169,14 @@ const GlobalStyles = createGlobalStyles`
   .bible-book-pages [id^='verset-'] {
     break-inside: avoid;
     -webkit-column-break-inside: avoid;
+  }
+
+  /* Book reading lays every verse out at once: a verse skipped until seen (content-visibility)
+     counts its placeholder height, so the pages grew as they were read and a fresh copy of them,
+     for the turning leaf, showed other verses than the page underneath. */
+  .bible-book-pages [id^='verset-'] {
+    content-visibility: visible;
+    contain-intrinsic-size: none;
   }
 
   .bible-book-pages h1,
