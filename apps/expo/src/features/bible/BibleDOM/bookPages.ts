@@ -329,7 +329,8 @@ export const useBookPages = ({
     if (!turned) return
     chapterTurn.current = undefined
     const surface = surfaceRef.current
-    if (enabled && surface && element && turned.text) {
+    const reducesMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (enabled && surface && element && turned.text && !reducesMotion) {
       finishLeaf.current?.()
       finishLeaf.current = turnLeaf({
         surface,
@@ -398,11 +399,12 @@ export const useBookPages = ({
     if (chapterTurn.current) return
     const surface = surfaceRef.current
     const container = containerRef.current
-    const reducesMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     finishLeaf.current?.()
     finishLeaf.current = undefined
+    // The spread stays still until the chapter is whole, leaf or not: the chapter's parts arrive
+    // a few frames apart (its title before its verses).
     const hold =
-      surface && container && !reducesMotion
+      surface && container
         ? holdSpread({
             surface,
             container,
