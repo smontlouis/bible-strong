@@ -78,7 +78,7 @@ import PlanDayStepCard, { type PlanDayStepView } from './PlanDayStepCard'
 import PassageMediaThumbnails from './PassageMediaThumbnails'
 import { getPassageMediaGalleryItems, getPassageMediaGallerySections } from './passageMediaGallery'
 import { createVersePositionLayoutProps } from './annotationLayoutLifecycle'
-import { useBookPages, type BookPageTurn } from './bookPages'
+import { BOOK_GUTTER, useBookPages, type BookPageTurn } from './bookPages'
 import BookNextChapterCard, { type BookNextChapter } from './BookNextChapterCard'
 import BookPageMarks from './BookPageMarks'
 import BookPositionKeeper from './BookPositionKeeper'
@@ -792,13 +792,14 @@ const LoadedBibleContent = ({
   const readerSurfaceRef = useRef<HTMLDivElement>(null)
   const shouldReduceMotion = useReducedMotion()
   const sendReaderIntent = useReaderIntent()
-  // Book reading keeps to one plain text column: right-to-left text, parallel versions, annotating
-  // and the Book introduction still scroll.
+  // Book reading keeps to one plain text column: right-to-left text, parallel versions and
+  // annotating still scroll. The Book introduction lays out its own two pages.
   const isRightToLeft = version === 'BHS' || (version === 'BHG' && Number(verses[0]?.Livre) < 40)
   const { colors: _colors, ...textSettings } = settings
   const bookPages = useBookPages({
     enabled:
-      bookMode && !isRightToLeft && !parallelVerses?.length && !annotationMode && !bookIntroduction,
+      bookMode &&
+      (Boolean(bookIntroduction) || (!isRightToLeft && !parallelVerses?.length && !annotationMode)),
     containerRef,
     surfaceRef: readerSurfaceRef,
     creaseX: bookCreaseX,
@@ -806,8 +807,10 @@ const LoadedBibleContent = ({
     footerRoom: bookFooterRoom,
     topInset: bookTopInset,
     pageColor: settings.colors[settings.theme].reverse,
-    contentKey: `${version}:${verses[0]?.Livre}:${verses[0]?.Chapitre}`,
-    layoutKey: `${verses.length}:${JSON.stringify(textSettings)}`,
+    contentKey: bookIntroduction
+      ? `${version}:${bookIntroduction.book}:introduction`
+      : `${version}:${verses[0]?.Livre}:${verses[0]?.Chapitre}`,
+    layoutKey: `${bookIntroduction?.status ?? verses.length}:${JSON.stringify(textSettings)}`,
     onEdge: direction =>
       sendReaderIntent({
         kind: direction == 'next' ? 'next-chapter' : 'previous-chapter',
@@ -1648,12 +1651,25 @@ const LoadedBibleContent = ({
   // The Book introduction takes the place of the verses, in the same container: the reader's
   // swipes and signals stay those of a chapter (ADR-0121).
   if (bookIntroduction) {
+    // Reading mode: a spread of its own, with the chapters' pages and fold, turned like theirs.
+    const bookSpread = bookPages.containerStyle
+      ? {
+          columnWidth: bookPages.geometry.columnWidth,
+          gutter: BOOK_GUTTER,
+          paddingLeft: bookPages.geometry.paddingLeft,
+          paddingTop: Number(bookPages.containerStyle.paddingTop),
+          paddingBottom: Number(bookPages.containerStyle.paddingBottom),
+        }
+      : undefined
     return (
       <TranslationsProvider translations={translations}>
         <GlobalStyles />
-        <div ref={readerSurfaceRef} style={{ width: '100%' }}>
+        <div ref={readerSurfaceRef} style={{ width: '100%', ...bookPages.surfaceStyle }}>
           <Container
             ref={containerRef}
+            style={
+              bookSpread ? { height: '100vh', maxWidth: 'none', margin: 0, padding: 0 } : undefined
+            }
             // Printed without the room kept for the header and the footer (print.css)
             data-print-flush
             rtl={false}
@@ -1666,6 +1682,7 @@ const LoadedBibleContent = ({
               key={bookIntroduction.book}
               settings={settings}
               view={bookIntroduction}
+              spread={bookSpread}
             />
           </Container>
         </div>
