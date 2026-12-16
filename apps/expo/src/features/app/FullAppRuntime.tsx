@@ -33,6 +33,10 @@ import StrobiTrialHandoff from '~features/onboarding/StrobiTrialHandoff'
 import LocalMigrationGate from '~features/migrations/LocalMigrationGate'
 import { appLogger } from '~helpers/agentObservability'
 import { createFormSheetOptions } from '~navigation/formSheetOptions'
+import { iosStatusBarOptions } from '~navigation/statusBarOptions'
+import { useBookPose } from '~helpers/useBookPose'
+import useCurrentThemeSelector from '~helpers/useCurrentThemeSelector'
+import { isPlaygroundEnabled } from '~helpers/runtimeConfig'
 import { isPageOverSheet } from '~navigation/sheetPresentation'
 import { Theme } from '~themes/index'
 import { downloadManager } from '~helpers/downloadManager'
@@ -145,6 +149,10 @@ const AutomaticUpdates = () => {
 const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
   // On Android the activity can be gone when the root unmounts; releasing the lock then rejects.
   useKeepAwake(undefined, { suppressDeactivateWarnings: true })
+  const { theme: selectedTheme } = useCurrentThemeSelector()
+  const bookPose = useBookPose()
+  // Reading mode shows the pages alone: the status bar hides with the rest of the chrome.
+  const statusBar = iosStatusBarOptions(isPlaygroundEnabled ? 'default' : selectedTheme, bookPose)
 
   return (
     <LocalMigrationGate>
@@ -171,12 +179,13 @@ const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
                           return isPageOverSheet(routes, index)
                             ? {
                                 headerShown: false,
+                                ...statusBar,
                                 ...createFormSheetOptions(theme, {
                                   contentStyle: { bottom: 0 },
                                   sheetAllowedDetents: [1],
                                 }),
                               }
-                            : { headerShown: false }
+                            : { headerShown: false, ...statusBar }
                         }}
                       >
                         <Stack.Screen name="index" />

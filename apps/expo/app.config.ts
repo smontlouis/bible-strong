@@ -119,6 +119,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       CFBundleAllowMixedLocalizations: true,
       CFBundleLocalizations: ['en', 'fr'],
       CFBundleDevelopmentRegion: 'en',
+      // The status bar follows each screen's view controller (react-native-screens): an app
+      // built on UIScene ignores the application-wide calls of StatusBar and SystemBars.
+      UIViewControllerBasedStatusBarAppearance: true,
     },
 
     entitlements: {

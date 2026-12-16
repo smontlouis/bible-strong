@@ -5,7 +5,14 @@ import * as Font from 'expo-font'
 import * as Icon from '@expo/vector-icons'
 import { setAutoFreeze } from 'immer'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { ActivityIndicator, LogBox, Pressable, Text as NativeText, View } from 'react-native'
+import {
+  ActivityIndicator,
+  LogBox,
+  Platform,
+  Pressable,
+  Text as NativeText,
+  View,
+} from 'react-native'
 import { SystemBars } from 'react-native-edge-to-edge'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
@@ -29,6 +36,7 @@ import { persistor, startPersistence, store } from '~redux/store'
 import { applyPreferredColorScheme } from '~redux/themeAppearanceMiddleware'
 import getTheme, { baseTheme, Theme } from '~themes/index'
 import { isPlaygroundEnabled } from '~helpers/runtimeConfig'
+import { statusBarStyleForTheme } from '~navigation/statusBarOptions'
 import i18n, { setI18n } from '../../../i18n'
 // installReduxDevToolsPolyfill()
 
@@ -178,14 +186,10 @@ const useAppLoad = () => {
   }
 }
 
-// Status bar style changer
-const changeStatusBarStyle = (currentTheme: CurrentTheme) => {
-  if (['mauve', 'dark', 'night', 'black'].includes(currentTheme)) {
-    return SystemBars.pushStackEntry({ style: 'light' })
-  }
-
-  return SystemBars.pushStackEntry({ style: 'dark' })
-}
+// Status bar style changer, Android only: on iOS the native stack sets the style per screen
+// (FullAppRuntime), as an app built on UIScene ignores SystemBars there.
+const changeStatusBarStyle = (currentTheme: CurrentTheme) =>
+  SystemBars.pushStackEntry({ style: statusBarStyleForTheme(currentTheme) })
 
 // Inner app with all providers (needs Redux context)
 function InnerApp() {
@@ -197,6 +201,7 @@ function InnerApp() {
   const currentTheme = isPlaygroundEnabled ? 'default' : selectedTheme
 
   useEffect(() => {
+    if (Platform.OS !== 'android') return
     const entry = changeStatusBarStyle(currentTheme)
     return () => SystemBars.popStackEntry(entry)
   }, [currentTheme])

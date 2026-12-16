@@ -113,9 +113,10 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // In reading mode the page takes the whole screen: the sidebar folds away, its button too.
   useReadingModeFollowsTheScreen()
   const bookPose = useBookPose()
-  // Reading mode shows the pages alone, without the status bar.
+  // Reading mode shows the pages alone, without the status bar. On iOS the native stack hides
+  // it (FullAppRuntime): an app built on UIScene ignores SystemBars there.
   useEffect(() => {
-    if (!bookPose || Platform.OS === 'web') return
+    if (!bookPose || Platform.OS !== 'android') return
     const bars = SystemBars.pushStackEntry({ hidden: { statusBar: true } })
     return () => SystemBars.popStackEntry(bars)
   }, [bookPose])
