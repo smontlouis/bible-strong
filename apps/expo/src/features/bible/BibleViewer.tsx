@@ -56,7 +56,7 @@ import { useFocusVerseStudy } from './focusStudy/useFocusVerseStudy'
 import { useBookIntroductionView } from '~features/bookIntroduction/useBookIntroductionView'
 import { useBookIntroductionsBetweenBooks } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { keepsBookOverviewsSmall } from '~features/bookIntroduction/bookIntroductionView'
-import { isBookIntroduction } from '~state/bibleTabRecipes'
+import { getAdjacentChapter, isBookIntroduction } from '~state/bibleTabRecipes'
 import { useAssistantAccessible } from '~features/study-assistant/assistantConfig'
 import {
   fetchVerseSheet,
@@ -1744,8 +1744,14 @@ const BibleViewer = ({
     },
   }
 
+  // The chapter the page turn opens past the last spread, announced there in book reading.
+  const nextChapter =
+    !isIntroduction && !isContextFocused && canGoToNextPlanChapter(planPassage, planLocation)
+      ? getAdjacentChapter(bible.data, 'next', coverageData, { bookIntroductions })
+      : undefined
   const domProps = {
     tabId: bible.id,
+    nextChapter,
     onReaderIntent: message => handleReaderIntent(message, reader, readerWorld),
     book,
     chapter,

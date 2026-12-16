@@ -55,6 +55,28 @@ export const countBookSpreads = (scrollWidth: number, geometry: BookGeometry) =>
   return Math.ceil(columns / 2)
 }
 
+/**
+ * The card announcing the next chapter (`[data-book-next-chapter]`) shows only when the chapter's
+ * last page is a left-hand one: it fills the empty right-hand page, a page high, and never makes a
+ * spread of its own.
+ */
+const placeNextChapterCard = (container: HTMLElement, geometry: BookGeometry) => {
+  const card = container.querySelector<HTMLElement>('[data-book-next-chapter]')
+  if (!card) return
+  const style = getComputedStyle(container)
+  const pageHeight =
+    container.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+  card.style.height = `${Math.max(0, Math.floor(pageHeight) - 1)}px`
+  card.style.display = 'flex'
+  const column = Math.round(
+    (card.getBoundingClientRect().left -
+      container.getBoundingClientRect().left -
+      geometry.paddingLeft) /
+      (geometry.columnWidth + BOOK_GUTTER)
+  )
+  if (column % 2 == 0) card.style.display = 'none'
+}
+
 const LEAF_DURATION = 560
 const LEAF_PERSPECTIVE = 1800
 const LEAF_SHADE = 0.28
@@ -309,6 +331,7 @@ export const useBookPages = ({
   const measure = useEffectEvent(() => {
     const element = containerRef.current
     if (!enabled || !element) return
+    placeNextChapterCard(element, geometry)
     const count = countBookSpreads(element.scrollWidth, geometry)
     setSpreadCount(count)
     setSpread(current => (opensAtEnd.current ? count - 1 : Math.min(current, count - 1)))
@@ -322,6 +345,7 @@ export const useBookPages = ({
     // Only the chapter turned back to opens at its end, never one opened some other way after.
     opensAtEnd.current = turned?.direction == 'previous'
     const element = containerRef.current
+    if (enabled && element) placeNextChapterCard(element, geometry)
     const count = enabled && element ? countBookSpreads(element.scrollWidth, geometry) : 1
     const opening = opensAtEnd.current ? count - 1 : 0
     setSpreadCount(count)

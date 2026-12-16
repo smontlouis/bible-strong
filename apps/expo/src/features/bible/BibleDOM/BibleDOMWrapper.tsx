@@ -18,6 +18,7 @@ import { useTheme } from '~themes/ThemeProvider'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import { getDefaultStore } from 'jotai/vanilla'
 import { useEffect, useRef, useState } from 'react'
+import type { BibleChapterLocation } from '~state/bibleTabRecipes'
 import { useTranslation } from 'react-i18next'
 import { AppState, Platform, useWindowDimensions, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -272,6 +273,8 @@ export type WebViewProps = {
   chapterIntroduction?: string
   /** The page of the Book introduction, drawn in place of the verses (ADR-0121). */
   bookIntroduction?: BookIntroductionView
+  /** The chapter the next page turn opens, announced on the last page in book reading. */
+  nextChapter?: BibleChapterLocation
   chapterEntityModuleStatus: StrongLexiconModuleAvailability['status'] | null
   chapterEntityDownloadState: BibleDOMDownloadState
   error?: BibleError | null
@@ -382,6 +385,7 @@ export const BibleDOMWrapper = ({
   focusStudyTranslations,
   chapterIntroduction,
   bookIntroduction,
+  nextChapter,
   chapterEntityModuleStatus,
   chapterEntityDownloadState,
   isLoading,
@@ -811,6 +815,22 @@ export const BibleDOMWrapper = ({
         bookMode={bookMode}
         bookCreaseX={bookMode ? bookCreaseX : undefined}
         bookFooterRoom={bookMode ? bookFooterRoom : undefined}
+        bookNextChapter={
+          bookMode && nextChapter
+            ? {
+                // In the version's language, like the chapter's own opening
+                title: nextChapter.bookIntro
+                  ? `${t('bookIntroduction.title')} · ${getReadingBookName(nextChapter.book, version)}`
+                  : `${
+                      nextChapter.book.Numero == 19
+                        ? translateForReading('Psaume', version)
+                        : getReadingBookName(nextChapter.book, version)
+                    } ${nextChapter.chapter}`,
+                heading: t('bible.bookNextChapter.heading'),
+                action: t('bible.bookNextChapter.continue'),
+              }
+            : undefined
+        }
         bookPageTurn={
           bookMode && bookPageTurn?.tabId == tabId
             ? { direction: bookPageTurn.direction, id: bookPageTurn.id }

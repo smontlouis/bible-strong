@@ -79,6 +79,7 @@ import PassageMediaThumbnails from './PassageMediaThumbnails'
 import { getPassageMediaGalleryItems, getPassageMediaGallerySections } from './passageMediaGallery'
 import { createVersePositionLayoutProps } from './annotationLayoutLifecycle'
 import { useBookPages, type BookPageTurn } from './bookPages'
+import BookNextChapterCard, { type BookNextChapter } from './BookNextChapterCard'
 import {
   addDOMScrollListener,
   getDOMScrollHeight,
@@ -295,6 +296,8 @@ type Props = Pick<
   bookPageTurn?: BookPageTurn
   /** Room under the text, from the page's bottom edge, when the audio player floats there. */
   bookFooterRoom?: number
+  /** The chapter that follows, announced on an empty last page (book mode). */
+  bookNextChapter?: BookNextChapter
 }
 
 const extractParallelVersionTitles = (parallelVerses: ParallelVerse[], currentVersion: string) => {
@@ -775,6 +778,7 @@ const LoadedBibleContent = ({
   bookCreaseX,
   bookPageTurn,
   bookFooterRoom,
+  bookNextChapter,
 }: Props) => {
   // Ref for highlight layer
   const containerRef = useRef<HTMLDivElement>(null)
@@ -1950,6 +1954,13 @@ const LoadedBibleContent = ({
               onPress={() => {
                 void sendReaderIntent({ kind: 'plan-day-step' })
               }}
+            />
+          )}
+          {bookPages.containerStyle && bookNextChapter && (
+            <BookNextChapterCard
+              settings={settings}
+              chapter={bookNextChapter}
+              onContinue={() => bookPages.turnPage('next')}
             />
           )}
           <ReturnToSelectedVerseButton

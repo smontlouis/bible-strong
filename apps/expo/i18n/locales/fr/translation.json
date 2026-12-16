@@ -311,6 +311,8 @@
   "bible.focusStudy.studyVerse": "Verset étudié",
   "bible.focusStudy.previousVerse": "Verset précédent",
   "bible.focusStudy.nextVerse": "Verset suivant",
+  "bible.bookNextChapter.heading": "Chapitre suivant",
+  "bible.bookNextChapter.continue": "Continuer",
   "bible.chapterEntities.title": "Dans ce chapitre",
   "bible.chapterEntities.people": "Personnages",
   "bible.chapterEntities.places": "Lieux",
