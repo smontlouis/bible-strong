@@ -81,6 +81,7 @@ import { createVersePositionLayoutProps } from './annotationLayoutLifecycle'
 import { useBookPages, type BookPageTurn } from './bookPages'
 import BookNextChapterCard, { type BookNextChapter } from './BookNextChapterCard'
 import BookPageMarks from './BookPageMarks'
+import BookPositionKeeper from './BookPositionKeeper'
 import {
   addDOMScrollListener,
   getDOMScrollHeight,
@@ -1813,6 +1814,13 @@ const LoadedBibleContent = ({
                 readingLine={headerHeight}
                 isActive={trackReading}
                 isDisabled={isContextFocused || Boolean(focusVerses?.length) || !!isSelectionMode}
+              />
+              <BookPositionKeeper
+                bookMode={Boolean(bookPages.containerStyle)}
+                geometry={bookPages.geometry}
+                readingLine={headerHeight}
+                containerRef={containerRef}
+                onSpread={bookPages.showSpread}
               />
               <ReadingPositionKeeper
                 verses={verses}

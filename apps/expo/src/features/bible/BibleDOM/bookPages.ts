@@ -493,6 +493,7 @@ export const useBookPages = ({
       pageCount,
       geometry,
       turnPage,
+      showSpread: setSpread,
     }
 
   // The spreads either side would show in the wider margin: only the two pages on screen show.
@@ -517,5 +518,14 @@ export const useBookPages = ({
     columnFill: 'auto',
     transform: `translateX(${-spread * geometry.stride}px)`,
   }
-  return { surfaceStyle, containerStyle, spread, spreadCount, pageCount, geometry, turnPage }
+  return {
+    surfaceStyle,
+    containerStyle,
+    spread,
+    spreadCount,
+    pageCount,
+    geometry,
+    turnPage,
+    showSpread: setSpread,
+  }
 }

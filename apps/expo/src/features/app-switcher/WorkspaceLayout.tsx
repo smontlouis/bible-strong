@@ -7,7 +7,8 @@ import { usePathname, useRouter } from 'expo-router'
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { useAtom, useSetAtom } from 'jotai'
-import { Platform, StatusBar, useWindowDimensions } from 'react-native'
+import { Platform, useWindowDimensions } from 'react-native'
+import { SystemBars } from 'react-native-edge-to-edge'
 import { cubicBezier, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -112,6 +113,12 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // In reading mode the page takes the whole screen: the sidebar folds away, its button too.
   useReadingModeFollowsTheScreen()
   const bookPose = useBookPose()
+  // Reading mode shows the pages alone, without the status bar.
+  useEffect(() => {
+    if (!bookPose || Platform.OS === 'web') return
+    const bars = SystemBars.pushStackEntry({ hidden: { statusBar: true } })
+    return () => SystemBars.popStackEntry(bars)
+  }, [bookPose])
   const overlayMode = !panel.sidebarDocked || bookPose
   useLayoutEffect(() => {
     setSidebarDocked(!overlayMode)
@@ -253,8 +260,6 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         }
       >
         {/* Page headers leave this button's room, so it never moves their content. */}
-        {/* Reading mode shows the pages alone, without the status bar. */}
-        <StatusBar hidden={bookPose} animated showHideTransition="fade" />
         {isWide && !bookPose && (
           <Box
             className="absolute z-20 bg-transparent"

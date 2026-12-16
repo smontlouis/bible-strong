@@ -17,6 +17,13 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'web' },
   useWindowDimensions: () => ({ width: 1600 }),
 }))
+jest.mock('~helpers/useBookPose', () => ({
+  useBookPose: () => false,
+  useReadingModeFollowsTheScreen: () => undefined,
+}))
+jest.mock('react-native-edge-to-edge', () => ({
+  SystemBars: { pushStackEntry: jest.fn(), popStackEntry: jest.fn() },
+}))
 jest.mock('jotai', () => ({
   useAtom: () => [false, jest.fn()],
   useAtomValue: () => null,
