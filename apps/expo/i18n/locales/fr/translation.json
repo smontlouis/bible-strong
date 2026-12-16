@@ -311,6 +311,8 @@
   "bible.focusStudy.studyVerse": "Verset étudié",
   "bible.focusStudy.previousVerse": "Verset précédent",
   "bible.focusStudy.nextVerse": "Verset suivant",
+  "bible.readingMode.enter": "Mode lecture",
+  "bible.readingMode.exit": "Quitter le mode lecture",
   "bible.bookNextChapter.heading": "Chapitre suivant",
   "bible.bookNextChapter.headingBook": "Livre suivant",
   "bible.bookNextChapter.continue": "Continuer",

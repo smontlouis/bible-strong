@@ -80,6 +80,7 @@ import { getPassageMediaGalleryItems, getPassageMediaGallerySections } from './p
 import { createVersePositionLayoutProps } from './annotationLayoutLifecycle'
 import { useBookPages, type BookPageTurn } from './bookPages'
 import BookNextChapterCard, { type BookNextChapter } from './BookNextChapterCard'
+import BookPageMarks from './BookPageMarks'
 import {
   addDOMScrollListener,
   getDOMScrollHeight,
@@ -1977,6 +1978,19 @@ const LoadedBibleContent = ({
             />
           </ReturnToSelectedVerseButton>
         </Container>
+        {bookPages.containerStyle && (
+          <BookPageMarks
+            settings={settings}
+            geometry={bookPages.geometry}
+            spread={bookPages.spread}
+            pageCount={bookPages.pageCount}
+            title={`${
+              Number(verses[0]?.Livre) == 19
+                ? translations.chapterOpening.psalm
+                : translations.chapterOpening.bookName
+            } ${chapter}`}
+          />
+        )}
       </div>
       <svg
         style={{

@@ -1,0 +1,64 @@
+import type { RootStyles } from './BibleDOMWrapper'
+import { BOOK_GUTTER, type BookGeometry } from './bookPages'
+import { INTERFACE_FONT } from './interfaceFont'
+import { scaleFontSize } from './scaleFontSize'
+
+/**
+ * Reading mode, as in a printed book: the chapter's name above each page and the page's number
+ * under it. They stay put while the pages turn under them.
+ */
+export default function BookPageMarks({
+  settings,
+  geometry,
+  spread,
+  pageCount,
+  title,
+}: RootStyles & {
+  geometry: BookGeometry
+  spread: number
+  /** Pages of text in the chapter. */
+  pageCount: number
+  title: string
+}) {
+  const { colors, theme, fontSizeScale } = settings
+  const pages = [2 * spread + 1, 2 * spread + 2]
+  const mark = (index: number, edge: 'top' | 'bottom', text: string) => (
+    <div
+      key={`${edge}-${index}`}
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        [edge]: edge == 'top' ? 12 : 16,
+        left: geometry.paddingLeft + index * (geometry.columnWidth + BOOK_GUTTER),
+        width: geometry.columnWidth,
+        textAlign: 'center',
+        fontFamily: INTERFACE_FONT,
+        fontSize: scaleFontSize(13, fontSizeScale),
+        lineHeight: '18px',
+        color: colors[theme].tertiary,
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        pointerEvents: 'none',
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
+        zIndex: 1,
+      }}
+    >
+      {text}
+    </div>
+  )
+  return (
+    <>
+      {pages.map((page, index) =>
+        page <= pageCount
+          ? [
+              // A chapter's first page opens with its own title.
+              page > 1 ? mark(index, 'top', title) : null,
+              mark(index, 'bottom', String(page)),
+            ]
+          : null
+      )}
+    </>
+  )
+}

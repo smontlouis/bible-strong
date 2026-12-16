@@ -306,6 +306,8 @@
   "bible.focusStudy.studyVerse": "Studied verse",
   "bible.focusStudy.previousVerse": "Previous verse",
   "bible.focusStudy.nextVerse": "Next verse",
+  "bible.readingMode.enter": "Reading mode",
+  "bible.readingMode.exit": "Leave reading mode",
   "bible.bookNextChapter.heading": "Next chapter",
   "bible.bookNextChapter.headingBook": "Next book",
   "bible.bookNextChapter.continue": "Continue",

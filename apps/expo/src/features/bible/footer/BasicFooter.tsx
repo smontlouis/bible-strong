@@ -77,7 +77,8 @@ const BasicFooter = ({
   const fullScreenTranslateY = isFullScreenBible ? bottomOffset + FOOTER_HIDDEN_MARGIN : 0
   const playTranslateY = isFullScreenBible ? Math.max(0, bottomBarHeight - insets.bottom) : 0
 
-  if (isBibleOverlayOpen) return null
+  // Reading mode shows the pages alone: they turn by swiping.
+  if (isBibleOverlayOpen || bookPose) return null
 
   return (
     <Box

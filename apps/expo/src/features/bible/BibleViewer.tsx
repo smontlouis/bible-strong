@@ -20,6 +20,8 @@ import Box, {
   useLeftInsetToClear,
   useRightInsetToClear,
 } from '~common/ui/Box'
+import { useBookPose } from '~helpers/useBookPose'
+import ReadingModeExitButton from './ReadingModeExitButton'
 import Text from '~common/ui/Text'
 import BibleViewport from './BibleViewport'
 import BibleReaderShortcuts from './BibleReaderShortcuts'
@@ -1744,6 +1746,8 @@ const BibleViewer = ({
     },
   }
 
+  // Reading mode: the pages alone on screen, turned by swiping; a button in the corner leaves it.
+  const readingMode = useBookPose() && !isFormSheet
   // The chapter the page turn opens past the last spread, announced there in book reading.
   const nextChapter =
     !isIntroduction && !isContextFocused && canGoToNextPlanChapter(planPassage, planLocation)
@@ -1917,32 +1921,34 @@ const BibleViewer = ({
           onNextChapter={goToNextAvailableChapter}
           onSelect={verses => actions.selectAllVerses(verses, selectionVersion)}
         />
-        <BibleHeader
-          onNavigateToVerse={destination => {
-            // A plan keeps its passage: reaching another verse only opens the whole chapter.
-            if (isContextFocused && planPassage) actions.expandContext()
-            else if (isContextFocused) actions.clearFocusVerses()
-            actions.setSelectedVerse(destination)
-            setVerseNavigationRequest(request => request + 1)
-          }}
-          bibleAtom={bibleAtom}
-          onBibleParamsClick={bibleParamsModal.open}
-          isFormSheet={isFormSheet}
-          isInTab={isInTab}
-          annotationModeEnabled={annotationMode.enabled && !hidePersonalBibleData}
-          annotationSelection={
-            annotationMode.selection
-              ? {
-                  startVerseKey: annotationMode.selection.start.verseKey,
-                  endVerseKey: annotationMode.selection.end.verseKey,
-                }
-              : null
-          }
-          annotatedVersion={annotationMode.version}
-          hidePersonalBibleData={hidePersonalBibleData}
-          coverage={coverageData}
-          onOpenTextMode={(kind, column) => textModeSheetsRef.current?.open(kind, column)}
-        />
+        {!readingMode && (
+          <BibleHeader
+            onNavigateToVerse={destination => {
+              // A plan keeps its passage: reaching another verse only opens the whole chapter.
+              if (isContextFocused && planPassage) actions.expandContext()
+              else if (isContextFocused) actions.clearFocusVerses()
+              actions.setSelectedVerse(destination)
+              setVerseNavigationRequest(request => request + 1)
+            }}
+            bibleAtom={bibleAtom}
+            onBibleParamsClick={bibleParamsModal.open}
+            isFormSheet={isFormSheet}
+            isInTab={isInTab}
+            annotationModeEnabled={annotationMode.enabled && !hidePersonalBibleData}
+            annotationSelection={
+              annotationMode.selection
+                ? {
+                    startVerseKey: annotationMode.selection.start.verseKey,
+                    endVerseKey: annotationMode.selection.end.verseKey,
+                  }
+                : null
+            }
+            annotatedVersion={annotationMode.version}
+            hidePersonalBibleData={hidePersonalBibleData}
+            coverage={coverageData}
+            onOpenTextMode={(kind, column) => textModeSheetsRef.current?.open(kind, column)}
+          />
+        )}
         <BibleTextModeSheets bibleAtom={bibleAtom} ref={textModeSheetsRef} />
         {planPassage && !annotationMode.enabled ? (
           <PlanPassageBanner
@@ -2092,6 +2098,7 @@ const BibleViewer = ({
             </Box>
           </FooterInSheetProvider>
         )}
+        {readingMode && <ReadingModeExitButton />}
         <CreateEntityRelationModal
           ref={createRelationModal.getRef()}
           sourceEndpoint={createRelationSourceEndpoint}

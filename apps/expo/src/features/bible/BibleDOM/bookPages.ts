@@ -12,8 +12,10 @@ export type BookPageTurn = { direction: 'next' | 'previous'; id: number }
 /** Gutter between two columns: the fold runs down its middle. */
 export const BOOK_GUTTER = 56
 const BOOK_EDGE_MARGIN = 24
-/** Room kept under the text for the reader's footer (chapter arrows, audio) and the home bar. */
-export const BOOK_FOOTER_ROOM = 110
+/** Room kept under the text for the page number and the home bar (reading mode has no footer). */
+export const BOOK_FOOTER_ROOM = 52
+/** Room kept above the text for the running title (reading mode has no header). */
+export const BOOK_HEADER_ROOM = 38
 /** Room a selected or highlighted word may take past its column. */
 const BOOK_CLIP_SLACK = 8
 
@@ -62,7 +64,15 @@ export const countBookSpreads = (scrollWidth: number, geometry: BookGeometry) =>
  */
 const placeNextChapterCard = (container: HTMLElement, geometry: BookGeometry) => {
   const card = container.querySelector<HTMLElement>('[data-book-next-chapter]')
-  if (!card) return
+  const columns = () =>
+    Math.max(
+      1,
+      Math.round(
+        (container.scrollWidth - geometry.paddingLeft + BOOK_GUTTER) /
+          (geometry.columnWidth + BOOK_GUTTER)
+      )
+    )
+  if (!card) return columns()
   const style = getComputedStyle(container)
   const pageHeight =
     container.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
@@ -75,6 +85,7 @@ const placeNextChapterCard = (container: HTMLElement, geometry: BookGeometry) =>
       (geometry.columnWidth + BOOK_GUTTER)
   )
   if (column % 2 == 0) card.style.display = 'none'
+  return column % 2 == 0 ? columns() : columns() - 1
 }
 
 const LEAF_DURATION = 560
@@ -299,6 +310,8 @@ export const useBookPages = ({
   )
   const [spread, setSpread] = useState(0)
   const [spreadCount, setSpreadCount] = useState(1)
+  // Pages of text, the card announcing the next chapter left out
+  const [pageCount, setPageCount] = useState(1)
   const finishLeaf = useRef<(() => void) | undefined>(undefined)
   const opensAtEnd = useRef(false)
   const geometry = getBookGeometry(viewportWidth, creaseX ?? viewportWidth / 2)
@@ -331,7 +344,7 @@ export const useBookPages = ({
   const measure = useEffectEvent(() => {
     const element = containerRef.current
     if (!enabled || !element) return
-    placeNextChapterCard(element, geometry)
+    setPageCount(placeNextChapterCard(element, geometry))
     const count = countBookSpreads(element.scrollWidth, geometry)
     setSpreadCount(count)
     setSpread(current => (opensAtEnd.current ? count - 1 : Math.min(current, count - 1)))
@@ -345,7 +358,7 @@ export const useBookPages = ({
     // Only the chapter turned back to opens at its end, never one opened some other way after.
     opensAtEnd.current = turned?.direction == 'previous'
     const element = containerRef.current
-    if (enabled && element) placeNextChapterCard(element, geometry)
+    if (enabled && element) setPageCount(placeNextChapterCard(element, geometry))
     const count = enabled && element ? countBookSpreads(element.scrollWidth, geometry) : 1
     const opening = opensAtEnd.current ? count - 1 : 0
     setSpreadCount(count)
@@ -472,7 +485,15 @@ export const useBookPages = ({
   }, [enabled, turnId])
 
   if (!enabled)
-    return { surfaceStyle: undefined, containerStyle: undefined, spread, spreadCount, turnPage }
+    return {
+      surfaceStyle: undefined,
+      containerStyle: undefined,
+      spread,
+      spreadCount,
+      pageCount,
+      geometry,
+      turnPage,
+    }
 
   // The spreads either side would show in the wider margin: only the two pages on screen show.
   const clipLeft = Math.max(0, geometry.paddingLeft - BOOK_CLIP_SLACK)
@@ -489,11 +510,12 @@ export const useBookPages = ({
     margin: 0,
     paddingLeft: geometry.paddingLeft,
     paddingRight: geometry.paddingRight,
+    paddingTop: BOOK_HEADER_ROOM,
     paddingBottom: Math.max(BOOK_FOOTER_ROOM, footerRoom),
     columnCount: 2,
     columnGap: BOOK_GUTTER,
     columnFill: 'auto',
     transform: `translateX(${-spread * geometry.stride}px)`,
   }
-  return { surfaceStyle, containerStyle, spread, spreadCount, turnPage }
+  return { surfaceStyle, containerStyle, spread, spreadCount, pageCount, geometry, turnPage }
 }

@@ -1,13 +1,13 @@
 import WorkspaceKeyboardShortcuts from './WorkspaceKeyboardShortcuts'
 import { useTopBarArea } from '~helpers/useTopBarArea'
-import { useBookPose } from '~helpers/useBookPose'
+import { useBookPose, useReadingModeFollowsTheScreen } from '~helpers/useBookPose'
 import GlobalCommandPalette from './commandPalette/GlobalCommandPalette'
 import { finishPageTransition, navigateWithPageTransition } from '~navigation/pageTransition'
 import { usePathname, useRouter } from 'expo-router'
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { useAtom, useSetAtom } from 'jotai'
-import { Platform, useWindowDimensions } from 'react-native'
+import { Platform, StatusBar, useWindowDimensions } from 'react-native'
 import { cubicBezier, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -109,7 +109,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const setSidebarDocked = useSetAtom(workspaceSidebarDockedAtom)
   // Too narrow for the sidebar beside the page (an iPhone Duo or a small iPad in portrait), it
   // opens over the page, as on the web, instead of squeezing it.
-  // Held like a book, the page takes the whole screen: the sidebar folds away and opens over it.
+  // In reading mode the page takes the whole screen: the sidebar folds away, its button too.
+  useReadingModeFollowsTheScreen()
   const bookPose = useBookPose()
   const overlayMode = !panel.sidebarDocked || bookPose
   useLayoutEffect(() => {
@@ -252,7 +253,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         }
       >
         {/* Page headers leave this button's room, so it never moves their content. */}
-        {isWide && (
+        {/* Reading mode shows the pages alone, without the status bar. */}
+        <StatusBar hidden={bookPose} animated showHideTransition="fade" />
+        {isWide && !bookPose && (
           <Box
             className="absolute z-20 bg-transparent"
             // On the row page headers raise beside an iPhone Duo's status bar (useTopBarArea).
