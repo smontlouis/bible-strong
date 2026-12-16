@@ -1703,7 +1703,9 @@ export default function BookIntroductionPage({
     const right = {
       width: spread.columnWidth,
       padding: `${spread.paddingTop}px ${BLEED}px ${spread.paddingBottom}px`,
-      '--header-height': '0px',
+      // A sticky head holds inside the scroller's padding: it goes back up by as much to reach
+      // the screen's top.
+      '--header-height': `${-spread.paddingTop}px`,
     } as React.CSSProperties
     return (
       <Page
