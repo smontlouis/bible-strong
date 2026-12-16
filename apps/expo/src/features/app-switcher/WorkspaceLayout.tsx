@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { useAtom, useSetAtom } from 'jotai'
 import { Platform, useWindowDimensions } from 'react-native'
 import { SystemBars } from 'react-native-edge-to-edge'
+import { setStatusBarHidden } from '../../../modules/bible-strong-status-bar'
 import { cubicBezier, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -113,10 +114,14 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // In reading mode the page takes the whole screen: the sidebar folds away, its button too.
   useReadingModeFollowsTheScreen()
   const bookPose = useBookPose()
-  // Reading mode shows the pages alone, without the status bar. On iOS the native stack hides
-  // it (FullAppRuntime): an app built on UIScene ignores SystemBars there.
+  // Reading mode shows the pages alone, without the status bar. On iOS through the app's root
+  // view controller (modules/bible-strong-status-bar): an app built on UIScene ignores SystemBars.
   useEffect(() => {
-    if (!bookPose || Platform.OS !== 'android') return
+    if (!bookPose || Platform.OS === 'web') return
+    if (Platform.OS === 'ios') {
+      setStatusBarHidden(true)
+      return () => setStatusBarHidden(false)
+    }
     const bars = SystemBars.pushStackEntry({ hidden: { statusBar: true } })
     return () => SystemBars.popStackEntry(bars)
   }, [bookPose])

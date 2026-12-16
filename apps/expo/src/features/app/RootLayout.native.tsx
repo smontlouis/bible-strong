@@ -37,6 +37,7 @@ import { applyPreferredColorScheme } from '~redux/themeAppearanceMiddleware'
 import getTheme, { baseTheme, Theme } from '~themes/index'
 import { isPlaygroundEnabled } from '~helpers/runtimeConfig'
 import { statusBarStyleForTheme } from '~navigation/statusBarOptions'
+import { setStatusBarStyle } from '../../../modules/bible-strong-status-bar'
 import i18n, { setI18n } from '../../../i18n'
 // installReduxDevToolsPolyfill()
 
@@ -186,8 +187,8 @@ const useAppLoad = () => {
   }
 }
 
-// Status bar style changer, Android only: on iOS the native stack sets the style per screen
-// (FullAppRuntime), as an app built on UIScene ignores SystemBars there.
+// Status bar style changer. On iOS through the app's root view controller
+// (modules/bible-strong-status-bar): an app built on UIScene ignores SystemBars there.
 const changeStatusBarStyle = (currentTheme: CurrentTheme) =>
   SystemBars.pushStackEntry({ style: statusBarStyleForTheme(currentTheme) })
 
@@ -201,7 +202,10 @@ function InnerApp() {
   const currentTheme = isPlaygroundEnabled ? 'default' : selectedTheme
 
   useEffect(() => {
-    if (Platform.OS !== 'android') return
+    if (Platform.OS === 'ios') {
+      setStatusBarStyle(statusBarStyleForTheme(currentTheme))
+      return
+    }
     const entry = changeStatusBarStyle(currentTheme)
     return () => SystemBars.popStackEntry(entry)
   }, [currentTheme])

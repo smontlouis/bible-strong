@@ -296,6 +296,7 @@
       "^expo/virtual/env$": "<rootDir>/test/jestExpoEnvMock.js",
       "^expo-hinge$": "<rootDir>/test/jestExpoHingeMock.js",
       "/modules/bible-strong-archive$": "<rootDir>/test/jestBibleStrongArchiveMock.js",
+      "/modules/bible-strong-status-bar$": "<rootDir>/test/jestBibleStrongStatusBarMock.js",
       "(^\\.|/helpers)/analytics$": "<rootDir>/test/jestAnalyticsMock.js"
     },
     "transformIgnorePatterns": [
