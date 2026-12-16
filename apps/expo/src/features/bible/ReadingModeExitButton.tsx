@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import { floatingShadow } from '~common/ui/surfaces'
-import { readingModeAtom } from '~state/app'
+import { readingModeAtom } from '~state/readingMode'
 
 const SIZE = 44
 

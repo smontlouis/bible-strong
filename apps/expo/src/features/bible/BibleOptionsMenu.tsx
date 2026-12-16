@@ -3,7 +3,7 @@ import { useRef, type ComponentProps } from 'react'
 import { useSetAtom } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
 import { useReadingModeAvailable } from '~helpers/useBookPose'
-import { readingModeAtom } from '~state/app'
+import { readingModeAtom } from '~state/readingMode'
 import ContextualSheet from '~common/ContextualPanel/ContextualSheet'
 import { SheetHeader, type SheetRef } from '~common/sheet'
 import InlineCommentarySettings, {

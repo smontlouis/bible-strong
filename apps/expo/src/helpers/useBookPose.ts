@@ -2,7 +2,7 @@ import { useAtom, useAtomValue } from 'jotai/react'
 import { useEffect, useRef } from 'react'
 import { useHinge, type HingeStatus } from 'expo-hinge'
 import { Platform, useWindowDimensions } from 'react-native'
-import { readingModeAtom } from '~state/app'
+import { readingModeAtom } from '~state/readingMode'
 
 /**
  * A foldable half open and held like a book: the hinge runs down the middle of a landscape
