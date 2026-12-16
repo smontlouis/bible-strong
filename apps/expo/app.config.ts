@@ -11,6 +11,13 @@ const APP_VERSION = app.version
 const [majorVersion, minorVersion] = APP_VERSION.split('.')
 const RUNTIME_VERSION = `${majorVersion}.${minorVersion}`
 
+// The update channel. EAS's build loads .env.production whatever the profile, so a development
+// client would otherwise get the production channel and the certificate, and then refuse
+// Metro's unsigned manifest.
+const updatesChannel = process.env.EAS_BUILD_PROFILE?.startsWith('development')
+  ? undefined
+  : process.env.EAS_BUILD_CHANNEL
+
 // Icon fonts built into the Android app. Loaded at run time, a font file an update copied can
 // be empty on disk, and every icon of that family stays blank. Each family is named as
 // @expo/vector-icons checks it with Font.isLoaded, so the icons never load it again. The plugin
@@ -250,7 +257,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     checkAutomatically: 'NEVER',
     // Only builds with a channel (staging, production) receive updates. A development client
     // with the certificate would also demand a signed manifest from Metro.
-    ...(process.env.EAS_BUILD_CHANNEL && {
+    ...(updatesChannel && {
       codeSigningCertificate: './certs/certificate.pem',
       codeSigningMetadata: {
         keyid: 'main',
@@ -258,7 +265,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     }),
     requestHeaders: {
-      'expo-channel-name': process.env.EAS_BUILD_CHANNEL,
+      'expo-channel-name': updatesChannel,
     },
   },
   experiments: {
