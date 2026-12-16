@@ -6,6 +6,7 @@ This directory is the repo-level reference set for agents and humans working on 
 
 - [Bible Strong Brand Guidelines](charte-graphique.md): shared visual identity and illustration styles.
 - [Bible Strong Illustrated Worlds](design/illustrations.md): `bible-strong-univers-v1`, visual references, drawing rules, color families, and reusable generation prompts.
+- [Bible Strong Musical Theme](design/musical-theme.md): Strobi's motif, the five notes that stand for the brand in videos and sound.
 
 ## Start Here
 
