@@ -2,6 +2,8 @@
 
 These guidelines document the visual identity shared by the Bible Strong public site and application. This document formalizes existing illustrations. Colours, typography, the logo and components of the public site, the videos and the share cards are specified in the [design system](../design-system/README.md).
 
+The mascot, Strobi, has his own page: [Strobi](design/strobi.md) (reference file, animation by target, rules). The brand's sound is the [musical theme](design/musical-theme.md).
+
 ## Illustration Styles
 
 | Style                                                                | Reusable identifier       | Usage                                                      | Reference                                              |
