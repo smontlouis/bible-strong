@@ -171,6 +171,14 @@ const GlobalStyles = createGlobalStyles`
     -webkit-column-break-inside: avoid;
   }
 
+  /* Book reading lays every verse out at once: a verse skipped until seen (content-visibility)
+     counts its placeholder height, so the pages grew as they were read and a fresh copy of them,
+     for the turning leaf, showed other verses than the page underneath. */
+  .bible-book-pages [id^='verset-'] {
+    content-visibility: visible;
+    contain-intrinsic-size: none;
+  }
+
   .bible-book-pages h1,
   .bible-book-pages h2,
   .bible-book-pages h3 {
