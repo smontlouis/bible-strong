@@ -65,6 +65,8 @@ export const countBookSpreads = (scrollWidth: number, geometry: BookGeometry) =>
 const LEAF_DURATION = 560
 const LEAF_PERSPECTIVE = 1800
 const LEAF_SHADE = 0.28
+/** How long a still spread waits for the next chapter before giving up on the leaf. */
+const CHAPTER_TURN_TIMEOUT = 2500
 
 type LeafOptions = {
   surface: HTMLElement
@@ -75,7 +77,13 @@ type LeafOptions = {
   creaseX: number
   width: number
   pageColor: string
+  /** The way the leaf turns, when the spreads alone don't say it (from one chapter to the next). */
+  forward?: boolean
+  /** A still copy of the chapter turned from, when the page underneath already shows the next. */
+  previous?: HTMLElement
 }
+
+type FaceOptions = Pick<LeafOptions, 'geometry' | 'creaseX' | 'width' | 'pageColor'>
 
 /**
  * A copied picture has no size until it decodes again, which would pull the text up and lay out
@@ -94,6 +102,78 @@ const keepMediaSizes = (source: HTMLElement, copy: HTMLElement) => {
   })
 }
 
+/** A still copy of the text as the page lays it out now. */
+const copyText = (container: HTMLElement) => {
+  const copy = container.cloneNode(true) as HTMLElement
+  keepMediaSizes(container, copy)
+  copy.style.transition = 'none'
+  copy.style.animation = 'none'
+  return copy
+}
+
+/** One half of a spread (or both), on the page's ground, from a still copy of the text. */
+const makeFace = (
+  text: HTMLElement,
+  spread: number,
+  side: 'left' | 'right' | 'both',
+  { geometry, creaseX, width, pageColor }: FaceOptions
+) => {
+  const clipLeft = Math.max(0, geometry.paddingLeft - BOOK_CLIP_SLACK)
+  const clipRight = Math.max(0, geometry.paddingRight - BOOK_CLIP_SLACK)
+  const element = document.createElement('div')
+  element.setAttribute('aria-hidden', 'true')
+  Object.assign(element.style, {
+    position: 'absolute',
+    inset: '0',
+    overflow: 'hidden',
+    pointerEvents: 'none',
+    background: pageColor,
+    backfaceVisibility: 'hidden',
+    webkitBackfaceVisibility: 'hidden',
+    clipPath:
+      side == 'left'
+        ? `inset(0 ${width - creaseX}px 0 ${clipLeft}px)`
+        : side == 'right'
+          ? `inset(0 ${clipRight}px 0 ${creaseX}px)`
+          : `inset(0 ${clipRight}px 0 ${clipLeft}px)`,
+  })
+  const copy = text.cloneNode(true) as HTMLElement
+  copy.style.transform = `translateX(${-spread * geometry.stride}px)`
+  element.appendChild(copy)
+  // The light on the leaf: darker by the fold as it lifts.
+  const shade = document.createElement('div')
+  Object.assign(shade.style, {
+    position: 'absolute',
+    inset: '0',
+    opacity: '0',
+    // Darkest along the fold, where the paper bends.
+    background:
+      side == 'left'
+        ? `linear-gradient(to right, rgba(0,0,0,0) ${creaseX * 0.4}px, rgba(0,0,0,0.9) ${creaseX}px)`
+        : `linear-gradient(to right, rgba(0,0,0,0.9) ${creaseX}px, rgba(0,0,0,0) ${creaseX + (width - creaseX) * 0.6}px)`,
+  })
+  element.appendChild(shade)
+  return { element, shade }
+}
+
+/**
+ * Keeps the spread on screen still while the next chapter loads under it: returns the still copy
+ * of the chapter, for the leaf that turns once the next one is laid out, and the call that lifts
+ * the hold.
+ */
+export const holdSpread = ({
+  surface,
+  container,
+  spread,
+  ...options
+}: FaceOptions & { surface: HTMLElement; container: HTMLElement; spread: number }) => {
+  const text = copyText(container)
+  const hold = makeFace(text, spread, 'both', options)
+  hold.element.style.zIndex = '4'
+  surface.append(hold.element)
+  return { text, release: () => hold.element.remove() }
+}
+
 /**
  * Turns a leaf of the book over the fold. The page underneath already shows the spread turned to;
  * a still copy of the text (cloned, not captured: a page cannot picture itself quickly) gives the
@@ -104,59 +184,21 @@ export const turnLeaf = ({
   container,
   from,
   to,
-  geometry,
-  creaseX,
-  width,
-  pageColor,
+  forward = to > from,
+  previous,
+  ...options
 }: LeafOptions) => {
-  const forward = to > from
-  const clipLeft = Math.max(0, geometry.paddingLeft - BOOK_CLIP_SLACK)
-  const clipRight = Math.max(0, geometry.paddingRight - BOOK_CLIP_SLACK)
-  const origin = `${creaseX}px 50%`
-
-  const face = (spread: number, side: 'left' | 'right') => {
-    const element = document.createElement('div')
-    element.setAttribute('aria-hidden', 'true')
-    Object.assign(element.style, {
-      position: 'absolute',
-      inset: '0',
-      overflow: 'hidden',
-      pointerEvents: 'none',
-      background: pageColor,
-      backfaceVisibility: 'hidden',
-      webkitBackfaceVisibility: 'hidden',
-      clipPath:
-        side == 'left'
-          ? `inset(0 ${width - creaseX}px 0 ${clipLeft}px)`
-          : `inset(0 ${clipRight}px 0 ${creaseX}px)`,
-    })
-    const copy = container.cloneNode(true) as HTMLElement
-    keepMediaSizes(container, copy)
-    copy.style.transition = 'none'
-    copy.style.animation = 'none'
-    copy.style.transform = `translateX(${-spread * geometry.stride}px)`
-    element.appendChild(copy)
-    // The light on the leaf: darker by the fold as it lifts.
-    const shade = document.createElement('div')
-    Object.assign(shade.style, {
-      position: 'absolute',
-      inset: '0',
-      opacity: '0',
-      // Darkest along the fold, where the paper bends.
-      background:
-        side == 'left'
-          ? `linear-gradient(to right, rgba(0,0,0,0) ${creaseX * 0.4}px, rgba(0,0,0,0.9) ${creaseX}px)`
-          : `linear-gradient(to right, rgba(0,0,0,0.9) ${creaseX}px, rgba(0,0,0,0) ${creaseX + (width - creaseX) * 0.6}px)`,
-    })
-    element.appendChild(shade)
-    return { element, shade }
-  }
+  const origin = `${options.creaseX}px 50%`
+  const current = copyText(container)
+  const before = previous ?? current
+  const face = (text: HTMLElement, spread: number, side: 'left' | 'right') =>
+    makeFace(text, spread, side, options)
 
   // The half the leaf leaves from shows the old spread until the leaf comes down over it.
-  const cover = face(from, forward ? 'left' : 'right')
+  const cover = face(before, from, forward ? 'left' : 'right')
   cover.element.style.zIndex = '2'
-  const front = face(from, forward ? 'right' : 'left')
-  const back = face(to, forward ? 'left' : 'right')
+  const front = face(before, from, forward ? 'right' : 'left')
+  const back = face(current, to, forward ? 'left' : 'right')
   back.element.style.transformOrigin = origin
   back.element.style.transform = 'rotateY(180deg)'
 
@@ -227,8 +269,11 @@ export const useBookPages = ({
   contentKey: string
   /** Changes with anything that moves the text (verses, font, size): the spreads are counted again. */
   layoutKey: string
-  /** Past the first or the last spread: the reader turns to the adjacent chapter. */
-  onEdge: (direction: BookPageTurn['direction']) => void
+  /**
+   * Past the first or the last spread: the reader turns to the adjacent chapter. Resolves whether
+   * it did.
+   */
+  onEdge: (direction: BookPageTurn['direction']) => Promise<boolean>
   /** Room under the text when the audio player floats there (at least the footer's). */
   footerRoom?: number
   /** The page's ground, under the leaf's copies of the text. */
@@ -239,6 +284,7 @@ export const useBookPages = ({
   )
   const [spread, setSpread] = useState(0)
   const [spreadCount, setSpreadCount] = useState(1)
+  const finishLeaf = useRef<(() => void) | undefined>(undefined)
   const opensAtEnd = useRef(false)
   const geometry = getBookGeometry(viewportWidth, creaseX ?? viewportWidth / 2)
 
@@ -250,12 +296,21 @@ export const useBookPages = ({
     return () => window.removeEventListener('resize', update)
   }, [enabled])
 
-  // A new chapter opens on its first spread, or on its last when the reader turned back to it.
-  useLayoutEffect(() => {
-    opensAtEnd.current = Boolean(window.bookOpensAtEnd)
-    window.bookOpensAtEnd = false
-    setSpread(0)
-  }, [contentKey])
+  // A leaf turning to another chapter waits, over a still copy of the spread, for it to lay out.
+  const chapterTurn = useRef<
+    | {
+        direction: BookPageTurn['direction']
+        from: number
+        text: HTMLElement
+        release: () => void
+        contentKey: string
+      }
+    | undefined
+  >(undefined)
+  const dropChapterTurn = () => {
+    chapterTurn.current?.release()
+    chapterTurn.current = undefined
+  }
 
   const measure = useEffectEvent(() => {
     const element = containerRef.current
@@ -264,6 +319,47 @@ export const useBookPages = ({
     setSpreadCount(count)
     setSpread(current => (opensAtEnd.current ? count - 1 : Math.min(current, count - 1)))
   })
+
+  // A new chapter opens on its first spread, or on its last when the reader turned back to it,
+  // placed before it shows; a leaf turned from the chapter before comes over it.
+  const openChapter = useEffectEvent(() => {
+    opensAtEnd.current = Boolean(window.bookOpensAtEnd)
+    window.bookOpensAtEnd = false
+    const element = containerRef.current
+    const count = enabled && element ? countBookSpreads(element.scrollWidth, geometry) : 1
+    const opening = opensAtEnd.current ? count - 1 : 0
+    setSpreadCount(count)
+    setSpread(opening)
+    const pending = chapterTurn.current
+    if (!pending || pending.contentKey == contentKey) return
+    chapterTurn.current = undefined
+    const surface = surfaceRef.current
+    if (enabled && surface && element) {
+      finishLeaf.current?.()
+      finishLeaf.current = turnLeaf({
+        surface,
+        container: element,
+        from: pending.from,
+        to: opening,
+        forward: pending.direction == 'next',
+        previous: pending.text,
+        geometry,
+        creaseX: creaseX ?? viewportWidth / 2,
+        width: viewportWidth,
+        pageColor,
+      })
+    }
+    pending.release()
+  })
+  useLayoutEffect(() => {
+    openChapter()
+  }, [contentKey])
+
+  useEffect(() => {
+    if (!enabled) dropChapterTurn()
+    return () => dropChapterTurn()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled])
 
   useEffect(() => {
     if (!enabled) return
@@ -281,7 +377,6 @@ export const useBookPages = ({
     }
   }, [enabled, contentKey, layoutKey, viewportWidth, creaseX, footerRoom])
 
-  const finishLeaf = useRef<(() => void) | undefined>(undefined)
   const goToSpread = (to: number) => {
     finishLeaf.current?.()
     finishLeaf.current = undefined
@@ -304,13 +399,47 @@ export const useBookPages = ({
     setSpread(to)
   }
 
+  const turnChapter = (direction: BookPageTurn['direction']) => {
+    // A turn already waiting for its chapter: the reader is on its way there.
+    if (chapterTurn.current) return
+    const surface = surfaceRef.current
+    const container = containerRef.current
+    const reducesMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (surface && container && !reducesMotion) {
+      finishLeaf.current?.()
+      finishLeaf.current = undefined
+      const hold = holdSpread({
+        surface,
+        container,
+        spread,
+        geometry,
+        creaseX: creaseX ?? viewportWidth / 2,
+        width: viewportWidth,
+        pageColor,
+      })
+      const pending = { direction, from: spread, contentKey, ...hold }
+      chapterTurn.current = pending
+      // A chapter that doesn't come (refused, or too slow) leaves the page as it is.
+      const giveUp = () => {
+        if (chapterTurn.current != pending) return
+        dropChapterTurn()
+      }
+      setTimeout(giveUp, CHAPTER_TURN_TIMEOUT)
+      void onEdge(direction).then(opened => {
+        if (!opened) giveUp()
+      }, giveUp)
+      return
+    }
+    void onEdge(direction)
+  }
+
   const turnPage = (direction: BookPageTurn['direction']) => {
     opensAtEnd.current = false
     if (direction == 'next') {
       if (spread < spreadCount - 1) goToSpread(spread + 1)
-      else onEdge('next')
+      else turnChapter('next')
     } else if (spread > 0) goToSpread(spread - 1)
-    else onEdge('previous')
+    else turnChapter('previous')
   }
   const turn = useEffectEvent(turnPage)
 

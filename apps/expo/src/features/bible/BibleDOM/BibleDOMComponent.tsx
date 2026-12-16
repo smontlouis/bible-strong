@@ -801,10 +801,11 @@ const LoadedBibleContent = ({
     onEdge: direction => {
       // The chapter before opens on its last spread.
       if (direction == 'previous') window.bookOpensAtEnd = true
-      void sendReaderIntent({
+      return sendReaderIntent({
         kind: direction == 'next' ? 'next-chapter' : 'previous-chapter',
       }).then(outcome => {
         if (outcome.status != 'done') window.bookOpensAtEnd = false
+        return outcome.status == 'done'
       })
     },
   })
