@@ -1664,7 +1664,11 @@ const LoadedBibleContent = ({
     return (
       <TranslationsProvider translations={translations}>
         <GlobalStyles />
-        <div ref={readerSurfaceRef} style={{ width: '100%', ...bookPages.surfaceStyle }}>
+        <div
+          ref={readerSurfaceRef}
+          // One spread only: nothing either side to hide, and the painting runs to the screen's edge.
+          style={{ width: '100%', ...bookPages.surfaceStyle, clipPath: undefined }}
+        >
           <Container
             ref={containerRef}
             style={
