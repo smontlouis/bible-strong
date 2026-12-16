@@ -284,6 +284,7 @@ export const useBookPages = ({
   layoutKey,
   onEdge,
   footerRoom = BOOK_FOOTER_ROOM,
+  topInset = 0,
   pageColor,
 }: {
   enabled: boolean
@@ -302,6 +303,8 @@ export const useBookPages = ({
   onEdge: (direction: BookPageTurn['direction']) => Promise<boolean>
   /** Room under the text when the audio player floats there (at least the footer's). */
   footerRoom?: number
+  /** The status bar over the page's top, while iOS keeps it shown. */
+  topInset?: number
   /** The page's ground, under the leaf's copies of the text. */
   pageColor: string
 }) => {
@@ -433,7 +436,7 @@ export const useBookPages = ({
       cancelAnimationFrame(frame)
       clearTimeout(late)
     }
-  }, [enabled, contentKey, layoutKey, viewportWidth, creaseX, footerRoom])
+  }, [enabled, contentKey, layoutKey, viewportWidth, creaseX, footerRoom, topInset])
 
   const goToSpread = (to: number) => {
     finishLeaf.current?.()
@@ -520,6 +523,7 @@ export const useBookPages = ({
       geometry,
       turnPage,
       openAtVerse,
+      topInset,
     }
 
   // The spreads either side would show in the wider margin: only the two pages on screen show.
@@ -537,7 +541,7 @@ export const useBookPages = ({
     margin: 0,
     paddingLeft: geometry.paddingLeft,
     paddingRight: geometry.paddingRight,
-    paddingTop: BOOK_HEADER_ROOM,
+    paddingTop: BOOK_HEADER_ROOM + topInset,
     paddingBottom: Math.max(BOOK_FOOTER_ROOM, footerRoom),
     columnCount: 2,
     columnGap: BOOK_GUTTER,
@@ -553,5 +557,6 @@ export const useBookPages = ({
     geometry,
     turnPage,
     openAtVerse,
+    topInset,
   }
 }

@@ -815,6 +815,8 @@ export const BibleDOMWrapper = ({
         bookMode={bookMode}
         bookCreaseX={bookMode ? bookCreaseX : undefined}
         bookFooterRoom={bookMode ? bookFooterRoom : undefined}
+        // iOS keeps the status bar shown for now (an app in scenes cannot hide it from JavaScript).
+        bookTopInset={bookMode ? TOP_INSET : undefined}
         bookNextChapter={
           bookMode && nextChapter
             ? {

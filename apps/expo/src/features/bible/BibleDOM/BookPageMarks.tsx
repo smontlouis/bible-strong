@@ -13,12 +13,14 @@ export default function BookPageMarks({
   spread,
   pageCount,
   title,
+  topInset,
 }: RootStyles & {
   geometry: BookGeometry
   spread: number
   /** Pages of text in the chapter. */
   pageCount: number
   title: string
+  topInset: number
 }) {
   const { colors, theme, fontSizeScale } = settings
   const pages = [2 * spread + 1, 2 * spread + 2]
@@ -28,7 +30,7 @@ export default function BookPageMarks({
       aria-hidden="true"
       style={{
         position: 'absolute',
-        [edge]: edge == 'top' ? 12 : 16,
+        [edge]: edge == 'top' ? 12 + topInset : 16,
         left: geometry.paddingLeft + index * (geometry.columnWidth + BOOK_GUTTER),
         width: geometry.columnWidth,
         textAlign: 'center',

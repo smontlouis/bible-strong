@@ -298,6 +298,8 @@ type Props = Pick<
   bookPageTurn?: BookPageTurn
   /** Room under the text, from the page's bottom edge, when the audio player floats there. */
   bookFooterRoom?: number
+  /** The status bar over the page's top in reading mode. */
+  bookTopInset?: number
   /** The chapter that follows, announced on an empty last page (book mode). */
   bookNextChapter?: BookNextChapter
 }
@@ -780,6 +782,7 @@ const LoadedBibleContent = ({
   bookCreaseX,
   bookPageTurn,
   bookFooterRoom,
+  bookTopInset,
   bookNextChapter,
 }: Props) => {
   // Ref for highlight layer
@@ -801,6 +804,7 @@ const LoadedBibleContent = ({
     creaseX: bookCreaseX,
     pageTurn: bookPageTurn,
     footerRoom: bookFooterRoom,
+    topInset: bookTopInset,
     pageColor: settings.colors[settings.theme].reverse,
     contentKey: `${version}:${verses[0]?.Livre}:${verses[0]?.Chapitre}`,
     layoutKey: `${verses.length}:${JSON.stringify(textSettings)}`,
@@ -1992,6 +1996,7 @@ const LoadedBibleContent = ({
             geometry={bookPages.geometry}
             spread={bookPages.spread}
             pageCount={bookPages.pageCount}
+            topInset={bookPages.topInset}
             title={`${
               Number(verses[0]?.Livre) == 19
                 ? translations.chapterOpening.psalm
