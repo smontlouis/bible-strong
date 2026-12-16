@@ -192,7 +192,13 @@ function Opening({ settings, view }: RootStyles & { view: ReadyView }) {
   const send = useReaderIntent()
   const hero = view.hero
   return (
-    <header style={{ position: 'relative', margin: `0 -${BLEED}px` }}>
+    <header
+      style={{
+        position: 'relative',
+        // On the reading mode spread, the painting runs to the screen's edge and to the fold.
+        margin: `0 calc(-1 * var(--bleed-right, ${BLEED}px)) 0 calc(-1 * var(--bleed-left, ${BLEED}px))`,
+      }}
+    >
       {hero?.picture ? (
         <div style={{ position: 'relative' }}>
           <Picture
@@ -1682,11 +1688,24 @@ export default function BookIntroductionPage({
   )
 
   if (spread) {
-    // Each page keeps the reader's 15 px inside it: the painting still runs to the page's edges.
-    const page = {
+    const half = spread.gutter / 2
+    // The left-hand page runs from the screen's edge to the fold, its painting at the top: the
+    // text keeps the column of the chapters' pages.
+    const left = {
+      width: spread.paddingLeft + spread.columnWidth + half,
+      padding: `0 ${half + BLEED}px ${spread.paddingBottom}px ${spread.paddingLeft + BLEED}px`,
+      '--bleed-left': `${spread.paddingLeft + BLEED}px`,
+      '--bleed-right': `${half + BLEED}px`,
+    } as React.CSSProperties
+    // The right-hand page scrolls between the room kept for the running title and the page
+    // number: what scrolls never shows above the timeline's head, held at its top.
+    const right = {
       width: spread.columnWidth,
-      padding: `${spread.paddingTop}px ${BLEED}px ${spread.paddingBottom}px`,
-    }
+      height: `calc(100% - ${spread.paddingTop + spread.paddingBottom}px)`,
+      marginTop: spread.paddingTop,
+      padding: `0 ${BLEED}px 24px`,
+      '--header-height': '0px',
+    } as React.CSSProperties
     return (
       <Page
         ref={pageRef as React.Ref<HTMLElement>}
@@ -1694,19 +1713,18 @@ export default function BookIntroductionPage({
         data-book-introduction-spread
         style={{
           flexDirection: 'row',
-          gap: spread.gutter,
+          gap: half,
           height: '100%',
           paddingBottom: 0,
-          paddingLeft: spread.paddingLeft,
           boxSizing: 'border-box',
         }}
       >
-        <SpreadPage style={page}>
+        <SpreadPage style={left}>
           <Opening settings={settings} view={view} />
           {lead}
           {essentials}
         </SpreadPage>
-        <SpreadPage style={page}>{rest}</SpreadPage>
+        <SpreadPage style={right}>{rest}</SpreadPage>
       </Page>
     )
   }
