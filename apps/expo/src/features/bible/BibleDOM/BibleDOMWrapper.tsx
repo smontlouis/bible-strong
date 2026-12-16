@@ -826,7 +826,11 @@ export const BibleDOMWrapper = ({
                         ? translateForReading('Psaume', version)
                         : getReadingBookName(nextChapter.book, version)
                     } ${nextChapter.chapter}`,
-                heading: t('bible.bookNextChapter.heading'),
+                heading: t(
+                  nextChapter.bookIntro
+                    ? 'bible.bookNextChapter.headingBook'
+                    : 'bible.bookNextChapter.heading'
+                ),
                 action: t('bible.bookNextChapter.continue'),
               }
             : undefined
