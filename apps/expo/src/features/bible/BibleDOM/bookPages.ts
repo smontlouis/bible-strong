@@ -349,14 +349,31 @@ export const useBookPages = ({
     chapterTurn.current = undefined
   }
 
+  // The verse to open at, entering reading mode: placed by every measure until the pages settle.
+  const openAt = useRef<string | undefined>(undefined)
   const measure = useEffectEvent(() => {
     const element = containerRef.current
     if (!enabled || !element) return
     setPageCount(placeNextChapterCard(element, geometry))
     const count = countBookSpreads(element.scrollWidth, geometry)
     setSpreadCount(count)
+    const verse = openAt.current ? document.getElementById(openAt.current) : null
+    if (verse) {
+      const column = Math.round(
+        (verse.getBoundingClientRect().left -
+          element.getBoundingClientRect().left -
+          geometry.paddingLeft) /
+          (geometry.columnWidth + BOOK_GUTTER)
+      )
+      setSpread(Math.min(count - 1, Math.max(0, Math.floor(column / 2))))
+      return
+    }
     setSpread(current => (opensAtEnd.current ? count - 1 : Math.min(current, count - 1)))
   })
+  const openAtVerse = (verseId: string) => {
+    openAt.current = verseId
+    measure()
+  }
 
   // A new chapter opens on its first spread, or on its last when the reader turned back to it,
   // placed before it shows; a leaf turned from the chapter before comes over it.
@@ -410,6 +427,7 @@ export const useBookPages = ({
     const late = setTimeout(() => {
       measure()
       opensAtEnd.current = false
+      openAt.current = undefined
     }, 600)
     return () => {
       cancelAnimationFrame(frame)
@@ -501,7 +519,7 @@ export const useBookPages = ({
       pageCount,
       geometry,
       turnPage,
-      showSpread: setSpread,
+      openAtVerse,
     }
 
   // The spreads either side would show in the wider margin: only the two pages on screen show.
@@ -534,6 +552,6 @@ export const useBookPages = ({
     pageCount,
     geometry,
     turnPage,
-    showSpread: setSpread,
+    openAtVerse,
   }
 }

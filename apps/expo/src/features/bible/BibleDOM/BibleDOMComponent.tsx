@@ -1820,7 +1820,7 @@ const LoadedBibleContent = ({
                 geometry={bookPages.geometry}
                 readingLine={headerHeight}
                 containerRef={containerRef}
-                onSpread={bookPages.showSpread}
+                onOpenAt={bookPages.openAtVerse}
               />
               <ReadingPositionKeeper
                 verses={verses}

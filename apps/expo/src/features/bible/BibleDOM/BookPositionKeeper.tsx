@@ -9,8 +9,8 @@ type BookPositionKeeperProps = {
   geometry: BookGeometry
   readingLine: number
   containerRef: RefObject<HTMLElement | null>
-  /** Opens the spread that holds a verse, when the pages come. */
-  onSpread: (spread: number) => void
+  /** Opens the spread that holds this verse (its element id), once the pages are laid out. */
+  onOpenAt: (verseId: string) => void
 }
 
 const getRenderedVerses = () => [...document.querySelectorAll<HTMLElement>('[id^="verset-"]')]
@@ -41,7 +41,7 @@ export default class BookPositionKeeper extends Component<BookPositionKeeperProp
   }
 
   componentDidUpdate(previous: BookPositionKeeperProps) {
-    const { bookMode, geometry, readingLine, containerRef, onSpread } = this.props
+    const { bookMode, readingLine, containerRef, onOpenAt } = this.props
     if (previous.bookMode === bookMode) return
     const container = containerRef.current
     // The pages stand at the top of the page: nothing scrolls in reading mode.
@@ -51,13 +51,8 @@ export default class BookPositionKeeper extends Component<BookPositionKeeperProp
     this.kept = null
     if (!element || !container) return
     if (bookMode) {
-      const column = Math.round(
-        (element.getBoundingClientRect().left -
-          container.getBoundingClientRect().left -
-          geometry.paddingLeft) /
-          (geometry.columnWidth + BOOK_GUTTER)
-      )
-      onSpread(Math.max(0, Math.floor(column / 2)))
+      // The page may still change width as reading mode starts: the pages place it when they settle.
+      onOpenAt(element.id)
       return
     }
     const target = getDOMScrollTarget(container)
