@@ -1,4 +1,4 @@
-import { MenuView } from '~common/ui/MenuView'
+import { MenuView, type MenuAction } from '~common/ui/MenuView'
 import { useRef, type ComponentProps } from 'react'
 import { useSetAtom } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
@@ -37,10 +37,10 @@ export default function BibleOptionsMenu({
   const manage = () => manageSheet.current?.present()
   const readingModeAvailable = useReadingModeAvailable()
   const setReadingMode = useSetAtom(readingModeAtom)
-  const readingModeAction = {
+  const readingModeAction: MenuAction = {
     id: 'reading-mode',
     title: t('bible.readingMode.enter'),
-    image: 'book.pages',
+    image: 'book',
   }
   const menuActions = [...actions]
   if (withInlineCommentaries) menuActions.splice(1, 0, action)
