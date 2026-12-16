@@ -155,6 +155,14 @@ const GlobalStyles = createGlobalStyles`
 
   /* Book reading: a card, a row of portraits or a picture stays whole on one page, and a heading
      stays with the text it opens. */
+  /* Book reading: iOS enlarges text it judges too small for a wide page (text autosizing), and
+     does it on its own schedule. The pages then count one more spread than a fresh copy of them,
+     and the copy the turning leaf shows no longer matches the page underneath. */
+  .bible-book-pages {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   .bible-book-pages section,
   .bible-book-pages figure,
   .bible-book-pages button,
