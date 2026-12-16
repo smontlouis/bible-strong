@@ -798,16 +798,10 @@ const LoadedBibleContent = ({
     pageColor: settings.colors[settings.theme].reverse,
     contentKey: `${version}:${verses[0]?.Livre}:${verses[0]?.Chapitre}`,
     layoutKey: `${verses.length}:${JSON.stringify(textSettings)}`,
-    onEdge: direction => {
-      // The chapter before opens on its last spread.
-      if (direction == 'previous') window.bookOpensAtEnd = true
-      return sendReaderIntent({
+    onEdge: direction =>
+      sendReaderIntent({
         kind: direction == 'next' ? 'next-chapter' : 'previous-chapter',
-      }).then(outcome => {
-        if (outcome.status != 'done') window.bookOpensAtEnd = false
-        return outcome.status == 'done'
-      })
-    },
+      }).then(outcome => outcome.status == 'done'),
   })
   // The scroll listener keeps its own state between events: an effect event leaves it subscribed.
   const sendControlsIntent = useEffectEvent((kind: 'hide-controls' | 'show-controls') => {

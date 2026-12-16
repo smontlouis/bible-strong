@@ -9,13 +9,6 @@ import type { CSSProperties, RefObject } from 'react'
  */
 export type BookPageTurn = { direction: 'next' | 'previous'; id: number }
 
-declare global {
-  interface Window {
-    /** The previous chapter opens on its last spread (set before the reader turns back to it). */
-    bookOpensAtEnd?: boolean
-  }
-}
-
 /** Gutter between two columns: the fold runs down its middle. */
 export const BOOK_GUTTER = 56
 const BOOK_EDGE_MARGIN = 24
@@ -301,7 +294,8 @@ export const useBookPages = ({
     | {
         direction: BookPageTurn['direction']
         from: number
-        text: HTMLElement
+        /** The still copy of the spread turned from, when a leaf turns. */
+        text?: HTMLElement
         release: () => void
         contentKey: string
       }
@@ -323,33 +317,34 @@ export const useBookPages = ({
   // A new chapter opens on its first spread, or on its last when the reader turned back to it,
   // placed before it shows; a leaf turned from the chapter before comes over it.
   const openChapter = useEffectEvent(() => {
-    opensAtEnd.current = Boolean(window.bookOpensAtEnd)
-    window.bookOpensAtEnd = false
+    const pending = chapterTurn.current
+    const turned = pending && pending.contentKey != contentKey ? pending : undefined
+    // Only the chapter turned back to opens at its end, never one opened some other way after.
+    opensAtEnd.current = turned?.direction == 'previous'
     const element = containerRef.current
     const count = enabled && element ? countBookSpreads(element.scrollWidth, geometry) : 1
     const opening = opensAtEnd.current ? count - 1 : 0
     setSpreadCount(count)
     setSpread(opening)
-    const pending = chapterTurn.current
-    if (!pending || pending.contentKey == contentKey) return
+    if (!turned) return
     chapterTurn.current = undefined
     const surface = surfaceRef.current
-    if (enabled && surface && element) {
+    if (enabled && surface && element && turned.text) {
       finishLeaf.current?.()
       finishLeaf.current = turnLeaf({
         surface,
         container: element,
-        from: pending.from,
+        from: turned.from,
         to: opening,
-        forward: pending.direction == 'next',
-        previous: pending.text,
+        forward: turned.direction == 'next',
+        previous: turned.text,
         geometry,
         creaseX: creaseX ?? viewportWidth / 2,
         width: viewportWidth,
         pageColor,
       })
     }
-    pending.release()
+    turned.release()
   })
   useLayoutEffect(() => {
     openChapter()
@@ -358,7 +353,6 @@ export const useBookPages = ({
   useEffect(() => {
     if (!enabled) dropChapterTurn()
     return () => dropChapterTurn()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled])
 
   useEffect(() => {
@@ -405,32 +399,31 @@ export const useBookPages = ({
     const surface = surfaceRef.current
     const container = containerRef.current
     const reducesMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (surface && container && !reducesMotion) {
-      finishLeaf.current?.()
-      finishLeaf.current = undefined
-      const hold = holdSpread({
-        surface,
-        container,
-        spread,
-        geometry,
-        creaseX: creaseX ?? viewportWidth / 2,
-        width: viewportWidth,
-        pageColor,
-      })
-      const pending = { direction, from: spread, contentKey, ...hold }
-      chapterTurn.current = pending
-      // A chapter that doesn't come (refused, or too slow) leaves the page as it is.
-      const giveUp = () => {
-        if (chapterTurn.current != pending) return
-        dropChapterTurn()
-      }
-      setTimeout(giveUp, CHAPTER_TURN_TIMEOUT)
-      void onEdge(direction).then(opened => {
-        if (!opened) giveUp()
-      }, giveUp)
-      return
+    finishLeaf.current?.()
+    finishLeaf.current = undefined
+    const hold =
+      surface && container && !reducesMotion
+        ? holdSpread({
+            surface,
+            container,
+            spread,
+            geometry,
+            creaseX: creaseX ?? viewportWidth / 2,
+            width: viewportWidth,
+            pageColor,
+          })
+        : { text: undefined, release: () => {} }
+    const pending = { direction, from: spread, contentKey, ...hold }
+    chapterTurn.current = pending
+    // A chapter that doesn't come (refused, or too slow) leaves the page as it is.
+    const giveUp = () => {
+      if (chapterTurn.current != pending) return
+      dropChapterTurn()
     }
-    void onEdge(direction)
+    setTimeout(giveUp, CHAPTER_TURN_TIMEOUT)
+    void onEdge(direction).then(opened => {
+      if (!opened) giveUp()
+    }, giveUp)
   }
 
   const turnPage = (direction: BookPageTurn['direction']) => {
