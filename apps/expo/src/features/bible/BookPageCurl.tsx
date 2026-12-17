@@ -16,7 +16,7 @@ import { scheduleOnRN } from 'react-native-worklets'
 import { appLogger } from '~helpers/agentObservability'
 import { activeTabIdAtom } from '~state/tabs'
 import {
-  bookCurlRequestAtom,
+  bookCurlRequests,
   bookPageTurnAtom,
   bookPageTurnOutcomeAtom,
   bookPagingAtom,
@@ -92,9 +92,9 @@ half4 main(float2 p) {
 }
 `)!
 
-// The width of the page's outer margin that takes the finger, and the room left at the top and
-// the bottom for the reader's own buttons.
-const EDGE_WIDTH = 44
+// The width of the page's outer margin that takes the finger (narrower than the margin, so the
+// text's own taps reach it), and the room left at the top and the bottom for the reader's buttons.
+const EDGE_WIDTH = 24
 const EDGE_TOP = 0.12
 const EDGE_BOTTOM = 0.12
 const TURN_DURATION = 420
@@ -152,6 +152,7 @@ const captureTurned = async (frame: RefObject<View | null> | undefined, from: Sk
   let image = await capture(frame)
   for (let attempt = 0; attempt < 10 && sample(image) === before; attempt++) {
     await wait(50)
+    image.dispose()
     image = await capture(frame)
   }
   return image
@@ -194,14 +195,32 @@ export default function BookPageCurl({
   const [imageRect, setImageRect] = useState({ x: 0, y: 0, width: 0, height: 0 })
   const readerFrame = () => bookReaderFrames.get(store.get(activeTabIdAtom) ?? '')
 
-  const active = enabled && paging?.paging === true && paging.tabId === activeTabId
+  const active = enabled && !!activeTabId && paging[activeTabId] === true
 
+  // A swipe that came during a turn: played once it is over.
+  const queued = useRef<Direction | undefined>(undefined)
   const end = () => {
-    if (session.current) clearTimeout(session.current.timeout)
+    const current = session.current
+    if (current) clearTimeout(current.timeout)
     session.current = undefined
     following.value = false
-    setImages(undefined)
+    setImages(previous => {
+      // Freed once the canvas has let them go.
+      if (previous) {
+        setTimeout(() => {
+          previous.leaf.dispose()
+          previous.under?.dispose()
+          if (current && current.from !== previous.leaf && current.from !== previous.under) {
+            current.from.dispose()
+          }
+        }, 500)
+      }
+      return undefined
+    })
     busy.current = false
+    const next = queued.current
+    queued.current = undefined
+    if (next) setTimeout(() => void begin(next, true), 0)
   }
 
   const sendTurn = (direction: Direction) => {
@@ -369,16 +388,19 @@ export default function BookPageCurl({
   )
 
   // A swipe over the text asks for a turn: the leaf plays it on its own.
-  useEffect(
-    () =>
-      store.sub(bookCurlRequestAtom, () => {
-        const request = store.get(bookCurlRequestAtom)
-        if (!request || !active || request.tabId !== store.get(activeTabIdAtom)) return
-        void begin(request.direction, true)
-      }),
+  useEffect(() => {
+    if (!active) return
+    bookCurlRequests.handle = request => {
+      if (request.tabId !== store.get(activeTabIdAtom)) return false
+      if (busy.current) queued.current = request.direction
+      else void begin(request.direction, true)
+      return true
+    }
+    return () => {
+      bookCurlRequests.handle = undefined
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [store, active, frame]
-  )
+  }, [store, active, frame])
 
   useEffect(() => {
     if (!active && busy.current) end()

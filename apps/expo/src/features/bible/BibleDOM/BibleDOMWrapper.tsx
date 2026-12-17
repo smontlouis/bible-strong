@@ -2,7 +2,7 @@ import type { JourneyCelebrationView } from './JourneyCelebration'
 import { useTopBarArea } from '~helpers/useTopBarArea'
 import { useBookPose } from '~helpers/useBookPose'
 import {
-  bookCurlRequestAtom,
+  bookCurlRequests,
   bookPageTurnAtom,
   bookPageTurnOutcomeAtom,
   bookPagingAtom,
@@ -634,15 +634,16 @@ export const BibleDOMWrapper = ({
         return
       }
       case 'book-paging': {
-        getDefaultStore().set(bookPagingAtom, { tabId, paging: signal.paging })
+        const store = getDefaultStore()
+        store.set(bookPagingAtom, { ...store.get(bookPagingAtom), [tabId]: signal.paging })
         return
       }
       case 'book-swipe': {
-        getDefaultStore().set(bookCurlRequestAtom, {
-          tabId,
-          direction: signal.direction,
-          id: Date.now(),
-        })
+        const request = { tabId, direction: signal.direction }
+        // Without the curl (another layout, the sidebar open), the page turns its own leaf.
+        if (!bookCurlRequests.handle?.(request)) {
+          getDefaultStore().set(bookPageTurnAtom, { ...request, id: Date.now() })
+        }
         return
       }
       case 'book-page-turn': {

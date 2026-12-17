@@ -9,15 +9,16 @@ import type { BookPageTurn } from './BibleDOM/bookPages'
  */
 export const bookPageTurnAtom = atom<(BookPageTurn & { tabId: string }) | null>(null)
 
-/** Whether the tab's chapter shows as pages the application may turn (reading mode). */
-export const bookPagingAtom = atom<{ tabId: string; paging: boolean } | null>(null)
+/** Each tab whose chapter shows as pages the application may turn (reading mode). */
+export const bookPagingAtom = atom<Record<string, boolean>>({})
 
-/** A swipe over the reading mode's text asks the page curl for a turn, played on its own. */
-export const bookCurlRequestAtom = atom<{
-  tabId: string
-  direction: BookPageTurn['direction']
-  id: number
-} | null>(null)
+/**
+ * A swipe over reading mode's text asks the page curl for a turn, played on its own. The curl
+ * says whether it took it: if not, the page turns its own leaf.
+ */
+export const bookCurlRequests: {
+  handle?: (request: { tabId: string; direction: BookPageTurn['direction'] }) => boolean
+} = {}
 
 /** How the last turn the application asked for ended (`BookPageTurn.instant`). */
 export const bookPageTurnOutcomeAtom = atom<{
