@@ -1541,12 +1541,14 @@ const BibleViewer = ({
     setSelectedCodeState(null)
   }
 
-  const dismissStrongSelection = useEffectEvent(() => {
+  const closeOpenStrongSelection = () => {
     if (!strongSelectionData) return
 
     setSelectedCodeState(null)
     strongSelectionModal.close()
-  })
+  }
+
+  const dismissStrongSelection = useEffectEvent(closeOpenStrongSelection)
 
   useEffect(() => {
     if (
@@ -1716,7 +1718,7 @@ const BibleViewer = ({
           handleOpenCanonicalBibleNote(presentation.note)
           return
         case 'strong-selection-closed':
-          dismissStrongSelection()
+          closeOpenStrongSelection()
           return
         case 'bookmark':
           handleOpenBookmarkModal(presentation.bookmark)
