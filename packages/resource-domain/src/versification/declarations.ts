@@ -59,6 +59,7 @@ export const BIBLE_VERSIFICATIONS: Readonly<Record<string, VersificationId>> = {
   LXX: 'theotex-septuagint',
   LXX_FR: 'theotex-septuagint',
   BCC1923: 'bible-strong-catholic-extended-esther-daniel',
+  NCL: 'bs-ncl',
 }
 
 /**

@@ -99,6 +99,37 @@ describe('book introductions', () => {
     assert.equal(decodeBookIntroductionDocument(document()).genre, undefined)
   })
 
+  it("takes the book's transmission, its witnesses in the order of time", () => {
+    const transmission = {
+      earliest: { name: 'Codex Sinaiticus', date: 'IVe s.', note: 'Le plus ancien.' },
+      canon: [
+        {
+          source: 'Origène',
+          year: 240,
+          detail: '« tous ne les tiennent pas »',
+          status: 'disputed',
+        },
+        { source: 'Concile de Carthage', year: 397, detail: null, status: 'received' },
+      ],
+    } as const
+    const decoded = decodeBookIntroductionDocument(document({ transmission }))
+    assert.equal(bookIntroductionProblem(decoded, 64, 'fr'), undefined)
+    assert.equal(
+      bookIntroductionProblem(
+        document({ transmission: { ...transmission, canon: [...transmission.canon].reverse() } }),
+        64,
+        'fr'
+      ),
+      'BOOK_INTRODUCTION_TRANSMISSION_ORDER'
+    )
+    assert.throws(() =>
+      decodeBookIntroductionDocument({
+        ...document(),
+        transmission: { ...transmission, canon: [{ ...transmission.canon[0], status: 'maybe' }] },
+      })
+    )
+  })
+
   it('rejects a verse number outside the Bible and an unknown version', () => {
     assert.throws(() => decodeBookIntroductionDocument({ ...document(), version: 'book-intro-0' }))
     assert.throws(() =>

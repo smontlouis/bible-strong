@@ -1399,6 +1399,125 @@ function Themes({ settings, view }: RootStyles & { view: ReadyView }) {
 }
 
 /** The page shown in place of a chapter's verses while the reader stands on a Book introduction. */
+/**
+ * How the book came down to us: its oldest known copy, then the witnesses of the early Church
+ * that received it, discussed it or left it out, in the order of time.
+ */
+function Transmission({ settings, view }: RootStyles & { view: ReadyView }) {
+  const colors = settings.colors[settings.theme]
+  const transmission = view.document.transmission
+  if (!transmission) return null
+  const { earliest, canon } = transmission
+  // Received in the accent, disputed in ink, absent or set apart in grey.
+  const statusColor = (status: (typeof canon)[number]['status']) =>
+    status === 'received' ? colors.link : status === 'disputed' ? colors.default : colors.tertiary
+  return (
+    <section>
+      <Heading settings={settings}>{view.labels.transmission}</Heading>
+      <Well $color={colors.lightGrey}>
+        <div style={{ padding: '14px 16px', display: 'grid', gap: 6 }}>
+          <Label $color={colors.tertiary} $size={11.5}>
+            {view.labels.transmissionEarliest}
+          </Label>
+          <b
+            style={{
+              fontFamily: INTERFACE_FONT,
+              fontWeight: 600,
+              fontSize: 15.5,
+              color: colors.default,
+            }}
+          >
+            {earliest.name}
+            <span style={{ fontWeight: 400, color: colors.tertiary }}>{` · ${earliest.date}`}</span>
+          </b>
+          <p
+            style={{
+              margin: 0,
+              fontFamily: settings.fontFamily,
+              fontSize: 15,
+              lineHeight: 1.55,
+              color: colors.default,
+            }}
+          >
+            {earliest.note}
+          </p>
+        </div>
+        <div
+          style={{
+            padding: '14px 16px',
+            display: 'grid',
+            gap: 10,
+            borderTop: `1px solid ${colors.border}`,
+          }}
+        >
+          <Label $color={colors.tertiary} $size={11.5}>
+            {view.labels.transmissionCanon}
+          </Label>
+          {canon.map(witness => {
+            return (
+              <div
+                key={`${witness.source}-${witness.year}`}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '44px 1fr auto',
+                  gap: 10,
+                  alignItems: 'baseline',
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: INTERFACE_FONT,
+                    fontVariantNumeric: 'tabular-nums',
+                    fontSize: 13.5,
+                    color: colors.tertiary,
+                  }}
+                >
+                  {witness.year}
+                </span>
+                <span style={{ display: 'grid', gap: 2 }}>
+                  <span
+                    style={{
+                      fontFamily: INTERFACE_FONT,
+                      fontWeight: 600,
+                      fontSize: 14.5,
+                      color: colors.default,
+                    }}
+                  >
+                    {witness.source}
+                  </span>
+                  {witness.detail && (
+                    <span
+                      style={{
+                        fontFamily: settings.fontFamily,
+                        fontSize: 13.5,
+                        lineHeight: 1.45,
+                        color: colors.tertiary,
+                      }}
+                    >
+                      {witness.detail}
+                    </span>
+                  )}
+                </span>
+                <span
+                  style={{
+                    fontFamily: INTERFACE_FONT,
+                    fontWeight: 600,
+                    fontSize: 12.5,
+                    color: statusColor(witness.status),
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {view.labels.transmissionStatus[witness.status]}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+      </Well>
+    </section>
+  )
+}
+
 export default function BookIntroductionPage({
   settings,
   view,
@@ -1489,6 +1608,7 @@ export default function BookIntroductionPage({
       <Videos settings={settings} view={view} />
       <Timeline settings={settings} view={view} timelineRef={timelineRef} onWhen={toWhen} />
       <Themes settings={settings} view={view} />
+      <Transmission settings={settings} view={view} />
       {view.document.reflection && (
         <Reflection settings={settings} view={view} question={view.document.reflection} />
       )}

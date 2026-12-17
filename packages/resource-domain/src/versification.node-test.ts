@@ -236,6 +236,8 @@ describe('conversions checked against the published texts', () => {
       exact: false,
     })
     assert.equal(bibleVerseKeyInBible('41-9-1', 'LSG', 'BCC1923'), '41-8-39')
+    assert.equal(bibleVerseKeyInBible('5-5-20', 'LSG', 'NCL'), '5-5-17')
+    assert.equal(bibleVerseKeyInBible('19-101-2', 'LSG', 'NCL'), '19-101-3')
     assert.equal(bibleVerseKeyInBible('29-3-1', 'LSG', 'VUL'), '29-2-28')
   })
 
@@ -344,6 +346,8 @@ const WITHOUT_EQUIVALENT: Readonly<Record<string, readonly string[]>> = {
     ...LATIN_ADDITIONS,
     ...keysOf('27-13-1..65', '27-14-1..42'),
   ],
+  // The néo-Crampon Libre: the same additions, Susanna in 64 verses.
+  'bs-ncl': [...LATIN_ADDITIONS, ...keysOf('27-13-1..64', '27-14-1..42')],
   // Job's genealogy, Psalm 151, Proverbs 4:27b, the verses lxx.vrs says Jeremiah lacks, and the
   // additions to Daniel.
   'theotex-septuagint': keysOf(
@@ -366,6 +370,7 @@ const ORG_WITHOUT_EQUIVALENT: Readonly<Record<string, readonly string[]>> = {
   'bs-sblgnt': ['43-7-53', '45-16-25', '45-16-26', '45-16-27'],
   // Crampon has no Joshua 21:36-37 (the cities of Reuben).
   'bible-strong-catholic-extended-esther-daniel': ['6-21-36', '6-21-37'],
+  'bs-ncl': ['6-21-36', '6-21-37'],
   // Hebrew verses lxx.vrs gives no Septuagint verse: absent from the Greek, or only in a
   // lettered subdivision (1 Kings 4:20 in 2:46a).
   'theotex-septuagint': keysOf(
