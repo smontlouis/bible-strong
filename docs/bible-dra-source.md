@@ -21,14 +21,12 @@ c’est `bs-dra` (`packages/resource-domain/src/versification/bible-strong/bs-dr
 `bs-vul` et ne s’en écarte que dans douze chapitres, chacun vérifié sur le texte. Les ajouts
 d’Esther et de Daniel et le Psaume 135.27 (reprise du verset 3) n’ont pas d’équivalent.
 
-## Publication (pas encore faite)
+## Publication (faite le 17 décembre 2026)
 
-1. `resources:publication:ebible-usfm-source dra upload --usfm <dossier>` puis `adopt --sha256 <empreinte>`.
-2. Ajouter `DRA` à `config/ordinary-bible-publications.json` avec l’attribution « Douay-Rheims
-   Bible, American Edition of 1899. Public domain. Text from eBible.org. »
-3. Paroles de Jésus en rouge (ADR-0066) : faites, dans `workflows/words-of-jesus/data/dra.jsonl`
-   (transfert depuis la KJV, l’ASV et la NKJV, 729 versets relus, puis comparaison avec la KJV à
-   travers `bs-dra` pour Matthieu 17, Marc 9 et Jean 6, où les numéros diffèrent). `check` ne
-   passe qu’une fois la source adoptée (étape 1).
-4. Publication ordinaire, import Neon, chiffrement, catalogue, puis l’entrée de l’app
-   (`bibleVersions.ts`, site) avec `canonId: 'catholic-73'` et `versificationId: 'bs-dra'`.
+- Source adoptée : `r2://bible-strong-resource-artifacts-prod/sources/e8cc199ba31da8b6110956130b491f3d5a934f7ab98445acba36dc36ee0b28b6/bible-dra.json`.
+- Révision publiée `dra-76eeb5a1574881d508ad`, archive `revisions/39abfd32060c4503f3bddef20a5463f4c1682d3fba5e900dbe97caec01ccdb51/bibles/bible-dra.json.zip`,
+  importée dans Neon, copie hors ligne chiffrée, catalogue servi par le Worker.
+- Paroles de Jésus en rouge : `yarn resources:words-of-jesus check --version DRA` donne 0 drifted.
+- Entrée de l’app (`bibleVersions.ts`, site) avec `canonId: 'catholic-73'` ; la numérotation
+  `bs-dra` vient de `BIBLE_VERSIFICATIONS`. Les lecteurs la voient avec la version de
+  l’app qui contient cette entrée.
