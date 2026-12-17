@@ -354,6 +354,18 @@
     "strategy": "sqlite-import"
   },
   {
+    "id": "bible:DRA",
+    "artifactUrl": "https://assets.bible-strong.app/bibles/bible-dra.json.zip",
+    "sources": [
+      {
+        "role": "canonical",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/e8cc199ba31da8b6110956130b491f3d5a934f7ab98445acba36dc36ee0b28b6/bible-dra.json",
+        "entry": "bible-dra.json"
+      }
+    ],
+    "strategy": "sqlite-import"
+  },
+  {
     "id": "bible:EASY",
     "artifactUrl": "https://assets.bible-strong.app/bibles/bible-easy.json.zip",
     "sources": [
@@ -529,6 +541,18 @@
         "role": "canonical",
         "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/4dcec326f60383e02ca67eac4e29474f19d4bc4e93073f2515e73e75072cec3f/bibles/bible-nbs.json.zip",
         "entry": "bible-nbs.json"
+      }
+    ],
+    "strategy": "sqlite-import"
+  },
+  {
+    "id": "bible:NCL",
+    "artifactUrl": "https://assets.bible-strong.app/bibles/bible-ncl.json.zip",
+    "sources": [
+      {
+        "role": "canonical",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/40e4305f7503e48fe69fef5d3c975d296602831720e92fdc624c9647f0f83282/bible-ncl.json",
+        "entry": "bible-ncl.json"
       }
     ],
     "strategy": "sqlite-import"
@@ -784,7 +808,7 @@
       }
     ],
     "strategy": "archive-extract",
-    "resourceRevision": "book-introductions-96461c719b7f358fbf07"
+    "resourceRevision": "book-introductions-3eef798c010942b4e5ea"
   },
   {
     "id": "chapter-introductions",
