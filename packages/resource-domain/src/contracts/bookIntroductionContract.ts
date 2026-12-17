@@ -23,6 +23,10 @@ const Verse = Schema.Int.pipe(Schema.between(1, 176))
 
 export const BookIntroductionView = Schema.Struct({ claim: Text, detail: Text })
 
+/** How a witness of the early Church holds a book (`transmission.canon`). */
+export const BookTransmissionStatus = Schema.Literal('received', 'disputed', 'absent', 'read')
+export type BookTransmissionStatus = typeof BookTransmissionStatus.Type
+
 export const BookIntroductionDocument = Schema.Struct({
   version: Schema.Literal(BOOK_INTRODUCTION_VERSION),
   book: BookNumber,
@@ -101,6 +105,25 @@ export const BookIntroductionDocument = Schema.Struct({
       books: Schema.Array(BookNumber).pipe(Schema.minItems(1)),
     })
   ),
+  /**
+   * How the book came down to us: its oldest known copy, and how the early Church received it,
+   * witness after witness (a list, a council), each as « received », « disputed », « absent » from
+   * its list, or to be « read » outside the canon. Optional: written apart from the rest
+   * (workflows/book-introductions/transmission) and joined to the document at publication.
+   */
+  transmission: Schema.optional(
+    Schema.Struct({
+      earliest: Schema.Struct({ name: Text, date: Text, note: Text }),
+      canon: Schema.Array(
+        Schema.Struct({
+          source: Text,
+          year: Schema.Int.pipe(Schema.between(1, 2000)),
+          detail: Schema.NullOr(Text),
+          status: BookTransmissionStatus,
+        })
+      ).pipe(Schema.minItems(1)),
+    })
+  ),
 })
 export type BookIntroductionDocument = typeof BookIntroductionDocument.Type
 
@@ -134,6 +157,9 @@ export const bookIntroductionProblem = (
   if (!document.who.text && !document.who.views?.length) return 'BOOK_INTRODUCTION_WHO'
   if (document.genre && !document.genre.books.includes(document.book))
     return 'BOOK_INTRODUCTION_GENRE_BOOKS'
+  const canon = document.transmission?.canon ?? []
+  if (canon.some((witness, index) => index > 0 && witness.year < canon[index - 1]!.year))
+    return 'BOOK_INTRODUCTION_TRANSMISSION_ORDER'
   return undefined
 }
 

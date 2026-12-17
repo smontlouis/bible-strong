@@ -34,6 +34,7 @@ export const BIBLE_STRONG_OVERLAYS = [
   'bs-vul',
   'bs-lxx',
   'bs-bcc',
+  'bs-ncl',
 ] as const
 export type BibleStrongOverlayId = (typeof BIBLE_STRONG_OVERLAYS)[number]
 

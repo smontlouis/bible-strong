@@ -1,0 +1,78 @@
+# Versification "Bible Strong NCL": an overlay on Paratext org.vrs, for the Sainte Bible
+# néo-Crampon Libre (NCL, 2022), a modernisation of the Crampon Bible.
+#
+# The NCL numbers as org, Psalm titles included, except in the chapters below. It keeps much of
+# Crampon's own numbering (bs-bcc.vrs) but follows org in Leviticus 24, Psalms 18 and 45,
+# Isaiah 21, Jeremiah 20, 28 and 37, Matthew 17, Mark 4, John 11, Acts 14, 1 Corinthians 16,
+# Hebrews 13 and 3 John. Only the 66 books are described: the additions to Esther (10:4-16:24)
+# and Daniel (3:24-90, 13, 14) have no equivalent. Each line was checked against the NCL text
+# (eBible.org francl, USFM of 2026-12-07).
+#
+DEU 5:30
+JOS 21:43
+JDG 5:32 21:24
+1CH 11:46 12:40
+NEH 7:73
+EST 10:13 11:12 12:6 13:18 14:19 15:19 16:24
+PSA 101:9
+ECC 7:28
+ISA 38:21
+DAN 3:100 13:64 14:42
+MRK 8:39
+#
+# Verses cut in two: Judges 5:31-32 (5:32 "Le pays fut en repos pendant quarante ans.") is
+# org 5:31, Nehemiah 7:68-69 (horses and mules, camels and asses) is org 7:68, and Psalm 101
+# gives its title ("Psaume de David") a verse of its own: Psalm 101:1-2 is org 101:1.
+#! &JDG 5:31-32 = JDG 5:31
+#! &NEH 7:68-69 = NEH 7:68
+NEH 7:70-73 = NEH 7:69-72
+#! &PSA 101:1-2 = PSA 101:1
+PSA 101:3-9 = PSA 101:2-8
+#
+# Deuteronomy 5:17 holds four commandments ("Tu ne tueras pas. Tu ne commettras pas
+# d'adultère. Tu ne déroberas pas. Tu ne porteras pas de faux témoignage…"), org 5:17-20.
+DEU 5:17 = DEU 5:17-20
+DEU 5:18-30 = DEU 5:21-33
+#
+# Joshua 21 has no org 21:36-37 (the cities of Reuben): NCL 21:36 ("Et de la tribu de Gad : la
+# ville de refuge…, Ramoth en Galaad") is org 21:38.
+JOS 21:36 = JOS 21:38
+JOS 21:37 = JOS 21:38-39
+JOS 21:38-43 = JOS 21:40-45
+#
+# Verses that hold the next one: 1 Chronicles 12:4 (Samaïas…; Jérémie; Jéhéziel…) is org
+# 12:4-5.
+1CH 12:4 = 1CH 12:4-5
+1CH 12:5-40 = 1CH 12:6-41
+#
+# Last verses that hold the end of their chapter: Judges 21:24 ("En ces jours-là, il n'y avait
+# pas de roi en Israël"), 1 Chronicles 11:46 ("Eliel, Obed et Jasiel, de Masobia"), Isaiah 38:21
+# ("Et Ezéchias dit : A quel signe…").
+JDG 21:24 = JDG 21:24-25
+1CH 11:46 = 1CH 11:46-47
+ISA 38:21 = ISA 38:21-22
+#
+# Ecclesiastes 7:27 holds 7:28 ("…que mon âme a constamment cherchée"), so 7:28 is org 7:29.
+ECC 7:27 = ECC 7:27-28
+ECC 7:28 = ECC 7:29
+#
+# Mark 8:39 repeats Mark 9:1 ("Je vous le dis, en vérité, parmi ceux qui sont ici…"), as the
+# Vulgate ends Mark 8 with it; Mark 9 is numbered as org.
+MRK 8:39 = MRK 9:1
+#
+# Esther 1-10:3 is numbered as org; 10:4-16:24 are the Greek additions.
+EST 10:4-13 =
+EST 11:1-12 =
+EST 12:1-6 =
+EST 13:1-18 =
+EST 14:1-19 =
+EST 15:1-19 =
+EST 16:1-24 =
+#
+# Daniel 3:24-90 (the Prayer of Azariah and the Song of the Three), 13 (Susanna) and 14 (Bel and
+# the Dragon) are additions; NCL 3:91-100 ("Alors le roi Nabuchodonosor fut dans la stupeur…")
+# is org 3:24-33.
+DAN 3:24-90 =
+DAN 3:91-100 = DAN 3:24-33
+DAN 13:1-64 =
+DAN 14:1-42 =

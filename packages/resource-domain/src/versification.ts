@@ -137,6 +137,8 @@ const DEFINITIONS: Record<VersificationId, VersificationDefinition> = {
   'clementine-vulgate': { table: 'vul', foldPsalmTitlesIntoVerse1: true, overlays: ['bs-vul'] },
   'theotex-septuagint': { table: 'lxx', foldPsalmTitlesIntoVerse1: true, overlays: ['bs-lxx'] },
   'bible-strong-catholic-extended-esther-daniel': { table: 'org', overlays: ['bs-bcc'] },
+  // The néo-Crampon Libre: Crampon's numbering where it differs from org, in fewer chapters.
+  'bs-ncl': { table: 'org', overlays: ['bs-ncl'] },
 }
 
 export const VERSIFICATION_IDS = Object.keys(DEFINITIONS) as VersificationId[]

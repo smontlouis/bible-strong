@@ -45,3 +45,19 @@ yarn workspace @bible-strong/resource-studio resources:publication:book-introduc
   `book-introductions`.
 - La suite suit le skill `resource-publication`. Elle inclut le chiffrement : l’app de bureau
   n’installe que des copies chiffrées.
+
+## Le texte et sa réception
+
+`transmission/book-transmissions.<langue>.jsonl` donne, pour chacun des 66 livres, sa plus
+ancienne copie connue et sa réception dans l’Église ancienne : Méliton, Origène, Eusèbe, le
+fragment de Muratori, Laodicée, Athanase, Carthage (et Irénée pour les Évangiles), chacun avec le
+statut du livre (`received`, `disputed`, `absent`, `read`). La publication joint chaque ligne à
+son document (`transmission`) ; sans ce fichier, les documents partent sans.
+
+Point de départ : le « Canon journey » d’andcross open library
+(`cc0/pipelines/manuscripts/data/canon_journey.jsonl`, CC0). Les fiches ont été réécrites et
+corrigées à la main : Josèphe retiré (il compte 22 livres sans les nommer), Origène retiré pour les
+Douze Petits Prophètes (absents de la liste rapportée par Eusèbe), Esther « à lire » chez
+Athanase, Papyrus 967 pour Esther, Papyrus 133 pour 1 Timothée, amulettes de Ketef Hinnom pour
+les Nombres. La chaîne de transmission et les dates de rédaction de la source ne sont pas reprises :
+la première était générique, les secondes sont déjà dans « Quand » avec leurs différentes lectures.

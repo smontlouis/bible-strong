@@ -34,7 +34,21 @@ export interface UsfmReadOptions {
   /** Written in each verse's `version`. */
   sourceVersion: string;
   groupedVerses?: boolean;
+  /**
+   * Text before a chapter's first verse is a section heading the file marks
+   * as a paragraph or a line (the néo-Crampon's « L’ÉPOUSE. », its chapter
+   * summaries), a footnote on the book's title goes to its first verse, and
+   * text before the first chapter (Sirach's prologue) is left out.
+   */
+  leadingTextAsHeading?: boolean;
+  /** Heading markers with no text are left out rather than refused. */
+  emptyHeadings?: boolean;
 }
+
+/** The deuterocanonical books by Bible Strong number (67 = Tobit), as OSIS names them. */
+export const DEUTEROCANONICAL_BOOK_IDS: Readonly<Record<number, string>> = {
+  67: "Tob", 68: "Jdt", 69: "Wis", 70: "Sir", 71: "Bar", 72: "1Macc", 73: "2Macc"
+}; // prettier-ignore
 
 /** Paragraph markers: each opens a `<p>`. */
 const PARAGRAPHS = new Set(["p", "m", "pi", "pi1", "pi2", "mi", "li1", "li2", "pc", "tr"]); // prettier-ignore
@@ -42,10 +56,21 @@ const PARAGRAPHS = new Set(["p", "m", "pi", "pi1", "pi2", "mi", "li1", "li2", "p
 const LINES: Record<string, string> = { q1: "1", q2: "2", q3: "3", qc: "1" };
 /** Book identification and titles, read as nothing. */
 const BOOK_LINES = new Set([
-  "id", "ide", "h", "toc1", "toc2", "toc3", "mt1", "mt2", "mt3", "cl"
+  "id", "ide", "h", "toc1", "toc2", "toc3", "mt1", "mt2", "mt3", "cl", "cp"
 ]); // prettier-ignore
+/**
+ * Spans left out with their text, as cross-references are: alternate verse
+ * numbers (`va`, « Vulgate 18 »), references to quoted passages (`rq`) and
+ * cross-reference targets outside a cross-reference (`xt`).
+ */
+const SKIPPED_SPANS: Record<string, string> = { x: "x*", xt: "xt*", va: "va*", rq: "rq*" };
+/** A book's introduction (`ip`, `is`, `imt`...): not read. */
+const INTRODUCTION_LINE = /^\\i(?:p|pi|pr|s\d?|mt\d?|o\d?|ot\d?|li\d?|m|e|q\d?)(?=[ \t]|$).*$/gmu;
 /** Character markers whose words are kept as plain text. */
-const PLAIN_SPANS = new Set(["qs", "bk", "+wh", "wh", "it", "sc", "tl", "no", "sig", "em", "bd"]); // prettier-ignore
+const PLAIN_SPANS = new Set([
+  "qs", "bk", "+wh", "wh", "it", "+it", "sc", "+sc", "tl", "no", "sig", "em", "bd",
+  "add", "+add", "qt", "+qt", "sls", "+sup", "w", "+w"
+]); // prettier-ignore
 /** Table cells: their text is kept, separated from the cell before by a dash. */
 const CELLS = /^t[hc]r?\d$/u;
 /** Footnote markers: `fr` (the reference) is dropped, the others are read. */
@@ -109,6 +134,22 @@ export interface UsfmBookReport {
   droppedMarks: number;
   /** Heading lines that start with a verse number, read as that verse's text. */
   headingsAsText: number;
+  /** Acrostic letters printed as lines of their own (`qa`), left out. */
+  acrosticLetters: number;
+  /** Heading markers with no text (an empty `d` or `ms1`), left out. */
+  emptyHeadings: number;
+  /**
+   * Text before a chapter's first verse read as a section heading
+   * (`leadingTextAsHeading`): the speakers of the Song of Songs, summaries.
+   */
+  leadingHeadings: number;
+  /** Footnotes on the book's title, put at its first verse. */
+  bookTitleNotes: number;
+  /**
+   * Text runs and headings before the first chapter (`leadingTextAsHeading`):
+   * a prologue the numbering has no place for (Sirach's), left out.
+   */
+  prologueParts: number;
   redLetterSpans: number;
   paragraphs: number;
   lines: number;
@@ -131,6 +172,11 @@ export const emptyUsfmReport = (): UsfmBookReport => ({
   headingNotes: 0,
   droppedMarks: 0,
   headingsAsText: 0,
+  acrosticLetters: 0,
+  emptyHeadings: 0,
+  leadingHeadings: 0,
+  bookTitleNotes: 0,
+  prologueParts: 0,
   redLetterSpans: 0,
   paragraphs: 0,
   lines: 0,
@@ -160,7 +206,7 @@ export function readUsfmBook(
   book: number,
   options: UsfmReadOptions
 ): { verses: StrongBibleJsonlVerse[]; report: UsfmBookReport } {
-  const bookId = BOOK_IDS[book - 1];
+  const bookId = BOOK_IDS[book - 1] ?? DEUTEROCANONICAL_BOOK_IDS[book];
   if (!bookId) throw new Error(`usfm-book-unknown:${book}`);
   const grouped = options.groupedVerses === true;
   const where = () => `${bookId}.${chapter}`;
@@ -188,11 +234,14 @@ export function readUsfmBook(
   let divineName = false;
   let cellsInRow = 0;
   let note: { text: string; reading: boolean } | undefined;
-  let crossReference = false;
+  /** The marker that closes a span left out with its text (`x*`, `va*`). */
+  let crossReference: string | undefined;
   let heading:
     | { type: string; kind: StrongBibleJsonlHeading["kind"]; text: string }
     | undefined;
   let skipText = false;
+  /** Footnotes on the book's title, waiting for its first verse. */
+  let bookTitleNotes = "";
 
   const emit = (markup: string) => {
     if (!current) throw new Error(`usfm-markup-before-verse:${where()}`);
@@ -242,6 +291,14 @@ export function readUsfmBook(
   const finishHeading = () => {
     if (!heading) return;
     const text = collapse(heading.text);
+    if (!text && options.emptyHeadings === true) {
+      // An empty `\d` (the edition keeps the title in the verse) or `\ms1`.
+      if (heading.type === "psalm") report.psalmTitles -= 1;
+      else if (heading.type === "majorSection") report.bookHeadings -= 1;
+      report.emptyHeadings += 1;
+      heading = undefined;
+      return;
+    }
     if (!text) throw new Error(`usfm-heading-empty:${where()}`);
     const open =
       heading.type === "psalm" || heading.type === "acrostic"
@@ -299,9 +356,11 @@ export function readUsfmBook(
     current = { verse, markup: "", number };
     rows.push(current);
     flushPending();
+    if (bookTitleNotes) emit(bookTitleNotes);
+    bookTitleNotes = "";
   };
 
-  for (const token of tokenize(stripUsfmWords(usfm))) {
+  for (const token of tokenize(stripUsfmWords(usfm.replace(INTRODUCTION_LINE, "")))) {
     if (token.text !== undefined) {
       let text = token.text;
       if (awaiting) {
@@ -344,6 +403,16 @@ export function readUsfmBook(
         if (current) emit(" ");
         continue;
       }
+      if (!current && chapter === 0 && options.leadingTextAsHeading === true) {
+        report.prologueParts += 1;
+        continue;
+      }
+      if (!current && options.leadingTextAsHeading === true && !grouped) {
+        heading = { type: "unspecified", kind: "pericope", text };
+        report.sections += 1;
+        report.leadingHeadings += 1;
+        continue;
+      }
       if (!current) {
         if (!grouped) throw new Error(`usfm-text-before-verse:${where()}`);
         // Text before a chapter's first verse belongs to it (the bracket that
@@ -360,7 +429,7 @@ export function readUsfmBook(
     const marker = token.marker!;
     if (awaiting) throw new Error(`usfm-number-missing:${awaiting}:${where()}`);
     if (crossReference) {
-      if (marker === "x*") crossReference = false;
+      if (marker === crossReference) crossReference = undefined;
       continue;
     }
     if (marker === "nd" || marker === "nd*") {
@@ -383,6 +452,11 @@ export function readUsfmBook(
             pendingOpen += markup;
             report.headingNotes += 1;
           } else report.titleNotes += 1;
+        } else if (!current && chapter === 0 && options.leadingTextAsHeading === true) {
+          // A note on the book's title (« Dans la plupart des éditions des
+          // LXX... »): it goes to the first verse.
+          bookTitleNotes += markup;
+          report.bookTitleNotes += 1;
         } else if (!current && grouped) {
           // A note before a chapter's first verse (1 Samuel 13:1, which the
           // GNT leaves out) goes to that verse.
@@ -404,8 +478,8 @@ export function readUsfmBook(
       note = { text: "", reading: false };
       continue;
     }
-    if (marker === "x") {
-      crossReference = true;
+    if (SKIPPED_SPANS[marker]) {
+      crossReference = SKIPPED_SPANS[marker];
       continue;
     }
     if (PLAIN_SPANS.has(marker.replace(/\*$/u, ""))) continue;
@@ -450,8 +524,19 @@ export function readUsfmBook(
       skipText = true;
       continue;
     }
+    if (marker === "qa") {
+      skipText = true;
+      report.acrosticLetters += 1;
+      continue;
+    }
     if (marker === "c") {
       if (red) throw new Error(`usfm-red-across-chapter:${where()}`);
+      if (chapter === 0 && options.leadingTextAsHeading === true) {
+        report.prologueParts += pendingHeadings.length;
+        pendingHeadings = [];
+        block = "none";
+        lineGroup = 0;
+      }
       if (current) closeBlocks();
       pendingOpen = "";
       current = undefined;
