@@ -71,9 +71,10 @@ export type CurlBookOptions = {
 
 /** Horizontal speed past which a finger let go flicks the page, in points per second. */
 export const FLICK_VELOCITY = 300
-/** Seconds a page waits to lift before the mark under the finger shows, and to fade in or out. */
-export const TOUCH_DELAY = 0.15
-const TOUCH_FADE = 0.15
+/** Seconds the mark under the finger takes to fade in or out. */
+const TOUCH_FADE = 0.08
+/** A finger still for longer than this is holding a verse, not turning: its mark goes. */
+const PRESS_HOLD = 0.3
 /** Seconds of waiting after which the mark becomes a spinner. */
 export const SPINNER_DELAY = 1
 /** Turns of the spinner per second. */
@@ -117,6 +118,8 @@ export class CurlBook<C> {
   #queued: boolean | null = null
   /** When a finger last held or let go of a page, in seconds. */
   #fingerAt = -Infinity
+  // A finger down on the reader, not yet turning: its mark shows at once.
+  #press: { location: Point; at: number; releasedAt: number | null } | null = null
   #raf = 0
   #destroyed = false
   readonly #options: Required<CurlBookOptions>
@@ -167,6 +170,21 @@ export class CurlBook<C> {
    * A finger started dragging across the reader, from `start` and now at `location`, at
    * `velocityX`. Returns whether it holds a page.
    */
+  /** A finger touched the reader at `location`: its mark shows under it right away. */
+  press(location: Point) {
+    if (this.#destroyed || this.#session) return
+    this.#press = { location, at: now(), releasedAt: null }
+    this.#schedule()
+  }
+
+  /** The finger touching the reader let go, or isn't turning: its mark fades. */
+  release() {
+    const press = this.#press
+    if (!press || press.releasedAt !== null) return
+    press.releasedAt = now()
+    this.#schedule()
+  }
+
   dragStart(start: Point, location: Point, velocityX: number): boolean {
     if (this.#destroyed || this.#session || this.#width <= 0) return false
     const dx = location[0] - start[0]
@@ -176,6 +194,9 @@ export class CurlBook<C> {
     if (!session) return false
     session.dragging = true
     session.location = location
+    // The mark showed from the touch: the wait counts from there.
+    if (this.#press) session.startedAt = this.#press.at
+    this.#press = null
     this.#fingerAt = now()
     return true
   }
@@ -396,7 +417,7 @@ export class CurlBook<C> {
   #frame = () => {
     this.#raf = 0
     const session = this.#session
-    if (!session) return
+    if (!session) return this.#drawPress(now())
     const t = now()
     for (const key of KEYS) if (session.tweens[key]?.done(t)) delete session.tweens[key]
     this.#render(t)
@@ -421,15 +442,15 @@ export class CurlBook<C> {
   }
 
   /**
-   * The mark under the finger: none for a quick turn; past TOUCH_DELAY a dot, past SPINNER_DELAY a
-   * spinner, fading out once the page lifts. A turn on its own (the footer's arrows) shows only
-   * the spinner, in the middle of the page.
+   * The mark under the finger: a dot from the touch (press), a spinner past SPINNER_DELAY,
+   * fading out once the page lifts. A turn on its own (the footer's arrows) shows only the spinner,
+   * in the middle of the page.
    */
   #touch(session: Session<C>, t: number): CurlBookTouch | undefined {
     if (session.outcome === 'refused' || session.complete === false) return undefined
     const location: Point = session.location ?? [this.#width / 2, this.#height / 2]
     const waited = (session.liftedAt ?? t) - session.startedAt
-    const shownAfter = session.location ? TOUCH_DELAY : SPINNER_DELAY
+    const shownAfter = session.location ? 0 : SPINNER_DELAY
     let opacity = Math.min(Math.max((waited - shownAfter) / TOUCH_FADE, 0), 1)
     if (session.liftedAt !== null) opacity *= Math.max(1 - (t - session.liftedAt) / TOUCH_FADE, 0)
     if (opacity <= 0) return undefined
@@ -438,9 +459,34 @@ export class CurlBook<C> {
     return { x: location[0], y: location[1], opacity, spin }
   }
 
+  /** The mark of a finger down on the reader, before any turn. */
+  #drawPress(t: number) {
+    const press = this.#press
+    if (!press) return
+    // Held still: a verse is being pressed, not a page turned.
+    const releasedAt =
+      press.releasedAt ?? (t - press.at > PRESS_HOLD ? press.at + PRESS_HOLD : null)
+    let opacity = Math.min((t - press.at) / TOUCH_FADE, 1)
+    if (releasedAt !== null) opacity = Math.min(opacity, 1 - (t - releasedAt) / TOUCH_FADE)
+    if (opacity <= 0 && releasedAt !== null) {
+      this.#press = null
+      this.host.draw(null)
+      return
+    }
+    const [x, y] = press.location
+    this.host.draw({ flat: [], layers: () => {}, touch: { x, y, opacity, spin: null } })
+    this.#schedule()
+  }
+
   #render(t = now()) {
     const session = this.#session
-    if (!session?.from) return
+    if (!session) return
+    // Until the page is pictured, only the mark under the finger shows.
+    if (!session.from) {
+      const touch = this.#touch(session, t)
+      if (touch) this.host.draw({ flat: [], layers: () => {}, touch })
+      return
+    }
     const { from, to, forward } = session
     const w = this.#width
     const touch = this.#touch(session, t)

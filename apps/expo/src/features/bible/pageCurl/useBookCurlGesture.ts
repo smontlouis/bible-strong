@@ -41,19 +41,23 @@ const makeGesture = (
       }
       touch.current = { x: first.x, y: first.y, at: Date.now(), active: false, held: false }
       // The reader may have moved or changed size since the last turn (the sidebar going away).
-      bookCurlInput.current.touch?.()
+      bookCurlInput.current.touch?.([first.x, first.y])
     })
     .onTouchesMove((event, manager) => {
       const start = touch.current
       const first = event.allTouches[0]
       // Once it holds the page, the finger is followed by onUpdate.
       if (start?.active) return
-      if (!start || !first || event.numberOfTouches > 1) return manager.fail()
+      if (!start || !first || event.numberOfTouches > 1) {
+        bookCurlInput.current?.release?.()
+        return manager.fail()
+      }
       const dx = first.x - start.x
       const dy = first.y - start.y
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return
       const input = bookCurlInput.current
       if (Date.now() - start.at > HOLD || Math.abs(dx) <= Math.abs(dy) || !input || input.busy()) {
+        input?.release?.()
         return manager.fail()
       }
       start.active = true
@@ -74,6 +78,9 @@ const makeGesture = (
       if (success) bookCurlInput.current?.dragEnd([event.x, event.y], event.velocityX)
       else bookCurlInput.current?.dragCancel()
     })
+    .onTouchesUp(() => bookCurlInput.current?.release?.())
+    .onTouchesCancelled(() => bookCurlInput.current?.release?.())
     .onFinalize(() => {
       touch.current = null
+      bookCurlInput.current?.release?.()
     })

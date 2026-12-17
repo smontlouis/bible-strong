@@ -222,7 +222,11 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
       dragEnd: (location, velocityX) => book.current?.dragEnd(location, velocityX),
       dragCancel: () => book.current?.dragCancel(),
       busy: () => book.current?.turning ?? false,
-      touch: () => void relayout(),
+      touch: location => {
+        void relayout()
+        book.current?.press(location)
+      },
+      release: () => book.current?.release(),
     }
     // The footer's arrows play the turn on their own.
     bookCurlRequests.handle = request => {
