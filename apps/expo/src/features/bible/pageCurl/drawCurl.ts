@@ -188,8 +188,8 @@ export function drawCurlMesh(
 }
 
 /** The mark's radius, and the spinner's, in points. */
-const TOUCH_RADIUS = 22
-const SPINNER_RADIUS = 10
+const TOUCH_RADIUS = 16
+const SPINNER_RADIUS = 7
 
 /**
  * Draws the mark under the finger while a page waits to lift: a disc of paper with a soft
@@ -204,7 +204,7 @@ export function drawTouch(
   const shadow = Skia.Paint()
   shadow.setAntiAlias(true)
   shadow.setColor(color([0, 0, 0, 0.22 * opacity]))
-  const blur = Skia.MaskFilter.MakeBlur(BlurStyle.Normal, 5, true)
+  const blur = Skia.MaskFilter.MakeBlur(BlurStyle.Normal, 4, true)
   shadow.setMaskFilter(blur)
   canvas.drawCircle(x, y + 2, TOUCH_RADIUS, shadow)
   const disc = Skia.Paint()
@@ -222,7 +222,7 @@ export function drawTouch(
     const arc = Skia.Paint()
     arc.setAntiAlias(true)
     arc.setStyle(PaintStyle.Stroke)
-    arc.setStrokeWidth(2.5)
+    arc.setStrokeWidth(2)
     arc.setStrokeCap(StrokeCap.Round)
     arc.setColor(color([ink[0], ink[1], ink[2], 0.6 * opacity]))
     const r = SPINNER_RADIUS
