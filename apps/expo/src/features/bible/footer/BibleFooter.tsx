@@ -115,7 +115,7 @@ const BibleFooter = ({
   // Held like a book, the arrows turn the page; the page moves on to the chapter past its last one.
   const turnsPages =
     bookPose && isInTab && !isIntroduction && !bibleTab.data.parallelVersions?.length
-  // The page curl plays the turn where it can (iOS); elsewhere the page turns its own leaf.
+  // The page curl plays the turn where it can (iOS); elsewhere the page changes without animation.
   const turnPage = (direction: 'next' | 'previous') => {
     if (bookCurlRequests.handle?.({ tabId: bibleTab.id, direction })) return
     setBookPageTurn({ tabId: bibleTab.id, direction, id: Date.now() })

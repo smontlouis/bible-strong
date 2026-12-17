@@ -176,7 +176,7 @@ const GlobalStyles = createGlobalStyles`
 
   /* Book reading lays every verse out at once: a verse skipped until seen (content-visibility)
      counts its placeholder height, so the pages grew as they were read and a fresh copy of them,
-     for the turning leaf, showed other verses than the page underneath. */
+     held while the next chapter loads, showed other verses than the page underneath. */
   .bible-book-pages [id^='verset-'] {
     content-visibility: visible;
     contain-intrinsic-size: none;
@@ -304,7 +304,7 @@ type Props = Pick<
   bookNextChapter?: BookNextChapter
   /**
    * The application turns the chapters' pages itself, under the finger (the iOS page curl): a
-   * swipe over them is left to it. The Book introduction still turns its own leaf.
+   * swipe over them is left to it. The Book introduction's pages change without animation.
    */
   bookTurnsNatively?: boolean
 }

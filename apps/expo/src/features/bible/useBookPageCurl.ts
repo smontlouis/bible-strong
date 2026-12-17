@@ -3,7 +3,7 @@ import { useReducedMotion } from 'react-native-reanimated'
 
 /**
  * iOS turns reading mode's pages under the finger, with a page curl drawn over captures of the
- * reader (BookPageCurl); elsewhere, and with reduced motion, the page turns its own leaf.
+ * reader (BookPageCurl); elsewhere, and with reduced motion, the page changes without animation.
  */
 export const useBookPageCurl = () => {
   const reducesMotion = useReducedMotion()
