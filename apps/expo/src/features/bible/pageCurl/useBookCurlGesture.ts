@@ -40,6 +40,8 @@ const makeGesture = (
         return
       }
       touch.current = { x: first.x, y: first.y, at: Date.now(), active: false, held: false }
+      // The reader may have moved or changed size since the last turn (the sidebar going away).
+      bookCurlInput.current.touch?.()
     })
     .onTouchesMove((event, manager) => {
       const start = touch.current

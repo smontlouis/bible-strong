@@ -136,6 +136,8 @@ const LEAF_PERSPECTIVE = 1800
 const LEAF_SHADE = 0.28
 /** How long a still spread waits for the next chapter before giving up on the leaf. */
 const CHAPTER_TURN_TIMEOUT = 2500
+// Under the application's curl the wait is shown (a spinner under the finger): it may last longer.
+const CURLED_CHAPTER_TURN_TIMEOUT = 10000
 
 type LeafOptions = {
   surface: HTMLElement
@@ -567,7 +569,7 @@ export const useBookPages = ({
       dropChapterTurn()
       settle(turnId, 'refused')
     }
-    setTimeout(giveUp, CHAPTER_TURN_TIMEOUT)
+    setTimeout(giveUp, instantTurn.current ? CURLED_CHAPTER_TURN_TIMEOUT : CHAPTER_TURN_TIMEOUT)
     void onEdge(direction).then(opened => {
       if (!opened) giveUp()
     }, giveUp)

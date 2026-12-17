@@ -5,11 +5,14 @@ import {
   type SkJSIInstance,
   type SkPicture,
 } from '@shopify/react-native-skia'
+import * as Haptics from 'expo-haptics'
 import { useAtomValue, useStore } from 'jotai/react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { PixelRatio, processColor, StyleSheet, View } from 'react-native'
 
 import { appLogger } from '~helpers/agentObservability'
+import { toast } from '~helpers/toast'
+import i18n from '~i18n'
 import { activeTabIdAtom } from '~state/tabs'
 import { useTheme } from '~themes/ThemeProvider'
 import {
@@ -21,7 +24,7 @@ import {
   bookReaderFrames,
 } from './bookPageTurn'
 import { CurlBook, type CurlBookHost, type TurnOutcome } from './pageCurl/curlBook'
-import { drawCurlMesh, drawFlatPage, type ReaderCapture } from './pageCurl/drawCurl'
+import { drawCurlMesh, drawFlatPage, drawTouch, type ReaderCapture } from './pageCurl/drawCurl'
 import type { Rgba } from './pageCurl/vendor/geometry/mesh'
 
 type Frame = { x: number; y: number; width: number; height: number }
@@ -103,6 +106,8 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
   const reader = useRef<Frame>({ x: 0, y: 0, width: 0, height: 0 })
   const paper = useRef<Rgba>([1, 1, 1, 1])
   paper.current = toRgba(theme.colors.reverse)
+  const ink = useRef<Rgba>([0, 0, 0, 1])
+  ink.current = toRgba(theme.colors.default)
 
   const active = enabled && !!activeTabId && paging[activeTabId] === true
 
@@ -122,6 +127,9 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
     }
     book.current.setLayout(frame.width, frame.height, PixelRatio.get(), frame.width > frame.height)
   }
+
+  // Measured again before each turn, but never under one (a new layout ends it).
+  const relayout = () => (book.current?.turning ? Promise.resolve() : layout())
 
   useEffect(() => {
     let cleared = 0
@@ -160,6 +168,11 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
       // Freed once the canvas has let go of the last picture drawing it.
       release: ({ image }) => setTimeout(() => image.dispose(), 500),
       paper: () => paper.current,
+      // Waited for and never came: said once, with a tap felt under the finger.
+      failed: () => {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
+        toast.info(i18n.t('bible.readingMode.turnFailed'))
+      },
       draw: scene => {
         cancelAnimationFrame(cleared)
         if (!scene) {
@@ -178,6 +191,7 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
         scene.layers((mesh, layer) => {
           made.push(...drawCurlMesh(canvas, mesh, layer.page, layer, paper.current))
         })
+        if (scene.touch) made.push(...drawTouch(canvas, scene.touch, ink.current, paper.current))
         const next = recorder.finishRecordingAsPicture()
         for (const m of made) m.dispose()
         setPicture(next)
@@ -208,13 +222,15 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
       dragEnd: (location, velocityX) => book.current?.dragEnd(location, velocityX),
       dragCancel: () => book.current?.dragCancel(),
       busy: () => book.current?.turning ?? false,
+      touch: () => void relayout(),
     }
     // The footer's arrows play the turn on their own.
     bookCurlRequests.handle = request => {
       if (request.tabId !== store.get(activeTabIdAtom) || !book.current) return false
       // The finger turned the page already: the reader saw the same touches as a swipe.
       if (request.swipe && book.current.touchedWithin(SWIPE_AFTER_DRAG)) return true
-      book.current.turn(request.direction === 'next')
+      const forward = request.direction === 'next'
+      void relayout().then(() => book.current?.turn(forward))
       return true
     }
     return () => {

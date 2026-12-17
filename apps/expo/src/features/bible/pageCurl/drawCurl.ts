@@ -9,9 +9,12 @@
 
 import {
   BlendMode,
+  BlurStyle,
   FilterMode,
   MipmapMode,
+  PaintStyle,
   Skia,
+  StrokeCap,
   TileMode,
   VertexMode,
   type SkCanvas,
@@ -181,5 +184,51 @@ export function drawCurlMesh(
     made.push(vertices, paint)
   }
   canvas.restore()
+  return made
+}
+
+/** The mark's radius, and the spinner's, in points. */
+const TOUCH_RADIUS = 22
+const SPINNER_RADIUS = 10
+
+/**
+ * Draws the mark under the finger while a page waits to lift: a disc of paper with a soft
+ * shadow, and a spinner in it once the wait is long. Returns the Skia objects it made.
+ */
+export function drawTouch(
+  canvas: SkCanvas,
+  { x, y, opacity, spin }: { x: number; y: number; opacity: number; spin: number | null },
+  ink: Rgba,
+  paper: Rgba
+): SkJSIInstance<string>[] {
+  const shadow = Skia.Paint()
+  shadow.setAntiAlias(true)
+  shadow.setColor(color([0, 0, 0, 0.22 * opacity]))
+  const blur = Skia.MaskFilter.MakeBlur(BlurStyle.Normal, 5, true)
+  shadow.setMaskFilter(blur)
+  canvas.drawCircle(x, y + 2, TOUCH_RADIUS, shadow)
+  const disc = Skia.Paint()
+  disc.setAntiAlias(true)
+  disc.setColor(color([paper[0], paper[1], paper[2], 0.92 * opacity]))
+  canvas.drawCircle(x, y, TOUCH_RADIUS, disc)
+  const ring = Skia.Paint()
+  ring.setAntiAlias(true)
+  ring.setStyle(PaintStyle.Stroke)
+  ring.setStrokeWidth(1)
+  ring.setColor(color([ink[0], ink[1], ink[2], 0.12 * opacity]))
+  canvas.drawCircle(x, y, TOUCH_RADIUS, ring)
+  const made: SkJSIInstance<string>[] = [shadow, blur, disc, ring]
+  if (spin !== null) {
+    const arc = Skia.Paint()
+    arc.setAntiAlias(true)
+    arc.setStyle(PaintStyle.Stroke)
+    arc.setStrokeWidth(2.5)
+    arc.setStrokeCap(StrokeCap.Round)
+    arc.setColor(color([ink[0], ink[1], ink[2], 0.6 * opacity]))
+    const r = SPINNER_RADIUS
+    const oval = Skia.XYWHRect(x - r, y - r, r * 2, r * 2)
+    canvas.drawArc(oval, (spin * 180) / Math.PI, 270, false, arc)
+    made.push(arc)
+  }
   return made
 }

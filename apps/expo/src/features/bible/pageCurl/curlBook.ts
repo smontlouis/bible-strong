@@ -30,10 +30,17 @@ export type CurlBookLayer<C> = {
 }
 
 /** A frame of a turn: the pages lying flat, then the turning page's layers. */
+/**
+ * The mark under the finger while the page waits to lift: a dot at `x`, `y` (points of the
+ * reader) drawn at `opacity`, turning into a spinner at `spin` radians once the wait is long.
+ */
+export type CurlBookTouch = { x: number; y: number; opacity: number; spin: number | null }
+
 export type CurlBookScene<C> = {
   flat: { page: CurlBookPage<C>; x: number }[]
   /** Calls `draw` for each layer; the mesh is reused by the next one, so draw it right away. */
   layers: (draw: (mesh: CurlMesh, layer: CurlBookLayer<C>) => void) => void
+  touch?: CurlBookTouch
 }
 
 export interface CurlBookHost<C> {
@@ -49,6 +56,8 @@ export interface CurlBookHost<C> {
   paper(): Rgba
   /** Draws a frame of the turn; null lets the reader show again. */
   draw(scene: CurlBookScene<C> | null): void
+  /** A turn waited on long enough to show the spinner, then never came. */
+  failed?(): void
 }
 
 export type CurlBookOptions = {
@@ -62,6 +71,13 @@ export type CurlBookOptions = {
 
 /** Horizontal speed past which a finger let go flicks the page, in points per second. */
 export const FLICK_VELOCITY = 300
+/** Seconds a page waits to lift before the mark under the finger shows, and to fade in or out. */
+export const TOUCH_DELAY = 0.15
+const TOUCH_FADE = 0.15
+/** Seconds of waiting after which the mark becomes a spinner. */
+export const SPINNER_DELAY = 1
+/** Turns of the spinner per second. */
+const SPINNER_SPEED = 1.2
 const KEYS = ['time', 'radius', 'angle'] as const
 
 type Session<C> = {
@@ -81,6 +97,11 @@ type Session<C> = {
   finishAt: number | null
   outcome: TurnOutcome | 'pending'
   undo: 'no' | 'asked' | 'done'
+  /** When it began, and when the page lifted, in seconds. */
+  startedAt: number
+  liftedAt: number | null
+  /** Where the finger is (or was let go), in points of the reader; null for a turn on its own. */
+  location: Point | null
   timeout: ReturnType<typeof setTimeout>
 }
 
@@ -104,7 +125,7 @@ export class CurlBook<C> {
     readonly host: CurlBookHost<C>,
     options: CurlBookOptions = {}
   ) {
-    this.#options = { turnDuration: 0.25, dragDuration: 0.2, timeout: 5, ...options }
+    this.#options = { turnDuration: 0.25, dragDuration: 0.2, timeout: 12, ...options }
   }
 
   /** A turn is under way: the reader is covered. */
@@ -154,6 +175,7 @@ export class CurlBook<C> {
     const session = this.#begin(Kind.Drag, location, direction)
     if (!session) return false
     session.dragging = true
+    session.location = location
     this.#fingerAt = now()
     return true
   }
@@ -161,6 +183,7 @@ export class CurlBook<C> {
   dragMove(location: Point) {
     const session = this.#session
     if (!session?.dragging) return
+    session.location = location
     const inputs = this.#driver.inputsAt(session.state, location)
     for (const key of KEYS) session.model[key] = Math.fround(inputs[key])
     this.#schedule()
@@ -171,6 +194,7 @@ export class CurlBook<C> {
     const session = this.#session
     if (!session?.dragging) return
     session.dragging = false
+    session.location = location
     this.#fingerAt = now()
     const flick = Math.abs(velocityX) > FLICK_VELOCITY
     const end: Direction = flick ? (velocityX >= 0 ? 1 : 0) : location[0] > this.#width / 2 ? 1 : 0
@@ -223,8 +247,14 @@ export class CurlBook<C> {
       finishAt: null,
       outcome: 'pending',
       undo: 'no',
+      startedAt: now(),
+      liftedAt: null,
+      location: null,
       timeout: setTimeout(() => {
-        if (this.#session === session) this.#end()
+        if (this.#session !== session) return
+        // The reader never answered: the page never came. Turned but not pictured, it shows anyway.
+        if (session.outcome === 'pending') this.host.failed?.()
+        this.#end()
       }, this.#options.timeout * 1000),
     }
     for (const key of KEYS) session.model[key] = Math.fround(target[key])
@@ -249,7 +279,9 @@ export class CurlBook<C> {
       if (this.#session !== session) return
       session.outcome = outcome
       if (outcome === 'refused') {
-        // Nowhere to turn to: the page falls back, whatever the finger does.
+        // Nowhere to turn to: the page falls back, whatever the finger does. Refused once the
+        // spinner showed, it is a page that never came (offline, too slow), not the book's end.
+        if (now() - session.startedAt >= SPINNER_DELAY) this.host.failed?.()
         session.dragging = false
         this.#settle(session, false)
         return
@@ -271,6 +303,7 @@ export class CurlBook<C> {
    */
   #lift(session: Session<C>) {
     const t = now()
+    session.liftedAt = t
     const turning = session.animated || session.complete === true
     const duration = session.animated ? this.#options.turnDuration : this.#options.dragDuration
     for (const key of KEYS) {
@@ -370,7 +403,11 @@ export class CurlBook<C> {
     this.#check(session)
     if (this.#session !== session) return
     const moving = Object.keys(session.tweens).length > 0
-    if (moving || (session.finishAt !== null && t < session.finishAt)) this.#schedule()
+    // The mark under the finger fades in, spins, then fades out once the page lifted.
+    const marking =
+      session.outcome !== 'refused' &&
+      (session.liftedAt === null || t < session.liftedAt + TOUCH_FADE)
+    if (moving || marking || (session.finishAt !== null && t < session.finishAt)) this.#schedule()
   }
 
   #colors(): CurlColors {
@@ -383,16 +420,36 @@ export class CurlBook<C> {
     }
   }
 
+  /**
+   * The mark under the finger: none for a quick turn; past TOUCH_DELAY a dot, past SPINNER_DELAY a
+   * spinner, fading out once the page lifts. A turn on its own (the footer's arrows) shows only
+   * the spinner, in the middle of the page.
+   */
+  #touch(session: Session<C>, t: number): CurlBookTouch | undefined {
+    if (session.outcome === 'refused' || session.complete === false) return undefined
+    const location: Point = session.location ?? [this.#width / 2, this.#height / 2]
+    const waited = (session.liftedAt ?? t) - session.startedAt
+    const shownAfter = session.location ? TOUCH_DELAY : SPINNER_DELAY
+    let opacity = Math.min(Math.max((waited - shownAfter) / TOUCH_FADE, 0), 1)
+    if (session.liftedAt !== null) opacity *= Math.max(1 - (t - session.liftedAt) / TOUCH_FADE, 0)
+    if (opacity <= 0) return undefined
+    const spin =
+      waited >= SPINNER_DELAY ? (t - session.startedAt) * SPINNER_SPEED * 2 * Math.PI : null
+    return { x: location[0], y: location[1], opacity, spin }
+  }
+
   #render(t = now()) {
     const session = this.#session
     if (!session?.from) return
     const { from, to, forward } = session
     const w = this.#width
+    const touch = this.#touch(session, t)
     // Until the reader has turned under it, the page lies still.
     if (to === null) {
       this.host.draw({
         flat: [{ page: { capture: from, x: 0, width: w }, x: 0 }],
         layers: () => {},
+        touch,
       })
       return
     }
@@ -453,6 +510,7 @@ export class CurlBook<C> {
     }
     this.host.draw({
       flat,
+      touch,
       layers: draw => {
         for (const layer of layers) {
           const mesh = buildCurlMesh({

@@ -313,6 +313,7 @@
   "bible.focusStudy.nextVerse": "Verset suivant",
   "bible.readingMode.enter": "Mode lecture",
   "bible.readingMode.exit": "Quitter le mode lecture",
+  "bible.readingMode.turnFailed": "Cette page n’a pas pu s’ouvrir. Vérifiez votre connexion.",
   "bible.bookNextChapter.heading": "Chapitre suivant",
   "bible.bookNextChapter.headingBook": "Livre suivant",
   "bible.bookNextChapter.continue": "Continuer",

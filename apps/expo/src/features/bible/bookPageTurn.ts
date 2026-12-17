@@ -58,5 +58,7 @@ export const bookCurlInput: {
     dragCancel: () => void
     /** A turn is under way: a new drag waits. */
     busy: () => boolean
+    /** A finger touched the reader: a drag may follow. */
+    touch?: () => void
   }
 } = {}

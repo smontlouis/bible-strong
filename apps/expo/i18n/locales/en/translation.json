@@ -308,6 +308,7 @@
   "bible.focusStudy.nextVerse": "Next verse",
   "bible.readingMode.enter": "Reading mode",
   "bible.readingMode.exit": "Leave reading mode",
+  "bible.readingMode.turnFailed": "This page couldn’t open. Check your connection.",
   "bible.bookNextChapter.heading": "Next chapter",
   "bible.bookNextChapter.headingBook": "Next book",
   "bible.bookNextChapter.continue": "Continue",
