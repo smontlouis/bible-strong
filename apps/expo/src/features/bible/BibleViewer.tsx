@@ -104,7 +104,7 @@ import { createOfflineCopyDownloadItem } from '~helpers/downloadItemFactory'
 import type { CanonicalBibleNote } from '~helpers/canonicalBibleNotes'
 import generateUUID from '~helpers/generateUUID'
 import getVersesContent from '~helpers/getVersesContent'
-import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { localQueryOptions, staticResourceQueryOptions } from '~helpers/queryOptions'
 import type { StrongSelection } from '~helpers/strongSelection'
 import useLanguage from '~helpers/useLanguage'
@@ -1753,6 +1753,30 @@ const BibleViewer = ({
     !isIntroduction && !isContextFocused && canGoToNextPlanChapter(planPassage, planLocation)
       ? getAdjacentChapter(bible.data, 'next', coverageData, { bookIntroductions })
       : undefined
+  // Reading mode turns its pages into the chapters on either side: their text is read ahead, so
+  // the turn waits only for the page to be laid out.
+  const queryClient = useQueryClient()
+  const neighbours = readingMode
+    ? (['previous', 'next'] as const)
+        .map(direction =>
+          getAdjacentChapter(bible.data, direction, coverageData, { bookIntroductions })
+        )
+        .filter(location => location && !location.bookIntro)
+    : []
+  const neighbourKey = neighbours.map(location => `${location?.book.Numero}:${location?.chapter}`)
+  useEffect(() => {
+    if (!mainChapterData) return
+    for (const location of neighbours) {
+      if (!location) continue
+      void queryClient.prefetchQuery(
+        bibleChapterQueryOptions(
+          { ...mainChapterRequest, book: location.book.Numero, chapter: location.chapter },
+          resources
+        )
+      )
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [neighbourKey.join(','), Boolean(mainChapterData), version])
   const domProps = {
     tabId: bible.id,
     nextChapter,
