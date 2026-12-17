@@ -173,6 +173,10 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
       // Freed once the canvas has let go of the last picture drawing it.
       release: ({ image }) => setTimeout(() => image.dispose(), 500),
       paper: () => paper.current,
+      // The page that resisted under the finger has come: it gives way with a light tap.
+      unlocked: () => {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+      },
       // Waited for and never came: said once, with a tap felt under the finger.
       failed: () => {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)

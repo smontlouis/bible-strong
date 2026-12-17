@@ -44,6 +44,11 @@ export type CurlBookScene<C> = {
 }
 
 export interface CurlBookHost<C> {
+  /**
+   * The page held under the finger, resisting while it waited, has come and now turns freely: a
+   * light tap under the finger.
+   */
+  unlocked?(): void
   /** A picture of what the reader shows now. */
   capture(): Promise<C>
   /** A picture of what the reader shows after a turn, `from` being the one taken before it. */
@@ -76,7 +81,22 @@ const TOUCH_FADE = 0.08
 /** A finger still for longer than this is holding a verse, not turning: its mark goes. */
 const PRESS_HOLD = 0.3
 /** Seconds of waiting after which the mark becomes a spinner. */
-export const SPINNER_DELAY = 1
+export const SPINNER_DELAY = 0.4
+/** Seconds of waiting after which a refusal is a page that never came, not the book's end. */
+export const NEVER_CAME_AFTER = 1
+/**
+ * While the page is not there yet, the finger lifts its edge only so far, ever harder, like a list
+ * pulled past its end on iOS: the most it lifts, as a share of a whole turn's travel.
+ */
+export const RESIST_CEILING = 0.2
+/** Points the edge must lift before the page leaves lying flat for the curl. */
+const RESIST_BLEND = 12
+/** How readily the resisting page follows the finger at first (iOS's rubber band: 0.55). */
+const RESIST_STIFFNESS = 0.55
+/** A resisting page let go after moving this far towards the turn, in points, turns once there. */
+const EARLY_TURN_DISTANCE = 24
+/** Seconds the page must have resisted under the finger for its freeing to be felt. */
+const UNLOCK_FELT_AFTER = 0.15
 /** Turns of the spinner per second. */
 const SPINNER_SPEED = 1.2
 const KEYS = ['time', 'radius', 'angle'] as const
@@ -103,6 +123,12 @@ type Session<C> = {
   liftedAt: number | null
   /** Where the finger is (or was let go), in points of the reader; null for a turn on its own. */
   location: Point | null
+  /** Where the finger took the page. */
+  grab: Point | null
+  /** The inputs drawn last while the page waited, resisting (null before it lifted any). */
+  held: CurlInputs | null
+  /** When the waiting page first lifted under the finger. */
+  resistedSince: number | null
   timeout: ReturnType<typeof setTimeout>
 }
 
@@ -194,6 +220,7 @@ export class CurlBook<C> {
     if (!session) return false
     session.dragging = true
     session.location = location
+    session.grab = location
     // The mark showed from the touch: the wait counts from there.
     if (this.#press) session.startedAt = this.#press.at
     this.#press = null
@@ -218,7 +245,16 @@ export class CurlBook<C> {
     session.location = location
     this.#fingerAt = now()
     const flick = Math.abs(velocityX) > FLICK_VELOCITY
-    const end: Direction = flick ? (velocityX >= 0 ? 1 : 0) : location[0] > this.#width / 2 ? 1 : 0
+    let end: Direction = flick ? (velocityX >= 0 ? 1 : 0) : location[0] > this.#width / 2 ? 1 : 0
+    // The page held back: what counts is the way the finger went, not where the page got to.
+    if (!flick && session.to === null && !session.animated) {
+      end =
+        this.#moved(session) >= EARLY_TURN_DISTANCE
+          ? session.direction
+          : session.direction === 0
+            ? 1
+            : 0
+    }
     this.#settle(session, end === session.direction && session.outcome !== 'refused')
   }
 
@@ -271,6 +307,9 @@ export class CurlBook<C> {
       startedAt: now(),
       liftedAt: null,
       location: null,
+      grab: null,
+      held: null,
+      resistedSince: null,
       timeout: setTimeout(() => {
         if (this.#session !== session) return
         // The reader never answered: the page never came. Turned but not pictured, it shows anyway.
@@ -302,7 +341,7 @@ export class CurlBook<C> {
       if (outcome === 'refused') {
         // Nowhere to turn to: the page falls back, whatever the finger does. Refused once the
         // spinner showed, it is a page that never came (offline, too slow), not the book's end.
-        if (now() - session.startedAt >= SPINNER_DELAY) this.host.failed?.()
+        if (now() - session.startedAt >= NEVER_CAME_AFTER) this.host.failed?.()
         session.dragging = false
         this.#settle(session, false)
         return
@@ -324,6 +363,14 @@ export class CurlBook<C> {
    */
   #lift(session: Session<C>) {
     const t = now()
+    // Where the page is on screen: lying flat, or held back under the finger. It goes on from there.
+    const shown = this.#early(session, t)
+    if (
+      session.dragging &&
+      session.resistedSince !== null &&
+      t - session.resistedSince >= UNLOCK_FELT_AFTER
+    )
+      this.host.unlocked?.()
     session.liftedAt = t
     const turning = session.animated || session.complete === true
     const duration = session.animated ? this.#options.turnDuration : this.#options.dragDuration
@@ -343,7 +390,7 @@ export class CurlBook<C> {
             : Easing.curlIn
       // Under the finger the tween follows the model as it moves; a turn goes to its end.
       session.tweens[key] = new Tween(
-        Math.fround(start),
+        Math.fround(shown?.[key] ?? start),
         turning ? session.model[key] : undefined,
         duration,
         timing,
@@ -356,9 +403,26 @@ export class CurlBook<C> {
 
   #settle(session: Session<C>, complete: boolean) {
     session.complete = complete
-    // Not lifted yet: where it goes is played once it lifts.
+    // Not lifted yet: where it goes is played once it lifts. Held back under the finger, the page
+    // first springs back flat.
     if (session.to === null) {
-      if (!complete) session.finishAt = now()
+      const t = now()
+      const held = session.held
+      for (const key of KEYS) {
+        delete session.tweens[key]
+        const [start] = this.#driver.range(session.state, key)
+        if (held) {
+          const timing = key === 'angle' ? Easing.ease : Easing.inOut
+          session.tweens[key] = new Tween(
+            held[key],
+            Math.fround(start),
+            this.#options.dragDuration,
+            timing,
+            t
+          )
+        }
+      }
+      if (!complete) session.finishAt = t + (held ? this.#options.dragDuration : 0)
       this.#schedule()
       return
     }
@@ -478,6 +542,51 @@ export class CurlBook<C> {
     this.#schedule()
   }
 
+  /** The way the page's edge travels as it turns: leftwards (-1) or rightwards (1). */
+  #toward(session: Session<C>) {
+    return session.direction === 0 ? -1 : 1
+  }
+
+  /** Points the finger went the page's way since it took it: nothing if it went back. */
+  #moved(session: Session<C>) {
+    if (!session.grab || !session.location) return 0
+    return Math.max((session.location[0] - session.grab[0]) * this.#toward(session), 0)
+  }
+
+  /**
+   * The inputs of a page dragged before what it uncovers is there: its edge, not the finger, lifts,
+   * ever less as the finger goes on (resist); let go, it springs back flat. Null when it lies flat
+   * all along (a turn on its own, the finger not on it yet).
+   */
+  #early(session: Session<C>, t: number): CurlInputs | null {
+    if (session.animated || session.location === null) return null
+    // On a single page, going back brings a sheet down over the page rather than lifting it: before
+    // its words are there that sheet would be blank, so the page stays flat and only the mark shows.
+    if (!this.#spread && session.direction !== 0) return null
+    const out = { time: 0, radius: 0, angle: 0 }
+    if (session.dragging) {
+      const lifted = resist(this.#moved(session), this.#driver.distanceToTravel())
+      if (lifted > 2 && session.resistedSince === null) session.resistedSince = t
+      // The edge lies on the side the page leaves from: the right going left, the left going right.
+      const edge = session.direction === 0 ? this.#width : 0
+      const at: Point = [edge + this.#toward(session) * lifted, session.location[1]]
+      const inputs = this.#driver.inputsAt(session.state, at)
+      // A few points from flat, the curl comes in gently rather than at its first step.
+      const share = Math.min(lifted / RESIST_BLEND, 1)
+      for (const key of KEYS) {
+        const [start] = this.#driver.range(session.state, key)
+        out[key] = start + (Math.fround(inputs[key]) - start) * share
+      }
+      return out
+    }
+    if (session.held === null) return null
+    for (const key of KEYS) {
+      const [start] = this.#driver.range(session.state, key)
+      out[key] = session.tweens[key]?.value(t, start) ?? start
+    }
+    return out
+  }
+
   #render(t = now()) {
     const session = this.#session
     if (!session) return
@@ -490,8 +599,11 @@ export class CurlBook<C> {
     const { from, to, forward } = session
     const w = this.#width
     const touch = this.#touch(session, t)
-    // Until the reader has turned under it, the page lies still.
-    if (to === null) {
+    // Until the reader has turned under it, the page lies still, or lifts a little under the
+    // finger, resisting, over paper.
+    const early = to === null ? this.#early(session, t) : null
+    if (to === null) session.held = early
+    if (to === null && !early) {
       this.host.draw({
         flat: [{ page: { capture: from, x: 0, width: w }, x: 0 }],
         layers: () => {},
@@ -507,7 +619,7 @@ export class CurlBook<C> {
     })
     const frame = this.#driver.pageFrame(session.direction)
     const colors = this.#colors()
-    const p = presentation(session, t)
+    const p = early ?? presentation(session, t)
     const layers: {
       page: CurlBookPage<C>
       front: boolean
@@ -592,3 +704,13 @@ function presentation(session: Session<unknown>, t: number): CurlInputs {
 }
 
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+
+/**
+ * Points a page held back lifts for `x` points the finger asked of it, over a turn of `travel`
+ * points: at first about half of it, then ever less, never past RESIST_CEILING of the travel
+ * (iOS's rubber band).
+ */
+export const resist = (x: number, travel: number) => {
+  const ceiling = RESIST_CEILING * travel
+  return x <= 0 || ceiling <= 0 ? 0 : ceiling * (1 - 1 / ((x * RESIST_STIFFNESS) / ceiling + 1))
+}
