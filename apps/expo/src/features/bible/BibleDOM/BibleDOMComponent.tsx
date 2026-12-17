@@ -800,12 +800,14 @@ const LoadedBibleContent = ({
   const sendReaderIntent = useReaderIntent()
   const sendPageSignal = useReaderPageSignal()
   // Book reading lays the text out in pages, annotating included; reading mode shows one version
-  // (BibleDOMWrapper), and right-to-left text still scrolls. The Book introduction lays out its
+  // (BibleDOMWrapper). Hebrew's pages read from right to left. The Book introduction lays out its
   // own two pages.
   const isRightToLeft = version === 'BHS' || (version === 'BHG' && Number(verses[0]?.Livre) < 40)
+  const bookRightToLeft = isRightToLeft && !bookIntroduction
   const { colors: _colors, ...textSettings } = settings
   const bookPages = useBookPages({
-    enabled: bookMode && (Boolean(bookIntroduction) || (!isRightToLeft && !parallelVerses?.length)),
+    enabled: bookMode && (Boolean(bookIntroduction) || !parallelVerses?.length),
+    rightToLeft: bookRightToLeft,
     containerRef,
     surfaceRef: readerSurfaceRef,
     creaseX: bookCreaseX,
@@ -829,9 +831,9 @@ const LoadedBibleContent = ({
   const turnsChapterPages = Boolean(bookPages.containerStyle)
   useEffect(() => {
     if (!bookMode) return
-    sendPageSignal({ kind: 'book-paging', paging: turnsChapterPages })
+    sendPageSignal({ kind: 'book-paging', paging: turnsChapterPages, rightToLeft: bookRightToLeft })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bookMode, turnsChapterPages])
+  }, [bookMode, turnsChapterPages, bookRightToLeft])
   // The scroll listener keeps its own state between events: an effect event leaves it subscribed.
   const sendControlsIntent = useEffectEvent((kind: 'hide-controls' | 'show-controls') => {
     void sendReaderIntent({ kind })
@@ -1298,7 +1300,8 @@ const LoadedBibleContent = ({
         : direction => {
             // Reading as a book, a swipe turns the page; the chapter changes past its last one.
             if (bookPages.containerStyle) {
-              const turn = direction === 'left' ? 'next' : 'previous'
+              // Hebrew's next page lies on the left: a swipe to the right brings it
+              const turn = (direction === 'left') !== bookRightToLeft ? 'next' : 'previous'
               // The application's page curl plays the turn.
               if (bookTurnsNatively) {
                 sendPageSignal({ kind: 'book-swipe', direction: turn })
@@ -1314,7 +1317,9 @@ const LoadedBibleContent = ({
       // Reading as a book, a selection held at the side of the pages turns them, within the
       // chapter: a selection stays in its chapter.
       onEdgeTurn: bookPages.containerStyle
-        ? turn => {
+        ? side => {
+            // The right-hand side turns to the next page, the left-hand side in Hebrew
+            const turn = bookRightToLeft ? (side === 'next' ? 'previous' : 'next') : side
             const { spread, spreadCount } = bookPages
             if (turn === 'next' ? spread >= spreadCount - 1 : spread <= 0) return
             if (bookTurnsNatively) sendPageSignal({ kind: 'book-turn', direction: turn })
@@ -2068,6 +2073,7 @@ const LoadedBibleContent = ({
             spread={bookPages.spread}
             pageCount={bookPages.pageCount}
             topInset={bookPages.topInset}
+            rightToLeft={bookRightToLeft}
             title={`${
               Number(verses[0]?.Livre) == 19
                 ? translations.chapterOpening.psalm

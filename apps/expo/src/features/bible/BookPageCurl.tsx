@@ -22,6 +22,7 @@ import {
   bookPageTurnOutcomeAtom,
   bookPagingAtom,
   bookReaderFrames,
+  bookRightToLeftAtom,
 } from './bookPageTurn'
 import { CurlBook, type CurlBookHost, type TurnOutcome } from './pageCurl/curlBook'
 import { drawCurlMesh, drawFlatPage, drawTouch, type ReaderCapture } from './pageCurl/drawCurl'
@@ -112,6 +113,10 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
   const active = enabled && !!activeTabId && paging[activeTabId] === true
 
   const readerFrame = () => bookReaderFrames.get(store.get(activeTabIdAtom) ?? '')
+  // The curl turns the right-hand page to go forward. Hebrew reads the other way: the same
+  // gestures and curls, the next page on the left.
+  const rightToLeft = () =>
+    store.get(bookRightToLeftAtom)[store.get(activeTabIdAtom) ?? ''] === true
 
   const layout = async () => {
     const [canvas, frame] = await Promise.all([
@@ -160,7 +165,7 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
           })
           store.set(bookPageTurnAtom, {
             tabId,
-            direction: forward ? 'next' : 'previous',
+            direction: forward !== rightToLeft() ? 'next' : 'previous',
             id,
             instant: true,
           })
@@ -233,7 +238,7 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
       if (request.tabId !== store.get(activeTabIdAtom) || !book.current) return false
       // The finger turned the page already: the reader saw the same touches as a swipe.
       if (request.swipe && book.current.touchedWithin(SWIPE_AFTER_DRAG)) return true
-      const forward = request.direction === 'next'
+      const forward = (request.direction === 'next') !== rightToLeft()
       void relayout().then(() => book.current?.turn(forward))
       return true
     }

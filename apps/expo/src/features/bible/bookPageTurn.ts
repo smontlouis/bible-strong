@@ -12,6 +12,9 @@ export const bookPageTurnAtom = atom<(BookPageTurn & { tabId: string }) | null>(
 /** Each tab whose chapter shows as pages the application may turn (reading mode). */
 export const bookPagingAtom = atom<Record<string, boolean>>({})
 
+/** Each tab whose pages read from right to left (Hebrew): its next page lies on the left. */
+export const bookRightToLeftAtom = atom<Record<string, boolean>>({})
+
 /**
  * The footer's arrows ask the page curl for a turn, played on its own. The curl says whether it
  * took it: if not, the page turns its own leaf.

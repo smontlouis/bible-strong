@@ -81,14 +81,27 @@ export const getBookGeometry = (width: number, creaseX: number, pages: 1 | 2 = 2
   }
 }
 
-/** The column (page) of the chapter an element starts on. */
-const columnOf = (element: Element, container: HTMLElement, geometry: BookGeometry) =>
-  Math.round(
-    (element.getBoundingClientRect().left -
-      container.getBoundingClientRect().left -
-      geometry.paddingLeft) /
-      (geometry.columnWidth + geometry.gap)
-  )
+/**
+ * The column (page) of the chapter an element starts on. Right to left (Hebrew), the first column
+ * is the right-hand one and the next ones lie to its left.
+ */
+const columnOf = (
+  element: Element,
+  container: HTMLElement,
+  geometry: BookGeometry,
+  rightToLeft = false
+) => {
+  const box = element.getBoundingClientRect()
+  const page = container.getBoundingClientRect()
+  const from = rightToLeft
+    ? page.right - geometry.paddingRight - box.right
+    : box.left - page.left - geometry.paddingLeft
+  return Math.round(from / (geometry.columnWidth + geometry.gap))
+}
+
+/** Where a spread lies: the columns slide left, or right when they run right to left. */
+const spreadShift = (spread: number, geometry: BookGeometry, rightToLeft = false) =>
+  `translateX(${(rightToLeft ? 1 : -1) * spread * geometry.stride}px)`
 
 /** Spreads of a column box whose overflow columns run to `scrollWidth`. */
 export const countBookSpreads = (scrollWidth: number, geometry: BookGeometry) => {
@@ -106,7 +119,11 @@ export const countBookSpreads = (scrollWidth: number, geometry: BookGeometry) =>
  * last page is a left-hand one: it fills the empty right-hand page, a page high, and never makes a
  * spread of its own. A lone page never shows it: turning past the last page is enough.
  */
-const placeNextChapterCard = (container: HTMLElement, geometry: BookGeometry) => {
+const placeNextChapterCard = (
+  container: HTMLElement,
+  geometry: BookGeometry,
+  rightToLeft = false
+) => {
   const card = container.querySelector<HTMLElement>('[data-book-next-chapter]')
   const columns = () =>
     Math.max(
@@ -126,7 +143,7 @@ const placeNextChapterCard = (container: HTMLElement, geometry: BookGeometry) =>
     container.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
   card.style.height = `${Math.max(0, Math.floor(pageHeight) - 1)}px`
   card.style.display = 'flex'
-  const column = columnOf(card, container, geometry)
+  const column = columnOf(card, container, geometry, rightToLeft)
   if (column % 2 == 0) card.style.display = 'none'
   return column % 2 == 0 ? columns() : columns() - 1
 }
@@ -139,6 +156,7 @@ const CURLED_CHAPTER_TURN_TIMEOUT = 10000
 type FaceOptions = {
   geometry: BookGeometry
   pageColor: string
+  rightToLeft?: boolean
 }
 
 /**
@@ -168,7 +186,11 @@ const copyText = (container: HTMLElement) => {
 }
 
 /** A spread on the page's ground, from a still copy of the text. */
-const makeFace = (text: HTMLElement, spread: number, { geometry, pageColor }: FaceOptions) => {
+const makeFace = (
+  text: HTMLElement,
+  spread: number,
+  { geometry, pageColor, rightToLeft }: FaceOptions
+) => {
   const clipLeft = Math.max(0, geometry.paddingLeft - BOOK_CLIP_SLACK)
   const clipRight = Math.max(0, geometry.paddingRight - BOOK_CLIP_SLACK)
   const element = document.createElement('div')
@@ -182,7 +204,7 @@ const makeFace = (text: HTMLElement, spread: number, { geometry, pageColor }: Fa
     clipPath: `inset(0 ${clipRight}px 0 ${clipLeft}px)`,
   })
   const copy = text.cloneNode(true) as HTMLElement
-  copy.style.transform = `translateX(${-spread * geometry.stride}px)`
+  copy.style.transform = spreadShift(spread, geometry, rightToLeft)
   element.appendChild(copy)
   return element
 }
@@ -217,6 +239,7 @@ export const useBookPages = ({
   pageColor,
   onTurnSettled,
   fixedPageCount,
+  rightToLeft = false,
 }: {
   enabled: boolean
   containerRef: RefObject<HTMLDivElement | null>
@@ -245,6 +268,8 @@ export const useBookPages = ({
    * painting's page and its text's), known before its pictures and sections have loaded.
    */
   fixedPageCount?: number
+  /** Hebrew: the pages read from right to left, the next one on the left. */
+  rightToLeft?: boolean
 }) => {
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window === 'undefined' ? 0 : window.innerWidth
@@ -305,12 +330,12 @@ export const useBookPages = ({
   const measure = useEffectEvent(() => {
     const element = containerRef.current
     if (!enabled || !element) return
-    setPageCount(placeNextChapterCard(element, geometry))
+    setPageCount(placeNextChapterCard(element, geometry, rightToLeft))
     const count = spreadsOf(element)
     setSpreadCount(count)
     const verse = openAt.current ? document.getElementById(openAt.current) : null
     if (verse) {
-      const column = columnOf(verse, element, geometry)
+      const column = columnOf(verse, element, geometry, rightToLeft)
       setSpread(Math.min(count - 1, Math.max(0, Math.floor(column / geometry.pages))))
       return
     }
@@ -337,7 +362,7 @@ export const useBookPages = ({
     // Only the chapter turned back to opens at its end, never one opened some other way after.
     opensAtEnd.current = turned?.direction == 'previous'
     const element = containerRef.current
-    if (enabled && element) setPageCount(placeNextChapterCard(element, geometry))
+    if (enabled && element) setPageCount(placeNextChapterCard(element, geometry, rightToLeft))
     const count = enabled && element ? spreadsOf(element) : 1
     const opening = opensAtEnd.current ? count - 1 : 0
     setSpreadCount(count)
@@ -393,6 +418,7 @@ export const useBookPages = ({
             spread,
             geometry,
             pageColor,
+            rightToLeft,
           })
         : { release: () => {} }
     const pending = { direction, contentKey, turnId, ...hold }
@@ -462,7 +488,7 @@ export const useBookPages = ({
     columnCount: geometry.pages,
     columnGap: geometry.gap,
     columnFill: 'auto',
-    transform: `translateX(${-spread * geometry.stride}px)`,
+    transform: spreadShift(spread, geometry, rightToLeft),
   }
   return {
     surfaceStyle,

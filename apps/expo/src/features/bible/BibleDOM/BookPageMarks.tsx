@@ -14,6 +14,7 @@ export default function BookPageMarks({
   pageCount,
   title,
   topInset,
+  rightToLeft = false,
 }: RootStyles & {
   geometry: BookGeometry
   spread: number
@@ -21,11 +22,14 @@ export default function BookPageMarks({
   pageCount: number
   title: string
   topInset: number
+  /** Hebrew: the right-hand page comes first. */
+  rightToLeft?: boolean
 }) {
   const { colors, theme, fontSizeScale } = settings
+  // Each place on screen, from the left, and the page it shows
   const pages = Array.from(
     { length: geometry.pages },
-    (_, index) => geometry.pages * spread + index + 1
+    (_, index) => geometry.pages * spread + (rightToLeft ? geometry.pages - 1 - index : index) + 1
   )
   const mark = (index: number, edge: 'top' | 'bottom', text: string) => (
     <div

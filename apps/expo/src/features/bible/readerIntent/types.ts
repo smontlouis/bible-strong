@@ -308,8 +308,11 @@ export type ReaderPageSignal =
       /** Sent during a long visit: what was counted since the last summary, the visit goes on. */
       checkpoint?: true
     }
-  /** Reading mode: whether the chapter's text is laid out in pages the application may turn. */
-  | { kind: 'book-paging'; paging: boolean }
+  /**
+   * Reading mode: whether the chapter's text is laid out in pages the application may turn, and
+   * whether they read from right to left (Hebrew: the next page lies on the left).
+   */
+  | { kind: 'book-paging'; paging: boolean; rightToLeft?: boolean }
   /** A swipe over reading mode's pages, which the application turns itself (`bookTurnsNatively`). */
   | { kind: 'book-swipe'; direction: 'next' | 'previous' }
   /** A button on reading mode's pages asked for the next or previous page (`bookTurnsNatively`). */

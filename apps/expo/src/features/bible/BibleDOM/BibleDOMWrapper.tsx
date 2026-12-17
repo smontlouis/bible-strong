@@ -6,6 +6,7 @@ import {
   bookPageTurnAtom,
   bookPageTurnOutcomeAtom,
   bookPagingAtom,
+  bookRightToLeftAtom,
   bookReaderFrames,
 } from '../bookPageTurn'
 import { useBookPageCurl } from '../useBookPageCurl'
@@ -177,7 +178,7 @@ const decodePageSignal = (value: unknown): ReaderPageSignal | undefined => {
         : undefined
     case 'book-paging':
       return typeof value.paging === 'boolean'
-        ? { kind: value.kind, paging: value.paging }
+        ? { kind: value.kind, paging: value.paging, rightToLeft: value.rightToLeft === true }
         : undefined
     case 'book-swipe':
     case 'book-turn':
@@ -641,6 +642,10 @@ export const BibleDOMWrapper = ({
       case 'book-paging': {
         const store = getDefaultStore()
         store.set(bookPagingAtom, { ...store.get(bookPagingAtom), [tabId]: signal.paging })
+        store.set(bookRightToLeftAtom, {
+          ...store.get(bookRightToLeftAtom),
+          [tabId]: signal.rightToLeft === true,
+        })
         return
       }
       case 'book-swipe':
