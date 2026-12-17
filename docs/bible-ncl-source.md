@@ -12,7 +12,7 @@ modernisation de la traduction catholique de Crampon, en 73 livres.
 
 ## Ce que la lecture change
 
-`yarn workspace @bible-strong/resource-studio resources:publication:ncl-source build --usfm <dossier>`
+`yarn workspace @bible-strong/resource-studio resources:publication:ebible-usfm-source ncl build --usfm <dossier>`
 lit les 35 530 versets avec leurs paragraphes, lignes poétiques, titres, résumés de chapitre de
 Crampon, passages parallèles et notes. Sont laissés de côté, à signaler dans l’attribution :
 
@@ -27,7 +27,7 @@ Marc 8.39 répète Marc 9.1, comme la Vulgate : le texte est gardé tel quel. La
 
 ## Publication (pas encore faite)
 
-1. `resources:publication:ncl-source upload --usfm <dossier>` puis `adopt --sha256 <empreinte>`.
+1. `resources:publication:ebible-usfm-source ncl upload --usfm <dossier>` puis `adopt --sha256 <empreinte>`.
 2. Ajouter `NCL` à `config/ordinary-bible-publications.json` (51 Bibles) avec l’attribution
    « Sainte Bible néo-Crampon Libre © 2022 Fraternité de Tibériade, CC BY-SA 4.0. Texte mis en
    forme par Bible Strong (introductions, renvois et numéros Strong retirés). »

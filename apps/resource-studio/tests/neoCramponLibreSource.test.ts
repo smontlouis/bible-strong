@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { NCL_USFM_BOOKS, readNclBook } from "../src/neoCramponLibreSource.js";
+import { CATHOLIC_USFM_BOOKS } from "../src/ebibleUsfmSource.js";
+import { readNclBook } from "../src/neoCramponLibreSource.js";
 import { visibleText } from "../src/usfmBibleReader.js";
 
 // Made-up text in the shape of the francl files: an introduction, a note on the book's title,
@@ -33,9 +34,9 @@ const book = [
 
 describe("néo-Crampon Libre USFM", () => {
   it("names the 73 books in Bible Strong order", () => {
-    assert.equal(NCL_USFM_BOOKS.length, 73);
-    assert.equal(NCL_USFM_BOOKS[66], "TOB");
-    assert.equal(NCL_USFM_BOOKS[72], "2MA");
+    assert.equal(CATHOLIC_USFM_BOOKS.length, 73);
+    assert.equal(CATHOLIC_USFM_BOOKS[66], "TOB");
+    assert.equal(CATHOLIC_USFM_BOOKS[72], "2MA");
   });
 
   it("reads the file's extra markers and leaves out what has no place", () => {
