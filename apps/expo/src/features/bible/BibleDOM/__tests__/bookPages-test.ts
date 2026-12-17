@@ -27,4 +27,23 @@ describe('book pages', () => {
     expect(countBookSpreads(widthOf(4), geometry)).toBe(2)
     expect(countBookSpreads(widthOf(5), geometry)).toBe(3)
   })
+
+  it('fills an upright screen with one centred page, a screen from the next', () => {
+    // iPhone upright: 393 pt wide.
+    const phone = getBookGeometry(393, 196.5, 1)
+    expect(phone.columnWidth).toBe(393 - 48)
+    expect(phone.paddingLeft).toBeCloseTo(phone.paddingRight)
+    expect(phone.stride).toBeCloseTo(393)
+    // iPad upright: the line keeps a reading width, the margins take the rest.
+    const pad = getBookGeometry(820, 410, 1)
+    expect(pad.columnWidth).toBe(620)
+    expect(pad.paddingLeft).toBe(100)
+    expect(pad.stride).toBe(820)
+  })
+
+  it('counts one page per spread upright', () => {
+    const geometry = getBookGeometry(393, 196.5, 1)
+    expect(countBookSpreads(393, geometry)).toBe(1)
+    expect(countBookSpreads(3 * 393, geometry)).toBe(3)
+  })
 })

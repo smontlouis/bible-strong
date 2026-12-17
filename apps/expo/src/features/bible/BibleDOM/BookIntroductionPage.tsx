@@ -81,6 +81,8 @@ const usePressFeedback = (pageRef: React.RefObject<HTMLElement | null>, ready: b
 
 /** The two pages of reading mode, on either side of the fold (from the reader's book geometry). */
 export type BookIntroductionSpread = {
+  /** One page at a time (upright): the painting's page, then the text's, a screen apart. */
+  pages: 1 | 2
   columnWidth: number
   gutter: number
   paddingLeft: number
@@ -1686,6 +1688,44 @@ export default function BookIntroductionPage({
       </button>
     </>
   )
+
+  if (spread?.pages == 1) {
+    // Each page fills the screen: the text keeps the column of the chapters' page.
+    const width = spread.paddingLeft * 2 + spread.columnWidth
+    const side = spread.paddingLeft + BLEED
+    const first = {
+      width,
+      padding: `0 ${side}px ${spread.paddingBottom}px`,
+      '--bleed-left': `${side}px`,
+      '--bleed-right': `${side}px`,
+    } as React.CSSProperties
+    const second = {
+      width,
+      padding: `${spread.paddingTop}px ${side}px ${spread.paddingBottom}px`,
+      '--header-height': `${-spread.paddingTop}px`,
+    } as React.CSSProperties
+    return (
+      <Page
+        ref={pageRef as React.Ref<HTMLElement>}
+        {...pressFeedback}
+        data-book-introduction-spread
+        style={{
+          flexDirection: 'row',
+          gap: 0,
+          height: '100%',
+          paddingBottom: 0,
+          boxSizing: 'border-box',
+        }}
+      >
+        <SpreadPage style={first}>
+          <Opening settings={settings} view={view} />
+          {lead}
+          {essentials}
+        </SpreadPage>
+        <SpreadPage style={second}>{rest}</SpreadPage>
+      </Page>
+    )
+  }
 
   if (spread) {
     const half = spread.gutter / 2

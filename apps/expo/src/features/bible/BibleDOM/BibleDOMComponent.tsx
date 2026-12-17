@@ -78,7 +78,7 @@ import PlanDayStepCard, { type PlanDayStepView } from './PlanDayStepCard'
 import PassageMediaThumbnails from './PassageMediaThumbnails'
 import { getPassageMediaGalleryItems, getPassageMediaGallerySections } from './passageMediaGallery'
 import { createVersePositionLayoutProps } from './annotationLayoutLifecycle'
-import { BOOK_GUTTER, useBookPages, type BookPageTurn } from './bookPages'
+import { useBookPages, type BookPageTurn } from './bookPages'
 import BookNextChapterCard, { type BookNextChapter } from './BookNextChapterCard'
 import BookPageMarks from './BookPageMarks'
 import BookPositionKeeper from './BookPositionKeeper'
@@ -823,6 +823,8 @@ const LoadedBibleContent = ({
         kind: direction == 'next' ? 'next-chapter' : 'previous-chapter',
       }).then(outcome => outcome.status == 'done'),
     onTurnSettled: (id, outcome) => sendPageSignal({ kind: 'book-page-turn', id, outcome }),
+    // The introduction's painting and its text: a spread in landscape, two pages upright.
+    fixedPageCount: bookIntroduction ? 2 : undefined,
   })
   // The application turns these pages under the finger: it must know when they are pages.
   const turnsChapterPages = Boolean(bookPages.containerStyle)
@@ -1675,8 +1677,9 @@ const LoadedBibleContent = ({
     // Reading mode: a spread of its own, with the chapters' pages and fold, turned like theirs.
     const bookSpread = bookPages.containerStyle
       ? {
+          pages: bookPages.geometry.pages,
           columnWidth: bookPages.geometry.columnWidth,
-          gutter: BOOK_GUTTER,
+          gutter: bookPages.geometry.gap,
           paddingLeft: bookPages.geometry.paddingLeft,
           paddingTop: Number(bookPages.containerStyle.paddingTop),
           paddingBottom: Number(bookPages.containerStyle.paddingBottom),
@@ -1693,7 +1696,16 @@ const LoadedBibleContent = ({
           <Container
             ref={containerRef}
             style={
-              bookSpread ? { height: '100vh', maxWidth: 'none', margin: 0, padding: 0 } : undefined
+              bookSpread
+                ? {
+                    height: '100vh',
+                    maxWidth: 'none',
+                    margin: 0,
+                    padding: 0,
+                    // Upright, the painting and the text are two pages, turned one at a time.
+                    transform: bookPages.containerStyle?.transform,
+                  }
+                : undefined
             }
             // Printed without the room kept for the header and the footer (print.css)
             data-print-flush

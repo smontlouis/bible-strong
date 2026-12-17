@@ -1,5 +1,5 @@
 import type { RootStyles } from './BibleDOMWrapper'
-import { BOOK_GUTTER, type BookGeometry } from './bookPages'
+import type { BookGeometry } from './bookPages'
 import { INTERFACE_FONT } from './interfaceFont'
 import { scaleFontSize } from './scaleFontSize'
 
@@ -23,7 +23,10 @@ export default function BookPageMarks({
   topInset: number
 }) {
   const { colors, theme, fontSizeScale } = settings
-  const pages = [2 * spread + 1, 2 * spread + 2]
+  const pages = Array.from(
+    { length: geometry.pages },
+    (_, index) => geometry.pages * spread + index + 1
+  )
   const mark = (index: number, edge: 'top' | 'bottom', text: string) => (
     <div
       key={`${edge}-${index}`}
@@ -31,7 +34,7 @@ export default function BookPageMarks({
       style={{
         position: 'absolute',
         [edge]: edge == 'top' ? 12 + topInset : 16,
-        left: geometry.paddingLeft + index * (geometry.columnWidth + BOOK_GUTTER),
+        left: geometry.paddingLeft + index * (geometry.columnWidth + geometry.gap),
         width: geometry.columnWidth,
         textAlign: 'center',
         fontFamily: INTERFACE_FONT,

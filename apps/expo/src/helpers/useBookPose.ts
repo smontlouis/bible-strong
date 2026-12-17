@@ -19,13 +19,14 @@ export const isBookPose = ({
 }) => hingeStatus === 'partiallyOpen' && width > height
 
 /**
- * A window large enough to read two pages at a time: a landscape iPad, an iPhone Duo open flat.
- * An iPhone in landscape is too short: a page would hold a few lines.
+ * A window that reads like a book: upright, one page at a time (an iPhone, an iPad held upright);
+ * on its side, two pages when it is large enough (a landscape iPad, an iPhone Duo open flat). An
+ * iPhone on its side is too short: a page would hold a few lines.
  */
 export const READING_MODE_MIN_WIDTH = 900
 export const READING_MODE_MIN_HEIGHT = 600
 export const fitsReadingMode = ({ width, height }: { width: number; height: number }) =>
-  width > height && width >= READING_MODE_MIN_WIDTH && height >= READING_MODE_MIN_HEIGHT
+  height >= width || (width >= READING_MODE_MIN_WIDTH && height >= READING_MODE_MIN_HEIGHT)
 
 /** iOS only for now: the pages are laid out and checked in WebKit. */
 const READING_MODE_PLATFORM = Platform.OS === 'ios'

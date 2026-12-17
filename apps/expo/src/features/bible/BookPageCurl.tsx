@@ -86,14 +86,9 @@ const empty = () => {
  * own. The reader is captured, the capture covers it, the reader turns underneath without its own
  * leaf, and the curl draws over a capture of what it shows then.
  */
-export default function BookPageCurl({
-  readerRef,
-  enabled,
-}: {
-  /** The view the curl is drawn over: the reader's frame lies within it. */
-  readerRef: RefObject<View | null>
-  enabled: boolean
-}) {
+export default function BookPageCurl({ enabled }: { enabled: boolean }) {
+  // The curl's own canvas, over the screen: the reader's frame lies within it.
+  const canvasRef = useRef<View>(null)
   const store = useStore()
   const theme = useTheme()
   const activeTabId = useAtomValue(activeTabIdAtom)
@@ -112,7 +107,7 @@ export default function BookPageCurl({
 
   const layout = async () => {
     const [canvas, frame] = await Promise.all([
-      measure(readerRef.current),
+      measure(canvasRef.current),
       measure(readerFrame()?.current),
     ])
     if (!canvas || !frame || !book.current) return
@@ -226,6 +221,7 @@ export default function BookPageCurl({
 
   return (
     <View
+      ref={canvasRef}
       style={StyleSheet.absoluteFill}
       pointerEvents="none"
       onLayout={event => {

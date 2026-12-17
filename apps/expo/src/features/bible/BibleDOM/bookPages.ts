@@ -31,47 +31,80 @@ export const BOOK_HEADER_ROOM = 38
 const BOOK_CLIP_SLACK = 8
 
 export type BookGeometry = {
+  /** Pages on screen at a time: two in landscape, one upright (reading mode on a phone). */
+  pages: 1 | 2
   columnWidth: number
+  /** Room between two pages of text: the fold's gutter, or the two margins of a lone page. */
+  gap: number
   paddingLeft: number
   paddingRight: number
   /** Horizontal distance from one spread to the next. */
   stride: number
 }
 
+/** A lone page keeps a line a reader takes in at a glance, however wide the screen. */
+const BOOK_SINGLE_COLUMN_MAX = 620
+
 /**
  * Two columns of the same width, the gutter centred on the fold (`creaseX`, from the page's left
  * edge). A fold off the page's middle (a camera column on one side) leaves a wider margin on the
- * other side.
+ * other side. Upright, one page fills the screen, centred, and the next one lies a screen further.
  */
-export const getBookGeometry = (width: number, creaseX: number): BookGeometry => {
+export const getBookGeometry = (width: number, creaseX: number, pages: 1 | 2 = 2): BookGeometry => {
+  if (pages == 1) {
+    const columnWidth = Math.max(
+      120,
+      Math.min(BOOK_SINGLE_COLUMN_MAX, width - 2 * BOOK_EDGE_MARGIN)
+    )
+    const margin = Math.max(0, (width - columnWidth) / 2)
+    return {
+      pages,
+      columnWidth,
+      gap: 2 * margin,
+      paddingLeft: margin,
+      paddingRight: margin,
+      stride: columnWidth + 2 * margin,
+    }
+  }
   const half = BOOK_GUTTER / 2
   const columnWidth = Math.max(
     120,
     Math.min(creaseX - half - BOOK_EDGE_MARGIN, width - BOOK_EDGE_MARGIN - creaseX - half)
   )
   return {
+    pages,
     columnWidth,
+    gap: BOOK_GUTTER,
     paddingLeft: Math.max(0, creaseX - half - columnWidth),
     paddingRight: Math.max(0, width - (creaseX + half + columnWidth)),
     stride: 2 * (columnWidth + BOOK_GUTTER),
   }
 }
 
+/** The column (page) of the chapter an element starts on. */
+const columnOf = (element: Element, container: HTMLElement, geometry: BookGeometry) =>
+  Math.round(
+    (element.getBoundingClientRect().left -
+      container.getBoundingClientRect().left -
+      geometry.paddingLeft) /
+      (geometry.columnWidth + geometry.gap)
+  )
+
 /** Spreads of a column box whose overflow columns run to `scrollWidth`. */
 export const countBookSpreads = (scrollWidth: number, geometry: BookGeometry) => {
   const columns = Math.max(
     1,
     Math.round(
-      (scrollWidth - geometry.paddingLeft + BOOK_GUTTER) / (geometry.columnWidth + BOOK_GUTTER)
+      (scrollWidth - geometry.paddingLeft + geometry.gap) / (geometry.columnWidth + geometry.gap)
     )
   )
-  return Math.ceil(columns / 2)
+  return Math.ceil(columns / geometry.pages)
 }
 
 /**
  * The card announcing the next chapter (`[data-book-next-chapter]`) shows only when the chapter's
  * last page is a left-hand one: it fills the empty right-hand page, a page high, and never makes a
- * spread of its own.
+ * spread of its own. A lone page never shows it: turning past the last page is enough.
  */
 const placeNextChapterCard = (container: HTMLElement, geometry: BookGeometry) => {
   const card = container.querySelector<HTMLElement>('[data-book-next-chapter]')
@@ -79,22 +112,21 @@ const placeNextChapterCard = (container: HTMLElement, geometry: BookGeometry) =>
     Math.max(
       1,
       Math.round(
-        (container.scrollWidth - geometry.paddingLeft + BOOK_GUTTER) /
-          (geometry.columnWidth + BOOK_GUTTER)
+        (container.scrollWidth - geometry.paddingLeft + geometry.gap) /
+          (geometry.columnWidth + geometry.gap)
       )
     )
   if (!card) return columns()
+  if (geometry.pages == 1) {
+    card.style.display = 'none'
+    return columns()
+  }
   const style = getComputedStyle(container)
   const pageHeight =
     container.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
   card.style.height = `${Math.max(0, Math.floor(pageHeight) - 1)}px`
   card.style.display = 'flex'
-  const column = Math.round(
-    (card.getBoundingClientRect().left -
-      container.getBoundingClientRect().left -
-      geometry.paddingLeft) /
-      (geometry.columnWidth + BOOK_GUTTER)
-  )
+  const column = columnOf(card, container, geometry)
   if (column % 2 == 0) card.style.display = 'none'
   return column % 2 == 0 ? columns() : columns() - 1
 }
@@ -298,6 +330,7 @@ export const useBookPages = ({
   topInset = 0,
   pageColor,
   onTurnSettled,
+  fixedPageCount,
 }: {
   enabled: boolean
   containerRef: RefObject<HTMLDivElement | null>
@@ -321,9 +354,18 @@ export const useBookPages = ({
   pageColor: string
   /** A turn the application asked for has landed, once painted, or had nowhere to go. */
   onTurnSettled?: (id: number, outcome: BookPageTurnOutcome) => void
+  /**
+   * Pages laid out by the content itself rather than by columns (the Book introduction: its
+   * painting's page and its text's), known before its pictures and sections have loaded.
+   */
+  fixedPageCount?: number
 }) => {
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window === 'undefined' ? 0 : window.innerWidth
+  )
+  // Upright, one page at a time; turned on its side, two (the native page curl reads the same).
+  const [pages, setPages] = useState<1 | 2>(() =>
+    typeof window === 'undefined' || window.innerWidth > window.innerHeight ? 2 : 1
   )
   const [spread, setSpread] = useState(0)
   const [spreadCount, setSpreadCount] = useState(1)
@@ -331,11 +373,14 @@ export const useBookPages = ({
   const [pageCount, setPageCount] = useState(1)
   const finishLeaf = useRef<(() => void) | undefined>(undefined)
   const opensAtEnd = useRef(false)
-  const geometry = getBookGeometry(viewportWidth, creaseX ?? viewportWidth / 2)
+  const geometry = getBookGeometry(viewportWidth, creaseX ?? viewportWidth / 2, pages)
 
   useEffect(() => {
     if (!enabled) return
-    const update = () => setViewportWidth(window.innerWidth)
+    const update = () => {
+      setViewportWidth(window.innerWidth)
+      setPages(window.innerWidth > window.innerHeight ? 2 : 1)
+    }
     window.addEventListener('resize', update)
     // The page can change width without a resize event reaching it (a sidebar folding away as
     // reading mode starts): the surface's own size says it.
@@ -368,23 +413,23 @@ export const useBookPages = ({
     chapterTurn.current = undefined
   }
 
+  const spreadsOf = (element: HTMLElement) =>
+    fixedPageCount
+      ? Math.ceil(fixedPageCount / geometry.pages)
+      : countBookSpreads(element.scrollWidth, geometry)
+
   // The verse to open at, entering reading mode: placed by every measure until the pages settle.
   const openAt = useRef<string | undefined>(undefined)
   const measure = useEffectEvent(() => {
     const element = containerRef.current
     if (!enabled || !element) return
     setPageCount(placeNextChapterCard(element, geometry))
-    const count = countBookSpreads(element.scrollWidth, geometry)
+    const count = spreadsOf(element)
     setSpreadCount(count)
     const verse = openAt.current ? document.getElementById(openAt.current) : null
     if (verse) {
-      const column = Math.round(
-        (verse.getBoundingClientRect().left -
-          element.getBoundingClientRect().left -
-          geometry.paddingLeft) /
-          (geometry.columnWidth + BOOK_GUTTER)
-      )
-      setSpread(Math.min(count - 1, Math.max(0, Math.floor(column / 2))))
+      const column = columnOf(verse, element, geometry)
+      setSpread(Math.min(count - 1, Math.max(0, Math.floor(column / geometry.pages))))
       return
     }
     setSpread(current => (opensAtEnd.current ? count - 1 : Math.min(current, count - 1)))
@@ -411,7 +456,7 @@ export const useBookPages = ({
     opensAtEnd.current = turned?.direction == 'previous'
     const element = containerRef.current
     if (enabled && element) setPageCount(placeNextChapterCard(element, geometry))
-    const count = enabled && element ? countBookSpreads(element.scrollWidth, geometry) : 1
+    const count = enabled && element ? spreadsOf(element) : 1
     const opening = opensAtEnd.current ? count - 1 : 0
     setSpreadCount(count)
     setSpread(opening)
@@ -419,7 +464,9 @@ export const useBookPages = ({
     chapterTurn.current = undefined
     const surface = surfaceRef.current
     const reducesMotion =
-      instantTurn.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      instantTurn.current ||
+      geometry.pages == 1 ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (enabled && surface && element && turned.text && !reducesMotion) {
       finishLeaf.current?.()
       finishLeaf.current = turnLeaf({
@@ -462,15 +509,18 @@ export const useBookPages = ({
       cancelAnimationFrame(frame)
       clearTimeout(late)
     }
-  }, [enabled, contentKey, layoutKey, viewportWidth, creaseX, footerRoom, topInset])
+  }, [enabled, contentKey, layoutKey, viewportWidth, pages, creaseX, footerRoom, topInset])
 
   const goToSpread = (to: number, turnId?: number) => {
     finishLeaf.current?.()
     finishLeaf.current = undefined
     const surface = surfaceRef.current
     const container = containerRef.current
+    // A lone page has no fold for the leaf to turn over.
     const reducesMotion =
-      instantTurn.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      instantTurn.current ||
+      geometry.pages == 1 ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (surface && container && !reducesMotion) {
       // Copies taken before the page moves under them.
       finishLeaf.current = turnLeaf({
@@ -573,8 +623,8 @@ export const useBookPages = ({
     paddingRight: geometry.paddingRight,
     paddingTop: BOOK_HEADER_ROOM + topInset,
     paddingBottom: Math.max(BOOK_FOOTER_ROOM, footerRoom),
-    columnCount: 2,
-    columnGap: BOOK_GUTTER,
+    columnCount: geometry.pages,
+    columnGap: geometry.gap,
     columnFill: 'auto',
     transform: `translateX(${-spread * geometry.stride}px)`,
   }

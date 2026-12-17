@@ -1,5 +1,5 @@
 import { Component, type RefObject } from 'react'
-import { BOOK_GUTTER, type BookGeometry } from './bookPages'
+import type { BookGeometry } from './bookPages'
 import { getDOMScrollTarget, getDOMScrollTop, scrollDOMTo } from './domScroll'
 import { findReadingAnchor } from './readingAnchor'
 
@@ -16,10 +16,10 @@ type BookPositionKeeperProps = {
 const getRenderedVerses = () => [...document.querySelectorAll<HTMLElement>('[id^="verset-"]')]
 
 /** The first verse of the spread on screen: the first one whose column is in the window. */
-const findSpreadVerse = ({ paddingLeft, columnWidth }: BookGeometry) =>
+const findSpreadVerse = ({ paddingLeft, columnWidth, gap, pages }: BookGeometry) =>
   getRenderedVerses().find(element => {
     const { left } = element.getBoundingClientRect()
-    return left >= paddingLeft - 1 && left < paddingLeft + 2 * columnWidth + BOOK_GUTTER
+    return left >= paddingLeft - 1 && left < paddingLeft + pages * columnWidth + (pages - 1) * gap
   })
 
 /**
