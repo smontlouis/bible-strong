@@ -108,6 +108,7 @@ const ENGLISH_BIBLE_VERSION_IDS = new Set([
   'NLT',
   'GNT',
   'CEV',
+  'DRA',
   'AMP',
 ])
 

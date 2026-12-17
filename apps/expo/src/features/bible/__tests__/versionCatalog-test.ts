@@ -1,4 +1,8 @@
-import { versions } from '~helpers/bibleVersions'
+import {
+  getBibleVersionCanonId,
+  getBibleVersionVersificationId,
+  versions,
+} from '~helpers/bibleVersions'
 import {
   filterVersionCatalogByAvailability,
   getVersionCatalogLocation,
@@ -21,6 +25,13 @@ jest.mock('~features/resources/resourceAvailability', () => ({
 jest.mock('~helpers/atomWithAsyncStorage', () => jest.fn(() => ({})))
 
 describe('Bible version catalog metadata', () => {
+  it('reads the néo-Crampon Libre and the Douay-Rheims in 73 books with their own numbering', () => {
+    expect(getBibleVersionCanonId('NCL')).toBe('catholic-73')
+    expect(getBibleVersionCanonId('DRA')).toBe('catholic-73')
+    expect(getBibleVersionVersificationId('NCL')).toBe('bs-ncl')
+    expect(getBibleVersionVersificationId('DRA')).toBe('bs-dra')
+  })
+
   it('classifies every current version with the approved language and reading profile', () => {
     const expectedLanguages = {
       fr: [
@@ -41,6 +52,7 @@ describe('Bible version catalog metadata', () => {
         'FRC97',
         'NFC',
         'BCC1923',
+        'NCL',
         'PDV2017',
         'POV',
         'LXX_FR',
@@ -67,6 +79,7 @@ describe('Bible version catalog metadata', () => {
         'NLT',
         'GNT',
         'CEV',
+        'DRA',
         'AMP',
       ],
       he: ['BHS', 'DEL'],
@@ -89,6 +102,7 @@ describe('Bible version catalog metadata', () => {
         'FMAR',
         'LAU',
         'BCC1923',
+        'NCL',
         'LXX_FR',
         'KJV',
         'ASV',
@@ -103,6 +117,7 @@ describe('Bible version catalog metadata', () => {
         'NASB1995',
         'NASB2020',
         'AMP',
+        'DRA',
       ],
       balanced: ['BSB', 'NIV', 'NET', 'GW', 'CSB'],
       'thought-for-thought': ['BDS', 'BFC', 'FRC97', 'NFC', 'PDV2017', 'EASY', 'NLT', 'GNT', 'CEV'],
