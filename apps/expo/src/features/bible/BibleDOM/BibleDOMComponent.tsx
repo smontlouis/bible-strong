@@ -825,7 +825,7 @@ const LoadedBibleContent = ({
     onTurnSettled: (id, outcome) => sendPageSignal({ kind: 'book-page-turn', id, outcome }),
   })
   // The application turns these pages under the finger: it must know when they are pages.
-  const turnsChapterPages = Boolean(bookPages.containerStyle) && !bookIntroduction
+  const turnsChapterPages = Boolean(bookPages.containerStyle)
   useEffect(() => {
     if (!bookMode) return
     sendPageSignal({ kind: 'book-paging', paging: turnsChapterPages })
@@ -1298,8 +1298,8 @@ const LoadedBibleContent = ({
             // Reading as a book, a swipe turns the page; the chapter changes past its last one.
             if (bookPages.containerStyle) {
               const turn = direction === 'left' ? 'next' : 'previous'
-              // The application's page curl plays the turn (the Book introduction keeps its leaf).
-              if (bookTurnsNatively && !bookIntroduction) {
+              // The application's page curl plays the turn.
+              if (bookTurnsNatively) {
                 sendPageSignal({ kind: 'book-swipe', direction: turn })
                 return
               }

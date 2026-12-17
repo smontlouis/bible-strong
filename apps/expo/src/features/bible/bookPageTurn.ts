@@ -13,8 +13,8 @@ export const bookPageTurnAtom = atom<(BookPageTurn & { tabId: string }) | null>(
 export const bookPagingAtom = atom<Record<string, boolean>>({})
 
 /**
- * A swipe over reading mode's text asks the page curl for a turn, played on its own. The curl
- * says whether it took it: if not, the page turns its own leaf.
+ * The footer's arrows ask the page curl for a turn, played on its own. The curl says whether it
+ * took it: if not, the page turns its own leaf.
  */
 export const bookCurlRequests: {
   handle?: (request: { tabId: string; direction: BookPageTurn['direction'] }) => boolean
@@ -37,3 +37,21 @@ export const bookReaderFrames = {
     if (readerFrames.get(tabId) === frame) readerFrames.delete(tabId)
   },
 }
+
+type Point = readonly [x: number, y: number]
+
+/**
+ * The page curl, while it can turn the active tab's pages: a drag across the reader's frame
+ * (useBookCurlGesture) holds the page, in points of the frame.
+ */
+export const bookCurlInput: {
+  current?: {
+    /** Whether the drag took the page. */
+    dragStart: (start: Point, location: Point, velocityX: number) => boolean
+    dragMove: (location: Point) => void
+    dragEnd: (location: Point, velocityX: number) => void
+    dragCancel: () => void
+    /** A turn is under way: a new drag waits. */
+    busy: () => boolean
+  }
+} = {}

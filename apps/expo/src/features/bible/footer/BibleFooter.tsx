@@ -1,6 +1,6 @@
 import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import { useBookPose } from '~helpers/useBookPose'
-import { bookPageTurnAtom } from '../bookPageTurn'
+import { bookCurlRequests, bookPageTurnAtom } from '../bookPageTurn'
 import { PrimitiveAtom } from 'jotai/vanilla'
 import { Book } from '~assets/bible_versions/books-desc'
 import {
@@ -115,8 +115,11 @@ const BibleFooter = ({
   // Held like a book, the arrows turn the page; the page moves on to the chapter past its last one.
   const turnsPages =
     bookPose && isInTab && !isIntroduction && !bibleTab.data.parallelVersions?.length
-  const turnPage = (direction: 'next' | 'previous') =>
+  // The page curl plays the turn where it can (iOS); elsewhere the page turns its own leaf.
+  const turnPage = (direction: 'next' | 'previous') => {
+    if (bookCurlRequests.handle?.({ tabId: bibleTab.id, direction })) return
     setBookPageTurn({ tabId: bibleTab.id, direction, id: Date.now() })
+  }
 
   return (
     <BasicFooter
