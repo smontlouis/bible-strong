@@ -641,10 +641,14 @@ export const BibleDOMWrapper = ({
         return
       }
       case 'book-swipe': {
-        const request = { tabId, direction: signal.direction }
+        const request = { tabId, direction: signal.direction, swipe: true }
         // Without the curl (another layout, the sidebar open), the page turns its own leaf.
         if (!bookCurlRequests.handle?.(request)) {
-          getDefaultStore().set(bookPageTurnAtom, { ...request, id: Date.now() })
+          getDefaultStore().set(bookPageTurnAtom, {
+            tabId,
+            direction: signal.direction,
+            id: Date.now(),
+          })
         }
         return
       }

@@ -17,7 +17,12 @@ export const bookPagingAtom = atom<Record<string, boolean>>({})
  * took it: if not, the page turns its own leaf.
  */
 export const bookCurlRequests: {
-  handle?: (request: { tabId: string; direction: BookPageTurn['direction'] }) => boolean
+  handle?: (request: {
+    tabId: string
+    direction: BookPageTurn['direction']
+    /** The reader's own swipe, over touches the curl may already follow. */
+    swipe?: boolean
+  }) => boolean
 } = {}
 
 /** How the last turn the application asked for ended (`BookPageTurn.instant`). */

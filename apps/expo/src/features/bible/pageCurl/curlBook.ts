@@ -1,8 +1,9 @@
 // The turns of reading mode's pages, after pagecurl's book (vendor/README.md), for a reader that
 // is a single web view showing one spread (or one page) at a time. A turn starts on a picture of
 // what the reader shows; the reader then turns underneath without its own animation, and once it
-// has painted, a picture of what it shows now takes the place of the paper drawn meanwhile. A turn
-// given up turns the reader back before the curl lets it show again.
+// has painted, the page lifts over a picture of what it shows now: until then it lies flat, the
+// finger followed but not drawn. A turn given up turns the reader back before the curl lets it
+// show again.
 
 import { Easing, Tween } from './vendor/animation'
 import {
@@ -73,6 +74,8 @@ type Session<C> = {
   tweens: Partial<Record<keyof CurlInputs, Tween>>
   /** The finger still holds the page. */
   dragging: boolean
+  /** A turn played on its own, not under a finger. */
+  animated: boolean
   /** Where the page goes once let go, and when it gets there. */
   complete: boolean | null
   finishAt: number | null
@@ -91,6 +94,8 @@ export class CurlBook<C> {
   #driver = new CurlDriver(Spine.Center, [0, 0, 1, 1])
   #session: Session<C> | null = null
   #queued: boolean | null = null
+  /** When a finger last held or let go of a page, in seconds. */
+  #fingerAt = -Infinity
   #raf = 0
   #destroyed = false
   readonly #options: Required<CurlBookOptions>
@@ -110,6 +115,14 @@ export class CurlBook<C> {
   /** The finger holds a page. */
   get dragging() {
     return this.#session?.dragging ?? false
+  }
+
+  /**
+   * A finger holds a page, or let go of one less than `seconds` ago: the reader's own swipe over
+   * the same touches must not turn another page.
+   */
+  touchedWithin(seconds: number) {
+    return this.dragging || now() - this.#fingerAt < seconds
   }
 
   /** The reader's size in points, its pixels per point, and whether it shows two pages. */
@@ -141,6 +154,7 @@ export class CurlBook<C> {
     const session = this.#begin(Kind.Drag, location, direction)
     if (!session) return false
     session.dragging = true
+    this.#fingerAt = now()
     return true
   }
 
@@ -157,6 +171,7 @@ export class CurlBook<C> {
     const session = this.#session
     if (!session?.dragging) return
     session.dragging = false
+    this.#fingerAt = now()
     const flick = Math.abs(velocityX) > FLICK_VELOCITY
     const end: Direction = flick ? (velocityX >= 0 ? 1 : 0) : location[0] > this.#width / 2 ? 1 : 0
     this.#settle(session, end === session.direction && session.outcome !== 'refused')
@@ -167,6 +182,7 @@ export class CurlBook<C> {
     const session = this.#session
     if (!session?.dragging) return
     session.dragging = false
+    this.#fingerAt = now()
     this.#settle(session, false)
   }
 
@@ -192,9 +208,7 @@ export class CurlBook<C> {
     const forward = direction === 0
     const animated = kind === Kind.Turn
     const state = this.#driver.begin(kind, location, direction)
-    const duration = animated ? this.#options.turnDuration : this.#options.dragDuration
     const target = animated ? this.#driver.target(state) : this.#driver.inputsAt(state, location)
-    const t = now()
     const session: Session<C> = {
       forward,
       direction,
@@ -204,29 +218,17 @@ export class CurlBook<C> {
       model: { time: 0, radius: 0, angle: 0 },
       tweens: {},
       dragging: false,
+      animated,
       complete: null,
-      finishAt: animated ? t + duration : null,
+      finishAt: null,
       outcome: 'pending',
       undo: 'no',
       timeout: setTimeout(() => {
         if (this.#session === session) this.#end()
       }, this.#options.timeout * 1000),
     }
-    // A drag starts from the page lying flat and catches up with the finger.
-    for (const key of KEYS) {
-      const [start] = this.#driver.range(state, key)
-      const timing =
-        key !== 'angle' ? Easing.inOut : state.kind < Kind.DragBack ? Easing.curlOut : Easing.curlIn
-      const value = Math.fround(target[key])
-      session.tweens[key] = new Tween(
-        Math.fround(start),
-        animated ? value : undefined,
-        duration,
-        timing,
-        t
-      )
-      session.model[key] = value
-    }
+    for (const key of KEYS) session.model[key] = Math.fround(target[key])
+    // The page lies flat until the reader has turned under it (#lift).
     this.#session = session
     void this.#run(session)
     return session
@@ -256,14 +258,56 @@ export class CurlBook<C> {
       const to = await this.host.captureTurned(from)
       if (this.#session !== session) return this.host.release(to)
       session.to = to
-      this.#schedule()
+      this.#lift(session)
     } catch {
       if (this.#session === session) this.#end()
     }
   }
 
+  /**
+   * What the page uncovers is there: it lifts from lying flat and catches up with the finger, or
+   * turns all the way when played on its own or already let go to turn. Let go to fall back, it
+   * never lifts.
+   */
+  #lift(session: Session<C>) {
+    const t = now()
+    const turning = session.animated || session.complete === true
+    const duration = session.animated ? this.#options.turnDuration : this.#options.dragDuration
+    for (const key of KEYS) {
+      const [start, end] = this.#driver.range(session.state, key)
+      if (session.complete === false) {
+        delete session.tweens[key]
+        session.model[key] = Math.fround(start)
+        continue
+      }
+      if (session.complete === true) session.model[key] = Math.fround(end)
+      const timing =
+        key !== 'angle'
+          ? Easing.inOut
+          : session.state.kind < Kind.DragBack
+            ? Easing.curlOut
+            : Easing.curlIn
+      // Under the finger the tween follows the model as it moves; a turn goes to its end.
+      session.tweens[key] = new Tween(
+        Math.fround(start),
+        turning ? session.model[key] : undefined,
+        duration,
+        timing,
+        t
+      )
+    }
+    if (turning) session.finishAt = t + duration
+    this.#schedule()
+  }
+
   #settle(session: Session<C>, complete: boolean) {
     session.complete = complete
+    // Not lifted yet: where it goes is played once it lifts.
+    if (session.to === null) {
+      if (!complete) session.finishAt = now()
+      this.#schedule()
+      return
+    }
     const t = now()
     const p = presentation(session, t)
     for (const key of KEYS) {
@@ -344,6 +388,14 @@ export class CurlBook<C> {
     if (!session?.from) return
     const { from, to, forward } = session
     const w = this.#width
+    // Until the reader has turned under it, the page lies still.
+    if (to === null) {
+      this.host.draw({
+        flat: [{ page: { capture: from, x: 0, width: w }, x: 0 }],
+        layers: () => {},
+      })
+      return
+    }
     const half = w / 2
     const page = (capture: C | null, x: number, width: number): CurlBookPage<C> => ({
       capture,

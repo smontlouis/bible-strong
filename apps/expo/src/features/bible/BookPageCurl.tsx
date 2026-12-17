@@ -34,6 +34,9 @@ const measure = (view: View | null | undefined) =>
 
 // The reader's own frame (BibleDOMWrapper). Higher up, the page's web view, moved by
 // react-native-teleport, comes out black.
+/** Seconds after a finger let go of a page during which the reader's swipe is the same touches. */
+const SWIPE_AFTER_DRAG = 1
+
 const capture = async (frame: RefObject<View | null> | undefined, width: number) => {
   try {
     if (!frame?.current) throw new Error('BOOK_PAGE_CURL_NO_READER')
@@ -209,6 +212,8 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
     // The footer's arrows play the turn on their own.
     bookCurlRequests.handle = request => {
       if (request.tabId !== store.get(activeTabIdAtom) || !book.current) return false
+      // The finger turned the page already: the reader saw the same touches as a swipe.
+      if (request.swipe && book.current.touchedWithin(SWIPE_AFTER_DRAG)) return true
       book.current.turn(request.direction === 'next')
       return true
     }
