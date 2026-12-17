@@ -265,8 +265,8 @@ describe("ordinary Bible publication", () => {
       .sort();
     const actual = config.bibles.map((bible) => bible.id).sort();
 
-    assert.equal(config.bibles.length, 50);
-    assert.equal(new Set(actual).size, 50);
+    assert.equal(config.bibles.length, 52);
+    assert.equal(new Set(actual).size, 52);
     assert.deepEqual(actual, expected);
     assert.ok(config.bibles.every((bible) => bible.attribution.length > 0));
     assert.ok(

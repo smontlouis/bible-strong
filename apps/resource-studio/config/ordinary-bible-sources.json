@@ -111,6 +111,12 @@
         "entry": "bible-del.json"
       }
     },
+    "DRA": {
+      "text": {
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/e8cc199ba31da8b6110956130b491f3d5a934f7ab98445acba36dc36ee0b28b6/bible-dra.json",
+        "entry": "bible-dra.json"
+      }
+    },
     "EASY": {
       "text": {
         "sourceUrl": "https://assets.bible-strong.app/bibles/bible-easy.json",
@@ -227,6 +233,12 @@
       "pericope": {
         "sourceUrl": "https://assets.bible-strong.app/bibles/bible-nbs-pericope.json",
         "entry": "bible-nbs-pericope.json"
+      }
+    },
+    "NCL": {
+      "text": {
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/40e4305f7503e48fe69fef5d3c975d296602831720e92fdc624c9647f0f83282/bible-ncl.json",
+        "entry": "bible-ncl.json"
       }
     },
     "NEG79": {

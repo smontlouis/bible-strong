@@ -93,6 +93,12 @@
       "publicOnline": true
     },
     {
+      "id": "DRA",
+      "language": "en",
+      "attribution": "Douay-Rheims Bible, American Edition of 1899. Public domain. Text from eBible.org.",
+      "publicOnline": true
+    },
+    {
       "id": "EASY",
       "language": "en",
       "attribution": "© MissionAssist 2018",
@@ -180,6 +186,12 @@
       "id": "NBS",
       "language": "fr",
       "attribution": "© 2002 Société Biblique Française",
+      "publicOnline": true
+    },
+    {
+      "id": "NCL",
+      "language": "fr",
+      "attribution": "Sainte Bible néo-Crampon Libre © 2022 Fraternité de Tibériade, CC BY-SA 4.0. Texte mis en forme par Bible Strong (introductions, renvois et numéros Strong retirés).",
       "publicOnline": true
     },
     {
