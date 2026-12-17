@@ -6,6 +6,10 @@ import { findReadingAnchor } from './readingAnchor'
 type BookPositionKeeperProps = {
   /** The page reads two pages at a time (reading mode). */
   bookMode: boolean
+  /** The chapter on the pages. */
+  contentKey: string
+  /** What moves its text (font, size, spacing, margins): the pages are laid out again. */
+  layoutKey: string
   geometry: BookGeometry
   readingLine: number
   containerRef: RefObject<HTMLElement | null>
@@ -25,13 +29,19 @@ const findSpreadVerse = ({ paddingLeft, columnWidth, gap, pages }: BookGeometry)
 /**
  * Keeps the reader on the same verse between scrolling and reading mode: entering opens the spread
  * that holds the verse at the top of the screen, leaving scrolls the first verse of the spread to
- * the top. It measures in the instant before the page changes layout, as ReadingPositionKeeper does.
+ * the top. A change of font, size or margins in reading mode opens the spread that holds the verse
+ * the spread on screen started with. It measures in the instant before the page changes layout, as
+ * ReadingPositionKeeper does.
  */
 export default class BookPositionKeeper extends Component<BookPositionKeeperProps> {
   private kept: string | null = null
 
   getSnapshotBeforeUpdate(previous: BookPositionKeeperProps) {
     const { bookMode, readingLine } = this.props
+    if (this.relaidOut(previous)) {
+      this.kept = findSpreadVerse(previous.geometry)?.id ?? null
+      return null
+    }
     if (previous.bookMode === bookMode) return null
     if (bookMode) {
       const anchor = findReadingAnchor(getRenderedVerses(), readingLine)
@@ -40,8 +50,25 @@ export default class BookPositionKeeper extends Component<BookPositionKeeperProp
     return null
   }
 
+  /** The same chapter's pages, laid out again by a setting. */
+  private relaidOut(previous: BookPositionKeeperProps) {
+    const { bookMode, contentKey, layoutKey } = this.props
+    return (
+      bookMode &&
+      previous.bookMode &&
+      previous.contentKey === contentKey &&
+      previous.layoutKey !== layoutKey
+    )
+  }
+
   componentDidUpdate(previous: BookPositionKeeperProps) {
     const { bookMode, readingLine, containerRef, onOpenAt } = this.props
+    if (this.relaidOut(previous)) {
+      const kept = this.kept
+      this.kept = null
+      if (kept) onOpenAt(kept)
+      return
+    }
     if (previous.bookMode === bookMode) return
     const container = containerRef.current
     // The pages stand at the top of the page: nothing scrolls in reading mode.

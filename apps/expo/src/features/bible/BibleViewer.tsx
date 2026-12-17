@@ -21,7 +21,9 @@ import Box, {
   useRightInsetToClear,
 } from '~common/ui/Box'
 import { useBookPose } from '~helpers/useBookPose'
-import ReadingModeExitButton from './ReadingModeExitButton'
+import ReadingModeControls from './ReadingModeControls'
+import ReadingModeSettingsSheet from './ReadingModeSettingsSheet'
+import { toReadingModeReaderSettings } from './readingModeSettings'
 import Text from '~common/ui/Text'
 import BibleViewport from './BibleViewport'
 import BibleReaderShortcuts from './BibleReaderShortcuts'
@@ -361,8 +363,8 @@ const BibleViewer = ({
   const {
     data: {
       selectedVersion: version,
-      strongMode,
-      interlinearMode,
+      strongMode: tabStrongMode,
+      interlinearMode: tabInterlinearMode,
       interlinearLocale,
       selectedBook: book,
       selectedChapter: chapter,
@@ -374,6 +376,25 @@ const BibleViewer = ({
       planPassage,
     },
   } = bible
+  // Reading mode: the pages alone on screen, turned by swiping; a tap shows their buttons.
+  const readingMode = useBookPose() && !isFormSheet
+  const storedReadingModeSettings = useSelector(
+    (state: RootState) => state.user.bible.settings.readingMode
+  )
+  // Reading mode reads its own text settings, the theme kept (readingModeSettings.ts).
+  const pageSettings = readingMode
+    ? toReadingModeReaderSettings(settings, storedReadingModeSettings)
+    : settings
+  // Zen: the text alone. The column keeps its Strong or interlinear mode for when zen ends.
+  const zen = Boolean(pageSettings.readingPage?.zen)
+  const strongMode = zen ? undefined : tabStrongMode
+  const interlinearMode = zen ? ('hidden' as const) : tabInterlinearMode
+  const [readingControlsShown, setReadingControlsShown] = useState(false)
+  const readingSettingsSheet = useSheet()
+  // The buttons start hidden on each visit to reading mode, and leave the page to annotating.
+  useEffect(() => {
+    if (!readingMode || annotationMode.enabled) setReadingControlsShown(false)
+  }, [readingMode, annotationMode.enabled])
   // Parallel reading: verses are selected in one version, whose text every action uses.
   const selectionVersion = getSelectedVersesVersion(bible.data)
   const contextDisplayMode = getBibleContextDisplayMode(bible.data)
@@ -1711,6 +1732,11 @@ const BibleViewer = ({
         case 'strong-selection':
           setSelectedCode(presentation.selection)
           return
+        case 'reading-controls':
+          setReadingControlsShown(
+            shown => readingMode && (presentation.show === 'toggle' ? !shown : presentation.show)
+          )
+          return
         case 'verse-resource':
           openResourceForVerse(presentation.resource, presentation.verseKey, presentation.version)
           return
@@ -1751,8 +1777,6 @@ const BibleViewer = ({
     },
   }
 
-  // Reading mode: the pages alone on screen, turned by swiping; a button in the corner leaves it.
-  const readingMode = useBookPose() && !isFormSheet
   // The chapter the page turn opens past the last spread, announced there in book reading.
   const nextChapter =
     !isIntroduction && !isContextFocused && canGoToNextPlanChapter(planPassage, planLocation)
@@ -1814,7 +1838,7 @@ const BibleViewer = ({
     allLinks: viewerPersonalData.allLinks,
     studyRelations: viewerPersonalData.studyRelations,
     wordAnnotations: viewerPersonalData.wordAnnotations,
-    settings,
+    settings: pageSettings,
     verseToScroll: verse,
     verseNavigationRequest,
     pericopeChapter: getVersesPericopeChapter(pericope, verses),
@@ -1855,6 +1879,22 @@ const BibleViewer = ({
     isFormSheet,
     isReaderInFront: isScreenFocused && isViewerOnScreen && isReaderNotCovered,
     error,
+    // Zen: the text alone, its highlights kept. Nothing is changed, only left off the page.
+    ...(zen && {
+      notedVerses: {},
+      allNotes: {},
+      bookmarkedVerses: {},
+      linkedVerses: {},
+      allLinks: {},
+      studyRelations: {},
+      taggedVersesInChapter: {},
+      versesWithNonHighlightTags: {},
+      passageMedia: EMPTY_PASSAGE_MEDIA,
+      inlineCommentaries: undefined,
+      chapterEntities: [],
+      chapterNewCards: {},
+      chapterIntroduction: undefined,
+    }),
   } satisfies Parameters<typeof BibleDOMWrapper>[0]
 
   // Push props to shared atom when this is the active Bible tab.
@@ -2127,7 +2167,16 @@ const BibleViewer = ({
             </Box>
           </FooterInSheetProvider>
         )}
-        {readingMode && <ReadingModeExitButton />}
+        {readingMode && (
+          <ReadingModeControls
+            shown={readingControlsShown}
+            zen={zen}
+            onOpenSettings={() => {
+              setReadingControlsShown(false)
+              readingSettingsSheet.open()
+            }}
+          />
+        )}
         <CreateEntityRelationModal
           ref={createRelationModal.getRef()}
           sourceEndpoint={createRelationSourceEndpoint}
@@ -2144,6 +2193,7 @@ const BibleViewer = ({
           onChangeVerse={changeResourceModalVerse}
         />
         <BibleParamsModal modalRef={bibleParamsModal.getRef()} />
+        <ReadingModeSettingsSheet modalRef={readingSettingsSheet.getRef()} />
         <VerseSheetSheet request={verseSheetRequest} onClose={() => setVerseSheetRequest(null)} />
         <AddToStudyModal
           sheetRef={addToStudyModal.getRef()}

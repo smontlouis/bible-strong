@@ -31,6 +31,8 @@ export const decodeReadingIntent = (value: unknown): ReadingIntent | undefined =
     case 'plan-day-step':
     case 'retry-book-introduction':
     case 'close-strong-word':
+    case 'toggle-reading-controls':
+    case 'hide-reading-controls':
       return { kind: value.kind }
     case 'open-chapter':
       return typeof value.chapter === 'number' &&
@@ -98,6 +100,8 @@ export const getReadingRefusal = (
     case 'open-column-text-mode':
     case 'retry-book-introduction':
     case 'close-strong-word':
+    case 'toggle-reading-controls':
+    case 'hide-reading-controls':
       return undefined
   }
 }
@@ -138,6 +142,12 @@ export const applyReadingIntent = async (
       return
     case 'close-strong-word':
       reader.surface({ kind: 'strong-selection-closed' })
+      return
+    case 'toggle-reading-controls':
+      reader.surface({ kind: 'reading-controls', show: 'toggle' })
+      return
+    case 'hide-reading-controls':
+      reader.surface({ kind: 'reading-controls', show: false })
       return
     case 'open-chapter': {
       const { selectedBook: book } = store.get(tabAtom).data

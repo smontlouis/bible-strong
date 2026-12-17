@@ -348,6 +348,22 @@ describe.each(['ios', 'web'] as const)('reading intents (%s)', platform => {
     })
   })
 
+  describe('reading mode buttons', () => {
+    it('shows or hides them on a tap, and hides them as the page turns', async () => {
+      const reader = setup({ platform })
+      await expect(reader.send({ kind: 'toggle-reading-controls' })).resolves.toEqual({
+        status: 'done',
+      })
+      await expect(reader.send({ kind: 'hide-reading-controls' })).resolves.toEqual({
+        status: 'done',
+      })
+      expect(reader.surfaced).toEqual([
+        { kind: 'reading-controls', show: 'toggle' },
+        { kind: 'reading-controls', show: false },
+      ])
+    })
+  })
+
   describe('plan day', () => {
     it('goes on to the next element of the plan day', async () => {
       const reader = setup({ platform, reader: { hasPlanDayStep: true } })

@@ -7,7 +7,7 @@ import fonts from '~helpers/fonts'
 import type { RootState } from '~redux/modules/reducer'
 import { setFontFamily } from '~redux/modules/user'
 
-const fontOptions = ['Literata Book', ...fonts]
+export const fontOptions = ['Literata Book', ...fonts]
 
 export default function BibleFontList({ onSelect }: { onSelect?: () => void }) {
   const isWeb = Platform.OS === 'web'

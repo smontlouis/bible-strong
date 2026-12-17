@@ -16,6 +16,10 @@ export type ReadingIntent =
   | { kind: 'plan-day-step' }
   /** The Strong sheet of a word closes: reading mode's page turned, or a tap on the page beside it. */
   | { kind: 'close-strong-word' }
+  /** Reading mode: a tap on the page shows its buttons, or hides them. */
+  | { kind: 'toggle-reading-controls' }
+  /** Reading mode: the page turned, its buttons go. */
+  | { kind: 'hide-reading-controls' }
   /**
    * A chapter of the book on screen, from its introduction (ADR-0121): the reader leaves the
    * introduction for it, whatever a focus or a plan holds.

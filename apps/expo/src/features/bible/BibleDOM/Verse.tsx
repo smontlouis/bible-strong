@@ -734,16 +734,18 @@ const Verse = ({
           isVerseToScroll={isVerseToScroll && Number(verse.Verset) !== 1}
           highlightedColor={numberHighlight.show ? undefined : highlightedColor}
         >
-          {!hideNumber && (version !== 'BHG' || Number(verse.Verset) !== 0) && (
-            <NumberText
-              isFocused={isFocused}
-              settings={settings}
-              highlightBg={numberHighlight.bg}
-              highlightColor={numberHighlight.color}
-            >
-              {numberLabel ?? verse.Verset}{' '}
-            </NumberText>
-          )}
+          {!hideNumber &&
+            settings.readingPage?.verseNumbers !== false &&
+            (version !== 'BHG' || Number(verse.Verset) !== 0) && (
+              <NumberText
+                isFocused={isFocused}
+                settings={settings}
+                highlightBg={numberHighlight.bg}
+                highlightColor={numberHighlight.color}
+              >
+                {numberLabel ?? verse.Verset}{' '}
+              </NumberText>
+            )}
           {!isParallelCell && <VerseMarkers {...verseContent} />}
 
           <VerseText

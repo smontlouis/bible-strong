@@ -79,6 +79,7 @@ import PassageMediaThumbnails from './PassageMediaThumbnails'
 import { getPassageMediaGalleryItems, getPassageMediaGallerySections } from './passageMediaGallery'
 import { createVersePositionLayoutProps } from './annotationLayoutLifecycle'
 import { useBookPages, type BookPageTurn } from './bookPages'
+import { READING_MODE_EDGE_MARGINS } from '../readingModeSettings'
 import BookNextChapterCard, { type BookNextChapter } from './BookNextChapterCard'
 import BookPageMarks from './BookPageMarks'
 import BookPositionKeeper from './BookPositionKeeper'
@@ -805,6 +806,10 @@ const LoadedBibleContent = ({
   const isRightToLeft = version === 'BHS' || (version === 'BHG' && Number(verses[0]?.Livre) < 40)
   const bookRightToLeft = isRightToLeft && !bookIntroduction
   const { colors: _colors, ...textSettings } = settings
+  const bookContentKey = bookIntroduction
+    ? `${version}:${bookIntroduction.book}:introduction`
+    : `${version}:${verses[0]?.Livre}:${verses[0]?.Chapitre}`
+  const bookLayoutKey = `${bookIntroduction?.status ?? verses.length}:${JSON.stringify(textSettings)}`
   const bookPages = useBookPages({
     enabled: bookMode && (Boolean(bookIntroduction) || !parallelVerses?.length),
     rightToLeft: bookRightToLeft,
@@ -815,10 +820,8 @@ const LoadedBibleContent = ({
     footerRoom: bookFooterRoom,
     topInset: bookTopInset,
     pageColor: settings.colors[settings.theme].reverse,
-    contentKey: bookIntroduction
-      ? `${version}:${bookIntroduction.book}:introduction`
-      : `${version}:${verses[0]?.Livre}:${verses[0]?.Chapitre}`,
-    layoutKey: `${bookIntroduction?.status ?? verses.length}:${JSON.stringify(textSettings)}`,
+    contentKey: bookContentKey,
+    layoutKey: bookLayoutKey,
     onEdge: direction =>
       sendReaderIntent({
         kind: direction == 'next' ? 'next-chapter' : 'previous-chapter',
@@ -826,6 +829,9 @@ const LoadedBibleContent = ({
     onTurnSettled: (id, outcome) => sendPageSignal({ kind: 'book-page-turn', id, outcome }),
     // The introduction's painting and its text: a spread in landscape, two pages upright.
     fixedPageCount: bookIntroduction ? 2 : undefined,
+    edgeMargin: settings.readingPage
+      ? READING_MODE_EDGE_MARGINS[settings.readingPage.margins]
+      : undefined,
   })
   // The application turns these pages under the finger: it must know when they are pages.
   const turnsChapterPages = Boolean(bookPages.containerStyle)
@@ -840,10 +846,17 @@ const LoadedBibleContent = ({
   const closeStrongSheet = () => {
     if (strongSheetOverPages) void sendReaderIntent({ kind: 'close-strong-word' })
   }
-  const closeStrongSheetOnTurn = useEffectEvent(closeStrongSheet)
+  // Reading mode's buttons show over the page at a tap, and go as soon as the page turns.
+  const toggleReadingControls = () => {
+    void sendReaderIntent({ kind: 'toggle-reading-controls' })
+  }
+  const onPageTurned = useEffectEvent(() => {
+    closeStrongSheet()
+    if (turnsChapterPages) void sendReaderIntent({ kind: 'hide-reading-controls' })
+  })
   useEffect(() => {
-    closeStrongSheetOnTurn()
-  }, [bookPages.spread])
+    onPageTurned()
+  }, [bookPages.spread, book.Numero, chapter])
   // The scroll listener keeps its own state between events: an effect event leaves it subscribed.
   const sendControlsIntent = useEffectEvent((kind: 'hide-controls' | 'show-controls') => {
     void sendReaderIntent({ kind })
@@ -1079,7 +1092,10 @@ const LoadedBibleContent = ({
       closeStrongSheet()
       return
     }
-    if (Object.keys(verseSelection.decidedSelection.selectedVerses).length === 0) return
+    if (Object.keys(verseSelection.decidedSelection.selectedVerses).length === 0) {
+      if (turnsChapterPages) toggleReadingControls()
+      return
+    }
     verseSelection.showClearedSelection()
     void sendReaderIntent({ kind: 'clear-selected-verses' })
   }
@@ -1146,7 +1162,9 @@ const LoadedBibleContent = ({
     !annotationMode &&
     (isSelectionMode
       ? Boolean(isSelectionMode.includes('verse'))
-      : Object.keys(decidedSelectedVerses).length > 0 || settings.press === 'longPress')
+      : Object.keys(decidedSelectedVerses).length > 0 ||
+        // Reading mode: a tap shows the page's buttons; a long press selects
+        (!turnsChapterPages && settings.press === 'longPress'))
 
   // Whether a double tap on this verse would do anything (see handleDoubleTapVerse). Where it
   // would not, a tap is acted on at once instead of waiting to rule one out.
@@ -1177,6 +1195,12 @@ const LoadedBibleContent = ({
 
     if (strongSheetOverPages) {
       closeStrongSheet()
+      return
+    }
+
+    // Reading mode: a tap on the text shows the page's buttons, unless verses are being selected
+    if (turnsChapterPages && Object.keys(decidedSelectedVerses).length === 0) {
+      toggleReadingControls()
       return
     }
 
@@ -1248,7 +1272,8 @@ const LoadedBibleContent = ({
     if (annotationMode) return // No long-press action in annotation mode
     if (isSelectionMode) return // No long-press in selection mode
 
-    if (settings.press === 'shortPress') {
+    // Reading mode: a long press selects the verse, whatever opens a verse outside it
+    if (turnsChapterPages || settings.press === 'shortPress') {
       toggleSelectedVerse(target)
     } else {
       navigateToVerseDetail(target)
@@ -1914,6 +1939,8 @@ const LoadedBibleContent = ({
               />
               <BookPositionKeeper
                 bookMode={Boolean(bookPages.containerStyle)}
+                contentKey={bookContentKey}
+                layoutKey={bookLayoutKey}
                 geometry={bookPages.geometry}
                 readingLine={headerHeight}
                 containerRef={containerRef}

@@ -106,6 +106,7 @@ import {
   setSettingsPress,
   setSettingsRedWordsDisplay,
   setSettingsCardCollection,
+  setReadingModeSettings,
   setSettingsBookIntroductions,
   setSettingsFooterAudio,
   setSettingsRelationsDisplay,
@@ -502,6 +503,25 @@ export interface ImportDataPayload {
   cards?: Record<string, number>
 }
 
+/** Margins around the text of reading mode's pages. */
+export type ReadingModeMargins = 'narrow' | 'normal' | 'wide'
+
+/**
+ * Reading mode's own page: its text reads apart from the reader's other settings (the theme stays
+ * shared). An absent field reads like the reader outside reading mode.
+ */
+export type ReadingModeSettings = {
+  fontFamily?: string
+  fontSizeScale?: number
+  lineHeight?: 'normal' | 'small' | 'large'
+  alignContent?: 'left' | 'justify'
+  margins?: ReadingModeMargins
+  /** Only the text: no Strong codes, notes, pictures, characters or cards. */
+  zen?: boolean
+  /** In zen, the verse numbers still show. */
+  zenVerseNumbers?: boolean
+}
+
 export interface UserState {
   id: string
   email: string
@@ -570,6 +590,8 @@ export interface UserState {
       /** Moving from one book to the next goes through its introduction (ADR-0121); absent means on. */
       bookIntroductions?: boolean
       redWordsDisplay: boolean
+      /** Reading mode's own page; absent fields read like the rest of the reader. */
+      readingMode?: ReadingModeSettings
       shareVerses: {
         hasVerseNumbers: boolean
         hasInlineVerses: boolean
@@ -1353,6 +1375,12 @@ const userSlice = createSlice({
     })
     builder.addCase(setSettingsContextualInformationDisplay, (state, action) => {
       state.bible.settings.contextualInformationDisplay = action.payload
+    })
+    builder.addCase(setReadingModeSettings, (state, action) => {
+      state.bible.settings.readingMode = {
+        ...state.bible.settings.readingMode,
+        ...action.payload,
+      }
     })
     builder.addCase(setSettingsCardCollection, (state, action) => {
       state.bible.settings.cardCollection = action.payload

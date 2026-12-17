@@ -41,6 +41,16 @@ describe('book pages', () => {
     expect(pad.stride).toBe(820)
   })
 
+  it('widens the margins at the screen side, the gutter still on the fold', () => {
+    const narrow = getBookGeometry(951, 475.5, 2, 12)
+    const wide = getBookGeometry(951, 475.5, 2, 64)
+    expect(wide.columnWidth).toBe(narrow.columnWidth - 52)
+    expect(wide.paddingLeft + wide.columnWidth + BOOK_GUTTER / 2).toBeCloseTo(475.5)
+    // Upright, the margins shorten the line once it no longer fits the reading width.
+    const phone = getBookGeometry(393, 196.5, 1, 64)
+    expect(phone.columnWidth).toBe(393 - 128)
+  })
+
   it('counts one page per spread upright', () => {
     const geometry = getBookGeometry(393, 196.5, 1)
     expect(countBookSpreads(393, geometry)).toBe(1)
