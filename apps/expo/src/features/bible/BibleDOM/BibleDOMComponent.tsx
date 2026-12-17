@@ -799,14 +799,13 @@ const LoadedBibleContent = ({
   const shouldReduceMotion = useReducedMotion()
   const sendReaderIntent = useReaderIntent()
   const sendPageSignal = useReaderPageSignal()
-  // Book reading keeps to one plain text column: right-to-left text, parallel versions and
-  // annotating still scroll. The Book introduction lays out its own two pages.
+  // Book reading lays the text out in pages, annotating included; reading mode shows one version
+  // (BibleDOMWrapper), and right-to-left text still scrolls. The Book introduction lays out its
+  // own two pages.
   const isRightToLeft = version === 'BHS' || (version === 'BHG' && Number(verses[0]?.Livre) < 40)
   const { colors: _colors, ...textSettings } = settings
   const bookPages = useBookPages({
-    enabled:
-      bookMode &&
-      (Boolean(bookIntroduction) || (!isRightToLeft && !parallelVerses?.length && !annotationMode)),
+    enabled: bookMode && (Boolean(bookIntroduction) || (!isRightToLeft && !parallelVerses?.length)),
     containerRef,
     surfaceRef: readerSurfaceRef,
     creaseX: bookCreaseX,
@@ -1312,6 +1311,16 @@ const LoadedBibleContent = ({
               kind: direction === 'left' ? 'next-chapter' : 'previous-chapter',
             })
           },
+      // Reading as a book, a selection held at the side of the pages turns them, within the
+      // chapter: a selection stays in its chapter.
+      onEdgeTurn: bookPages.containerStyle
+        ? turn => {
+            const { spread, spreadCount } = bookPages
+            if (turn === 'next' ? spread >= spreadCount - 1 : spread <= 0) return
+            if (bookTurnsNatively) sendPageSignal({ kind: 'book-turn', direction: turn })
+            else bookPages.turnPage(turn)
+          }
+        : undefined,
     },
   })
 
@@ -1626,7 +1635,11 @@ const LoadedBibleContent = ({
   const highlightLayer = (highlightRects.length > 0 ||
     selection ||
     verseSelectionHandles.length > 0) && (
-    <HighlightLayer $overflowVisible={isHorizontalParallelMode} $hidden={isVerseLayoutAnimating}>
+    <HighlightLayer
+      // In reading mode the layer is one spread wide and the next pages run past it
+      $overflowVisible={isHorizontalParallelMode || Boolean(bookPages.containerStyle)}
+      $hidden={isVerseLayoutAnimating}
+    >
       {highlightRects.map(rect => (
         <HighlightRectDiv
           key={rect.id}

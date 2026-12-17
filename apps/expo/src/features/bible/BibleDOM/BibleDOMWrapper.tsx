@@ -207,6 +207,8 @@ const getTextLanguages = (versionIds: string[]) =>
     })
   )
 
+/** Reading mode's parallel versions: none, and the same list every render. */
+const NO_PARALLEL_VERSES: ParallelVerse[] = []
 const DOM_WEBVIEW_BACKGROUND_COLOR = 'transparent'
 const DOM_WEBVIEW_INITIAL_SCRIPT =
   "document.documentElement.style.backgroundColor='transparent';document.body.style.backgroundColor='transparent';document.body.style.margin='0';true;"
@@ -707,8 +709,9 @@ export const BibleDOMWrapper = ({
   const bookFooterRoom =
     floatingPlayerHeight > 0 ? 12 + insets.bottom + floatingPlayerHeight + 4 : undefined
   const readerFrameRef = useRef<View>(null)
-  // A drag anywhere on the page turns it (BookPageCurl).
-  const bookCurlGesture = useBookCurlGesture(bookMode && bookPageCurl)
+  // A drag anywhere on the page turns it (BookPageCurl); annotating, a drag selects words instead,
+  // and a selection held at the side of the pages turns them (useTouchSelection).
+  const bookCurlGesture = useBookCurlGesture(bookMode && bookPageCurl && !annotationMode)
   useEffect(() => {
     if (!bookMode || !bookPageCurl) return
     bookReaderFrames.set(tabId, readerFrameRef)
@@ -804,7 +807,8 @@ export const BibleDOMWrapper = ({
             },
           }}
           verses={versesToSend}
-          parallelVerses={stableParallelVerses}
+          // Reading mode reads one version: the parallel ones come back when it ends.
+          parallelVerses={bookMode ? NO_PARALLEL_VERSES : stableParallelVerses}
           parallelColumnWidth={parallelColumnWidth}
           parallelDisplayMode={parallelDisplayMode}
           columnTextModeControls={columnTextModeControls}

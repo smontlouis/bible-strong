@@ -33,6 +33,8 @@ interface AnnotationModeCallbacks {
   onTapEmpty?: () => void
   /** Called on horizontal swipe (fast movement) - for chapter navigation */
   onSwipe?: (direction: 'left' | 'right') => void
+  /** Reading mode's pages: a selection dragged to their side turns them */
+  onEdgeTurn?: (direction: 'next' | 'previous') => void
 }
 
 /** Triggers from native side to control annotation actions */
@@ -107,6 +109,7 @@ export function useAnnotationModeController({
     onVerseHandleDragStart,
     onTapEmpty,
     onSwipe,
+    onEdgeTurn,
   } = callbacks
 
   // Touch selection hook (handles all gestures)
@@ -138,6 +141,7 @@ export function useAnnotationModeController({
       onVerseHandleDragStart,
       onTapEmpty,
       onSwipe,
+      onEdgeTurn,
     },
   })
 
