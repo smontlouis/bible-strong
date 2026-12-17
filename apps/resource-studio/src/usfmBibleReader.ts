@@ -43,6 +43,15 @@ export interface UsfmReadOptions {
   leadingTextAsHeading?: boolean;
   /** Heading markers with no text are left out rather than refused. */
   emptyHeadings?: boolean;
+  /**
+   * Paragraph lines with no verse that are the editor's, not the text's: a
+   * line whose content matches `heading` becomes a section heading of the
+   * verse after it (the néo-Crampon's summaries between two verses), one
+   * matching `dropped` is left out (its « *** Voir … *** » pointers), and
+   * text matching `trailing` at the end of a line becomes a heading of the
+   * next verse (« Ici finit le texte hébreu » after Esther 10:3).
+   */
+  editorialLines?: { heading?: RegExp; dropped?: RegExp; trailing?: RegExp };
 }
 
 /** The deuterocanonical books by Bible Strong number (67 = Tobit), as OSIS names them. */
@@ -66,6 +75,13 @@ const BOOK_LINES = new Set([
 const SKIPPED_SPANS: Record<string, string> = { x: "x*", xt: "xt*", va: "va*", rq: "rq*" };
 /** A book's introduction (`ip`, `is`, `imt`...): not read. */
 const INTRODUCTION_LINE = /^\\i(?:p|pi|pr|s\d?|mt\d?|o\d?|ot\d?|li\d?|m|e|q\d?)(?=[ \t]|$).*$/gmu;
+/** An editorial heading, its references read as text: « (Est 13, 1-7) ». */
+const editorialHeading = (text: string) =>
+  text
+    .replace(/\\rq[ \t]*(.*?)[ \t]*\\rq\*/gu, "$1")
+    .replace(/\([ \t]+/gu, "(");
+/** A paragraph line with text and no verse (`editorialLines`). */
+const PARAGRAPH_LINE = /^\\p[ \t]+(?!.*\\v )(.*?\S)[ \t]*$/gmu;
 /** Character markers whose words are kept as plain text. */
 const PLAIN_SPANS = new Set([
   "qs", "bk", "+wh", "wh", "it", "+it", "sc", "+sc", "tl", "no", "sig", "em", "bd",
@@ -150,6 +166,10 @@ export interface UsfmBookReport {
    * a prologue the numbering has no place for (Sirach's), left out.
    */
   prologueParts: number;
+  /** Editorial paragraph lines read as headings (`editorialLines`). */
+  editorialHeadings: number;
+  /** Editorial paragraph lines left out (`editorialLines`). */
+  editorialDropped: number;
   redLetterSpans: number;
   paragraphs: number;
   lines: number;
@@ -177,6 +197,8 @@ export const emptyUsfmReport = (): UsfmBookReport => ({
   leadingHeadings: 0,
   bookTitleNotes: 0,
   prologueParts: 0,
+  editorialHeadings: 0,
+  editorialDropped: 0,
   redLetterSpans: 0,
   paragraphs: 0,
   lines: 0,
@@ -360,7 +382,31 @@ export function readUsfmBook(
     bookTitleNotes = "";
   };
 
-  for (const token of tokenize(stripUsfmWords(usfm.replace(INTRODUCTION_LINE, "")))) {
+  const lines = options.editorialLines;
+  let stripped = stripUsfmWords(usfm.replace(INTRODUCTION_LINE, ""));
+  if (lines?.trailing)
+    stripped = stripped.replace(
+      new RegExp(`[ \\t]*(${lines.trailing.source})[ \\t]*$`, "gmu"),
+      (_, text: string) => {
+        report.editorialHeadings += 1;
+        return `\n\\s1 ${editorialHeading(text)}`;
+      }
+    );
+  const read = stripped.replace(
+    PARAGRAPH_LINE,
+    (line, content: string) => {
+      if (lines?.dropped?.test(content)) {
+        report.editorialDropped += 1;
+        return "";
+      }
+      if (lines?.heading?.test(content)) {
+        report.editorialHeadings += 1;
+        return `\\s1 ${editorialHeading(content)}`;
+      }
+      return line;
+    }
+  );
+  for (const token of tokenize(read)) {
     if (token.text !== undefined) {
       let text = token.text;
       if (awaiting) {

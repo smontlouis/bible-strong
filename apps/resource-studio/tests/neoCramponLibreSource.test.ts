@@ -74,6 +74,47 @@ describe("néo-Crampon Libre USFM", () => {
     assert.equal(verses[0]!.book, 67);
   });
 
+  it("reads the editor's lines between verses as headings, or leaves them out", () => {
+    const { verses, report } = readNclBook(
+      [
+        "\\id EST",
+        "\\c 1",
+        "\\p",
+        "\\v 1 Le roi régnait. Ici finit le texte hébreu",
+        "\\p *** Voir le texte de l’édit, fragment IV, \\rq Est 13, 1-7\\rq* ***",
+        "\\p",
+        "\\v 2 Il donna un festin.",
+        "\\p 2. Chap. 1, 3-9. \\add Le festin du roi.\\add*",
+        "\\p",
+        "\\v 3 Le troisième jour.",
+        "\\p L’édit fut aussi publié dans Suse.",
+        "\\p",
+        "\\v 4 Le quatrième jour.",
+        ""
+      ].join("\n"),
+      17
+    );
+    assert.deepEqual(
+      verses.map((verse) => [
+        verse.ref,
+        visibleText(verse.text),
+        (verse.headings ?? []).map((heading) => heading.text)
+      ]),
+      [
+        ["Esth.1.1", "Le roi régnait.", []],
+        ["Esth.1.2", "Il donna un festin.", ["Ici finit le texte hébreu"]],
+        [
+          "Esth.1.3",
+          "Le troisième jour. L’édit fut aussi publié dans Suse.",
+          ["2. Chap. 1, 3-9. Le festin du roi."]
+        ],
+        ["Esth.1.4", "Le quatrième jour.", []]
+      ]
+    );
+    assert.equal(report.editorialHeadings, 2);
+    assert.equal(report.editorialDropped, 1);
+  });
+
   it("leaves out a prologue before the first chapter", () => {
     const { verses, report } = readNclBook(
       "\\id SIR\n\\mt1 SIRACIDE\n\\s1 Prologue\n\\p Avant le chapitre.\n\\c 1\n\\p\n\\v 1 Toute sagesse.\n",
