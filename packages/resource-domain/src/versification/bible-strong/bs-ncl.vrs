@@ -3,7 +3,7 @@
 #
 # The NCL numbers as org, Psalm titles included, except in the chapters below. It keeps much of
 # Crampon's own numbering (bs-bcc.vrs) but follows org in Leviticus 24, Psalms 18 and 45,
-# Isaiah 21, Jeremiah 20, 28 and 37, Matthew 17, Mark 4, John 11, Acts 14, 1 Corinthians 16,
+# Isaiah 21, Jeremiah 20, 28 and 37, Mark 4, John 11, Acts 14, 1 Corinthians 16,
 # Hebrews 13 and 3 John. Only the 66 books are described: the additions to Esther (10:4-16:24)
 # and Daniel (3:24-90, 13, 14) have no equivalent. Each line was checked against the NCL text
 # (eBible.org francl, USFM of 2026-12-07).
@@ -55,6 +55,12 @@ ISA 38:21 = ISA 38:21-22
 # Ecclesiastes 7:27 holds 7:28 ("…que mon âme a constamment cherchée"), so 7:28 is org 7:29.
 ECC 7:27 = ECC 7:27-28
 ECC 7:28 = ECC 7:29
+#
+# Matthew 17:14 joins the father's plea, as the Vulgate does ("Seigneur, aie pitié de mon fils…",
+# org 17:14-15), and 17:26-27 cuts the stater in two: 17:15-25 is org 17:16-26.
+MAT 17:14 = MAT 17:14-15
+MAT 17:15-25 = MAT 17:16-26
+#! &MAT 17:26-27 = MAT 17:27
 #
 # Mark 8:39 repeats Mark 9:1 ("Je vous le dis, en vérité, parmi ceux qui sont ici…"), as the
 # Vulgate ends Mark 8 with it; Mark 9 is numbered as org.

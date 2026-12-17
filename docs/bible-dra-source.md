@@ -26,7 +26,9 @@ d’Esther et de Daniel et le Psaume 135.27 (reprise du verset 3) n’ont pas d�
 1. `resources:publication:ebible-usfm-source dra upload --usfm <dossier>` puis `adopt --sha256 <empreinte>`.
 2. Ajouter `DRA` à `config/ordinary-bible-publications.json` avec l’attribution « Douay-Rheims
    Bible, American Edition of 1899. Public domain. Text from eBible.org. »
-3. Paroles de Jésus en rouge (ADR-0066) : transfert depuis une Bible anglaise qui les a, à
-   travers la correspondance `bs-dra`, puis revue et `check`.
+3. Paroles de Jésus en rouge (ADR-0066) : faites, dans `workflows/words-of-jesus/data/dra.jsonl`
+   (transfert depuis la KJV, l’ASV et la NKJV, 729 versets relus, puis comparaison avec la KJV à
+   travers `bs-dra` pour Matthieu 17, Marc 9 et Jean 6, où les numéros diffèrent). `check` ne
+   passe qu’une fois la source adoptée (étape 1).
 4. Publication ordinaire, import Neon, chiffrement, catalogue, puis l’entrée de l’app
    (`bibleVersions.ts`, site) avec `canonId: 'catholic-73'` et `versificationId: 'bs-dra'`.
