@@ -1,8 +1,8 @@
 {
   "format": "bible-strong-mobile-resource-catalog",
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T18:30:00Z",
-  "resourceCount": 125,
+  "generatedAt": "2026-12-17T14:14:27.326Z",
+  "resourceCount": 127,
   "resources": {
     "bible-interlinear:BHG:en": {
       "id": "bible-interlinear:BHG:en",
@@ -793,6 +793,26 @@
         "keyVersion": 1
       }
     },
+    "bible:DRA": {
+      "id": "bible:DRA",
+      "url": "https://api.bible-strong.app/v1/offline-artifacts/bibles/bible-dra.json.zip?sha256=39abfd32060c4503f3bddef20a5463f4c1682d3fba5e900dbe97caec01ccdb51",
+      "file": "bibles/bible-dra.json.zip",
+      "entry": "bible-dra.json",
+      "entries": {
+        "canonical": {
+          "entry": "bible-dra.json",
+          "sha256": "3b9c867eaa6bdd79e1a12f9eaaa18e3cc4a147c099d9171ee056ecd5ca91bbe5",
+          "bytes": 8213254
+        }
+      },
+      "archiveSha256": "39abfd32060c4503f3bddef20a5463f4c1682d3fba5e900dbe97caec01ccdb51",
+      "archiveBytes": 1653081,
+      "contentSha256": "3b9c867eaa6bdd79e1a12f9eaaa18e3cc4a147c099d9171ee056ecd5ca91bbe5",
+      "contentBytes": 8213254,
+      "installedBytes": 10266568,
+      "peakInstallationBytes": 26694805,
+      "strategy": "sqlite-import"
+    },
     "bible:EASY": {
       "id": "bible:EASY",
       "url": "https://api.bible-strong.app/v1/offline-artifacts/bibles/bible-easy.json.zip?sha256=519568f5cf89996a21833589d594127324ab781dcdee74d56e483231a73472b4",
@@ -1197,6 +1217,26 @@
         "bytes": 1541879,
         "keyVersion": 1
       }
+    },
+    "bible:NCL": {
+      "id": "bible:NCL",
+      "url": "https://api.bible-strong.app/v1/offline-artifacts/bibles/bible-ncl.json.zip?sha256=3bda7c1a2ad18d912c69c0ee3a05777a4f3b157213a8d9ce6d96b0d21cdb2601",
+      "file": "bibles/bible-ncl.json.zip",
+      "entry": "bible-ncl.json",
+      "entries": {
+        "canonical": {
+          "entry": "bible-ncl.json",
+          "sha256": "c538f7cf2b19c731d32b1a76ac70b9699cdb671cf11622a16310c340592eee39",
+          "bytes": 10284188
+        }
+      },
+      "archiveSha256": "3bda7c1a2ad18d912c69c0ee3a05777a4f3b157213a8d9ce6d96b0d21cdb2601",
+      "archiveBytes": 2183035,
+      "contentSha256": "c538f7cf2b19c731d32b1a76ac70b9699cdb671cf11622a16310c340592eee39",
+      "contentBytes": 10284188,
+      "installedBytes": 12855235,
+      "peakInstallationBytes": 33555883,
+      "strategy": "sqlite-import"
     },
     "bible:NEG79": {
       "id": "bible:NEG79",
@@ -1740,31 +1780,24 @@
     },
     "book-introductions": {
       "id": "book-introductions",
-      "url": "https://api.bible-strong.app/v1/offline-artifacts/databases/book-introductions.sqlite.zip?sha256=43e3d956bb0a0f5b632f9e80b1f3d0b081dd445c4eb7d114659b50e86e8f4b49",
+      "url": "https://api.bible-strong.app/v1/offline-artifacts/databases/book-introductions.sqlite.zip?sha256=eed8c05620858e416274dd1f31f34997176ec5bed88b233b0a2d330459180b4f",
       "file": "databases/book-introductions.sqlite.zip",
       "entry": "book-introductions.sqlite",
       "entries": {
         "canonical": {
           "entry": "book-introductions.sqlite",
-          "sha256": "5c0434436bf179c4f9014e4b4e9395957ffccb50a8c3684e260b62079addd668",
-          "bytes": 1257472
+          "sha256": "5ae0f09d8d76498c23909df583e72f6f32323115c65b2f3c7edafd12ebf0ea80",
+          "bytes": 1347584
         }
       },
-      "archiveSha256": "43e3d956bb0a0f5b632f9e80b1f3d0b081dd445c4eb7d114659b50e86e8f4b49",
-      "archiveBytes": 275970,
-      "contentSha256": "5c0434436bf179c4f9014e4b4e9395957ffccb50a8c3684e260b62079addd668",
-      "contentBytes": 1257472,
-      "resourceRevision": "book-introductions-96461c719b7f358fbf07",
-      "installedBytes": 1257472,
-      "peakInstallationBytes": 1763459,
-      "strategy": "archive-extract",
-      "encryptedArchive": {
-        "url": "https://api.bible-strong.app/v1/offline-archives/databases/book-introductions.sqlite.encrypted.zip?sha256=b407d67089ea6689efd1e5a5f9be208e1aae9d2d4c91ac302b8a49bfb7f4ea98",
-        "file": "databases/book-introductions.sqlite.encrypted.zip",
-        "sha256": "b407d67089ea6689efd1e5a5f9be208e1aae9d2d4c91ac302b8a49bfb7f4ea98",
-        "bytes": 276601,
-        "keyVersion": 1
-      }
+      "archiveSha256": "eed8c05620858e416274dd1f31f34997176ec5bed88b233b0a2d330459180b4f",
+      "archiveBytes": 285110,
+      "contentSha256": "5ae0f09d8d76498c23909df583e72f6f32323115c65b2f3c7edafd12ebf0ea80",
+      "contentBytes": 1347584,
+      "resourceRevision": "book-introductions-3eef798c010942b4e5ea",
+      "installedBytes": 1347584,
+      "peakInstallationBytes": 1877599,
+      "strategy": "archive-extract"
     },
     "chapter-introductions": {
       "id": "chapter-introductions",
