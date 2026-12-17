@@ -5,9 +5,9 @@ import GlobalCommandPalette from './commandPalette/GlobalCommandPalette'
 import { finishPageTransition, navigateWithPageTransition } from '~navigation/pageTransition'
 import { usePathname, useRouter } from 'expo-router'
 import type { ReactNode } from 'react'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useAtom, useSetAtom } from 'jotai'
-import { Platform, useWindowDimensions } from 'react-native'
+import { Platform, useWindowDimensions, type View } from 'react-native'
 import { SystemBars } from 'react-native-edge-to-edge'
 import { setStatusBarHidden } from '../../../modules/bible-strong-status-bar'
 import { cubicBezier, useReducedMotion } from 'react-native-reanimated'
@@ -21,6 +21,8 @@ import {
 import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
+import BookPageCurl from '~features/bible/BookPageCurl'
+import { useBookPageCurl } from '~features/bible/useBookPageCurl'
 import CachedTabScreens from './CachedTabScreens'
 import { WorkspaceReader, WorkspaceReaderHost } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
@@ -114,6 +116,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // In reading mode the page takes the whole screen: the sidebar folds away, its button too.
   useReadingModeFollowsTheScreen()
   const bookPose = useBookPose()
+  // Reading mode turns its pages under the finger (iOS).
+  const bookPageCurl = useBookPageCurl() && bookPose
+  const readerMotionRef = useRef<View>(null)
   // Reading mode shows the pages alone, without the status bar. On iOS through the app's root
   // view controller (modules/bible-strong-status-bar): an app built on UIScene ignores SystemBars.
   useEffect(() => {
@@ -316,6 +321,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
               {Platform.OS !== 'web' && <SharedBibleDOM />}
               {isWide && (
                 <Box
+                  ref={readerMotionRef}
                   testID="workspace-reader-motion"
                   dataSet={Platform.OS === 'web' ? { assistantSurface: 'reader' } : undefined}
                   className="absolute inset-0"
@@ -349,6 +355,13 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
             over the host to the reader: it stays under the pages and the compact switcher, so
             their bars and drawers get their touches first. */}
               {Platform.OS !== 'web' && <WorkspaceReader layout={isWide ? 'wide' : 'compact'} />}
+              {/* Over the reader, so the pages' outer margins take the finger first. */}
+              {bookPageCurl && isWide && (
+                <BookPageCurl
+                  readerRef={readerMotionRef}
+                  enabled={showsReader && !sidebarVisible}
+                />
+              )}
               <Box
                 testID={panel.showsStudy ? 'workspace-panel-slot' : undefined}
                 dataSet={

@@ -1,7 +1,14 @@
 import type { JourneyCelebrationView } from './JourneyCelebration'
 import { useTopBarArea } from '~helpers/useTopBarArea'
 import { useBookPose } from '~helpers/useBookPose'
-import { bookPageTurnAtom } from '../bookPageTurn'
+import {
+  bookCurlRequestAtom,
+  bookPageTurnAtom,
+  bookPageTurnOutcomeAtom,
+  bookPagingAtom,
+  bookReaderFrames,
+} from '../bookPageTurn'
+import { useBookPageCurl } from '../useBookPageCurl'
 import { floatingMiniPlayerHeightAtom } from '~features/app-switcher/utils/floatingMiniPlayer'
 import type { View } from 'react-native'
 import { getPassageContextHeaderHeight } from '../passagePreviewPresentation'
@@ -165,6 +172,19 @@ const decodePageSignal = (value: unknown): ReaderPageSignal | undefined => {
         typeof value.book === 'number' &&
         typeof value.chapter === 'number'
         ? { kind: value.kind, tabId: value.tabId, book: value.book, chapter: value.chapter }
+        : undefined
+    case 'book-paging':
+      return typeof value.paging === 'boolean'
+        ? { kind: value.kind, paging: value.paging }
+        : undefined
+    case 'book-swipe':
+      return value.direction === 'next' || value.direction === 'previous'
+        ? { kind: value.kind, direction: value.direction }
+        : undefined
+    case 'book-page-turn':
+      return typeof value.id === 'number' &&
+        (value.outcome === 'turned' || value.outcome === 'refused')
+        ? { kind: value.kind, id: value.id, outcome: value.outcome }
         : undefined
     case 'reading': {
       const visit = decodeChapterVisit(value)
@@ -613,6 +633,26 @@ export const BibleDOMWrapper = ({
         recordChapterVisit(signal)
         return
       }
+      case 'book-paging': {
+        getDefaultStore().set(bookPagingAtom, { tabId, paging: signal.paging })
+        return
+      }
+      case 'book-swipe': {
+        getDefaultStore().set(bookCurlRequestAtom, {
+          tabId,
+          direction: signal.direction,
+          id: Date.now(),
+        })
+        return
+      }
+      case 'book-page-turn': {
+        getDefaultStore().set(bookPageTurnOutcomeAtom, {
+          tabId,
+          id: signal.id,
+          outcome: signal.outcome,
+        })
+        return
+      }
       case 'mounted': {
         appLogger.info('webview', 'bible_dom.mounted', {
           version,
@@ -650,12 +690,18 @@ export const BibleDOMWrapper = ({
   // Held like a book, the page reads two pages at a time, one on each side of the fold, which runs
   // down the window's middle.
   const bookMode = useBookPose() && !isFormSheet
+  const bookPageCurl = useBookPageCurl()
   const bookPageTurn = useAtomValue(bookPageTurnAtom)
   // The audio player floats over the fold, 12 pt above the home bar (WorkspaceLayout).
   const floatingPlayerHeight = useAtomValue(floatingMiniPlayerHeightAtom)
   const bookFooterRoom =
     floatingPlayerHeight > 0 ? 12 + insets.bottom + floatingPlayerHeight + 4 : undefined
   const readerFrameRef = useRef<View>(null)
+  useEffect(() => {
+    if (!bookMode || !bookPageCurl) return
+    bookReaderFrames.set(tabId, readerFrameRef)
+    return () => bookReaderFrames.delete(tabId, readerFrameRef)
+  }, [bookMode, bookPageCurl, tabId])
   const [bookCreaseX, setBookCreaseX] = useState<number>()
   const measureBookCrease = () => {
     if (!bookMode) return
@@ -817,6 +863,7 @@ export const BibleDOMWrapper = ({
         bookFooterRoom={bookMode ? bookFooterRoom : undefined}
         // iOS keeps the status bar shown for now (an app in scenes cannot hide it from JavaScript).
         bookTopInset={bookMode ? TOP_INSET : undefined}
+        bookTurnsNatively={bookMode && bookPageCurl}
         bookNextChapter={
           bookMode && nextChapter
             ? {
@@ -839,7 +886,11 @@ export const BibleDOMWrapper = ({
         }
         bookPageTurn={
           bookMode && bookPageTurn?.tabId == tabId
-            ? { direction: bookPageTurn.direction, id: bookPageTurn.id }
+            ? {
+                direction: bookPageTurn.direction,
+                id: bookPageTurn.id,
+                instant: bookPageTurn.instant,
+              }
             : undefined
         }
       />

@@ -308,5 +308,11 @@ export type ReaderPageSignal =
       /** Sent during a long visit: what was counted since the last summary, the visit goes on. */
       checkpoint?: true
     }
+  /** Reading mode: whether the chapter's text is laid out in pages the application may turn. */
+  | { kind: 'book-paging'; paging: boolean }
+  /** A swipe over reading mode's pages, which the application turns itself (`bookTurnsNatively`). */
+  | { kind: 'book-swipe'; direction: 'next' | 'previous' }
+  /** A page turn the application asked for landed (painted) or had nowhere to go. */
+  | { kind: 'book-page-turn'; id: number; outcome: 'turned' | 'refused' }
 
 export type ReaderPageSignalHandler = (signal: ReaderPageSignal) => void | Promise<void>

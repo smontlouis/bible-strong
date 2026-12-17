@@ -21,6 +21,8 @@ jest.mock('~helpers/useBookPose', () => ({
   useBookPose: () => false,
   useReadingModeFollowsTheScreen: () => undefined,
 }))
+jest.mock('~features/bible/BookPageCurl', () => () => null)
+jest.mock('~features/bible/useBookPageCurl', () => ({ useBookPageCurl: () => false }))
 jest.mock('react-native-edge-to-edge', () => ({
   SystemBars: { pushStackEntry: jest.fn(), popStackEntry: jest.fn() },
 }))

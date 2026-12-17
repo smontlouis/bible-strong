@@ -7,7 +7,18 @@ import type { CSSProperties, RefObject } from 'react'
  * gutter between the two pages on screen sits on the fold. Turning a page slides the columns by a
  * spread; past the last spread the reader moves on to the next chapter.
  */
-export type BookPageTurn = { direction: 'next' | 'previous'; id: number }
+export type BookPageTurn = {
+  direction: 'next' | 'previous'
+  id: number
+  /**
+   * The application draws the turn itself (the iOS page curl, over a copy of the screen): the page
+   * moves at once, without its leaf, and says when it has (`onTurnSettled`).
+   */
+  instant?: boolean
+}
+
+/** How a turn asked by the application ended: on another spread, or nowhere to go. */
+export type BookPageTurnOutcome = 'turned' | 'refused'
 
 /** Gutter between two columns: the fold runs down its middle. */
 export const BOOK_GUTTER = 56
@@ -286,6 +297,7 @@ export const useBookPages = ({
   footerRoom = BOOK_FOOTER_ROOM,
   topInset = 0,
   pageColor,
+  onTurnSettled,
 }: {
   enabled: boolean
   containerRef: RefObject<HTMLDivElement | null>
@@ -307,6 +319,8 @@ export const useBookPages = ({
   topInset?: number
   /** The page's ground, under the leaf's copies of the text. */
   pageColor: string
+  /** A turn the application asked for has landed, once painted, or had nowhere to go. */
+  onTurnSettled?: (id: number, outcome: BookPageTurnOutcome) => void
 }) => {
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window === 'undefined' ? 0 : window.innerWidth
@@ -344,6 +358,8 @@ export const useBookPages = ({
         text?: HTMLElement
         release: () => void
         contentKey: string
+        /** The application's turn that waits for this chapter. */
+        turnId?: number
       }
     | undefined
   >(undefined)
@@ -380,6 +396,14 @@ export const useBookPages = ({
 
   // A new chapter opens on its first spread, or on its last when the reader turned back to it,
   // placed before it shows; a leaf turned from the chapter before comes over it.
+  // Set by a turn the application draws itself: no leaf of the page's own.
+  const instantTurn = useRef(false)
+  // Once painted: the application lifts its copy of the screen only over the spread turned to.
+  const settle = (id: number | undefined, outcome: BookPageTurnOutcome) => {
+    if (id === undefined || !onTurnSettled) return
+    if (outcome == 'refused') return onTurnSettled(id, outcome)
+    requestAnimationFrame(() => requestAnimationFrame(() => onTurnSettled(id, outcome)))
+  }
   const openChapter = useEffectEvent(() => {
     const pending = chapterTurn.current
     const turned = pending && pending.contentKey != contentKey ? pending : undefined
@@ -394,7 +418,8 @@ export const useBookPages = ({
     if (!turned) return
     chapterTurn.current = undefined
     const surface = surfaceRef.current
-    const reducesMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const reducesMotion =
+      instantTurn.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (enabled && surface && element && turned.text && !reducesMotion) {
       finishLeaf.current?.()
       finishLeaf.current = turnLeaf({
@@ -411,6 +436,7 @@ export const useBookPages = ({
       })
     }
     turned.release()
+    settle(turned.turnId, 'turned')
   })
   useLayoutEffect(() => {
     openChapter()
@@ -438,12 +464,13 @@ export const useBookPages = ({
     }
   }, [enabled, contentKey, layoutKey, viewportWidth, creaseX, footerRoom, topInset])
 
-  const goToSpread = (to: number) => {
+  const goToSpread = (to: number, turnId?: number) => {
     finishLeaf.current?.()
     finishLeaf.current = undefined
     const surface = surfaceRef.current
     const container = containerRef.current
-    const reducesMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const reducesMotion =
+      instantTurn.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (surface && container && !reducesMotion) {
       // Copies taken before the page moves under them.
       finishLeaf.current = turnLeaf({
@@ -458,11 +485,12 @@ export const useBookPages = ({
       })
     }
     setSpread(to)
+    settle(turnId, 'turned')
   }
 
-  const turnChapter = (direction: BookPageTurn['direction']) => {
+  const turnChapter = (direction: BookPageTurn['direction'], turnId?: number) => {
     // A turn already waiting for its chapter: the reader is on its way there.
-    if (chapterTurn.current) return
+    if (chapterTurn.current) return settle(turnId, 'refused')
     const surface = surfaceRef.current
     const container = containerRef.current
     finishLeaf.current?.()
@@ -481,12 +509,13 @@ export const useBookPages = ({
             pageColor,
           })
         : { text: undefined, release: () => {} }
-    const pending = { direction, from: spread, contentKey, ...hold }
+    const pending = { direction, from: spread, contentKey, turnId, ...hold }
     chapterTurn.current = pending
     // A chapter that doesn't come (refused, or too slow) leaves the page as it is.
     const giveUp = () => {
       if (chapterTurn.current != pending) return
       dropChapterTurn()
+      settle(turnId, 'refused')
     }
     setTimeout(giveUp, CHAPTER_TURN_TIMEOUT)
     void onEdge(direction).then(opened => {
@@ -494,13 +523,14 @@ export const useBookPages = ({
     }, giveUp)
   }
 
-  const turnPage = (direction: BookPageTurn['direction']) => {
+  const turnPage = (direction: BookPageTurn['direction'], instant = false, turnId?: number) => {
+    instantTurn.current = instant
     opensAtEnd.current = false
     if (direction == 'next') {
-      if (spread < spreadCount - 1) goToSpread(spread + 1)
-      else turnChapter('next')
-    } else if (spread > 0) goToSpread(spread - 1)
-    else turnChapter('previous')
+      if (spread < spreadCount - 1) goToSpread(spread + 1, turnId)
+      else turnChapter('next', turnId)
+    } else if (spread > 0) goToSpread(spread - 1, turnId)
+    else turnChapter('previous', turnId)
   }
   const turn = useEffectEvent(turnPage)
 
@@ -509,7 +539,7 @@ export const useBookPages = ({
   useEffect(() => {
     if (!enabled || !pageTurn || lastTurnId.current == turnId) return
     lastTurnId.current = turnId
-    turn(pageTurn.direction)
+    turn(pageTurn.direction, pageTurn.instant, pageTurn.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, turnId])
 

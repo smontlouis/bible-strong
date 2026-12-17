@@ -302,6 +302,11 @@ type Props = Pick<
   bookTopInset?: number
   /** The chapter that follows, announced on an empty last page (book mode). */
   bookNextChapter?: BookNextChapter
+  /**
+   * The application turns the chapters' pages itself, under the finger (the iOS page curl): a
+   * swipe over them is left to it. The Book introduction still turns its own leaf.
+   */
+  bookTurnsNatively?: boolean
 }
 
 const extractParallelVersionTitles = (parallelVerses: ParallelVerse[], currentVersion: string) => {
@@ -784,6 +789,7 @@ const LoadedBibleContent = ({
   bookFooterRoom,
   bookTopInset,
   bookNextChapter,
+  bookTurnsNatively = false,
 }: Props) => {
   // Ref for highlight layer
   const containerRef = useRef<HTMLDivElement>(null)
@@ -792,6 +798,7 @@ const LoadedBibleContent = ({
   const readerSurfaceRef = useRef<HTMLDivElement>(null)
   const shouldReduceMotion = useReducedMotion()
   const sendReaderIntent = useReaderIntent()
+  const sendPageSignal = useReaderPageSignal()
   // Book reading keeps to one plain text column: right-to-left text, parallel versions and
   // annotating still scroll. The Book introduction lays out its own two pages.
   const isRightToLeft = version === 'BHS' || (version === 'BHG' && Number(verses[0]?.Livre) < 40)
@@ -815,7 +822,15 @@ const LoadedBibleContent = ({
       sendReaderIntent({
         kind: direction == 'next' ? 'next-chapter' : 'previous-chapter',
       }).then(outcome => outcome.status == 'done'),
+    onTurnSettled: (id, outcome) => sendPageSignal({ kind: 'book-page-turn', id, outcome }),
   })
+  // The application turns these pages under the finger: it must know when they are pages.
+  const turnsChapterPages = Boolean(bookPages.containerStyle) && !bookIntroduction
+  useEffect(() => {
+    if (!bookMode) return
+    sendPageSignal({ kind: 'book-paging', paging: turnsChapterPages })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookMode, turnsChapterPages])
   // The scroll listener keeps its own state between events: an effect event leaves it subscribed.
   const sendControlsIntent = useEffectEvent((kind: 'hide-controls' | 'show-controls') => {
     void sendReaderIntent({ kind })
@@ -1282,7 +1297,13 @@ const LoadedBibleContent = ({
         : direction => {
             // Reading as a book, a swipe turns the page; the chapter changes past its last one.
             if (bookPages.containerStyle) {
-              bookPages.turnPage(direction === 'left' ? 'next' : 'previous')
+              const turn = direction === 'left' ? 'next' : 'previous'
+              // The application's page curl plays the turn (the Book introduction keeps its leaf).
+              if (bookTurnsNatively && !bookIntroduction) {
+                sendPageSignal({ kind: 'book-swipe', direction: turn })
+                return
+              }
+              bookPages.turnPage(turn)
               return
             }
             void sendReaderIntent({
