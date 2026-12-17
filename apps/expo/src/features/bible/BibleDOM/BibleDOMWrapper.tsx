@@ -644,7 +644,7 @@ export const BibleDOMWrapper = ({
       case 'book-swipe':
       case 'book-turn': {
         const request = { tabId, direction: signal.direction, swipe: signal.kind === 'book-swipe' }
-        // Without the curl (another layout, the sidebar open), the page changes without animation.
+        // Without the curl (Android, web, reduced motion), the page changes without animation.
         if (!bookCurlRequests.handle?.(request)) {
           getDefaultStore().set(bookPageTurnAtom, {
             tabId,
