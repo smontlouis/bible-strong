@@ -2027,7 +2027,11 @@ const LoadedBibleContent = ({
             <BookNextChapterCard
               settings={settings}
               chapter={bookNextChapter}
-              onContinue={() => bookPages.turnPage('next')}
+              onContinue={() => {
+                // The application's page curl plays the turn, as for the footer's arrows.
+                if (bookTurnsNatively) sendPageSignal({ kind: 'book-turn', direction: 'next' })
+                else bookPages.turnPage('next')
+              }}
             />
           )}
           <ReturnToSelectedVerseButton

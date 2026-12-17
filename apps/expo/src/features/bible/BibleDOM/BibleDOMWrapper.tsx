@@ -180,6 +180,7 @@ const decodePageSignal = (value: unknown): ReaderPageSignal | undefined => {
         ? { kind: value.kind, paging: value.paging }
         : undefined
     case 'book-swipe':
+    case 'book-turn':
       return value.direction === 'next' || value.direction === 'previous'
         ? { kind: value.kind, direction: value.direction }
         : undefined
@@ -640,8 +641,9 @@ export const BibleDOMWrapper = ({
         store.set(bookPagingAtom, { ...store.get(bookPagingAtom), [tabId]: signal.paging })
         return
       }
-      case 'book-swipe': {
-        const request = { tabId, direction: signal.direction, swipe: true }
+      case 'book-swipe':
+      case 'book-turn': {
+        const request = { tabId, direction: signal.direction, swipe: signal.kind === 'book-swipe' }
         // Without the curl (another layout, the sidebar open), the page turns its own leaf.
         if (!bookCurlRequests.handle?.(request)) {
           getDefaultStore().set(bookPageTurnAtom, {

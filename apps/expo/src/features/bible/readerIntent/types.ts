@@ -312,6 +312,8 @@ export type ReaderPageSignal =
   | { kind: 'book-paging'; paging: boolean }
   /** A swipe over reading mode's pages, which the application turns itself (`bookTurnsNatively`). */
   | { kind: 'book-swipe'; direction: 'next' | 'previous' }
+  /** A button on reading mode's pages asked for the next or previous page (`bookTurnsNatively`). */
+  | { kind: 'book-turn'; direction: 'next' | 'previous' }
   /** A page turn the application asked for landed (painted) or had nowhere to go. */
   | { kind: 'book-page-turn'; id: number; outcome: 'turned' | 'refused' }
 
