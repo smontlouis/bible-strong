@@ -359,7 +359,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/e8cc199ba31da8b6110956130b491f3d5a934f7ab98445acba36dc36ee0b28b6/bible-dra.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/39abfd32060c4503f3bddef20a5463f4c1682d3fba5e900dbe97caec01ccdb51/bibles/bible-dra.json.zip",
         "entry": "bible-dra.json"
       }
     ],
@@ -551,7 +551,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/40e4305f7503e48fe69fef5d3c975d296602831720e92fdc624c9647f0f83282/bible-ncl.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/3bda7c1a2ad18d912c69c0ee3a05777a4f3b157213a8d9ce6d96b0d21cdb2601/bibles/bible-ncl.json.zip",
         "entry": "bible-ncl.json"
       }
     ],
