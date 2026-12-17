@@ -811,7 +811,14 @@
       "contentBytes": 8213254,
       "installedBytes": 10266568,
       "peakInstallationBytes": 26694805,
-      "strategy": "sqlite-import"
+      "strategy": "sqlite-import",
+      "encryptedArchive": {
+        "url": "https://api.bible-strong.app/v1/offline-archives/bibles/bible-dra.json.encrypted.zip?sha256=f82bc5d3d177e658909d2ccffba0e73602e0bc9cd1c7806ac5d185c774c38905",
+        "file": "bibles/bible-dra.json.encrypted.zip",
+        "sha256": "f82bc5d3d177e658909d2ccffba0e73602e0bc9cd1c7806ac5d185c774c38905",
+        "bytes": 1654106,
+        "keyVersion": 1
+      }
     },
     "bible:EASY": {
       "id": "bible:EASY",
@@ -1236,7 +1243,14 @@
       "contentBytes": 10284188,
       "installedBytes": 12855235,
       "peakInstallationBytes": 33555883,
-      "strategy": "sqlite-import"
+      "strategy": "sqlite-import",
+      "encryptedArchive": {
+        "url": "https://api.bible-strong.app/v1/offline-archives/bibles/bible-ncl.json.encrypted.zip?sha256=cfe75454c0e96ca519c321a81df12155931ef0072535da5cf05ad6ccd4df75e3",
+        "file": "bibles/bible-ncl.json.encrypted.zip",
+        "sha256": "cfe75454c0e96ca519c321a81df12155931ef0072535da5cf05ad6ccd4df75e3",
+        "bytes": 2185358,
+        "keyVersion": 1
+      }
     },
     "bible:NEG79": {
       "id": "bible:NEG79",
@@ -1797,7 +1811,14 @@
       "resourceRevision": "book-introductions-3eef798c010942b4e5ea",
       "installedBytes": 1347584,
       "peakInstallationBytes": 1877599,
-      "strategy": "archive-extract"
+      "strategy": "archive-extract",
+      "encryptedArchive": {
+        "url": "https://api.bible-strong.app/v1/offline-archives/databases/book-introductions.sqlite.encrypted.zip?sha256=1c6f8081178c543e3acfff1a6a0eeb3b769c395e3a6b5af608e9b58193d33da5",
+        "file": "databases/book-introductions.sqlite.encrypted.zip",
+        "sha256": "1c6f8081178c543e3acfff1a6a0eeb3b769c395e3a6b5af608e9b58193d33da5",
+        "bytes": 285657,
+        "keyVersion": 1
+      }
     },
     "chapter-introductions": {
       "id": "chapter-introductions",
