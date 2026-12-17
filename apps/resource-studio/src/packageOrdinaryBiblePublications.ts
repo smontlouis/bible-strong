@@ -116,7 +116,7 @@ const ordinaryBibleCanon = (versionId: string) => {
       orderedBooks: CATHOLIC_BOOKS
     };
   }
-  if (versionId === "BCC1923" || versionId === "NCL") {
+  if (versionId === "BCC1923" || versionId === "NCL" || versionId === "DRA") {
     return {
       id: "catholic-73",
       orderedBooks: CATHOLIC_BOOKS

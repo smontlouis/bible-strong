@@ -239,6 +239,10 @@ describe('conversions checked against the published texts', () => {
     assert.equal(bibleVerseKeyInBible('5-5-20', 'LSG', 'NCL'), '5-5-17')
     assert.equal(bibleVerseKeyInBible('19-101-2', 'LSG', 'NCL'), '19-101-3')
     assert.equal(bibleVerseKeyInBible('29-3-1', 'LSG', 'VUL'), '29-2-28')
+    // The Douay-Rheims keeps Genesis 5:32 apart and joins 1 Thessalonians 4:11-12.
+    assert.equal(bibleVerseKeyInBible('1-5-32', 'LSG', 'DRA'), '1-5-32')
+    assert.equal(bibleVerseKeyInBible('52-4-13', 'LSG', 'DRA'), '52-4-12')
+    assert.equal(bibleVerseKeyInBible('19-23-1', 'LSG', 'DRA'), '19-22-1')
   })
 
   test('a verse that does not exist has no correspondence', () => {
@@ -348,6 +352,13 @@ const WITHOUT_EQUIVALENT: Readonly<Record<string, readonly string[]>> = {
   ],
   // The néo-Crampon Libre: the same additions, Susanna in 64 verses.
   'bs-ncl': [...LATIN_ADDITIONS, ...keysOf('27-13-1..64', '27-14-1..42')],
+  // The Douay-Rheims: the Clementine's additions and Psalm 135:27, the Vulgate's repeat of 135:3.
+  'bs-dra': [
+    ...LATIN_ADDITIONS.filter(key => key.startsWith('17-')),
+    '19-135-27',
+    ...LATIN_ADDITIONS.filter(key => key.startsWith('27-')),
+    ...keysOf('27-13-1..65', '27-14-1..42'),
+  ],
   // Job's genealogy, Psalm 151, Proverbs 4:27b, the verses lxx.vrs says Jeremiah lacks, and the
   // additions to Daniel.
   'theotex-septuagint': keysOf(

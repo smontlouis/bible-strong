@@ -1,0 +1,52 @@
+# Versification "Bible Strong Douay-Rheims": an overlay on Paratext vul.vrs and bs-vul.vrs, for
+# the Douay-Rheims Bible, Challoner's revision in the American edition of 1899 (DRA).
+#
+# The Douay-Rheims translates the Clementine Vulgate and numbers as bs-vul.vrs, Psalm titles in
+# verse 1, except in the chapters below. Only the 66 books are described: the additions to
+# Esther (10:4-16:24) and Daniel (3:24-90, 13, 14) have no equivalent, as in bs-vul.vrs. Each
+# line was checked against the DRA text (eBible.org engDRA, USFM).
+#
+GEN 5:32
+PSA 15:11 19:9 42:6 125:7 135:27
+ISA 45:26 46:12
+JHN 11:57
+2CO 1:24
+1TH 4:17
+2TH 2:16
+#
+# Three verses the Clementine joins and the Douay-Rheims keeps apart, as vul.vrs and org do:
+# Genesis 5:32 (Noe begets Sem, Cham and Japheth), John 11:57 (the chief priests' commandment)
+# and 2 Corinthians 1:24 ("not because we exercise dominion over your faith").
+GEN 5:31-32 = GEN 5:31-32
+JHN 11:56-57 = JHN 11:56-57
+2CO 1:23-24 = 2CO 1:23-24
+#
+# Psalm 15:11 ("Thou hast made known to me the ways of life") is org 16:11, which vul.vrs joins
+# to 15:10.
+PSA 15:10-11 = PSA 16:10-11
+#
+# Verses joined: Psalm 19:9 ends with "O Lord, save the king" (org 20:10), Isaiah 46:11 with
+# "Hear me, O ye hardhearted" (org 46:12), 1 Thessalonians 4:11 with "that you walk honestly
+# towards them that are without" (org 4:12) and 2 Thessalonians 2:10 with "Therefore God shall
+# send them the operation of error" (org 2:11).
+PSA 19:9 = PSA 20:9-10
+ISA 46:11 = ISA 46:11-12
+ISA 46:12 = ISA 46:13
+1TH 4:11 = 1TH 4:11-12
+1TH 4:12-17 = 1TH 4:13-18
+2TH 2:10 = 2TH 2:10-11
+2TH 2:11-16 = 2TH 2:12-17
+#
+# Verses cut in two: Psalm 42:4-5 is org 43:4 ("I will go in to the altar of God… upon the
+# harp"), and 42:5 begins org 43:5 ("why art thou sad, O my soul?"), which 42:6 ends; Psalm
+# 125:6-7 is org 126:6 (the sowers who went weeping and come back with their sheaves); Isaiah
+# 45:23-24 is org 45:23 ("I have sworn by myself… every knee shall be bowed to me").
+PSA 42:5 = PSA 43:4-5
+PSA 42:6 = PSA 43:5
+#! &PSA 125:6-7 = PSA 126:6
+#! &ISA 45:23-24 = ISA 45:23
+ISA 45:25-26 = ISA 45:24-25
+#
+# Psalm 135:27 ("Give glory to the Lord of lords") repeats 135:3 at the end of the Psalm, as the
+# Vulgate does; org 136 has no such verse.
+PSA 135:27 =

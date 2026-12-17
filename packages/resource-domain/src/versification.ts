@@ -139,6 +139,8 @@ const DEFINITIONS: Record<VersificationId, VersificationDefinition> = {
   'bible-strong-catholic-extended-esther-daniel': { table: 'org', overlays: ['bs-bcc'] },
   // The néo-Crampon Libre: Crampon's numbering where it differs from org, in fewer chapters.
   'bs-ncl': { table: 'org', overlays: ['bs-ncl'] },
+  // The Douay-Rheims: the Clementine numbering, apart where the English keeps verses apart.
+  'bs-dra': { table: 'vul', foldPsalmTitlesIntoVerse1: true, overlays: ['bs-vul', 'bs-dra'] },
 }
 
 export const VERSIFICATION_IDS = Object.keys(DEFINITIONS) as VersificationId[]

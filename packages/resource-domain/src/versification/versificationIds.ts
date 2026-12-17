@@ -32,6 +32,7 @@ export const VERSIFICATION_ID_LIST = [
   'theotex-septuagint',
   'bible-strong-catholic-extended-esther-daniel',
   'bs-ncl',
+  'bs-dra',
 ] as const
 
 export type VersificationId = (typeof VERSIFICATION_ID_LIST)[number]
