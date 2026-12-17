@@ -168,11 +168,7 @@ const copyText = (container: HTMLElement) => {
 }
 
 /** A spread on the page's ground, from a still copy of the text. */
-const makeFace = (
-  text: HTMLElement,
-  spread: number,
-  { geometry, pageColor }: FaceOptions
-) => {
+const makeFace = (text: HTMLElement, spread: number, { geometry, pageColor }: FaceOptions) => {
   const clipLeft = Math.max(0, geometry.paddingLeft - BOOK_CLIP_SLACK)
   const clipRight = Math.max(0, geometry.paddingRight - BOOK_CLIP_SLACK)
   const element = document.createElement('div')
