@@ -834,6 +834,16 @@ const LoadedBibleContent = ({
     sendPageSignal({ kind: 'book-paging', paging: turnsChapterPages, rightToLeft: bookRightToLeft })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookMode, turnsChapterPages, bookRightToLeft])
+  // Reading mode: the Strong sheet of a word belongs to the spread it was opened on, and a tap on
+  // the page beside it closes it (the sheet leaves the page under it uncovered).
+  const strongSheetOverPages = turnsChapterPages && Boolean(selectedCode)
+  const closeStrongSheet = () => {
+    if (strongSheetOverPages) void sendReaderIntent({ kind: 'close-strong-word' })
+  }
+  const closeStrongSheetOnTurn = useEffectEvent(closeStrongSheet)
+  useEffect(() => {
+    closeStrongSheetOnTurn()
+  }, [bookPages.spread])
   // The scroll listener keeps its own state between events: an effect event leaves it subscribed.
   const sendControlsIntent = useEffectEvent((kind: 'hide-controls' | 'show-controls') => {
     void sendReaderIntent({ kind })
@@ -1065,6 +1075,10 @@ const LoadedBibleContent = ({
       exitAnnotationMode()
       return
     }
+    if (strongSheetOverPages) {
+      closeStrongSheet()
+      return
+    }
     if (Object.keys(verseSelection.decidedSelection.selectedVerses).length === 0) return
     verseSelection.showClearedSelection()
     void sendReaderIntent({ kind: 'clear-selected-verses' })
@@ -1143,6 +1157,8 @@ const LoadedBibleContent = ({
 
   // The tap waits to rule out a double tap: show the verse selected already
   const handleTapVerseHeld = (target: VerseTarget) => {
+    // The tap only closes the Strong sheet over the pages: the verse shows no selection meanwhile
+    if (strongSheetOverPages) return
     if (doesTapToggleVerse(target)) verseSelection.showHeldToggle(target)
   }
 
@@ -1156,6 +1172,11 @@ const LoadedBibleContent = ({
 
     if (isSelectionMode) {
       handleTapVerseSelectionMode(target)
+      return
+    }
+
+    if (strongSheetOverPages) {
+      closeStrongSheet()
       return
     }
 

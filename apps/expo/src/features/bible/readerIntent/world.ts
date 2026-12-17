@@ -96,6 +96,8 @@ export type ReaderPresentation =
   | { kind: 'column-text-mode'; mode: 'strong' | 'interlinear'; column: number }
   | { kind: 'plan-day-step' }
   | { kind: 'strong-selection'; selection: StrongSelection }
+  /** The Strong sheet closes, if it is open. */
+  | { kind: 'strong-selection-closed' }
   | { kind: 'verse-resource'; resource: BibleResource; verseKey: string; version: VersionCode }
   | { kind: 'canonical-note'; note: CanonicalBibleNote }
   | { kind: 'bookmark'; bookmark: Bookmark }

@@ -1715,6 +1715,9 @@ const BibleViewer = ({
         case 'canonical-note':
           handleOpenCanonicalBibleNote(presentation.note)
           return
+        case 'strong-selection-closed':
+          dismissStrongSelection()
+          return
         case 'bookmark':
           handleOpenBookmarkModal(presentation.bookmark)
           return

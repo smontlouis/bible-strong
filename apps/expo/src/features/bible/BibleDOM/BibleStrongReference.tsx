@@ -41,7 +41,9 @@ const StyledReference = styled('span')<
     paddingInlineEnd: '4px',
     paddingInlineStart: '4px',
     paddingBlock: '4px',
-    wordBreak: 'break-word',
+    // A reference keeps its codes together (« H8064 · H9009 »): cut at the end of a line, its
+    // halves read as two references, more often in reading mode's short page lines.
+    whiteSpace: 'nowrap',
     marginInline: '4px',
     // A transliteration keeps its own letter case, even inside small caps (DIEU, SEIGNEUR).
     ...($isTransliteration ? { fontStyle: 'italic', fontVariant: 'normal' } : {}),

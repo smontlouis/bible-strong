@@ -339,6 +339,15 @@ describe.each(['ios', 'web'] as const)('reading intents (%s)', platform => {
     })
   })
 
+  describe('Strong sheet', () => {
+    it('closes the Strong sheet of a word', async () => {
+      const reader = setup({ platform })
+
+      await expect(reader.send({ kind: 'close-strong-word' })).resolves.toEqual({ status: 'done' })
+      expect(reader.surfaced).toEqual([{ kind: 'strong-selection-closed' }])
+    })
+  })
+
   describe('plan day', () => {
     it('goes on to the next element of the plan day', async () => {
       const reader = setup({ platform, reader: { hasPlanDayStep: true } })
