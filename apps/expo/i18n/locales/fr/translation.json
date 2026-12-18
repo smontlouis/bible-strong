@@ -314,7 +314,7 @@
   "bible.readingMode.enter": "Mode lecture",
   "bible.readingMode.exit": "Quitter le mode lecture",
   "bible.readingMode.zen": "Texte seul",
-  "bible.readingMode.zenDescription": "Sans codes Strong, notes, images, personnages ni cartes.",
+  "bible.readingMode.zenDescription": "Sans étiquettes, notes, commentaires, images, personnages ni cartes.",
   "bible.readingMode.zenVerseNumbers": "Numéros de verset",
   "bible.readingMode.settings": "Réglages de lecture",
   "bible.readingMode.marginsLabel": "Marges",

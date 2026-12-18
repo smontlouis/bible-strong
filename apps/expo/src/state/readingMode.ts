@@ -28,3 +28,18 @@ export const readingScreenOpenAtom = atom(false)
 
 /** Reading mode's screen asks the reader on it to open the page's settings (the Aa button). */
 export const readingSettingsRequestAtom = atom(0)
+
+/**
+ * The Strong or interlinear display of the reader on reading mode's screen, for its « S » button:
+ * which sheet it opens, whether a mode shows, and whether that mode is an interlinear (whose text is
+ * already alone: « Texte seul » leaves its button off then). Null for a Bible without them.
+ */
+export type ReadingTextMode = {
+  kind: 'strong' | 'interlinear'
+  active: boolean
+  interlinear: boolean
+} | null
+export const readingTextModeAtom = atom<ReadingTextMode>(null)
+
+/** Reading mode's screen asks the reader on it to open its Strong or interlinear sheet. */
+export const readingTextModeRequestAtom = atom(0)

@@ -60,7 +60,17 @@ import { useBookIntroductionView } from '~features/bookIntroduction/useBookIntro
 import { useBookIntroductionsBetweenBooks } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { keepsBookOverviewsSmall } from '~features/bookIntroduction/bookIntroductionView'
 import { getAdjacentChapter, isBookIntroduction } from '~state/bibleTabRecipes'
-import { readingControlsShownAtom, readingSettingsRequestAtom } from '~state/readingMode'
+import {
+  readingControlsShownAtom,
+  readingSettingsRequestAtom,
+  readingTextModeAtom,
+  readingTextModeRequestAtom,
+} from '~state/readingMode'
+import { isStrongCapableBibleVersion } from '~helpers/strongBiblePublications'
+import {
+  isInterlinearCapableBibleVersion,
+  isInterlinearModeEnabled,
+} from '~helpers/interlinearBiblePublications'
 import { useAssistantAccessible } from '~features/study-assistant/assistantConfig'
 import {
   fetchVerseSheet,
@@ -398,10 +408,37 @@ const BibleViewer = ({
   const pageSettings = readingMode
     ? toReadingModeReaderSettings(settings, storedReadingModeSettings)
     : settings
-  // Zen: the text alone. The column keeps its Strong or interlinear mode for when zen ends.
-  const zen = Boolean(pageSettings.readingPage?.zen)
-  const strongMode = zen ? undefined : tabStrongMode
-  const interlinearMode = zen ? ('hidden' as const) : tabInterlinearMode
+  // Reading mode's « S » button changes the Strong or interlinear display, as the header's does.
+  const readingTextModeKind = parallelVersions.length
+    ? null
+    : isInterlinearCapableBibleVersion(version)
+      ? ('interlinear' as const)
+      : isStrongCapableBibleVersion(version)
+        ? ('strong' as const)
+        : null
+  const readsInterlinear =
+    readingTextModeKind === 'interlinear'
+      ? isInterlinearModeEnabled(tabInterlinearMode)
+      : tabStrongMode === 'reverse-interlinear'
+  // Zen (« Texte seul »): the text alone, its Strong and interlinear kept. An interlinear is
+  // already the text alone: zen leaves it as it is.
+  const zen = Boolean(pageSettings.readingPage?.zen) && !readsInterlinear
+  const strongMode = tabStrongMode
+  const interlinearMode = tabInterlinearMode
+  const setReadingTextMode = useSetAtom(readingTextModeAtom)
+  const readingTextModeActive =
+    readingTextModeKind === 'interlinear'
+      ? isInterlinearModeEnabled(tabInterlinearMode)
+      : Boolean(tabStrongMode) && tabStrongMode !== 'hidden'
+  useEffect(() => {
+    if (!readingMode) return
+    setReadingTextMode(
+      readingTextModeKind
+        ? { kind: readingTextModeKind, active: readingTextModeActive, interlinear: readsInterlinear }
+        : null
+    )
+    return () => setReadingTextMode(null)
+  }, [readingMode, readingTextModeKind, readingTextModeActive, readsInterlinear, setReadingTextMode])
   // Shared with reading mode's screen, whose native header shows the buttons.
   const [readingControlsShown, setReadingControlsShown] = useAtom(readingControlsShownAtom)
   const readingSettingsSheet = useSheet()
@@ -417,6 +454,13 @@ const BibleViewer = ({
     readingSettingsSheet.open()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [readingSettingsRequest])
+  const readingTextModeRequest = useAtomValue(readingTextModeRequestAtom)
+  useEffect(() => {
+    if (!readingMode || readingTextModeRequest === 0 || !readingTextModeKind) return
+    setReadingControlsShown(false)
+    textModeSheetsRef.current?.open(readingTextModeKind, 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readingTextModeRequest])
   // Parallel reading: verses are selected in one version, whose text every action uses.
   const selectionVersion = getSelectedVersesVersion(bible.data)
   const contextDisplayMode = getBibleContextDisplayMode(bible.data)
