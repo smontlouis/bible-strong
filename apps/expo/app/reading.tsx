@@ -1,7 +1,9 @@
 import { Redirect } from 'expo-router'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import { useEffect } from 'react'
-import { View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Box from '~common/ui/Box'
+import { FloatingMiniPlayer } from '~features/app-switcher/WorkspaceLayout'
 import { WorkspaceReaderHost } from '~features/app-switcher/WorkspaceReader'
 import BookPageCurl from '~features/bible/BookPageCurl'
 import ReadingModeToolbar from '~features/bible/ReadingModeToolbar'
@@ -27,6 +29,7 @@ export default function ReadingRoute() {
   const setReadingScreenOpen = useSetAtom(readingScreenOpenAtom)
   const setControlsShown = useSetAtom(readingControlsShownAtom)
   const bookPageCurl = useBookPageCurl()
+  const insets = useSafeAreaInsets()
   useEffect(() => {
     setControlsShown(false)
     setReadingMode(true)
@@ -39,11 +42,14 @@ export default function ReadingRoute() {
   }, [setReadingMode, setReadingScreenOpen, setControlsShown])
   if (tab?.type !== 'bible') return <Redirect href="/" />
   return (
-    <View style={{ flex: 1 }}>
+    // Opaque: the screen is laid over the workspace (FullAppRuntime).
+    <Box className="flex-1 bg-background">
       <ReadingModeToolbar />
       <WorkspaceReaderHost layout="reading" />
       {/* Over the pages, so their outer margins take the finger first. */}
       {bookPageCurl && <BookPageCurl enabled />}
-    </View>
+      {/* Held like a book, the small audio player sits over the fold, between the two pages. */}
+      <FloatingMiniPlayer bottom={12 + insets.bottom} centered reportsHeight={false} />
+    </Box>
   )
 }

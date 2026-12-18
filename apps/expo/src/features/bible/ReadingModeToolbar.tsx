@@ -20,16 +20,6 @@ export default function ReadingModeToolbar() {
   const zen = useSelector((state: RootState) => Boolean(state.user.bible.settings.readingMode?.zen))
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          headerTransparent: true,
-          headerBackVisible: false,
-          // A swipe from the edge turns the page, not back out of reading mode.
-          gestureEnabled: false,
-          title: '',
-        }}
-      />
       <Stack.Toolbar placement="left">
         <Stack.Toolbar.Button
           hidden={!shown}

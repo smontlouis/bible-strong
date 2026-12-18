@@ -4,7 +4,7 @@ import { GestureDetector } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { isFullScreenBibleAtom } from 'src/state/app'
-import { useBookPose } from '~helpers/useBookPose'
+import { useReaderBookPose } from '~helpers/useBookPose'
 import { AnimatedBox, TouchableBox } from '~common/ui/Box'
 import Text from '~common/ui/Text'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
@@ -33,7 +33,7 @@ const BottomTabBar = ({ openMenu, openHome }: BottomTabBarProps) => {
   const miniPlayerHeight = useBibleAudioMiniPlayerHeight()
   const bottomBarHeight = TAB_ICON_SIZE + miniPlayerHeight + insets.bottom
   // Reading mode shows the pages alone: the bar leaves as in full screen.
-  const readingMode = useBookPose()
+  const readingMode = useReaderBookPose()
   const isFullScreenBible = useAtomValue(isFullScreenBibleAtom) || readingMode
 
   return (

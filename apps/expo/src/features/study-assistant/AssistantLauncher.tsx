@@ -1,5 +1,5 @@
 import { trackAnalyticsEvent } from '~helpers/analytics'
-import { useBookPose } from '~helpers/useBookPose'
+import { useReaderBookPose } from '~helpers/useBookPose'
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
 import { Platform, StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -67,7 +67,7 @@ function useLauncherCovered() {
   const isAudioPlayerOpen = useAtomValue(bibleAudioPlayerOpenAtom)
   const onboardingOnScreen = useAtomValue(onboardingOnScreenAtom)
   // Reading mode shows the pages alone.
-  const readingMode = useBookPose()
+  const readingMode = useReaderBookPose()
   return (
     readingMode ||
     onboardingOnScreen ||
