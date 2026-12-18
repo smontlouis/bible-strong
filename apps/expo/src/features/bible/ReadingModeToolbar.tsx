@@ -17,9 +17,10 @@ import { setReadingModeSettings } from '~redux/modules/user'
 
 /**
  * Reading mode's buttons in the native header of its screen, shown with the status bar at a tap
- * on the page: the cross on the left; on the right the book and chapter, the version, the Strong
- * display (« S », for a Bible that has it), zen and the page's settings. iOS places them
- * itself: across the top on an iPad, in the status bar's column on an iPhone Duo held open.
+ * on the page: on the left the cross, and the book and chapter, the version and the Strong display
+ * (« S », for a Bible that has it) in one capsule; on the right zen and the page's settings. iOS
+ * places them itself: across the top on an iPad, in the status bar's column on an iPhone Duo
+ * held open.
  */
 // The system's colours on the bar's glass, as its own buttons use them
 const labelColor = Platform.OS === 'ios' ? PlatformColor('label') : '#000'
@@ -56,8 +57,6 @@ export default function ReadingModeToolbar() {
           accessibilityLabel={t('bible.readingMode.exit')}
           onPress={() => router.back()}
         />
-      </Stack.Toolbar>
-      <Stack.Toolbar placement="right">
         {/* The passage, the version and the Strong display share one capsule, as in the
             reader's header: a custom view, since iOS gives each titled button its own. */}
         <Stack.Toolbar.View hidden={!shown || !passage}>
@@ -117,6 +116,8 @@ export default function ReadingModeToolbar() {
             )}
           </View>
         </Stack.Toolbar.View>
+      </Stack.Toolbar>
+      <Stack.Toolbar placement="right">
         {/* An interlinear is already the text alone. */}
         <Stack.Toolbar.Button
           hidden={!shown || Boolean(textMode?.interlinear)}
