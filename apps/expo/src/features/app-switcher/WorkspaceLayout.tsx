@@ -35,6 +35,7 @@ import { TabContextProvider } from './context/TabContext'
 import { floatingMiniPlayerHeightAtom } from './utils/floatingMiniPlayer'
 import { radii } from '~common/ui/surfaces'
 import ReadingModeToolbar from '~features/bible/ReadingModeToolbar'
+import { READING_MODE_BAR_ROOM } from '~features/bible/readingModeBarRoom'
 import {
   useResponsiveWorkspace,
   WORKSPACE_FRAME_GAP,
@@ -95,8 +96,10 @@ const READER_FADE_IN_MS = 200
 const SidebarMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
 const ReaderMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
 
-/** The room reading mode's buttons take at the top on the web (ReadingModeToolbar.web). */
-const READING_TOOLBAR_ROOM = 64
+/** Reading mode's bar floats at the window's top on the web (ReadingModeToolbar.web), under the
+ * status bar on Android (ReadingModeToolbar.android): its gap and its room. */
+const READING_MODE_WEB_BAR_ROOM = 12 + READING_MODE_BAR_ROOM
+const READING_MODE_ANDROID_BAR_ROOM = 8 + READING_MODE_BAR_ROOM
 
 // The status bar's room in each window size seen so far this session.
 const statusBarRooms = new Map<string, { top: number; left: number; right: number }>()
@@ -112,15 +115,23 @@ const useReadingModeRoom = (bookPose: boolean) => {
   const setRoom = useSetAtom(readingModeRoomAtom)
   const pose = `${width}x${height}`
   const known = statusBarRooms.get(pose)
-  // The web's buttons float over the pages' top margin (ReadingModeToolbar.web): the text starts
-  // below them.
-  const room = {
-    top: Platform.OS === 'web' ? READING_TOOLBAR_ROOM : Math.max(known?.top ?? 0, insets.top),
+  const statusBarRoom = {
+    top: Math.max(known?.top ?? 0, insets.top),
     left: Math.max(known?.left ?? 0, insets.left),
     right: Math.max(known?.right ?? 0, insets.right),
   }
+  // The buttons of the web and Android float over the pages' top margin (ReadingModeBar): the text
+  // starts below them. Only the status bar's room is remembered: remembering the buttons' too, the
+  // room grew by their height at each tap on Android (2026-12-18).
+  const room = {
+    ...statusBarRoom,
+    top:
+      Platform.OS === 'web'
+        ? READING_MODE_WEB_BAR_ROOM
+        : statusBarRoom.top + (Platform.OS === 'android' ? READING_MODE_ANDROID_BAR_ROOM : 0),
+  }
   useEffect(() => {
-    statusBarRooms.set(pose, room)
+    statusBarRooms.set(pose, statusBarRoom)
     if (bookPose) setRoom(room)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookPose, pose, room.top, room.left, room.right])

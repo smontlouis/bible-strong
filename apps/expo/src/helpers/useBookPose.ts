@@ -29,8 +29,8 @@ export const READING_MODE_MIN_HEIGHT = 600
 export const fitsReadingMode = ({ width, height }: { width: number; height: number }) =>
   height >= width || (width >= READING_MODE_MIN_WIDTH && height >= READING_MODE_MIN_HEIGHT)
 
-/** iOS and the web for now; Android waits for a check on its WebView. */
-const READING_MODE_PLATFORM = Platform.OS === 'ios' || Platform.OS === 'web'
+/** Every platform: iOS's WebKit, Android's WebView and the web lay the pages out alike. */
+const READING_MODE_PLATFORM = true
 
 const useFoldedLikeABook = () => {
   const { width, height } = useWindowDimensions()
