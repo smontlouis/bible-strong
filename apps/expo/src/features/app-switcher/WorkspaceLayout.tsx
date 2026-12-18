@@ -28,7 +28,7 @@ import { WorkspaceReader, WorkspaceReaderHost } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
 import NewsMessagePeek from '~features/news/NewsMessagePeek'
-import { readingControlsShownAtom } from '~state/readingMode'
+import { readingControlsShownAtom, readingModeRoomAtom } from '~state/readingMode'
 import { TabContextProvider } from './context/TabContext'
 import { floatingMiniPlayerHeightAtom } from './utils/floatingMiniPlayer'
 import { radii } from '~common/ui/surfaces'
@@ -87,6 +87,32 @@ function FloatingMiniPlayer({ bottom, centered }: { bottom: number; centered: bo
 // global.web.css animates the sidebar on the web; native runs the same motion through Reanimated.
 const SidebarMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
 
+// The status bar's room in each window size seen so far this session.
+const statusBarRooms = new Map<string, { top: number; left: number; right: number }>()
+
+/**
+ * The status bar's room in reading mode: the largest safe area seen on each side in this window
+ * size. Reading mode is entered from a screen with the status bar, so its room is known before it
+ * hides; turned to a size never seen with the status bar, the room grows at the first tap.
+ */
+const useReadingModeRoom = (bookPose: boolean) => {
+  const insets = useSafeAreaInsets()
+  const { width, height } = useWindowDimensions()
+  const setRoom = useSetAtom(readingModeRoomAtom)
+  const pose = `${width}x${height}`
+  const known = statusBarRooms.get(pose)
+  const room = {
+    top: Math.max(known?.top ?? 0, insets.top),
+    left: Math.max(known?.left ?? 0, insets.left),
+    right: Math.max(known?.right ?? 0, insets.right),
+  }
+  useEffect(() => {
+    statusBarRooms.set(pose, room)
+    if (bookPose) setRoom(room)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookPose, pose, room.top, room.left, room.right])
+}
+
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const router = useRouter()
@@ -136,6 +162,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
     const bars = SystemBars.pushStackEntry({ hidden: { statusBar: !readingControlsShown } })
     return () => SystemBars.popStackEntry(bars)
   }, [bookPose, readingControlsShown])
+  useReadingModeRoom(bookPose)
   const overlayMode = !panel.sidebarDocked || bookPose
   useLayoutEffect(() => {
     setSidebarDocked(!overlayMode)

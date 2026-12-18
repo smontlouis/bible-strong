@@ -1982,8 +1982,14 @@ const BibleViewer = ({
   return (
     <BibleViewport
       className="overflow-hidden border-continuous flex-[1] bg-reverse"
-      // Clear a landscape iPhone's camera, as SafeAreaBox does for other pages.
-      style={isFormSheet ? undefined : { paddingRight: rightInset, paddingLeft: leftInset }}
+      // Clear a landscape iPhone's camera, as SafeAreaBox does for other pages. In reading mode
+      // the pages run to the screen's edges and keep the status bar's room themselves
+      // (readingModeRoomAtom): its coming and going must not resize them.
+      style={
+        isFormSheet || readingMode
+          ? undefined
+          : { paddingRight: rightInset, paddingLeft: leftInset }
+      }
     >
       <RightInsetCleared>
         <BibleReaderShortcuts

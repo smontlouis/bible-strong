@@ -78,7 +78,7 @@ import PlanDayStepCard, { type PlanDayStepView } from './PlanDayStepCard'
 import PassageMediaThumbnails from './PassageMediaThumbnails'
 import { getPassageMediaGalleryItems, getPassageMediaGallerySections } from './passageMediaGallery'
 import { createVersePositionLayoutProps } from './annotationLayoutLifecycle'
-import { useBookPages, type BookPageTurn } from './bookPages'
+import { useBookPages, type BookPageTurn, type BookSideRoom } from './bookPages'
 import { READING_MODE_EDGE_MARGINS } from '../readingModeSettings'
 import BookNextChapterCard, { type BookNextChapter } from './BookNextChapterCard'
 import BookPageMarks from './BookPageMarks'
@@ -301,6 +301,8 @@ type Props = Pick<
   bookFooterRoom?: number
   /** The status bar over the page's top in reading mode. */
   bookTopInset?: number
+  /** Room the text leaves on each side to the status bar floating there (reading mode). */
+  bookSideRoom?: BookSideRoom
   /** The chapter that follows, announced on an empty last page (book mode). */
   bookNextChapter?: BookNextChapter
   /**
@@ -789,6 +791,7 @@ const LoadedBibleContent = ({
   bookPageTurn,
   bookFooterRoom,
   bookTopInset,
+  bookSideRoom,
   bookNextChapter,
   bookTurnsNatively = false,
 }: Props) => {
@@ -819,6 +822,7 @@ const LoadedBibleContent = ({
     pageTurn: bookPageTurn,
     footerRoom: bookFooterRoom,
     topInset: bookTopInset,
+    sideRoom: bookSideRoom,
     pageColor: settings.colors[settings.theme].reverse,
     contentKey: bookContentKey,
     layoutKey: bookLayoutKey,

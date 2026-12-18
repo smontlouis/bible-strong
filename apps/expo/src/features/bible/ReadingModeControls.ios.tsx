@@ -10,7 +10,7 @@ import {
   padding,
   shapes,
 } from '@expo/ui/swift-ui/modifiers'
-import { useSetAtom } from 'jotai/react'
+import { useAtomValue, useSetAtom } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
 import { Platform } from 'react-native'
 import { FadeIn, FadeOut } from 'react-native-reanimated'
@@ -20,11 +20,17 @@ import type { SFSymbol } from 'sf-symbols-typescript'
 import { AnimatedBox } from '~common/ui/Box'
 import useCurrentThemeSelector from '~helpers/useCurrentThemeSelector'
 import { setReadingModeSettings } from '~redux/modules/user'
-import { readingModeAtom } from '~state/readingMode'
+import { readingModeAtom, readingModeRoomAtom } from '~state/readingMode'
 import ReadingModeRoundControls from './ReadingModeRoundControls'
 
 // Liquid Glass came with iOS 26; before it, the round buttons drawn by React Native.
 const hasLiquidGlass = Number.parseInt(String(Platform.Version), 10) >= 26
+
+// A status bar this wide on a side is a column (an iPhone Duo held open): the buttons go in it.
+const STATUS_COLUMN_MIN = 60
+// Its time and Wi-Fi ring, at the column's top (measured on the iPhone Duo simulator).
+const STATUS_COLUMN_CLOCK = 100
+const BUTTON = 52
 
 const ColumnButton = ({
   symbol,
@@ -39,7 +45,7 @@ const ColumnButton = ({
     <Image
       systemName={symbol}
       size={20}
-      modifiers={[frame({ width: 52, height: 52 }), contentShape(shapes.rectangle())]}
+      modifiers={[frame({ width: BUTTON, height: BUTTON }), contentShape(shapes.rectangle())]}
     />
   </Button>
 )
@@ -60,9 +66,14 @@ export default function ReadingModeControls(props: {
   const dispatch = useDispatch()
   const setReadingMode = useSetAtom(readingModeAtom)
   const { colorScheme } = useCurrentThemeSelector()
+  const room = useAtomValue(readingModeRoomAtom)
   if (!hasLiquidGlass) return <ReadingModeRoundControls {...props} />
   if (!shown) return null
-  const right = Math.max(16, insets.right + 8)
+  // In the status bar's column, under its clock, like the header an iPhone Duo puts there; else at
+  // the right edge, below the status bar, as in Books.
+  const inColumn = room.right >= STATUS_COLUMN_MIN
+  const right = inColumn ? (room.right - BUTTON) / 2 : Math.max(16, insets.right + 8)
+  const crossTop = inColumn ? STATUS_COLUMN_CLOCK + 6 : Math.max(insets.top, 24) + 8
   return (
     <AnimatedBox
       entering={FadeIn.duration(200)}
@@ -73,7 +84,7 @@ export default function ReadingModeControls(props: {
       <Host
         matchContents
         colorScheme={colorScheme}
-        style={{ position: 'absolute', top: Math.max(insets.top, 24) + 8, right }}
+        style={{ position: 'absolute', top: crossTop, right }}
       >
         <Button
           onPress={() => setReadingMode(false)}
@@ -88,8 +99,8 @@ export default function ReadingModeControls(props: {
         </Button>
       </Host>
       <AnimatedBox
-        className="absolute inset-y-0 justify-center"
-        style={{ right }}
+        className={inColumn ? 'absolute' : 'absolute inset-y-0 justify-center'}
+        style={inColumn ? { right, top: crossTop + BUTTON + 12 } : { right }}
         pointerEvents="box-none"
       >
         <Host matchContents colorScheme={colorScheme}>

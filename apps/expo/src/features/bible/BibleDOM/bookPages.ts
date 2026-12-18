@@ -43,6 +43,10 @@ export type BookGeometry = {
   stride: number
 }
 
+/** Room on each side of the page that the text leaves to what floats there. */
+export type BookSideRoom = { left: number; right: number }
+const NO_SIDE_ROOM: BookSideRoom = { left: 0, right: 0 }
+
 /** A lone page keeps a line a reader takes in at a glance, however wide the screen. */
 const BOOK_SINGLE_COLUMN_MAX = 620
 
@@ -55,10 +59,17 @@ export const getBookGeometry = (
   width: number,
   creaseX: number,
   pages: 1 | 2 = 2,
-  edgeMargin = BOOK_EDGE_MARGIN
+  edgeMargin = BOOK_EDGE_MARGIN,
+  sideRoom: BookSideRoom = NO_SIDE_ROOM
 ): BookGeometry => {
+  // The text keeps clear of what floats over a side (the status bar's column on an iPhone Duo).
+  const leftEdge = Math.max(edgeMargin, sideRoom.left)
+  const rightEdge = Math.max(edgeMargin, sideRoom.right)
   if (pages == 1) {
-    const columnWidth = Math.max(120, Math.min(BOOK_SINGLE_COLUMN_MAX, width - 2 * edgeMargin))
+    const columnWidth = Math.max(
+      120,
+      Math.min(BOOK_SINGLE_COLUMN_MAX, width - 2 * Math.max(leftEdge, rightEdge))
+    )
     const margin = Math.max(0, (width - columnWidth) / 2)
     return {
       pages,
@@ -72,7 +83,7 @@ export const getBookGeometry = (
   const half = BOOK_GUTTER / 2
   const columnWidth = Math.max(
     120,
-    Math.min(creaseX - half - edgeMargin, width - edgeMargin - creaseX - half)
+    Math.min(creaseX - half - leftEdge, width - rightEdge - creaseX - half)
   )
   return {
     pages,
@@ -244,6 +255,7 @@ export const useBookPages = ({
   fixedPageCount,
   rightToLeft = false,
   edgeMargin,
+  sideRoom,
 }: {
   enabled: boolean
   containerRef: RefObject<HTMLDivElement | null>
@@ -276,6 +288,8 @@ export const useBookPages = ({
   rightToLeft?: boolean
   /** Room between the text and the screen's side (the reader's margins). */
   edgeMargin?: number
+  /** Room the text leaves on each side to the status bar floating there (reading mode). */
+  sideRoom?: BookSideRoom
 }) => {
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window === 'undefined' ? 0 : window.innerWidth
@@ -289,7 +303,13 @@ export const useBookPages = ({
   // Pages of text, the card announcing the next chapter left out
   const [pageCount, setPageCount] = useState(1)
   const opensAtEnd = useRef(false)
-  const geometry = getBookGeometry(viewportWidth, creaseX ?? viewportWidth / 2, pages, edgeMargin)
+  const geometry = getBookGeometry(
+    viewportWidth,
+    creaseX ?? viewportWidth / 2,
+    pages,
+    edgeMargin,
+    sideRoom
+  )
 
   useEffect(() => {
     if (!enabled) return
@@ -412,6 +432,8 @@ export const useBookPages = ({
     footerRoom,
     topInset,
     edgeMargin,
+    sideRoom?.left,
+    sideRoom?.right,
   ])
 
   const goToSpread = (to: number, turnId?: number) => {

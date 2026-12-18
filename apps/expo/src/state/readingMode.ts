@@ -11,3 +11,11 @@ export const readingModeAtom = atom(false)
  * with them, as in Books, and leaves with them.
  */
 export const readingControlsShownAtom = atom(false)
+
+/**
+ * The room the status bar takes on each side when it shows, in reading mode. The pages keep it
+ * free all the time, so the status bar floats over their margin instead of squeezing them at
+ * each tap (on an iPhone Duo held open, a whole column on the right).
+ */
+export type ReadingModeRoom = { top: number; left: number; right: number }
+export const readingModeRoomAtom = atom<ReadingModeRoom>({ top: 0, left: 0, right: 0 })

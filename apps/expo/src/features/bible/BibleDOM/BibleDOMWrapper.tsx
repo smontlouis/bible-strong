@@ -34,6 +34,8 @@ import { AppState, Platform, useWindowDimensions, type ViewStyle } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBibleOverlayOpenAtom, isFullScreenBibleAtom } from 'src/state/app'
 import { isRepairingBibleDatabaseAtom } from '~state/bibleDatabaseRepair'
+import { readingModeRoomAtom } from '~state/readingMode'
+import { BOOK_HEADER_ROOM } from './bookPages'
 import {
   appSwitcherModeAtom,
   BibleContextDisplayMode,
@@ -418,7 +420,7 @@ export const BibleDOMWrapper = ({
   personalBibleDataEnabled = true,
   error,
 }: WebViewProps) => {
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions()
+  const { width: windowWidth } = useWindowDimensions()
   const keepControlsVisible = windowWidth >= 768
   const isConnected = useConnection()
 
@@ -732,14 +734,14 @@ export const BibleDOMWrapper = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookMode, windowWidth])
   const contentInsetTop = Platform.OS === 'ios' ? Math.min(0, TOP_INSET - insets.top) : 0
-  // In reading mode the status bar comes and goes with the buttons (WorkspaceLayout), and the top
-  // safe area with it: the pages keep the lowest top seen in this pose, the status bar hidden, or
-  // they would move and break into pages anew at each tap.
-  const bookPose = bookMode ? `${windowWidth}x${windowHeight}` : null
-  const [bookTop, setBookTop] = useState({ pose: bookPose, top: TOP_INSET })
-  if (bookTop.pose !== bookPose || TOP_INSET < bookTop.top) {
-    setBookTop({ pose: bookPose, top: TOP_INSET })
-  }
+  // In reading mode the status bar comes and goes with the buttons (WorkspaceLayout), and the safe
+  // area with it. The pages keep its room free all the time (readingModeRoomAtom), so it floats over
+  // their margin: they neither move nor break into pages anew at each tap. At the top, the header
+  // row of the pages sits beside it; the text starts below it.
+  const readingRoom = useAtomValue(readingModeRoomAtom)
+  const bookTopInset =
+    Platform.OS === 'ios' ? Math.max(0, readingRoom.top - BOOK_HEADER_ROOM) : TOP_INSET
+  const bookSideRoom = { left: readingRoom.left, right: readingRoom.right }
   const headerHeight =
     (isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT) +
     getPassageContextHeaderHeight(focusVerses, annotationMode, inPlan)
@@ -892,7 +894,8 @@ export const BibleDOMWrapper = ({
           bookMode={bookMode}
           bookCreaseX={bookMode ? bookCreaseX : undefined}
           bookFooterRoom={bookMode ? bookFooterRoom : undefined}
-          bookTopInset={bookMode ? bookTop.top : undefined}
+          bookTopInset={bookMode ? bookTopInset : undefined}
+          bookSideRoom={bookMode ? bookSideRoom : undefined}
           bookTurnsNatively={bookMode && bookPageCurl}
           bookNextChapter={
             bookMode && nextChapter
