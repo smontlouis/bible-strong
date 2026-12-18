@@ -103,6 +103,9 @@ const SpreadPage = styled('div')({
   gap: '34px',
   scrollbarWidth: 'none',
   '&::-webkit-scrollbar': { display: 'none' },
+  // Its parts keep their height and the page scrolls: a column would squeeze the one that clips
+  // its content (the essentials' well) down to its first row.
+  '& > *': { flexShrink: 0 },
 })
 
 const Label = styled('p')<{ $color: string; $size: number | string }>(({ $color, $size }) => ({
