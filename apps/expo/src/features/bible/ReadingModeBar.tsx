@@ -1,15 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Platform, Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import type { RootState } from '~redux/modules/reducer'
 import {
   readingControlsShownAtom,
-  readingPassageAtom,
-  readingSelectorRequestAtom,
   readingSettingsRequestAtom,
   readingTextModeAtom,
-  readingTextModeRequestAtom,
   readingBookmarkAtom,
   readingBookmarkRequestAtom,
   readingListenAtom,
@@ -17,18 +14,20 @@ import {
 } from '~state/readingMode'
 import { useTheme } from '~themes/ThemeProvider'
 import { setReadingModeSettings } from '~redux/modules/user'
-import { FeatherIcon, IonIcon } from '~common/ui/Icon'
+import { FeatherIcon } from '~common/ui/Icon'
+import { MenuView, type MenuAction } from '~common/ui/MenuView'
 import { floatingShadow, radii } from '~common/ui/surfaces'
-import { AnimatedBox } from '~common/ui/Box'
+import { AnimatedBox, TouchableBox } from '~common/ui/Box'
 import { READING_MODE_BAR_HEIGHT } from './readingModeBarRoom'
 
 const BAR_HEIGHT = READING_MODE_BAR_HEIGHT
 
 /**
  * Reading mode's buttons where no native header carries them (the web, Android): floating over
- * the pages and shown at a tap on them, as on iOS. On the left the cross, and the book and
- * chapter, the version and the Strong display in one capsule; on the right listening, the
- * chapter's bookmark, zen and the page's settings.
+ * the pages and shown at a tap on them, laid out as iOS's (ReadingModeToolbar). On the left the
+ * cross; on the right the page's settings, and under « … » listening, the chapter's bookmark and
+ * zen. The book and chapter, the version and the Strong display float at the bottom
+ * (ReadingPassageCapsule).
  */
 export default function ReadingModeBar({ top, onExit }: { top: number; onExit: () => void }) {
   const { t } = useTranslation()
@@ -38,9 +37,6 @@ export default function ReadingModeBar({ top, onExit }: { top: number; onExit: (
   const requestSettings = useSetAtom(readingSettingsRequestAtom)
   const zen = useSelector((state: RootState) => Boolean(state.user.bible.settings.readingMode?.zen))
   const textMode = useAtomValue(readingTextModeAtom)
-  const requestTextMode = useSetAtom(readingTextModeRequestAtom)
-  const passage = useAtomValue(readingPassageAtom)
-  const requestSelector = useSetAtom(readingSelectorRequestAtom)
   const bookmark = useAtomValue(readingBookmarkAtom)
   const requestBookmark = useSetAtom(readingBookmarkRequestAtom)
   const listen = useAtomValue(readingListenAtom)
@@ -57,10 +53,6 @@ export default function ReadingModeBar({ top, onExit }: { top: number; onExit: (
     ...floatingShadow,
   }
   const label = { color: theme.colors.default, fontSize: 15, fontWeight: '700' as const }
-  const separator = (
-    <View style={{ width: 1, height: 16, backgroundColor: theme.colors.separator }} />
-  )
-  const segment = { paddingHorizontal: 12, height: BAR_HEIGHT, justifyContent: 'center' as const }
   const round = { ...capsule, width: BAR_HEIGHT, justifyContent: 'center' as const }
   const group = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 }
   const fade = {
@@ -68,6 +60,29 @@ export default function ReadingModeBar({ top, onExit }: { top: number; onExit: (
     transitionProperty: 'opacity' as const,
     transitionDuration: 150,
   }
+
+  const actions: MenuAction[] = []
+  // Plays the chapter, or opens the player on it once it is the one heard.
+  if (listen.available)
+    actions.push({
+      id: 'listen',
+      title: t(listen.playing ? 'bible.readingMode.player' : 'bible.readingMode.listen'),
+      image: listen.playing ? 'waveform' : 'play.fill',
+    })
+  if (bookmark.available)
+    actions.push({
+      id: 'bookmark',
+      title: t('bible.readingMode.bookmark'),
+      image: bookmark.color ? 'bookmark.fill' : 'bookmark',
+    })
+  // An interlinear is already the text alone.
+  if (!textMode?.interlinear)
+    actions.push({
+      id: 'zen',
+      title: t('bible.readingMode.zen'),
+      image: 'doc.plaintext',
+      state: zen ? 'on' : 'off',
+    })
 
   return (
     <View
@@ -85,119 +100,41 @@ export default function ReadingModeBar({ top, onExit }: { top: number; onExit: (
       }}
     >
       <AnimatedBox style={[group, fade]}>
-        <Pressable
+        <TouchableBox
           style={round}
           accessibilityRole="button"
           accessibilityLabel={t('bible.readingMode.exit')}
           onPress={onExit}
         >
           <FeatherIcon name="x" size={18} />
-        </Pressable>
-        {passage && (
-          <View style={capsule}>
-            <Pressable
-              style={segment}
-              accessibilityRole="button"
-              accessibilityLabel={t('accessibility.chooseBookAndChapter', {
-                reference: passage.reference,
-              })}
-              onPress={() => requestSelector({ kind: 'book', id: Date.now() })}
-            >
-              <Text style={label}>{passage.reference}</Text>
-            </Pressable>
-            {separator}
-            <Pressable
-              style={segment}
-              accessibilityRole="button"
-              accessibilityLabel={t('accessibility.chooseVersion', { version: passage.version })}
-              onPress={() => requestSelector({ kind: 'version', id: Date.now() })}
-            >
-              <Text style={label}>{passage.version}</Text>
-            </Pressable>
-            {textMode && (
-              <>
-                {separator}
-                <Pressable
-                  style={segment}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: textMode.active }}
-                  accessibilityLabel={
-                    textMode.kind === 'interlinear'
-                      ? t('Options du texte original')
-                      : t('Choisir l’affichage de la Bible Strong')
-                  }
-                  onPress={() => requestTextMode(n => n + 1)}
-                >
-                  <Text
-                    style={{
-                      ...label,
-                      fontSize: 17,
-                      fontFamily: Platform.OS === 'android' ? 'serif' : 'Georgia, serif',
-                      color: textMode.active ? theme.colors.primary : theme.colors.default,
-                    }}
-                  >
-                    S
-                  </Text>
-                </Pressable>
-              </>
-            )}
-          </View>
-        )}
+        </TouchableBox>
       </AnimatedBox>
       <View style={{ flex: 1 }} pointerEvents="none" />
       <AnimatedBox style={[group, fade]}>
-        {/* Plays the chapter, or opens the player on it once it is the one heard. */}
-        {listen.available && (
-          <Pressable
-            style={round}
-            accessibilityRole="button"
-            accessibilityLabel={t(
-              listen.playing ? 'bible.readingMode.player' : 'bible.readingMode.listen'
-            )}
-            onPress={() => requestListen(n => n + 1)}
-          >
-            <FeatherIcon
-              name={listen.playing ? 'volume-2' : 'play'}
-              size={18}
-              color={listen.playing ? 'primary' : undefined}
-            />
-          </Pressable>
-        )}
-        {bookmark.available && (
-          <Pressable
-            style={round}
-            accessibilityRole="button"
-            accessibilityState={{ selected: Boolean(bookmark.color) }}
-            accessibilityLabel={t('bible.readingMode.bookmark')}
-            onPress={() => requestBookmark(n => n + 1)}
-          >
-            <IonIcon
-              name={bookmark.color ? 'bookmark' : 'bookmark-outline'}
-              size={18}
-              color={bookmark.color}
-            />
-          </Pressable>
-        )}
-        {/* An interlinear is already the text alone. */}
-        {!textMode?.interlinear && (
-          <Pressable
-            style={round}
-            accessibilityRole="button"
-            accessibilityState={{ selected: zen }}
-            accessibilityLabel={t('bible.readingMode.zen')}
-            onPress={() => dispatch(setReadingModeSettings({ zen: !zen }))}
-          >
-            <FeatherIcon name="file-text" size={18} color={zen ? 'primary' : undefined} />
-          </Pressable>
-        )}
-        <Pressable
+        <TouchableBox
           style={round}
           accessibilityRole="button"
           accessibilityLabel={t('bible.readingMode.settings')}
           onPress={() => requestSettings(n => n + 1)}
         >
-          <FeatherIcon name="type" size={18} />
-        </Pressable>
+          <Text style={{ ...label, fontSize: 16 }}>Aa</Text>
+        </TouchableBox>
+        {/* The rest under « … »: listening, the chapter's bookmark and zen. */}
+        {actions.length > 0 && (
+          <MenuView
+            actions={actions}
+            accessibilityLabel={t('accessibility.options')}
+            onPressAction={({ nativeEvent }) => {
+              if (nativeEvent.event === 'listen') requestListen(n => n + 1)
+              else if (nativeEvent.event === 'bookmark') requestBookmark(n => n + 1)
+              else if (nativeEvent.event === 'zen') dispatch(setReadingModeSettings({ zen: !zen }))
+            }}
+          >
+            <View style={round}>
+              <FeatherIcon name="more-horizontal" size={18} />
+            </View>
+          </MenuView>
+        )}
       </AnimatedBox>
     </View>
   )

@@ -10,6 +10,7 @@ import { getBookGeometry, pagesFor } from './BibleDOM/bookPages'
 import { activeTabIndexAtom, tabsAtomsAtom } from '~state/tabs'
 import { bookPageTurnAtom, bookRightToLeftAtom } from './bookPageTurn'
 import ReadingModeBar from './ReadingModeBar'
+import ReadingPassageCapsule from './ReadingPassageCapsule'
 
 /** Where the bar floats, from the window's top (its room: WorkspaceLayout). */
 const BAR_TOP = 12
@@ -192,6 +193,7 @@ export default function ReadingModeToolbar() {
       {hoverPointer && <PageArrow side="left" margin={geometry.paddingLeft} shown={shown} />}
       {hoverPointer && <PageArrow side="right" margin={geometry.paddingRight} shown={shown} />}
       <ReadingModeBar top={BAR_TOP} onExit={() => setReadingMode(false)} />
+      <ReadingPassageCapsule />
     </>
   )
 }
