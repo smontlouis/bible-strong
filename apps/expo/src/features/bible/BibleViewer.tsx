@@ -268,6 +268,12 @@ const BibleViewer = ({
 }: BibleViewerProps) => {
   const rightInset = useRightInsetToClear()
   const leftInset = useLeftInsetToClear()
+  // TEMPORARY duo audit — never commit
+  useEffect(() => {
+    const id = Math.random().toString(36).slice(2, 6)
+    console.log('[duo-audit] BibleViewer mount', id, { isInTab, isFormSheet })
+    return () => console.log('[duo-audit] BibleViewer unmount', id)
+  }, [])
   const { t } = useTranslation()
   const confirmDeletion = useConfirmDialog()
   const pushRouteOnce = usePushRouteOnce()
@@ -1135,7 +1141,8 @@ const BibleViewer = ({
   // iPhone Duo): its selection sheet then waits for that route to close rather than coming up
   // over it.
   const pathname = usePathname()
-  const sheetRouteAbove = !isFormSheet && pathname !== '/'
+  // Reading mode's screen carries this same reader (teleported there): it covers nothing.
+  const sheetRouteAbove = !isFormSheet && pathname !== '/' && pathname !== '/reading'
   useEffect(() => {
     if ((!hidePersonalBibleData && hasSelectedVerses(selectedVerses)) || isAnnotating) {
       if (!sheetRouteAbove) selectionSheet.open()
