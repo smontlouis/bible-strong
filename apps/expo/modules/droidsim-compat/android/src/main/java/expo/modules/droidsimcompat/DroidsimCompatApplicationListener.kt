@@ -12,6 +12,10 @@ import expo.modules.core.interfaces.ApplicationLifecycleListener
  * Makes the app usable in droidsim, Google's Android simulator for the Mac (Android CLI, apksim).
  * Does nothing anywhere else: droidsim reports `ro.hardware=droidsim`.
  *
+ * droidsim runs Linux libraries on macOS, where writing to a closed connection raises SIGPIPE
+ * (Linux code avoids it with MSG_NOSIGNAL). ART turns that signal into a crash, so the process
+ * ignores it: the write then fails with EPIPE, as on a device.
+ *
  * droidsim's `ConnectivityThread` has no Looper, so every
  * `ConnectivityManager.registerDefaultNetworkCallback(callback)` without a Handler throws a
  * NullPointerException (NetInfo, Firestore, Glide, Sentry). Compiled framework code often turns it
@@ -21,6 +25,12 @@ import expo.modules.core.interfaces.ApplicationLifecycleListener
 class DroidsimCompatApplicationListener : ApplicationLifecycleListener {
   override fun onCreate(application: Application) {
     if (Build.HARDWARE != "droidsim") return
+    try {
+      System.loadLibrary("droidsimcompat")
+      Log.i(TAG, "SIGPIPE ignored: ${DroidsimNative.ignoreSigpipe()}")
+    } catch (error: Throwable) {
+      Log.w(TAG, "could not ignore SIGPIPE", error)
+    }
     try {
       seedConnectivityCallbackHandler(application)
     } catch (error: Throwable) {
