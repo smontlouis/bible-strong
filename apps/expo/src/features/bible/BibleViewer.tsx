@@ -259,6 +259,13 @@ interface BibleViewerProps {
   initialAnnotationId?: string
 }
 
+
+/** « Texte seul »: the same marks without the tags shown beside them. */
+const withoutTags = <T extends { tags?: unknown }>(marks: Record<string, T>) =>
+  Object.fromEntries(
+    Object.entries(marks).map(([key, mark]) => [key, { ...mark, tags: undefined }])
+  ) as Record<string, T>
+
 const BibleViewer = ({
   bibleAtom,
   settings,
@@ -1910,6 +1917,10 @@ const BibleViewer = ({
       inlineCommentaries: undefined,
       chapterEntities: [],
       chapterNewCards: {},
+      // The highlights stay (faded), without their tags; the other versions' marks go too
+      highlightedVerses: withoutTags(viewerPersonalData.highlightedVerses),
+      wordAnnotations: withoutTags(viewerPersonalData.wordAnnotations),
+      wordAnnotationsInOtherVersions: undefined,
     }),
   } satisfies Parameters<typeof BibleDOMWrapper>[0]
 
