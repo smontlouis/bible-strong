@@ -10,7 +10,6 @@ import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { Platform, useWindowDimensions } from 'react-native'
 import { SystemBars } from 'react-native-edge-to-edge'
 import { setStatusBarHidden } from '../../../modules/bible-strong-status-bar'
-import { cubicBezier, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import {
@@ -123,14 +122,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const sidebarWidth = useWorkspaceSidebarWidth()
   // A hidden sidebar still covers the left safe area, so the content's edge never moves.
   const collapsedSidebarWidth = insets.left
-  const reduceMotion = useReducedMotion()
-  const sidebarTransition =
-    Platform.OS === 'web'
-      ? {}
-      : {
-          transitionDuration: reduceMotion ? 0 : 240,
-          transitionTimingFunction: cubicBezier(0.2, 0, 0, 1),
-        }
+  // On a phone or a tablet the sidebar opens and closes at once: sliding, it made the page jump
+  // (2026-12-18).
+  const sidebarTransition = Platform.OS === 'web' ? {} : { transitionDuration: 0 }
   useLayoutEffect(() => {
     finishPageTransition()
   }, [pathname])
