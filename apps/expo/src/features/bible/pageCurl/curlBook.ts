@@ -404,7 +404,8 @@ export class CurlBook<C> {
   #settle(session: Session<C>, complete: boolean) {
     session.complete = complete
     // Not lifted yet: where it goes is played once it lifts. Held back under the finger, the page
-    // first springs back flat.
+    // springs back flat when given up; let go to turn, it stays where the finger left it and turns
+    // on from there, never back the other way first.
     if (session.to === null) {
       const t = now()
       const held = session.held
@@ -415,7 +416,7 @@ export class CurlBook<C> {
           const timing = key === 'angle' ? Easing.ease : Easing.inOut
           session.tweens[key] = new Tween(
             held[key],
-            Math.fround(start),
+            complete ? held[key] : Math.fround(start),
             this.#options.dragDuration,
             timing,
             t
@@ -580,9 +581,12 @@ export class CurlBook<C> {
       return out
     }
     if (session.held === null) return null
+    const held = session.held
     for (const key of KEYS) {
       const [start] = this.#driver.range(session.state, key)
-      out[key] = session.tweens[key]?.value(t, start) ?? start
+      // Let go to turn, it stays where it was held until the page comes (#settle).
+      const rest = session.complete ? held[key] : start
+      out[key] = session.tweens[key]?.value(t, rest) ?? rest
     }
     return out
   }

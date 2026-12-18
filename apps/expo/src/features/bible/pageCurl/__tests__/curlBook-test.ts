@@ -118,17 +118,21 @@ describe('CurlBook, the page not there yet', () => {
     expect(unlocked).toHaveBeenCalledTimes(1)
   })
 
-  it('springs back when let go, then turns once the page comes', async () => {
+  it('let go to turn, stays where it was held, then turns on once the page comes', async () => {
     const { book, host, scenes, last, answer } = setup()
     book.dragStart([760, 300], [750, 300], 0)
     await settle()
     book.dragMove([500, 300])
     await settle()
-    expect(last()!.time).toBeGreaterThan(0.01)
+    const held = last()!.time
+    expect(held).toBeGreaterThan(0.01)
     book.dragEnd([500, 300], 0)
     await settle(400)
-    expect(last()!.time).toBeCloseTo(0, 3)
+    // Never back towards flat before it turns.
+    expect(last()!.time).toBeCloseTo(held, 3)
     answer('turned')
+    await settle(48)
+    expect(last()!.time).toBeGreaterThanOrEqual(held - 0.001)
     await settle(600)
     // Turned all the way, then the reader shows again; never turned back.
     expect(scenes[scenes.length - 1]).toBeNull()
