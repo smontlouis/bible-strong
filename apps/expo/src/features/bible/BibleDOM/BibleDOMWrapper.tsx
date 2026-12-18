@@ -34,7 +34,7 @@ import { AppState, Platform, useWindowDimensions, type ViewStyle } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBibleOverlayOpenAtom, isFullScreenBibleAtom } from 'src/state/app'
 import { isRepairingBibleDatabaseAtom } from '~state/bibleDatabaseRepair'
-import { readingModeRoomAtom } from '~state/readingMode'
+import { readingControlsShownAtom, readingModeRoomAtom } from '~state/readingMode'
 import { BOOK_HEADER_ROOM } from './bookPages'
 import {
   appSwitcherModeAtom,
@@ -567,6 +567,11 @@ export const BibleDOMWrapper = ({
       passages: t('bible.passageMedia.sections.passages'),
       chapterResources: t('bible.passageMedia.sections.chapterResources'),
     },
+    bookPagesLeft: {
+      none: t('bible.readingMode.lastPage'),
+      one: t('bible.readingMode.onePageLeft'),
+      other: t('bible.readingMode.pagesLeft', { pages: '%n' }),
+    },
     textLanguages: getTextLanguages([version, ...parallelVerses.map(column => column.id)]),
     // The frame of the text speaks the version's language (the app's for Hebrew, Greek, Latin)
     chapterOpening: {
@@ -739,6 +744,7 @@ export const BibleDOMWrapper = ({
   // their margin: they neither move nor break into pages anew at each tap. At the top, the header
   // row of the pages sits beside it; the text starts below it.
   const readingRoom = useAtomValue(readingModeRoomAtom)
+  const readingControlsShown = useAtomValue(readingControlsShownAtom)
   const bookTopInset =
     Platform.OS === 'ios' ? Math.max(0, readingRoom.top - BOOK_HEADER_ROOM) : TOP_INSET
   const bookSideRoom = { left: readingRoom.left, right: readingRoom.right }
@@ -897,6 +903,7 @@ export const BibleDOMWrapper = ({
           bookTopInset={bookMode ? bookTopInset : undefined}
           bookSideRoom={bookMode ? bookSideRoom : undefined}
           bookTurnsNatively={bookMode && bookPageCurl}
+          bookControlsShown={bookMode && readingControlsShown}
           bookNextChapter={
             bookMode && nextChapter
               ? {

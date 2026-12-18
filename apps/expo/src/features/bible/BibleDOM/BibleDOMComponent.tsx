@@ -310,6 +310,8 @@ type Props = Pick<
    * swipe over them is left to it. The Book introduction's pages change without animation.
    */
   bookTurnsNatively?: boolean
+  /** Reading mode's controls show: the pages left in the chapter take the last title's place. */
+  bookControlsShown?: boolean
 }
 
 const extractParallelVersionTitles = (parallelVerses: ParallelVerse[], currentVersion: string) => {
@@ -794,6 +796,7 @@ const LoadedBibleContent = ({
   bookSideRoom,
   bookNextChapter,
   bookTurnsNatively = false,
+  bookControlsShown = false,
 }: Props) => {
   // Ref for highlight layer
   const containerRef = useRef<HTMLDivElement>(null)
@@ -2126,6 +2129,15 @@ const LoadedBibleContent = ({
             pageCount={bookPages.pageCount}
             topInset={bookPages.topInset}
             rightToLeft={bookRightToLeft}
+            controlsShown={bookControlsShown}
+            pagesLeft={count =>
+              count == 0
+                ? translations.bookPagesLeft.none
+                : (count == 1
+                    ? translations.bookPagesLeft.one
+                    : translations.bookPagesLeft.other
+                  ).replace('%n', String(count))
+            }
             title={`${
               Number(verses[0]?.Livre) == 19
                 ? translations.chapterOpening.psalm

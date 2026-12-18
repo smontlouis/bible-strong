@@ -5,7 +5,8 @@ import { scaleFontSize } from './scaleFontSize'
 
 /**
  * Reading mode, as in a printed book: the chapter's name above each page. It stays put while the
- * pages turn under it. No page numbers: a chapter's pages are not a reference anyone uses.
+ * pages turn under it. No page numbers: a chapter's pages are not a reference anyone uses. While
+ * the reading controls show, the last page on screen says instead how much of the chapter is left.
  */
 export default function BookPageMarks({
   settings,
@@ -15,6 +16,8 @@ export default function BookPageMarks({
   title,
   topInset,
   rightToLeft = false,
+  controlsShown = false,
+  pagesLeft,
 }: RootStyles & {
   geometry: BookGeometry
   spread: number
@@ -24,6 +27,10 @@ export default function BookPageMarks({
   topInset: number
   /** Hebrew: the right-hand page comes first. */
   rightToLeft?: boolean
+  /** The reading controls show: the chapter's remaining pages take the last title's place. */
+  controlsShown?: boolean
+  /** What to say of the pages left after those on screen. */
+  pagesLeft: (count: number) => string
 }) {
   const { colors, theme, fontSizeScale } = settings
   // Each place on screen, from the left, and the page it shows
@@ -31,38 +38,47 @@ export default function BookPageMarks({
     { length: geometry.pages },
     (_, index) => geometry.pages * spread + (rightToLeft ? geometry.pages - 1 - index : index) + 1
   )
-  const mark = (index: number, text: string) => (
-    <div
-      key={index}
-      aria-hidden="true"
-      style={{
-        position: 'absolute',
-        top: 12 + topInset,
-        left: geometry.paddingLeft + index * (geometry.columnWidth + geometry.gap),
-        width: geometry.columnWidth,
-        textAlign: 'center',
-        fontFamily: INTERFACE_FONT,
-        fontSize: scaleFontSize(13, fontSizeScale),
-        lineHeight: '18px',
-        color: colors[theme].grey,
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        pointerEvents: 'none',
-        userSelect: 'none',
-        WebkitUserSelect: 'none',
-        zIndex: 1,
-      }}
-    >
-      {text}
-    </div>
-  )
-  return (
-    <>
-      {pages.map((page, index) =>
-        // A chapter's first page opens with its own title.
-        page > 1 && page <= pageCount ? mark(index, title) : null
-      )}
-    </>
-  )
+  const lastOnScreen = Math.min(pageCount, Math.max(...pages))
+  const fade = (shown: boolean) => ({
+    gridArea: '1 / 1',
+    opacity: shown ? 1 : 0,
+    transition: 'opacity 200ms ease',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+  })
+  const mark = (index: number, page: number) => {
+    // A chapter's first page opens with its own title.
+    const titled = page > 1
+    const counts = page == lastOnScreen
+    if (!titled && !counts) return null
+    return (
+      <div
+        key={index}
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: 12 + topInset,
+          left: geometry.paddingLeft + index * (geometry.columnWidth + geometry.gap),
+          width: geometry.columnWidth,
+          display: 'grid',
+          textAlign: 'center',
+          fontFamily: INTERFACE_FONT,
+          fontSize: scaleFontSize(13, fontSizeScale),
+          lineHeight: '18px',
+          color: colors[theme].grey,
+          whiteSpace: 'nowrap',
+          pointerEvents: 'none',
+          userSelect: 'none',
+          WebkitUserSelect: 'none',
+          zIndex: 1,
+        }}
+      >
+        {titled && <span style={fade(!(counts && controlsShown))}>{title}</span>}
+        {counts && (
+          <span style={fade(controlsShown)}>{pagesLeft(pageCount - lastOnScreen)}</span>
+        )}
+      </div>
+    )
+  }
+  return <>{pages.map((page, index) => (page <= pageCount ? mark(index, page) : null))}</>
 }
