@@ -39,6 +39,7 @@ import {
   readingControlsShownAtom,
   readingModeRoomAtom,
 } from '~state/readingMode'
+import { useAudioVerse } from '~features/bible-audio/useAudioVerse'
 import { BOOK_HEADER_ROOM } from './bookPages'
 import {
   appSwitcherModeAtom,
@@ -758,8 +759,18 @@ export const BibleDOMWrapper = ({
   // row of the pages sits beside it; the text starts below it.
   const readingRoom = useAtomValue(readingModeRoomAtom)
   const readingControlsShown = useAtomValue(readingControlsShownAtom)
-  // The chapter's bookmark, as a ribbon over the pages (reading mode).
+  // The chapter's bookmark, as a ribbon over the pages, and the verse the audio is on, which turns
+  // them (reading mode).
   const readingBookmark = useAtomValue(readingBookmarkAtom)
+  const bookAudioVerse = useAudioVerse({
+    enabled: bookMode,
+    tabId,
+    version,
+    book: book.Numero,
+    chapter,
+    // The same list every render: a new one would make a new measure, and render again.
+    verses: stableVerses,
+  })
   const bookTopInset = Math.max(0, readingRoom.top - BOOK_HEADER_ROOM)
   const bookSideRoom = { left: readingRoom.left, right: readingRoom.right }
   const headerHeight =
@@ -919,6 +930,7 @@ export const BibleDOMWrapper = ({
           bookTurnsNatively={bookMode && bookPageCurl}
           bookControlsShown={bookMode && readingControlsShown}
           bookBookmarkColor={bookMode ? readingBookmark.color : undefined}
+          bookAudioVerse={bookAudioVerse}
           bookNextChapter={
             bookMode && nextChapter
               ? {
