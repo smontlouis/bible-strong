@@ -61,6 +61,9 @@ jest.mock('~common/ui/Box', () => ({
   TouchableBox: 'TouchableBox',
 }))
 jest.mock('~common/ui/Icon', () => ({ FeatherIcon: 'Icon' }))
+jest.mock('~themes/ThemeProvider', () => ({
+  useTheme: () => ({ colors: { reverse: '#fff' } }),
+}))
 jest.mock('~features/bible/SharedBibleDOM', () => 'SharedBibleDOM')
 jest.mock('~features/news/NewsMessagePeek', () => 'NewsMessagePeek')
 jest.mock('../CachedTabScreens', () => 'CachedTabScreens')

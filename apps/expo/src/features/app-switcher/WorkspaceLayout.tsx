@@ -18,6 +18,7 @@ import {
   workspaceSidebarHiddenAtom,
 } from '~navigation/useWorkspaceRoutePanel'
 import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
+import { useTheme } from '~themes/ThemeProvider'
 import { FeatherIcon } from '~common/ui/Icon'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
@@ -88,7 +89,10 @@ function FloatingMiniPlayer({ bottom, centered }: { bottom: number; centered: bo
 // global.web.css animates the sidebar on the web; native runs the same motion through Reanimated.
 /** How long the reader's web page takes to lay itself out again at a new width. */
 const READER_RELAYOUT_MS = 50
+/** Its fade back in, once laid out. */
+const READER_FADE_IN_MS = 200
 const SidebarMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
+const ReaderMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
 
 // The status bar's room in each window size seen so far this session.
 const statusBarRooms = new Map<string, { top: number; left: number; right: number }>()
@@ -117,6 +121,7 @@ const useReadingModeRoom = (bookPose: boolean) => {
 }
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
+  const theme = useTheme()
   const { t } = useTranslation()
   const router = useRouter()
   const pathname = usePathname()
@@ -184,11 +189,22 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const readerFrameKey = `${contentLeft}:${panel.open ? panel.reservedWidth : 0}`
   const [settledReaderFrameKey, setSettledReaderFrameKey] = useState(readerFrameKey)
   const readerRelayingOut = Platform.OS !== 'web' && settledReaderFrameKey !== readerFrameKey
+  // It leaves at once and comes back in a fade, over a ground of the page's own colour.
+  const [readerFadingIn, setReaderFadingIn] = useState(false)
   useEffect(() => {
     if (!readerRelayingOut) return
-    const timer = setTimeout(() => setSettledReaderFrameKey(readerFrameKey), READER_RELAYOUT_MS)
+    const timer = setTimeout(() => {
+      setSettledReaderFrameKey(readerFrameKey)
+      setReaderFadingIn(true)
+    }, READER_RELAYOUT_MS)
     return () => clearTimeout(timer)
   }, [readerRelayingOut, readerFrameKey])
+  useEffect(() => {
+    if (!readerFadingIn) return
+    const timer = setTimeout(() => setReaderFadingIn(false), READER_FADE_IN_MS)
+    return () => clearTimeout(timer)
+  }, [readerFadingIn])
+  const readerGround = readerRelayingOut || readerFadingIn
   // Without the sidebar beside it, the page reaches the window buttons of the desktop app on
   // macOS: the sidebar button, and the page headers with it, move past them.
   const windowControlsInset = useWindowControlsInset()
@@ -369,8 +385,17 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
             on Android), its page must stay under every page: inside the moved reader it would
             cover the compact tab grid. A Bible tab still pulls it into its own host. */}
               {Platform.OS !== 'web' && <SharedBibleDOM />}
-              {isWide && (
+              {isWide && Platform.OS !== 'web' && readerGround && showsReader && (
                 <Box
+                  className="absolute inset-0"
+                  style={{
+                    backgroundColor: theme.colors.reverse,
+                    right: panel.open ? panel.reservedWidth : 0,
+                  }}
+                />
+              )}
+              {isWide && (
+                <ReaderMotionBox
                   testID="workspace-reader-motion"
                   dataSet={Platform.OS === 'web' ? { assistantSurface: 'reader' } : undefined}
                   className="absolute inset-0"
@@ -382,6 +407,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                       : {
                           opacity: showsReader && !readerRelayingOut ? 1 : 0,
                           pointerEvents: showsReader ? 'auto' : 'none',
+                          transitionProperty: 'opacity',
+                          transitionDuration: readerFadingIn ? READER_FADE_IN_MS : 0,
                         }),
                     right: panel.open ? panel.reservedWidth : 0,
                     // The stack stays mounted to present the sheet, but its empty index screen
@@ -397,7 +424,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                   ) : (
                     <WorkspaceReaderHost layout="wide" />
                   )}
-                </Box>
+                </ReaderMotionBox>
               )}
               {/* Mounted once for both layouts: crossing the wide layout's width moves the reader
             into the other layout's host instead of rebuilding it. Its own view sends the touches
