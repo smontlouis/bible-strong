@@ -21,8 +21,6 @@ import {
 import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
-import BookPageCurl from '~features/bible/BookPageCurl'
-import { useBookPageCurl } from '~features/bible/useBookPageCurl'
 import CachedTabScreens from './CachedTabScreens'
 import { WorkspaceReader, WorkspaceReaderHost } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
@@ -151,8 +149,6 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
     else if (!bookPose && readingRouteOpen && router.canGoBack()) router.back()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookPose])
-  // Reading mode turns its pages under the finger (iOS).
-  const bookPageCurl = useBookPageCurl() && bookPose
   // Reading mode shows the pages alone, without the status bar; a tap brings it back with the
   // buttons, as in Books. On iOS through the app's root view controller
   // (modules/bible-strong-status-bar): an app built on UIScene ignores SystemBars.
@@ -395,8 +391,6 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
             over the host to the reader: it stays under the pages and the compact switcher, so
             their bars and drawers get their touches first. */}
               {Platform.OS !== 'web' && <WorkspaceReader layout={isWide ? 'wide' : 'compact'} />}
-              {/* Over the reader, so the pages' outer margins take the finger first. */}
-              {bookPageCurl && isWide && <BookPageCurl enabled={showsReader && !sidebarVisible} />}
               <Box
                 testID={panel.showsStudy ? 'workspace-panel-slot' : undefined}
                 dataSet={
@@ -420,8 +414,6 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
               >
                 {children}
               </Box>
-              {/* Compact (a phone upright): the reader lies in the Bible screen, under this. */}
-              {bookPageCurl && !isWide && <BookPageCurl enabled />}
             </Box>
           </StatusBarRoomProvider>
         </WorkspaceHeaderInsetProvider>

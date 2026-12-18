@@ -27,6 +27,8 @@ export default function ReadingModeToolbar({
           headerShown: true,
           headerTransparent: true,
           headerBackVisible: false,
+          // A swipe from the edge turns the page, not back out of reading mode.
+          gestureEnabled: false,
           title: '',
         }}
       />
