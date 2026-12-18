@@ -47,8 +47,11 @@ export type BookGeometry = {
 export type BookSideRoom = { left: number; right: number }
 const NO_SIDE_ROOM: BookSideRoom = { left: 0, right: 0 }
 
-/** A lone page keeps a line a reader takes in at a glance, however wide the screen. */
-const BOOK_SINGLE_COLUMN_MAX = 620
+/**
+ * A page keeps a line a reader takes in at a glance, however wide the screen: a lone page, and
+ * each page of a spread (a full-screen browser would otherwise stretch them across the screen).
+ */
+const BOOK_COLUMN_MAX = 620
 
 /**
  * Two columns of the same width, the gutter centred on the fold (`creaseX`, from the page's left
@@ -70,7 +73,7 @@ export const getBookGeometry = (
   if (pages == 1) {
     const columnWidth = Math.max(
       120,
-      Math.min(BOOK_SINGLE_COLUMN_MAX, width - 2 * Math.max(leftEdge, rightEdge))
+      Math.min(BOOK_COLUMN_MAX, width - 2 * Math.max(leftEdge, rightEdge))
     )
     const margin = Math.max(0, (width - columnWidth) / 2)
     return {
@@ -85,7 +88,7 @@ export const getBookGeometry = (
   const half = BOOK_GUTTER / 2
   const columnWidth = Math.max(
     120,
-    Math.min(creaseX - half - leftEdge, width - rightEdge - creaseX - half)
+    Math.min(BOOK_COLUMN_MAX, creaseX - half - leftEdge, width - rightEdge - creaseX - half)
   )
   return {
     pages,

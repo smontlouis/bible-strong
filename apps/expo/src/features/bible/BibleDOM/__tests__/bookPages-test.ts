@@ -51,6 +51,15 @@ describe('book pages', () => {
     expect(phone.columnWidth).toBe(393 - 128)
   })
 
+  it('keeps each page of a spread to a reading width on a wide screen', () => {
+    // A browser in full screen: 1920 px wide.
+    const geometry = getBookGeometry(1920, 960)
+    expect(geometry.columnWidth).toBe(620)
+    expect(geometry.gap).toBe(BOOK_GUTTER)
+    expect(geometry.paddingLeft).toBeCloseTo(geometry.paddingRight)
+    expect(geometry.paddingLeft + geometry.columnWidth + BOOK_GUTTER / 2).toBeCloseTo(960)
+  })
+
   it('counts one page per spread upright', () => {
     const geometry = getBookGeometry(393, 196.5, 1)
     expect(countBookSpreads(393, geometry)).toBe(1)
