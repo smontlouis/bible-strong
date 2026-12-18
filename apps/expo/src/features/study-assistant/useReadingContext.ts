@@ -18,13 +18,16 @@ const currentTab = atom(get => {
  * tab, and any route pushed over it is the surface the reader is looking at. The assistant is
  * a route too: while it is in front, the context stays the one of the screen it opened over.
  */
+const READING_PATH = '/reading'
+
 export function useReadingContext(): ReadingContext | null {
   const tab = useAtomValue(currentTab)
   const pathname = usePathname()
   const params = useGlobalSearchParams()
   const registry = useAtomValue(resourceContextsAtom)
   const { reader, panel } = resolveReadingContexts({ tab, pathname, params, registry })
-  const live = pathname === '/' ? reader : panel
+  // Reading mode's screen carries the workspace's reader itself
+  const live = pathname === '/' || pathname === READING_PATH ? reader : panel
   const assistantInFront = pathname === ASSISTANT_PATH
   const [kept, setKept] = useState(live)
   const liveKey = JSON.stringify(live)

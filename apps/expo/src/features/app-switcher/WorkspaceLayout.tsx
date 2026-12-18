@@ -26,7 +26,11 @@ import { WorkspaceReader, WorkspaceReaderHost } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
 import NewsMessagePeek from '~features/news/NewsMessagePeek'
-import { readingControlsShownAtom, readingModeRoomAtom } from '~state/readingMode'
+import {
+  readingControlsShownAtom,
+  readingModeRoomAtom,
+  readingScreenOpenAtom,
+} from '~state/readingMode'
 import { TabContextProvider } from './context/TabContext'
 import { floatingMiniPlayerHeightAtom } from './utils/floatingMiniPlayer'
 import { radii } from '~common/ui/surfaces'
@@ -143,7 +147,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const bookPose = useBookPose()
   // Reading mode is a screen of the stack (app/reading.tsx): folding an iPhone Duo like a book
   // opens it, unfolding it or turning to a screen too small for it closes it.
-  const readingRouteOpen = pathname === '/reading'
+  // Open while its screen is mounted, also under a sheet route opened from it (a tag, a note):
+  // the pathname is then the sheet's, and the reader must stay on the reading screen.
+  const readingRouteOpen = useAtomValue(readingScreenOpenAtom)
   useEffect(() => {
     if (bookPose && !readingRouteOpen) router.push('/reading')
     else if (!bookPose && readingRouteOpen && router.canGoBack()) router.back()
