@@ -56,24 +56,11 @@ const FLOATING_MINI_PLAYER_WIDTH = 300
 /** Room kept between the floating player and the reader's footer above it. */
 const FLOATING_MINI_PLAYER_GAP = 8
 
-/**
- * The small audio player over the page; the reader's footer rises above it. Reading mode's screen
- * shows its own copy over the fold (app/reading.tsx), which leaves the height to the workspace's.
- */
-export function FloatingMiniPlayer({
-  bottom,
-  centered,
-  reportsHeight = true,
-}: {
-  bottom: number
-  centered: boolean
-  reportsHeight?: boolean
-}) {
+/** The small audio player over the page; the reader's footer rises above it. */
+function FloatingMiniPlayer({ bottom, centered }: { bottom: number; centered: boolean }) {
   const setHeight = useSetAtom(floatingMiniPlayerHeightAtom)
   const { width } = useWindowDimensions()
-  useEffect(() => {
-    if (reportsHeight) return () => setHeight(0)
-  }, [reportsHeight, setHeight])
+  useEffect(() => () => setHeight(0), [setHeight])
 
   return (
     <Box
@@ -85,7 +72,6 @@ export function FloatingMiniPlayer({
         width: FLOATING_MINI_PLAYER_WIDTH,
       }}
       onLayout={event => {
-        if (!reportsHeight) return
         const { height } = event.nativeEvent.layout
         setHeight(height > 0 ? height + FLOATING_MINI_PLAYER_GAP : 0)
       }}
@@ -107,7 +93,7 @@ const statusBarRooms = new Map<string, { top: number; left: number; right: numbe
  * size. Reading mode is entered from a screen with the status bar, so its room is known before it
  * hides; turned to a size never seen with the status bar, the room grows at the first tap.
  */
-const useReadingModeRoom = (readingScreenOpen: boolean) => {
+const useReadingModeRoom = (bookPose: boolean) => {
   const insets = useSafeAreaInsets()
   const { width, height } = useWindowDimensions()
   const setRoom = useSetAtom(readingModeRoomAtom)
@@ -120,9 +106,9 @@ const useReadingModeRoom = (readingScreenOpen: boolean) => {
   }
   useEffect(() => {
     statusBarRooms.set(pose, room)
-    if (readingScreenOpen) setRoom(room)
+    if (bookPose) setRoom(room)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [readingScreenOpen, pose, room.top, room.left, room.right])
+  }, [bookPose, pose, room.top, room.left, room.right])
 }
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
@@ -163,26 +149,25 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
     else if (!bookPose && readingRouteOpen && router.canGoBack()) router.back()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookPose])
-  // Reading mode's screen shows the pages alone, without the status bar; a tap brings it back with
-  // the buttons, as in Books. On iOS through the app's root view controller
+  // Reading mode shows the pages alone, without the status bar; a tap brings it back with the
+  // buttons, as in Books. On iOS through the app's root view controller
   // (modules/bible-strong-status-bar): an app built on UIScene ignores SystemBars.
   const readingControlsShown = useAtomValue(readingControlsShownAtom)
   useEffect(() => {
-    if (!readingRouteOpen || Platform.OS !== 'ios') return
+    if (!bookPose || Platform.OS !== 'ios') return
     return () => setStatusBarHidden(false)
-  }, [readingRouteOpen])
+  }, [bookPose])
   useEffect(() => {
-    if (!readingRouteOpen || Platform.OS === 'web') return
+    if (!bookPose || Platform.OS === 'web') return
     if (Platform.OS === 'ios') {
       setStatusBarHidden(!readingControlsShown)
       return
     }
     const bars = SystemBars.pushStackEntry({ hidden: { statusBar: !readingControlsShown } })
     return () => SystemBars.popStackEntry(bars)
-  }, [readingRouteOpen, readingControlsShown])
-  useReadingModeRoom(readingRouteOpen)
-  // Reading mode is a screen over the workspace: the workspace keeps its layout under it.
-  const overlayMode = !panel.sidebarDocked
+  }, [bookPose, readingControlsShown])
+  useReadingModeRoom(bookPose)
+  const overlayMode = !panel.sidebarDocked || bookPose
   useLayoutEffect(() => {
     setSidebarDocked(!overlayMode)
   }, [overlayMode, setSidebarDocked])
@@ -323,7 +308,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         }
       >
         {/* Page headers leave this button's room, so it never moves their content. */}
-        {isWide && (
+        {isWide && !bookPose && (
           <Box
             className="absolute z-20 bg-transparent"
             // On the row page headers raise beside an iPhone Duo's status bar (useTopBarArea).
@@ -438,7 +423,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         </WorkspaceHeaderInsetProvider>
         {/* With the sidebar hidden, the small audio player floats where it would be. */}
         {isWide && !sidebarVisible && (
-          <FloatingMiniPlayer bottom={12 + insets.bottom} centered={false} />
+          <FloatingMiniPlayer bottom={12 + insets.bottom} centered={bookPose} />
         )}
       </Box>
     </HStack>

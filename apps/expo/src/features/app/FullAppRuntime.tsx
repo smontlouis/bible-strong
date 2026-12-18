@@ -207,23 +207,6 @@ const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
                         />
                         <Stack.Screen name="(library)" options={{ contentStyle: { bottom: 0 } }} />
                         <Stack.Screen
-                          name="reading"
-                          // Reading mode covers the whole window, over the workspace and its
-                          // sidebar, which keep their layout under it (app/reading.tsx). Over full
-                          // screen rather than full screen: the root view controller keeps the
-                          // status bar (modules/bible-strong-status-bar), shown with the buttons.
-                          options={{
-                            presentation: 'transparentModal',
-                            animation: 'fade',
-                            gestureEnabled: false,
-                            // Its buttons go in a transparent native header, with no title.
-                            headerShown: true,
-                            headerTransparent: true,
-                            headerBackVisible: false,
-                            headerTitle: '',
-                          }}
-                        />
-                        <Stack.Screen
                           name="study-assistant"
                           // A full-height form sheet on iOS; Android gets a page (createFormSheetOptions).
                           options={createFormSheetOptions(theme, {
