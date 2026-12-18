@@ -462,7 +462,16 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
             over the host to the reader: it stays under the pages and the compact switcher, so
             their bars and drawers get their touches first. */}
               {/* The web has no route for reading mode: its buttons float over the reader here. */}
-              {Platform.OS === 'web' && bookPose && <ReadingModeToolbar />}
+              {/* A panel open over the pages keeps its side: the buttons stay left of it. */}
+              {Platform.OS === 'web' && bookPose && (
+                <Box
+                  className="absolute inset-0"
+                  pointerEvents="box-none"
+                  style={{ right: panel.showsStudy ? panel.reservedWidth : 0, zIndex: 10 }}
+                >
+                  <ReadingModeToolbar />
+                </Box>
+              )}
               {Platform.OS !== 'web' && (
                 <WorkspaceReader
                   layout={readingRouteOpen ? 'reading' : isWide ? 'wide' : 'compact'}
@@ -485,6 +494,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                         bottom: 0,
                         right: 0,
                         width: panel.reservedWidth,
+                        // Reading mode's pages fill the window (their layout reads its width): a
+                        // note, a link or a pericope opens over them, as a sheet does natively.
+                        ...(webReadingMode && { zIndex: 2 }),
                       }
                     : undefined),
                 }}
