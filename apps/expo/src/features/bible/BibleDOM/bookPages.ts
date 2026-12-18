@@ -26,7 +26,7 @@ export const BOOK_GUTTER = 56
 const BOOK_EDGE_MARGIN = 24
 /** Room kept under the text when the application gives none (reading mode has no footer). */
 export const BOOK_FOOTER_ROOM = 52
-/** Room between the text and the home bar. */
+/** Room under the text where the screen has no home bar (the web, Android's buttons). */
 export const BOOK_BOTTOM_GAP = 16
 /** Room kept above the text for the running title (reading mode has no header). */
 export const BOOK_HEADER_ROOM = 38
