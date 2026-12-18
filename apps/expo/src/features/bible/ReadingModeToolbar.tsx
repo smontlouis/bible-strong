@@ -11,7 +11,8 @@ import {
   readingPassageAtom,
   readingSelectorRequestAtom,
 } from '~state/readingMode'
-import { Platform } from 'react-native'
+import { Platform, PlatformColor, Pressable, Text, View } from 'react-native'
+import { useTheme } from '~themes/ThemeProvider'
 import { setReadingModeSettings } from '~redux/modules/user'
 
 /**
@@ -20,6 +21,10 @@ import { setReadingModeSettings } from '~redux/modules/user'
  * display (« S », for a Bible that has it), zen and the page's settings. iOS places them
  * itself: across the top on an iPad, in the status bar's column on an iPhone Duo held open.
  */
+// The system's colours on the bar's glass, as its own buttons use them
+const labelColor = Platform.OS === 'ios' ? PlatformColor('label') : '#000'
+const separatorColor = Platform.OS === 'ios' ? PlatformColor('separator') : '#0002'
+
 export default function ReadingModeToolbar() {
   const { t } = useTranslation()
   const router = useRouter()
@@ -31,6 +36,7 @@ export default function ReadingModeToolbar() {
   const requestTextMode = useSetAtom(readingTextModeRequestAtom)
   const passage = useAtomValue(readingPassageAtom)
   const requestSelector = useSetAtom(readingSelectorRequestAtom)
+  const theme = useTheme()
   return (
     <>
       <Stack.Screen
@@ -52,36 +58,64 @@ export default function ReadingModeToolbar() {
         />
       </Stack.Toolbar>
       <Stack.Toolbar placement="right">
-        <Stack.Toolbar.Button
-          hidden={!shown || !passage}
-          accessibilityLabel={t('accessibility.chooseBookAndChapter', {
-            reference: passage?.reference ?? '',
-          })}
-          onPress={() => requestSelector({ kind: 'book', id: Date.now() })}
-        >
-          <Stack.Toolbar.Label>{passage?.reference ?? ''}</Stack.Toolbar.Label>
-        </Stack.Toolbar.Button>
-        <Stack.Toolbar.Button
-          hidden={!shown || !passage}
-          accessibilityLabel={t('accessibility.chooseVersion', { version: passage?.version ?? '' })}
-          onPress={() => requestSelector({ kind: 'version', id: Date.now() })}
-        >
-          <Stack.Toolbar.Label>{passage?.version ?? ''}</Stack.Toolbar.Label>
-        </Stack.Toolbar.Button>
-        <Stack.Toolbar.Button
-          hidden={!shown || !textMode}
-          // The Strong mark of the reader's header, in a serif face
-          style={{ fontFamily: Platform.OS === 'android' ? 'serif' : 'Georgia' }}
-          selected={Boolean(textMode?.active)}
-          accessibilityLabel={
-            textMode?.kind === 'interlinear'
-              ? t('Options du texte original')
-              : t('Choisir l’affichage de la Bible Strong')
-          }
-          onPress={() => requestTextMode(n => n + 1)}
-        >
-          <Stack.Toolbar.Label>S</Stack.Toolbar.Label>
-        </Stack.Toolbar.Button>
+        {/* The passage, the version and the Strong display share one capsule, as in the
+            reader's header: a custom view, since iOS gives each titled button its own. */}
+        <Stack.Toolbar.View hidden={!shown || !passage}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', height: 36, paddingHorizontal: 4 }}>
+            <Pressable
+              style={{ paddingHorizontal: 10, height: 36, justifyContent: 'center' }}
+              accessibilityRole="button"
+              accessibilityLabel={t('accessibility.chooseBookAndChapter', {
+                reference: passage?.reference ?? '',
+              })}
+              onPress={() => requestSelector({ kind: 'book', id: Date.now() })}
+            >
+              <Text style={{ color: labelColor, fontSize: 15, fontWeight: '600' }}>
+                {passage?.reference ?? ''}
+              </Text>
+            </Pressable>
+            <View style={{ width: 1, height: 16, backgroundColor: separatorColor }} />
+            <Pressable
+              style={{ paddingHorizontal: 10, height: 36, justifyContent: 'center' }}
+              accessibilityRole="button"
+              accessibilityLabel={t('accessibility.chooseVersion', {
+                version: passage?.version ?? '',
+              })}
+              onPress={() => requestSelector({ kind: 'version', id: Date.now() })}
+            >
+              <Text style={{ color: labelColor, fontSize: 15, fontWeight: '600' }}>
+                {passage?.version ?? ''}
+              </Text>
+            </Pressable>
+            {textMode && (
+              <>
+                <View style={{ width: 1, height: 16, backgroundColor: separatorColor }} />
+                <Pressable
+                  style={{ paddingHorizontal: 10, height: 36, justifyContent: 'center' }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: textMode.active }}
+                  accessibilityLabel={
+                    textMode.kind === 'interlinear'
+                      ? t('Options du texte original')
+                      : t('Choisir l’affichage de la Bible Strong')
+                  }
+                  onPress={() => requestTextMode(n => n + 1)}
+                >
+                  {/* The Strong mark of the reader's header, in a serif face */}
+                  <Text
+                    style={{
+                      color: textMode.active ? theme.colors.primary : labelColor,
+                      fontSize: 17,
+                      fontFamily: Platform.OS === 'android' ? 'serif' : 'Georgia',
+                    }}
+                  >
+                    S
+                  </Text>
+                </Pressable>
+              </>
+            )}
+          </View>
+        </Stack.Toolbar.View>
         {/* An interlinear is already the text alone. */}
         <Stack.Toolbar.Button
           hidden={!shown || Boolean(textMode?.interlinear)}
