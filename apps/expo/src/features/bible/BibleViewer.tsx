@@ -61,6 +61,7 @@ import { useBookIntroductionView } from '~features/bookIntroduction/useBookIntro
 import { useBookIntroductionsBetweenBooks } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { keepsBookOverviewsSmall } from '~features/bookIntroduction/bookIntroductionView'
 import { getAdjacentChapter, isBookIntroduction } from '~state/bibleTabRecipes'
+import { readingControlsShownAtom } from '~state/readingMode'
 import { useAssistantAccessible } from '~features/study-assistant/assistantConfig'
 import {
   fetchVerseSheet,
@@ -395,6 +396,11 @@ const BibleViewer = ({
   useEffect(() => {
     if (!readingMode || annotationMode.enabled) setReadingControlsShown(false)
   }, [readingMode, annotationMode.enabled])
+  // The status bar follows the buttons (WorkspaceLayout); a reader not in reading mode says nothing.
+  const setReadingControlsShownAtom = useSetAtom(readingControlsShownAtom)
+  useEffect(() => {
+    if (readingMode) setReadingControlsShownAtom(readingControlsShown)
+  }, [readingMode, readingControlsShown, setReadingControlsShownAtom])
   // Parallel reading: verses are selected in one version, whose text every action uses.
   const selectionVersion = getSelectedVersesVersion(bible.data)
   const contextDisplayMode = getBibleContextDisplayMode(bible.data)

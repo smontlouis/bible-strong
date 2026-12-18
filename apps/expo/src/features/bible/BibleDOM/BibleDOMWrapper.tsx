@@ -418,7 +418,7 @@ export const BibleDOMWrapper = ({
   personalBibleDataEnabled = true,
   error,
 }: WebViewProps) => {
-  const { width: windowWidth } = useWindowDimensions()
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions()
   const keepControlsVisible = windowWidth >= 768
   const isConnected = useConnection()
 
@@ -732,6 +732,14 @@ export const BibleDOMWrapper = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookMode, windowWidth])
   const contentInsetTop = Platform.OS === 'ios' ? Math.min(0, TOP_INSET - insets.top) : 0
+  // In reading mode the status bar comes and goes with the buttons (WorkspaceLayout), and the top
+  // safe area with it: the pages keep the lowest top seen in this pose, the status bar hidden, or
+  // they would move and break into pages anew at each tap.
+  const bookPose = bookMode ? `${windowWidth}x${windowHeight}` : null
+  const [bookTop, setBookTop] = useState({ pose: bookPose, top: TOP_INSET })
+  if (bookTop.pose !== bookPose || TOP_INSET < bookTop.top) {
+    setBookTop({ pose: bookPose, top: TOP_INSET })
+  }
   const headerHeight =
     (isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT) +
     getPassageContextHeaderHeight(focusVerses, annotationMode, inPlan)
@@ -884,8 +892,7 @@ export const BibleDOMWrapper = ({
           bookMode={bookMode}
           bookCreaseX={bookMode ? bookCreaseX : undefined}
           bookFooterRoom={bookMode ? bookFooterRoom : undefined}
-          // iOS keeps the status bar shown for now (an app in scenes cannot hide it from JavaScript).
-          bookTopInset={bookMode ? TOP_INSET : undefined}
+          bookTopInset={bookMode ? bookTop.top : undefined}
           bookTurnsNatively={bookMode && bookPageCurl}
           bookNextChapter={
             bookMode && nextChapter

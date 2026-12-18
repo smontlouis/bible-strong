@@ -6,7 +6,7 @@ import { finishPageTransition, navigateWithPageTransition } from '~navigation/pa
 import { usePathname, useRouter } from 'expo-router'
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { useAtom, useSetAtom } from 'jotai'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { Platform, useWindowDimensions } from 'react-native'
 import { SystemBars } from 'react-native-edge-to-edge'
 import { setStatusBarHidden } from '../../../modules/bible-strong-status-bar'
@@ -28,6 +28,7 @@ import { WorkspaceReader, WorkspaceReaderHost } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
 import NewsMessagePeek from '~features/news/NewsMessagePeek'
+import { readingControlsShownAtom } from '~state/readingMode'
 import { TabContextProvider } from './context/TabContext'
 import { floatingMiniPlayerHeightAtom } from './utils/floatingMiniPlayer'
 import { radii } from '~common/ui/surfaces'
@@ -118,17 +119,23 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const bookPose = useBookPose()
   // Reading mode turns its pages under the finger (iOS).
   const bookPageCurl = useBookPageCurl() && bookPose
-  // Reading mode shows the pages alone, without the status bar. On iOS through the app's root
-  // view controller (modules/bible-strong-status-bar): an app built on UIScene ignores SystemBars.
+  // Reading mode shows the pages alone, without the status bar; a tap brings it back with the
+  // buttons, as in Books. On iOS through the app's root view controller
+  // (modules/bible-strong-status-bar): an app built on UIScene ignores SystemBars.
+  const readingControlsShown = useAtomValue(readingControlsShownAtom)
+  useEffect(() => {
+    if (!bookPose || Platform.OS !== 'ios') return
+    return () => setStatusBarHidden(false)
+  }, [bookPose])
   useEffect(() => {
     if (!bookPose || Platform.OS === 'web') return
     if (Platform.OS === 'ios') {
-      setStatusBarHidden(true)
-      return () => setStatusBarHidden(false)
+      setStatusBarHidden(!readingControlsShown)
+      return
     }
-    const bars = SystemBars.pushStackEntry({ hidden: { statusBar: true } })
+    const bars = SystemBars.pushStackEntry({ hidden: { statusBar: !readingControlsShown } })
     return () => SystemBars.popStackEntry(bars)
-  }, [bookPose])
+  }, [bookPose, readingControlsShown])
   const overlayMode = !panel.sidebarDocked || bookPose
   useLayoutEffect(() => {
     setSidebarDocked(!overlayMode)
