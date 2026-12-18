@@ -750,7 +750,7 @@ export const BibleDOMWrapper = ({
   const readingRoom = useAtomValue(readingModeRoomAtom)
   const readingControlsShown = useAtomValue(readingControlsShownAtom)
   const bookTopInset =
-    Platform.OS === 'ios' ? Math.max(0, readingRoom.top - BOOK_HEADER_ROOM) : TOP_INSET
+    Platform.OS === 'android' ? TOP_INSET : Math.max(0, readingRoom.top - BOOK_HEADER_ROOM)
   const bookSideRoom = { left: readingRoom.left, right: readingRoom.right }
   const headerHeight =
     (isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT) +

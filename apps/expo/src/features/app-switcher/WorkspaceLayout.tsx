@@ -34,6 +34,7 @@ import {
 import { TabContextProvider } from './context/TabContext'
 import { floatingMiniPlayerHeightAtom } from './utils/floatingMiniPlayer'
 import { radii } from '~common/ui/surfaces'
+import ReadingModeToolbar from '~features/bible/ReadingModeToolbar'
 import {
   useResponsiveWorkspace,
   WORKSPACE_FRAME_GAP,
@@ -94,6 +95,9 @@ const READER_FADE_IN_MS = 200
 const SidebarMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
 const ReaderMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
 
+/** The room reading mode's buttons take at the top on the web (ReadingModeToolbar.web). */
+const READING_TOOLBAR_ROOM = 64
+
 // The status bar's room in each window size seen so far this session.
 const statusBarRooms = new Map<string, { top: number; left: number; right: number }>()
 
@@ -108,8 +112,10 @@ const useReadingModeRoom = (bookPose: boolean) => {
   const setRoom = useSetAtom(readingModeRoomAtom)
   const pose = `${width}x${height}`
   const known = statusBarRooms.get(pose)
+  // The web's buttons float over the pages' top margin (ReadingModeToolbar.web): the text starts
+  // below them.
   const room = {
-    top: Math.max(known?.top ?? 0, insets.top),
+    top: Platform.OS === 'web' ? READING_TOOLBAR_ROOM : Math.max(known?.top ?? 0, insets.top),
     left: Math.max(known?.left ?? 0, insets.left),
     right: Math.max(known?.right ?? 0, insets.right),
   }
@@ -151,8 +157,11 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // Open while its screen is mounted, also under a sheet route opened from it (a tag, a note):
   // the pathname is then the sheet's, and the reader must stay on the reading screen.
   const readingRouteOpen = useAtomValue(readingScreenOpenAtom)
+  const setReadingScreenOpen = useSetAtom(readingScreenOpenAtom)
   useEffect(() => {
-    if (bookPose && !readingRouteOpen) router.push('/reading')
+    // The web has no route for it: the workspace's reader fills the window where it is.
+    if (Platform.OS === 'web') setReadingScreenOpen(bookPose)
+    else if (bookPose && !readingRouteOpen) router.push('/reading')
     else if (!bookPose && readingRouteOpen && router.canGoBack()) router.back()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookPose])
@@ -180,7 +189,10 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   }, [overlayMode, setSidebarDocked])
   const sidebarVisible = isWide && (overlayMode ? overlayOpen : !sidebarHidden)
   const sidebarBesideContent = isWide && !overlayMode && !sidebarHidden
-  const inset = isWide && workspaceSidebarVariant === 'inset'
+  // Reading mode on the web: the reader fills the window, over the panel. Its pages are laid out
+  // on the window's width (bookPages.ts), as in the WebView of the native apps.
+  const webReadingMode = Platform.OS === 'web' && bookPose
+  const inset = isWide && workspaceSidebarVariant === 'inset' && !webReadingMode
   // The inset panel keeps its gap on the left only when no sidebar sits beside it.
   const contentLeft = sidebarBesideContent ? sidebarWidth : inset ? WORKSPACE_FRAME_GAP : 0
   // The reader is a web page: resized, it shows its former layout at its new place for a frame or
@@ -416,10 +428,10 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                           transitionProperty: 'opacity',
                           transitionDuration: readerFadingIn ? READER_FADE_IN_MS : 0,
                         }),
-                    right: panel.open ? panel.reservedWidth : 0,
+                    right: panel.open && !webReadingMode ? panel.reservedWidth : 0,
                     // The stack stays mounted to present the sheet, but its empty index screen
                     // must not cover the tab; UIKit presents the sheet above both.
-                    zIndex: sheetOverReader ? 1 : undefined,
+                    zIndex: sheetOverReader || webReadingMode ? 1 : undefined,
                   }}
                 >
                   {Platform.OS === 'web' ? (
@@ -436,6 +448,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
             into the other layout's host instead of rebuilding it. Its own view sends the touches
             over the host to the reader: it stays under the pages and the compact switcher, so
             their bars and drawers get their touches first. */}
+              {/* The web has no route for reading mode: its buttons float over the reader here. */}
+              {Platform.OS === 'web' && bookPose && <ReadingModeToolbar />}
               {Platform.OS !== 'web' && (
                 <WorkspaceReader
                   layout={readingRouteOpen ? 'reading' : isWide ? 'wide' : 'compact'}

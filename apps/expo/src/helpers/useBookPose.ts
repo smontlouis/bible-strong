@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { useHinge, type HingeStatus } from 'expo-hinge'
 import { Platform, useWindowDimensions } from 'react-native'
 import { readingModeAtom, readingScreenOpenAtom } from '~state/readingMode'
+import { isResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 
 /**
  * A foldable half open and held like a book: the hinge runs down the middle of a landscape
@@ -28,8 +29,8 @@ export const READING_MODE_MIN_HEIGHT = 600
 export const fitsReadingMode = ({ width, height }: { width: number; height: number }) =>
   height >= width || (width >= READING_MODE_MIN_WIDTH && height >= READING_MODE_MIN_HEIGHT)
 
-/** iOS only for now: the pages are laid out and checked in WebKit. */
-const READING_MODE_PLATFORM = Platform.OS === 'ios'
+/** iOS and the web for now; Android waits for a check on its WebView. */
+const READING_MODE_PLATFORM = Platform.OS === 'ios' || Platform.OS === 'web'
 
 const useFoldedLikeABook = () => {
   const { width, height } = useWindowDimensions()
@@ -41,7 +42,10 @@ const useFoldedLikeABook = () => {
 export const useReadingModeAvailable = () => {
   const dimensions = useWindowDimensions()
   const folded = useFoldedLikeABook()
-  return folded || (READING_MODE_PLATFORM && fitsReadingMode(dimensions))
+  // The web's reader fills the window from the wide workspace only (WorkspaceLayout): a phone's
+  // browser keeps the usual page.
+  const webRoom = Platform.OS !== 'web' || isResponsiveWorkspace(dimensions)
+  return folded || (READING_MODE_PLATFORM && webRoom && fitsReadingMode(dimensions))
 }
 
 /** Whether the reader is in reading mode: the Bible turns pages like a book, alone on screen. */

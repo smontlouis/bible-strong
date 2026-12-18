@@ -60,6 +60,7 @@ import { useBookIntroductionView } from '~features/bookIntroduction/useBookIntro
 import { useBookIntroductionsBetweenBooks } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { keepsBookOverviewsSmall } from '~features/bookIntroduction/bookIntroductionView'
 import { getAdjacentChapter, isBookIntroduction } from '~state/bibleTabRecipes'
+import { activeTabIdAtom } from '~state/tabs'
 import {
   readingControlsShownAtom,
   readingSettingsRequestAtom,
@@ -274,7 +275,6 @@ interface BibleViewerProps {
   initialAnnotationId?: string
 }
 
-
 /** « Texte seul »: the same marks without the tags shown beside them. */
 const withoutTags = <T extends { tags?: unknown }>(marks: Record<string, T>) =>
   Object.fromEntries(
@@ -405,7 +405,10 @@ const BibleViewer = ({
     },
   } = bible
   // Reading mode: the pages alone on screen, turned by swiping; a tap shows their buttons.
-  const readingMode = useReaderBookPose() && !isFormSheet
+  // Only the active tab's: the web keeps the other tabs' readers mounted, and their buttons and
+  // requests (ReadingModeToolbar) belong to the one on screen.
+  const isActiveTab = useAtomValue(activeTabIdAtom) == bible.id
+  const readingMode = useReaderBookPose() && !isFormSheet && isActiveTab
   const storedReadingModeSettings = useSelector(
     (state: RootState) => state.user.bible.settings.readingMode
   )
@@ -439,11 +442,21 @@ const BibleViewer = ({
     if (!readingMode) return
     setReadingTextMode(
       readingTextModeKind
-        ? { kind: readingTextModeKind, active: readingTextModeActive, interlinear: readsInterlinear }
+        ? {
+            kind: readingTextModeKind,
+            active: readingTextModeActive,
+            interlinear: readsInterlinear,
+          }
         : null
     )
     return () => setReadingTextMode(null)
-  }, [readingMode, readingTextModeKind, readingTextModeActive, readsInterlinear, setReadingTextMode])
+  }, [
+    readingMode,
+    readingTextModeKind,
+    readingTextModeActive,
+    readsInterlinear,
+    setReadingTextMode,
+  ])
   // Shared with reading mode's screen, whose native header shows the buttons.
   const [readingControlsShown, setReadingControlsShown] = useAtom(readingControlsShownAtom)
   const readingSettingsSheet = useSheet()
@@ -2097,7 +2110,8 @@ const BibleViewer = ({
           tabId={bible.id}
           version={selectionVersion}
           selectedVerses={selectedVerses}
-          canChangeChapter={!isLoading && !isContextFocused && !isAnnotating}
+          // Reading mode's arrows turn its pages (ReadingModeToolbar.web)
+          canChangeChapter={!isLoading && !isContextFocused && !isAnnotating && !readingMode}
           canSelect={!isAnnotating && !hidePersonalBibleData}
           onPreviousChapter={goToPrevAvailableChapter}
           onNextChapter={goToNextAvailableChapter}

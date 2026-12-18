@@ -1,3 +1,4 @@
+import { useBookPose } from '~helpers/useBookPose'
 import { trackAnalyticsEvent } from '~helpers/analytics'
 import { markAccountEntryOrigin } from '~helpers/accountEntryOrigin'
 import type { DebugEntry, DebugSession } from './debug/trace'
@@ -349,6 +350,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
   }, [launch, ready, pathname])
   // Put away on this device, the bubble shows only while its window is open.
   const bubble = useStrobiBubble()
+  const readingMode = useBookPose()
   const bubbleHidden = bubble.hidden
   // In the wide workspace the reader can drag the bubble away from what it covers.
   const bubbleDrag = useStrobiBubbleDrag({ enabled: isWide && !(bubbleHidden && !open) })
@@ -527,10 +529,12 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
       >
         {ready &&
           // Strobi stays out of the Premium page, the onboarding's story, the full-screen player and
-          // the reading-plan wizard, whose next button sits in the bubble's corner.
-          // Put away, the bubble stays mounted to shrink away and grow back (its class).
+          // the reading-plan wizard, whose next button sits in the bubble's corner, and reading mode,
+          // which shows the pages alone. Put away, the bubble stays mounted to shrink away and grow
+          // back (its class).
           (open ||
-            (pathname !== '/premium' &&
+            (!readingMode &&
+              pathname !== '/premium' &&
               pathname !== '/daily-story' &&
               pathname !== '/plan-create' &&
               !storyOpen &&
