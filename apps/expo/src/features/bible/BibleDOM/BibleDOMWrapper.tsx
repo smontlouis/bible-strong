@@ -581,7 +581,6 @@ export const BibleDOMWrapper = ({
       one: t('bible.readingMode.onePageLeft'),
       other: t('bible.readingMode.pagesLeft', { pages: '%n' }),
     },
-    bookPosition: t('bible.readingMode.position'),
     textLanguages: getTextLanguages([version, ...parallelVerses.map(column => column.id)]),
     // The frame of the text speaks the version's language (the app's for Hebrew, Greek, Latin)
     chapterOpening: {

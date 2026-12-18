@@ -316,7 +316,6 @@
   "bible.readingMode.listen": "Écouter le chapitre",
   "bible.readingMode.player": "Ouvrir le lecteur audio",
   "bible.readingMode.bookmark": "Marque-page du chapitre",
-  "bible.readingMode.position": "Position dans le chapitre",
   "bible.readingMode.zen": "Texte seul",
   "bible.readingMode.zenDescription": "Sans étiquettes, notes, commentaires, images, personnages ni cartes.",
   "bible.readingMode.zenVerseNumbers": "Numéros de verset",

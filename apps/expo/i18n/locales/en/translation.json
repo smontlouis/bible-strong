@@ -311,7 +311,6 @@
   "bible.readingMode.listen": "Listen to the chapter",
   "bible.readingMode.player": "Open the audio player",
   "bible.readingMode.bookmark": "Chapter bookmark",
-  "bible.readingMode.position": "Position in the chapter",
   "bible.readingMode.zen": "Text only",
   "bible.readingMode.zenDescription": "No tags, notes, commentaries, pictures, characters or maps.",
   "bible.readingMode.zenVerseNumbers": "Verse numbers",

@@ -82,7 +82,6 @@ import { useBookPages, type BookPageTurn, type BookSideRoom } from './bookPages'
 import { READING_MODE_EDGE_MARGINS } from '../readingModeSettings'
 import BookNextChapterCard, { type BookNextChapter } from './BookNextChapterCard'
 import BookPageMarks from './BookPageMarks'
-import BookPositionSlider from './BookPositionSlider'
 import BookChapterFinish from './BookChapterFinish'
 import BookPositionKeeper from './BookPositionKeeper'
 import {
@@ -880,18 +879,8 @@ const LoadedBibleContent = ({
   const toggleReadingControls = () => {
     void sendReaderIntent({ kind: 'toggle-reading-controls' })
   }
-  // A page shown from the position slider keeps the controls, the slider with them.
-  const slidToSpread = useRef(false)
-  const showSpreadFromSlider = (to: number) => {
-    slidToSpread.current = true
-    bookPages.showSpread(to)
-  }
   const onPageTurned = useEffectEvent(() => {
     closeStrongSheet()
-    if (slidToSpread.current) {
-      slidToSpread.current = false
-      return
-    }
     if (turnsChapterPages) void sendReaderIntent({ kind: 'hide-reading-controls' })
   })
   useEffect(() => {
@@ -2189,19 +2178,6 @@ const LoadedBibleContent = ({
                 ? translations.chapterOpening.psalm
                 : translations.chapterOpening.bookName
             } ${chapter}`}
-          />
-        )}
-        {bookPages.containerStyle && !bookIntroduction && (
-          <BookPositionSlider
-            settings={settings}
-            geometry={bookPages.geometry}
-            spread={bookPages.spread}
-            spreadCount={bookPages.spreadCount}
-            shown={bookControlsShown}
-            bottom={bookFooterRoom ? bookFooterRoom + 4 : 12}
-            rightToLeft={bookRightToLeft}
-            label={translations.bookPosition}
-            onChange={showSpreadFromSlider}
           />
         )}
       </div>

@@ -35,7 +35,6 @@ export interface BibleDOMTranslations {
   /** Reading mode: the chapter's pages left after those on screen (`%n` stands for their number). */
   bookPagesLeft: { none: string; one: string; other: string }
   /** Reading mode: the name of the slider that goes to a page of the chapter. */
-  bookPosition: string
   /** The language of each version's text (its `lang`), by version; a version left out keeps the page's. */
   textLanguages: Record<string, string>
   // Opening of the chapter, above the text
