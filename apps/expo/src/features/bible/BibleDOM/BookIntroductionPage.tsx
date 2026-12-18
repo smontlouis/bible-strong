@@ -1,7 +1,7 @@
 import { styled } from 'goober'
 import { LayoutGroup } from 'motion/react'
 import { timelineDateParts } from '@bible-strong/resource-domain/timeline-dates'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import {
   getOutlineRanges,
@@ -77,6 +77,48 @@ const usePressFeedback = (pageRef: React.RefObject<HTMLElement | null>, ready: b
     // A page of the reading mode spread scrolls on its own, not the document.
     onScrollCapture: release,
   }
+}
+
+/** Where the reader stood in a book's introduction on the reading mode spread, by book. */
+const keptPlaces = new Map<number, { scrolls: number[]; open: boolean[] }>()
+
+/**
+ * Keeps the reader's place in the spread's pages, and the questions they opened, while the
+ * introduction goes and comes back: a page turn given up shows the next chapter for an instant and
+ * mounts the introduction again.
+ */
+const useKeptPlace = (
+  pageRef: React.RefObject<HTMLElement | null>,
+  book: number,
+  enabled: boolean
+) => {
+  useLayoutEffect(() => {
+    const page = pageRef.current
+    if (!enabled || !page) return
+    const pages = () => [...page.children] as HTMLElement[]
+    const details = () => [...page.querySelectorAll('details')]
+    const kept = keptPlaces.get(book)
+    if (kept) {
+      details().forEach((element, index) => {
+        element.open = kept.open[index] ?? false
+      })
+      pages().forEach((element, index) => {
+        element.scrollTop = kept.scrolls[index] ?? 0
+      })
+    }
+    const keep = () =>
+      keptPlaces.set(book, {
+        scrolls: pages().map(element => element.scrollTop),
+        open: details().map(element => element.open),
+      })
+    page.addEventListener('scroll', keep, { capture: true, passive: true })
+    page.addEventListener('toggle', keep, { capture: true })
+    return () => {
+      page.removeEventListener('scroll', keep, { capture: true })
+      page.removeEventListener('toggle', keep, { capture: true })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book, enabled])
 }
 
 /** The two pages of reading mode, on either side of the fold (from the reader's book geometry). */
@@ -1577,6 +1619,7 @@ export default function BookIntroductionPage({
   const whenRef = useRef<HTMLDetailsElement | null>(null)
   const timelineRef = useRef<HTMLElement | null>(null)
   const pressFeedback = usePressFeedback(pageRef, view.status === 'ready')
+  useKeptPlace(pageRef, view.book, Boolean(spread) && view.status === 'ready')
   // « Commencer » always opens the first chapter of the book, out of the introduction.
   const start = () => void send({ kind: 'open-chapter', chapter: 1 })
 
