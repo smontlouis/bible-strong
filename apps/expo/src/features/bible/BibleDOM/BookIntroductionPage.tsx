@@ -1318,7 +1318,7 @@ function Reflection({
     <>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         {view.askStrobi && (
-          <StrobiAvatar animation="idle" size={26} face="happy" lookAt={null} still />
+          <StrobiAvatar animation="idle" size={26} face="neutral" lookAt={[-0.9, 0.8]} still />
         )}
         <Label $color={colors.link} $size={scaleFontSize(12, settings.fontSizeScale)}>
           {view.labels.reflection}
