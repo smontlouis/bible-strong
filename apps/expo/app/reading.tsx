@@ -6,6 +6,7 @@ import { WorkspaceReaderHost } from '~features/app-switcher/WorkspaceReader'
 import BookPageCurl from '~features/bible/BookPageCurl'
 import ReadingModeToolbar from '~features/bible/ReadingModeToolbar'
 import { useBookPageCurl } from '~features/bible/useBookPageCurl'
+import { useReadingModeAvailable } from '~helpers/useBookPose'
 import {
   readingControlsShownAtom,
   readingModeAtom,
@@ -27,7 +28,11 @@ export default function ReadingRoute() {
   const setReadingScreenOpen = useSetAtom(readingScreenOpenAtom)
   const setControlsShown = useSetAtom(readingControlsShownAtom)
   const bookPageCurl = useBookPageCurl()
+  // Reading mode is not offered here (the web, Android, a screen too small): its URL opened
+  // directly goes back to the workspace.
+  const available = useReadingModeAvailable()
   useEffect(() => {
+    if (!available) return
     setControlsShown(false)
     setReadingMode(true)
     setReadingScreenOpen(true)
@@ -36,8 +41,8 @@ export default function ReadingRoute() {
       setReadingMode(false)
       setControlsShown(false)
     }
-  }, [setReadingMode, setReadingScreenOpen, setControlsShown])
-  if (tab?.type !== 'bible') return <Redirect href="/" />
+  }, [available, setReadingMode, setReadingScreenOpen, setControlsShown])
+  if (!available || tab?.type !== 'bible') return <Redirect href="/" />
   return (
     <View style={{ flex: 1 }}>
       <ReadingModeToolbar />
