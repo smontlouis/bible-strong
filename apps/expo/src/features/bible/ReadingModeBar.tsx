@@ -124,15 +124,14 @@ export default function ReadingModeBar({ top, onExit }: { top: number; onExit: (
           <MenuView
             actions={actions}
             accessibilityLabel={t('accessibility.options')}
+            style={round}
             onPressAction={({ nativeEvent }) => {
               if (nativeEvent.event === 'listen') requestListen(n => n + 1)
               else if (nativeEvent.event === 'bookmark') requestBookmark(n => n + 1)
               else if (nativeEvent.event === 'zen') dispatch(setReadingModeSettings({ zen: !zen }))
             }}
           >
-            <View style={round}>
-              <FeatherIcon name="more-horizontal" size={18} />
-            </View>
+            <FeatherIcon name="more-horizontal" size={18} />
           </MenuView>
         )}
       </AnimatedBox>
