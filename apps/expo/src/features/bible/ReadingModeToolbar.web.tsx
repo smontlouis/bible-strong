@@ -1,6 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { Pressable } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import { getDefaultStore } from 'jotai/vanilla'
-import { useSetAtom } from 'jotai/react'
+import { useAtomValue, useSetAtom } from 'jotai/react'
+import { FeatherIcon } from '~common/ui/Icon'
 import { readingModeAtom } from '~state/readingMode'
 import { activeTabIndexAtom, tabsAtomsAtom } from '~state/tabs'
 import { bookPageTurnAtom, bookRightToLeftAtom } from './bookPageTurn'
@@ -12,29 +15,97 @@ const BAR_TOP = 12
 const WHEEL_THRESHOLD = 24
 const WHEEL_COOLDOWN_MS = 450
 
+/** The arrows' strips on the window's sides, in the pages' outer margins, and their room above
+ * and below (the bar, the bottom capsule). */
+const ARROW_STRIP_WIDTH = 56
+const ARROW_STRIP_INSET = 72
+
 /** The element a key typed goes to, when it is not the page's: a field, an editor. */
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
 
+const activeTabId = () => {
+  const store = getDefaultStore()
+  const tabAtom = store.get(tabsAtomsAtom)[store.get(activeTabIndexAtom)]
+  return tabAtom ? store.get(tabAtom).id : undefined
+}
+const turn = (direction: 'next' | 'previous') => {
+  const tabId = activeTabId()
+  if (tabId) getDefaultStore().set(bookPageTurnAtom, { tabId, direction, id: Date.now() })
+}
+
+/** A pointer that hovers: a mouse or a trackpad, not a finger. */
+const useHoverPointer = () => {
+  const [hover, setHover] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches
+  )
+  useEffect(() => {
+    const query = window.matchMedia('(hover: hover)')
+    const update = () => setHover(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return hover
+}
+
+/**
+ * An arrow in the pages' outer margin, as in Apple Books on the Mac: it shows while the pointer is
+ * over its strip, and a click turns the page (past the chapter's last, to the next chapter).
+ */
+const PageArrow = ({ side }: { side: 'left' | 'right' }) => {
+  const { t } = useTranslation()
+  const tabId = activeTabId()
+  const rightToLeft = useAtomValue(bookRightToLeftAtom)[tabId ?? ''] ?? false
+  // Hebrew's next page lies on the left.
+  const direction = (side === 'right') !== rightToLeft ? 'next' : 'previous'
+  return (
+    <Pressable
+      testID={`reading-mode-arrow-${side}`}
+      accessibilityRole="button"
+      accessibilityLabel={t(
+        direction === 'next' ? 'bible.readingMode.nextPage' : 'bible.readingMode.previousPage'
+      )}
+      onPress={() => turn(direction)}
+      style={{
+        position: 'absolute',
+        top: ARROW_STRIP_INSET,
+        bottom: ARROW_STRIP_INSET,
+        [side]: 0,
+        width: ARROW_STRIP_WIDTH,
+        alignItems: 'center',
+        justifyContent: 'center',
+        cursor: 'pointer',
+      }}
+    >
+      {({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => (
+        <FeatherIcon
+          name={side === 'left' ? 'chevron-left' : 'chevron-right'}
+          size={30}
+          color="default"
+          style={
+            {
+              opacity: pressed ? 0.9 : hovered ? 0.55 : 0,
+              transitionProperty: 'opacity',
+              transitionDuration: '150ms',
+            } as object
+          }
+        />
+      )}
+    </Pressable>
+  )
+}
+
 /**
  * Reading mode's buttons on the web, which has no route for it: its bar floats over the reader
  * (WorkspaceLayout). The arrow keys, Page Up/Down, Space, the wheel and the trackpad turn the
- * pages, and Escape leaves.
+ * pages, and so do the arrows in the side margins, and Escape leaves.
  */
 export default function ReadingModeToolbar() {
   const setReadingMode = useSetAtom(readingModeAtom)
+  const hoverPointer = useHoverPointer()
 
   useEffect(() => {
-    const activeTabId = () => {
-      const store = getDefaultStore()
-      const tabAtom = store.get(tabsAtomsAtom)[store.get(activeTabIndexAtom)]
-      return tabAtom ? store.get(tabAtom).id : undefined
-    }
-    const turn = (direction: 'next' | 'previous') => {
-      const tabId = activeTabId()
-      if (tabId) getDefaultStore().set(bookPageTurnAtom, { tabId, direction, id: Date.now() })
-    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || isTyping(event.target)) return
       if (event.metaKey || event.ctrlKey || event.altKey) return
@@ -79,5 +150,11 @@ export default function ReadingModeToolbar() {
     }
   }, [setReadingMode])
 
-  return <ReadingModeBar top={BAR_TOP} onExit={() => setReadingMode(false)} />
+  return (
+    <>
+      {hoverPointer && <PageArrow side="left" />}
+      {hoverPointer && <PageArrow side="right" />}
+      <ReadingModeBar top={BAR_TOP} onExit={() => setReadingMode(false)} />
+    </>
+  )
 }

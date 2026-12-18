@@ -321,6 +321,8 @@
   "bible.readingMode.zenVerseNumbers": "Numéros de verset",
   "bible.readingMode.settings": "Réglages de lecture",
   "bible.readingMode.layout": "Mise en page",
+  "bible.readingMode.nextPage": "Page suivante",
+  "bible.readingMode.previousPage": "Page précédente",
   "bible.readingMode.turnFailed": "Cette page n’a pas pu s’ouvrir. Vérifiez votre connexion.",
   "bible.bookNextChapter.heading": "Chapitre suivant",
   "bible.bookNextChapter.headingBook": "Livre suivant",
