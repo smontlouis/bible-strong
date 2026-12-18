@@ -3,7 +3,8 @@ import { Pressable, useWindowDimensions } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { getDefaultStore } from 'jotai/vanilla'
 import { useAtomValue, useSetAtom } from 'jotai/react'
-import { FeatherIcon } from '~common/ui/Icon'
+import Svg, { Path } from 'react-native-svg'
+import { useTheme } from '~themes/ThemeProvider'
 import { readingControlsShownAtom, readingModeAtom } from '~state/readingMode'
 import { getBookGeometry, pagesFor } from './BibleDOM/bookPages'
 import { activeTabIndexAtom, tabsAtomsAtom } from '~state/tabs'
@@ -18,6 +19,9 @@ const WHEEL_COOLDOWN_MS = 450
 
 /** The arrows' room above and below (the bar, the bottom capsule). */
 const ARROW_STRIP_INSET = 72
+/** The chevron's size, as Apple Books draws it on the Mac. */
+const ARROW_WIDTH = 12
+const ARROW_HEIGHT = 30
 
 /** The element a key typed goes to, when it is not the page's: a field, an editor. */
 const isTyping = (target: EventTarget | null) =>
@@ -64,6 +68,7 @@ const PageArrow = ({
   shown: boolean
 }) => {
   const { t } = useTranslation()
+  const { colors } = useTheme()
   const tabId = activeTabId()
   const rightToLeft = useAtomValue(bookRightToLeftAtom)[tabId ?? ''] ?? false
   // Hebrew's next page lies on the left.
@@ -90,10 +95,11 @@ const PageArrow = ({
       }}
     >
       {({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => (
-        <FeatherIcon
-          name={side === 'left' ? 'chevron-left' : 'chevron-right'}
-          size={30}
-          color="default"
+        // Tall and thin, as Books draws it.
+        <Svg
+          width={ARROW_WIDTH}
+          height={ARROW_HEIGHT}
+          viewBox={`0 0 ${ARROW_WIDTH} ${ARROW_HEIGHT}`}
           style={
             {
               opacity: !shown ? 0 : pressed ? 1 : hovered ? 0.8 : 0.45,
@@ -101,7 +107,20 @@ const PageArrow = ({
               transitionDuration: '150ms',
             } as object
           }
-        />
+        >
+          <Path
+            d={
+              side === 'left'
+                ? `M ${ARROW_WIDTH - 1} 1 L 1 ${ARROW_HEIGHT / 2} L ${ARROW_WIDTH - 1} ${ARROW_HEIGHT - 1}`
+                : `M 1 1 L ${ARROW_WIDTH - 1} ${ARROW_HEIGHT / 2} L 1 ${ARROW_HEIGHT - 1}`
+            }
+            stroke={colors.default}
+            strokeWidth={1.75}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        </Svg>
       )}
     </Pressable>
   )
