@@ -1,7 +1,9 @@
 import { atom, useAtomValue, useSetAtom } from 'jotai'
-import { useEffect } from 'react'
-import { StyleSheet } from 'react-native'
+import { useEffect, useState } from 'react'
+import { StyleSheet, View } from 'react-native'
 import { Portal, PortalHost } from 'react-native-teleport'
+import { AnimatedBox } from '~common/ui/Box'
+import { useTheme } from '~themes/ThemeProvider'
 import CachedTabScreens from './CachedTabScreens'
 import { TabContextProvider } from './context/TabContext'
 
@@ -15,6 +17,11 @@ const mountedReaderHostsAtom = atom<Partial<Record<WorkspaceReaderLayout, boolea
 
 const fill = StyleSheet.flatten([StyleSheet.absoluteFill, { pointerEvents: 'box-none' as const }])
 const parked = StyleSheet.flatten([fill, { opacity: 0, pointerEvents: 'none' as const }])
+
+/** How long the reader's web page takes to lay itself out again in reading mode's host, or back. */
+const READING_RELAYOUT_MS = 150
+/** Its fade back in, once laid out. */
+const READING_FADE_IN_MS = 200
 
 /**
  * The Tab screens, mounted once for both layouts of the workspace.
@@ -33,12 +40,51 @@ export function WorkspaceReader({ layout }: { layout: WorkspaceReaderLayout }) {
   const mountedHosts = useAtomValue(mountedReaderHostsAtom)
   // Without its host, the content stays here, out of sight, until the host mounts.
   const hasHost = layout === 'wide' || mountedHosts[layout] === true
+  const theme = useTheme()
+
+  // Moved into reading mode's screen or back, the page shows its former layout at its new place for
+  // a few frames: it leaves at once and comes back in a fade, over a ground of the page's colour.
+  const placeKey = hasHost ? layout : 'parked'
+  const [settledPlaceKey, setSettledPlaceKey] = useState(placeKey)
+  const [fadingIn, setFadingIn] = useState(false)
+  const relayingOut = settledPlaceKey !== placeKey && placeKey === 'reading'
+  useEffect(() => {
+    if (settledPlaceKey === placeKey) return
+    if (!relayingOut) {
+      setSettledPlaceKey(placeKey)
+      return
+    }
+    const timer = setTimeout(() => {
+      setSettledPlaceKey(placeKey)
+      setFadingIn(true)
+    }, READING_RELAYOUT_MS)
+    return () => clearTimeout(timer)
+  }, [placeKey, settledPlaceKey, relayingOut])
+  useEffect(() => {
+    if (!fadingIn) return
+    const timer = setTimeout(() => setFadingIn(false), READING_FADE_IN_MS)
+    return () => clearTimeout(timer)
+  }, [fadingIn])
 
   return (
     <Portal hostName={hostName(layout)} style={hasHost ? fill : parked}>
-      <TabContextProvider>
-        <CachedTabScreens />
-      </TabContextProvider>
+      {(relayingOut || fadingIn) && (
+        <View style={[fill, { backgroundColor: theme.colors.reverse, pointerEvents: 'none' }]} />
+      )}
+      <AnimatedBox
+        style={[
+          fill,
+          {
+            opacity: relayingOut ? 0 : 1,
+            transitionProperty: 'opacity',
+            transitionDuration: fadingIn ? READING_FADE_IN_MS : 0,
+          },
+        ]}
+      >
+        <TabContextProvider>
+          <CachedTabScreens />
+        </TabContextProvider>
+      </AnimatedBox>
     </Portal>
   )
 }

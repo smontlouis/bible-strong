@@ -185,20 +185,26 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const contentLeft = sidebarBesideContent ? sidebarWidth : inset ? WORKSPACE_FRAME_GAP : 0
   // The reader is a web page: resized, it shows its former layout at its new place for a frame or
   // two before laying itself out again. It stays hidden that long when the sidebar or the panel
-  // change its width (2026-12-18).
+  // change its width (2026-12-18). Leaving reading mode, the window has resized it before this
+  // runs: hiding it then would only blink a page already laid out.
   const readerFrameKey = `${contentLeft}:${panel.open ? panel.reservedWidth : 0}`
-  const [settledReaderFrameKey, setSettledReaderFrameKey] = useState(readerFrameKey)
-  const readerRelayingOut = Platform.OS !== 'web' && settledReaderFrameKey !== readerFrameKey
+  const [settledReaderFrame, setSettledReaderFrame] = useState({ key: readerFrameKey, bookPose })
+  const leavingBookPose = settledReaderFrame.bookPose && !bookPose
+  const readerRelayingOut =
+    Platform.OS !== 'web' && settledReaderFrame.key !== readerFrameKey && !leavingBookPose
+  useEffect(() => {
+    if (leavingBookPose) setSettledReaderFrame({ key: readerFrameKey, bookPose })
+  }, [leavingBookPose, readerFrameKey, bookPose])
   // It leaves at once and comes back in a fade, over a ground of the page's own colour.
   const [readerFadingIn, setReaderFadingIn] = useState(false)
   useEffect(() => {
     if (!readerRelayingOut) return
     const timer = setTimeout(() => {
-      setSettledReaderFrameKey(readerFrameKey)
+      setSettledReaderFrame({ key: readerFrameKey, bookPose })
       setReaderFadingIn(true)
     }, READER_RELAYOUT_MS)
     return () => clearTimeout(timer)
-  }, [readerRelayingOut, readerFrameKey])
+  }, [readerRelayingOut, readerFrameKey, bookPose])
   useEffect(() => {
     if (!readerFadingIn) return
     const timer = setTimeout(() => setReaderFadingIn(false), READER_FADE_IN_MS)
