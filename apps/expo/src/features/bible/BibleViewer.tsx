@@ -20,8 +20,8 @@ import Box, {
   useLeftInsetToClear,
   useRightInsetToClear,
 } from '~common/ui/Box'
-import { useBookPose } from '~helpers/useBookPose'
-import ReadingModeControls from './ReadingModeControls'
+import { useReaderBookPose } from '~helpers/useBookPose'
+import ReadingModeToolbar from './ReadingModeToolbar'
 import ReadingModeSettingsSheet from './ReadingModeSettingsSheet'
 import { toReadingModeReaderSettings } from './readingModeSettings'
 import Text from '~common/ui/Text'
@@ -378,7 +378,7 @@ const BibleViewer = ({
     },
   } = bible
   // Reading mode: the pages alone on screen, turned by swiping; a tap shows their buttons.
-  const readingMode = useBookPose() && !isFormSheet
+  const readingMode = useReaderBookPose() && !isFormSheet
   const storedReadingModeSettings = useSelector(
     (state: RootState) => state.user.bible.settings.readingMode
   )
@@ -2180,7 +2180,7 @@ const BibleViewer = ({
           </FooterInSheetProvider>
         )}
         {readingMode && (
-          <ReadingModeControls
+          <ReadingModeToolbar
             shown={readingControlsShown}
             zen={zen}
             onOpenSettings={() => {

@@ -1,6 +1,6 @@
 import type { JourneyCelebrationView } from './JourneyCelebration'
 import { useTopBarArea } from '~helpers/useTopBarArea'
-import { useBookPose } from '~helpers/useBookPose'
+import { useReaderBookPose } from '~helpers/useBookPose'
 import {
   bookCurlRequests,
   bookPageTurnAtom,
@@ -708,7 +708,7 @@ export const BibleDOMWrapper = ({
   const TOP_INSET = isFormSheet ? 0 : topBar.top
   // Held like a book, the page reads two pages at a time, one on each side of the fold, which runs
   // down the window's middle.
-  const bookMode = useBookPose() && !isFormSheet
+  const bookMode = useReaderBookPose() && !isFormSheet
   const bookPageCurl = useBookPageCurl()
   const bookPageTurn = useAtomValue(bookPageTurnAtom)
   // The audio player floats over the fold, 12 pt above the home bar (WorkspaceLayout).

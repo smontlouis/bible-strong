@@ -1,0 +1,57 @@
+import { Stack, useRouter } from 'expo-router'
+import { useTranslation } from 'react-i18next'
+import { useDispatch } from 'react-redux'
+import { setReadingModeSettings } from '~redux/modules/user'
+
+/**
+ * Reading mode's buttons in the native header of its screen, shown with the status bar at a tap
+ * on the page: the cross on the left, zen and the page's settings on the right. iOS places them
+ * itself: across the top on an iPad, in the status bar's column on an iPhone Duo held open.
+ */
+export default function ReadingModeToolbar({
+  shown,
+  zen,
+  onOpenSettings,
+}: {
+  shown: boolean
+  zen: boolean
+  onOpenSettings: () => void
+}) {
+  const { t } = useTranslation()
+  const router = useRouter()
+  const dispatch = useDispatch()
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          headerTransparent: true,
+          headerBackVisible: false,
+          title: '',
+        }}
+      />
+      <Stack.Toolbar placement="left">
+        <Stack.Toolbar.Button
+          hidden={!shown}
+          icon="xmark"
+          accessibilityLabel={t('bible.readingMode.exit')}
+          onPress={() => router.back()}
+        />
+      </Stack.Toolbar>
+      <Stack.Toolbar placement="right">
+        <Stack.Toolbar.Button
+          hidden={!shown}
+          icon={zen ? 'eye.slash.fill' : 'eye.slash'}
+          accessibilityLabel={t('bible.readingMode.zen')}
+          onPress={() => dispatch(setReadingModeSettings({ zen: !zen }))}
+        />
+        <Stack.Toolbar.Button
+          hidden={!shown}
+          icon="textformat.size"
+          accessibilityLabel={t('bible.readingMode.settings')}
+          onPress={onOpenSettings}
+        />
+      </Stack.Toolbar>
+    </>
+  )
+}

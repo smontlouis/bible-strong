@@ -17,7 +17,7 @@ jest.mock('~helpers/atomWithAsyncStorage', () => {
   return (_key: string, initialValue: unknown) => createAtom(initialValue)
 })
 
-jest.mock('~helpers/useBookPose', () => ({ useBookPose: () => false }))
+jest.mock('~helpers/useBookPose', () => ({ useBookPose: () => false, useReaderBookPose: () => false }))
 jest.mock('~helpers/bibleCoverage', () => ({
   getNextAvailableChapterLocation: () => ({}),
   getPreviousAvailableChapterLocation: () => ({}),

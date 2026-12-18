@@ -1,5 +1,5 @@
 import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
-import { useBookPose } from '~helpers/useBookPose'
+import { useReaderBookPose } from '~helpers/useBookPose'
 import { bookCurlRequests, bookPageTurnAtom } from '../bookPageTurn'
 import { PrimitiveAtom } from 'jotai/vanilla'
 import { Book } from '~assets/bible_versions/books-desc'
@@ -66,7 +66,7 @@ const BibleFooter = ({
   useAtomValue(bibleAudioCatalogAtom)
   const getIsCurrentTab = useIsCurrentTab()
   const isCurrentTab = getIsCurrentTab(bibleAtom)
-  const bookPose = useBookPose()
+  const bookPose = useReaderBookPose()
   const setBookPageTurn = useSetAtom(bookPageTurnAtom)
 
   if (isInTab && !isCurrentTab) {

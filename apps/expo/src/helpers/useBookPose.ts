@@ -1,5 +1,5 @@
 import { useAtom, useAtomValue } from 'jotai/react'
-import { useEffect, useRef } from 'react'
+import { createContext, useContext, useEffect, useRef } from 'react'
 import { useHinge, type HingeStatus } from 'expo-hinge'
 import { Platform, useWindowDimensions } from 'react-native'
 import { readingModeAtom } from '~state/readingMode'
@@ -69,4 +69,16 @@ export const useReadingModeFollowsTheScreen = () => {
   useEffect(() => {
     if (on && !available) setOn(false)
   }, [on, available, setOn])
+}
+
+/** Set by reading mode's screen (app/reading.tsx): the reader inside it is the one held like a book. */
+export const ReadingScreenContext = createContext(false)
+
+/**
+ * Whether this reader turns pages like a book: only the one on reading mode's screen, so the
+ * workspace's reader left behind it keeps its usual page.
+ */
+export const useReaderBookPose = () => {
+  const onReadingScreen = useContext(ReadingScreenContext)
+  return useBookPose() && onReadingScreen
 }

@@ -1,9 +1,8 @@
 import { MenuView, type MenuAction } from '~common/ui/MenuView'
 import { useRef, type ComponentProps } from 'react'
-import { useSetAtom } from 'jotai/react'
+import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useReadingModeAvailable } from '~helpers/useBookPose'
-import { readingModeAtom } from '~state/readingMode'
 import ContextualSheet from '~common/ContextualPanel/ContextualSheet'
 import { SheetHeader, type SheetRef } from '~common/sheet'
 import InlineCommentarySettings, {
@@ -36,7 +35,7 @@ export default function BibleOptionsMenu({
   const action = useInlineCommentaryMenuAction()
   const manage = () => manageSheet.current?.present()
   const readingModeAvailable = useReadingModeAvailable()
-  const setReadingMode = useSetAtom(readingModeAtom)
+  const router = useRouter()
   const readingModeAction: MenuAction = {
     id: 'reading-mode',
     title: t('bible.readingMode.enter'),
@@ -54,7 +53,7 @@ export default function BibleOptionsMenu({
         actions={menuActions}
         onPressAction={event => {
           if (event.nativeEvent.event === action.id) inlineSheet.current?.present()
-          else if (event.nativeEvent.event === readingModeAction.id) setReadingMode(true)
+          else if (event.nativeEvent.event === readingModeAction.id) router.push('/reading')
           else onPressAction?.(event)
         }}
       />

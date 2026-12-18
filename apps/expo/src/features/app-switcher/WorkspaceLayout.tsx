@@ -143,6 +143,14 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // In reading mode the page takes the whole screen: the sidebar folds away, its button too.
   useReadingModeFollowsTheScreen()
   const bookPose = useBookPose()
+  // Reading mode is a screen of the stack (app/reading.tsx): folding an iPhone Duo like a book
+  // opens it, unfolding it or turning to a screen too small for it closes it.
+  const readingRouteOpen = pathname === '/reading'
+  useEffect(() => {
+    if (bookPose && !readingRouteOpen) router.push('/reading')
+    else if (!bookPose && readingRouteOpen && router.canGoBack()) router.back()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookPose])
   // Reading mode turns its pages under the finger (iOS).
   const bookPageCurl = useBookPageCurl() && bookPose
   // Reading mode shows the pages alone, without the status bar; a tap brings it back with the

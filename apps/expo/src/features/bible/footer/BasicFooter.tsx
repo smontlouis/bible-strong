@@ -12,7 +12,7 @@ import { isFooterAudioEnabled } from '~redux/modules/user'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBibleOverlayOpenAtom } from 'src/state/app'
 import { floatingMiniPlayerHeightAtom } from '~features/app-switcher/utils/floatingMiniPlayer'
-import { useBookPose } from '~helpers/useBookPose'
+import { useReaderBookPose } from '~helpers/useBookPose'
 import { useFooterFullScreen } from './footerFullScreen'
 import {
   CHAPTER_NAV_ICON_SIZE,
@@ -68,7 +68,7 @@ const BasicFooter = ({
   // left, and the footer row rises above it rather than slide under it. Held like a book, the
   // player sits in the middle, over the fold, in place of play and music; the arrows stay down.
   const floatingPlayerHeight = useAtomValue(floatingMiniPlayerHeightAtom)
-  const bookPose = useBookPose()
+  const bookPose = useReaderBookPose()
   const showAudio = audioSetting && !hidesAudio && !(bookPose && floatingPlayerHeight > 0)
   const bottomOffset =
     10 + bottomBarHeight + (isWide && Platform.OS !== 'web' && !bookPose ? floatingPlayerHeight : 0)
