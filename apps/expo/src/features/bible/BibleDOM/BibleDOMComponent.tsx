@@ -316,8 +316,6 @@ type Props = Pick<
   bookControlsShown?: boolean
   /** The colour of the chapter's bookmark, a ribbon over the pages (reading mode). */
   bookBookmarkColor?: string
-  /** The verse the audio is on, while it plays this chapter: the pages turn with it (reading mode). */
-  bookAudioVerse?: number
 }
 
 const extractParallelVersionTitles = (parallelVerses: ParallelVerse[], currentVersion: string) => {
@@ -804,7 +802,6 @@ const LoadedBibleContent = ({
   bookTurnsNatively = false,
   bookControlsShown = false,
   bookBookmarkColor,
-  bookAudioVerse,
 }: Props) => {
   // Ref for highlight layer
   const containerRef = useRef<HTMLDivElement>(null)
@@ -850,21 +847,6 @@ const LoadedBibleContent = ({
   })
   // The application turns these pages under the finger: it must know when they are pages.
   const turnsChapterPages = Boolean(bookPages.containerStyle)
-  // The pages turn with the audio, forward only and within the chapter: past the last page the
-  // audio changes chapter itself, and the tab follows it. A jump ahead (the player's slider) shows
-  // its page at once.
-  const followAudio = useEffectEvent((verse: number) => {
-    if (!turnsChapterPages || bookIntroduction) return
-    const target = bookPages.spreadOfVerse(verse)
-    const { spread } = bookPages
-    if (target === undefined || target <= spread) return
-    if (target > spread + 1) return bookPages.showSpread(target)
-    if (bookTurnsNatively) sendPageSignal({ kind: 'book-turn', direction: 'next' })
-    else bookPages.turnPage('next')
-  })
-  useEffect(() => {
-    if (bookAudioVerse !== undefined) followAudio(bookAudioVerse)
-  }, [bookAudioVerse])
   useEffect(() => {
     if (!bookMode) return
     sendPageSignal({ kind: 'book-paging', paging: turnsChapterPages, rightToLeft: bookRightToLeft })
