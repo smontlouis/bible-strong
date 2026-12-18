@@ -306,12 +306,6 @@ const BibleViewer = ({
 }: BibleViewerProps) => {
   const rightInset = useRightInsetToClear()
   const leftInset = useLeftInsetToClear()
-  // TEMPORARY duo audit — never commit
-  useEffect(() => {
-    const id = Math.random().toString(36).slice(2, 6)
-    console.log('[duo-audit] BibleViewer mount', id, { isInTab, isFormSheet })
-    return () => console.log('[duo-audit] BibleViewer unmount', id)
-  }, [])
   const { t } = useTranslation()
   const confirmDeletion = useConfirmDialog()
   const pushRouteOnce = usePushRouteOnce()
