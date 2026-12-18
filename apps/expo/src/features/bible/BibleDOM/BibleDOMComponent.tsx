@@ -1712,6 +1712,8 @@ const LoadedBibleContent = ({
           $primaryColor={settings.colors[settings.theme].primary}
           $backgroundColor={settings.colors[settings.theme].reverse}
           $animationDelay={rect.type === 'annotation' ? getAnimationDelay(rect.id) : 0}
+          // « Texte seul »: the highlights stay, faded, so that the text comes first
+          style={settings.readingPage?.zen ? { filter: 'opacity(0.3)' } : undefined}
         />
       ))}
       <SelectionHandles

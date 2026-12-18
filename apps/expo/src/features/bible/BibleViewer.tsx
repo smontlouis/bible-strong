@@ -1895,7 +1895,8 @@ const BibleViewer = ({
     isFormSheet,
     isReaderInFront: isScreenFocused && isViewerOnScreen && isReaderNotCovered,
     error,
-    // Zen: the text alone, its highlights kept. Nothing is changed, only left off the page.
+    // Zen (« Texte seul »): the text alone, with its highlights faded and Strobi's introduction
+    // kept. Nothing is changed, only left off the page.
     ...(zen && {
       notedVerses: {},
       allNotes: {},
@@ -1909,7 +1910,6 @@ const BibleViewer = ({
       inlineCommentaries: undefined,
       chapterEntities: [],
       chapterNewCards: {},
-      chapterIntroduction: undefined,
     }),
   } satisfies Parameters<typeof BibleDOMWrapper>[0]
 
