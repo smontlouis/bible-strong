@@ -77,7 +77,9 @@ function Introduction({ settings: { colors, theme }, label }: RootStyles & { lab
       <StrobiPill
         label={label}
         accessibilityLabel={chapterOpening.introductionLabel}
-        face="happy"
+        face="neutral"
+        // It looks up to the left, at the chapter it introduces
+        lookAt={[-0.9, 0.8]}
         background={colors[theme].lightGrey}
         color={colors[theme].default}
         onClick={() => void send({ kind: 'open-chapter-intro' })}
