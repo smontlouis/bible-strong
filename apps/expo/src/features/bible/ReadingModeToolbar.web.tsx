@@ -54,8 +54,8 @@ const useHoverPointer = () => {
 
 /**
  * An arrow in the page's outer margin, beside the text, as in Apple Books on the Mac. It shows
- * and goes with the bar and the status bar, and a click turns the page (past the chapter's last,
- * to the next chapter).
+ * with the bar and the status bar, and whenever the pointer is over its margin; a click there
+ * turns the page (past the chapter's last, to the next chapter).
  */
 const PageArrow = ({
   side,
@@ -80,8 +80,6 @@ const PageArrow = ({
       accessibilityLabel={t(
         direction === 'next' ? 'bible.readingMode.nextPage' : 'bible.readingMode.previousPage'
       )}
-      // Hidden, a click in the margin goes to the page under it.
-      pointerEvents={shown ? 'auto' : 'none'}
       onPress={() => turn(direction)}
       style={{
         position: 'absolute',
@@ -102,7 +100,7 @@ const PageArrow = ({
           viewBox={`0 0 ${ARROW_WIDTH} ${ARROW_HEIGHT}`}
           style={
             {
-              opacity: !shown ? 0 : pressed ? 1 : hovered ? 0.8 : 0.45,
+              opacity: pressed ? 1 : hovered ? 0.8 : shown ? 0.45 : 0,
               transitionProperty: 'opacity',
               transitionDuration: '150ms',
             } as object
