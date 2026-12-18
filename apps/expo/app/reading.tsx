@@ -5,6 +5,7 @@ import { View } from 'react-native'
 import { WorkspaceReaderHost } from '~features/app-switcher/WorkspaceReader'
 import BookPageCurl from '~features/bible/BookPageCurl'
 import ReadingModeToolbar from '~features/bible/ReadingModeToolbar'
+import ReadingPassageCapsule from '~features/bible/ReadingPassageCapsule'
 import { useBookPageCurl } from '~features/bible/useBookPageCurl'
 import { useReadingModeAvailable } from '~helpers/useBookPose'
 import {
@@ -49,6 +50,7 @@ export default function ReadingRoute() {
       <WorkspaceReaderHost layout="reading" />
       {/* Over the pages, so their outer margins take the finger first. */}
       {bookPageCurl && <BookPageCurl enabled />}
+      <ReadingPassageCapsule />
     </View>
   )
 }

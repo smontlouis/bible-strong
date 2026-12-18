@@ -7,30 +7,21 @@ import {
   readingControlsShownAtom,
   readingSettingsRequestAtom,
   readingTextModeAtom,
-  readingTextModeRequestAtom,
-  readingPassageAtom,
-  readingSelectorRequestAtom,
   readingBookmarkAtom,
   readingBookmarkRequestAtom,
   readingListenAtom,
   readingListenRequestAtom,
 } from '~state/readingMode'
-import { Platform, PlatformColor, Pressable, Text, View } from 'react-native'
-import { useTheme } from '~themes/ThemeProvider'
 import { setReadingModeSettings } from '~redux/modules/user'
 
 /**
  * Reading mode's buttons in the native header of its screen, shown with the status bar at a tap
- * on the page: on the left the cross, and the book and chapter, the version and the Strong display
- * (« S », for a Bible that has it) in one capsule; on the right listening, the chapter's
- * bookmark, zen and the page's settings. iOS
+ * on the page: on the left the cross; on the right listening, the chapter's bookmark, zen and the
+ * page's settings. The book and chapter, the version and the Strong display float at the bottom
+ * (ReadingPassageCapsule). iOS
  * places them itself: across the top on an iPad, in the status bar's column on an iPhone Duo
  * held open.
  */
-// The system's colours on the bar's glass, as its own buttons use them
-const labelColor = Platform.OS === 'ios' ? PlatformColor('label') : '#000'
-const separatorColor = Platform.OS === 'ios' ? PlatformColor('separator') : '#0002'
-
 export default function ReadingModeToolbar() {
   const { t } = useTranslation()
   const router = useRouter()
@@ -39,10 +30,6 @@ export default function ReadingModeToolbar() {
   const requestSettings = useSetAtom(readingSettingsRequestAtom)
   const zen = useSelector((state: RootState) => Boolean(state.user.bible.settings.readingMode?.zen))
   const textMode = useAtomValue(readingTextModeAtom)
-  const requestTextMode = useSetAtom(readingTextModeRequestAtom)
-  const passage = useAtomValue(readingPassageAtom)
-  const requestSelector = useSetAtom(readingSelectorRequestAtom)
-  const theme = useTheme()
   const bookmark = useAtomValue(readingBookmarkAtom)
   const requestBookmark = useSetAtom(readingBookmarkRequestAtom)
   const listen = useAtomValue(readingListenAtom)
@@ -66,67 +53,6 @@ export default function ReadingModeToolbar() {
           accessibilityLabel={t('bible.readingMode.exit')}
           onPress={() => router.back()}
         />
-        {/* The passage, the version and the Strong display share one capsule, as in the
-            reader's header: a custom view, since iOS gives each titled button its own. */}
-        <Stack.Toolbar.View hidden={!shown || !passage}>
-          <View
-            style={{ flexDirection: 'row', alignItems: 'center', height: 36, paddingHorizontal: 4 }}
-          >
-            <Pressable
-              style={{ paddingHorizontal: 10, height: 36, justifyContent: 'center' }}
-              accessibilityRole="button"
-              accessibilityLabel={t('accessibility.chooseBookAndChapter', {
-                reference: passage?.reference ?? '',
-              })}
-              onPress={() => requestSelector({ kind: 'book', id: Date.now() })}
-            >
-              <Text style={{ color: labelColor, fontSize: 15, fontWeight: '700' }}>
-                {passage?.reference ?? ''}
-              </Text>
-            </Pressable>
-            <View style={{ width: 1, height: 16, backgroundColor: separatorColor }} />
-            <Pressable
-              style={{ paddingHorizontal: 10, height: 36, justifyContent: 'center' }}
-              accessibilityRole="button"
-              accessibilityLabel={t('accessibility.chooseVersion', {
-                version: passage?.version ?? '',
-              })}
-              onPress={() => requestSelector({ kind: 'version', id: Date.now() })}
-            >
-              <Text style={{ color: labelColor, fontSize: 15, fontWeight: '700' }}>
-                {passage?.version ?? ''}
-              </Text>
-            </Pressable>
-            {textMode && (
-              <>
-                <View style={{ width: 1, height: 16, backgroundColor: separatorColor }} />
-                <Pressable
-                  style={{ paddingHorizontal: 10, height: 36, justifyContent: 'center' }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: textMode.active }}
-                  accessibilityLabel={
-                    textMode.kind === 'interlinear'
-                      ? t('Options du texte original')
-                      : t('Choisir l’affichage de la Bible Strong')
-                  }
-                  onPress={() => requestTextMode(n => n + 1)}
-                >
-                  {/* The Strong mark of the reader's header, in a serif face */}
-                  <Text
-                    style={{
-                      color: textMode.active ? theme.colors.primary : labelColor,
-                      fontSize: 17,
-                      fontWeight: '700',
-                      fontFamily: Platform.OS === 'android' ? 'serif' : 'Georgia',
-                    }}
-                  >
-                    S
-                  </Text>
-                </Pressable>
-              </>
-            )}
-          </View>
-        </Stack.Toolbar.View>
       </Stack.Toolbar>
       <Stack.Toolbar placement="right">
         {/* Plays the chapter, or opens the player on it once it is the one heard. */}
