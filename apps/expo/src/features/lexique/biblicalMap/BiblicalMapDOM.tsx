@@ -44,7 +44,9 @@ export default function BiblicalMapDOM({
       renderGround={unit => <BiblicalMapGround unit={unit} />}
       onOpenPlace={onOpenPlace}
       style={{
-        position: 'fixed',
+        // In the app's web view the map fills the view. On the web, where it renders inline
+        // within the page, it fills its frame (a panel beside the reader), not the window.
+        position: process.env.EXPO_OS === 'web' ? 'absolute' : 'fixed',
         inset: 0,
         fontFamily: PULP_DISPLAY_STACK,
       }}
