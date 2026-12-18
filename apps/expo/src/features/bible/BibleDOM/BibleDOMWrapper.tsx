@@ -759,7 +759,8 @@ export const BibleDOMWrapper = ({
   // In reading mode the status bar comes and goes with the buttons (WorkspaceLayout), and the safe
   // area with it. The pages keep its room free all the time (readingModeRoomAtom), so it floats over
   // their margin: they neither move nor break into pages anew at each tap. At the top, the header
-  // row of the pages sits beside it; the text starts below it.
+  // row of the pages sits beside it; the text starts below it. At the sides no room is kept, as in
+  // Books: the status bar's column (an iPhone Duo held open) shows only at a tap, over the text.
   const readingRoom = useAtomValue(readingModeRoomAtom)
   const readingControlsShown = useAtomValue(readingControlsShownAtom)
   // The chapter's bookmark, as a ribbon over the pages, and the verse the audio is on, which turns
@@ -775,7 +776,6 @@ export const BibleDOMWrapper = ({
     verses: stableVerses,
   })
   const bookTopInset = Math.max(0, readingRoom.top - BOOK_HEADER_ROOM)
-  const bookSideRoom = { left: readingRoom.left, right: readingRoom.right }
   const headerHeight =
     (isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT) +
     getPassageContextHeaderHeight(focusVerses, annotationMode, inPlan)
@@ -929,7 +929,6 @@ export const BibleDOMWrapper = ({
           bookCreaseX={bookMode ? bookCreaseX : undefined}
           bookFooterRoom={bookMode ? bookFooterRoom : undefined}
           bookTopInset={bookMode ? bookTopInset : undefined}
-          bookSideRoom={bookMode ? bookSideRoom : undefined}
           bookTurnsNatively={bookMode && bookPageCurl}
           bookControlsShown={bookMode && readingControlsShown}
           bookBookmarkColor={bookMode ? readingBookmark.color : undefined}
