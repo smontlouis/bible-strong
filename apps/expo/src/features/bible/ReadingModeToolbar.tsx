@@ -16,8 +16,8 @@ import { setReadingModeSettings } from '~redux/modules/user'
 
 /**
  * Reading mode's buttons in the native header of its screen, shown with the status bar at a tap
- * on the page: on the left the cross; on the right listening, the chapter's bookmark, zen and the
- * page's settings. The book and chapter, the version and the Strong display float at the bottom
+ * on the page: on the left the cross; on the right the page's settings, and under « … » listening,
+ * the chapter's bookmark and zen. The book and chapter, the version and the Strong display float at the bottom
  * (ReadingPassageCapsule). iOS
  * places them itself: across the top on an iPad, in the status bar's column on an iPhone Duo
  * held open.
@@ -55,34 +55,43 @@ export default function ReadingModeToolbar() {
         />
       </Stack.Toolbar>
       <Stack.Toolbar placement="right">
-        {/* Plays the chapter, or opens the player on it once it is the one heard. */}
-        <Stack.Toolbar.Button
-          hidden={!shown || !listen.available}
-          icon={listen.playing ? 'waveform' : 'play.fill'}
-          accessibilityLabel={t(
-            listen.playing ? 'bible.readingMode.player' : 'bible.readingMode.listen'
-          )}
-          onPress={() => requestListen(n => n + 1)}
-        />
-        <Stack.Toolbar.Button
-          hidden={!shown || !bookmark.available}
-          icon={bookmark.color ? 'bookmark.fill' : 'bookmark'}
-          accessibilityLabel={t('bible.readingMode.bookmark')}
-          onPress={() => requestBookmark(n => n + 1)}
-        />
-        {/* An interlinear is already the text alone. */}
-        <Stack.Toolbar.Button
-          hidden={!shown || Boolean(textMode?.interlinear)}
-          icon={zen ? 'doc.plaintext.fill' : 'doc.plaintext'}
-          accessibilityLabel={t('bible.readingMode.zen')}
-          onPress={() => dispatch(setReadingModeSettings({ zen: !zen }))}
-        />
         <Stack.Toolbar.Button
           hidden={!shown}
           icon="textformat.size"
           accessibilityLabel={t('bible.readingMode.settings')}
           onPress={() => requestSettings(n => n + 1)}
         />
+        {/* The rest under « … »: listening, the chapter's bookmark and zen. */}
+        <Stack.Toolbar.Menu
+          hidden={!shown}
+          icon="ellipsis"
+          accessibilityLabel={t('accessibility.options')}
+        >
+          {/* Plays the chapter, or opens the player on it once it is the one heard. */}
+          <Stack.Toolbar.MenuAction
+            hidden={!listen.available}
+            icon={listen.playing ? 'waveform' : 'play.fill'}
+            onPress={() => requestListen(n => n + 1)}
+          >
+            {t(listen.playing ? 'bible.readingMode.player' : 'bible.readingMode.listen')}
+          </Stack.Toolbar.MenuAction>
+          <Stack.Toolbar.MenuAction
+            hidden={!bookmark.available}
+            icon={bookmark.color ? 'bookmark.fill' : 'bookmark'}
+            onPress={() => requestBookmark(n => n + 1)}
+          >
+            {t('bible.readingMode.bookmark')}
+          </Stack.Toolbar.MenuAction>
+          {/* An interlinear is already the text alone. */}
+          <Stack.Toolbar.MenuAction
+            hidden={Boolean(textMode?.interlinear)}
+            icon="doc.plaintext"
+            isOn={zen}
+            onPress={() => dispatch(setReadingModeSettings({ zen: !zen }))}
+          >
+            {t('bible.readingMode.zen')}
+          </Stack.Toolbar.MenuAction>
+        </Stack.Toolbar.Menu>
       </Stack.Toolbar>
     </>
   )
