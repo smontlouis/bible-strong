@@ -317,7 +317,7 @@
   "bible.readingMode.player": "Ouvrir le lecteur audio",
   "bible.readingMode.bookmark": "Marque-page du chapitre",
   "bible.readingMode.zen": "Texte seul",
-  "bible.readingMode.zenDescription": "Sans étiquettes, notes, commentaires, images, personnages ni cartes.",
+  "bible.readingMode.zenDescription": "Sans étiquettes, notes, commentaires ni images dans le texte.",
   "bible.readingMode.zenVerseNumbers": "Numéros de verset",
   "bible.readingMode.settings": "Réglages de lecture",
   "bible.readingMode.layout": "Mise en page",

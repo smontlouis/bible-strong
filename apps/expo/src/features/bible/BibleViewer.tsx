@@ -2058,7 +2058,8 @@ const BibleViewer = ({
     isReaderInFront: isScreenFocused && isViewerOnScreen && isReaderNotCovered,
     error,
     // Zen (« Texte seul »): the text alone, with its highlights faded and Strobi's introduction
-    // kept. Nothing is changed, only left off the page.
+    // kept. Nothing is changed, only left off the page. What follows the chapter's last verse (its
+    // people, places and videos) stays: it never interrupts the text.
     ...(zen && {
       notedVerses: {},
       allNotes: {},
@@ -2068,10 +2069,8 @@ const BibleViewer = ({
       studyRelations: {},
       taggedVersesInChapter: {},
       versesWithNonHighlightTags: {},
-      passageMedia: EMPTY_PASSAGE_MEDIA,
+      passageMedia: { ...passageMedia, introduction: [], afterVerses: {} },
       inlineCommentaries: undefined,
-      chapterEntities: [],
-      chapterNewCards: {},
       // The highlights stay (faded), without their tags; the other versions' marks go too
       highlightedVerses: withoutTags(viewerPersonalData.highlightedVerses),
       wordAnnotations: Object.fromEntries(

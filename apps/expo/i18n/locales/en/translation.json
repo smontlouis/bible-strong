@@ -312,7 +312,7 @@
   "bible.readingMode.player": "Open the audio player",
   "bible.readingMode.bookmark": "Chapter bookmark",
   "bible.readingMode.zen": "Text only",
-  "bible.readingMode.zenDescription": "No tags, notes, commentaries, pictures, characters or maps.",
+  "bible.readingMode.zenDescription": "No tags, notes, commentaries or pictures in the text.",
   "bible.readingMode.zenVerseNumbers": "Verse numbers",
   "bible.readingMode.settings": "Reading settings",
   "bible.readingMode.layout": "Layout",
