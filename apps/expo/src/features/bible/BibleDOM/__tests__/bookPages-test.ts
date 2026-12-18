@@ -1,4 +1,4 @@
-import { BOOK_GUTTER, countBookSpreads, getBookGeometry } from '../bookPages'
+import { BOOK_GUTTER, countBookSpreads, getBookGeometry, pagesFor } from '../bookPages'
 
 describe('book pages', () => {
   it('centres the gutter on the fold, even off the page middle', () => {
@@ -78,6 +78,14 @@ describe('book pages', () => {
     expect(open.columnWidth).toBe(475.5 - BOOK_GUTTER / 2 - 48)
     // A wide screen keeps 60 pt at most.
     expect(getBookGeometry(1600, 800, 1).paddingLeft).toBeGreaterThanOrEqual(60)
+  })
+
+  it('lays two pages side by side on a large screen on its side only', () => {
+    expect(pagesFor(951, 700)).toBe(2) // iPhone Duo open flat
+    expect(pagesFor(1180, 820)).toBe(2) // iPad on its side
+    expect(pagesFor(678, 466)).toBe(1) // folded iPhone Duo on its side
+    expect(pagesFor(852, 393)).toBe(1) // iPhone on its side
+    expect(pagesFor(466, 678)).toBe(1) // upright
   })
 
   it('counts one page per spread upright', () => {

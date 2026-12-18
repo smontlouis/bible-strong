@@ -20,6 +20,16 @@ export type BookPageTurn = {
 /** How a turn asked by the application ended: on another spread, or nowhere to go. */
 export type BookPageTurnOutcome = 'turned' | 'refused'
 
+/**
+ * Two pages side by side on a screen turned on its side and large enough (a landscape iPad, an
+ * iPhone Duo open flat); one page otherwise, also on a small screen on its side (an iPhone, a
+ * folded iPhone Duo), where two would hold a few words a line.
+ */
+export const BOOK_TWO_PAGES_MIN_WIDTH = 900
+export const BOOK_TWO_PAGES_MIN_HEIGHT = 600
+export const pagesFor = (width: number, height: number): 1 | 2 =>
+  width > height && width >= BOOK_TWO_PAGES_MIN_WIDTH && height >= BOOK_TWO_PAGES_MIN_HEIGHT ? 2 : 1
+
 /** Gutter between two columns: the fold runs down its middle. */
 export const BOOK_GUTTER = 64
 /**
@@ -315,7 +325,7 @@ export const useBookPages = ({
   )
   // Upright, one page at a time; turned on its side, two (the native page curl reads the same).
   const [pages, setPages] = useState<1 | 2>(() =>
-    typeof window === 'undefined' || window.innerWidth > window.innerHeight ? 2 : 1
+    typeof window === 'undefined' ? 2 : pagesFor(window.innerWidth, window.innerHeight)
   )
   const [spread, setSpread] = useState(0)
   const [spreadCount, setSpreadCount] = useState(1)
@@ -334,7 +344,7 @@ export const useBookPages = ({
     if (!enabled) return
     const update = () => {
       setViewportWidth(window.innerWidth)
-      setPages(window.innerWidth > window.innerHeight ? 2 : 1)
+      setPages(pagesFor(window.innerWidth, window.innerHeight))
     }
     window.addEventListener('resize', update)
     // The page can change width without a resize event reaching it (a sidebar folding away as

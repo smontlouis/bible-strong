@@ -19,16 +19,6 @@ export const isBookPose = ({
   height: number
 }) => hingeStatus === 'partiallyOpen' && width > height
 
-/**
- * A window that reads like a book: upright, one page at a time (an iPhone, an iPad held upright);
- * on its side, two pages when it is large enough (a landscape iPad, an iPhone Duo open flat). An
- * iPhone on its side is too short: a page would hold a few lines.
- */
-export const READING_MODE_MIN_WIDTH = 900
-export const READING_MODE_MIN_HEIGHT = 600
-export const fitsReadingMode = ({ width, height }: { width: number; height: number }) =>
-  height >= width || (width >= READING_MODE_MIN_WIDTH && height >= READING_MODE_MIN_HEIGHT)
-
 /** Every platform: iOS's WebKit, Android's WebView and the web lay the pages out alike. */
 const READING_MODE_PLATFORM = true
 
@@ -45,7 +35,8 @@ export const useReadingModeAvailable = () => {
   // The web's reader fills the window from the wide workspace only (WorkspaceLayout): a phone's
   // browser keeps the usual page.
   const webRoom = Platform.OS !== 'web' || isResponsiveWorkspace(dimensions)
-  return folded || (READING_MODE_PLATFORM && webRoom && fitsReadingMode(dimensions))
+  // Any window, upright or on its side: a small one shows one page at a time (bookPages.ts).
+  return folded || (READING_MODE_PLATFORM && webRoom)
 }
 
 /** Whether the reader is in reading mode: the Bible turns pages like a book, alone on screen. */
@@ -56,7 +47,7 @@ export const useBookPose = () => {
 
 /**
  * Mounted once: folding an iPhone Duo half open enters reading mode and unfolding it leaves; a
- * screen that no longer fits it (turned upright, a narrower window) leaves it too.
+ * web window that no longer fits it (narrower than the workspace) leaves it too.
  */
 export const useReadingModeFollowsTheScreen = () => {
   const [on, setOn] = useAtom(readingModeAtom)

@@ -24,6 +24,7 @@ import {
   bookReaderFrames,
   bookRightToLeftAtom,
 } from './bookPageTurn'
+import { pagesFor } from './BibleDOM/bookPages'
 import { CurlBook, type CurlBookHost, type TurnOutcome } from './pageCurl/curlBook'
 import { drawCurlMesh, drawFlatPage, drawTouch, type ReaderCapture } from './pageCurl/drawCurl'
 import type { Rgba } from './pageCurl/vendor/geometry/mesh'
@@ -130,7 +131,12 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
       width: frame.width,
       height: frame.height,
     }
-    book.current.setLayout(frame.width, frame.height, PixelRatio.get(), frame.width > frame.height)
+    book.current.setLayout(
+      frame.width,
+      frame.height,
+      PixelRatio.get(),
+      pagesFor(frame.width, frame.height) == 2
+    )
   }
 
   // Measured again before each turn, but never under one (a new layout ends it).
