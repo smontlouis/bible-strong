@@ -139,6 +139,23 @@ describe('CurlBook, the page not there yet', () => {
     expect(host.turnReader).toHaveBeenCalledTimes(1)
   })
 
+  it('let go to turn, keeps the slant of the finger until it lands', async () => {
+    const { book, last, answer } = setup()
+    book.dragStart([760, 560], [750, 560], 0)
+    await settle()
+    // Up and left
+    book.dragMove([500, 200])
+    await settle()
+    const held = last()!
+    book.dragEnd([500, 200], 0)
+    answer('turned')
+    await settle(48)
+    const turning = last()!
+    // Still slanted as the finger left it, partway through the turn
+    expect(turning.time).toBeGreaterThan(held.time)
+    expect(Math.abs(turning.angle - Math.PI)).toBeGreaterThan(Math.abs(held.angle - Math.PI) * 0.8)
+  })
+
   it('a finger barely moved and let go turns nothing', async () => {
     const { book, host, answer } = setup()
     book.dragStart([760, 300], [750, 300], 0)

@@ -382,12 +382,16 @@ export class CurlBook<C> {
         continue
       }
       if (session.complete === true) session.model[key] = Math.fround(end)
+      // Let go to turn, the page keeps the slant the finger gave it and lies square only as it
+      // lands: it goes on the way the finger went (up and left, say), not straight across.
       const timing =
         key !== 'angle'
           ? Easing.inOut
-          : session.state.kind < Kind.DragBack
-            ? Easing.curlOut
-            : Easing.curlIn
+          : session.complete === true && !session.animated
+            ? Easing.curlIn
+            : session.state.kind < Kind.DragBack
+              ? Easing.curlOut
+              : Easing.curlIn
       // Under the finger the tween follows the model as it moves; a turn goes to its end.
       session.tweens[key] = new Tween(
         Math.fround(shown?.[key] ?? start),
@@ -432,7 +436,8 @@ export class CurlBook<C> {
     for (const key of KEYS) {
       const [start, end] = this.#driver.range(session.state, key)
       const value = Math.fround(complete ? end : start)
-      const timing = key === 'angle' ? Easing.ease : Easing.inOut
+      // Turning, the slant holds until the page lands (#lift).
+      const timing = key !== 'angle' ? Easing.inOut : complete ? Easing.curlIn : Easing.ease
       session.tweens[key] = new Tween(p[key], value, this.#options.dragDuration, timing, t)
       session.model[key] = value
     }
