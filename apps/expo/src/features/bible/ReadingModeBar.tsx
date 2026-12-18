@@ -10,10 +10,14 @@ import {
   readingSettingsRequestAtom,
   readingTextModeAtom,
   readingTextModeRequestAtom,
+  readingBookmarkAtom,
+  readingBookmarkRequestAtom,
+  readingListenAtom,
+  readingListenRequestAtom,
 } from '~state/readingMode'
 import { useTheme } from '~themes/ThemeProvider'
 import { setReadingModeSettings } from '~redux/modules/user'
-import { FeatherIcon } from '~common/ui/Icon'
+import { FeatherIcon, IonIcon } from '~common/ui/Icon'
 import { floatingShadow, radii } from '~common/ui/surfaces'
 import { AnimatedBox } from '~common/ui/Box'
 import { READING_MODE_BAR_HEIGHT } from './readingModeBarRoom'
@@ -23,8 +27,8 @@ const BAR_HEIGHT = READING_MODE_BAR_HEIGHT
 /**
  * Reading mode's buttons where no native header carries them (the web, Android): floating over
  * the pages and shown at a tap on them, as on iOS. On the left the cross, and the book and
- * chapter, the version and the Strong display in one capsule; on the right zen and the page's
- * settings.
+ * chapter, the version and the Strong display in one capsule; on the right listening, the
+ * chapter's bookmark, zen and the page's settings.
  */
 export default function ReadingModeBar({ top, onExit }: { top: number; onExit: () => void }) {
   const { t } = useTranslation()
@@ -37,6 +41,10 @@ export default function ReadingModeBar({ top, onExit }: { top: number; onExit: (
   const requestTextMode = useSetAtom(readingTextModeRequestAtom)
   const passage = useAtomValue(readingPassageAtom)
   const requestSelector = useSetAtom(readingSelectorRequestAtom)
+  const bookmark = useAtomValue(readingBookmarkAtom)
+  const requestBookmark = useSetAtom(readingBookmarkRequestAtom)
+  const listen = useAtomValue(readingListenAtom)
+  const requestListen = useSetAtom(readingListenRequestAtom)
 
   const capsule = {
     flexDirection: 'row' as const,
@@ -138,6 +146,38 @@ export default function ReadingModeBar({ top, onExit }: { top: number; onExit: (
       </AnimatedBox>
       <View style={{ flex: 1 }} pointerEvents="none" />
       <AnimatedBox style={[group, fade]}>
+        {/* Plays the chapter, or opens the player on it once it is the one heard. */}
+        {listen.available && (
+          <Pressable
+            style={round}
+            accessibilityRole="button"
+            accessibilityLabel={t(
+              listen.playing ? 'bible.readingMode.player' : 'bible.readingMode.listen'
+            )}
+            onPress={() => requestListen(n => n + 1)}
+          >
+            <FeatherIcon
+              name={listen.playing ? 'volume-2' : 'play'}
+              size={18}
+              color={listen.playing ? 'primary' : undefined}
+            />
+          </Pressable>
+        )}
+        {bookmark.available && (
+          <Pressable
+            style={round}
+            accessibilityRole="button"
+            accessibilityState={{ selected: Boolean(bookmark.color) }}
+            accessibilityLabel={t('bible.readingMode.bookmark')}
+            onPress={() => requestBookmark(n => n + 1)}
+          >
+            <IonIcon
+              name={bookmark.color ? 'bookmark' : 'bookmark-outline'}
+              size={18}
+              color={bookmark.color}
+            />
+          </Pressable>
+        )}
         {/* An interlinear is already the text alone. */}
         {!textMode?.interlinear && (
           <Pressable

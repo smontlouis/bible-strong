@@ -9,7 +9,15 @@ import { bibleVersification, lastVerseOfChapter } from '@bible-strong/resource-d
 import { loadReaderChapterEntities } from '~features/resources/resourceNumbering'
 import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import * as Sentry from '@sentry/react-native'
-import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Platform, useWindowDimensions, type LayoutChangeEvent } from 'react-native'
 import { useIsFocused, usePathname } from 'expo-router'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
@@ -68,7 +76,12 @@ import {
   readingTextModeRequestAtom,
   readingPassageAtom,
   readingSelectorRequestAtom,
+  readingBookmarkAtom,
+  readingBookmarkRequestAtom,
+  readingListenAtom,
+  readingListenRequestAtom,
 } from '~state/readingMode'
+import { useListenToShownPassage } from './footer/useListenToShownPassage'
 import { useBookAndVersionSelector } from './BookSelectorSheet/BookSelectorSheetProvider'
 import { useBookIntroductionsAvailable } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { getReadingBookName } from '~helpers/readingLanguage'
@@ -155,7 +168,10 @@ import {
   selectNotes,
   selectRelationCountsByEndpointIdentity,
 } from '~redux/selectors/bible'
-import { makeSelectBookmarksInChapter } from '~redux/selectors/bookmarks'
+import {
+  makeSelectBookmarkForChapter,
+  makeSelectBookmarksInChapter,
+} from '~redux/selectors/bookmarks'
 import {
   selectDefaultStrongBibleVersionId,
   selectIsLogged,
@@ -653,6 +669,56 @@ const BibleViewer = ({
   // Interlinear presentations hold no personal Bible data, column by column (ADR-0030).
   const viewerColumns = [{ version, strongMode, interlinearMode }, ...parallelColumns]
   const hidePersonalBibleData = shouldHideBibleViewerPersonalData(viewerColumns)
+  // Reading mode's bookmark button: the chapter's bookmark, opened in its sheet here. A Book
+  // introduction is no chapter and takes none (ADR-0121).
+  const chapterBookmarkModalRef = useRef<SheetRef>(null)
+  const selectBookmarkForChapter = useMemo(makeSelectBookmarkForChapter, [])
+  const chapterBookmark = useSelector((state: RootState) =>
+    selectBookmarkForChapter(state, book.Numero, chapter)
+  )
+  const setReadingBookmark = useSetAtom(readingBookmarkAtom)
+  const readingBookmarkAvailable = !isIntroduction && !hidePersonalBibleData
+  const readingBookmarkColor = readingBookmarkAvailable ? chapterBookmark?.color : undefined
+  useEffect(() => {
+    if (!readingMode) return
+    setReadingBookmark({ available: readingBookmarkAvailable, color: readingBookmarkColor })
+    return () => setReadingBookmark({ available: false })
+  }, [readingMode, readingBookmarkAvailable, readingBookmarkColor, setReadingBookmark])
+  const [readingBookmarkRequest, setReadingBookmarkRequest] = useAtom(readingBookmarkRequestAtom)
+  useEffect(() => {
+    if (!readingMode || readingBookmarkRequest === 0) return
+    // Answered once: a reader mounted later must not open the sheet again
+    setReadingBookmarkRequest(0)
+    if (!readingBookmarkAvailable) return
+    setReadingControlsShown(false)
+    chapterBookmarkModalRef.current?.present()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readingBookmarkRequest])
+  // Reading mode's listen button: the footer's play button, which reading mode leaves off.
+  const listen = useListenToShownPassage({
+    bibleAtom,
+    book,
+    chapter,
+    version,
+    isInTab: !!isInTab,
+    opensPlayer: false,
+  })
+  const setReadingListen = useSetAtom(readingListenAtom)
+  const readingListenPlaying = listen.isPlaying || listen.isLoading
+  useEffect(() => {
+    if (!readingMode) return
+    setReadingListen({ available: !isIntroduction, playing: readingListenPlaying })
+    return () => setReadingListen({ available: false, playing: false })
+  }, [readingMode, isIntroduction, readingListenPlaying, setReadingListen])
+  const [readingListenRequest, setReadingListenRequest] = useAtom(readingListenRequestAtom)
+  useEffect(() => {
+    if (!readingMode || readingListenRequest === 0) return
+    setReadingListenRequest(0)
+    if (isIntroduction) return
+    setReadingControlsShown(false)
+    listen.onPlay()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readingListenRequest])
   const interlinearReadingVersions = getInterlinearReadingVersions(viewerColumns)
   // A Book introduction keeps chapter 1's text ready for « Commencer », and nothing more: what
   // the chapter shows around its text (Strong spans, characters, commentaries, red words,
@@ -2322,6 +2388,15 @@ const BibleViewer = ({
           onSelectFormat={handleSelectFormat}
           reference={pendingVerseData?.verseData.title || selectedVersesReference}
         />
+        {readingMode && (
+          <BookmarkModal
+            sheetRef={chapterBookmarkModalRef}
+            book={book.Numero}
+            chapter={chapter}
+            version={version}
+            existingBookmark={chapterBookmark}
+          />
+        )}
         <BookmarkModal
           sheetRef={bookmarkModalRef}
           onClose={() => {

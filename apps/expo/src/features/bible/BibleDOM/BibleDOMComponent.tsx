@@ -82,6 +82,8 @@ import { useBookPages, type BookPageTurn, type BookSideRoom } from './bookPages'
 import { READING_MODE_EDGE_MARGINS } from '../readingModeSettings'
 import BookNextChapterCard, { type BookNextChapter } from './BookNextChapterCard'
 import BookPageMarks from './BookPageMarks'
+import BookPositionSlider from './BookPositionSlider'
+import BookChapterFinish from './BookChapterFinish'
 import BookPositionKeeper from './BookPositionKeeper'
 import {
   addDOMScrollListener,
@@ -312,6 +314,10 @@ type Props = Pick<
   bookTurnsNatively?: boolean
   /** Reading mode's controls show: the pages left in the chapter take the last title's place. */
   bookControlsShown?: boolean
+  /** The colour of the chapter's bookmark, a ribbon over the pages (reading mode). */
+  bookBookmarkColor?: string
+  /** The verse the audio is on, while it plays this chapter: the pages turn with it (reading mode). */
+  bookAudioVerse?: number
 }
 
 const extractParallelVersionTitles = (parallelVerses: ParallelVerse[], currentVersion: string) => {
@@ -797,6 +803,8 @@ const LoadedBibleContent = ({
   bookNextChapter,
   bookTurnsNatively = false,
   bookControlsShown = false,
+  bookBookmarkColor,
+  bookAudioVerse,
 }: Props) => {
   // Ref for highlight layer
   const containerRef = useRef<HTMLDivElement>(null)
@@ -842,6 +850,21 @@ const LoadedBibleContent = ({
   })
   // The application turns these pages under the finger: it must know when they are pages.
   const turnsChapterPages = Boolean(bookPages.containerStyle)
+  // The pages turn with the audio, forward only and within the chapter: past the last page the
+  // audio changes chapter itself, and the tab follows it. A jump ahead (the player's slider) shows
+  // its page at once.
+  const followAudio = useEffectEvent((verse: number) => {
+    if (!turnsChapterPages || bookIntroduction) return
+    const target = bookPages.spreadOfVerse(verse)
+    const { spread } = bookPages
+    if (target === undefined || target <= spread) return
+    if (target > spread + 1) return bookPages.showSpread(target)
+    if (bookTurnsNatively) sendPageSignal({ kind: 'book-turn', direction: 'next' })
+    else bookPages.turnPage('next')
+  })
+  useEffect(() => {
+    if (bookAudioVerse !== undefined) followAudio(bookAudioVerse)
+  }, [bookAudioVerse])
   useEffect(() => {
     if (!bookMode) return
     sendPageSignal({ kind: 'book-paging', paging: turnsChapterPages, rightToLeft: bookRightToLeft })
@@ -857,8 +880,18 @@ const LoadedBibleContent = ({
   const toggleReadingControls = () => {
     void sendReaderIntent({ kind: 'toggle-reading-controls' })
   }
+  // A page shown from the position slider keeps the controls, the slider with them.
+  const slidToSpread = useRef(false)
+  const showSpreadFromSlider = (to: number) => {
+    slidToSpread.current = true
+    bookPages.showSpread(to)
+  }
   const onPageTurned = useEffectEvent(() => {
     closeStrongSheet()
+    if (slidToSpread.current) {
+      slidToSpread.current = false
+      return
+    }
     if (turnsChapterPages) void sendReaderIntent({ kind: 'hide-reading-controls' })
   })
   useEffect(() => {
@@ -1946,6 +1979,16 @@ const LoadedBibleContent = ({
                 isActive={trackReading}
                 isDisabled={isContextFocused || Boolean(focusVerses?.length) || !!isSelectionMode}
               />
+              <BookChapterFinish
+                isActive={
+                  trackReading && turnsChapterPages && !bookIntroduction && !isSelectionMode
+                }
+                verses={verses}
+                book={book.Numero}
+                chapter={chapter}
+                spread={bookPages.spread}
+                spreadCount={bookPages.spreadCount}
+              />
               <BookPositionKeeper
                 bookMode={Boolean(bookPages.containerStyle)}
                 contentKey={bookContentKey}
@@ -2132,6 +2175,7 @@ const LoadedBibleContent = ({
             topInset={bookPages.topInset}
             rightToLeft={bookRightToLeft}
             controlsShown={bookControlsShown}
+            bookmarkColor={bookBookmarkColor}
             pagesLeft={count =>
               count == 0
                 ? translations.bookPagesLeft.none
@@ -2145,6 +2189,19 @@ const LoadedBibleContent = ({
                 ? translations.chapterOpening.psalm
                 : translations.chapterOpening.bookName
             } ${chapter}`}
+          />
+        )}
+        {bookPages.containerStyle && !bookIntroduction && (
+          <BookPositionSlider
+            settings={settings}
+            geometry={bookPages.geometry}
+            spread={bookPages.spread}
+            spreadCount={bookPages.spreadCount}
+            shown={bookControlsShown}
+            bottom={bookFooterRoom ? bookFooterRoom + 4 : 12}
+            rightToLeft={bookRightToLeft}
+            label={translations.bookPosition}
+            onChange={showSpreadFromSlider}
           />
         )}
       </div>

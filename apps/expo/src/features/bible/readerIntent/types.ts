@@ -313,6 +313,8 @@ export type ReaderPageSignal =
       seconds: number
       /** Sent during a long visit: what was counted since the last summary, the visit goes on. */
       checkpoint?: true
+      /** Reading mode: the chapter's last page was read after turning through it (readingMeter). */
+      finished?: true
     }
   /**
    * Reading mode: whether the chapter's text is laid out in pages the application may turn, and

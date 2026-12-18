@@ -486,6 +486,20 @@ export const useBookPages = ({
   }
   const turn = useEffectEvent(turnPage)
 
+  /** The spread a verse starts on, or undefined when it is not on the page. */
+  const spreadOfVerse = (verse: number) => {
+    const element = containerRef.current
+    const target = document.getElementById(`verset-${verse}`)
+    if (!element || !target) return undefined
+    const column = columnOf(target, element, geometry, rightToLeft)
+    return Math.min(spreadCount - 1, Math.max(0, Math.floor(column / geometry.pages)))
+  }
+  /** Shows a spread of the chapter at once (the position slider, the audio jumping ahead). */
+  const showSpread = (to: number) => {
+    opensAtEnd.current = false
+    setSpread(Math.min(spreadCount - 1, Math.max(0, Math.round(to))))
+  }
+
   const turnId = pageTurn?.id
   const lastTurnId = useRef(turnId)
   useEffect(() => {
@@ -505,6 +519,8 @@ export const useBookPages = ({
       geometry,
       turnPage,
       openAtVerse,
+      spreadOfVerse,
+      showSpread,
       topInset,
     }
 
@@ -539,6 +555,8 @@ export const useBookPages = ({
     geometry,
     turnPage,
     openAtVerse,
+    spreadOfVerse,
+    showSpread,
     topInset,
   }
 }

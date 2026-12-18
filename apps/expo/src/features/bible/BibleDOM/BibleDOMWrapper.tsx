@@ -34,7 +34,12 @@ import { AppState, Platform, useWindowDimensions, type ViewStyle } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBibleOverlayOpenAtom, isFullScreenBibleAtom } from 'src/state/app'
 import { isRepairingBibleDatabaseAtom } from '~state/bibleDatabaseRepair'
-import { readingControlsShownAtom, readingModeRoomAtom } from '~state/readingMode'
+import {
+  readingBookmarkAtom,
+  readingControlsShownAtom,
+  readingModeRoomAtom,
+} from '~state/readingMode'
+import { useAudioVerse } from '~features/bible-audio/useAudioVerse'
 import { BOOK_HEADER_ROOM } from './bookPages'
 import {
   appSwitcherModeAtom,
@@ -195,7 +200,11 @@ const decodePageSignal = (value: unknown): ReaderPageSignal | undefined => {
     case 'reading': {
       const visit = decodeChapterVisit(value)
       if (!visit) return undefined
-      return { kind: value.kind, ...visit, ...(value.checkpoint === true && { checkpoint: true }) }
+      return {
+        kind: value.kind,
+        ...visit,
+        ...(value.checkpoint === true && { checkpoint: true }),
+      }
     }
     default:
       return undefined
@@ -572,6 +581,7 @@ export const BibleDOMWrapper = ({
       one: t('bible.readingMode.onePageLeft'),
       other: t('bible.readingMode.pagesLeft', { pages: '%n' }),
     },
+    bookPosition: t('bible.readingMode.position'),
     textLanguages: getTextLanguages([version, ...parallelVerses.map(column => column.id)]),
     // The frame of the text speaks the version's language (the app's for Hebrew, Greek, Latin)
     chapterOpening: {
@@ -749,6 +759,18 @@ export const BibleDOMWrapper = ({
   // row of the pages sits beside it; the text starts below it.
   const readingRoom = useAtomValue(readingModeRoomAtom)
   const readingControlsShown = useAtomValue(readingControlsShownAtom)
+  // The chapter's bookmark, as a ribbon over the pages, and the verse the audio is on, which turns
+  // them (reading mode).
+  const readingBookmark = useAtomValue(readingBookmarkAtom)
+  const bookAudioVerse = useAudioVerse({
+    enabled: bookMode,
+    tabId,
+    version,
+    book: book.Numero,
+    chapter,
+    // The same list every render: a new one would make a new measure, and render again.
+    verses: stableVerses,
+  })
   const bookTopInset = Math.max(0, readingRoom.top - BOOK_HEADER_ROOM)
   const bookSideRoom = { left: readingRoom.left, right: readingRoom.right }
   const headerHeight =
@@ -907,6 +929,8 @@ export const BibleDOMWrapper = ({
           bookSideRoom={bookMode ? bookSideRoom : undefined}
           bookTurnsNatively={bookMode && bookPageCurl}
           bookControlsShown={bookMode && readingControlsShown}
+          bookBookmarkColor={bookMode ? readingBookmark.color : undefined}
+          bookAudioVerse={bookAudioVerse}
           bookNextChapter={
             bookMode && nextChapter
               ? {

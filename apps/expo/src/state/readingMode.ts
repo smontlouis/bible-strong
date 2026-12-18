@@ -51,3 +51,23 @@ export const readingPassageAtom = atom<{ reference: string; version: string } | 
 export const readingSelectorRequestAtom = atom<{ kind: 'book' | 'version'; id: number } | null>(
   null
 )
+
+/**
+ * The chapter bookmark of the reader on reading mode's screen, for its bookmark button: whether the
+ * chapter can take one (a Book introduction cannot), and the colour of the one it has, if any.
+ */
+export type ReadingBookmark = { available: boolean; color?: string }
+export const readingBookmarkAtom = atom<ReadingBookmark>({ available: false })
+
+/** Reading mode's screen asks the reader on it to open its chapter bookmark's sheet. */
+export const readingBookmarkRequestAtom = atom(0)
+
+/**
+ * The audio of the reader on reading mode's screen, for its listen button: whether the chapter can
+ * be heard, and whether it is the one playing now.
+ */
+export type ReadingListen = { available: boolean; playing: boolean }
+export const readingListenAtom = atom<ReadingListen>({ available: false, playing: false })
+
+/** Reading mode's screen asks the reader on it to play its chapter, or to open the player on it. */
+export const readingListenRequestAtom = atom(0)

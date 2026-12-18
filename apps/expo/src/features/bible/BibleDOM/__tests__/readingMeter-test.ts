@@ -1,4 +1,11 @@
-import { countVerseWords, createReadingMeter, IDLE_AFTER_MS } from '../readingMeter'
+import {
+  BOOK_LAST_PAGE_MIN_SECONDS,
+  bookLastSpreadSeconds,
+  countVerseWords,
+  createReadingMeter,
+  IDLE_AFTER_MS,
+  isBookChapterFinished,
+} from '../readingMeter'
 
 describe('countVerseWords', () => {
   it('counts words, not markup or Strong numbers', () => {
@@ -64,5 +71,33 @@ describe('createReadingMeter', () => {
     meter.tick(31000)
     meter.tick(32000)
     expect(meter.takeSummary()).toEqual({ words: 60, covered: [[2, 20]], seconds: 2 })
+  })
+})
+
+describe('isBookChapterFinished', () => {
+  // 600 words on 4 spreads: 150 words a spread, 30 s to read, 10 s make the last one read.
+  const chapter = { chapterWords: 600, spreadCount: 4 }
+
+  it('needs a third of the last spread’s reading time on it', () => {
+    expect(bookLastSpreadSeconds(600, 4)).toBe(10)
+    expect(isBookChapterFinished({ ...chapter, seenSpreads: 4, lastSpreadSeconds: 9 })).toBe(false)
+    expect(isBookChapterFinished({ ...chapter, seenSpreads: 4, lastSpreadSeconds: 10 })).toBe(true)
+  })
+
+  it('does not take a jump to the last spread for a reading', () => {
+    expect(isBookChapterFinished({ ...chapter, seenSpreads: 1, lastSpreadSeconds: 60 })).toBe(false)
+    expect(isBookChapterFinished({ ...chapter, seenSpreads: 2, lastSpreadSeconds: 60 })).toBe(true)
+  })
+
+  it('gives a short last page a few seconds', () => {
+    expect(bookLastSpreadSeconds(20, 1)).toBe(BOOK_LAST_PAGE_MIN_SECONDS)
+    expect(
+      isBookChapterFinished({
+        chapterWords: 20,
+        spreadCount: 1,
+        seenSpreads: 1,
+        lastSpreadSeconds: 4,
+      })
+    ).toBe(true)
   })
 })

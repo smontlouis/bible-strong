@@ -10,6 +10,10 @@ import {
   readingTextModeRequestAtom,
   readingPassageAtom,
   readingSelectorRequestAtom,
+  readingBookmarkAtom,
+  readingBookmarkRequestAtom,
+  readingListenAtom,
+  readingListenRequestAtom,
 } from '~state/readingMode'
 import { Platform, PlatformColor, Pressable, Text, View } from 'react-native'
 import { useTheme } from '~themes/ThemeProvider'
@@ -18,7 +22,8 @@ import { setReadingModeSettings } from '~redux/modules/user'
 /**
  * Reading mode's buttons in the native header of its screen, shown with the status bar at a tap
  * on the page: on the left the cross, and the book and chapter, the version and the Strong display
- * (« S », for a Bible that has it) in one capsule; on the right zen and the page's settings. iOS
+ * (« S », for a Bible that has it) in one capsule; on the right listening, the chapter's
+ * bookmark, zen and the page's settings. iOS
  * places them itself: across the top on an iPad, in the status bar's column on an iPhone Duo
  * held open.
  */
@@ -38,6 +43,10 @@ export default function ReadingModeToolbar() {
   const passage = useAtomValue(readingPassageAtom)
   const requestSelector = useSetAtom(readingSelectorRequestAtom)
   const theme = useTheme()
+  const bookmark = useAtomValue(readingBookmarkAtom)
+  const requestBookmark = useSetAtom(readingBookmarkRequestAtom)
+  const listen = useAtomValue(readingListenAtom)
+  const requestListen = useSetAtom(readingListenRequestAtom)
   return (
     <>
       <Stack.Screen
@@ -120,6 +129,21 @@ export default function ReadingModeToolbar() {
         </Stack.Toolbar.View>
       </Stack.Toolbar>
       <Stack.Toolbar placement="right">
+        {/* Plays the chapter, or opens the player on it once it is the one heard. */}
+        <Stack.Toolbar.Button
+          hidden={!shown || !listen.available}
+          icon={listen.playing ? 'waveform' : 'play.fill'}
+          accessibilityLabel={t(
+            listen.playing ? 'bible.readingMode.player' : 'bible.readingMode.listen'
+          )}
+          onPress={() => requestListen(n => n + 1)}
+        />
+        <Stack.Toolbar.Button
+          hidden={!shown || !bookmark.available}
+          icon={bookmark.color ? 'bookmark.fill' : 'bookmark'}
+          accessibilityLabel={t('bible.readingMode.bookmark')}
+          onPress={() => requestBookmark(n => n + 1)}
+        />
         {/* An interlinear is already the text alone. */}
         <Stack.Toolbar.Button
           hidden={!shown || Boolean(textMode?.interlinear)}
