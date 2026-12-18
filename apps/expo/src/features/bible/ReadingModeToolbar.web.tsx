@@ -11,7 +11,7 @@ import ReadingModeBar from './ReadingModeBar'
 
 /** Where the bar floats, from the window's top (its room: WorkspaceLayout). */
 const BAR_TOP = 12
-/** A wheel's or a trackpad's move that turns a page, and the wait before the next turn. */
+/** A trackpad's sideways move that turns a page, and the wait before the next turn. */
 const WHEEL_THRESHOLD = 24
 const WHEEL_COOLDOWN_MS = 450
 
@@ -98,7 +98,7 @@ const PageArrow = ({ side }: { side: 'left' | 'right' }) => {
 
 /**
  * Reading mode's buttons on the web, which has no route for it: its bar floats over the reader
- * (WorkspaceLayout). The arrow keys, Page Up/Down, Space, the wheel and the trackpad turn the
+ * (WorkspaceLayout). The arrow keys, Page Up/Down, Space and a trackpad's sideways swipe turn the
  * pages, and so do the arrows in the side margins, and Escape leaves.
  */
 export default function ReadingModeToolbar() {
@@ -129,13 +129,14 @@ export default function ReadingModeToolbar() {
       event.preventDefault()
       turn(direction)
     }
-    // A mouse wheel or a trackpad turns them too, one page per gesture.
+    // A trackpad's sideways swipe turns them too, one page per gesture.
     let wheelTurnedAt = 0
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || !(event.target instanceof Element)) return
       if (event.target.closest('[role="dialog"], [aria-modal="true"]')) return
-      const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY)
-      const delta = horizontal ? event.deltaX : event.deltaY
+      // A mouse wheel's vertical turn turns nothing: only a sideways swipe of a trackpad does.
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
+      const delta = event.deltaX
       if (Math.abs(delta) < WHEEL_THRESHOLD) return
       event.preventDefault()
       if (event.timeStamp - wheelTurnedAt < WHEEL_COOLDOWN_MS) return
