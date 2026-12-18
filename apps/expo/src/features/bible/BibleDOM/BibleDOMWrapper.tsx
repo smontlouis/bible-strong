@@ -670,11 +670,15 @@ export const BibleDOMWrapper = ({
         return
       }
       case 'book-page-turn': {
-        getDefaultStore().set(bookPageTurnOutcomeAtom, {
+        const store = getDefaultStore()
+        store.set(bookPageTurnOutcomeAtom, {
           tabId,
           id: signal.id,
           outcome: signal.outcome,
         })
+        // Answered, the turn is done: kept, a page made again later would take it for a new one and
+        // play it on entering reading mode (a chapter forward).
+        if (store.get(bookPageTurnAtom)?.id === signal.id) store.set(bookPageTurnAtom, null)
         return
       }
       case 'mounted': {
