@@ -434,13 +434,14 @@ const BibleViewer = ({
     : settings
   // Reading mode's « S » button changes the Strong or interlinear display, as the header's does.
   // Reading mode reads one version (BibleDOMWrapper): a parallel tab keeps its « S » there.
-  const readingTextModeKind = parallelVersions.length && !readingMode
-    ? null
-    : isInterlinearCapableBibleVersion(version)
-      ? ('interlinear' as const)
-      : isStrongCapableBibleVersion(version)
-        ? ('strong' as const)
-        : null
+  const readingTextModeKind =
+    parallelVersions.length && !readingMode
+      ? null
+      : isInterlinearCapableBibleVersion(version)
+        ? ('interlinear' as const)
+        : isStrongCapableBibleVersion(version)
+          ? ('strong' as const)
+          : null
   const readsInterlinear =
     readingTextModeKind === 'interlinear'
       ? isInterlinearModeEnabled(tabInterlinearMode)
@@ -481,11 +482,11 @@ const BibleViewer = ({
   useEffect(() => {
     if (readingMode && annotationMode.enabled) setReadingControlsShown(false)
   }, [readingMode, annotationMode.enabled, setReadingControlsShown])
-  // The Aa button of reading mode's screen opens the page's settings here.
+  // The Aa button of reading mode's screen opens the page's settings here. The status bar and the
+  // buttons stay: the reader sees the page change under them.
   const readingSettingsRequest = useAtomValue(readingSettingsRequestAtom)
   useEffect(() => {
     if (!readingMode || readingSettingsRequest === 0) return
-    setReadingControlsShown(false)
     readingSettingsSheet.open()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [readingSettingsRequest])
