@@ -390,7 +390,11 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
             into the other layout's host instead of rebuilding it. Its own view sends the touches
             over the host to the reader: it stays under the pages and the compact switcher, so
             their bars and drawers get their touches first. */}
-              {Platform.OS !== 'web' && <WorkspaceReader layout={isWide ? 'wide' : 'compact'} />}
+              {Platform.OS !== 'web' && (
+                <WorkspaceReader
+                  layout={readingRouteOpen ? 'reading' : isWide ? 'wide' : 'compact'}
+                />
+              )}
               <Box
                 testID={panel.showsStudy ? 'workspace-panel-slot' : undefined}
                 dataSet={

@@ -1,6 +1,9 @@
 import { Stack, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { useDispatch } from 'react-redux'
+import { useAtomValue, useSetAtom } from 'jotai/react'
+import { useDispatch, useSelector } from 'react-redux'
+import type { RootState } from '~redux/modules/reducer'
+import { readingControlsShownAtom, readingSettingsRequestAtom } from '~state/readingMode'
 import { setReadingModeSettings } from '~redux/modules/user'
 
 /**
@@ -8,18 +11,13 @@ import { setReadingModeSettings } from '~redux/modules/user'
  * on the page: the cross on the left, zen and the page's settings on the right. iOS places them
  * itself: across the top on an iPad, in the status bar's column on an iPhone Duo held open.
  */
-export default function ReadingModeToolbar({
-  shown,
-  zen,
-  onOpenSettings,
-}: {
-  shown: boolean
-  zen: boolean
-  onOpenSettings: () => void
-}) {
+export default function ReadingModeToolbar() {
   const { t } = useTranslation()
   const router = useRouter()
   const dispatch = useDispatch()
+  const shown = useAtomValue(readingControlsShownAtom)
+  const requestSettings = useSetAtom(readingSettingsRequestAtom)
+  const zen = useSelector((state: RootState) => Boolean(state.user.bible.settings.readingMode?.zen))
   return (
     <>
       <Stack.Screen
@@ -51,7 +49,7 @@ export default function ReadingModeToolbar({
           hidden={!shown}
           icon="textformat.size"
           accessibilityLabel={t('bible.readingMode.settings')}
-          onPress={onOpenSettings}
+          onPress={() => requestSettings(n => n + 1)}
         />
       </Stack.Toolbar>
     </>

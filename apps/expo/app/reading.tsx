@@ -1,37 +1,49 @@
 import { Redirect } from 'expo-router'
 import { useAtomValue, useSetAtom } from 'jotai/react'
-import type { PrimitiveAtom } from 'jotai/vanilla'
-import { useEffect, useState } from 'react'
-import BibleTabScreen from '~features/bible/BibleTabScreen'
+import { useEffect } from 'react'
+import { View } from 'react-native'
+import { WorkspaceReaderHost } from '~features/app-switcher/WorkspaceReader'
 import BookPageCurl from '~features/bible/BookPageCurl'
+import ReadingModeToolbar from '~features/bible/ReadingModeToolbar'
 import { useBookPageCurl } from '~features/bible/useBookPageCurl'
-import { ReadingScreenContext } from '~helpers/useBookPose'
-import { readingModeAtom } from '~state/readingMode'
-import { activeTabIndexAtom, tabsAtomsAtom, type BibleTab } from '~state/tabs'
+import {
+  readingControlsShownAtom,
+  readingModeAtom,
+  readingScreenOpenAtom,
+} from '~state/readingMode'
+import { activeTabIndexAtom, tabsAtomsAtom } from '~state/tabs'
 
 /**
- * Reading mode as a screen of the stack: the active Bible tab, page by page, its buttons in the
- * native header (on an iPhone Duo held open, the status bar's column). Leaving the screen leaves
- * reading mode.
+ * Reading mode as a screen of the stack. The workspace's reader moves here (WorkspaceReader) and
+ * reads its active Bible tab page by page, its buttons in the native header (on an iPhone Duo held
+ * open, the status bar's column). Leaving the screen leaves reading mode, and the reader goes
+ * back to the workspace with its page.
  */
 export default function ReadingRoute() {
   const tabsAtoms = useAtomValue(tabsAtomsAtom)
   const activeTabIndex = useAtomValue(activeTabIndexAtom)
+  const tab = useAtomValue(tabsAtoms[activeTabIndex] ?? tabsAtoms[0])
   const setReadingMode = useSetAtom(readingModeAtom)
+  const setReadingScreenOpen = useSetAtom(readingScreenOpenAtom)
+  const setControlsShown = useSetAtom(readingControlsShownAtom)
   const bookPageCurl = useBookPageCurl()
-  // The tab it opened on, even if the tabs change behind it.
-  const [tabAtom] = useState(() => tabsAtoms[activeTabIndex])
-  const tab = useAtomValue(tabAtom ?? tabsAtoms[0])
   useEffect(() => {
+    setControlsShown(false)
     setReadingMode(true)
-    return () => setReadingMode(false)
-  }, [setReadingMode])
-  if (!tabAtom || tab.type !== 'bible') return <Redirect href="/" />
+    setReadingScreenOpen(true)
+    return () => {
+      setReadingScreenOpen(false)
+      setReadingMode(false)
+      setControlsShown(false)
+    }
+  }, [setReadingMode, setReadingScreenOpen, setControlsShown])
+  if (tab?.type !== 'bible') return <Redirect href="/" />
   return (
-    <ReadingScreenContext value>
-      <BibleTabScreen bibleAtom={tabAtom as PrimitiveAtom<BibleTab>} isInTab={false} />
+    <View style={{ flex: 1 }}>
+      <ReadingModeToolbar />
+      <WorkspaceReaderHost layout="reading" />
       {/* Over the pages, so their outer margins take the finger first. */}
       {bookPageCurl && <BookPageCurl enabled />}
-    </ReadingScreenContext>
+    </View>
   )
 }

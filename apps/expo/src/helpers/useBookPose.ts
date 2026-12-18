@@ -1,8 +1,8 @@
 import { useAtom, useAtomValue } from 'jotai/react'
-import { createContext, useContext, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useHinge, type HingeStatus } from 'expo-hinge'
 import { Platform, useWindowDimensions } from 'react-native'
-import { readingModeAtom } from '~state/readingMode'
+import { readingModeAtom, readingScreenOpenAtom } from '~state/readingMode'
 
 /**
  * A foldable half open and held like a book: the hinge runs down the middle of a landscape
@@ -71,14 +71,11 @@ export const useReadingModeFollowsTheScreen = () => {
   }, [on, available, setOn])
 }
 
-/** Set by reading mode's screen (app/reading.tsx): the reader inside it is the one held like a book. */
-export const ReadingScreenContext = createContext(false)
-
 /**
- * Whether this reader turns pages like a book: only the one on reading mode's screen, so the
- * workspace's reader left behind it keeps its usual page.
+ * Whether this reader turns pages like a book: only the one on reading mode's screen, so another
+ * reader keeps its usual page.
  */
 export const useReaderBookPose = () => {
-  const onReadingScreen = useContext(ReadingScreenContext)
+  const onReadingScreen = useAtomValue(readingScreenOpenAtom)
   return useBookPose() && onReadingScreen
 }

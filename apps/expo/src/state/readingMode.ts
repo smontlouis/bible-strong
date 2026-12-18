@@ -19,3 +19,12 @@ export const readingControlsShownAtom = atom(false)
  */
 export type ReadingModeRoom = { top: number; left: number; right: number }
 export const readingModeRoomAtom = atom<ReadingModeRoom>({ top: 0, left: 0, right: 0 })
+
+/**
+ * Reading mode is on its own screen (app/reading.tsx), holding the workspace's reader: that reader
+ * is the one that reads like a book; the others keep their usual page.
+ */
+export const readingScreenOpenAtom = atom(false)
+
+/** Reading mode's screen asks the reader on it to open the page's settings (the Aa button). */
+export const readingSettingsRequestAtom = atom(0)

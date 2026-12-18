@@ -21,7 +21,6 @@ import Box, {
   useRightInsetToClear,
 } from '~common/ui/Box'
 import { useReaderBookPose } from '~helpers/useBookPose'
-import ReadingModeToolbar from './ReadingModeToolbar'
 import ReadingModeSettingsSheet from './ReadingModeSettingsSheet'
 import { toReadingModeReaderSettings } from './readingModeSettings'
 import Text from '~common/ui/Text'
@@ -38,7 +37,7 @@ import {
   getPlanPassagePosition,
   isInPlanPassage,
 } from './planPassage'
-import { useAtomValue, useSetAtom } from 'jotai/react'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai/react'
 import { PrimitiveAtom } from 'jotai/vanilla'
 import { useTranslation } from 'react-i18next'
 import { getChapterNewCards } from '~features/entity-cards/chapterCards'
@@ -61,7 +60,7 @@ import { useBookIntroductionView } from '~features/bookIntroduction/useBookIntro
 import { useBookIntroductionsBetweenBooks } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { keepsBookOverviewsSmall } from '~features/bookIntroduction/bookIntroductionView'
 import { getAdjacentChapter, isBookIntroduction } from '~state/bibleTabRecipes'
-import { readingControlsShownAtom } from '~state/readingMode'
+import { readingControlsShownAtom, readingSettingsRequestAtom } from '~state/readingMode'
 import { useAssistantAccessible } from '~features/study-assistant/assistantConfig'
 import {
   fetchVerseSheet,
@@ -390,17 +389,21 @@ const BibleViewer = ({
   const zen = Boolean(pageSettings.readingPage?.zen)
   const strongMode = zen ? undefined : tabStrongMode
   const interlinearMode = zen ? ('hidden' as const) : tabInterlinearMode
-  const [readingControlsShown, setReadingControlsShown] = useState(false)
+  // Shared with reading mode's screen, whose native header shows the buttons.
+  const [readingControlsShown, setReadingControlsShown] = useAtom(readingControlsShownAtom)
   const readingSettingsSheet = useSheet()
-  // The buttons start hidden on each visit to reading mode, and leave the page to annotating.
+  // The buttons leave the page to annotating.
   useEffect(() => {
-    if (!readingMode || annotationMode.enabled) setReadingControlsShown(false)
-  }, [readingMode, annotationMode.enabled])
-  // The status bar follows the buttons (WorkspaceLayout); a reader not in reading mode says nothing.
-  const setReadingControlsShownAtom = useSetAtom(readingControlsShownAtom)
+    if (readingMode && annotationMode.enabled) setReadingControlsShown(false)
+  }, [readingMode, annotationMode.enabled, setReadingControlsShown])
+  // The Aa button of reading mode's screen opens the page's settings here.
+  const readingSettingsRequest = useAtomValue(readingSettingsRequestAtom)
   useEffect(() => {
-    if (readingMode) setReadingControlsShownAtom(readingControlsShown)
-  }, [readingMode, readingControlsShown, setReadingControlsShownAtom])
+    if (!readingMode || readingSettingsRequest === 0) return
+    setReadingControlsShown(false)
+    readingSettingsSheet.open()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readingSettingsRequest])
   // Parallel reading: verses are selected in one version, whose text every action uses.
   const selectionVersion = getSelectedVersesVersion(bible.data)
   const contextDisplayMode = getBibleContextDisplayMode(bible.data)
@@ -2178,16 +2181,6 @@ const BibleViewer = ({
               />
             </Box>
           </FooterInSheetProvider>
-        )}
-        {readingMode && (
-          <ReadingModeToolbar
-            shown={readingControlsShown}
-            zen={zen}
-            onOpenSettings={() => {
-              setReadingControlsShown(false)
-              readingSettingsSheet.open()
-            }}
-          />
         )}
         <CreateEntityRelationModal
           ref={createRelationModal.getRef()}
