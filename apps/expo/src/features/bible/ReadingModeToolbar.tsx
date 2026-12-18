@@ -41,7 +41,7 @@ export default function ReadingModeToolbar() {
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.Button
           hidden={!shown}
-          icon={zen ? 'eye.slash.fill' : 'eye.slash'}
+          icon={zen ? 'doc.plaintext.fill' : 'doc.plaintext'}
           accessibilityLabel={t('bible.readingMode.zen')}
           onPress={() => dispatch(setReadingModeSettings({ zen: !zen }))}
         />
