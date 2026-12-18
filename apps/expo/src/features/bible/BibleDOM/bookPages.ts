@@ -21,9 +21,14 @@ export type BookPageTurn = {
 export type BookPageTurnOutcome = 'turned' | 'refused'
 
 /** Gutter between two columns: the fold runs down its middle. */
-export const BOOK_GUTTER = 56
-/** Room between the text and the screen's side, unless the reader chose other margins. */
-const BOOK_EDGE_MARGIN = 24
+export const BOOK_GUTTER = 64
+/**
+ * Room between the text and the screen's side, as Books leaves it: a tenth of a page's width,
+ * within bounds (about 45 pt on a folded iPhone Duo, 60 pt on a wide screen).
+ */
+const BOOK_EDGE_MARGIN_SHARE = 0.1
+const BOOK_EDGE_MARGIN_MIN = 24
+const BOOK_EDGE_MARGIN_MAX = 60
 /** Room kept under the text when the application gives none (reading mode has no footer). */
 export const BOOK_FOOTER_ROOM = 52
 /** Room under the text where the screen has no home bar (the web, Android's buttons). */
@@ -64,14 +69,20 @@ export const getBookGeometry = (
   width: number,
   creaseX: number,
   pages: 1 | 2 = 2,
-  edgeMargin = BOOK_EDGE_MARGIN,
+  edgeMargin?: number,
   sideRoom: BookSideRoom = NO_SIDE_ROOM
 ): BookGeometry => {
-  // The text keeps clear of what floats over a side (the status bar's column on an iPhone Duo),
-  // and the reader's margin counts from there: otherwise that column, wider than any margin,
-  // would make every margin setting look the same.
-  const leftEdge = sideRoom.left + edgeMargin
-  const rightEdge = sideRoom.right + edgeMargin
+  const pageWidth = pages == 1 ? width : Math.min(creaseX, width - creaseX)
+  const margin =
+    edgeMargin ??
+    Math.min(
+      BOOK_EDGE_MARGIN_MAX,
+      Math.max(BOOK_EDGE_MARGIN_MIN, Math.round(pageWidth * BOOK_EDGE_MARGIN_SHARE))
+    )
+  // The text keeps clear of what floats over a side, when told to, and the margin counts from
+  // there.
+  const leftEdge = sideRoom.left + margin
+  const rightEdge = sideRoom.right + margin
   if (pages == 1) {
     // Centred between the two edges, not on the screen: a column on one side (the status bar's,
     // on an iPhone Duo held open upright) leaves the other side its own margin only.
@@ -294,7 +305,7 @@ export const useBookPages = ({
   fixedPageCount?: number
   /** Hebrew: the pages read from right to left, the next one on the left. */
   rightToLeft?: boolean
-  /** Room between the text and the screen's side (the reader's margins). */
+  /** Room between the text and the screen's side; by default a share of the page's width. */
   edgeMargin?: number
   /** Room the text leaves on each side to the status bar floating there (reading mode). */
   sideRoom?: BookSideRoom

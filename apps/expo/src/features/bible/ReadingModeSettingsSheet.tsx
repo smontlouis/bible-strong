@@ -19,7 +19,6 @@ import {
   setSettingsPreferredColorScheme,
   setSettingsPreferredDarkTheme,
   setSettingsPreferredLightTheme,
-  type ReadingModeMargins,
 } from '~redux/modules/user'
 import { useParamsModalLabels } from './BibleParamsModal'
 import { fontOptions } from './BibleFontList'
@@ -31,9 +30,6 @@ import {
 
 const LIGHT_THEMES = ['default', 'sepia', 'nature', 'sunset'] as const
 const DARK_THEMES = ['dark', 'black', 'mauve', 'night'] as const
-
-/** The room each margin leaves on either side of the page icon's lines. */
-const MARGIN_ICON_INSETS: Record<ReadingModeMargins, number> = { narrow: 2.5, normal: 5, wide: 8 }
 
 const SectionTitle = ({ children }: { children: string }) => (
   <Text className="text-[13px] text-grey px-[4px] pt-[16px] pb-[8px]">{children}</Text>
@@ -83,24 +79,6 @@ const IconSegments = <Value extends string>({
       )
     })}
   </HStack>
-)
-
-/** A page whose lines leave the margin's room on either side. */
-const MarginIcon = ({ margins, selected }: { margins: ReadingModeMargins; selected: boolean }) => (
-  <VStack
-    className={twMerge(
-      'w-[22px] h-[24px] rounded-[4px] border-[1.5px] justify-center gap-[3px]',
-      selected ? 'border-primary' : 'border-grey'
-    )}
-    style={{ paddingHorizontal: MARGIN_ICON_INSETS[margins] - 1.5 }}
-  >
-    {[0, 1, 2].map(line => (
-      <Box
-        key={line}
-        className={twMerge('h-[1.5px] rounded-full', selected ? 'bg-primary' : 'bg-grey')}
-      />
-    ))}
-  </VStack>
 )
 
 /** A theme drawn in its own colours: its page, and « Aa » in its ink. */
@@ -171,11 +149,6 @@ export default function ReadingModeSettingsSheet({
   }
   const scheme = readerSettings.preferredColorScheme
 
-  const marginLabels: Record<ReadingModeMargins, string> = {
-    narrow: t('bible.readingMode.margins.narrow'),
-    normal: t('bible.readingMode.margins.normal'),
-    wide: t('bible.readingMode.margins.wide'),
-  }
   const lineHeightLabels = {
     small: t('Petit'),
     normal: t('Normal'),
@@ -349,18 +322,6 @@ export default function ReadingModeSettingsSheet({
                     color={selected ? 'primary' : 'grey'}
                   />
                 ),
-              }))}
-            />
-          </WellRow>
-          <WellSeparator />
-          <WellRow label={t('bible.readingMode.marginsLabel')}>
-            <IconSegments
-              value={reading.margins}
-              onChange={margins => set({ margins })}
-              options={(['narrow', 'normal', 'wide'] as const).map(value => ({
-                value,
-                label: marginLabels[value],
-                icon: selected => <MarginIcon margins={value} selected={selected} />,
               }))}
             />
           </WellRow>

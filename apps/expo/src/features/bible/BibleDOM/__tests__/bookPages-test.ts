@@ -29,9 +29,9 @@ describe('book pages', () => {
   })
 
   it('fills an upright screen with one centred page, a screen from the next', () => {
-    // iPhone upright: 393 pt wide.
+    // iPhone upright: 393 pt wide, a tenth of it on each side.
     const phone = getBookGeometry(393, 196.5, 1)
-    expect(phone.columnWidth).toBe(393 - 48)
+    expect(phone.columnWidth).toBe(393 - 78)
     expect(phone.paddingLeft).toBeCloseTo(phone.paddingRight)
     expect(phone.stride).toBeCloseTo(393)
     // iPad upright: the line keeps a reading width, the margins take the rest.
@@ -67,6 +67,17 @@ describe('book pages', () => {
     expect(geometry.paddingLeft).toBe(12)
     expect(geometry.paddingRight).toBe(96)
     expect(geometry.stride).toBe(466)
+  })
+
+  it("leaves Books' margins: a tenth of a page, within bounds", () => {
+    // Folded iPhone Duo: 466 pt wide, one page.
+    expect(getBookGeometry(466, 233, 1).paddingLeft).toBe(47)
+    // Open iPhone Duo on its side: each page about 475 pt wide.
+    const open = getBookGeometry(951, 475.5)
+    expect(open.paddingLeft).toBeCloseTo(475.5 - BOOK_GUTTER / 2 - open.columnWidth)
+    expect(open.columnWidth).toBe(475.5 - BOOK_GUTTER / 2 - 48)
+    // A wide screen keeps 60 pt at most.
+    expect(getBookGeometry(1600, 800, 1).paddingLeft).toBeGreaterThanOrEqual(60)
   })
 
   it('counts one page per spread upright', () => {

@@ -79,7 +79,6 @@ import PassageMediaThumbnails from './PassageMediaThumbnails'
 import { getPassageMediaGalleryItems, getPassageMediaGallerySections } from './passageMediaGallery'
 import { createVersePositionLayoutProps } from './annotationLayoutLifecycle'
 import { useBookPages, type BookPageTurn, type BookSideRoom } from './bookPages'
-import { READING_MODE_EDGE_MARGINS } from '../readingModeSettings'
 import BookNextChapterCard, { type BookNextChapter } from './BookNextChapterCard'
 import BookPageMarks from './BookPageMarks'
 import BookChapterFinish from './BookChapterFinish'
@@ -378,6 +377,11 @@ const Container = styled('div')<
     ...($scrollsColumns ? { paddingInline: 0 } : {}),
     paddingBottom: '300px',
     textAlign: alignContent,
+    // Justified, the words are cut at their syllables (each verse carries its language), as in a
+    // printed book: the spaces stay even instead of stretching across short lines.
+    ...(alignContent === 'justify'
+      ? { hyphens: 'auto', WebkitHyphens: 'auto', textWrap: 'pretty' }
+      : {}),
     background: colors[theme].reverse,
     color: colors[theme].default,
     direction: rtl ? 'rtl' : 'ltr',
@@ -843,9 +847,6 @@ const LoadedBibleContent = ({
     onTurnSettled: (id, outcome) => sendPageSignal({ kind: 'book-page-turn', id, outcome }),
     // The introduction's painting and its text: a spread in landscape, two pages upright.
     fixedPageCount: bookIntroduction ? 2 : undefined,
-    edgeMargin: settings.readingPage
-      ? READING_MODE_EDGE_MARGINS[settings.readingPage.margins]
-      : undefined,
   })
   // The application turns these pages under the finger: it must know when they are pages.
   const turnsChapterPages = Boolean(bookPages.containerStyle)

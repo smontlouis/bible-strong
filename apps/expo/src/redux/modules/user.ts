@@ -515,6 +515,7 @@ export type ReadingModeSettings = {
   fontSizeScale?: number
   lineHeight?: 'normal' | 'small' | 'large'
   alignContent?: 'left' | 'justify'
+  /** No longer read: the pages take Books' margins (bookPages.ts). Kept for stored settings. */
   margins?: ReadingModeMargins
   /** Only the text: no Strong codes, notes, pictures, characters or cards. */
   zen?: boolean

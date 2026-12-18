@@ -1,20 +1,12 @@
-import type { ReadingModeMargins, ReadingModeSettings } from '~redux/modules/user'
+import type { ReadingModeSettings } from '~redux/modules/user'
 import type { BibleReaderSettings } from './bibleReaderSettings'
 
 /** The text sizes the reader steps through, as outside reading mode. */
 export const READING_MODE_FONT_SIZE_MIN = -5
 export const READING_MODE_FONT_SIZE_MAX = 5
 
-/** Room between the text and the screen's side, by margin. */
-export const READING_MODE_EDGE_MARGINS: Record<ReadingModeMargins, number> = {
-  narrow: 12,
-  normal: 24,
-  wide: 64,
-}
-
 /** What reading mode's pages show, besides the text settings they share with the reader. */
 export type ReadingPage = {
-  margins: ReadingModeMargins
   /** Only the text: no Strong codes, notes, pictures, characters or cards. */
   zen: boolean
   /** The verse numbers show; in zen only if the reader asked for them. */
@@ -33,7 +25,6 @@ export const resolveReadingModeSettings = (
   fontSizeScale: stored?.fontSizeScale ?? settings.fontSizeScale,
   lineHeight: stored?.lineHeight ?? settings.lineHeight,
   alignContent: stored?.alignContent ?? settings.alignContent,
-  margins: stored?.margins ?? ('normal' as const),
   zen: stored?.zen ?? false,
   zenVerseNumbers: stored?.zenVerseNumbers ?? false,
 })
@@ -56,7 +47,6 @@ export const toReadingModeReaderSettings = (
     lineHeight: reading.lineHeight,
     alignContent: reading.alignContent,
     readingPage: {
-      margins: reading.margins,
       zen: reading.zen,
       verseNumbers: !reading.zen || reading.zenVerseNumbers,
     },
