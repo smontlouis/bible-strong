@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useAtomValue, useSetAtom } from 'jotai/react'
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   readingControlsShownAtom,
@@ -12,7 +12,7 @@ import {
 import { floatingMiniPlayerHeightAtom } from '~features/app-switcher/utils/floatingMiniPlayer'
 import { useTheme } from '~themes/ThemeProvider'
 import { floatingShadow, radii } from '~common/ui/surfaces'
-import { AnimatedBox } from '~common/ui/Box'
+import { AnimatedBox, TouchableBox } from '~common/ui/Box'
 import { READING_MODE_BAR_HEIGHT } from './readingModeBarRoom'
 
 const HEIGHT = READING_MODE_BAR_HEIGHT
@@ -72,7 +72,7 @@ export default function ReadingPassageCapsule() {
           transitionDuration: 200,
         }}
       >
-        <Pressable
+        <TouchableBox
           style={segment}
           accessibilityRole="button"
           accessibilityLabel={t('accessibility.chooseBookAndChapter', {
@@ -81,20 +81,20 @@ export default function ReadingPassageCapsule() {
           onPress={() => requestSelector({ kind: 'book', id: Date.now() })}
         >
           <Text style={label}>{passage.reference}</Text>
-        </Pressable>
+        </TouchableBox>
         {separator}
-        <Pressable
+        <TouchableBox
           style={segment}
           accessibilityRole="button"
           accessibilityLabel={t('accessibility.chooseVersion', { version: passage.version })}
           onPress={() => requestSelector({ kind: 'version', id: Date.now() })}
         >
           <Text style={label}>{passage.version}</Text>
-        </Pressable>
+        </TouchableBox>
         {textMode && (
           <>
             {separator}
-            <Pressable
+            <TouchableBox
               style={segment}
               accessibilityRole="button"
               accessibilityState={{ selected: textMode.active }}
@@ -116,7 +116,7 @@ export default function ReadingPassageCapsule() {
               >
                 S
               </Text>
-            </Pressable>
+            </TouchableBox>
           </>
         )}
       </AnimatedBox>
