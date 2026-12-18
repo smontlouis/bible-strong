@@ -60,7 +60,9 @@ export default function ReadingModeToolbar() {
         {/* The passage, the version and the Strong display share one capsule, as in the
             reader's header: a custom view, since iOS gives each titled button its own. */}
         <Stack.Toolbar.View hidden={!shown || !passage}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', height: 36, paddingHorizontal: 4 }}>
+          <View
+            style={{ flexDirection: 'row', alignItems: 'center', height: 36, paddingHorizontal: 4 }}
+          >
             <Pressable
               style={{ paddingHorizontal: 10, height: 36, justifyContent: 'center' }}
               accessibilityRole="button"

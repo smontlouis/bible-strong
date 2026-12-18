@@ -74,9 +74,7 @@ export default function BookPageMarks({
         }}
       >
         {titled && <span style={fade(!(counts && controlsShown))}>{title}</span>}
-        {counts && (
-          <span style={fade(controlsShown)}>{pagesLeft(pageCount - lastOnScreen)}</span>
-        )}
+        {counts && <span style={fade(controlsShown)}>{pagesLeft(pageCount - lastOnScreen)}</span>}
       </div>
     )
   }
