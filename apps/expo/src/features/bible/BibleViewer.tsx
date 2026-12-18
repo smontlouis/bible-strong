@@ -1919,7 +1919,13 @@ const BibleViewer = ({
       chapterNewCards: {},
       // The highlights stay (faded), without their tags; the other versions' marks go too
       highlightedVerses: withoutTags(viewerPersonalData.highlightedVerses),
-      wordAnnotations: withoutTags(viewerPersonalData.wordAnnotations),
+      wordAnnotations: Object.fromEntries(
+        Object.entries(withoutTags(viewerPersonalData.wordAnnotations)).map(([id, annotation]) => [
+          id,
+          // Nor their notes' counts
+          { ...annotation, noteId: undefined },
+        ])
+      ),
       wordAnnotationsInOtherVersions: undefined,
     }),
   } satisfies Parameters<typeof BibleDOMWrapper>[0]
