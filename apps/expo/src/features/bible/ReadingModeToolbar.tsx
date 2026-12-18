@@ -8,13 +8,16 @@ import {
   readingSettingsRequestAtom,
   readingTextModeAtom,
   readingTextModeRequestAtom,
+  readingPassageAtom,
+  readingSelectorRequestAtom,
 } from '~state/readingMode'
+import { Platform } from 'react-native'
 import { setReadingModeSettings } from '~redux/modules/user'
 
 /**
  * Reading mode's buttons in the native header of its screen, shown with the status bar at a tap
- * on the page: the cross on the left; on the right the Strong display (« S », for a Bible that has
- * it), zen and the page's settings. iOS places them
+ * on the page: the cross on the left; on the right the book and chapter, the version, the Strong
+ * display (« S », for a Bible that has it), zen and the page's settings. iOS places them
  * itself: across the top on an iPad, in the status bar's column on an iPhone Duo held open.
  */
 export default function ReadingModeToolbar() {
@@ -26,6 +29,8 @@ export default function ReadingModeToolbar() {
   const zen = useSelector((state: RootState) => Boolean(state.user.bible.settings.readingMode?.zen))
   const textMode = useAtomValue(readingTextModeAtom)
   const requestTextMode = useSetAtom(readingTextModeRequestAtom)
+  const passage = useAtomValue(readingPassageAtom)
+  const requestSelector = useSetAtom(readingSelectorRequestAtom)
   return (
     <>
       <Stack.Screen
@@ -48,7 +53,25 @@ export default function ReadingModeToolbar() {
       </Stack.Toolbar>
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.Button
+          hidden={!shown || !passage}
+          accessibilityLabel={t('accessibility.chooseBookAndChapter', {
+            reference: passage?.reference ?? '',
+          })}
+          onPress={() => requestSelector({ kind: 'book', id: Date.now() })}
+        >
+          <Stack.Toolbar.Label>{passage?.reference ?? ''}</Stack.Toolbar.Label>
+        </Stack.Toolbar.Button>
+        <Stack.Toolbar.Button
+          hidden={!shown || !passage}
+          accessibilityLabel={t('accessibility.chooseVersion', { version: passage?.version ?? '' })}
+          onPress={() => requestSelector({ kind: 'version', id: Date.now() })}
+        >
+          <Stack.Toolbar.Label>{passage?.version ?? ''}</Stack.Toolbar.Label>
+        </Stack.Toolbar.Button>
+        <Stack.Toolbar.Button
           hidden={!shown || !textMode}
+          // The Strong mark of the reader's header, in a serif face
+          style={{ fontFamily: Platform.OS === 'android' ? 'serif' : 'Georgia' }}
           selected={Boolean(textMode?.active)}
           accessibilityLabel={
             textMode?.kind === 'interlinear'

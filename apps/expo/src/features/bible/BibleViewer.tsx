@@ -38,7 +38,7 @@ import {
   isInPlanPassage,
 } from './planPassage'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai/react'
-import { PrimitiveAtom } from 'jotai/vanilla'
+import { PrimitiveAtom, getDefaultStore } from 'jotai/vanilla'
 import { useTranslation } from 'react-i18next'
 import { getChapterNewCards } from '~features/entity-cards/chapterCards'
 import { useCardCollectionEnabled } from '~features/entity-cards/useCardCollectionEnabled'
@@ -65,7 +65,12 @@ import {
   readingSettingsRequestAtom,
   readingTextModeAtom,
   readingTextModeRequestAtom,
+  readingPassageAtom,
+  readingSelectorRequestAtom,
 } from '~state/readingMode'
+import { useBookAndVersionSelector } from './BookSelectorSheet/BookSelectorSheetProvider'
+import { useBookIntroductionsAvailable } from '~features/bookIntroduction/useBookIntroductionsAvailable'
+import { getReadingBookName } from '~helpers/readingLanguage'
 import { isStrongCapableBibleVersion } from '~helpers/strongBiblePublications'
 import {
   isInterlinearCapableBibleVersion,
@@ -454,13 +459,38 @@ const BibleViewer = ({
     readingSettingsSheet.open()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [readingSettingsRequest])
-  const readingTextModeRequest = useAtomValue(readingTextModeRequestAtom)
+  const [readingTextModeRequest, setReadingTextModeRequest] = useAtom(readingTextModeRequestAtom)
   useEffect(() => {
     if (!readingMode || readingTextModeRequest === 0 || !readingTextModeKind) return
+    // Answered once: a reader mounted later must not open the sheet again
+    setReadingTextModeRequest(0)
     setReadingControlsShown(false)
     textModeSheetsRef.current?.open(readingTextModeKind, 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [readingTextModeRequest])
+  // Reading mode's book and version buttons open the header's selectors.
+  const { openBookSelector, openVersionSelector } = useBookAndVersionSelector()
+  const bookIntroductionsAvailable = useBookIntroductionsAvailable()
+  const setReadingPassage = useSetAtom(readingPassageAtom)
+  const readingReference = isBookIntroduction(bible.data)
+    ? `${getReadingBookName(book, version)} · ${t('bookIntroduction.title')}`
+    : `${getReadingBookName(book, version)} ${chapter}`
+  useEffect(() => {
+    if (!readingMode) return
+    setReadingPassage({ reference: readingReference, version })
+    return () => setReadingPassage(null)
+  }, [readingMode, readingReference, version, setReadingPassage])
+  const [readingSelectorRequest, setReadingSelectorRequest] = useAtom(readingSelectorRequestAtom)
+  useEffect(() => {
+    if (!readingMode || !readingSelectorRequest) return
+    setReadingSelectorRequest(null)
+    setReadingControlsShown(false)
+    const data = getDefaultStore().get(bibleAtom).data
+    if (readingSelectorRequest.kind === 'book')
+      openBookSelector({ actions, data, bookIntroductions: bookIntroductionsAvailable })
+    else openVersionSelector({ actions, data })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readingSelectorRequest])
   // Parallel reading: verses are selected in one version, whose text every action uses.
   const selectionVersion = getSelectedVersesVersion(bible.data)
   const contextDisplayMode = getBibleContextDisplayMode(bible.data)

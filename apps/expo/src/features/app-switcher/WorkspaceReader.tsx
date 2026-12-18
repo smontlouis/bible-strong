@@ -5,6 +5,7 @@ import { Portal, PortalHost } from 'react-native-teleport'
 import { AnimatedBox } from '~common/ui/Box'
 import { useTheme } from '~themes/ThemeProvider'
 import CachedTabScreens from './CachedTabScreens'
+import { BookSelectorSheetProvider } from '~features/bible/BookSelectorSheet/BookSelectorSheetProvider'
 import { TabContextProvider } from './context/TabContext'
 
 /** reading: reading mode's own screen (app/reading.tsx), over the workspace. */
@@ -81,9 +82,13 @@ export function WorkspaceReader({ layout }: { layout: WorkspaceReaderLayout }) {
           },
         ]}
       >
-        <TabContextProvider>
-          <CachedTabScreens />
-        </TabContextProvider>
+        {/* The book and version selectors sit with the reader, so that they open over
+            reading mode's screen too */}
+        <BookSelectorSheetProvider>
+          <TabContextProvider>
+            <CachedTabScreens />
+          </TabContextProvider>
+        </BookSelectorSheetProvider>
       </AnimatedBox>
     </Portal>
   )

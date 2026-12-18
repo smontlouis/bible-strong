@@ -43,3 +43,11 @@ export const readingTextModeAtom = atom<ReadingTextMode>(null)
 
 /** Reading mode's screen asks the reader on it to open its Strong or interlinear sheet. */
 export const readingTextModeRequestAtom = atom(0)
+
+/** The passage of the reader on reading mode's screen, for its book and version buttons. */
+export const readingPassageAtom = atom<{ reference: string; version: string } | null>(null)
+
+/** Reading mode's screen asks the reader on it to open its book or version selector. */
+export const readingSelectorRequestAtom = atom<{ kind: 'book' | 'version'; id: number } | null>(
+  null
+)
