@@ -71,18 +71,19 @@ export const getBookGeometry = (
   const leftEdge = sideRoom.left + edgeMargin
   const rightEdge = sideRoom.right + edgeMargin
   if (pages == 1) {
-    const columnWidth = Math.max(
-      120,
-      Math.min(BOOK_COLUMN_MAX, width - 2 * Math.max(leftEdge, rightEdge))
-    )
-    const margin = Math.max(0, (width - columnWidth) / 2)
+    // Centred between the two edges, not on the screen: a column on one side (the status bar's,
+    // on an iPhone Duo held open upright) leaves the other side its own margin only.
+    const room = Math.max(0, width - leftEdge - rightEdge)
+    const columnWidth = Math.max(120, Math.min(BOOK_COLUMN_MAX, room))
+    const paddingLeft = Math.max(0, leftEdge + (room - columnWidth) / 2)
+    const paddingRight = Math.max(0, width - paddingLeft - columnWidth)
     return {
       pages,
       columnWidth,
-      gap: 2 * margin,
-      paddingLeft: margin,
-      paddingRight: margin,
-      stride: columnWidth + 2 * margin,
+      gap: paddingLeft + paddingRight,
+      paddingLeft,
+      paddingRight,
+      stride: columnWidth + paddingLeft + paddingRight,
     }
   }
   const half = BOOK_GUTTER / 2

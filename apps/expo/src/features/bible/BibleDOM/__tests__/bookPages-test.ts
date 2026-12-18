@@ -60,6 +60,15 @@ describe('book pages', () => {
     expect(geometry.paddingLeft + geometry.columnWidth + BOOK_GUTTER / 2).toBeCloseTo(960)
   })
 
+  it('keeps an upright page clear of a column on one side only', () => {
+    // iPhone Duo open upright: 466 pt wide, the status bar's column takes the right 84 pt.
+    const geometry = getBookGeometry(466, 233, 1, 12, { left: 0, right: 84 })
+    expect(geometry.columnWidth).toBe(466 - 12 - 96)
+    expect(geometry.paddingLeft).toBe(12)
+    expect(geometry.paddingRight).toBe(96)
+    expect(geometry.stride).toBe(466)
+  })
+
   it('counts one page per spread upright', () => {
     const geometry = getBookGeometry(393, 196.5, 1)
     expect(countBookSpreads(393, geometry)).toBe(1)

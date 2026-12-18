@@ -105,9 +105,12 @@ const READING_MODE_ANDROID_BAR_ROOM = 8 + READING_MODE_BAR_ROOM
 const statusBarRooms = new Map<string, { top: number; left: number; right: number }>()
 
 /**
- * The status bar's room in reading mode: the largest safe area seen on each side in this window
- * size. Reading mode is entered from a screen with the status bar, so its room is known before it
- * hides; turned to a size never seen with the status bar, the room grows at the first tap.
+ * The status bar's room in reading mode: the safe area last seen in this window size with the
+ * status bar on screen. Reading mode is entered from a screen with the status bar, so its room is
+ * known before it hides; turned to a size never seen with the status bar, the room grows at the
+ * first tap. The last one seen, not the largest: an iPhone Duo held one way or the other way up
+ * has the same size, its status bar's column on one side or the other, and the largest room
+ * of both kept an empty column on each side (2026-12-18).
  */
 const useReadingModeRoom = (bookPose: boolean) => {
   const insets = useSafeAreaInsets()
@@ -115,11 +118,10 @@ const useReadingModeRoom = (bookPose: boolean) => {
   const setRoom = useSetAtom(readingModeRoomAtom)
   const pose = `${width}x${height}`
   const known = statusBarRooms.get(pose)
-  const statusBarRoom = {
-    top: Math.max(known?.top ?? 0, insets.top),
-    left: Math.max(known?.left ?? 0, insets.left),
-    right: Math.max(known?.right ?? 0, insets.right),
-  }
+  // The status bar hidden, the safe area loses its room on every side: the one remembered stands.
+  const statusBarShown = insets.top > 0 || insets.left > 0 || insets.right > 0
+  const statusBarRoom =
+    statusBarShown || !known ? { top: insets.top, left: insets.left, right: insets.right } : known
   // The buttons of the web and Android float over the pages' top margin (ReadingModeBar): the text
   // starts below them. Only the status bar's room is remembered: remembering the buttons' too, the
   // room grew by their height at each tap on Android (2026-12-18).
