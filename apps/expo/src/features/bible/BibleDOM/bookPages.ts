@@ -62,9 +62,11 @@ export const getBookGeometry = (
   edgeMargin = BOOK_EDGE_MARGIN,
   sideRoom: BookSideRoom = NO_SIDE_ROOM
 ): BookGeometry => {
-  // The text keeps clear of what floats over a side (the status bar's column on an iPhone Duo).
-  const leftEdge = Math.max(edgeMargin, sideRoom.left)
-  const rightEdge = Math.max(edgeMargin, sideRoom.right)
+  // The text keeps clear of what floats over a side (the status bar's column on an iPhone Duo),
+  // and the reader's margin counts from there: otherwise that column, wider than any margin,
+  // would make every margin setting look the same.
+  const leftEdge = sideRoom.left + edgeMargin
+  const rightEdge = sideRoom.right + edgeMargin
   if (pages == 1) {
     const columnWidth = Math.max(
       120,
