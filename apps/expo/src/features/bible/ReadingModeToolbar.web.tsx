@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Pressable } from 'react-native'
+import { Pressable, useWindowDimensions } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { getDefaultStore } from 'jotai/vanilla'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import { FeatherIcon } from '~common/ui/Icon'
-import { readingModeAtom } from '~state/readingMode'
+import { readingControlsShownAtom, readingModeAtom } from '~state/readingMode'
+import { getBookGeometry, pagesFor } from './BibleDOM/bookPages'
 import { activeTabIndexAtom, tabsAtomsAtom } from '~state/tabs'
 import { bookPageTurnAtom, bookRightToLeftAtom } from './bookPageTurn'
 import ReadingModeBar from './ReadingModeBar'
@@ -15,9 +16,7 @@ const BAR_TOP = 12
 const WHEEL_THRESHOLD = 24
 const WHEEL_COOLDOWN_MS = 450
 
-/** The arrows' strips on the window's sides, in the pages' outer margins, and their room above
- * and below (the bar, the bottom capsule). */
-const ARROW_STRIP_WIDTH = 56
+/** The arrows' room above and below (the bar, the bottom capsule). */
 const ARROW_STRIP_INSET = 72
 
 /** The element a key typed goes to, when it is not the page's: a field, an editor. */
@@ -50,10 +49,20 @@ const useHoverPointer = () => {
 }
 
 /**
- * An arrow in the pages' outer margin, as in Apple Books on the Mac: it shows while the pointer is
- * over its strip, and a click turns the page (past the chapter's last, to the next chapter).
+ * An arrow in the page's outer margin, beside the text, as in Apple Books on the Mac. It shows
+ * and goes with the bar and the status bar, and a click turns the page (past the chapter's last,
+ * to the next chapter).
  */
-const PageArrow = ({ side }: { side: 'left' | 'right' }) => {
+const PageArrow = ({
+  side,
+  margin,
+  shown,
+}: {
+  side: 'left' | 'right'
+  /** The margin's width: from the window's edge to the text. */
+  margin: number
+  shown: boolean
+}) => {
   const { t } = useTranslation()
   const tabId = activeTabId()
   const rightToLeft = useAtomValue(bookRightToLeftAtom)[tabId ?? ''] ?? false
@@ -66,13 +75,15 @@ const PageArrow = ({ side }: { side: 'left' | 'right' }) => {
       accessibilityLabel={t(
         direction === 'next' ? 'bible.readingMode.nextPage' : 'bible.readingMode.previousPage'
       )}
+      // Hidden, a click in the margin goes to the page under it.
+      pointerEvents={shown ? 'auto' : 'none'}
       onPress={() => turn(direction)}
       style={{
         position: 'absolute',
         top: ARROW_STRIP_INSET,
         bottom: ARROW_STRIP_INSET,
         [side]: 0,
-        width: ARROW_STRIP_WIDTH,
+        width: margin,
         alignItems: 'center',
         justifyContent: 'center',
         cursor: 'pointer',
@@ -85,7 +96,7 @@ const PageArrow = ({ side }: { side: 'left' | 'right' }) => {
           color="default"
           style={
             {
-              opacity: pressed ? 0.9 : hovered ? 0.55 : 0,
+              opacity: !shown ? 0 : pressed ? 1 : hovered ? 0.8 : 0.45,
               transitionProperty: 'opacity',
               transitionDuration: '150ms',
             } as object
@@ -104,6 +115,14 @@ const PageArrow = ({ side }: { side: 'left' | 'right' }) => {
 export default function ReadingModeToolbar() {
   const setReadingMode = useSetAtom(readingModeAtom)
   const hoverPointer = useHoverPointer()
+  const shown = useAtomValue(readingControlsShownAtom)
+  // The pages are laid out on the window (bookPages.ts): their outer margins, where the arrows go.
+  const screen = useWindowDimensions()
+  const geometry = getBookGeometry(
+    screen.width,
+    screen.width / 2,
+    pagesFor(screen.width, screen.height)
+  )
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -153,8 +172,8 @@ export default function ReadingModeToolbar() {
 
   return (
     <>
-      {hoverPointer && <PageArrow side="left" />}
-      {hoverPointer && <PageArrow side="right" />}
+      {hoverPointer && <PageArrow side="left" margin={geometry.paddingLeft} shown={shown} />}
+      {hoverPointer && <PageArrow side="right" margin={geometry.paddingRight} shown={shown} />}
       <ReadingModeBar top={BAR_TOP} onExit={() => setReadingMode(false)} />
     </>
   )
