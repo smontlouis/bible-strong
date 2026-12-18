@@ -24,8 +24,10 @@ export type BookPageTurnOutcome = 'turned' | 'refused'
 export const BOOK_GUTTER = 56
 /** Room between the text and the screen's side, unless the reader chose other margins. */
 const BOOK_EDGE_MARGIN = 24
-/** Room kept under the text for the page number and the home bar (reading mode has no footer). */
+/** Room kept under the text when the application gives none (reading mode has no footer). */
 export const BOOK_FOOTER_ROOM = 52
+/** Room between the text and the home bar. */
+export const BOOK_BOTTOM_GAP = 16
 /** Room kept above the text for the running title (reading mode has no header). */
 export const BOOK_HEADER_ROOM = 38
 /** Room a selected or highlighted word may take past its column. */
@@ -544,7 +546,7 @@ export const useBookPages = ({
     paddingLeft: geometry.paddingLeft,
     paddingRight: geometry.paddingRight,
     paddingTop: BOOK_HEADER_ROOM + topInset,
-    paddingBottom: Math.max(BOOK_FOOTER_ROOM, footerRoom),
+    paddingBottom: footerRoom,
     columnCount: geometry.pages,
     columnGap: geometry.gap,
     columnFill: 'auto',

@@ -40,7 +40,7 @@ import {
   readingModeRoomAtom,
 } from '~state/readingMode'
 import { useAudioVerse } from '~features/bible-audio/useAudioVerse'
-import { BOOK_HEADER_ROOM } from './bookPages'
+import { BOOK_BOTTOM_GAP, BOOK_HEADER_ROOM } from './bookPages'
 import {
   appSwitcherModeAtom,
   BibleContextDisplayMode,
@@ -731,8 +731,12 @@ export const BibleDOMWrapper = ({
   const bookPageTurn = useAtomValue(bookPageTurnAtom)
   // The audio player floats over the fold, 12 pt above the home bar (WorkspaceLayout).
   const floatingPlayerHeight = useAtomValue(floatingMiniPlayerHeightAtom)
+  // Under the text, nothing but the home bar (the page marks sit at the top): the text runs down
+  // to it, or to the audio player floating above it.
   const bookFooterRoom =
-    floatingPlayerHeight > 0 ? 12 + insets.bottom + floatingPlayerHeight + 4 : undefined
+    floatingPlayerHeight > 0
+      ? 12 + insets.bottom + floatingPlayerHeight + 4
+      : insets.bottom + BOOK_BOTTOM_GAP
   const readerFrameRef = useRef<View>(null)
   // A drag anywhere on the page turns it (BookPageCurl); annotating, a drag selects words instead,
   // and a selection held at the side of the pages turns them (useTouchSelection).
