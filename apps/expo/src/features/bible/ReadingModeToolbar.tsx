@@ -70,7 +70,7 @@ export default function ReadingModeToolbar() {
               })}
               onPress={() => requestSelector({ kind: 'book', id: Date.now() })}
             >
-              <Text style={{ color: labelColor, fontSize: 15, fontWeight: '600' }}>
+              <Text style={{ color: labelColor, fontSize: 15, fontWeight: '700' }}>
                 {passage?.reference ?? ''}
               </Text>
             </Pressable>
@@ -83,7 +83,7 @@ export default function ReadingModeToolbar() {
               })}
               onPress={() => requestSelector({ kind: 'version', id: Date.now() })}
             >
-              <Text style={{ color: labelColor, fontSize: 15, fontWeight: '600' }}>
+              <Text style={{ color: labelColor, fontSize: 15, fontWeight: '700' }}>
                 {passage?.version ?? ''}
               </Text>
             </Pressable>
@@ -106,6 +106,7 @@ export default function ReadingModeToolbar() {
                     style={{
                       color: textMode.active ? theme.colors.primary : labelColor,
                       fontSize: 17,
+                      fontWeight: '700',
                       fontFamily: Platform.OS === 'android' ? 'serif' : 'Georgia',
                     }}
                   >
