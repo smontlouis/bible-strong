@@ -433,7 +433,8 @@ const BibleViewer = ({
     ? toReadingModeReaderSettings(settings, storedReadingModeSettings)
     : settings
   // Reading mode's « S » button changes the Strong or interlinear display, as the header's does.
-  const readingTextModeKind = parallelVersions.length
+  // Reading mode reads one version (BibleDOMWrapper): a parallel tab keeps its « S » there.
+  const readingTextModeKind = parallelVersions.length && !readingMode
     ? null
     : isInterlinearCapableBibleVersion(version)
       ? ('interlinear' as const)
