@@ -4,8 +4,8 @@ import { INTERFACE_FONT } from './interfaceFont'
 import { scaleFontSize } from './scaleFontSize'
 
 /**
- * Reading mode, as in a printed book: the chapter's name above each page and the page's number
- * under it. They stay put while the pages turn under them.
+ * Reading mode, as in a printed book: the chapter's name above each page. It stays put while the
+ * pages turn under it. No page numbers: a chapter's pages are not a reference anyone uses.
  */
 export default function BookPageMarks({
   settings,
@@ -31,20 +31,20 @@ export default function BookPageMarks({
     { length: geometry.pages },
     (_, index) => geometry.pages * spread + (rightToLeft ? geometry.pages - 1 - index : index) + 1
   )
-  const mark = (index: number, edge: 'top' | 'bottom', text: string) => (
+  const mark = (index: number, text: string) => (
     <div
-      key={`${edge}-${index}`}
+      key={index}
       aria-hidden="true"
       style={{
         position: 'absolute',
-        [edge]: edge == 'top' ? 12 + topInset : 16,
+        top: 12 + topInset,
         left: geometry.paddingLeft + index * (geometry.columnWidth + geometry.gap),
         width: geometry.columnWidth,
         textAlign: 'center',
         fontFamily: INTERFACE_FONT,
         fontSize: scaleFontSize(13, fontSizeScale),
         lineHeight: '18px',
-        color: colors[theme].tertiary,
+        color: colors[theme].grey,
         whiteSpace: 'nowrap',
         overflow: 'hidden',
         textOverflow: 'ellipsis',
@@ -60,13 +60,8 @@ export default function BookPageMarks({
   return (
     <>
       {pages.map((page, index) =>
-        page <= pageCount
-          ? [
-              // A chapter's first page opens with its own title.
-              page > 1 ? mark(index, 'top', title) : null,
-              mark(index, 'bottom', String(page)),
-            ]
-          : null
+        // A chapter's first page opens with its own title.
+        page > 1 && page <= pageCount ? mark(index, title) : null
       )}
     </>
   )
