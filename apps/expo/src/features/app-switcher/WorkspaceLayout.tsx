@@ -86,6 +86,8 @@ function FloatingMiniPlayer({ bottom, centered }: { bottom: number; centered: bo
 }
 
 // global.web.css animates the sidebar on the web; native runs the same motion through Reanimated.
+/** How long the reader's web page takes to lay itself out again at a new width. */
+const READER_RELAYOUT_MS = 50
 const SidebarMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
 
 // The status bar's room in each window size seen so far this session.
@@ -176,6 +178,17 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const inset = isWide && workspaceSidebarVariant === 'inset'
   // The inset panel keeps its gap on the left only when no sidebar sits beside it.
   const contentLeft = sidebarBesideContent ? sidebarWidth : inset ? WORKSPACE_FRAME_GAP : 0
+  // The reader is a web page: resized, it shows its former layout at its new place for a frame or
+  // two before laying itself out again. It stays hidden that long when the sidebar or the panel
+  // change its width (2026-12-18).
+  const readerFrameKey = `${contentLeft}:${panel.open ? panel.reservedWidth : 0}`
+  const [settledReaderFrameKey, setSettledReaderFrameKey] = useState(readerFrameKey)
+  const readerRelayingOut = Platform.OS !== 'web' && settledReaderFrameKey !== readerFrameKey
+  useEffect(() => {
+    if (!readerRelayingOut) return
+    const timer = setTimeout(() => setSettledReaderFrameKey(readerFrameKey), READER_RELAYOUT_MS)
+    return () => clearTimeout(timer)
+  }, [readerRelayingOut, readerFrameKey])
   // Without the sidebar beside it, the page reaches the window buttons of the desktop app on
   // macOS: the sidebar button, and the page headers with it, move past them.
   const windowControlsInset = useWindowControlsInset()
@@ -367,7 +380,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                     ...(Platform.OS === 'web'
                       ? { display: showsReader ? 'flex' : 'none' }
                       : {
-                          opacity: showsReader ? 1 : 0,
+                          opacity: showsReader && !readerRelayingOut ? 1 : 0,
                           pointerEvents: showsReader ? 'auto' : 'none',
                         }),
                     right: panel.open ? panel.reservedWidth : 0,
