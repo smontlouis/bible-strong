@@ -1,5 +1,6 @@
 import ContactDeveloperSheet from './ContactDeveloperSheet'
 import { useJourneyPrototypeSwitch } from '~features/journey/useJourney'
+import { useReadingDebugSwitch } from '~features/reading-journal/readingDebugFeed'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 import { resolveUniverseColors } from '~themes/universeColors'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
@@ -36,6 +37,7 @@ import { useAvailableUpdatesIndicator } from '~features/resources/useAvailableUp
 import AppUpdateRow from './AppUpdateRow'
 import { useAppUpdateCheck } from './useAppUpdateCheck'
 import extractFirstName from '~helpers/extractFirstName'
+import { useDevToolsEnabled } from '~helpers/devToolsAccess'
 import { nukeApp } from '~helpers/nukeApp'
 import { FACEBOOK_URL, X_URL } from '~helpers/socialLinks'
 import useLanguage from '~helpers/useLanguage'
@@ -100,6 +102,8 @@ type MoreProps = {
 export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
   const router = useRouter()
   const [journeyPrototype, setJourneyPrototype] = useJourneyPrototypeSwitch()
+  const devTools = useDevToolsEnabled()
+  const [readingDebug, setReadingDebug] = useReadingDebugSwitch()
   const { isLogged, user, logout } = useLogin()
   const theme = useTheme()
   const bottomInset = usePageBottomInset()
@@ -422,7 +426,7 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
           )}
         </Box>
 
-        {__DEV__ && Platform.OS !== 'web' && (
+        {devTools && Platform.OS !== 'web' && (
           <ListSection title="Dev">
             <ListRow
               onPress={() =>
@@ -453,6 +457,13 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
                   ? 'Mon parcours : entrées affichées (accueil, profil, chapitres)'
                   : 'Mon parcours : entrées masquées'
               }
+              hasChevron={false}
+            />
+            <ListRow
+              onPress={() => setReadingDebug(!readingDebug)}
+              icon={<FeatherIcon name="activity" size={18} color="primary" />}
+              iconTint="primary"
+              label={`Debug lecture de chapitre : ${readingDebug ? 'activé' : 'désactivé'}`}
               hasChevron={false}
             />
             <ListRow

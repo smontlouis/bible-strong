@@ -33,6 +33,7 @@ import {
 } from './assistantSheetContext'
 import { connectAssistantDictation } from './client'
 import { LiveDictationAdapter } from './dictationAdapter'
+import { useDevToolsEnabled } from '~helpers/devToolsAccess'
 import { scriptedAnswersAtom, scriptedRequest } from './playground/scriptedAnswers'
 import { captureDictationAudio } from './dictationAudio'
 import { convertRatedMessage, useAssistantFeedback } from './useAssistantFeedback'
@@ -170,6 +171,7 @@ function AccountAssistant({ account }: { account: string }) {
   useEffect(() => {
     if (!open || historyOpen) dictation.cancel()
   }, [open, historyOpen, dictation])
+  const devTools = useDevToolsEnabled()
   const scripted = useAtomValue(scriptedAnswersAtom)
   const reduceMotion = useReducedMotion()
   const session = useAssistantSession({
@@ -177,7 +179,7 @@ function AccountAssistant({ account }: { account: string }) {
     signedIn: true,
     liveContext,
     reduceMotion,
-    createRequest: () => (__DEV__ && scripted ? scriptedRequest(scripted) : undefined),
+    createRequest: () => (devTools && scripted ? scriptedRequest(scripted) : undefined),
     onAction: action => {
       const tab = createTabForAssistantAction(action)
       if (!tab) {

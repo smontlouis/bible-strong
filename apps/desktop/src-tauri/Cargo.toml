@@ -42,6 +42,7 @@ log = "0.4"
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+tauri-plugin-global-shortcut = "2"
 tauri-plugin-updater = { version = "2", optional = true }
 
 # Pictures of the page in development builds (`devtools.rs`) and the tint over the window's

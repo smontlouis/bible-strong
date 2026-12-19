@@ -22,7 +22,7 @@ upload of one build number, so its first submission needs `bundle.macOS.bundleVe
 | --- | --- | --- |
 | macOS | Notarized DMG (universal: Apple Silicon and Intel) | Signed Tauri updater |
 | macOS | Mac App Store, in the iOS app's App Store Connect record | The store |
-| Windows | NSIS installer for the current user | Signed Tauri updater |
+| Windows | NSIS installer for the current user, x64 and ARM64 (native on Windows on ARM, cross-compiled on the x64 runner) | Signed Tauri updater; each build updates to its own architecture |
 | Linux | AppImage and `.deb` | Updater (AppImage), the package manager (`.deb`) |
 
 The updater reads `https://github.com/smontlouis/bible-strong/releases/download/desktop-latest/latest.json`,
@@ -31,8 +31,8 @@ redirect it. The manifest and every installer are signed with the updater key; i
 `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`.
 
 Readers download from the site's download page (`bible-strong.app/download`, `/fr/download`), whose
-buttons lead to `/download/latest/<file>` (`mac`, `windows`, `linux-appimage`, `linux-deb`). The
-site reads the same manifest and sends the reader to the installer of that version on GitHub, so a
+buttons lead to `/download/latest/<file>` (`mac`, `windows`, `windows-arm64`, `linux-appimage`,
+`linux-deb`; the page offers `windows-arm64` only for a version that has it). The site reads the same manifest and sends the reader to the installer of that version on GitHub, so a
 promoted version reaches the site within ten minutes, with nothing to change there, and a draft
 never does. The manifest does not name the DMG: the site takes it beside the Windows installer,
 with `universal.dmg` for its end (`apps/site/features/download/desktopRelease.ts`). Renaming the
@@ -59,9 +59,9 @@ password manager.
    raise it and push. The CI builds
    `master` as pushed and refuses a version already published.
 2. `yarn desktop:release` runs **Desktop release** on `master` (about 20 minutes). It exports
-   the web app with the desktop flags, builds the three systems, signs and notarizes macOS, and
+   the web app with the desktop flags, builds the three systems (and Windows ARM64), signs and notarizes macOS, and
    fills the release `desktop-v<version>` with the installers, their signatures and
-   `latest.json`. Once all three systems built, it publishes the release and copies its
+   `latest.json`. Once every build succeeded, it publishes the release and copies its
    `latest.json` to `desktop-latest`: installed apps offer the update at their next launch.
 3. For a risky release (a Tauri upgrade, a change in the Rust), `yarn desktop:release --draft`
    stops at the draft release. Install from it on each system and test: sign in, read online,

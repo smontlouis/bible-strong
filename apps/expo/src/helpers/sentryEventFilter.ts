@@ -71,6 +71,16 @@ const nativeCallPattern =
   /^Call to function '([\w.]+)' has been rejected\.(?:\s*→ Caused by: ([^\n]*))?/
 
 const withNativeCallFingerprint = (event: ErrorEvent): ErrorEvent => {
+  // An OTA update's failure names the asset's address, new with each update: its code groups it.
+  const errorCode = event.tags?.['diagnostic.error_code']?.toString()
+  if (errorCode?.startsWith('OTA_')) {
+    event.fingerprint = [
+      'expo-updates',
+      event.tags?.['diagnostic.event']?.toString() ?? '',
+      errorCode,
+    ]
+    return event
+  }
   const exceptions = event.exception?.values ?? []
   const match = exceptions[exceptions.length - 1]?.value?.match(nativeCallPattern)
   if (!match) return event

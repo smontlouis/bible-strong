@@ -100,6 +100,10 @@ import type { ReaderIntentHandler, ReaderPageSignal } from '../readerIntent/type
 import type { BibleDOMPaint } from '../sharedBibleDOMPaint'
 import { decodeChapterVisit } from '~features/reading-journal/readingDetection'
 import { recordChapterVisit } from '~features/reading-journal/recordReading'
+import {
+  noteReadingDebugVisit,
+  useReadingDebugFeed,
+} from '~features/reading-journal/readingDebugFeed'
 
 /**
  * A parallel column numbered differently from the main version (LSG beside the KJV): which of
@@ -451,6 +455,7 @@ export const BibleDOMWrapper = ({
     )
     return () => subscription.remove()
   }, [])
+  const readingDebug = useReadingDebugFeed(book.Numero, chapter)
   const [closeOverlayTrigger, setCloseOverlayTrigger] = useState(0)
   const wasFullScreenBeforeOverlayRef = useRef(false)
   const theme = useTheme()
@@ -652,7 +657,7 @@ export const BibleDOMWrapper = ({
         return
       }
       case 'reading': {
-        recordChapterVisit(signal)
+        noteReadingDebugVisit(signal, recordChapterVisit(signal))
         return
       }
       case 'book-paging': {
@@ -933,6 +938,7 @@ export const BibleDOMWrapper = ({
           bookControlsShown={bookMode && readingControlsShown}
           bookBookmarkColor={bookMode ? readingBookmark.color : undefined}
           bookAudioVerse={bookAudioVerse}
+          readingDebug={readingDebug}
           bookNextChapter={
             bookMode && nextChapter
               ? {

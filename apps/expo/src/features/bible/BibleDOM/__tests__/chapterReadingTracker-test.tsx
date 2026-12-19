@@ -6,7 +6,11 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 
 import type { Verse } from '~common/types'
 import ChapterReadingTracker from '../ChapterReadingTracker'
+import type { ReadingDebugFeed } from '../readingDebug'
 import { ReaderIntentProvider } from '../useReaderIntent'
+
+// react-test-renderer has no portal: the panel is drawn in place.
+jest.mock('react-dom', () => ({ createPortal: (children: unknown) => children }))
 
 type Observed = { element: Element; callback: IntersectionObserverCallback }
 let observed: Observed[] = []
@@ -57,7 +61,7 @@ const setVisible = (verses: number[], isIntersecting: boolean) =>
 describe('ChapterReadingTracker', () => {
   let renderer: ReactTestRenderer
   const onPageSignal = jest.fn()
-  const tracker = (verses: Verse[], chapter: number, isActive = true) => (
+  const tracker = (verses: Verse[], chapter: number, isActive = true, debug?: ReadingDebugFeed) => (
     <ReaderIntentProvider tabId="tab" onReaderIntent={jest.fn()} onPageSignal={onPageSignal}>
       <ChapterReadingTracker
         verses={verses}
@@ -67,6 +71,7 @@ describe('ChapterReadingTracker', () => {
         readingLine={120}
         isActive={isActive}
         isDisabled={false}
+        debug={debug}
       />
     </ReaderIntentProvider>
   )
@@ -175,5 +180,29 @@ describe('ChapterReadingTracker', () => {
     })
     act(() => renderer.unmount())
     expect(onPageSignal).not.toHaveBeenCalled()
+  })
+
+  it('draws the counts in debug, and switching it does not restart the visit', () => {
+    mount(john3, 3)
+    expect(renderer.toJSON()).toBeNull()
+    setVisible([1], true)
+    act(() => {
+      jest.advanceTimersByTime(2000)
+    })
+    act(() => renderer.update(tracker(john3, 3, true, {})))
+    act(() => {
+      jest.advanceTimersByTime(1000)
+    })
+    const text = JSON.stringify(renderer.toJSON())
+    expect(text).toContain('actif')
+    expect(onPageSignal).not.toHaveBeenCalled()
+
+    act(() => {
+      jest.advanceTimersByTime(3000)
+    })
+    act(() => renderer.update(tracker(john3, 3, false, {})))
+    expect(onPageSignal).toHaveBeenCalledTimes(1)
+    expect(onPageSignal).toHaveBeenCalledWith(expect.objectContaining({ seconds: 6 }))
+    expect(JSON.stringify(renderer.toJSON())).toContain('Pas de mesure')
   })
 })
