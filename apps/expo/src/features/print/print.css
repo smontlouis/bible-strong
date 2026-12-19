@@ -13,6 +13,13 @@
   #root {
     height: auto !important;
     overflow: visible !important;
+  }
+
+  /* Chrome fills the margins of the sheet with the page's ground: black, with a dark scheme. */
+  html[data-print-path],
+  html[data-print-path] body,
+  #root {
+    color-scheme: light !important;
     background: #ffffff !important;
   }
 
@@ -33,7 +40,7 @@
     background: transparent !important;
   }
 
-  [data-print-path] > :not([data-print-path]):not([data-print-root]) {
+  [data-print-path] > :not([data-print-path]):not([data-print-root]):not([data-print-only]) {
     display: none !important;
   }
 
@@ -45,6 +52,11 @@
     max-height: none !important;
     overflow: visible !important;
     background: transparent !important;
+  }
+
+  /* What only paper shows, beside the content (`PrintOnly`). */
+  [data-print-only] {
+    display: block !important;
   }
 
   /* The grounds of the theme go; highlights, set on the text, print. */
@@ -77,8 +89,36 @@
     padding-bottom: 0 !important;
   }
 
-  /* A dark theme's light text prints dark. */
-  html[data-print-dark] [data-print-root] * {
+  /* The room around the scrolled content is the screen's: paper has its margins, and the one kept
+     below the last line would take a blank page of its own. */
+  [data-print-root] > div {
+    padding: 0 !important;
+  }
+
+  /* The editors stand on the edge the title does. A note's is as high as it was on screen, where
+     its lines are longer than on paper. */
+  [data-print-root] .ql-editor {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  [data-print-root] div:has(.note-editor),
+  [data-print-root] .note-editor,
+  [data-print-root] .note-editor > div {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* A dark theme's light text prints dark. The colors the reader picked in a study print as
+     picked, like on a light theme. */
+  html[data-print-dark]
+    [data-print-root]
+    *:not(.ql-editor [style*='color'], .ql-editor [style*='color'] *),
+  html[data-print-dark] [data-print-only] * {
     color: #101b35 !important;
   }
 }

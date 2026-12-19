@@ -66,7 +66,7 @@ When a computed value replaces a class in one state only, put both values in `st
 
 Theme palettes live in `src/themes/`; `global.css` is generated from them. Never edit generated palette values by hand.
 
-Printing (the browser's Print, the desktop app's File › Print) prints the active tab's content alone and whole (`src/features/print/`). Mark with `data-print-hide` a part of a reading surface that is operated rather than read, and with `data-print-flush` a surface that keeps room for a header or a footer.
+Printing (the browser's Print, the desktop app's File › Print) prints the active tab's content alone and whole (`src/features/print/`). Mark with `data-print-hide` a part of a reading surface that is operated rather than read, and with `data-print-flush` a surface that keeps room for a header or a footer. The headers do not print: repeat in a `PrintOnly` what paper needs from one (a study's title, a note's reference).
 
 ### Forward classes
 
