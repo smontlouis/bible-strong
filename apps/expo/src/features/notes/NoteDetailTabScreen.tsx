@@ -25,6 +25,7 @@ import Text from '~common/ui/Text'
 import VerseAccordion from '~common/VerseAccordion'
 import { useBottomBarHeightInTab } from '~features/app-switcher/context/TabContext'
 import NoteEditorDOMComponent from '~features/bible/NoteEditorDOM/NoteEditorDOMComponent'
+import PrintOnly from '~features/print/PrintOnly'
 import { createNoteEndpoint } from '~features/studyRelations/endpoints'
 import { useOpenEntityRelations } from '~features/studyRelations/useOpenEntityRelations'
 import { useRelationCount } from '~features/studyRelations/useRelationCount'
@@ -474,6 +475,11 @@ ${currentNote.description}
           ) : undefined
         }
       />
+      {reference ? (
+        <PrintOnly>
+          <Text className="text-[14px] font-bold mb-[12px]">{reference}</Text>
+        </PrintOnly>
+      ) : null}
       <KeyboardAvoidingView
         automaticOffset
         behavior={isIPadFormSheet ? 'height' : 'padding'}
