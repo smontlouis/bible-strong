@@ -22,7 +22,7 @@ reached them.
 `journey_open` (default `false`) shows « Mon parcours » to every reader; `journey_beta_uids` lists
 the Firebase uids that see it while it is closed. Closed, nothing of it shows: no screen entry, no
 lamp in the home header, no word at the foot of a chapter, and the reading reminder is unchanged.
-The journal records in every case, as ADR-0128 decided. Development builds keep the prototype's
+The journal records in every case, as ADR-0128 decided. The dev tools (development builds, and the accounts of `devToolsAccess.ts`) keep the prototype's
 switch and its scenarios, plus « Mes données ».
 
 ### What each tab reads

@@ -37,6 +37,7 @@ import { useAvailableUpdatesIndicator } from '~features/resources/useAvailableUp
 import AppUpdateRow from './AppUpdateRow'
 import { useAppUpdateCheck } from './useAppUpdateCheck'
 import extractFirstName from '~helpers/extractFirstName'
+import { useDevToolsEnabled } from '~helpers/devToolsAccess'
 import { nukeApp } from '~helpers/nukeApp'
 import { FACEBOOK_URL, X_URL } from '~helpers/socialLinks'
 import useLanguage from '~helpers/useLanguage'
@@ -101,6 +102,7 @@ type MoreProps = {
 export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
   const router = useRouter()
   const [journeyPrototype, setJourneyPrototype] = useJourneyPrototypeSwitch()
+  const devTools = useDevToolsEnabled()
   const [readingDebug, setReadingDebug] = useReadingDebugSwitch()
   const { isLogged, user, logout } = useLogin()
   const theme = useTheme()
@@ -424,7 +426,7 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
           )}
         </Box>
 
-        {__DEV__ && Platform.OS !== 'web' && (
+        {devTools && Platform.OS !== 'web' && (
           <ListSection title="Dev">
             <ListRow
               onPress={() =>

@@ -58,6 +58,7 @@ import { useReadingContext } from './useReadingContext.web'
 import './assistant-modal.css'
 import { OPEN_ASSISTANT_EVENT } from './returnToAssistant'
 import { LiveDictationAdapter } from './dictationAdapter'
+import { useDevToolsEnabled } from '~helpers/devToolsAccess'
 import { scriptedAnswersAtom, scriptedRequest } from './playground/scriptedAnswers'
 import { captureDictationAudio, dictationSupported } from './dictationAudio.web'
 import { convertRatedMessage, useAssistantFeedback } from './useAssistantFeedback'
@@ -248,6 +249,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
     router.push({ pathname: '/premium', params: { from: 'assistant', door: 'assistant_launcher' } })
   }
   const loginRef = useRef<HTMLButtonElement | null>(null)
+  const devTools = useDevToolsEnabled()
   const scripted = useAtomValue(scriptedAnswersAtom)
   const session = useAssistantSession({
     account,
@@ -255,7 +257,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
     liveContext,
     reduceMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     createRequest: ({ isCurrent }) => {
-      if (__DEV__ && scripted) return scriptedRequest(scripted)
+      if (devTools && scripted) return scriptedRequest(scripted)
       const debug = __DEV__ && debugOpen ? debugSession : null
       if (!debug) return undefined
       return (input, signal, emit) => {

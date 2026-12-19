@@ -19,6 +19,7 @@ import { cardAlbumFilters, journeyCardAlbumViewAtom } from '~features/entity-car
 import { useCardAlbumActions } from '~features/entity-cards/useCardAlbumActions'
 import { useCardCollectionEnabled } from '~features/entity-cards/useCardCollectionEnabled'
 import { getBook } from '~helpers/bibleBookCatalog'
+import { useDevToolsEnabled } from '~helpers/devToolsAccess'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { clearActivityJournal } from '~redux/modules/activity'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
@@ -52,7 +53,7 @@ import { useJourney, useJourneyCollectedCards, useJourneyRouteAccess } from './u
 /**
  * « Mon parcours » (ADR-0128): the way the reader has walked in Scripture, in four tabs, Ma Bible,
  * Étapes, Série and the album of the cards, read from their own journal, and a page per badge.
- * Each has its address (`journeyRoutes.ts`). In development builds a menu switches to the
+ * Each has its address (`journeyRoutes.ts`). With the dev tools a menu switches to the
  * prototype's fake journals (`fakeJourney.ts`).
  */
 
@@ -143,13 +144,14 @@ const TRIAL_MANY: ReachedStep[] = [
 ]
 
 /**
- * In development, under the title, what the page shows in place of the reader's journal: the
+ * With the tools of development, under the title, what the page shows in place of the reader's journal: the
  * prototype's scenario and how many parts follow a chosen case. Nothing on the reader's own data.
  */
 const useTestMarker = () => {
   const { t } = useTranslation()
   const { source, cases } = useJourney()
-  if (!__DEV__) return undefined
+  const devTools = useDevToolsEnabled()
+  if (!devTools) return undefined
   const count = Object.values(cases).filter(value => value !== undefined).length
   if (source === 'real' && count === 0) return undefined
   const scenario = t(`journey.prototype.scenarios.${source}`)
@@ -176,6 +178,7 @@ const JourneyCardsFilter = () => {
 const JourneyMenu = () => {
   const { t } = useTranslation()
   const { journey, setScenario, cases, setCase, resetCases } = useJourney()
+  const devTools = useDevToolsEnabled()
   const router = useRouter()
   // On Cartes, the album's own actions join this menu: one menu per page.
   const onCards = usePathname().split('/').pop() === 'cards'
@@ -192,9 +195,9 @@ const JourneyMenu = () => {
     })
     if (confirmed) dispatch(clearActivityJournal())
   }
-  const scenarios = __DEV__ ? (['real', ...JOURNEY_SCENARIOS] as const) : []
+  const scenarios = devTools ? (['real', ...JOURNEY_SCENARIOS] as const) : []
 
-  // In development builds, a submenu per part sets its test case; « Selon le scénario » gives it
+  // With the tools of development, a submenu per part sets its test case; « Selon le scénario » gives it
   // back to the journal shown.
   const casePart = <Part extends JourneyCasePart>(
     part: Part,
@@ -221,7 +224,7 @@ const JourneyMenu = () => {
       })),
     ],
   })
-  const devActions: MenuAction[] = __DEV__
+  const devActions: MenuAction[] = devTools
     ? [
         {
           id: 'scenario',

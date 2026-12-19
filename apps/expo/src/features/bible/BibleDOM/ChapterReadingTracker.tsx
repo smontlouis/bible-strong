@@ -21,7 +21,7 @@ type ChapterReadingTrackerProps = {
   isActive: boolean
   /** A passage shown for itself, or verses being picked: no whole chapter to read. */
   isDisabled: boolean
-  /** Development builds: draws the counts over the page, without changing them. */
+  /** Dev tools: draws the counts over the page, without changing them. */
   debug?: ReadingDebugFeed
 }
 
