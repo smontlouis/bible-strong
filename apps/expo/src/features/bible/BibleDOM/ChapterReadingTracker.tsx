@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import type { Verse } from '~common/types'
 import { useReaderPageSignal } from './useReaderIntent'
-import type { ReadingDebugFeed } from './readingDebug'
+import type { ReadingDebugFeed, ReadingDebugSent } from './readingDebug'
 import ReadingDebugPanel from './ReadingDebugPanel'
 import {
   CHECKPOINT_SECONDS,
@@ -45,6 +45,7 @@ const ChapterReadingTracker = ({
   debug,
 }: ChapterReadingTrackerProps) => {
   const sendPageSignal = useReaderPageSignal()
+  const [debugSent, setDebugSent] = useState<ReadingDebugSent>()
   // The visit names its own chapter: when it ends, the props may already show the next one.
   const sendVisit = useEffectEvent(
     (visit: {
@@ -56,6 +57,13 @@ const ChapterReadingTracker = ({
       checkpoint?: true
     }) => {
       sendPageSignal({ kind: 'reading', ...visit })
+      if (!debug) return
+      setDebugSent({
+        chapterKey: `${visit.book}-${visit.chapter}`,
+        covered: visit.covered,
+        seconds: visit.seconds,
+        previousVisitAt: debug.lastVisit?.at,
+      })
     }
   )
 
@@ -160,6 +168,7 @@ const ChapterReadingTracker = ({
       chapterKey={`${book}-${chapter}`}
       frame={isActive && !isDisabled ? debugFrame : undefined}
       feed={debug}
+      sent={debugSent}
       readingLine={readingLine}
     />
   )
