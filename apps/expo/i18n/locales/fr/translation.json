@@ -2992,6 +2992,7 @@
   "globalShortcut.turnOff": "Désactiver le raccourci global",
   "globalShortcut.hint": "Depuis n'importe quelle app, ce raccourci met Bible Strong au premier plan. Il est pris à toutes les autres apps : choisissez une combinaison qu'elles n'utilisent pas.",
   "globalShortcut.recording": "Tapez la combinaison, avec ⌘, Ctrl ou Alt. Échap pour annuler.",
+  "globalShortcut.unheard": "Rien ne se passe ? Le système ou une autre app utilise sans doute déjà cette combinaison. Essayez-en une autre, ou Échap pour annuler.",
   "globalShortcut.error.needsModifier": "La combinaison doit contenir ⌘, Ctrl ou Alt.",
   "globalShortcut.error.invalid": "Cette touche ne peut pas servir de raccourci global.",
   "globalShortcut.error.taken": "Le système ou une autre app utilise déjà cette combinaison. Choisissez-en une autre.",

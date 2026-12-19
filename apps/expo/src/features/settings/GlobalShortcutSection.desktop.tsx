@@ -41,6 +41,7 @@ const GlobalShortcutSection = () => {
   const layout = useKeyboardLayout()
   const [state, setState] = useState<GlobalShortcutState>()
   const [recording, setRecording] = useState(false)
+  const [unheard, setUnheard] = useState(false)
   const [error, setError] = useState<GlobalShortcutError>()
 
   const refresh = () =>
@@ -53,11 +54,15 @@ const GlobalShortcutSection = () => {
   }, [])
 
   // While recording, the next combination is the shortcut: no shortcut of the workspace runs.
+  // One the system or another app holds never reaches the page, which only hears its modifiers
+  // go down, then up or the window lose the focus: the footer then says why nothing happens.
   useEffect(() => {
     if (!recording) return
+    let holding = false
     const onKeyDown = (event: KeyboardEvent) => {
       event.preventDefault()
       event.stopImmediatePropagation()
+      holding = event.metaKey || event.ctrlKey || event.altKey
       if (event.code === 'Escape' && !event.metaKey && !event.ctrlKey && !event.altKey) {
         setRecording(false)
         return
@@ -70,8 +75,18 @@ const GlobalShortcutSection = () => {
         .catch((reason: GlobalShortcutError) => setError(reason))
         .finally(refresh)
     }
+    const onLetGo = () => {
+      if (holding) setUnheard(true)
+      holding = false
+    }
     window.addEventListener('keydown', onKeyDown, true)
-    return () => window.removeEventListener('keydown', onKeyDown, true)
+    window.addEventListener('keyup', onLetGo, true)
+    window.addEventListener('blur', onLetGo)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true)
+      window.removeEventListener('keyup', onLetGo, true)
+      window.removeEventListener('blur', onLetGo)
+    }
   }, [recording])
 
   if (!state) return null
@@ -84,7 +99,7 @@ const GlobalShortcutSection = () => {
   }
 
   const footer = recording
-    ? t('globalShortcut.recording')
+    ? t(unheard ? 'globalShortcut.unheard' : 'globalShortcut.recording')
     : error
       ? t(`globalShortcut.error.${error}`)
       : state.shortcut && !state.registered
@@ -99,12 +114,13 @@ const GlobalShortcutSection = () => {
         iconTint="primary"
         onPress={() => {
           setError(undefined)
+          setUnheard(false)
           setRecording(value => !value)
         }}
         accessibilityHint={t('globalShortcut.record')}
         trailing={
           recording ? (
-            <Text className="text-[15px] text-primary">{t('globalShortcut.pressKeys')}</Text>
+            <Text className="text-[15px] text-link">{t('globalShortcut.pressKeys')}</Text>
           ) : state.shortcut ? (
             <HStack className="items-center gap-[4px] shrink-0">
               {acceleratorKeys(state.shortcut, mac, layout).map(key => (
