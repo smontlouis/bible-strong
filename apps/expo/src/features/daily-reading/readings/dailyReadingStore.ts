@@ -1,13 +1,14 @@
 import * as FileSystem from 'expo-file-system/legacy'
 import { getFileSha256 } from '~helpers/fileIntegrity'
 import { getDailyCollectionUri } from './dailyReadingFormat'
+import { getResourcesRoot } from '~helpers/resourcesRoot'
 
 /**
  * The collections this device keeps, one file each, named by collection and hash
- * (`<documents>/daily-readings/<id>.<hash>.json`). A new file replaces the old one only once its
+ * (`<resources root>/daily-readings/<id>.<hash>.json`). A new file replaces the old one only once its
  * bytes match the catalog's hash, so an interrupted download never passes for the current one.
  */
-const directory = () => `${FileSystem.documentDirectory ?? ''}daily-readings/`
+const directory = () => `${getResourcesRoot()}daily-readings/`
 const fileName = (id: string, hash: string) => `${encodeURIComponent(id)}.${hash}.json`
 const hashOf = (name: string, id: string) => {
   const prefix = `${encodeURIComponent(id)}.`

@@ -1,4 +1,6 @@
 import * as FileSystem from 'expo-file-system/legacy'
+
+import { getResourcesRoot } from './resourcesRoot'
 import type { ResourceLanguage } from '@bible-strong/resource-domain/interlinear-bible'
 
 export type { ResourceLanguage } from '@bible-strong/resource-domain/interlinear-bible'
@@ -22,18 +24,20 @@ export const isSharedDB = (dbId: DatabaseId): boolean => SHARED_DBS.includes(dbI
 export const isLanguageSpecificDB = (dbId: DatabaseId): boolean =>
   LANGUAGE_SPECIFIC_DBS.includes(dbId)
 
-// Base paths
-export const BASE_SQLITE_DIR = `${FileSystem.documentDirectory}SQLite`
+// Base paths, under the resources root (`resourcesRoot.ts`)
+export const getBaseSqliteDir = (): string => `${getResourcesRoot()}SQLite`
+
+/** Where the databases sat before the language folders: always the documents folder. */
+export const LEGACY_SQLITE_DIR = `${FileSystem.documentDirectory}SQLite`
 
 // Get SQLite directory path for a specific language
 export const getSqliteDirPath = (lang?: ResourceLanguage): string => {
-  if (!lang) return BASE_SQLITE_DIR
-  return `${BASE_SQLITE_DIR}/${lang}`
+  if (!lang) return getBaseSqliteDir()
+  return `${getBaseSqliteDir()}/${lang}`
 }
 
 // Get shared SQLite directory path
-export const getSharedSqliteDirPath = (): string => `${BASE_SQLITE_DIR}/shared`
+export const getSharedSqliteDirPath = (): string => `${getBaseSqliteDir()}/shared`
 
-// Get document directory path for JSON files by language
-export const getJsonDirPath = (lang: ResourceLanguage): string =>
-  `${FileSystem.documentDirectory}${lang}`
+// Get the directory of the JSON resources by language
+export const getJsonDirPath = (lang: ResourceLanguage): string => `${getResourcesRoot()}${lang}`

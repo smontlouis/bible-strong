@@ -10,10 +10,11 @@ import {
   planEntityPortraitPack,
   type EntityPortraitSize,
 } from './entityPortraits'
+import { getResourcesRoot } from '~helpers/resourcesRoot'
 
 // The offline pack of portraits (ADR-0089): the 256- and 768-pixel copies of every picture the
-// catalog names, one folder per hash in the application's documents.
-const PACK_FOLDER = `${FileSystem.documentDirectory}entity-portraits/`
+// catalog names, one folder per hash under the resources root.
+const packFolder = () => `${getResourcesRoot()}entity-portraits/`
 const PACK_SIZES: EntityPortraitSize[] = ['w256', 'w768']
 const CONCURRENT_DOWNLOADS = 4
 const RECORD_EVERY = 20
@@ -46,10 +47,10 @@ const entityPortraitPackProgressAtom = atom<EntityPortraitPackProgress>({
 })
 
 export const getEntityPortraitLocalUri = (hash: string, size: EntityPortraitSize) =>
-  `${PACK_FOLDER}${hash}/${size}.webp`
+  `${packFolder()}${hash}/${size}.webp`
 
 const downloadPicture = async (uniqueName: string, hash: string) => {
-  await FileSystem.makeDirectoryAsync(`${PACK_FOLDER}${hash}`, { intermediates: true })
+  await FileSystem.makeDirectoryAsync(`${packFolder()}${hash}`, { intermediates: true })
   for (const size of PACK_SIZES) {
     const { status } = await FileSystem.downloadAsync(
       getEntityPortraitUri(uniqueName, hash, size),
@@ -76,7 +77,7 @@ const runSync = async () => {
     state.hashes
   )
   for (const hash of obsolete) {
-    await FileSystem.deleteAsync(`${PACK_FOLDER}${hash}`, { idempotent: true })
+    await FileSystem.deleteAsync(`${packFolder()}${hash}`, { idempotent: true })
   }
   if (obsolete.length) {
     store.set(entityPortraitPackAtom, current => ({
@@ -146,7 +147,7 @@ export const removeEntityPortraitPack = async () => {
   generation += 1
   store.set(entityPortraitPackAtom, { requested: false, hashes: [] })
   await pending
-  await FileSystem.deleteAsync(PACK_FOLDER, { idempotent: true })
+  await FileSystem.deleteAsync(packFolder(), { idempotent: true })
   store.set(entityPortraitPackProgressAtom, { status: 'idle', done: 0, total: 0 })
 }
 

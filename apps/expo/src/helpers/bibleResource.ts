@@ -3,6 +3,7 @@ import { versions, Version } from '~helpers/bibleVersions'
 import { resourcePublicationStore } from './resourcePublication'
 import { restoreOrphanedResourceBackup } from './atomicResourceFile'
 import { createOfflineCopyId } from './offlineCopyId'
+import { getResourcesRoot } from '~helpers/resourcesRoot'
 
 export interface BibleResourceConfig {
   label: string
@@ -22,7 +23,7 @@ export function createBibleResourceHelpers(config: BibleResourceConfig): BibleRe
   const { label, identityKind, getFileName, versionHasFeature } = config
 
   function getFilePath(versionId: string): string {
-    return `${FileSystem.documentDirectory}${getFileName(versionId)}`
+    return `${getResourcesRoot()}${getFileName(versionId)}`
   }
 
   function versionSupported(versionId: string): boolean {
