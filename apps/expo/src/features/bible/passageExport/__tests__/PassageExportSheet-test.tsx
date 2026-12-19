@@ -384,6 +384,7 @@ describe('PassageExportSheet', () => {
 
     expect(mockPrint.printToFileAsync).toHaveBeenCalledWith({
       html: expect.stringContaining('<blockquote>Au commencement</blockquote>'),
+      margins: { top: 51, right: 45, bottom: 51, left: 45 },
     })
     expect(FileSystem.moveAsync).toHaveBeenCalledWith({
       from: 'cache://print-123.pdf',

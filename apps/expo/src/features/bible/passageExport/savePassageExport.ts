@@ -11,7 +11,10 @@ import {
 } from './passageExportFormats'
 
 type ExpoPrint = {
-  printToFileAsync: (options: { html: string }) => Promise<{ uri: string }>
+  printToFileAsync: (options: {
+    html: string
+    margins?: { top: number; right: number; bottom: number; left: number }
+  }) => Promise<{ uri: string }>
 }
 
 // Binaries built before expo-print joined the app have no ExpoPrint: an OTA update must not
@@ -35,7 +38,11 @@ export const savePassageExport = async (
     if (format === 'pdf') {
       const print = printModule()
       if (!print) throw new Error('PDF export unavailable')
-      const { uri } = await print.printToFileAsync({ html: toPassageExportHtml(result) })
+      const { uri } = await print.printToFileAsync({
+        html: toPassageExportHtml(result),
+        // iOS ignores the margins of the document's `@page` (18 mm by 16 mm, in points here).
+        margins: { top: 51, right: 45, bottom: 51, left: 45 },
+      })
       // The printed file has a random name: give it the export's.
       fileUri = `${FileSystem.cacheDirectory}${filename}.pdf`
       await FileSystem.moveAsync({ from: uri, to: fileUri })
