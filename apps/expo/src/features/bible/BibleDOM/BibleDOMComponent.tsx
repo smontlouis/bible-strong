@@ -71,6 +71,7 @@ import JourneyCelebration from './JourneyCelebration'
 import FocusVerseStudy from './FocusVerseStudy'
 import ReadingPositionKeeper from './ReadingPositionKeeper'
 import ChapterReadingTracker from './ChapterReadingTracker'
+import type { ReadingDebugFeed } from './readingDebug'
 import ChapterOpening from './ChapterOpening'
 import BookIntroductionPage from './BookIntroductionPage'
 import { getOverlayLayoutTransition } from './overlayStagger'
@@ -316,6 +317,8 @@ type Props = Pick<
   bookBookmarkColor?: string
   /** The verse the audio is on, while it plays this chapter: the pages turn with it (reading mode). */
   bookAudioVerse?: number
+  /** Dev tools: what the application knows of the chapter's reading, for the debug panel. */
+  readingDebug?: ReadingDebugFeed
 }
 
 const extractParallelVersionTitles = (parallelVerses: ParallelVerse[], currentVersion: string) => {
@@ -808,6 +811,7 @@ const LoadedBibleContent = ({
   bookControlsShown = false,
   bookBookmarkColor,
   bookAudioVerse,
+  readingDebug,
 }: Props) => {
   // Ref for highlight layer
   const containerRef = useRef<HTMLDivElement>(null)
@@ -1968,6 +1972,7 @@ const LoadedBibleContent = ({
                 readingLine={headerHeight}
                 isActive={trackReading}
                 isDisabled={isContextFocused || Boolean(focusVerses?.length) || !!isSelectionMode}
+                debug={readingDebug}
               />
               <BookChapterFinish
                 isActive={

@@ -7,7 +7,8 @@
  * ancestors `data-print-path`; `print.css` then unfolds that chain to the content's full height
  * and hides everything beside it. The marks change nothing on screen, so they stay until the next
  * print marks again. Inside the content, `data-print-hide` keeps a part off paper and
- * `data-print-flush` drops the room a reading surface keeps for its header and footer.
+ * `data-print-flush` drops the room a reading surface keeps for its header and footer. What the
+ * header says and paper needs (a study's title, a note's reference) is repeated in a `PrintOnly`.
  */
 
 export const PRINT_ROOT = 'data-print-root'
@@ -27,6 +28,15 @@ const scrolls = (element: Element, view: Window) => {
   return overflowY === 'auto' || overflowY === 'scroll'
 }
 
+/** A tab kept mounted behind the active one keeps its size, off the screen and at no opacity. */
+const isShown = (element: Element, view: Window) => {
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    const { opacity, visibility } = view.getComputedStyle(node)
+    if (opacity === '0' || visibility === 'hidden') return false
+  }
+  return true
+}
+
 /** The content of the active tab or page: the largest visible area that scrolls. */
 export const findPrintRoot = (doc: Document): Element | undefined => {
   const view = doc.defaultView
@@ -37,7 +47,7 @@ export const findPrintRoot = (doc: Document): Element | undefined => {
   for (const element of surface.querySelectorAll('*')) {
     const elementArea = area(element)
     // Measured first: most elements are smaller than the best so far, and cheaper to skip.
-    if (elementArea <= rootArea || !scrolls(element, view)) continue
+    if (elementArea <= rootArea || !scrolls(element, view) || !isShown(element, view)) continue
     root = element
     rootArea = elementArea
   }

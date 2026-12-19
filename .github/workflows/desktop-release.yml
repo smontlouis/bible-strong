@@ -1,8 +1,8 @@
 name: Desktop release
 
-# Builds the desktop app (ADR-0107) for macOS, Windows and Linux into the GitHub release
-# `desktop-v<version>`, the app's version from apps/expo/package.json, then publishes it and points the
-# readers' updaters at it once all three systems built. With `draft`, it stops at the draft so
+# Builds the desktop app (ADR-0107) for macOS, Windows (x64 and ARM64) and Linux into the GitHub
+# release `desktop-v<version>`, the app's version from apps/expo/package.json, then publishes it and points the
+# readers' updaters at it once every build succeeded. With `draft`, it stops at the draft so
 # the installers can be tested; `Desktop promote` publishes it later. Started by
 # `yarn desktop:release [--draft]` (docs/desktop-release.md).
 
@@ -98,6 +98,14 @@ jobs:
             runner: windows-latest
             args: ''
             rust-targets: ''
+          # Native build for Windows on ARM, cross-compiled on the x64 runner (its Visual Studio
+          # carries the ARM64 tools, and LLVM for ring). tauri-action adds it to latest.json as
+          # `windows-aarch64`, which the native build's updater reads. An x64 install keeps the
+          # x64 build, emulated: the reader installs the ARM64 one once.
+          - name: Windows ARM64
+            runner: windows-latest
+            args: --target aarch64-pc-windows-msvc
+            rust-targets: aarch64-pc-windows-msvc
           - name: Linux
             runner: ubuntu-22.04
             args: ''
@@ -161,6 +169,8 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: apps/desktop/src-tauri -> target
+          # The two Windows builds share a system: one cache each.
+          key: ${{ matrix.name }}
 
       - name: Take the Git dependencies packed on Linux
         if: runner.os == 'Windows'
@@ -213,7 +223,7 @@ jobs:
 
   publish:
     name: Publish
-    # Only when all three systems built: a reader never gets a release missing their system.
+    # Only when every build succeeded: a reader never gets a release missing their system.
     needs: [prepare, build]
     if: ${{ !inputs.draft }}
     runs-on: ubuntu-latest

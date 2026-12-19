@@ -32,6 +32,27 @@ export const checkAndApplyAutomaticUpdate = async ({
   return true
 }
 
+/**
+ * What kind of failure an update's check or download met, as `diagnostic.error_code`. The native
+ * message names the asset's address, which changes with every update: without a code, Sentry
+ * opened new issues for the same failure each day (#579).
+ */
+export const updateErrorCode = (error: unknown): string | undefined => {
+  const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
+  if (/timeout|timed out/i.test(message)) return 'OTA_DOWNLOAD_TIMEOUT'
+  if (
+    /unable to resolve host|failed to connect|network is unreachable|connection (reset|abort|refused)|software caused connection abort|offline/i.test(
+      message
+    )
+  ) {
+    return 'OTA_NETWORK_UNAVAILABLE'
+  }
+  if (/failed to download asset|failed to load all assets/i.test(message)) {
+    return 'OTA_ASSET_DOWNLOAD_FAILED'
+  }
+  return undefined
+}
+
 type AutomaticUpdaterOptions = AutomaticUpdateOptions & {
   /** Every failure, so that what the download showed can be put back. */
   onFailed?: () => void
@@ -85,7 +106,15 @@ export const useAutomaticUpdates = () => {
         onFailed: () => {
           if (getDefaultStore().get(appUpdateStatusAtom) === 'downloading') setStatus('idle')
         },
-        onError: error => appLogger.captureError('startup', 'automatic_update.failed', error),
+        onError: error => {
+          const errorCode = updateErrorCode(error)
+          appLogger.captureError(
+            'startup',
+            'automatic_update.failed',
+            error,
+            errorCode ? { errorCode } : undefined
+          )
+        },
         onRetry: () => appLogger.info('startup', 'automatic_update.retry'),
       })
 

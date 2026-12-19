@@ -1,7 +1,14 @@
-import { useEffect, useEffectEvent } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import type { Verse } from '~common/types'
 import { useReaderPageSignal } from './useReaderIntent'
-import { CHECKPOINT_SECONDS, countVerseWords, createReadingMeter } from './readingMeter'
+import type { ReadingDebugFeed, ReadingDebugSent } from './readingDebug'
+import ReadingDebugPanel from './ReadingDebugPanel'
+import {
+  CHECKPOINT_SECONDS,
+  countVerseWords,
+  createReadingMeter,
+  type ReadingMeterSnapshot,
+} from './readingMeter'
 
 type ChapterReadingTrackerProps = {
   verses: Verse[]
@@ -14,6 +21,8 @@ type ChapterReadingTrackerProps = {
   isActive: boolean
   /** A passage shown for itself, or verses being picked: no whole chapter to read. */
   isDisabled: boolean
+  /** Dev tools: draws the counts over the page, without changing them. */
+  debug?: ReadingDebugFeed
 }
 
 const INTERACTION_EVENTS = ['pointerdown', 'touchstart', 'wheel', 'keydown'] as const
@@ -33,8 +42,10 @@ const ChapterReadingTracker = ({
   readingLine,
   isActive,
   isDisabled,
+  debug,
 }: ChapterReadingTrackerProps) => {
   const sendPageSignal = useReaderPageSignal()
+  const [debugSent, setDebugSent] = useState<ReadingDebugSent>()
   // The visit names its own chapter: when it ends, the props may already show the next one.
   const sendVisit = useEffectEvent(
     (visit: {
@@ -46,8 +57,23 @@ const ChapterReadingTracker = ({
       checkpoint?: true
     }) => {
       sendPageSignal({ kind: 'reading', ...visit })
+      if (!debug) return
+      setDebugSent({
+        chapterKey: `${visit.book}-${visit.chapter}`,
+        covered: visit.covered,
+        seconds: visit.seconds,
+        previousVisitAt: debug.lastVisit?.at,
+      })
     }
   )
+
+  const [debugFrame, setDebugFrame] = useState<{ snapshot: ReadingMeterSnapshot; at: number }>()
+  // Read at each call: switching the debug panel never restarts a visit.
+  const publishDebug = useEffectEvent((meter: ReturnType<typeof createReadingMeter>) => {
+    if (!debug) return
+    const at = Date.now()
+    setDebugFrame({ snapshot: meter.snapshot(at), at })
+  })
 
   useEffect(() => {
     if (!isActive || isDisabled || !verses.length || typeof IntersectionObserver === 'undefined')
@@ -74,15 +100,18 @@ const ChapterReadingTracker = ({
         const now = Date.now()
         if (meter.isIdle(now)) {
           stopTimer()
+          publishDebug(meter)
           return
         }
         meter.tick(now)
         if (meter.pendingSeconds() >= CHECKPOINT_SECONDS) flush(true)
+        publishDebug(meter)
       }, 1000)
     }
     const onInteraction = () => {
       meter.interact(Date.now())
       startTimer()
+      publishDebug(meter)
     }
     const onVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
@@ -133,7 +162,16 @@ const ChapterReadingTracker = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [verses, book, chapter, version, readingLine, isActive, isDisabled])
 
-  return null
+  if (!debug) return null
+  return (
+    <ReadingDebugPanel
+      chapterKey={`${book}-${chapter}`}
+      frame={isActive && !isDisabled ? debugFrame : undefined}
+      feed={debug}
+      sent={debugSent}
+      readingLine={readingLine}
+    />
+  )
 }
 
 export default ChapterReadingTracker

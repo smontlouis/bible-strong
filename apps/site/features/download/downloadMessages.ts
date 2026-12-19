@@ -94,6 +94,7 @@ const fr: DownloadMessages = {
   files: {
     mac: { label: 'Mac', detail: 'Fichier .dmg' },
     windows: { label: 'Windows', detail: 'Fichier .exe' },
+    'windows-arm64': { label: 'Windows ARM64', detail: 'Snapdragon et autres processeurs ARM' },
     'linux-appimage': { label: 'AppImage', detail: 'Toutes les distributions' },
     'linux-deb': { label: '.deb', detail: 'Debian, Ubuntu, Linux Mint' },
   },
@@ -128,6 +129,8 @@ const fr: DownloadMessages = {
   started: {
     mac: 'Le téléchargement a commencé. Ouvrez le fichier .dmg, puis glissez Bible Strong dans le dossier Applications.',
     windows:
+      'Le téléchargement a commencé. Si Windows affiche « Windows a protégé votre ordinateur », choisissez « Informations complémentaires », puis « Exécuter quand même ».',
+    'windows-arm64':
       'Le téléchargement a commencé. Si Windows affiche « Windows a protégé votre ordinateur », choisissez « Informations complémentaires », puis « Exécuter quand même ».',
     'linux-appimage': 'Le téléchargement a commencé. Rendez le fichier exécutable, puis ouvrez-le.',
     'linux-deb':
@@ -178,6 +181,7 @@ const en: DownloadMessages = {
   files: {
     mac: { label: 'Mac', detail: '.dmg file' },
     windows: { label: 'Windows', detail: '.exe file' },
+    'windows-arm64': { label: 'Windows ARM64', detail: 'Snapdragon and other ARM processors' },
     'linux-appimage': { label: 'AppImage', detail: 'Every distribution' },
     'linux-deb': { label: '.deb', detail: 'Debian, Ubuntu, Linux Mint' },
   },
@@ -211,6 +215,8 @@ const en: DownloadMessages = {
     mac: 'Your download has started. Open the .dmg file, then drag Bible Strong into the Applications folder.',
     windows:
       'Your download has started. If Windows shows “Windows protected your PC”, choose “More info”, then “Run anyway”.',
+    'windows-arm64':
+      'Your download has started. If Windows shows “Windows protected your PC”, choose “More info”, then “Run anyway”.',
     'linux-appimage': 'Your download has started. Make the file executable, then open it.',
     'linux-deb':
       'Your download has started. Open the package with your software centre to install it.',
@@ -224,4 +230,4 @@ export const downloadMessages = (language: ResourceLanguage): DownloadMessages =
 
 /** The part of the download page about a desktop installer. */
 export const desktopFileTarget = (file: DesktopFile): DownloadTarget =>
-  file === 'mac' ? 'mac' : file === 'windows' ? 'windows' : 'linux'
+  file === 'mac' ? 'mac' : file.startsWith('windows') ? 'windows' : 'linux'
