@@ -326,6 +326,13 @@
           "rn-fetch-blob"
         ]
       }
+    },
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-audio"
+        ]
+      }
     }
   }
 }
