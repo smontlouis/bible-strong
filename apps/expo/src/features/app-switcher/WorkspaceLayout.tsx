@@ -1,13 +1,15 @@
 import WorkspaceKeyboardShortcuts from './WorkspaceKeyboardShortcuts'
 import { useTopBarArea } from '~helpers/useTopBarArea'
+import { useBookPose, useReadingModeFollowsTheScreen } from '~helpers/useBookPose'
 import GlobalCommandPalette from './commandPalette/GlobalCommandPalette'
 import { finishPageTransition, navigateWithPageTransition } from '~navigation/pageTransition'
 import { usePathname, useRouter } from 'expo-router'
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { useAtom, useSetAtom } from 'jotai'
-import { Platform } from 'react-native'
-import { cubicBezier, useReducedMotion } from 'react-native-reanimated'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai'
+import { Platform, useWindowDimensions } from 'react-native'
+import { SystemBars } from 'react-native-edge-to-edge'
+import { setStatusBarHidden } from '../../../modules/bible-strong-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import {
@@ -16,6 +18,7 @@ import {
   workspaceSidebarHiddenAtom,
 } from '~navigation/useWorkspaceRoutePanel'
 import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
+import { useTheme } from '~themes/ThemeProvider'
 import { FeatherIcon } from '~common/ui/Icon'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
@@ -23,9 +26,16 @@ import { WorkspaceReader, WorkspaceReaderHost } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
 import NewsMessagePeek from '~features/news/NewsMessagePeek'
+import {
+  readingControlsShownAtom,
+  readingModeRoomAtom,
+  readingScreenOpenAtom,
+} from '~state/readingMode'
 import { TabContextProvider } from './context/TabContext'
 import { floatingMiniPlayerHeightAtom } from './utils/floatingMiniPlayer'
 import { radii } from '~common/ui/surfaces'
+import ReadingModeToolbar from '~features/bible/ReadingModeToolbar'
+import { READING_MODE_BAR_ROOM } from '~features/bible/readingModeBarRoom'
 import {
   useResponsiveWorkspace,
   WORKSPACE_FRAME_GAP,
@@ -53,14 +63,20 @@ const FLOATING_MINI_PLAYER_WIDTH = 300
 const FLOATING_MINI_PLAYER_GAP = 8
 
 /** The small audio player over the page; the reader's footer rises above it. */
-function FloatingMiniPlayer({ bottom }: { bottom: number }) {
+function FloatingMiniPlayer({ bottom, centered }: { bottom: number; centered: boolean }) {
   const setHeight = useSetAtom(floatingMiniPlayerHeightAtom)
+  const { width } = useWindowDimensions()
   useEffect(() => () => setHeight(0), [setHeight])
 
   return (
     <Box
       className="absolute z-20 gap-[8px]"
-      style={{ left: 12, bottom, width: FLOATING_MINI_PLAYER_WIDTH }}
+      style={{
+        // Held like a book, it sits in the middle, over the fold, between the two pages.
+        left: centered ? (width - FLOATING_MINI_PLAYER_WIDTH) / 2 : 12,
+        bottom,
+        width: FLOATING_MINI_PLAYER_WIDTH,
+      }}
       onLayout={event => {
         const { height } = event.nativeEvent.layout
         setHeight(height > 0 ? height + FLOATING_MINI_PLAYER_GAP : 0)
@@ -73,9 +89,58 @@ function FloatingMiniPlayer({ bottom }: { bottom: number }) {
 }
 
 // global.web.css animates the sidebar on the web; native runs the same motion through Reanimated.
+/** How long the reader's web page takes to lay itself out again at a new width. */
+const READER_RELAYOUT_MS = 50
+/** Its fade back in, once laid out. */
+const READER_FADE_IN_MS = 200
 const SidebarMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
+const ReaderMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
+
+/** Reading mode's bar floats at the window's top on the web (ReadingModeToolbar.web), under the
+ * status bar on Android (ReadingModeToolbar.android): its gap and its room. */
+const READING_MODE_WEB_BAR_ROOM = 12 + READING_MODE_BAR_ROOM
+const READING_MODE_ANDROID_BAR_ROOM = 8 + READING_MODE_BAR_ROOM
+
+// The status bar's room in each window size seen so far this session.
+const statusBarRooms = new Map<string, { top: number; left: number; right: number }>()
+
+/**
+ * The status bar's room in reading mode: the safe area last seen in this window size with the
+ * status bar on screen. Reading mode is entered from a screen with the status bar, so its room is
+ * known before it hides; turned to a size never seen with the status bar, the room grows at the
+ * first tap. The last one seen, not the largest: an iPhone Duo held one way or the other way up
+ * has the same size, its status bar's column on one side or the other, and the largest room
+ * of both kept an empty column on each side (2026-12-18).
+ */
+const useReadingModeRoom = (bookPose: boolean) => {
+  const insets = useSafeAreaInsets()
+  const { width, height } = useWindowDimensions()
+  const setRoom = useSetAtom(readingModeRoomAtom)
+  const pose = `${width}x${height}`
+  const known = statusBarRooms.get(pose)
+  // The status bar hidden, the safe area loses its room on every side: the one remembered stands.
+  const statusBarShown = insets.top > 0 || insets.left > 0 || insets.right > 0
+  const statusBarRoom =
+    statusBarShown || !known ? { top: insets.top, left: insets.left, right: insets.right } : known
+  // The buttons of the web and Android float over the pages' top margin (ReadingModeBar): the text
+  // starts below them. Only the status bar's room is remembered: remembering the buttons' too, the
+  // room grew by their height at each tap on Android (2026-12-18).
+  const room = {
+    ...statusBarRoom,
+    top:
+      Platform.OS === 'web'
+        ? READING_MODE_WEB_BAR_ROOM
+        : statusBarRoom.top + (Platform.OS === 'android' ? READING_MODE_ANDROID_BAR_ROOM : 0),
+  }
+  useEffect(() => {
+    statusBarRooms.set(pose, statusBarRoom)
+    if (bookPose) setRoom(room)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookPose, pose, room.top, room.left, room.right])
+}
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
+  const theme = useTheme()
   const { t } = useTranslation()
   const router = useRouter()
   const pathname = usePathname()
@@ -83,14 +148,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const sidebarWidth = useWorkspaceSidebarWidth()
   // A hidden sidebar still covers the left safe area, so the content's edge never moves.
   const collapsedSidebarWidth = insets.left
-  const reduceMotion = useReducedMotion()
-  const sidebarTransition =
-    Platform.OS === 'web'
-      ? {}
-      : {
-          transitionDuration: reduceMotion ? 0 : 240,
-          transitionTimingFunction: cubicBezier(0.2, 0, 0, 1),
-        }
+  // On a phone or a tablet the sidebar opens and closes at once: sliding, it made the page jump
+  // (2026-12-18).
+  const sidebarTransition = Platform.OS === 'web' ? {} : { transitionDuration: 0 }
   useLayoutEffect(() => {
     finishPageTransition()
   }, [pathname])
@@ -102,15 +162,80 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const setSidebarDocked = useSetAtom(workspaceSidebarDockedAtom)
   // Too narrow for the sidebar beside the page (an iPhone Duo or a small iPad in portrait), it
   // opens over the page, as on the web, instead of squeezing it.
-  const overlayMode = !panel.sidebarDocked
+  // In reading mode the page takes the whole screen: the sidebar folds away, its button too.
+  useReadingModeFollowsTheScreen()
+  const bookPose = useBookPose()
+  // Reading mode is a screen of the stack (app/reading.tsx): folding an iPhone Duo like a book
+  // opens it, unfolding it or turning to a screen too small for it closes it.
+  // Open while its screen is mounted, also under a sheet route opened from it (a tag, a note):
+  // the pathname is then the sheet's, and the reader must stay on the reading screen.
+  const readingRouteOpen = useAtomValue(readingScreenOpenAtom)
+  const setReadingScreenOpen = useSetAtom(readingScreenOpenAtom)
+  useEffect(() => {
+    // The web has no route for it: the workspace's reader fills the window where it is.
+    if (Platform.OS === 'web') setReadingScreenOpen(bookPose)
+    else if (bookPose && !readingRouteOpen) router.push('/reading')
+    else if (!bookPose && readingRouteOpen && router.canGoBack()) router.back()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookPose])
+  // Reading mode shows the pages alone, without the status bar; a tap brings it back with the
+  // buttons, as in Books. On iOS through the app's root view controller
+  // (modules/bible-strong-status-bar): an app built on UIScene ignores SystemBars.
+  const readingControlsShown = useAtomValue(readingControlsShownAtom)
+  useEffect(() => {
+    if (!bookPose || Platform.OS !== 'ios') return
+    return () => setStatusBarHidden(false)
+  }, [bookPose])
+  useEffect(() => {
+    if (!bookPose || Platform.OS === 'web') return
+    if (Platform.OS === 'ios') {
+      setStatusBarHidden(!readingControlsShown)
+      return
+    }
+    const bars = SystemBars.pushStackEntry({ hidden: { statusBar: !readingControlsShown } })
+    return () => SystemBars.popStackEntry(bars)
+  }, [bookPose, readingControlsShown])
+  useReadingModeRoom(bookPose)
+  const overlayMode = !panel.sidebarDocked || bookPose
   useLayoutEffect(() => {
-    setSidebarDocked(panel.sidebarDocked)
-  }, [panel.sidebarDocked, setSidebarDocked])
+    setSidebarDocked(!overlayMode)
+  }, [overlayMode, setSidebarDocked])
   const sidebarVisible = isWide && (overlayMode ? overlayOpen : !sidebarHidden)
   const sidebarBesideContent = isWide && !overlayMode && !sidebarHidden
-  const inset = isWide && workspaceSidebarVariant === 'inset'
+  // Reading mode on the web: the reader fills the window, over the panel. Its pages are laid out
+  // on the window's width (bookPages.ts), as in the WebView of the native apps.
+  const webReadingMode = Platform.OS === 'web' && bookPose
+  const inset = isWide && workspaceSidebarVariant === 'inset' && !webReadingMode
   // The inset panel keeps its gap on the left only when no sidebar sits beside it.
   const contentLeft = sidebarBesideContent ? sidebarWidth : inset ? WORKSPACE_FRAME_GAP : 0
+  // The reader is a web page: resized, it shows its former layout at its new place for a frame or
+  // two before laying itself out again. It stays hidden that long when the sidebar or the panel
+  // change its width (2026-12-18). Leaving reading mode, the window has resized it before this
+  // runs: hiding it then would only blink a page already laid out.
+  const readerFrameKey = `${contentLeft}:${panel.open ? panel.reservedWidth : 0}`
+  const [settledReaderFrame, setSettledReaderFrame] = useState({ key: readerFrameKey, bookPose })
+  const leavingBookPose = settledReaderFrame.bookPose && !bookPose
+  const readerRelayingOut =
+    Platform.OS !== 'web' && settledReaderFrame.key !== readerFrameKey && !leavingBookPose
+  useEffect(() => {
+    if (leavingBookPose) setSettledReaderFrame({ key: readerFrameKey, bookPose })
+  }, [leavingBookPose, readerFrameKey, bookPose])
+  // It leaves at once and comes back in a fade, over a ground of the page's own colour.
+  const [readerFadingIn, setReaderFadingIn] = useState(false)
+  useEffect(() => {
+    if (!readerRelayingOut) return
+    const timer = setTimeout(() => {
+      setSettledReaderFrame({ key: readerFrameKey, bookPose })
+      setReaderFadingIn(true)
+    }, READER_RELAYOUT_MS)
+    return () => clearTimeout(timer)
+  }, [readerRelayingOut, readerFrameKey, bookPose])
+  useEffect(() => {
+    if (!readerFadingIn) return
+    const timer = setTimeout(() => setReaderFadingIn(false), READER_FADE_IN_MS)
+    return () => clearTimeout(timer)
+  }, [readerFadingIn])
+  const readerGround = readerRelayingOut || readerFadingIn
   // Without the sidebar beside it, the page reaches the window buttons of the desktop app on
   // macOS: the sidebar button, and the page headers with it, move past them.
   const windowControlsInset = useWindowControlsInset()
@@ -243,7 +368,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         }
       >
         {/* Page headers leave this button's room, so it never moves their content. */}
-        {isWide && (
+        {isWide && !bookPose && (
           <Box
             className="absolute z-20 bg-transparent"
             // On the row page headers raise beside an iPhone Duo's status bar (useTopBarArea).
@@ -291,8 +416,17 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
             on Android), its page must stay under every page: inside the moved reader it would
             cover the compact tab grid. A Bible tab still pulls it into its own host. */}
               {Platform.OS !== 'web' && <SharedBibleDOM />}
-              {isWide && (
+              {isWide && Platform.OS !== 'web' && readerGround && showsReader && (
                 <Box
+                  className="absolute inset-0"
+                  style={{
+                    backgroundColor: theme.colors.reverse,
+                    right: panel.open ? panel.reservedWidth : 0,
+                  }}
+                />
+              )}
+              {isWide && (
+                <ReaderMotionBox
                   testID="workspace-reader-motion"
                   dataSet={Platform.OS === 'web' ? { assistantSurface: 'reader' } : undefined}
                   className="absolute inset-0"
@@ -302,13 +436,15 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                     ...(Platform.OS === 'web'
                       ? { display: showsReader ? 'flex' : 'none' }
                       : {
-                          opacity: showsReader ? 1 : 0,
+                          opacity: showsReader && !readerRelayingOut ? 1 : 0,
                           pointerEvents: showsReader ? 'auto' : 'none',
+                          transitionProperty: 'opacity',
+                          transitionDuration: readerFadingIn ? READER_FADE_IN_MS : 0,
                         }),
-                    right: panel.open ? panel.reservedWidth : 0,
+                    right: panel.open && !webReadingMode ? panel.reservedWidth : 0,
                     // The stack stays mounted to present the sheet, but its empty index screen
                     // must not cover the tab; UIKit presents the sheet above both.
-                    zIndex: sheetOverReader ? 1 : undefined,
+                    zIndex: sheetOverReader || webReadingMode ? 1 : undefined,
                   }}
                 >
                   {Platform.OS === 'web' ? (
@@ -319,13 +455,28 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                   ) : (
                     <WorkspaceReaderHost layout="wide" />
                   )}
-                </Box>
+                </ReaderMotionBox>
               )}
               {/* Mounted once for both layouts: crossing the wide layout's width moves the reader
             into the other layout's host instead of rebuilding it. Its own view sends the touches
             over the host to the reader: it stays under the pages and the compact switcher, so
             their bars and drawers get their touches first. */}
-              {Platform.OS !== 'web' && <WorkspaceReader layout={isWide ? 'wide' : 'compact'} />}
+              {/* The web has no route for reading mode: its buttons float over the reader here. */}
+              {/* A panel open over the pages keeps its side: the buttons stay left of it. */}
+              {Platform.OS === 'web' && bookPose && (
+                <Box
+                  className="absolute inset-0"
+                  pointerEvents="box-none"
+                  style={{ right: panel.showsStudy ? panel.reservedWidth : 0, zIndex: 10 }}
+                >
+                  <ReadingModeToolbar />
+                </Box>
+              )}
+              {Platform.OS !== 'web' && (
+                <WorkspaceReader
+                  layout={readingRouteOpen ? 'reading' : isWide ? 'wide' : 'compact'}
+                />
+              )}
               <Box
                 testID={panel.showsStudy ? 'workspace-panel-slot' : undefined}
                 dataSet={
@@ -343,6 +494,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                         bottom: 0,
                         right: 0,
                         width: panel.reservedWidth,
+                        // Reading mode's pages fill the window (their layout reads its width): a
+                        // note, a link or a pericope opens over them, as a sheet does natively.
+                        ...(webReadingMode && { zIndex: 2 }),
                       }
                     : undefined),
                 }}
@@ -353,7 +507,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           </StatusBarRoomProvider>
         </WorkspaceHeaderInsetProvider>
         {/* With the sidebar hidden, the small audio player floats where it would be. */}
-        {isWide && !sidebarVisible && <FloatingMiniPlayer bottom={12 + insets.bottom} />}
+        {isWide && !sidebarVisible && (
+          <FloatingMiniPlayer bottom={12 + insets.bottom} centered={bookPose} />
+        )}
       </Box>
     </HStack>
   )

@@ -1,7 +1,7 @@
 import { createAction } from '@reduxjs/toolkit'
 import { PreferredColorScheme, PreferredDarkTheme, PreferredLightTheme } from '~common/types'
 import type { DefaultColorKey } from '~helpers/constants'
-import { HighlightType } from '../user'
+import { HighlightType, type ReadingModeSettings } from '../user'
 import type { StrongBibleVersionId } from '~helpers/strongBiblePublications'
 
 // Action type constants for backward compatibility
@@ -29,6 +29,7 @@ export const SET_DEFAULT_BIBLE_VERSION = 'user/SET_DEFAULT_BIBLE_VERSION'
 export const SET_DEFAULT_STRONG_BIBLE_VERSION = 'user/SET_DEFAULT_STRONG_BIBLE_VERSION'
 export const SET_SETTINGS_RED_WORDS_DISPLAY = 'user/SET_SETTINGS_RED_WORDS_DISPLAY'
 export const SET_SETTINGS_CARD_COLLECTION = 'user/SET_SETTINGS_CARD_COLLECTION'
+export const SET_READING_MODE_SETTINGS = 'user/SET_READING_MODE_SETTINGS'
 export const SET_SETTINGS_FOOTER_AUDIO = 'user/SET_SETTINGS_FOOTER_AUDIO'
 export const SET_SETTINGS_BOOK_INTRODUCTIONS = 'user/SET_SETTINGS_BOOK_INTRODUCTIONS'
 export const SET_SETTINGS_CONTEXTUAL_INFORMATION_DISPLAY =
@@ -173,6 +174,15 @@ export const isContextualInformationDisplayEnabled = (value?: boolean): boolean 
 export const setSettingsCardCollection = createAction(
   SET_SETTINGS_CARD_COLLECTION,
   (payload: boolean) => ({ payload })
+)
+
+/**
+ * Reading mode's own page (font, size, spacing, margins, zen): what the reader changed there only.
+ * Merged into what is stored; the reader's other settings stay as they are.
+ */
+export const setReadingModeSettings = createAction(
+  SET_READING_MODE_SETTINGS,
+  (payload: Partial<ReadingModeSettings>) => ({ payload })
 )
 
 /** On unless the reader turned it off: a reader from before the setting collects cards. */

@@ -75,6 +75,7 @@ import {
   setSettingsPress,
   setSettingsRedWordsDisplay,
   setSettingsCardCollection,
+  setReadingModeSettings,
   setSettingsBookIntroductions,
   setSettingsFooterAudio,
   setSettingsRelationsDisplay,
@@ -557,6 +558,7 @@ const isSettingsAction = isAnyOf(
   setDefaultStrongBibleVersion,
   setSettingsRedWordsDisplay,
   setSettingsCardCollection,
+  setReadingModeSettings,
   setSettingsBookIntroductions,
   setSettingsFooterAudio
 )

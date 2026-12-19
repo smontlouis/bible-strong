@@ -1,7 +1,7 @@
 import { styled } from 'goober'
 import { LayoutGroup } from 'motion/react'
 import { timelineDateParts } from '@bible-strong/resource-domain/timeline-dates'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import {
   getOutlineRanges,
@@ -74,8 +74,81 @@ const usePressFeedback = (pageRef: React.RefObject<HTMLElement | null>, ready: b
     onPointerUp: release,
     onPointerCancel: release,
     onPointerLeave: release,
+    // A page of the reading mode spread scrolls on its own, not the document.
+    onScrollCapture: release,
   }
 }
+
+/** Where the reader stood in a book's introduction on the reading mode spread, by book. */
+const keptPlaces = new Map<number, { scrolls: number[]; open: boolean[] }>()
+
+/**
+ * Keeps the reader's place in the spread's pages, and the questions they opened, while the
+ * introduction goes and comes back: a page turn given up shows the next chapter for an instant and
+ * mounts the introduction again.
+ */
+const useKeptPlace = (
+  pageRef: React.RefObject<HTMLElement | null>,
+  book: number,
+  enabled: boolean
+) => {
+  useLayoutEffect(() => {
+    const page = pageRef.current
+    if (!enabled || !page) return
+    const pages = () => [...page.children] as HTMLElement[]
+    const details = () => [...page.querySelectorAll('details')]
+    const kept = keptPlaces.get(book)
+    if (kept) {
+      details().forEach((element, index) => {
+        element.open = kept.open[index] ?? false
+      })
+      pages().forEach((element, index) => {
+        element.scrollTop = kept.scrolls[index] ?? 0
+      })
+    }
+    const keep = () =>
+      keptPlaces.set(book, {
+        scrolls: pages().map(element => element.scrollTop),
+        open: details().map(element => element.open),
+      })
+    page.addEventListener('scroll', keep, { capture: true, passive: true })
+    page.addEventListener('toggle', keep, { capture: true })
+    return () => {
+      page.removeEventListener('scroll', keep, { capture: true })
+      page.removeEventListener('toggle', keep, { capture: true })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book, enabled])
+}
+
+/** The two pages of reading mode, on either side of the fold (from the reader's book geometry). */
+export type BookIntroductionSpread = {
+  /** One page at a time (upright): the painting's page, then the text's, a screen apart. */
+  pages: 1 | 2
+  columnWidth: number
+  gutter: number
+  paddingLeft: number
+  paddingTop: number
+  paddingBottom: number
+}
+
+/** One page of the spread: it scrolls on its own when its part is taller than the screen. */
+const SpreadPage = styled('div')({
+  flex: 'none',
+  boxSizing: 'border-box',
+  height: '100%',
+  overflowX: 'hidden',
+  overflowY: 'auto',
+  overscrollBehavior: 'contain',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '34px',
+  scrollbarWidth: 'none',
+  '&::-webkit-scrollbar': { display: 'none' },
+  // Its parts keep their height and the page scrolls: a column would squeeze the one that clips
+  // its content (the essentials' well) down to its first row.
+  '& > *': { flexShrink: 0 },
+})
 
 const Label = styled('p')<{ $color: string; $size: number | string }>(({ $color, $size }) => ({
   margin: 0,
@@ -166,7 +239,13 @@ function Opening({ settings, view }: RootStyles & { view: ReadyView }) {
   const send = useReaderIntent()
   const hero = view.hero
   return (
-    <header style={{ position: 'relative', margin: `0 -${BLEED}px` }}>
+    <header
+      style={{
+        position: 'relative',
+        // On the reading mode spread, the painting runs to the screen's edge and to the fold.
+        margin: `0 calc(-1 * var(--bleed-right, ${BLEED}px)) 0 calc(-1 * var(--bleed-left, ${BLEED}px))`,
+      }}
+    >
       {hero?.picture ? (
         <div style={{ position: 'relative' }}>
           <Picture
@@ -957,15 +1036,19 @@ function Timeline({
   view,
   timelineRef,
   onWhen,
+  narrow = false,
 }: RootStyles & {
   view: ReadyView
   timelineRef: React.RefObject<HTMLElement | null>
   onWhen: () => void
+  /** Set on a page of the reading mode spread: narrower than the screen says. */
+  narrow?: boolean
 }) {
   const colors = settings.colors[settings.theme]
   const send = useReaderIntent()
   const openChapter = useOpenChapter(view.book)
-  const wide = useWideTimeline()
+  const wideScreen = useWideTimeline()
+  const wide = wideScreen && !narrow
   const { events } = view
   const language = view.document.language
   const [current, setCurrent] = useState(0)
@@ -1280,7 +1363,7 @@ function Reflection({
     <>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         {view.askStrobi && (
-          <StrobiAvatar animation="idle" size={26} face="happy" lookAt={null} still />
+          <StrobiAvatar animation="idle" size={26} face="neutral" lookAt={[-0.9, 0.8]} still />
         )}
         <Label $color={colors.link} $size={scaleFontSize(12, settings.fontSizeScale)}>
           {view.labels.reflection}
@@ -1521,13 +1604,22 @@ function Transmission({ settings, view }: RootStyles & { view: ReadyView }) {
 export default function BookIntroductionPage({
   settings,
   view,
-}: RootStyles & { view: BookIntroductionView }) {
+  spread,
+}: RootStyles & {
+  view: BookIntroductionView
+  /**
+   * Reading mode: the opening, its lead and the essentials on the left-hand page, the rest of the
+   * introduction on the right-hand one.
+   */
+  spread?: BookIntroductionSpread
+}) {
   const colors = settings.colors[settings.theme] as Theme
   const send = useReaderIntent()
   const pageRef = useRef<HTMLElement | null>(null)
   const whenRef = useRef<HTMLDetailsElement | null>(null)
   const timelineRef = useRef<HTMLElement | null>(null)
   const pressFeedback = usePressFeedback(pageRef, view.status === 'ready')
+  useKeptPlace(pageRef, view.book, Boolean(spread) && view.status === 'ready')
   // « Commencer » always opens the first chapter of the book, out of the introduction.
   const start = () => void send({ kind: 'open-chapter', chapter: 1 })
 
@@ -1583,30 +1675,39 @@ export default function BookIntroductionPage({
   const toTimeline = () =>
     timelineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
-  return (
-    <Page ref={pageRef as React.Ref<HTMLElement>} {...pressFeedback}>
-      <Opening settings={settings} view={view} />
-      <p
-        style={{
-          margin: 0,
-          fontFamily: settings.fontFamily,
-          fontSize: scaleFontSize(17.5, settings.fontSizeScale),
-          lineHeight: 1.75,
-          color: colors.default,
-        }}
-      >
-        {view.document.lead}
-      </p>
-      <Essentials
-        settings={settings}
-        view={view}
-        whenRef={whenRef}
-        onTimeline={view.events.length ? toTimeline : undefined}
-      />
+  const lead = (
+    <p
+      style={{
+        margin: 0,
+        fontFamily: settings.fontFamily,
+        fontSize: scaleFontSize(17.5, settings.fontSizeScale),
+        lineHeight: 1.75,
+        color: colors.default,
+      }}
+    >
+      {view.document.lead}
+    </p>
+  )
+  const essentials = (
+    <Essentials
+      settings={settings}
+      view={view}
+      whenRef={whenRef}
+      onTimeline={view.events.length ? toTimeline : undefined}
+    />
+  )
+  const rest = (
+    <>
       <Gallery settings={settings} view={view} />
       <Outline settings={settings} view={view} />
       <Videos settings={settings} view={view} />
-      <Timeline settings={settings} view={view} timelineRef={timelineRef} onWhen={toWhen} />
+      <Timeline
+        settings={settings}
+        view={view}
+        timelineRef={timelineRef}
+        onWhen={toWhen}
+        narrow={Boolean(spread)}
+      />
       <Themes settings={settings} view={view} />
       <Transmission settings={settings} view={view} />
       {view.document.reflection && (
@@ -1626,10 +1727,101 @@ export default function BookIntroductionPage({
           fontWeight: 600,
           fontSize: 16,
           cursor: 'pointer',
+          flex: 'none',
         }}
       >
         {view.labels.start}
       </button>
+    </>
+  )
+
+  if (spread?.pages == 1) {
+    // Each page fills the screen: the text keeps the column of the chapters' page.
+    const width = spread.paddingLeft * 2 + spread.columnWidth
+    const side = spread.paddingLeft + BLEED
+    const first = {
+      width,
+      padding: `0 ${side}px ${spread.paddingBottom}px`,
+      '--bleed-left': `${side}px`,
+      '--bleed-right': `${side}px`,
+    } as React.CSSProperties
+    const second = {
+      width,
+      padding: `${spread.paddingTop}px ${side}px ${spread.paddingBottom}px`,
+      '--header-height': `${-spread.paddingTop}px`,
+    } as React.CSSProperties
+    return (
+      <Page
+        ref={pageRef as React.Ref<HTMLElement>}
+        {...pressFeedback}
+        data-book-introduction-spread
+        style={{
+          flexDirection: 'row',
+          gap: 0,
+          height: '100%',
+          paddingBottom: 0,
+          boxSizing: 'border-box',
+        }}
+      >
+        <SpreadPage style={first}>
+          <Opening settings={settings} view={view} />
+          {lead}
+          {essentials}
+        </SpreadPage>
+        <SpreadPage style={second}>{rest}</SpreadPage>
+      </Page>
+    )
+  }
+
+  if (spread) {
+    const half = spread.gutter / 2
+    // The left-hand page runs from the screen's edge to the fold, its painting at the top: the
+    // text keeps the column of the chapters' pages.
+    const left = {
+      width: spread.paddingLeft + spread.columnWidth + half,
+      padding: `0 ${half + BLEED}px ${spread.paddingBottom}px ${spread.paddingLeft + BLEED}px`,
+      '--bleed-left': `${spread.paddingLeft + BLEED}px`,
+      '--bleed-right': `${half + BLEED}px`,
+    } as React.CSSProperties
+    // The right-hand page scrolls from the screen's top to its bottom: its text starts and ends
+    // in the room of the running title and the page number, and the timeline's head holds at the
+    // very top.
+    const right = {
+      width: spread.columnWidth,
+      padding: `${spread.paddingTop}px ${BLEED}px ${spread.paddingBottom}px`,
+      // A sticky head holds inside the scroller's padding: it goes back up by as much to reach
+      // the screen's top.
+      '--header-height': `${-spread.paddingTop}px`,
+    } as React.CSSProperties
+    return (
+      <Page
+        ref={pageRef as React.Ref<HTMLElement>}
+        {...pressFeedback}
+        data-book-introduction-spread
+        style={{
+          flexDirection: 'row',
+          gap: half,
+          height: '100%',
+          paddingBottom: 0,
+          boxSizing: 'border-box',
+        }}
+      >
+        <SpreadPage style={left}>
+          <Opening settings={settings} view={view} />
+          {lead}
+          {essentials}
+        </SpreadPage>
+        <SpreadPage style={right}>{rest}</SpreadPage>
+      </Page>
+    )
+  }
+
+  return (
+    <Page ref={pageRef as React.Ref<HTMLElement>} {...pressFeedback}>
+      <Opening settings={settings} view={view} />
+      {lead}
+      {essentials}
+      {rest}
     </Page>
   )
 }

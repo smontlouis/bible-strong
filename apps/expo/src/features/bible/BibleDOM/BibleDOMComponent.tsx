@@ -79,6 +79,11 @@ import PlanDayStepCard, { type PlanDayStepView } from './PlanDayStepCard'
 import PassageMediaThumbnails from './PassageMediaThumbnails'
 import { getPassageMediaGalleryItems, getPassageMediaGallerySections } from './passageMediaGallery'
 import { createVersePositionLayoutProps } from './annotationLayoutLifecycle'
+import { useBookPages, type BookPageTurn, type BookSideRoom } from './bookPages'
+import BookNextChapterCard, { type BookNextChapter } from './BookNextChapterCard'
+import BookPageMarks from './BookPageMarks'
+import BookChapterFinish from './BookChapterFinish'
+import BookPositionKeeper from './BookPositionKeeper'
 import {
   addDOMScrollListener,
   getDOMScrollHeight,
@@ -151,6 +156,38 @@ const GlobalStyles = createGlobalStyles`
   .chapter-entity-loader {
     display: inline-flex;
     animation: chapter-entity-spin 900ms linear infinite;
+  }
+
+  /* Book reading: a card, a row of portraits or a picture stays whole on one page, and a heading
+     stays with the text it opens. */
+  .bible-book-pages section,
+  .bible-book-pages figure,
+  .bible-book-pages button,
+  .bible-book-pages img {
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
+  }
+
+  /* A verse stays whole on its page: WebKit paints a positioned block cut between two columns
+     unreliably (its continuation shows, then leaves a hole). A verse longer than a page still
+     runs on. */
+  .bible-book-pages [id^='verset-'] {
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
+  }
+
+  /* Book reading lays every verse out at once: a verse skipped until seen (content-visibility)
+     counts its placeholder height, so the pages grew as they were read and a fresh copy of them,
+     held while the next chapter loads, showed other verses than the page underneath. */
+  .bible-book-pages [id^='verset-'] {
+    content-visibility: visible;
+    contain-intrinsic-size: none;
+  }
+
+  .bible-book-pages h1,
+  .bible-book-pages h2,
+  .bible-book-pages h3 {
+    break-after: avoid;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -255,6 +292,31 @@ type Props = Pick<
   onlineOnly?: boolean
   /** The application lets the page measure reading: reader in front, app active (ADR-0128). */
   trackReading?: boolean
+  /** A foldable half open and held like a book: the chapter reads two pages at a time. */
+  bookMode?: boolean
+  /** Where the fold runs, from the page's left edge (book mode). */
+  bookCreaseX?: number
+  /** The footer's arrows turn the page (book mode). */
+  bookPageTurn?: BookPageTurn
+  /** Room under the text, from the page's bottom edge, when the audio player floats there. */
+  bookFooterRoom?: number
+  /** The status bar over the page's top in reading mode. */
+  bookTopInset?: number
+  /** Room the text leaves on each side to the status bar floating there (reading mode). */
+  bookSideRoom?: BookSideRoom
+  /** The chapter that follows, announced on an empty last page (book mode). */
+  bookNextChapter?: BookNextChapter
+  /**
+   * The application turns the chapters' pages itself, under the finger (the iOS page curl): a
+   * swipe over them is left to it. The Book introduction's pages change without animation.
+   */
+  bookTurnsNatively?: boolean
+  /** Reading mode's controls show: the pages left in the chapter take the last title's place. */
+  bookControlsShown?: boolean
+  /** The colour of the chapter's bookmark, a ribbon over the pages (reading mode). */
+  bookBookmarkColor?: string
+  /** The verse the audio is on, while it plays this chapter: the pages turn with it (reading mode). */
+  bookAudioVerse?: number
   /** Dev tools: what the application knows of the chapter's reading, for the debug panel. */
   readingDebug?: ReadingDebugFeed
 }
@@ -318,6 +380,11 @@ const Container = styled('div')<
     ...($scrollsColumns ? { paddingInline: 0 } : {}),
     paddingBottom: '300px',
     textAlign: alignContent,
+    // Justified, the words are cut at their syllables (each verse carries its language), as in a
+    // printed book: the spaces stay even instead of stretching across short lines.
+    ...(alignContent === 'justify'
+      ? { hyphens: 'auto', WebkitHyphens: 'auto', textWrap: 'pretty' }
+      : {}),
     background: colors[theme].reverse,
     color: colors[theme].default,
     direction: rtl ? 'rtl' : 'ltr',
@@ -733,6 +800,17 @@ const LoadedBibleContent = ({
   isFormSheet,
   keepControlsVisible = false,
   trackReading = false,
+  bookMode = false,
+  bookCreaseX,
+  bookPageTurn,
+  bookFooterRoom,
+  bookTopInset,
+  bookSideRoom,
+  bookNextChapter,
+  bookTurnsNatively = false,
+  bookControlsShown = false,
+  bookBookmarkColor,
+  bookAudioVerse,
   readingDebug,
 }: Props) => {
   // Ref for highlight layer
@@ -742,6 +820,77 @@ const LoadedBibleContent = ({
   const readerSurfaceRef = useRef<HTMLDivElement>(null)
   const shouldReduceMotion = useReducedMotion()
   const sendReaderIntent = useReaderIntent()
+  const sendPageSignal = useReaderPageSignal()
+  // Book reading lays the text out in pages, annotating included; reading mode shows one version
+  // (BibleDOMWrapper). Hebrew's pages read from right to left. The Book introduction lays out its
+  // own two pages.
+  const isRightToLeft = version === 'BHS' || (version === 'BHG' && Number(verses[0]?.Livre) < 40)
+  const bookRightToLeft = isRightToLeft && !bookIntroduction
+  const { colors: _colors, ...textSettings } = settings
+  const bookContentKey = bookIntroduction
+    ? `${version}:${bookIntroduction.book}:introduction`
+    : `${version}:${verses[0]?.Livre}:${verses[0]?.Chapitre}`
+  const bookLayoutKey = `${bookIntroduction?.status ?? verses.length}:${JSON.stringify(textSettings)}`
+  const bookPages = useBookPages({
+    enabled: bookMode && (Boolean(bookIntroduction) || !parallelVerses?.length),
+    rightToLeft: bookRightToLeft,
+    containerRef,
+    surfaceRef: readerSurfaceRef,
+    creaseX: bookCreaseX,
+    pageTurn: bookPageTurn,
+    footerRoom: bookFooterRoom,
+    topInset: bookTopInset,
+    sideRoom: bookSideRoom,
+    pageColor: settings.colors[settings.theme].reverse,
+    contentKey: bookContentKey,
+    layoutKey: bookLayoutKey,
+    onEdge: direction =>
+      sendReaderIntent({
+        kind: direction == 'next' ? 'next-chapter' : 'previous-chapter',
+      }).then(outcome => outcome.status == 'done'),
+    onTurnSettled: (id, outcome) => sendPageSignal({ kind: 'book-page-turn', id, outcome }),
+    // The introduction's painting and its text: a spread in landscape, two pages upright.
+    fixedPageCount: bookIntroduction ? 2 : undefined,
+  })
+  // The application turns these pages under the finger: it must know when they are pages.
+  const turnsChapterPages = Boolean(bookPages.containerStyle)
+  // The pages turn with the audio, forward only and within the chapter: past the last page the
+  // audio changes chapter itself, and the tab follows it. A jump ahead (the player's slider) shows
+  // its page at once.
+  const followAudio = useEffectEvent((verse: number) => {
+    if (!turnsChapterPages || bookIntroduction) return
+    const target = bookPages.spreadOfVerse(verse)
+    const { spread } = bookPages
+    if (target === undefined || target <= spread) return
+    if (target > spread + 1) return bookPages.showSpread(target)
+    if (bookTurnsNatively) sendPageSignal({ kind: 'book-turn', direction: 'next' })
+    else bookPages.turnPage('next')
+  })
+  useEffect(() => {
+    if (bookAudioVerse !== undefined) followAudio(bookAudioVerse)
+  }, [bookAudioVerse])
+  useEffect(() => {
+    if (!bookMode) return
+    sendPageSignal({ kind: 'book-paging', paging: turnsChapterPages, rightToLeft: bookRightToLeft })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookMode, turnsChapterPages, bookRightToLeft])
+  // Reading mode: the Strong sheet of a word belongs to the spread it was opened on, and a tap on
+  // the page beside it closes it (the sheet leaves the page under it uncovered).
+  const strongSheetOverPages = turnsChapterPages && Boolean(selectedCode)
+  const closeStrongSheet = () => {
+    if (strongSheetOverPages) void sendReaderIntent({ kind: 'close-strong-word' })
+  }
+  // Reading mode's buttons show over the page at a tap, and go as soon as the page turns.
+  const toggleReadingControls = () => {
+    void sendReaderIntent({ kind: 'toggle-reading-controls' })
+  }
+  const onPageTurned = useEffectEvent(() => {
+    closeStrongSheet()
+    if (turnsChapterPages) void sendReaderIntent({ kind: 'hide-reading-controls' })
+  })
+  useEffect(() => {
+    onPageTurned()
+  }, [bookPages.spread, book.Numero, chapter])
   // The scroll listener keeps its own state between events: an effect event leaves it subscribed.
   const sendControlsIntent = useEffectEvent((kind: 'hide-controls' | 'show-controls') => {
     void sendReaderIntent({ kind })
@@ -973,7 +1122,14 @@ const LoadedBibleContent = ({
       exitAnnotationMode()
       return
     }
-    if (Object.keys(verseSelection.decidedSelection.selectedVerses).length === 0) return
+    if (strongSheetOverPages) {
+      closeStrongSheet()
+      return
+    }
+    if (Object.keys(verseSelection.decidedSelection.selectedVerses).length === 0) {
+      if (turnsChapterPages) toggleReadingControls()
+      return
+    }
     verseSelection.showClearedSelection()
     void sendReaderIntent({ kind: 'clear-selected-verses' })
   }
@@ -1040,7 +1196,9 @@ const LoadedBibleContent = ({
     !annotationMode &&
     (isSelectionMode
       ? Boolean(isSelectionMode.includes('verse'))
-      : Object.keys(decidedSelectedVerses).length > 0 || settings.press === 'longPress')
+      : Object.keys(decidedSelectedVerses).length > 0 ||
+        // Reading mode: a tap shows the page's buttons; a long press selects
+        (!turnsChapterPages && settings.press === 'longPress'))
 
   // Whether a double tap on this verse would do anything (see handleDoubleTapVerse). Where it
   // would not, a tap is acted on at once instead of waiting to rule one out.
@@ -1051,6 +1209,8 @@ const LoadedBibleContent = ({
 
   // The tap waits to rule out a double tap: show the verse selected already
   const handleTapVerseHeld = (target: VerseTarget) => {
+    // The tap only closes the Strong sheet over the pages: the verse shows no selection meanwhile
+    if (strongSheetOverPages) return
     if (doesTapToggleVerse(target)) verseSelection.showHeldToggle(target)
   }
 
@@ -1064,6 +1224,17 @@ const LoadedBibleContent = ({
 
     if (isSelectionMode) {
       handleTapVerseSelectionMode(target)
+      return
+    }
+
+    if (strongSheetOverPages) {
+      closeStrongSheet()
+      return
+    }
+
+    // Reading mode: a tap on the text shows the page's buttons, unless verses are being selected
+    if (turnsChapterPages && Object.keys(decidedSelectedVerses).length === 0) {
+      toggleReadingControls()
       return
     }
 
@@ -1135,7 +1306,8 @@ const LoadedBibleContent = ({
     if (annotationMode) return // No long-press action in annotation mode
     if (isSelectionMode) return // No long-press in selection mode
 
-    if (settings.press === 'shortPress') {
+    // Reading mode: a long press selects the verse, whatever opens a verse outside it
+    if (turnsChapterPages || settings.press === 'shortPress') {
       toggleSelectedVerse(target)
     } else {
       navigateToVerseDetail(target)
@@ -1206,10 +1378,34 @@ const LoadedBibleContent = ({
           ? scrollToAdjacentColumn
           : undefined
         : direction => {
+            // Reading as a book, a swipe turns the page; the chapter changes past its last one.
+            if (bookPages.containerStyle) {
+              // Hebrew's next page lies on the left: a swipe to the right brings it
+              const turn = (direction === 'left') !== bookRightToLeft ? 'next' : 'previous'
+              // The application's page curl plays the turn.
+              if (bookTurnsNatively) {
+                sendPageSignal({ kind: 'book-swipe', direction: turn })
+                return
+              }
+              bookPages.turnPage(turn)
+              return
+            }
             void sendReaderIntent({
               kind: direction === 'left' ? 'next-chapter' : 'previous-chapter',
             })
           },
+      // Reading as a book, a selection held at the side of the pages turns them, within the
+      // chapter: a selection stays in its chapter.
+      onEdgeTurn: bookPages.containerStyle
+        ? side => {
+            // The right-hand side turns to the next page, the left-hand side in Hebrew
+            const turn = bookRightToLeft ? (side === 'next' ? 'previous' : 'next') : side
+            const { spread, spreadCount } = bookPages
+            if (turn === 'next' ? spread >= spreadCount - 1 : spread <= 0) return
+            if (bookTurnsNatively) sendPageSignal({ kind: 'book-turn', direction: turn })
+            else bookPages.turnPage(turn)
+          }
+        : undefined,
     },
   })
 
@@ -1524,7 +1720,11 @@ const LoadedBibleContent = ({
   const highlightLayer = (highlightRects.length > 0 ||
     selection ||
     verseSelectionHandles.length > 0) && (
-    <HighlightLayer $overflowVisible={isHorizontalParallelMode} $hidden={isVerseLayoutAnimating}>
+    <HighlightLayer
+      // In reading mode the layer is one spread wide and the next pages run past it
+      $overflowVisible={isHorizontalParallelMode || Boolean(bookPages.containerStyle)}
+      $hidden={isVerseLayoutAnimating}
+    >
       {highlightRects.map(rect => (
         <HighlightRectDiv
           key={rect.id}
@@ -1539,6 +1739,8 @@ const LoadedBibleContent = ({
           $primaryColor={settings.colors[settings.theme].primary}
           $backgroundColor={settings.colors[settings.theme].reverse}
           $animationDelay={rect.type === 'annotation' ? getAnimationDelay(rect.id) : 0}
+          // « Texte seul »: the highlights stay, faded, so that the text comes first
+          style={settings.readingPage?.zen ? { filter: 'opacity(0.3)' } : undefined}
         />
       ))}
       <SelectionHandles
@@ -1572,12 +1774,39 @@ const LoadedBibleContent = ({
   // The Book introduction takes the place of the verses, in the same container: the reader's
   // swipes and signals stay those of a chapter (ADR-0121).
   if (bookIntroduction) {
+    // Reading mode: a spread of its own, with the chapters' pages and fold, turned like theirs.
+    const bookSpread = bookPages.containerStyle
+      ? {
+          pages: bookPages.geometry.pages,
+          columnWidth: bookPages.geometry.columnWidth,
+          gutter: bookPages.geometry.gap,
+          paddingLeft: bookPages.geometry.paddingLeft,
+          paddingTop: Number(bookPages.containerStyle.paddingTop),
+          paddingBottom: Number(bookPages.containerStyle.paddingBottom),
+        }
+      : undefined
     return (
       <TranslationsProvider translations={translations}>
         <GlobalStyles />
-        <div ref={readerSurfaceRef} style={{ width: '100%' }}>
+        <div
+          ref={readerSurfaceRef}
+          // One spread only: nothing either side to hide, and the painting runs to the screen's edge.
+          style={{ width: '100%', ...bookPages.surfaceStyle, clipPath: undefined }}
+        >
           <Container
             ref={containerRef}
+            style={
+              bookSpread
+                ? {
+                    height: '100vh',
+                    maxWidth: 'none',
+                    margin: 0,
+                    padding: 0,
+                    // Upright, the painting and the text are two pages, turned one at a time.
+                    transform: bookPages.containerStyle?.transform,
+                  }
+                : undefined
+            }
             // Printed without the room kept for the header and the footer (print.css)
             data-print-flush
             rtl={false}
@@ -1590,6 +1819,7 @@ const LoadedBibleContent = ({
               key={bookIntroduction.book}
               settings={settings}
               view={bookIntroduction}
+              spread={bookSpread}
             />
           </Container>
         </div>
@@ -1600,9 +1830,16 @@ const LoadedBibleContent = ({
   return (
     <TranslationsProvider translations={translations}>
       <GlobalStyles />
-      <div ref={readerSurfaceRef} style={{ width: '100%' }}>
+      <div ref={readerSurfaceRef} style={{ width: '100%', ...bookPages.surfaceStyle }}>
         <Container
           ref={containerRef}
+          style={bookPages.containerStyle}
+          className={bookPages.containerStyle ? 'bible-book-pages' : undefined}
+          data-book-spread={
+            bookPages.containerStyle
+              ? `${bookPages.spread + 1}/${bookPages.spreadCount}`
+              : undefined
+          }
           // Printed without the room kept for the header and the footer (print.css)
           data-print-flush
           rtl={isHebreu}
@@ -1679,7 +1916,7 @@ const LoadedBibleContent = ({
             {/* A passage shown for itself (plan, context, focus) opens on its verses */}
             {!focusVerses?.length && !inPlan && (
               <m.div
-                layout="position"
+                layout={bookPages.containerStyle ? false : 'position'}
                 layoutDependency={passageMedia.isIntroductionStartChapter}
                 transition={{ layout: getOverlayLayoutTransition(shouldReduceMotion) }}
                 style={{ order: passageMedia.isIntroductionStartChapter ? -1 : 1 }}
@@ -1737,6 +1974,25 @@ const LoadedBibleContent = ({
                 isDisabled={isContextFocused || Boolean(focusVerses?.length) || !!isSelectionMode}
                 debug={readingDebug}
               />
+              <BookChapterFinish
+                isActive={
+                  trackReading && turnsChapterPages && !bookIntroduction && !isSelectionMode
+                }
+                verses={verses}
+                book={book.Numero}
+                chapter={chapter}
+                spread={bookPages.spread}
+                spreadCount={bookPages.spreadCount}
+              />
+              <BookPositionKeeper
+                bookMode={Boolean(bookPages.containerStyle)}
+                contentKey={bookContentKey}
+                layoutKey={bookLayoutKey}
+                geometry={bookPages.geometry}
+                readingLine={headerHeight}
+                containerRef={containerRef}
+                onOpenAt={bookPages.openAtVerse}
+              />
               <ReadingPositionKeeper
                 verses={verses}
                 version={version}
@@ -1748,7 +2004,9 @@ const LoadedBibleContent = ({
               <m.div
                 ref={versesContentRef}
                 style={{ position: 'relative' }}
-                {...versePositionLayoutProps}
+                // Turning a page slides the columns: a layout animation would read it as the verses
+                // moving and slide them back.
+                {...(bookPages.containerStyle ? undefined : versePositionLayoutProps)}
               >
                 {/* Highlight layer drawn inside the columns it marks */}
                 {isHorizontalParallelMode && highlightLayer}
@@ -1878,6 +2136,17 @@ const LoadedBibleContent = ({
               }}
             />
           )}
+          {bookPages.containerStyle && bookNextChapter && (
+            <BookNextChapterCard
+              settings={settings}
+              chapter={bookNextChapter}
+              onContinue={() => {
+                // The application's page curl plays the turn, as for the footer's arrows.
+                if (bookTurnsNatively) sendPageSignal({ kind: 'book-turn', direction: 'next' })
+                else bookPages.turnPage('next')
+              }}
+            />
+          )}
           <ReturnToSelectedVerseButton
             type="button"
             settings={settings}
@@ -1892,6 +2161,31 @@ const LoadedBibleContent = ({
             />
           </ReturnToSelectedVerseButton>
         </Container>
+        {bookPages.containerStyle && (
+          <BookPageMarks
+            settings={settings}
+            geometry={bookPages.geometry}
+            spread={bookPages.spread}
+            pageCount={bookPages.pageCount}
+            topInset={bookPages.topInset}
+            rightToLeft={bookRightToLeft}
+            controlsShown={bookControlsShown}
+            bookmarkColor={bookBookmarkColor}
+            pagesLeft={count =>
+              count == 0
+                ? translations.bookPagesLeft.none
+                : (count == 1
+                    ? translations.bookPagesLeft.one
+                    : translations.bookPagesLeft.other
+                  ).replace('%n', String(count))
+            }
+            title={`${
+              Number(verses[0]?.Livre) == 19
+                ? translations.chapterOpening.psalm
+                : translations.chapterOpening.bookName
+            } ${chapter}`}
+          />
+        )}
       </div>
       <svg
         style={{

@@ -14,6 +14,12 @@ export type ReadingIntent =
   | { kind: 'hide-controls' }
   | { kind: 'show-controls' }
   | { kind: 'plan-day-step' }
+  /** The Strong sheet of a word closes: reading mode's page turned, or a tap on the page beside it. */
+  | { kind: 'close-strong-word' }
+  /** Reading mode: a tap on the page shows its buttons, or hides them. */
+  | { kind: 'toggle-reading-controls' }
+  /** Reading mode: the page turned, its buttons go. */
+  | { kind: 'hide-reading-controls' }
   /**
    * A chapter of the book on screen, from its introduction (ADR-0121): the reader leaves the
    * introduction for it, whatever a focus or a plan holds.
@@ -307,6 +313,19 @@ export type ReaderPageSignal =
       seconds: number
       /** Sent during a long visit: what was counted since the last summary, the visit goes on. */
       checkpoint?: true
+      /** Reading mode: the chapter's last page was read after turning through it (readingMeter). */
+      finished?: true
     }
+  /**
+   * Reading mode: whether the chapter's text is laid out in pages the application may turn, and
+   * whether they read from right to left (Hebrew: the next page lies on the left).
+   */
+  | { kind: 'book-paging'; paging: boolean; rightToLeft?: boolean }
+  /** A swipe over reading mode's pages, which the application turns itself (`bookTurnsNatively`). */
+  | { kind: 'book-swipe'; direction: 'next' | 'previous' }
+  /** A button on reading mode's pages asked for the next or previous page (`bookTurnsNatively`). */
+  | { kind: 'book-turn'; direction: 'next' | 'previous' }
+  /** A page turn the application asked for landed (painted) or had nowhere to go. */
+  | { kind: 'book-page-turn'; id: number; outcome: 'turned' | 'refused' }
 
 export type ReaderPageSignalHandler = (signal: ReaderPageSignal) => void | Promise<void>

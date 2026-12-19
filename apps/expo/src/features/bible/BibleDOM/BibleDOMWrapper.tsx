@@ -1,5 +1,19 @@
 import type { JourneyCelebrationView } from './JourneyCelebration'
 import { useTopBarArea } from '~helpers/useTopBarArea'
+import { useReaderBookPose } from '~helpers/useBookPose'
+import {
+  bookCurlRequests,
+  bookPageTurnAtom,
+  bookPageTurnOutcomeAtom,
+  bookPagingAtom,
+  bookRightToLeftAtom,
+  bookReaderFrames,
+} from '../bookPageTurn'
+import { useBookPageCurl } from '../useBookPageCurl'
+import { useBookCurlGesture } from '../pageCurl/useBookCurlGesture'
+import { GestureDetector } from 'react-native-gesture-handler'
+import { floatingMiniPlayerHeightAtom } from '~features/app-switcher/utils/floatingMiniPlayer'
+import type { View } from 'react-native'
 import { getPassageContextHeaderHeight } from '../passagePreviewPresentation'
 import type { PlanDayStepView } from './PlanDayStepCard'
 import type { LabeledCommentaryChip } from './InlineCommentaryChips'
@@ -14,11 +28,19 @@ import { useTheme } from '~themes/ThemeProvider'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import { getDefaultStore } from 'jotai/vanilla'
 import { useEffect, useRef, useState } from 'react'
+import type { BibleChapterLocation } from '~state/bibleTabRecipes'
 import { useTranslation } from 'react-i18next'
 import { AppState, Platform, useWindowDimensions, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isBibleOverlayOpenAtom, isFullScreenBibleAtom } from 'src/state/app'
 import { isRepairingBibleDatabaseAtom } from '~state/bibleDatabaseRepair'
+import {
+  readingBookmarkAtom,
+  readingControlsShownAtom,
+  readingModeRoomAtom,
+} from '~state/readingMode'
+import { useAudioVerse } from '~features/bible-audio/useAudioVerse'
+import { BOOK_BOTTOM_GAP, BOOK_HEADER_ROOM } from './bookPages'
 import {
   appSwitcherModeAtom,
   BibleContextDisplayMode,
@@ -165,10 +187,28 @@ const decodePageSignal = (value: unknown): ReaderPageSignal | undefined => {
         typeof value.chapter === 'number'
         ? { kind: value.kind, tabId: value.tabId, book: value.book, chapter: value.chapter }
         : undefined
+    case 'book-paging':
+      return typeof value.paging === 'boolean'
+        ? { kind: value.kind, paging: value.paging, rightToLeft: value.rightToLeft === true }
+        : undefined
+    case 'book-swipe':
+    case 'book-turn':
+      return value.direction === 'next' || value.direction === 'previous'
+        ? { kind: value.kind, direction: value.direction }
+        : undefined
+    case 'book-page-turn':
+      return typeof value.id === 'number' &&
+        (value.outcome === 'turned' || value.outcome === 'refused')
+        ? { kind: value.kind, id: value.id, outcome: value.outcome }
+        : undefined
     case 'reading': {
       const visit = decodeChapterVisit(value)
       if (!visit) return undefined
-      return { kind: value.kind, ...visit, ...(value.checkpoint === true && { checkpoint: true }) }
+      return {
+        kind: value.kind,
+        ...visit,
+        ...(value.checkpoint === true && { checkpoint: true }),
+      }
     }
     default:
       return undefined
@@ -183,6 +223,8 @@ const getTextLanguages = (versionIds: string[]) =>
     })
   )
 
+/** Reading mode's parallel versions: none, and the same list every render. */
+const NO_PARALLEL_VERSES: ParallelVerse[] = []
 const DOM_WEBVIEW_BACKGROUND_COLOR = 'transparent'
 const DOM_WEBVIEW_INITIAL_SCRIPT =
   "document.documentElement.style.backgroundColor='transparent';document.body.style.backgroundColor='transparent';document.body.style.margin='0';true;"
@@ -272,6 +314,8 @@ export type WebViewProps = {
   chapterIntroduction?: string
   /** The page of the Book introduction, drawn in place of the verses (ADR-0121). */
   bookIntroduction?: BookIntroductionView
+  /** The chapter the next page turn opens, announced on the last page in book reading. */
+  nextChapter?: BibleChapterLocation
   chapterEntityModuleStatus: StrongLexiconModuleAvailability['status'] | null
   chapterEntityDownloadState: BibleDOMDownloadState
   error?: BibleError | null
@@ -382,13 +426,15 @@ export const BibleDOMWrapper = ({
   focusStudyTranslations,
   chapterIntroduction,
   bookIntroduction,
+  nextChapter,
   chapterEntityModuleStatus,
   chapterEntityDownloadState,
   isLoading,
   personalBibleDataEnabled = true,
   error,
 }: WebViewProps) => {
-  const keepControlsVisible = useWindowDimensions().width >= 768
+  const { width: windowWidth } = useWindowDimensions()
+  const keepControlsVisible = windowWidth >= 768
   const isConnected = useConnection()
 
   const setIsFullScreenBible = useSetAtom(isFullScreenBibleAtom)
@@ -535,6 +581,11 @@ export const BibleDOMWrapper = ({
       passages: t('bible.passageMedia.sections.passages'),
       chapterResources: t('bible.passageMedia.sections.chapterResources'),
     },
+    bookPagesLeft: {
+      none: t('bible.readingMode.lastPage'),
+      one: t('bible.readingMode.onePageLeft'),
+      other: t('bible.readingMode.pagesLeft', { pages: '%n' }),
+    },
     textLanguages: getTextLanguages([version, ...parallelVerses.map(column => column.id)]),
     // The frame of the text speaks the version's language (the app's for Hebrew, Greek, Latin)
     chapterOpening: {
@@ -609,6 +660,41 @@ export const BibleDOMWrapper = ({
         noteReadingDebugVisit(signal, recordChapterVisit(signal))
         return
       }
+      case 'book-paging': {
+        const store = getDefaultStore()
+        store.set(bookPagingAtom, { ...store.get(bookPagingAtom), [tabId]: signal.paging })
+        store.set(bookRightToLeftAtom, {
+          ...store.get(bookRightToLeftAtom),
+          [tabId]: signal.rightToLeft === true,
+        })
+        return
+      }
+      case 'book-swipe':
+      case 'book-turn': {
+        const request = { tabId, direction: signal.direction, swipe: signal.kind === 'book-swipe' }
+        // Without the curl (Android, web, reduced motion, the wide layout's sidebar shown), the page
+        // changes without animation.
+        if (!bookCurlRequests.handle?.(request)) {
+          getDefaultStore().set(bookPageTurnAtom, {
+            tabId,
+            direction: signal.direction,
+            id: Date.now(),
+          })
+        }
+        return
+      }
+      case 'book-page-turn': {
+        const store = getDefaultStore()
+        store.set(bookPageTurnOutcomeAtom, {
+          tabId,
+          id: signal.id,
+          outcome: signal.outcome,
+        })
+        // Answered, the turn is done: kept, a page made again later would take it for a new one and
+        // play it on entering reading mode (a chapter forward).
+        if (store.get(bookPageTurnAtom)?.id === signal.id) store.set(bookPageTurnAtom, null)
+        return
+      }
       case 'mounted': {
         appLogger.info('webview', 'bible_dom.mounted', {
           version,
@@ -643,7 +729,58 @@ export const BibleDOMWrapper = ({
   )
   const topBar = useTopBarArea()
   const TOP_INSET = isFormSheet ? 0 : topBar.top
+  // Held like a book, the page reads two pages at a time, one on each side of the fold, which runs
+  // down the window's middle.
+  const bookMode = useReaderBookPose() && !isFormSheet
+  const bookPageCurl = useBookPageCurl()
+  const bookPageTurn = useAtomValue(bookPageTurnAtom)
+  // The audio player floats over the fold, 12 pt above the home bar (WorkspaceLayout).
+  const floatingPlayerHeight = useAtomValue(floatingMiniPlayerHeightAtom)
+  // Under the text, nothing but the home bar (the page marks sit at the top): the text runs down
+  // to its safe area, which leaves the bar room enough, or to the audio player floating above it.
+  const bookFooterRoom =
+    floatingPlayerHeight > 0
+      ? 12 + insets.bottom + floatingPlayerHeight + 4
+      : Math.max(insets.bottom, BOOK_BOTTOM_GAP)
+  const readerFrameRef = useRef<View>(null)
+  // A drag anywhere on the page turns it (BookPageCurl); annotating, a drag selects words instead,
+  // and a selection held at the side of the pages turns them (useTouchSelection).
+  const bookCurlGesture = useBookCurlGesture(bookMode && bookPageCurl && !annotationMode)
+  useEffect(() => {
+    if (!bookMode || !bookPageCurl) return
+    bookReaderFrames.set(tabId, readerFrameRef)
+    return () => bookReaderFrames.delete(tabId, readerFrameRef)
+  }, [bookMode, bookPageCurl, tabId])
+  const [bookCreaseX, setBookCreaseX] = useState<number>()
+  const measureBookCrease = () => {
+    if (!bookMode) return
+    readerFrameRef.current?.measureInWindow(x => setBookCreaseX(windowWidth / 2 - x))
+  }
+  useEffect(() => {
+    measureBookCrease()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookMode, windowWidth])
   const contentInsetTop = Platform.OS === 'ios' ? Math.min(0, TOP_INSET - insets.top) : 0
+  // In reading mode the status bar comes and goes with the buttons (WorkspaceLayout), and the safe
+  // area with it. The pages keep its room free all the time (readingModeRoomAtom), so it floats over
+  // their margin: they neither move nor break into pages anew at each tap. At the top, the header
+  // row of the pages sits beside it; the text starts below it. At the sides no room is kept, as in
+  // Books: the status bar's column (an iPhone Duo held open) shows only at a tap, over the text.
+  const readingRoom = useAtomValue(readingModeRoomAtom)
+  const readingControlsShown = useAtomValue(readingControlsShownAtom)
+  // The chapter's bookmark, as a ribbon over the pages, and the verse the audio is on, which turns
+  // them (reading mode).
+  const readingBookmark = useAtomValue(readingBookmarkAtom)
+  const bookAudioVerse = useAudioVerse({
+    enabled: bookMode,
+    tabId,
+    version,
+    book: book.Numero,
+    chapter,
+    // The same list every render: a new one would make a new measure, and render again.
+    verses: stableVerses,
+  })
+  const bookTopInset = Math.max(0, readingRoom.top - BOOK_HEADER_ROOM)
   const headerHeight =
     (isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT) +
     getPassageContextHeaderHeight(focusVerses, annotationMode, inPlan)
@@ -662,135 +799,180 @@ export const BibleDOMWrapper = ({
       : undefined
 
   return (
-    <Box
-      className="overflow-hidden border-continuous"
-      style={{
-        backgroundColor: theme.colors.reverse,
-        zIndex: nativeLayerZIndex,
-        flex: 1,
-        ...webInlineScrollStyle,
-      }}
-    >
-      <BibleDOMComponent
-        tabId={tabId}
-        onReaderIntent={onReaderIntent}
-        focusedMetadataItems={focusedMetadataItems}
-        onFocusedMetadataPress={async (type, id) => {
-          if (type === 'relation' && focusedEndpoint) openFocusedRelations(focusedEndpoint)
-          else if (type === 'tag') pushRouteOnce({ pathname: '/tag', params: { tagId: id } })
+    <GestureDetector gesture={bookCurlGesture}>
+      <Box
+        ref={readerFrameRef}
+        collapsable={false}
+        onLayout={measureBookCrease}
+        className="overflow-hidden border-continuous"
+        style={{
+          backgroundColor: theme.colors.reverse,
+          zIndex: nativeLayerZIndex,
+          flex: 1,
+          ...webInlineScrollStyle,
         }}
-        dom={{
-          useExpoDOMWebView: false,
-          webviewDebuggingEnabled: __DEV__,
-          allowsInlineMediaPlayback: true,
-          allowsFullscreenVideo: true,
-          mediaPlaybackRequiresUserAction: false,
-          sharedCookiesEnabled: true,
-          thirdPartyCookiesEnabled: true,
-          style: {
-            flex: 1,
-            backgroundColor: theme.colors.reverse,
-          },
-          containerStyle: {
-            flex: 1,
-            backgroundColor: theme.colors.reverse,
-            ...(Platform.OS === 'android' && {
-              marginTop: TOP_INSET,
-            }),
-          },
-          // iOS insets the page by the whole top safe area: on an open iPhone Duo in portrait the
-          // header rises beside the status bar (useTopBarArea), and the text rises with it.
-          ...(Platform.OS === 'ios' &&
-            contentInsetTop < 0 && { contentInset: { top: contentInsetTop } }),
-          injectedJavaScriptBeforeContentLoaded: DOM_WEBVIEW_INITIAL_SCRIPT,
-          // Android only. Expo still reloads the WebView after this handler runs.
-          onRenderProcessGone: ({ nativeEvent }) => {
-            appLogger.captureError(
-              'webview',
-              'bible_dom.render_process_gone',
-              new Error('BIBLE_DOM_RENDER_PROCESS_GONE'),
-              {
-                errorCode: nativeEvent.didCrash ? 'RENDERER_CRASHED' : 'RENDERER_KILLED',
-                appLifecycle: AppState.currentState,
-                isDOMMounted,
-              }
-            )
-          },
-        }}
-        verses={versesToSend}
-        parallelVerses={stableParallelVerses}
-        parallelColumnWidth={parallelColumnWidth}
-        parallelDisplayMode={parallelDisplayMode}
-        columnTextModeControls={columnTextModeControls}
-        focusVerses={focusVerses}
-        selectedVerses={selectedVerses}
-        selectedVersesVersion={selectedVersesVersion ?? version}
-        highlightedVerses={highlightedVerses}
-        bookmarkedVerses={bookmarkedVerses}
-        wordAnnotations={wordAnnotations}
-        settings={trimmedSettings}
-        verseToScroll={verseToScroll}
-        verseNavigationRequest={verseNavigationRequest}
-        contextDisplayMode={contextDisplayMode}
-        version={version}
-        interlinearMode={interlinearMode}
-        pericopeChapter={stablePericopeChapter}
-        passageMedia={passageMedia}
-        book={book}
-        chapter={chapter}
-        isSelectionMode={isSelectionMode}
-        selectedCode={selectedCode}
-        onPageSignal={handlePageSignal}
-        translations={translations}
-        chapterEntityTranslations={chapterEntityTranslations}
-        inPlan={inPlan}
-        planDayStep={planDayStep}
-        annotationMode={annotationMode}
-        clearSelectionTrigger={clearSelectionTrigger}
-        applyAnnotationTrigger={applyAnnotationTrigger}
-        eraseSelectionTrigger={eraseSelectionTrigger}
-        clearAnnotationSelectionTrigger={clearAnnotationSelectionTrigger}
-        closeOverlayTrigger={closeOverlayTrigger}
-        selectedAnnotationId={selectedAnnotationId}
-        // Full-page overlays in the page clear the whole status bar area.
-        safeAreaTop={Platform.OS === 'ios' && !isFormSheet ? insets.top : 0}
-        contentInsetTop={contentInsetTop}
-        wordAnnotationsInOtherVersions={wordAnnotationsInOtherVersions}
-        taggedVersesInChapter={taggedVersesInChapter}
-        versesWithNonHighlightTags={versesWithNonHighlightTags}
-        redWords={redWords}
-        parallelRedWords={parallelRedWords}
-        parallelPericopeChapters={stableParallelPericopeChapters}
-        inlineCommentaries={inlineCommentaries}
-        chapterEntities={chapterEntities}
-        chapterEntitiesLoaded={chapterEntitiesLoaded}
-        chapterEntityPortraits={chapterEntityPortraits}
-        chapterNewCards={chapterNewCards}
-        journeyCelebration={journeyCelebration}
-        bookIntroduction={bookIntroduction}
-        focusStudy={focusStudy}
-        focusStudyTranslations={focusStudyTranslations}
-        chapterEntityModuleStatus={chapterEntityModuleStatus}
-        chapterEntityDownloadState={chapterEntityDownloadState}
-        error={error}
-        errorDownloadState={errorDownloadState}
-        onlineOnly={Platform.OS === 'web'}
-        isResettingDatabase={isResettingDatabase}
-        taggedVerses={taggedVerses}
-        versesWithAnnotationNotes={versesWithAnnotationNotes}
-        annotationNotesCountByVerse={annotationNotesCountByVerse}
-        relationItemsCount={relationMetadata.counts}
-        relationItemsText={relationMetadata.items}
-        annotationRelationItems={relationMetadata.annotationItems}
-        isFormSheet={isFormSheet}
-        keepControlsVisible={keepControlsVisible}
-        isConnected={isConnected}
-        trackReading={isReaderInFront && isAppActive && appSwitcherMode === 'view'}
-        readingDebug={readingDebug}
-      />
-      {Platform.OS === 'android' && Number(Platform.Version) < 30 && (
-        <AndroidWebViewWarningModal top={headerHeight + TOP_INSET} />
-      )}
-    </Box>
+      >
+        <BibleDOMComponent
+          tabId={tabId}
+          onReaderIntent={onReaderIntent}
+          focusedMetadataItems={focusedMetadataItems}
+          onFocusedMetadataPress={async (type, id) => {
+            if (type === 'relation' && focusedEndpoint) openFocusedRelations(focusedEndpoint)
+            else if (type === 'tag') pushRouteOnce({ pathname: '/tag', params: { tagId: id } })
+          }}
+          dom={{
+            useExpoDOMWebView: false,
+            webviewDebuggingEnabled: __DEV__,
+            allowsInlineMediaPlayback: true,
+            allowsFullscreenVideo: true,
+            mediaPlaybackRequiresUserAction: false,
+            sharedCookiesEnabled: true,
+            thirdPartyCookiesEnabled: true,
+            style: {
+              flex: 1,
+              backgroundColor: theme.colors.reverse,
+            },
+            containerStyle: {
+              flex: 1,
+              backgroundColor: theme.colors.reverse,
+              ...(Platform.OS === 'android' && {
+                marginTop: TOP_INSET,
+              }),
+            },
+            // iOS insets the page by the whole top safe area: on an open iPhone Duo in portrait the
+            // header rises beside the status bar (useTopBarArea), and the text rises with it.
+            ...(Platform.OS === 'ios' &&
+              contentInsetTop < 0 && { contentInset: { top: contentInsetTop } }),
+            // Book reading turns pages: the page itself never scrolls.
+            ...(bookMode && { scrollEnabled: false, bounces: false }),
+            injectedJavaScriptBeforeContentLoaded: DOM_WEBVIEW_INITIAL_SCRIPT,
+            // Android only. Expo still reloads the WebView after this handler runs.
+            onRenderProcessGone: ({ nativeEvent }) => {
+              appLogger.captureError(
+                'webview',
+                'bible_dom.render_process_gone',
+                new Error('BIBLE_DOM_RENDER_PROCESS_GONE'),
+                {
+                  errorCode: nativeEvent.didCrash ? 'RENDERER_CRASHED' : 'RENDERER_KILLED',
+                  appLifecycle: AppState.currentState,
+                  isDOMMounted,
+                }
+              )
+            },
+          }}
+          verses={versesToSend}
+          // Reading mode reads one version: the parallel ones come back when it ends.
+          parallelVerses={bookMode ? NO_PARALLEL_VERSES : stableParallelVerses}
+          parallelColumnWidth={parallelColumnWidth}
+          parallelDisplayMode={parallelDisplayMode}
+          columnTextModeControls={columnTextModeControls}
+          focusVerses={focusVerses}
+          selectedVerses={selectedVerses}
+          selectedVersesVersion={selectedVersesVersion ?? version}
+          highlightedVerses={highlightedVerses}
+          bookmarkedVerses={bookmarkedVerses}
+          wordAnnotations={wordAnnotations}
+          settings={trimmedSettings}
+          verseToScroll={verseToScroll}
+          verseNavigationRequest={verseNavigationRequest}
+          contextDisplayMode={contextDisplayMode}
+          version={version}
+          interlinearMode={interlinearMode}
+          pericopeChapter={stablePericopeChapter}
+          passageMedia={passageMedia}
+          book={book}
+          chapter={chapter}
+          isSelectionMode={isSelectionMode}
+          selectedCode={selectedCode}
+          onPageSignal={handlePageSignal}
+          translations={translations}
+          chapterEntityTranslations={chapterEntityTranslations}
+          inPlan={inPlan}
+          planDayStep={planDayStep}
+          annotationMode={annotationMode}
+          clearSelectionTrigger={clearSelectionTrigger}
+          applyAnnotationTrigger={applyAnnotationTrigger}
+          eraseSelectionTrigger={eraseSelectionTrigger}
+          clearAnnotationSelectionTrigger={clearAnnotationSelectionTrigger}
+          closeOverlayTrigger={closeOverlayTrigger}
+          selectedAnnotationId={selectedAnnotationId}
+          // Full-page overlays in the page clear the whole status bar area.
+          safeAreaTop={Platform.OS === 'ios' && !isFormSheet ? insets.top : 0}
+          contentInsetTop={contentInsetTop}
+          wordAnnotationsInOtherVersions={wordAnnotationsInOtherVersions}
+          taggedVersesInChapter={taggedVersesInChapter}
+          versesWithNonHighlightTags={versesWithNonHighlightTags}
+          redWords={redWords}
+          parallelRedWords={parallelRedWords}
+          parallelPericopeChapters={stableParallelPericopeChapters}
+          inlineCommentaries={inlineCommentaries}
+          chapterEntities={chapterEntities}
+          chapterEntitiesLoaded={chapterEntitiesLoaded}
+          chapterEntityPortraits={chapterEntityPortraits}
+          chapterNewCards={chapterNewCards}
+          journeyCelebration={journeyCelebration}
+          bookIntroduction={bookIntroduction}
+          focusStudy={focusStudy}
+          focusStudyTranslations={focusStudyTranslations}
+          chapterEntityModuleStatus={chapterEntityModuleStatus}
+          chapterEntityDownloadState={chapterEntityDownloadState}
+          error={error}
+          errorDownloadState={errorDownloadState}
+          onlineOnly={Platform.OS === 'web'}
+          isResettingDatabase={isResettingDatabase}
+          taggedVerses={taggedVerses}
+          versesWithAnnotationNotes={versesWithAnnotationNotes}
+          annotationNotesCountByVerse={annotationNotesCountByVerse}
+          relationItemsCount={relationMetadata.counts}
+          relationItemsText={relationMetadata.items}
+          annotationRelationItems={relationMetadata.annotationItems}
+          isFormSheet={isFormSheet}
+          keepControlsVisible={keepControlsVisible}
+          isConnected={isConnected}
+          trackReading={isReaderInFront && isAppActive && appSwitcherMode === 'view'}
+          bookMode={bookMode}
+          bookCreaseX={bookMode ? bookCreaseX : undefined}
+          bookFooterRoom={bookMode ? bookFooterRoom : undefined}
+          bookTopInset={bookMode ? bookTopInset : undefined}
+          bookTurnsNatively={bookMode && bookPageCurl}
+          bookControlsShown={bookMode && readingControlsShown}
+          bookBookmarkColor={bookMode ? readingBookmark.color : undefined}
+          bookAudioVerse={bookAudioVerse}
+          readingDebug={readingDebug}
+          bookNextChapter={
+            bookMode && nextChapter
+              ? {
+                  // In the version's language, like the chapter's own opening
+                  title: nextChapter.bookIntro
+                    ? `${t('bookIntroduction.title')} · ${getReadingBookName(nextChapter.book, version)}`
+                    : `${
+                        nextChapter.book.Numero == 19
+                          ? translateForReading('Psaume', version)
+                          : getReadingBookName(nextChapter.book, version)
+                      } ${nextChapter.chapter}`,
+                  heading: t(
+                    nextChapter.bookIntro
+                      ? 'bible.bookNextChapter.headingBook'
+                      : 'bible.bookNextChapter.heading'
+                  ),
+                  action: t('bible.bookNextChapter.continue'),
+                }
+              : undefined
+          }
+          bookPageTurn={
+            bookMode && bookPageTurn?.tabId == tabId
+              ? {
+                  direction: bookPageTurn.direction,
+                  id: bookPageTurn.id,
+                  instant: bookPageTurn.instant,
+                }
+              : undefined
+          }
+        />
+        {Platform.OS === 'android' && Number(Platform.Version) < 30 && (
+          <AndroidWebViewWarningModal top={headerHeight + TOP_INSET} />
+        )}
+      </Box>
+    </GestureDetector>
   )
 }

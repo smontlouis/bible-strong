@@ -9,13 +9,25 @@ const mockPlatform = Platform as { OS: string }
 let mockPath = '/note'
 let mockShowsStudy = true
 let mockBasePath: string | undefined
+const mockRouterPush = jest.fn()
 jest.mock('expo-router', () => ({
   usePathname: () => mockPath,
-  useRouter: () => ({ push: jest.fn() }),
+  useRouter: () => ({ push: mockRouterPush, back: jest.fn(), canGoBack: () => false }),
 }))
 jest.mock('react-native', () => ({
   Platform: { OS: 'web' },
   useWindowDimensions: () => ({ width: 1600 }),
+}))
+let mockBookPose = false
+jest.mock('~helpers/useBookPose', () => ({
+  useBookPose: () => mockBookPose,
+  useReadingModeFollowsTheScreen: () => undefined,
+}))
+jest.mock('~features/bible/BookPageCurl', () => () => null)
+jest.mock('~features/bible/ReadingModeToolbar', () => 'ReadingModeToolbar')
+jest.mock('~features/bible/useBookPageCurl', () => ({ useBookPageCurl: () => false }))
+jest.mock('react-native-edge-to-edge', () => ({
+  SystemBars: { pushStackEntry: jest.fn(), popStackEntry: jest.fn() },
 }))
 jest.mock('jotai', () => ({
   useAtom: () => [false, jest.fn()],
@@ -52,6 +64,9 @@ jest.mock('~common/ui/Box', () => ({
   TouchableBox: 'TouchableBox',
 }))
 jest.mock('~common/ui/Icon', () => ({ FeatherIcon: 'Icon' }))
+jest.mock('~themes/ThemeProvider', () => ({
+  useTheme: () => ({ colors: { reverse: '#fff' } }),
+}))
 jest.mock('~features/bible/SharedBibleDOM', () => 'SharedBibleDOM')
 jest.mock('~features/news/NewsMessagePeek', () => 'NewsMessagePeek')
 jest.mock('../CachedTabScreens', () => 'CachedTabScreens')
@@ -123,6 +138,7 @@ afterEach(() => {
   mockPlatform.OS = 'web'
   mockBasePath = undefined
   mockIsWide = true
+  mockBookPose = false
 })
 
 it('keeps the underlying tab active while an auxiliary panel is open', () => {
@@ -179,5 +195,34 @@ it('keeps one native reader mounted when the layout switches between wide and co
   expect(view.root.findAllByType('WorkspaceReaderHost' as never)).toHaveLength(0)
   // The parked Bible page stays out of the moved reader, under every page of both layouts.
   expect(view.root.findAllByType('SharedBibleDOM' as never)).toHaveLength(1)
+  cleanup()
+})
+
+// The web has no route for reading mode: the workspace's reader fills the window where it is,
+// over the panel, under the buttons of ReadingModeToolbar.web.
+it('fills the window with the web reader in reading mode, without a route', () => {
+  mockPlatform.OS = 'web'
+  mockPath = '/'
+  mockBasePath = '/'
+  mockShowsStudy = false
+  mockBookPose = true
+  mockRouterPush.mockClear()
+  const { view, cleanup } = renderLayout()
+  const reader = view.root.findByProps({ testID: 'workspace-reader-motion' })
+  expect(reader.props.style.right).toBe(0)
+  expect(reader.props.style.zIndex).toBe(1)
+  expect(view.root.findAllByType('ReadingModeToolbar' as never)).toHaveLength(1)
+  expect(view.root.findByProps({ testID: 'workspace-main-surface' }).props.style).toBeUndefined()
+  expect(mockRouterPush).not.toHaveBeenCalled()
+  cleanup()
+})
+it('keeps the web reader beside the panel out of reading mode', () => {
+  mockPlatform.OS = 'web'
+  mockPath = '/'
+  mockBasePath = '/'
+  mockShowsStudy = false
+  const { view, cleanup } = renderLayout()
+  expect(view.root.findByProps({ testID: 'workspace-reader-motion' }).props.style.right).toBe(500)
+  expect(view.root.findAllByType('ReadingModeToolbar' as never)).toHaveLength(0)
   cleanup()
 })

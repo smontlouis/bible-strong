@@ -9,7 +9,15 @@ import { bibleVersification, lastVerseOfChapter } from '@bible-strong/resource-d
 import { loadReaderChapterEntities } from '~features/resources/resourceNumbering'
 import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import * as Sentry from '@sentry/react-native'
-import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Platform, useWindowDimensions, type LayoutChangeEvent } from 'react-native'
 import { useIsFocused, usePathname } from 'expo-router'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
@@ -20,6 +28,9 @@ import Box, {
   useLeftInsetToClear,
   useRightInsetToClear,
 } from '~common/ui/Box'
+import { useReaderBookPose } from '~helpers/useBookPose'
+import ReadingModeSettingsSheet from './ReadingModeSettingsSheet'
+import { toReadingModeReaderSettings } from './readingModeSettings'
 import Text from '~common/ui/Text'
 import BibleViewport from './BibleViewport'
 import BibleReaderShortcuts from './BibleReaderShortcuts'
@@ -34,8 +45,8 @@ import {
   getPlanPassagePosition,
   isInPlanPassage,
 } from './planPassage'
-import { useAtomValue, useSetAtom } from 'jotai/react'
-import { PrimitiveAtom } from 'jotai/vanilla'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai/react'
+import { PrimitiveAtom, getDefaultStore } from 'jotai/vanilla'
 import { useTranslation } from 'react-i18next'
 import { getChapterNewCards } from '~features/entity-cards/chapterCards'
 import { useCardCollectionEnabled } from '~features/entity-cards/useCardCollectionEnabled'
@@ -56,7 +67,29 @@ import { useFocusVerseStudy } from './focusStudy/useFocusVerseStudy'
 import { useBookIntroductionView } from '~features/bookIntroduction/useBookIntroductionView'
 import { useBookIntroductionsBetweenBooks } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { keepsBookOverviewsSmall } from '~features/bookIntroduction/bookIntroductionView'
-import { isBookIntroduction } from '~state/bibleTabRecipes'
+import { getAdjacentChapter, isBookIntroduction } from '~state/bibleTabRecipes'
+import { activeTabIdAtom } from '~state/tabs'
+import {
+  readingControlsShownAtom,
+  readingSettingsRequestAtom,
+  readingTextModeAtom,
+  readingTextModeRequestAtom,
+  readingPassageAtom,
+  readingSelectorRequestAtom,
+  readingBookmarkAtom,
+  readingBookmarkRequestAtom,
+  readingListenAtom,
+  readingListenRequestAtom,
+} from '~state/readingMode'
+import { useListenToShownPassage } from './footer/useListenToShownPassage'
+import { useBookAndVersionSelector } from './BookSelectorSheet/BookSelectorSheetProvider'
+import { useBookIntroductionsAvailable } from '~features/bookIntroduction/useBookIntroductionsAvailable'
+import { getReadingBookName } from '~helpers/readingLanguage'
+import { isStrongCapableBibleVersion } from '~helpers/strongBiblePublications'
+import {
+  isInterlinearCapableBibleVersion,
+  isInterlinearModeEnabled,
+} from '~helpers/interlinearBiblePublications'
 import { useAssistantAccessible } from '~features/study-assistant/assistantConfig'
 import {
   fetchVerseSheet,
@@ -102,7 +135,7 @@ import { createOfflineCopyDownloadItem } from '~helpers/downloadItemFactory'
 import type { CanonicalBibleNote } from '~helpers/canonicalBibleNotes'
 import generateUUID from '~helpers/generateUUID'
 import getVersesContent from '~helpers/getVersesContent'
-import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { localQueryOptions, staticResourceQueryOptions } from '~helpers/queryOptions'
 import type { StrongSelection } from '~helpers/strongSelection'
 import useLanguage from '~helpers/useLanguage'
@@ -135,7 +168,10 @@ import {
   selectNotes,
   selectRelationCountsByEndpointIdentity,
 } from '~redux/selectors/bible'
-import { makeSelectBookmarksInChapter } from '~redux/selectors/bookmarks'
+import {
+  makeSelectBookmarkForChapter,
+  makeSelectBookmarksInChapter,
+} from '~redux/selectors/bookmarks'
 import {
   selectDefaultStrongBibleVersionId,
   selectIsLogged,
@@ -255,6 +291,12 @@ interface BibleViewerProps {
   initialAnnotationId?: string
 }
 
+/** « Texte seul »: the same marks without the tags shown beside them. */
+const withoutTags = <T extends { tags?: unknown }>(marks: Record<string, T>) =>
+  Object.fromEntries(
+    Object.entries(marks).map(([key, mark]) => [key, { ...mark, tags: undefined }])
+  ) as Record<string, T>
+
 const BibleViewer = ({
   bibleAtom,
   settings,
@@ -359,8 +401,8 @@ const BibleViewer = ({
   const {
     data: {
       selectedVersion: version,
-      strongMode,
-      interlinearMode,
+      strongMode: tabStrongMode,
+      interlinearMode: tabInterlinearMode,
       interlinearLocale,
       selectedBook: book,
       selectedChapter: chapter,
@@ -372,6 +414,108 @@ const BibleViewer = ({
       planPassage,
     },
   } = bible
+  // Reading mode: the pages alone on screen, turned by swiping; a tap shows their buttons.
+  // Only the active tab's: the web keeps the other tabs' readers mounted, and their buttons and
+  // requests (ReadingModeToolbar) belong to the one on screen.
+  const isActiveTab = useAtomValue(activeTabIdAtom) == bible.id
+  const readingMode = useReaderBookPose() && !isFormSheet && isActiveTab
+  const storedReadingModeSettings = useSelector(
+    (state: RootState) => state.user.bible.settings.readingMode
+  )
+  // Reading mode reads its own text settings, the theme kept (readingModeSettings.ts).
+  const pageSettings = readingMode
+    ? toReadingModeReaderSettings(settings, storedReadingModeSettings)
+    : settings
+  // Reading mode's « S » button changes the Strong or interlinear display, as the header's does.
+  // Reading mode reads one version (BibleDOMWrapper): a parallel tab keeps its « S » there.
+  const readingTextModeKind =
+    parallelVersions.length && !readingMode
+      ? null
+      : isInterlinearCapableBibleVersion(version)
+        ? ('interlinear' as const)
+        : isStrongCapableBibleVersion(version)
+          ? ('strong' as const)
+          : null
+  const readsInterlinear =
+    readingTextModeKind === 'interlinear'
+      ? isInterlinearModeEnabled(tabInterlinearMode)
+      : tabStrongMode === 'reverse-interlinear'
+  // Zen (« Texte seul »): the text alone, its Strong and interlinear kept. An interlinear is
+  // already the text alone: zen leaves it as it is.
+  const zen = Boolean(pageSettings.readingPage?.zen) && !readsInterlinear
+  const strongMode = tabStrongMode
+  const interlinearMode = tabInterlinearMode
+  const setReadingTextMode = useSetAtom(readingTextModeAtom)
+  const readingTextModeActive =
+    readingTextModeKind === 'interlinear'
+      ? isInterlinearModeEnabled(tabInterlinearMode)
+      : Boolean(tabStrongMode) && tabStrongMode !== 'hidden'
+  useEffect(() => {
+    if (!readingMode) return
+    setReadingTextMode(
+      readingTextModeKind
+        ? {
+            kind: readingTextModeKind,
+            active: readingTextModeActive,
+            interlinear: readsInterlinear,
+          }
+        : null
+    )
+    return () => setReadingTextMode(null)
+  }, [
+    readingMode,
+    readingTextModeKind,
+    readingTextModeActive,
+    readsInterlinear,
+    setReadingTextMode,
+  ])
+  // Shared with reading mode's screen, whose native header shows the buttons.
+  const [readingControlsShown, setReadingControlsShown] = useAtom(readingControlsShownAtom)
+  const readingSettingsSheet = useSheet()
+  // The buttons leave the page to annotating.
+  useEffect(() => {
+    if (readingMode && annotationMode.enabled) setReadingControlsShown(false)
+  }, [readingMode, annotationMode.enabled, setReadingControlsShown])
+  // The Aa button of reading mode's screen opens the page's settings here. The status bar and the
+  // buttons stay: the reader sees the page change under them.
+  const readingSettingsRequest = useAtomValue(readingSettingsRequestAtom)
+  useEffect(() => {
+    if (!readingMode || readingSettingsRequest === 0) return
+    readingSettingsSheet.open()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readingSettingsRequest])
+  const [readingTextModeRequest, setReadingTextModeRequest] = useAtom(readingTextModeRequestAtom)
+  useEffect(() => {
+    if (!readingMode || readingTextModeRequest === 0 || !readingTextModeKind) return
+    // Answered once: a reader mounted later must not open the sheet again
+    setReadingTextModeRequest(0)
+    setReadingControlsShown(false)
+    textModeSheetsRef.current?.open(readingTextModeKind, 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readingTextModeRequest])
+  // Reading mode's book and version buttons open the header's selectors.
+  const { openBookSelector, openVersionSelector } = useBookAndVersionSelector()
+  const bookIntroductionsAvailable = useBookIntroductionsAvailable()
+  const setReadingPassage = useSetAtom(readingPassageAtom)
+  const readingReference = isBookIntroduction(bible.data)
+    ? `${getReadingBookName(book, version)} · ${t('bookIntroduction.title')}`
+    : `${getReadingBookName(book, version)} ${chapter}`
+  useEffect(() => {
+    if (!readingMode) return
+    setReadingPassage({ reference: readingReference, version })
+    return () => setReadingPassage(null)
+  }, [readingMode, readingReference, version, setReadingPassage])
+  const [readingSelectorRequest, setReadingSelectorRequest] = useAtom(readingSelectorRequestAtom)
+  useEffect(() => {
+    if (!readingMode || !readingSelectorRequest) return
+    setReadingSelectorRequest(null)
+    setReadingControlsShown(false)
+    const data = getDefaultStore().get(bibleAtom).data
+    if (readingSelectorRequest.kind === 'book')
+      openBookSelector({ actions, data, bookIntroductions: bookIntroductionsAvailable })
+    else openVersionSelector({ actions, data })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readingSelectorRequest])
   // Parallel reading: verses are selected in one version, whose text every action uses.
   const selectionVersion = getSelectedVersesVersion(bible.data)
   const contextDisplayMode = getBibleContextDisplayMode(bible.data)
@@ -521,6 +665,56 @@ const BibleViewer = ({
   // Interlinear presentations hold no personal Bible data, column by column (ADR-0030).
   const viewerColumns = [{ version, strongMode, interlinearMode }, ...parallelColumns]
   const hidePersonalBibleData = shouldHideBibleViewerPersonalData(viewerColumns)
+  // Reading mode's bookmark button: the chapter's bookmark, opened in its sheet here. A Book
+  // introduction is no chapter and takes none (ADR-0121).
+  const chapterBookmarkModalRef = useRef<SheetRef>(null)
+  const selectBookmarkForChapter = useMemo(makeSelectBookmarkForChapter, [])
+  const chapterBookmark = useSelector((state: RootState) =>
+    selectBookmarkForChapter(state, book.Numero, chapter)
+  )
+  const setReadingBookmark = useSetAtom(readingBookmarkAtom)
+  const readingBookmarkAvailable = !isIntroduction && !hidePersonalBibleData
+  const readingBookmarkColor = readingBookmarkAvailable ? chapterBookmark?.color : undefined
+  useEffect(() => {
+    if (!readingMode) return
+    setReadingBookmark({ available: readingBookmarkAvailable, color: readingBookmarkColor })
+    return () => setReadingBookmark({ available: false })
+  }, [readingMode, readingBookmarkAvailable, readingBookmarkColor, setReadingBookmark])
+  const [readingBookmarkRequest, setReadingBookmarkRequest] = useAtom(readingBookmarkRequestAtom)
+  useEffect(() => {
+    if (!readingMode || readingBookmarkRequest === 0) return
+    // Answered once: a reader mounted later must not open the sheet again
+    setReadingBookmarkRequest(0)
+    if (!readingBookmarkAvailable) return
+    setReadingControlsShown(false)
+    chapterBookmarkModalRef.current?.present()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readingBookmarkRequest])
+  // Reading mode's listen button: the footer's play button, which reading mode leaves off.
+  const listen = useListenToShownPassage({
+    bibleAtom,
+    book,
+    chapter,
+    version,
+    isInTab: !!isInTab,
+    opensPlayer: false,
+  })
+  const setReadingListen = useSetAtom(readingListenAtom)
+  const readingListenPlaying = listen.isPlaying || listen.isLoading
+  useEffect(() => {
+    if (!readingMode) return
+    setReadingListen({ available: !isIntroduction, playing: readingListenPlaying })
+    return () => setReadingListen({ available: false, playing: false })
+  }, [readingMode, isIntroduction, readingListenPlaying, setReadingListen])
+  const [readingListenRequest, setReadingListenRequest] = useAtom(readingListenRequestAtom)
+  useEffect(() => {
+    if (!readingMode || readingListenRequest === 0) return
+    setReadingListenRequest(0)
+    if (isIntroduction) return
+    setReadingControlsShown(false)
+    listen.onPlay()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readingListenRequest])
   const interlinearReadingVersions = getInterlinearReadingVersions(viewerColumns)
   // A Book introduction keeps chapter 1's text ready for « Commencer », and nothing more: what
   // the chapter shows around its text (Strong spans, characters, commentaries, red words,
@@ -1103,7 +1297,8 @@ const BibleViewer = ({
   // iPhone Duo): its selection sheet then waits for that route to close rather than coming up
   // over it.
   const pathname = usePathname()
-  const sheetRouteAbove = !isFormSheet && pathname !== '/'
+  // Reading mode's screen carries this same reader (teleported there): it covers nothing.
+  const sheetRouteAbove = !isFormSheet && pathname !== '/' && pathname !== '/reading'
   useEffect(() => {
     if ((!hidePersonalBibleData && hasSelectedVerses(selectedVerses)) || isAnnotating) {
       if (!sheetRouteAbove) selectionSheet.open()
@@ -1539,12 +1734,14 @@ const BibleViewer = ({
     setSelectedCodeState(null)
   }
 
-  const dismissStrongSelection = useEffectEvent(() => {
+  const closeOpenStrongSelection = () => {
     if (!strongSelectionData) return
 
     setSelectedCodeState(null)
     strongSelectionModal.close()
-  })
+  }
+
+  const dismissStrongSelection = useEffectEvent(closeOpenStrongSelection)
 
   useEffect(() => {
     if (
@@ -1707,11 +1904,19 @@ const BibleViewer = ({
         case 'strong-selection':
           setSelectedCode(presentation.selection)
           return
+        case 'reading-controls':
+          setReadingControlsShown(
+            shown => readingMode && (presentation.show === 'toggle' ? !shown : presentation.show)
+          )
+          return
         case 'verse-resource':
           openResourceForVerse(presentation.resource, presentation.verseKey, presentation.version)
           return
         case 'canonical-note':
           handleOpenCanonicalBibleNote(presentation.note)
+          return
+        case 'strong-selection-closed':
+          closeOpenStrongSelection()
           return
         case 'bookmark':
           handleOpenBookmarkModal(presentation.bookmark)
@@ -1744,8 +1949,38 @@ const BibleViewer = ({
     },
   }
 
+  // The chapter the page turn opens past the last spread, announced there in book reading.
+  const nextChapter =
+    !isIntroduction && !isContextFocused && canGoToNextPlanChapter(planPassage, planLocation)
+      ? getAdjacentChapter(bible.data, 'next', coverageData, { bookIntroductions })
+      : undefined
+  // Reading mode turns its pages into the chapters on either side: their text is read ahead, so
+  // the turn waits only for the page to be laid out.
+  const queryClient = useQueryClient()
+  const neighbours = readingMode
+    ? (['previous', 'next'] as const)
+        .map(direction =>
+          getAdjacentChapter(bible.data, direction, coverageData, { bookIntroductions })
+        )
+        .filter(location => location && !location.bookIntro)
+    : []
+  const neighbourKey = neighbours.map(location => `${location?.book.Numero}:${location?.chapter}`)
+  useEffect(() => {
+    if (!mainChapterData) return
+    for (const location of neighbours) {
+      if (!location) continue
+      void queryClient.prefetchQuery(
+        bibleChapterQueryOptions(
+          { ...mainChapterRequest, book: location.book.Numero, chapter: location.chapter },
+          resources
+        )
+      )
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [neighbourKey.join(','), Boolean(mainChapterData), version])
   const domProps = {
     tabId: bible.id,
+    nextChapter,
     onReaderIntent: message => handleReaderIntent(message, reader, readerWorld),
     book,
     chapter,
@@ -1775,7 +2010,7 @@ const BibleViewer = ({
     allLinks: viewerPersonalData.allLinks,
     studyRelations: viewerPersonalData.studyRelations,
     wordAnnotations: viewerPersonalData.wordAnnotations,
-    settings,
+    settings: pageSettings,
     verseToScroll: verse,
     verseNavigationRequest,
     pericopeChapter: getVersesPericopeChapter(pericope, verses),
@@ -1816,6 +2051,31 @@ const BibleViewer = ({
     isFormSheet,
     isReaderInFront: isScreenFocused && isViewerOnScreen && isReaderNotCovered,
     error,
+    // Zen (« Texte seul »): the text alone, with its highlights faded and Strobi's introduction
+    // kept. Nothing is changed, only left off the page. What follows the chapter's last verse (its
+    // people, places and videos) stays: it never interrupts the text.
+    ...(zen && {
+      notedVerses: {},
+      allNotes: {},
+      bookmarkedVerses: {},
+      linkedVerses: {},
+      allLinks: {},
+      studyRelations: {},
+      taggedVersesInChapter: {},
+      versesWithNonHighlightTags: {},
+      passageMedia: { ...passageMedia, introduction: [], afterVerses: {} },
+      inlineCommentaries: undefined,
+      // The highlights stay (faded), without their tags; the other versions' marks go too
+      highlightedVerses: withoutTags(viewerPersonalData.highlightedVerses),
+      wordAnnotations: Object.fromEntries(
+        Object.entries(withoutTags(viewerPersonalData.wordAnnotations)).map(([id, annotation]) => [
+          id,
+          // Nor their notes' counts
+          { ...annotation, noteId: undefined },
+        ])
+      ),
+      wordAnnotationsInOtherVersions: undefined,
+    }),
   } satisfies Parameters<typeof BibleDOMWrapper>[0]
 
   // Push props to shared atom when this is the active Bible tab.
@@ -1897,46 +2157,55 @@ const BibleViewer = ({
   return (
     <BibleViewport
       className="overflow-hidden border-continuous flex-[1] bg-reverse"
-      // Clear a landscape iPhone's camera, as SafeAreaBox does for other pages.
-      style={isFormSheet ? undefined : { paddingRight: rightInset, paddingLeft: leftInset }}
+      // Clear a landscape iPhone's camera, as SafeAreaBox does for other pages. In reading mode
+      // the pages run to the screen's edges and keep the status bar's room themselves
+      // (readingModeRoomAtom): its coming and going must not resize them.
+      style={
+        isFormSheet || readingMode
+          ? undefined
+          : { paddingRight: rightInset, paddingLeft: leftInset }
+      }
     >
       <RightInsetCleared>
         <BibleReaderShortcuts
           tabId={bible.id}
           version={selectionVersion}
           selectedVerses={selectedVerses}
-          canChangeChapter={!isLoading && !isContextFocused && !isAnnotating}
+          // Reading mode's arrows turn its pages (ReadingModeToolbar.web)
+          canChangeChapter={!isLoading && !isContextFocused && !isAnnotating && !readingMode}
           canSelect={!isAnnotating && !hidePersonalBibleData}
           onPreviousChapter={goToPrevAvailableChapter}
           onNextChapter={goToNextAvailableChapter}
           onSelect={verses => actions.selectAllVerses(verses, selectionVersion)}
         />
-        <BibleHeader
-          onNavigateToVerse={destination => {
-            // A plan keeps its passage: reaching another verse only opens the whole chapter.
-            if (isContextFocused && planPassage) actions.expandContext()
-            else if (isContextFocused) actions.clearFocusVerses()
-            actions.setSelectedVerse(destination)
-            setVerseNavigationRequest(request => request + 1)
-          }}
-          bibleAtom={bibleAtom}
-          onBibleParamsClick={bibleParamsModal.open}
-          isFormSheet={isFormSheet}
-          isInTab={isInTab}
-          annotationModeEnabled={annotationMode.enabled && !hidePersonalBibleData}
-          annotationSelection={
-            annotationMode.selection
-              ? {
-                  startVerseKey: annotationMode.selection.start.verseKey,
-                  endVerseKey: annotationMode.selection.end.verseKey,
-                }
-              : null
-          }
-          annotatedVersion={annotationMode.version}
-          hidePersonalBibleData={hidePersonalBibleData}
-          coverage={coverageData}
-          onOpenTextMode={(kind, column) => textModeSheetsRef.current?.open(kind, column)}
-        />
+        {!readingMode && (
+          <BibleHeader
+            onNavigateToVerse={destination => {
+              // A plan keeps its passage: reaching another verse only opens the whole chapter.
+              if (isContextFocused && planPassage) actions.expandContext()
+              else if (isContextFocused) actions.clearFocusVerses()
+              actions.setSelectedVerse(destination)
+              setVerseNavigationRequest(request => request + 1)
+            }}
+            bibleAtom={bibleAtom}
+            onBibleParamsClick={bibleParamsModal.open}
+            isFormSheet={isFormSheet}
+            isInTab={isInTab}
+            annotationModeEnabled={annotationMode.enabled && !hidePersonalBibleData}
+            annotationSelection={
+              annotationMode.selection
+                ? {
+                    startVerseKey: annotationMode.selection.start.verseKey,
+                    endVerseKey: annotationMode.selection.end.verseKey,
+                  }
+                : null
+            }
+            annotatedVersion={annotationMode.version}
+            hidePersonalBibleData={hidePersonalBibleData}
+            coverage={coverageData}
+            onOpenTextMode={(kind, column) => textModeSheetsRef.current?.open(kind, column)}
+          />
+        )}
         <BibleTextModeSheets bibleAtom={bibleAtom} ref={textModeSheetsRef} />
         {planPassage && !annotationMode.enabled ? (
           <PlanPassageBanner
@@ -2102,6 +2371,7 @@ const BibleViewer = ({
           onChangeVerse={changeResourceModalVerse}
         />
         <BibleParamsModal modalRef={bibleParamsModal.getRef()} />
+        <ReadingModeSettingsSheet modalRef={readingSettingsSheet.getRef()} />
         <VerseSheetSheet request={verseSheetRequest} onClose={() => setVerseSheetRequest(null)} />
         <AddToStudyModal
           sheetRef={addToStudyModal.getRef()}
@@ -2113,6 +2383,15 @@ const BibleViewer = ({
           onSelectFormat={handleSelectFormat}
           reference={pendingVerseData?.verseData.title || selectedVersesReference}
         />
+        {readingMode && (
+          <BookmarkModal
+            sheetRef={chapterBookmarkModalRef}
+            book={book.Numero}
+            chapter={chapter}
+            version={version}
+            existingBookmark={chapterBookmark}
+          />
+        )}
         <BookmarkModal
           sheetRef={bookmarkModalRef}
           onClose={() => {

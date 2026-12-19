@@ -75,6 +75,8 @@ module.exports = [
       // export or a saved bundle (tens of MB of minified JS) keeps ESLint busy for many minutes.
       'dist-desktop/**',
       '.scratch/**',
+      // Copied from pagecurl as it is, to be copied over by a later version (its README).
+      'src/features/bible/pageCurl/vendor/**',
       '.wrangler/**',
       '.sim-fleet/**',
       '.playwright-cli/**',

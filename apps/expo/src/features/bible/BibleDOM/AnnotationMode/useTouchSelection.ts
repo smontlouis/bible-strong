@@ -21,6 +21,10 @@ const LINE_GAP_REACH = 12
 const AUTO_SCROLL_ZONE_TOP = 100 // pixels from top edge to trigger auto-scroll up
 const AUTO_SCROLL_ZONE_BOTTOM = 280 // pixels from bottom edge to trigger auto-scroll down
 const AUTO_SCROLL_SPEED = 5 // pixels per frame
+// Reading mode's pages: a dragging finger held this close to the page's side turns the page
+const EDGE_TURN_ZONE = 48 // pixels from the left or right edge of the pages
+const EDGE_TURN_DELAY = 500 // ms held there before the page turns
+const EDGE_TURN_REPEAT = 1000 // ms before the next page, the finger still there
 
 // Gesture timing constants
 const DOUBLE_TAP_DELAY = 200 // ms between taps for double-tap detection
@@ -125,6 +129,11 @@ export interface TouchSelectionCallbacks {
   onTapEmpty?: () => void
   /** Called on horizontal swipe (fast movement) - for chapter navigation */
   onSwipe?: (direction: 'left' | 'right') => void
+  /**
+   * Reading mode's pages: a selection dragged to the side of the pages turns them there, instead
+   * of scrolling the text up or down.
+   */
+  onEdgeTurn?: (direction: 'next' | 'previous') => void
 }
 
 export interface TouchSelectionConfig {
@@ -321,6 +330,46 @@ export function useTouchSelection({
       autoScrollRef.current = requestAnimationFrame(scroll)
     }
     autoScrollRef.current = requestAnimationFrame(scroll)
+  }
+
+  const edgeTurnRef = useRef<{
+    side: 'next' | 'previous'
+    timer: ReturnType<typeof setTimeout>
+  } | null>(null)
+  const stopEdgeTurn = () => {
+    if (edgeTurnRef.current) clearTimeout(edgeTurnRef.current.timer)
+    edgeTurnRef.current = null
+  }
+
+  // The finger drags a selection: near the top or bottom the text scrolls; on reading mode's
+  // pages, held at their side, the page turns, and turns again while it stays there.
+  const followDragEdge = (x: number, y: number) => {
+    const onEdgeTurn = callbacksRef.current.onEdgeTurn
+    if (!onEdgeTurn) {
+      if (y < AUTO_SCROLL_ZONE_TOP) startAutoScroll(-AUTO_SCROLL_SPEED)
+      else if (y > window.innerHeight - AUTO_SCROLL_ZONE_BOTTOM) startAutoScroll(AUTO_SCROLL_SPEED)
+      else stopAutoScroll()
+      return
+    }
+    const bounds = gestureSurfaceRef.current?.getBoundingClientRect()
+    const left = bounds?.left ?? 0
+    const right = bounds?.right ?? window.innerWidth
+    const side = x > right - EDGE_TURN_ZONE ? 'next' : x < left + EDGE_TURN_ZONE ? 'previous' : null
+    if (side === edgeTurnRef.current?.side) return
+    stopEdgeTurn()
+    if (!side) return
+    const turn = (delay: number) => {
+      const timer = setTimeout(() => {
+        callbacksRef.current.onEdgeTurn?.(side)
+        // The words under the finger are the new page's: the selection follows them
+        const at = currentTouchPosRef.current
+        const word = at && getWordAtPoint(at.x, at.y)
+        if (word && touchStateRef.current.isDragging) updateSelectionDuringDrag(word)
+        turn(EDGE_TURN_REPEAT)
+      }, delay)
+      edgeTurnRef.current = { side, timer }
+    }
+    turn(EDGE_TURN_DELAY)
   }
 
   // Update selection during drag. A selection never leaves the column it started in:
@@ -530,14 +579,7 @@ export function useTouchSelection({
           updateSelectionDuringDrag(wordPos)
         }
 
-        const screenY = touch.clientY
-        if (screenY < AUTO_SCROLL_ZONE_TOP) {
-          startAutoScroll(-AUTO_SCROLL_SPEED)
-        } else if (screenY > window.innerHeight - AUTO_SCROLL_ZONE_BOTTOM) {
-          startAutoScroll(AUTO_SCROLL_SPEED)
-        } else {
-          stopAutoScroll()
-        }
+        followDragEdge(touch.clientX, touch.clientY)
         return
       }
 
@@ -596,6 +638,7 @@ export function useTouchSelection({
       const now = Date.now()
 
       stopAutoScroll()
+      stopEdgeTurn()
 
       const changedTouch = e.changedTouches?.[0]
       const finalX = changedTouch?.clientX ?? currentTouchPosRef.current?.x ?? touchState.startPos.x
@@ -653,6 +696,7 @@ export function useTouchSelection({
       resetTouchState(touchStateRef.current)
 
       stopAutoScroll()
+      stopEdgeTurn()
       currentTouchPosRef.current = null
     }
 
@@ -734,13 +778,7 @@ export function useTouchSelection({
         e.preventDefault()
         const wordPos = getWordAtPoint(e.clientX, e.clientY)
         if (wordPos) updateSelectionDuringDrag(wordPos)
-        if (e.clientY < AUTO_SCROLL_ZONE_TOP) {
-          startAutoScroll(-AUTO_SCROLL_SPEED)
-        } else if (e.clientY > window.innerHeight - AUTO_SCROLL_ZONE_BOTTOM) {
-          startAutoScroll(AUTO_SCROLL_SPEED)
-        } else {
-          stopAutoScroll()
-        }
+        followDragEdge(e.clientX, e.clientY)
         return
       }
 
@@ -778,6 +816,7 @@ export function useTouchSelection({
       if (!mouseIsDown) return
       mouseIsDown = false
       stopAutoScroll()
+      stopEdgeTurn()
 
       const touchState = touchStateRef.current
       if (touchState.longPressTimer) {
@@ -870,6 +909,7 @@ export function useTouchSelection({
       window.removeEventListener('mousemove', handleMouseMove)
       window.removeEventListener('mouseup', handleMouseUp)
       stopAutoScroll()
+      stopEdgeTurn()
       clearLongPressTimer()
       dropHeldTap()
     }
