@@ -2964,6 +2964,7 @@
   "globalShortcut.turnOff": "Turn off the global shortcut",
   "globalShortcut.hint": "From any app, this shortcut brings Bible Strong to the front. Every other app loses it: choose a combination they don't use.",
   "globalShortcut.recording": "Type the combination, with ⌘, Ctrl or Alt. Esc to cancel.",
+  "globalShortcut.unheard": "Nothing happens? The system or another app probably uses this combination already. Try another one, or Esc to cancel.",
   "globalShortcut.error.needsModifier": "The combination needs ⌘, Ctrl or Alt.",
   "globalShortcut.error.invalid": "This key can't be a global shortcut.",
   "globalShortcut.error.taken": "The system or another app already uses this combination. Choose another one.",
