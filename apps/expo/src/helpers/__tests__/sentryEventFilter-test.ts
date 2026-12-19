@@ -166,4 +166,21 @@ describe('Sentry event filter', () => {
       undefined
     )
   })
+
+  it('groups the failures of an OTA update by their code, whatever asset address they name', () => {
+    const filter = createSentryEventFilter({ random: () => 0 })
+    const otaFailure = (hash: string) =>
+      errorEvent({
+        area: 'startup',
+        event: 'automatic_update.failed',
+        errorCode: 'OTA_DOWNLOAD_TIMEOUT',
+        value: `Call to function 'ExpoUpdates.fetchUpdateAsync' has been rejected.\n→ Caused by: Failed to download asset from URL https://updates.bible-strong.app/assets/${hash} (index.android)`,
+      })
+
+    expect(filter(otaFailure('a1b2c3'), {})?.fingerprint).toEqual([
+      'expo-updates',
+      'automatic_update.failed',
+      'OTA_DOWNLOAD_TIMEOUT',
+    ])
+  })
 })
