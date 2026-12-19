@@ -1,11 +1,13 @@
 /**
- * The debug panel of the silent reading detection (ADR-0128), for development builds: its switch,
- * and what the application tells the Bible page while it is on.
+ * The debug panel of the silent reading detection (ADR-0128), for who has the tools of
+ * development (`devToolsAccess.ts`): its switch, and what the application tells the Bible page while it is on.
  */
 import { atom, useAtom, useAtomValue } from 'jotai'
 import { getDefaultStore } from 'jotai/vanilla'
 import type { ReadingDebugFeed, ReadingDebugVisit } from '~features/bible/BibleDOM/readingDebug'
 import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
+import { selectDevToolsEnabled, useDevToolsEnabled } from '~helpers/devToolsAccess'
+import { store } from '~redux/store'
 import { getChapterKey } from './journalModel'
 import type { ChapterMeasure, ChapterVisit } from './readingDetection'
 import { readChapterProgress } from './recordReading'
@@ -19,7 +21,7 @@ export const useReadingDebugSwitch = () => useAtom(readingDebugAtom)
 /** Keeps what the application made of a summary, while the panel is on. */
 export const noteReadingDebugVisit = (visit: ChapterVisit, measure: ChapterMeasure) => {
   const jotai = getDefaultStore()
-  if (!__DEV__ || !jotai.get(readingDebugAtom)) return
+  if (!jotai.get(readingDebugAtom) || !selectDevToolsEnabled(store.getState())) return
   jotai.set(lastVisitAtom, {
     chapterKey: getChapterKey(visit.book, visit.chapter),
     at: Date.now(),
@@ -38,7 +40,8 @@ const readFeed = (
 
 /** What the Bible page needs for the panel, or nothing while it is off. */
 export const useReadingDebugFeed = (book: number, chapter: number) => {
+  const devTools = useDevToolsEnabled()
   const enabled = useAtomValue(readingDebugAtom)
   const lastVisit = useAtomValue(lastVisitAtom)
-  return __DEV__ && enabled ? readFeed(book, chapter, lastVisit) : undefined
+  return devTools && enabled ? readFeed(book, chapter, lastVisit) : undefined
 }

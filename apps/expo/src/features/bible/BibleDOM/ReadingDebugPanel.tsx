@@ -94,7 +94,7 @@ const LastVisit = ({ chapterKey, visit }: { chapterKey: string; visit?: ReadingD
 
 /**
  * Shows the counts of the silent reading detection over the page, and the edges of the reading
- * zone, in development builds. It takes no touch: a tap on it would count as an interaction.
+ * zone, for the dev tools. It takes no touch: a tap on it would count as an interaction.
  */
 const ReadingDebugPanel = ({ chapterKey, frame, feed, sent, readingLine }: Props) =>
   createPortal(

@@ -8,7 +8,7 @@ import {
 import { CHECKPOINT_SECONDS, type ReadingMeterSnapshot } from './readingMeter'
 
 /**
- * The debug panel of the silent reading detection (ADR-0128), in development builds. Pure, and
+ * The debug panel of the silent reading detection (ADR-0128), a dev tool. Pure, and
  * free of the application's storage: the page imports it.
  */
 

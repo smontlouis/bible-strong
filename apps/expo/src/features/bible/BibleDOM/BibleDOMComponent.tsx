@@ -255,7 +255,7 @@ type Props = Pick<
   onlineOnly?: boolean
   /** The application lets the page measure reading: reader in front, app active (ADR-0128). */
   trackReading?: boolean
-  /** Development builds: what the application knows of the chapter's reading, for the debug panel. */
+  /** Dev tools: what the application knows of the chapter's reading, for the debug panel. */
   readingDebug?: ReadingDebugFeed
 }
 

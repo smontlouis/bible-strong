@@ -28,7 +28,7 @@ export type ReadingVisitSummary = {
   seconds: number
 }
 
-/** Where the count of a visit stands, for the debug panel of development builds. */
+/** Where the count of a visit stands, for the debug panel of the dev tools. */
 export type ReadingMeterSnapshot = {
   words: number
   verseCount: number

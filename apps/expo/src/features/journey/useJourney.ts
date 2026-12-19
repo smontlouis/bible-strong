@@ -1,6 +1,6 @@
 /**
  * « Mon parcours »: the reader's own journal (ADR-0128) once the screen is open to them
- * (`journeyOpening.ts`), and in development builds the prototype's fake journals, one per
+ * (`journeyOpening.ts`), and with the dev tools the prototype's fake journals, one per
  * scenario, the chapters opened today added as the reading detection would add them.
  */
 import { useAtom, useAtomValue } from 'jotai/react'
@@ -8,6 +8,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 
+import { useDevToolsEnabled } from '~helpers/devToolsAccess'
 import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import { useCardCatalog } from '~features/lexique/entityCardManifest'
 import type { RootState } from '~redux/modules/reducer'
@@ -57,11 +58,12 @@ export const journeyPrototypeAtom = atomWithAsyncStorage<PrototypeState>(
 const todayOf = (state: PrototypeState, today: string) =>
   state.day === today ? state : { ...state, day: today, readToday: [], celebrations: {} }
 
-/** Whether « Mon parcours » shows: open to this reader, or the prototype of a development build. */
+/** Whether « Mon parcours » shows: open to this reader, or shown by the tools of development. */
 export const useJourneyPrototypeEnabled = () => {
+  const devTools = useDevToolsEnabled()
   const state = useAtomValue(journeyPrototypeAtom)
   const open = useJourneyOpen()
-  return open || (__DEV__ && state.enabled)
+  return open || (devTools && state.enabled)
 }
 
 /**
@@ -77,8 +79,9 @@ export const useJourneyRouteAccess = (): 'open' | 'closed' | 'pending' => {
 
 /** The source a screen reads: the reader's own journal, unless a prototype scenario is chosen. */
 const useSource = (): JourneySource => {
+  const devTools = useDevToolsEnabled()
   const state = useAtomValue(journeyPrototypeAtom)
-  return __DEV__ ? state.scenario : 'real'
+  return devTools ? state.scenario : 'real'
 }
 
 /** Whether the journey shows the reader's own data, not a scenario of the prototype. */
@@ -120,6 +123,7 @@ const useRealJourney = (enabled: boolean) => {
  * and the way to count a chapter read. The journey itself is computed only when a chapter counts.
  */
 export const useJourneyReading = () => {
+  const devTools = useDevToolsEnabled()
   const [stored, setState] = useAtom(journeyPrototypeAtom)
   const open = useJourneyOpen()
   const source = useSource()
@@ -128,12 +132,12 @@ export const useJourneyReading = () => {
   if (source === 'real') {
     // The journal records a chapter once it is read (ADR-0128); what it changed is said here.
     return {
-      enabled: open || (__DEV__ && stored.enabled),
+      enabled: open || (devTools && stored.enabled),
       celebrations: realCelebrations.day === today ? realCelebrations.byChapter : {},
       readChapter: (_book: number, _chapter: number) => {},
     }
   }
-  const enabled = __DEV__ && stored.enabled
+  const enabled = devTools && stored.enabled
   const state = todayOf(stored, today)
 
   /** Counts a chapter as read today, once, and keeps what it earned for its foot. */
@@ -157,6 +161,7 @@ export const useJourneyReading = () => {
 }
 
 export const useJourney = () => {
+  const devTools = useDevToolsEnabled()
   const [stored, setState] = useAtom(journeyPrototypeAtom)
   const today = useJourneyToday()
   const state = todayOf(stored, today)
@@ -173,7 +178,7 @@ export const useJourney = () => {
     [source, today, readKey]
   )
 
-  const cases = __DEV__ ? state.cases : undefined
+  const cases = devTools ? state.cases : undefined
   const base = (real ?? fake)!
   const journey = useMemo(
     () => (cases && Object.keys(cases).length ? applyJourneyCases(base, cases) : base),
@@ -181,7 +186,7 @@ export const useJourney = () => {
   )
 
   return {
-    enabled: open || (__DEV__ && state.enabled),
+    enabled: open || (devTools && state.enabled),
     journey,
     /** The scenario the journey shows, `real` for the reader's own journal. */
     source,
@@ -198,10 +203,11 @@ export const useJourney = () => {
 
 /** The cards the journey shows as collected: the reader's, unless a case of Cartes is chosen. */
 export const useJourneyCollectedCards = () => {
+  const devTools = useDevToolsEnabled()
   const stored = useAtomValue(journeyPrototypeAtom)
   const collected = useSelector((state: RootState) => state.cards.collected)
   const catalog = useCardCatalog()
-  const cards = __DEV__ ? stored.cases?.cards : undefined
+  const cards = devTools ? stored.cases?.cards : undefined
   return cards && catalog ? casesCollectedCards(cards, catalog) : collected
 }
 
