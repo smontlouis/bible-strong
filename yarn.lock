@@ -2814,6 +2814,7 @@ __metadata:
     expo-keep-awake: "npm:~58.0.3"
     expo-linear-gradient: "npm:~58.0.3"
     expo-linking: "npm:~58.0.13"
+    expo-print: "npm:~58.0.9"
     expo-router: "npm:~58.0.23"
     expo-sharing: "npm:~58.0.19"
     expo-speech: "npm:~58.0.3"
@@ -20816,6 +20817,16 @@ __metadata:
     "@expo/modules-macros-win32-x64":
       optional: true
   checksum: 10c0/bfe93daf40f1370fe702f0590e46af6152593e59f4dc4a7d1ab59f9b3464e7c7cc8a1848b08c0ad40f6dc2663cb426874dfa0814a8c8288c1ba86a04d2464cfa
+  languageName: node
+  linkType: hard
+
+"expo-print@npm:~58.0.9":
+  version: 58.0.9
+  resolution: "expo-print@npm:58.0.9"
+  peerDependencies:
+    expo: "*"
+    react-native: "*"
+  checksum: 10c0/fabdd2b80937ba164d0422bb6310bd3c562fc72793fd68d72293aae43c1cd5327598b48806e91dc97a3e886b9b3fc9e739a0149dcf9a23f16d98c4e9efa86dbf
   languageName: node
   linkType: hard
 
