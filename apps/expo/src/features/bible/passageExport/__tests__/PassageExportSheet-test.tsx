@@ -27,6 +27,11 @@ const mockReduxState = {
 }
 const mockT = (key: string) => key
 
+jest.mock('~i18n', () => ({
+  __esModule: true,
+  default: { t: (key: string) => key, language: 'fr' },
+}))
+
 jest.mock('../createPassageExport', () => ({
   createPassageExport: jest.fn(),
 }))
@@ -35,7 +40,15 @@ jest.mock('expo-file-system/legacy', () => ({
   cacheDirectory: 'cache://',
   EncodingType: { UTF8: 'utf8' },
   writeAsStringAsync: jest.fn(),
+  moveAsync: jest.fn(),
   deleteAsync: jest.fn(),
+}))
+
+const mockPrint = { printToFileAsync: jest.fn() }
+let mockHasPrint = false
+jest.mock('expo-modules-core', () => ({
+  requireOptionalNativeModule: (name: string) =>
+    name === 'ExpoPrint' && mockHasPrint ? mockPrint : null,
 }))
 
 jest.mock('expo-sharing', () => ({
@@ -187,6 +200,18 @@ jest.mock('~common/ui/Text', () => {
 
 const exportResult = {
   text: 'Genèse 1 — Bible Segond 1910 (LSG)',
+  title: 'Genèse 1 — Bible Segond 1910 (LSG)',
+  verses: [
+    {
+      verseKey: '1-1-1',
+      reference: 'Genèse 1:1',
+      verseText: 'Au commencement',
+      notes: [{ title: 'Une note', description: 'Avec, une virgule', tags: [] }],
+      links: [],
+      relations: [],
+      tags: [],
+    },
+  ],
   reference: 'Genèse 1',
   verseKeys: ['1-1-1'],
   counts: { notes: 1, links: 0, relations: 0, tags: 0 },
@@ -206,6 +231,9 @@ describe('PassageExportSheet', () => {
     ;(Sharing.shareAsync as jest.Mock).mockResolvedValue(undefined)
     ;(FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined)
     ;(FileSystem.deleteAsync as jest.Mock).mockResolvedValue(undefined)
+    ;(FileSystem.moveAsync as jest.Mock).mockResolvedValue(undefined)
+    mockPrint.printToFileAsync.mockResolvedValue({ uri: 'cache://print-123.pdf' })
+    mockHasPrint = false
     ;(
       globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
     ).IS_REACT_ACT_ENVIRONMENT = true
@@ -244,7 +272,10 @@ describe('PassageExportSheet', () => {
         options: { bibleText: true, notes: true, links: true, relations: true, tags: true },
       })
     )
-    const scopeModal = renderer.root.find(node => String(node.type) === 'ChoiceFilterModal')
+    const scopeModal = renderer.root.find(
+      node =>
+        String(node.type) === 'ChoiceFilterModal' && node.props.title === 'passageExport.scope'
+    )
     const contentModal = renderer.root.find(
       node => String(node.type) === 'MultipleChoiceFilterModal'
     )
@@ -252,6 +283,16 @@ describe('PassageExportSheet', () => {
       'selection',
       'chapter',
       'book',
+      'bible',
+    ])
+    const formatModal = renderer.root.find(
+      node =>
+        String(node.type) === 'ChoiceFilterModal' && node.props.title === 'passageExport.format'
+    )
+    // Without ExpoPrint in the binary, no PDF.
+    expect(formatModal.props.options.map((item: { value: string }) => item.value)).toEqual([
+      'text',
+      'csv',
     ])
     expect(contentModal.props.selectedValues).toEqual([
       'bibleText',
@@ -293,6 +334,65 @@ describe('PassageExportSheet', () => {
     expect(FileSystem.deleteAsync).toHaveBeenCalledWith('cache://genese-1.txt', {
       idempotent: true,
     })
+  })
+
+  const presentChapterAndChoose = async (format: string) => {
+    const ref = createRef<SheetRef>()
+    act(() => {
+      renderer = create(
+        <PassageExportSheet
+          ref={ref}
+          sourceType="chapter"
+          bookNumber={1}
+          chapterNumber={1}
+          version="LSG"
+        />
+      )
+    })
+    act(() => ref.current?.present())
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(150)
+    })
+    const formatModal = renderer.root.find(
+      node =>
+        String(node.type) === 'ChoiceFilterModal' && node.props.title === 'passageExport.format'
+    )
+    act(() => formatModal.props.onSelect(format))
+    const exportButton = renderer.root.find(
+      node => String(node.type) === 'Button' && node.props.children === 'app.export'
+    )
+    await act(async () => exportButton.props.onPress())
+  }
+
+  it('shares a CSV file with one row per item', async () => {
+    await presentChapterAndChoose('csv')
+
+    expect(FileSystem.writeAsStringAsync).toHaveBeenCalledWith(
+      'cache://genese-1.csv',
+      expect.stringContaining('"Avec, une virgule"'),
+      { encoding: 'utf8' }
+    )
+    expect(Sharing.shareAsync).toHaveBeenCalledWith(
+      'cache://genese-1.csv',
+      expect.objectContaining({ mimeType: 'text/csv' })
+    )
+  })
+
+  it('prints a PDF when the binary has ExpoPrint, and shares it under the export’s name', async () => {
+    mockHasPrint = true
+    await presentChapterAndChoose('pdf')
+
+    expect(mockPrint.printToFileAsync).toHaveBeenCalledWith({
+      html: expect.stringContaining('<blockquote>Au commencement</blockquote>'),
+    })
+    expect(FileSystem.moveAsync).toHaveBeenCalledWith({
+      from: 'cache://print-123.pdf',
+      to: 'cache://genese-1.pdf',
+    })
+    expect(Sharing.shareAsync).toHaveBeenCalledWith(
+      'cache://genese-1.pdf',
+      expect.objectContaining({ mimeType: 'application/pdf' })
+    )
   })
 
   it('recovers from a preparation error and reports it', async () => {

@@ -15,7 +15,7 @@ import {
 } from '~features/studyRelations/domain'
 import { compareText } from '~helpers/compareText'
 
-export type PassageExportScope = 'selection' | 'chapter' | 'book'
+export type PassageExportScope = 'selection' | 'chapter' | 'book' | 'bible'
 
 export type PassageExportOptions = {
   bibleText: boolean
@@ -45,8 +45,22 @@ export type PassageExportCounts = {
   tags: number
 }
 
+/** One verse of the export and what is attached to it, for the CSV and PDF formats. */
+export type PassageExportVerse = {
+  verseKey: string
+  reference: string
+  verseText?: string
+  notes: { title: string; annotation?: string; description: string; tags: string[] }[]
+  links: { title: string; url: string; tags: string[] }[]
+  relations: string[]
+  tags: string[]
+}
+
 export type PassageExportResult = {
   text: string
+  /** The export's title: the reference and the version. */
+  title: string
+  verses: PassageExportVerse[]
   reference: string
   verseKeys: string[]
   counts: PassageExportCounts
@@ -260,6 +274,7 @@ const getScopeReference = (
   selectedVerseKeys: string[],
   scopeContext?: { book: number; chapter: number }
 ) => {
+  if (scope === 'bible') return i18n.t('passageExport.scope.bible')
   const { book, chapter } = getScopeContext(selectedVerseKeys, scopeContext)
   if (scope === 'selection') return verseToReference(selectedVerseKeys)
   if (scope === 'chapter') return verseToReference({ bookNum: book, chapterNum: chapter })
@@ -277,6 +292,7 @@ const createScopeMatcher = (
   const { book, chapter } = getScopeContext(selectedVerseKeys, scopeContext)
 
   return (verseKey: string) => {
+    if (scope === 'bible') return isValidVerseKey(verseKey)
     if (scope === 'selection') return selectedKeys.has(verseKey)
     const [verseBook, verseChapter] = verseKey.split('-').map(Number)
     if (scope === 'chapter') return verseBook === book && verseChapter === chapter
@@ -608,6 +624,43 @@ const formatVerseGroup = ({
   return sections.join('\n\n')
 }
 
+const joinLines = (value: string) => getTextLines(value).join('\n')
+
+const toExportVerse = ({
+  verseKey,
+  verseText,
+  notes,
+  links,
+  relations,
+  tags,
+}: Parameters<typeof formatVerseGroup>[0]): PassageExportVerse => ({
+  verseKey,
+  reference: verseToReference(verseKey),
+  verseText,
+  notes: notes.map(note => {
+    const annotation = getTextLines(note.annotationTexts?.[verseKey]).join(' ')
+    return {
+      title: joinLines(note.title),
+      ...(annotation && { annotation }),
+      description: [joinLines(note.description), getScopeOverflowLine(note.extendsBeyondScope)]
+        .filter(Boolean)
+        .join('\n'),
+      tags: note.tags.map(tag => tag.name),
+    }
+  }),
+  links: links.map(link => ({
+    title: joinLines(link.title),
+    url: link.url,
+    tags: link.tags.map(tag => tag.name),
+  })),
+  relations: relations.map(relation =>
+    [joinLines(relation.text), getScopeOverflowLine(relation.extendsBeyondScope)]
+      .filter(Boolean)
+      .join('\n')
+  ),
+  tags: tags.map(tag => tag.name),
+})
+
 export const createPassageExport = async ({
   scope,
   selectedVerseKeys,
@@ -664,26 +717,25 @@ export const createPassageExport = async ({
   const notesByVerse = groupByVerse(notes)
   const linksByVerse = groupByVerse(links)
   const relationsByVerse = groupByVerse(relations)
-  const sections = [`${reference} — ${version.name} (${version.code})\n${HEADER_SEPARATOR}`]
+  const title = `${reference} — ${version.name} (${version.code})`
+  const sections = [`${title}\n${HEADER_SEPARATOR}`]
+  const groups = verseKeys.map(verseKey => ({
+    verseKey,
+    verseText: options.bibleText
+      ? safeString(verseTexts?.[verseKey]).trim() || i18n.t('passageExport.verseTextUnavailable')
+      : undefined,
+    notes: notesByVerse.get(verseKey) || [],
+    links: linksByVerse.get(verseKey) || [],
+    relations: relationsByVerse.get(verseKey) || [],
+    tags: tagsByVerse[verseKey] || [],
+  }))
 
-  sections.push(
-    ...verseKeys.map(verseKey =>
-      formatVerseGroup({
-        verseKey,
-        verseText: options.bibleText
-          ? safeString(verseTexts?.[verseKey]).trim() ||
-            i18n.t('passageExport.verseTextUnavailable')
-          : undefined,
-        notes: notesByVerse.get(verseKey) || [],
-        links: linksByVerse.get(verseKey) || [],
-        relations: relationsByVerse.get(verseKey) || [],
-        tags: tagsByVerse[verseKey] || [],
-      })
-    )
-  )
+  sections.push(...groups.map(formatVerseGroup))
 
   return {
     text: sections.join('\n\n'),
+    title,
+    verses: groups.map(toExportVerse),
     reference,
     verseKeys,
     counts: {
