@@ -1,5 +1,5 @@
 import { PROGRESS_WINDOW_MS } from '~features/reading-journal/readingDetection'
-import { describeReading } from '../readingDebug'
+import { describeReading, getSentInFlight } from '../readingDebug'
 import { createReadingMeter, IDLE_AFTER_MS } from '../readingMeter'
 
 // Ten verses of 10 words: 80 words to cover, 16 s to give them.
@@ -30,16 +30,18 @@ describe('describeReading', () => {
       measure: expect.objectContaining({ coveredWords: 50, coverage: 0.5, seconds: 16 }),
       requiredSeconds: 10,
       nextSendInSeconds: 26,
-      isReadUnsent: false,
+      isReadUnconfirmed: false,
     })
   })
 
   it('tells the threshold is reached before the summary leaves', () => {
     const all = [1, 2, 3, 4, 5, 6, 7, 8]
-    expect(describeReading(read(all, 15).snapshot(15000), undefined, 15000).isReadUnsent).toBe(
+    expect(describeReading(read(all, 15).snapshot(15000), undefined, 15000).isReadUnconfirmed).toBe(
       false
     )
-    expect(describeReading(read(all, 16).snapshot(16000), undefined, 16000).isReadUnsent).toBe(true)
+    expect(describeReading(read(all, 16).snapshot(16000), undefined, 16000).isReadUnconfirmed).toBe(
+      true
+    )
   })
 
   it('forgets a progress older than the window', () => {
@@ -55,5 +57,27 @@ describe('describeReading', () => {
       status: 'idle',
       idleInSeconds: 0,
     })
+  })
+
+  it('keeps a summary sent in the counts until the application has answered', () => {
+    const meter = read([1, 2, 3, 4, 5, 6, 7, 8], 30)
+    const summary = meter.takeSummary()!
+    const sent = { chapterKey: '19-25', ...summary, previousVisitAt: 5 }
+    const lastVisit = (at: number) => ({
+      chapterKey: '19-25',
+      at,
+      seconds: 1,
+      isCheckpoint: true,
+      measure: describeReading(meter.snapshot(0), undefined, 0).measure,
+    })
+    const inFlight = getSentInFlight(sent, '19-25', { lastVisit: lastVisit(5) })
+    expect(describeReading(meter.snapshot(30000), undefined, 30000, inFlight)).toMatchObject({
+      coveredVerses: 8,
+      measure: { seconds: 30, coveredWords: 80 },
+      nextSendInSeconds: 30,
+      isReadUnconfirmed: true,
+    })
+    expect(getSentInFlight(sent, '19-25', { lastVisit: lastVisit(6) })).toBeUndefined()
+    expect(getSentInFlight(sent, '19-26', { lastVisit: lastVisit(5) })).toBeUndefined()
   })
 })

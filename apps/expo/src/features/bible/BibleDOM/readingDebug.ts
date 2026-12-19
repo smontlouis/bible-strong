@@ -29,6 +29,23 @@ export type ReadingDebugFeed = {
   lastVisit?: ReadingDebugVisit
 }
 
+/** A summary the page sent, until the application answers through the feed. */
+export type ReadingDebugSent = {
+  chapterKey: string
+  covered: [number, number][]
+  seconds: number
+  /** The last summary received when this one left. */
+  previousVisitAt?: number
+}
+
+/** The summary still on its way for this chapter: the stored progress does not hold it yet. */
+export const getSentInFlight = (
+  sent: ReadingDebugSent | undefined,
+  chapterKey: string,
+  feed: ReadingDebugFeed
+) =>
+  sent?.chapterKey === chapterKey && sent.previousVisitAt === feed.lastVisit?.at ? sent : undefined
+
 export const getRequiredSeconds = (coveredWords: number) => coveredWords * MIN_SECONDS_PER_WORD
 
 /**
@@ -38,18 +55,26 @@ export const getRequiredSeconds = (coveredWords: number) => coveredWords * MIN_S
 export const describeReading = (
   snapshot: ReadingMeterSnapshot,
   stored: ChapterProgress | undefined,
-  now: number
+  now: number,
+  inFlight?: ReadingDebugSent
 ) => {
   const kept = stored && now - stored.since < PROGRESS_WINDOW_MS ? stored : undefined
+  const covered = [...(inFlight?.covered ?? []), ...snapshot.covered]
   const { measure } = addChapterVisit(
     kept ? { shown: kept } : {},
     'shown',
-    { book: 0, chapter: 0, ...snapshot },
+    {
+      book: 0,
+      chapter: 0,
+      words: snapshot.words,
+      covered,
+      seconds: snapshot.seconds + (inFlight?.seconds ?? 0),
+    },
     now
   )
   const coveredVerses = new Set([
     ...Object.keys(kept?.covered ?? {}),
-    ...snapshot.covered.map(([verse]) => String(verse)),
+    ...covered.map(([verse]) => String(verse)),
   ])
   return {
     status:
@@ -64,6 +89,6 @@ export const describeReading = (
     requiredSeconds: getRequiredSeconds(measure.coveredWords),
     nextSendInSeconds: Math.max(0, CHECKPOINT_SECONDS - snapshot.seconds),
     /** The chapter would be read, but the application does not know it yet. */
-    isReadUnsent: measure.isRead,
+    isReadUnconfirmed: measure.isRead,
   }
 }

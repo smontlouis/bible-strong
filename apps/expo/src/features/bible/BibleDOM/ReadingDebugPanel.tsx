@@ -4,7 +4,9 @@ import { MIN_COVERAGE, MIN_SECONDS_PER_WORD } from '~features/reading-journal/re
 import {
   describeReading,
   getRequiredSeconds,
+  getSentInFlight,
   type ReadingDebugFeed,
+  type ReadingDebugSent,
   type ReadingDebugVisit,
 } from './readingDebug'
 import type { ReadingMeterSnapshot } from './readingMeter'
@@ -14,6 +16,8 @@ type Props = {
   /** The last count of the page; none while the chapter is not measured. */
   frame?: { snapshot: ReadingMeterSnapshot; at: number }
   feed: ReadingDebugFeed
+  /** The last summary the page sent. */
+  sent?: ReadingDebugSent
   readingLine: number
 }
 
@@ -37,12 +41,14 @@ const LiveCounts = ({
   snapshot,
   at,
   feed,
+  inFlight,
 }: {
   snapshot: ReadingMeterSnapshot
   at: number
   feed: ReadingDebugFeed
+  inFlight?: ReadingDebugSent
 }) => {
-  const reading = describeReading(snapshot, feed.stored, at)
+  const reading = describeReading(snapshot, feed.stored, at, inFlight)
   const { measure } = reading
   const { visible } = snapshot
   return (
@@ -62,8 +68,10 @@ const LiveCounts = ({
         {measure.coveredWords})
       </div>
       <div>Prochain envoi : dans {seconds(reading.nextSendInSeconds)} de lecture</div>
-      {reading.isReadUnsent && (
-        <div style={{ color: '#ffd166', fontWeight: 700 }}>Seuil atteint, pas encore envoyé</div>
+      {reading.isReadUnconfirmed && (
+        <div style={{ color: '#ffd166', fontWeight: 700 }}>
+          Seuil atteint, {inFlight ? 'envoi en cours' : 'pas encore envoyé'}
+        </div>
       )}
     </>
   )
@@ -88,7 +96,7 @@ const LastVisit = ({ chapterKey, visit }: { chapterKey: string; visit?: ReadingD
  * Shows the counts of the silent reading detection over the page, and the edges of the reading
  * zone, in development builds. It takes no touch: a tap on it would count as an interaction.
  */
-const ReadingDebugPanel = ({ chapterKey, frame, feed, readingLine }: Props) =>
+const ReadingDebugPanel = ({ chapterKey, frame, feed, sent, readingLine }: Props) =>
   createPortal(
     <div data-print-hide style={{ pointerEvents: 'none' }}>
       {/* The margins of the tracker's IntersectionObserver. */}
@@ -114,7 +122,12 @@ const ReadingDebugPanel = ({ chapterKey, frame, feed, readingLine }: Props) =>
           {frame && ` · ${frame.snapshot.words} mots`}
         </div>
         {frame ? (
-          <LiveCounts snapshot={frame.snapshot} at={frame.at} feed={feed} />
+          <LiveCounts
+            snapshot={frame.snapshot}
+            at={frame.at}
+            feed={feed}
+            inFlight={getSentInFlight(sent, chapterKey, feed)}
+          />
         ) : (
           <div>Pas de mesure (sélection, passage isolé ou lecteur en arrière-plan)</div>
         )}
