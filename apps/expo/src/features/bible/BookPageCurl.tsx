@@ -56,18 +56,40 @@ const capture = async (frame: RefObject<View | null> | undefined, width: number)
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
-// A few points across the page, where two spreads differ.
-const sample = ({ image }: ReaderCapture) => {
-  const values: number[] = []
-  for (let i = 0; i < 8; i++) {
-    for (let j = 0; j < 6; j++) {
-      const x = Math.round(image.width() * (0.06 + i * 0.12))
-      const y = Math.round(image.height() * (0.12 + j * 0.15))
-      const pixel = image.readPixels(x, y, { width: 1, height: 1, colorType: 4, alphaType: 1 })
-      if (pixel) values.push(pixel[0], pixel[1], pixel[2])
+// A few columns of pixels down the page: each one crosses every line of text, so two spreads differ
+// along them wherever the text falls.
+const COLUMNS = [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]
+/** Part of the columns that must change: more than a picture moving on the page (an avatar). */
+const TURNED_SHARE = 0.01
+
+const sample = ({ image }: ReaderCapture) =>
+  COLUMNS.map(at =>
+    image.readPixels(Math.round(image.width() * at), 0, {
+      width: 1,
+      height: image.height(),
+      colorType: 4,
+      alphaType: 1,
+    })
+  )
+
+type Sample = ReturnType<typeof sample>
+
+const differs = (a: Sample, b: Sample) => {
+  let changed = 0
+  let pixels = 0
+  a.forEach((column, index) => {
+    const other = b[index]
+    if (!column || !other) return
+    for (let i = 0; i < column.length; i += 4) {
+      pixels++
+      const distance =
+        Math.abs(column[i] - other[i]) +
+        Math.abs(column[i + 1] - other[i + 1]) +
+        Math.abs(column[i + 2] - other[i + 2])
+      if (distance > 48) changed++
     }
-  }
-  return values.join()
+  })
+  return changed > pixels * TURNED_SHARE
 }
 
 const toRgba = (color: string): Rgba => {
@@ -88,8 +110,8 @@ const empty = () => {
 }
 
 /**
- * Reading mode on iOS: the page turns under the finger, curling like paper round a cylinder (the
- * geometry of pagecurl, pageCurl/vendor). A drag anywhere on the reader takes the page
+ * Reading mode on iOS and Android: the page turns under the finger, curling like paper round a
+ * cylinder (the geometry of pagecurl, pageCurl/vendor). A drag anywhere on the reader takes the page
  * (useBookCurlGesture, on the reader's frame); the footer's arrows play the same turn on their
  * own. The reader is captured, the capture covers it, the reader turns underneath without its own
  * leaf, and the curl draws over a capture of what it shows then.
@@ -151,7 +173,7 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
       captureTurned: async from => {
         const before = sample(from)
         let turned = await capture(readerFrame(), reader.current.width)
-        for (let attempt = 0; attempt < 10 && sample(turned) === before; attempt++) {
+        for (let attempt = 0; attempt < 10 && !differs(before, sample(turned)); attempt++) {
           await wait(50)
           turned.image.dispose()
           turned = await capture(readerFrame(), reader.current.width)
