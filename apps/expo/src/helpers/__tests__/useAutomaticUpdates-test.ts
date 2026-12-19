@@ -1,4 +1,8 @@
-import { checkAndApplyAutomaticUpdate, createAutomaticUpdater } from '../useAutomaticUpdates'
+import {
+  checkAndApplyAutomaticUpdate,
+  createAutomaticUpdater,
+  updateErrorCode,
+} from '../useAutomaticUpdates'
 
 jest.mock('expo-updates', () => ({
   checkForUpdateAsync: jest.fn(),
@@ -131,5 +135,43 @@ describe('createAutomaticUpdater', () => {
     expect(options.updates.checkForUpdateAsync).toHaveBeenCalledTimes(2)
     expect(options.onError).toHaveBeenCalledTimes(1)
     expect(options.onFailed).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('updateErrorCode', () => {
+  const rejected = (cause: string) =>
+    new Error(
+      `Call to function 'ExpoUpdates.fetchUpdateAsync' has been rejected.\n→ Caused by: ${cause}`
+    )
+
+  it('names the failures of a download, without the asset address that changes each update', () => {
+    expect(
+      updateErrorCode(
+        rejected(
+          'Failed to download asset from URL https://updates.bible-strong.app/x (index.android): timeout'
+        )
+      )
+    ).toBe('OTA_DOWNLOAD_TIMEOUT')
+    expect(updateErrorCode(rejected('java.net.SocketTimeoutException: Read timed out'))).toBe(
+      'OTA_DOWNLOAD_TIMEOUT'
+    )
+    expect(updateErrorCode(rejected('Unable to resolve host "updates.bible-strong.app"'))).toBe(
+      'OTA_NETWORK_UNAVAILABLE'
+    )
+    expect(
+      updateErrorCode(
+        rejected(
+          'Failed to download asset from URL https://updates.bible-strong.app/y (index.android)'
+        )
+      )
+    ).toBe('OTA_ASSET_DOWNLOAD_FAILED')
+    expect(updateErrorCode(new Error('Failed to load all assets'))).toBe(
+      'OTA_ASSET_DOWNLOAD_FAILED'
+    )
+  })
+
+  it('leaves other failures uncoded', () => {
+    expect(updateErrorCode(new Error('Manifest signature is invalid'))).toBeUndefined()
+    expect(updateErrorCode(undefined)).toBeUndefined()
   })
 })
