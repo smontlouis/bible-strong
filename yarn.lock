@@ -2800,7 +2800,7 @@ __metadata:
     expo-application: "npm:~58.1.2"
     expo-asset: "npm:~58.0.16"
     expo-atlas: "npm:^0.4.0"
-    expo-audio: "npm:~58.0.9"
+    expo-audio: "patch:expo-audio@npm%3A58.0.9#~/.yarn/patches/expo-audio-npm-58.0.9-5c313f7a3f.patch"
     expo-build-properties: "npm:~58.0.11"
     expo-constants: "npm:~58.0.12"
     expo-dev-client: "npm:~58.0.14"
@@ -20513,7 +20513,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-audio@npm:~58.0.9":
+"expo-audio@npm:58.0.9":
   version: 58.0.9
   resolution: "expo-audio@npm:58.0.9"
   peerDependencies:
@@ -20522,6 +20522,18 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10c0/5de5d13147e5fb5f38af5d51fccbef2c9f3acc2fdb9fcf4389965210b0cc081a22d8047877c24de7292daf52d202adff998ddf317060a79fe5566b00721890bd
+  languageName: node
+  linkType: hard
+
+"expo-audio@patch:expo-audio@npm%3A58.0.9#~/.yarn/patches/expo-audio-npm-58.0.9-5c313f7a3f.patch":
+  version: 58.0.9
+  resolution: "expo-audio@patch:expo-audio@npm%3A58.0.9#~/.yarn/patches/expo-audio-npm-58.0.9-5c313f7a3f.patch::version=58.0.9&hash=153396"
+  peerDependencies:
+    expo: "*"
+    expo-asset: "*"
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/268ec3d69e8eb6f7498fec502b2486efefcab6e1a381adf7a7e62aa80fe006c34c1ad8a559fb1fe3d280b17d8cf3ce9af157cac1865f770acb05a1bbd89ddb6c
   languageName: node
   linkType: hard
 
