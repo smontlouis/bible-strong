@@ -71,6 +71,7 @@ import JourneyCelebration from './JourneyCelebration'
 import FocusVerseStudy from './FocusVerseStudy'
 import ReadingPositionKeeper from './ReadingPositionKeeper'
 import ChapterReadingTracker from './ChapterReadingTracker'
+import type { ReadingDebugFeed } from './readingDebug'
 import ChapterOpening from './ChapterOpening'
 import BookIntroductionPage from './BookIntroductionPage'
 import { getOverlayLayoutTransition } from './overlayStagger'
@@ -254,6 +255,8 @@ type Props = Pick<
   onlineOnly?: boolean
   /** The application lets the page measure reading: reader in front, app active (ADR-0128). */
   trackReading?: boolean
+  /** Development builds: what the application knows of the chapter's reading, for the debug panel. */
+  readingDebug?: ReadingDebugFeed
 }
 
 const extractParallelVersionTitles = (parallelVerses: ParallelVerse[], currentVersion: string) => {
@@ -730,6 +733,7 @@ const LoadedBibleContent = ({
   isFormSheet,
   keepControlsVisible = false,
   trackReading = false,
+  readingDebug,
 }: Props) => {
   // Ref for highlight layer
   const containerRef = useRef<HTMLDivElement>(null)
@@ -1731,6 +1735,7 @@ const LoadedBibleContent = ({
                 readingLine={headerHeight}
                 isActive={trackReading}
                 isDisabled={isContextFocused || Boolean(focusVerses?.length) || !!isSelectionMode}
+                debug={readingDebug}
               />
               <ReadingPositionKeeper
                 verses={verses}

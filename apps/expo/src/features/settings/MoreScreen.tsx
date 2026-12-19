@@ -1,5 +1,6 @@
 import ContactDeveloperSheet from './ContactDeveloperSheet'
 import { useJourneyPrototypeSwitch } from '~features/journey/useJourney'
+import { useReadingDebugSwitch } from '~features/reading-journal/readingDebugFeed'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 import { resolveUniverseColors } from '~themes/universeColors'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
@@ -100,6 +101,7 @@ type MoreProps = {
 export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
   const router = useRouter()
   const [journeyPrototype, setJourneyPrototype] = useJourneyPrototypeSwitch()
+  const [readingDebug, setReadingDebug] = useReadingDebugSwitch()
   const { isLogged, user, logout } = useLogin()
   const theme = useTheme()
   const bottomInset = usePageBottomInset()
@@ -453,6 +455,13 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
                   ? 'Mon parcours : entrées affichées (accueil, profil, chapitres)'
                   : 'Mon parcours : entrées masquées'
               }
+              hasChevron={false}
+            />
+            <ListRow
+              onPress={() => setReadingDebug(!readingDebug)}
+              icon={<FeatherIcon name="activity" size={18} color="primary" />}
+              iconTint="primary"
+              label={`Debug lecture de chapitre : ${readingDebug ? 'activé' : 'désactivé'}`}
               hasChevron={false}
             />
             <ListRow

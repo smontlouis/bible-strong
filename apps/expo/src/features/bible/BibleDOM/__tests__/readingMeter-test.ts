@@ -65,4 +65,28 @@ describe('createReadingMeter', () => {
     meter.tick(32000)
     expect(meter.takeSummary()).toEqual({ words: 60, covered: [[2, 20]], seconds: 2 })
   })
+
+  it('shows its counts without touching them, and keeps the seconds of the whole visit', () => {
+    const meter = createReadingMeter(verses, 0)
+    meter.setVisible(2, true)
+    meter.setVisible(1, true)
+    for (let second = 1; second <= 6; second += 1) meter.tick(second * 1000)
+    const counts = {
+      words: 60,
+      verseCount: 3,
+      visible: [1, 2],
+      covered: [
+        [2, 20],
+        [1, 10],
+      ],
+      seconds: 6,
+      visitSeconds: 6,
+      idleInMs: IDLE_AFTER_MS - 6000,
+    }
+    expect(meter.snapshot(6000)).toEqual(counts)
+    expect(meter.snapshot(6000)).toEqual(counts)
+    expect(meter.takeSummary()).toMatchObject({ seconds: 6 })
+    meter.tick(7000)
+    expect(meter.snapshot(7000)).toMatchObject({ seconds: 1, visitSeconds: 7 })
+  })
 })
