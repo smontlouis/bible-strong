@@ -5,7 +5,7 @@ import {
   getSqliteDirPath,
   getSharedSqliteDirPath,
   getJsonDirPath,
-  BASE_SQLITE_DIR,
+  LEGACY_SQLITE_DIR,
 } from '~helpers/databaseTypes'
 import { getDbFileName, initLanguageDirs } from '~helpers/databases'
 import { appLogger } from '~helpers/agentObservability'
@@ -66,7 +66,7 @@ export async function migrateToLanguageFolders(currentLang: ResourceLanguage): P
  */
 async function migrateSqliteDb(dbId: DatabaseId, targetLang: ResourceLanguage): Promise<void> {
   const fileName = getDbFileName(dbId)
-  const oldPath = `${BASE_SQLITE_DIR}/${fileName}`
+  const oldPath = `${LEGACY_SQLITE_DIR}/${fileName}`
   const newPath = `${getSqliteDirPath(targetLang)}/${fileName}`
 
   await moveFileIfExists(oldPath, newPath, dbId)
@@ -77,7 +77,7 @@ async function migrateSqliteDb(dbId: DatabaseId, targetLang: ResourceLanguage): 
  */
 async function migrateTresorDb(): Promise<void> {
   const fileName = getDbFileName('TRESOR')
-  const oldPath = `${BASE_SQLITE_DIR}/${fileName}`
+  const oldPath = `${LEGACY_SQLITE_DIR}/${fileName}`
   const newPath = `${getSharedSqliteDirPath()}/${fileName}`
 
   await moveFileIfExists(oldPath, newPath, 'TRESOR')
@@ -137,7 +137,7 @@ export async function isMigrationNeeded(): Promise<boolean> {
   // Check for SQLite databases in the old location
   for (const dbId of SQLITE_DBS_TO_MIGRATE) {
     const fileName = getDbFileName(dbId)
-    const oldPath = `${BASE_SQLITE_DIR}/${fileName}`
+    const oldPath = `${LEGACY_SQLITE_DIR}/${fileName}`
     const fileInfo = await FileSystem.getInfoAsync(oldPath)
     if (fileInfo.exists) {
       return true
@@ -145,7 +145,7 @@ export async function isMigrationNeeded(): Promise<boolean> {
   }
 
   // Check for TRESOR in old location
-  const tresorPath = `${BASE_SQLITE_DIR}/${getDbFileName('TRESOR')}`
+  const tresorPath = `${LEGACY_SQLITE_DIR}/${getDbFileName('TRESOR')}`
   const tresorInfo = await FileSystem.getInfoAsync(tresorPath)
   if (tresorInfo.exists) {
     return true
