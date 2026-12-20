@@ -141,6 +141,77 @@ const DEFINITIONS: Record<VersificationId, VersificationDefinition> = {
   'bs-ncl': { table: 'org', overlays: ['bs-ncl'] },
   // The Douay-Rheims: the Clementine numbering, apart where the English keeps verses apart.
   'bs-dra': { table: 'vul', foldPsalmTitlesIntoVerse1: true, overlays: ['bs-vul', 'bs-dra'] },
+  // The Reina-Valera 1909 in the KJV's slots, the Spanish numbering kept in twelve places.
+  'bs-rv1909': {
+    table: 'eng',
+    foldPsalmTitlesIntoVerse1: true,
+    overlays: ['eng-fixes', 'bs-eng', 'bs-kjv', 'bs-rv1909'],
+  },
+  // eBible.org's Bibles of issue #663 (waves 2 and 3) whose numbering is their own: each overlay is
+  // written by aligning the text with a Bible of the same language (or from its grouped rows).
+  'bs-gnv': {
+    table: 'eng',
+    foldPsalmTitlesIntoVerse1: true,
+    overlays: ['eng-fixes', 'bs-eng', 'bs-kjv', 'bs-gnv'],
+  },
+  'bs-tkw1906': {
+    table: 'org',
+    overlays: ['bs-tkw1906'],
+  },
+  'bs-elbbk': {
+    table: 'org',
+    overlays: ['bs-elbbk'],
+  },
+  'bs-dio1885': {
+    table: 'eng',
+    foldPsalmTitlesIntoVerse1: true,
+    overlays: ['eng-fixes', 'bs-eng', 'bs-kjv', 'bs-dio1885'],
+  },
+  'bs-opw': {
+    table: 'org',
+    overlays: ['bs-ost', 'bs-opw'],
+  },
+  'bs-opv': {
+    table: 'org',
+    overlays: ['bs-ost', 'bs-opv'],
+  },
+  'bs-nbg51': {
+    table: 'org',
+    overlays: ['bs-ost', 'bs-nbg51'],
+  },
+  'bs-ojb': {
+    table: 'org',
+    overlays: ['bs-ojb'],
+  },
+  'bs-nbvpt': {
+    table: 'eng',
+    foldPsalmTitlesIntoVerse1: true,
+    overlays: ['eng-fixes', 'bs-eng', 'bs-kjv', 'bs-nbvpt'],
+  },
+  'bs-ulb': {
+    table: 'eng',
+    foldPsalmTitlesIntoVerse1: true,
+    overlays: ['eng-fixes', 'bs-eng', 'bs-ulb'],
+  },
+  'bs-nbves': {
+    table: 'eng',
+    foldPsalmTitlesIntoVerse1: true,
+    overlays: ['eng-fixes', 'bs-eng', 'bs-kjv', 'bs-nbves'],
+  },
+  'bs-pdpt': {
+    table: 'eng',
+    overlays: ['eng-fixes', 'bs-nrsv', 'bs-pdpt'],
+  },
+  'bs-t4t': {
+    table: 'eng',
+    foldPsalmTitlesIntoVerse1: true,
+    overlays: ['eng-fixes', 'bs-eng', 'bs-t4t'],
+  },
+  'bs-v1602p': {
+    table: 'eng',
+    foldPsalmTitlesIntoVerse1: true,
+    overlays: ['eng-fixes', 'bs-eng', 'bs-kjv', 'bs-v1602p'],
+  },
 }
 
 export const VERSIFICATION_IDS = Object.keys(DEFINITIONS) as VersificationId[]

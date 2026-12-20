@@ -50,9 +50,12 @@ import {
 export const WORDS_OF_JESUS_DATASET_VERSION_IDS = [
   "AMP",
   "ASV",
+  "BBE",
   "BCC1923",
   "BDS",
+  "BES",
   "BFC",
+  "BLIVRE",
   "BSB",
   "CEV",
   "CHU",
@@ -61,17 +64,26 @@ export const WORDS_OF_JESUS_DATASET_VERSION_IDS = [
   "DBR",
   "DBY",
   "DEL",
+  "DIO1885",
   "DRA",
   "EASY",
+  "ELB1905",
   "ESV",
+  "FBV",
   "FMAR",
   "FRC97",
   "GNT",
+  "GNV",
   "GW",
   "KJF",
   "LAU",
   "LSG",
+  "LSV",
+  "LUTH1912",
+  "MSB",
+  "NBG51",
   "NBS",
+  "NBVPT",
   "NCL",
   "NEG79",
   "NET",
@@ -80,19 +92,36 @@ export const WORDS_OF_JESUS_DATASET_VERSION_IDS = [
   "NKJV",
   "NLT",
   "NVS78P",
+  "OJB",
+  "OPV",
+  "OPW",
   "OST",
   "PDV2017",
   "POV",
+  "RIV1927",
   "RV1895",
+  "RV1909",
   "RWEBSTER",
   "S21",
-  "TLV"
+  "SCH1951",
+  "SV1917",
+  "T4T",
+  "TKW1906",
+  "TLV",
+  "ULB",
+  "VBL",
+  "YLT"
 ] as const;
 
 const ALIGNMENT_BATCH_SIZE = 120;
 const NARRATION_CUES: Record<string, RegExp> = {
   fr: /(?:^|[^\p{L}])(?:dit|disait|dis|répondit|répond|reprit|ajouta|déclara|demanda|cria|s['’]écria|Jésus|Seigneur)(?=[^\p{L}]|$)/iu,
-  en: /\b(?:said|saith|says|answered|answering|replied|asked|cried|Jesus|Lord)\b/iu
+  en: /\b(?:said|saith|says|answered|answering|replied|asked|cried|Jesus|Lord)\b/iu,
+  de: /(?:^|[^\p{L}])(?:sagte|sprach|spricht|sagt|antwortete|fragte|rief|Jesus|Herr)(?=[^\p{L}]|$)/iu,
+  it: /(?:^|[^\p{L}])(?:disse|dice|diceva|rispose|risponde|domandò|chiese|gridò|Gesù|Signore)(?=[^\p{L}]|$)/iu,
+  nl: /(?:^|[^\p{L}])(?:zeide|zei|zegt|zeiden|antwoordde|antwoordende|vraagde|vroeg|riep|Jezus|Heere|Heer)(?=[^\p{L}]|$)/iu,
+  pt: /(?:^|[^\p{L}])(?:disse|diz|dizia|respondeu|responde|perguntou|clamou|Jesus|Senhor)(?=[^\p{L}]|$)/iu,
+  es: /(?:^|[^\p{L}])(?:dijo|dice|decía|respondió|responde|preguntó|clamó|Jesús|Señor)(?=[^\p{L}]|$)/iu
 };
 
 type Args = Record<string, string[]>;

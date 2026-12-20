@@ -162,7 +162,19 @@ const getDictionaryOptions = (
 }
 
 const VERSION_CATALOG_LABELS: VersionCatalogLabels = {
-  languages: { fr: 'fr', en: 'en', he: 'he', grc: 'grc', 'he-grc': 'he-grc', la: 'la' },
+  languages: {
+    fr: 'fr',
+    en: 'en',
+    de: 'de',
+    es: 'es',
+    it: 'it',
+    nl: 'nl',
+    pt: 'pt',
+    he: 'he',
+    grc: 'grc',
+    'he-grc': 'he-grc',
+    la: 'la',
+  },
   profiles: {
     'word-for-word': 'versionCatalog.style.wordForWord',
     balanced: 'versionCatalog.style.balanced',
