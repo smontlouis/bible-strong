@@ -201,7 +201,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/a5c807b4e023dcb8f7eed5b49180260fd3e564b1a0b1c8d7f8d7d65aa8a3344e/bible-bbe.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/d316c53094a5495b19fd0dc3542b2bd59249cb4033e89e7368c9f4a96f8885ea/bibles/bible-bbe.json.zip",
         "entry": "bible-bbe.json"
       }
     ],
@@ -237,7 +237,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/979973a35999dbb393a3c9eeab92de1687cc6b0ff57a1cd7aacb99ca9098ab32/bible-bes.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/fbc1c2a0bc4e92abd3f1d42c1c5290bb97fb7cf9fd3619dbfd1b3a3296bf03d9/bibles/bible-bes.json.zip",
         "entry": "bible-bes.json"
       }
     ],
@@ -287,7 +287,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/e04fd9b2149b7b72d86494efb46eb413fa75d90274f0c0c52b86e9916ecb81e7/bible-blivre.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/0793b15434a8d13962281af989621e267c26594924f1454e07151f13e4ee10f5/bibles/bible-blivre.json.zip",
         "entry": "bible-blivre.json"
       }
     ],
@@ -299,7 +299,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/4a4d5c16d3c91a36c285dad47b9803a97edd13fcda3052fbd266221532f8aa1f/bible-bpm.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/2cfede12224c2c9673cfedd0c16cc96a227efb2ad21e9d325844c471c2e7ac8b/bibles/bible-bpm.json.zip",
         "entry": "bible-bpm.json"
       }
     ],
@@ -407,7 +407,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/303c72b1f00438ff8aa49e39b8c879c6bf59d7877620ee5c66b0bdc48e05aeaf/bible-dio1885.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/0743f4fc4b56ad5b16662696119c30cd9eb2ad19d2746334692d8d4ac63d6178/bibles/bible-dio1885.json.zip",
         "entry": "bible-dio1885.json"
       }
     ],
@@ -443,7 +443,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/3e5fae367f3fb26fd33efd5dd163041f87321808bb1d3c00471b5ff47f39d744/bible-elb1905.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/ca416cec65117f7f35f9e27bcc074762c5712ef92b703914c68511250b8963e2/bibles/bible-elb1905.json.zip",
         "entry": "bible-elb1905.json"
       }
     ],
@@ -455,7 +455,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/dec763fe9ed233e43b330f948215d22a4fe24e75da0a56223d5fa695b7c83f8e/bible-elbbk.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/5fb6fad557e0c7b35833d9a654bcd20c50f8969a6d4e92c3f1bd2ec0162460aa/bibles/bible-elbbk.json.zip",
         "entry": "bible-elbbk.json"
       }
     ],
@@ -479,7 +479,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/b1fa8e0ec76f480cc82eece71edeb078f4fc295f36a00816997cea8e00284b82/bible-fbv.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/4e17bec5c14b40161a0549795ff04e582d22fc560d6f5349ab53604184751e37/bibles/bible-fbv.json.zip",
         "entry": "bible-fbv.json"
       }
     ],
@@ -527,7 +527,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/6e517f1b6c84e1f371a3754240254f2c1ab2f1cda8e44dd3941e426f92bbc774/bible-gnv.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/b4e5e7e51622ec8bde2f5515e717b5cf5fbe5724374540ebe6cd481f462fc13e/bibles/bible-gnv.json.zip",
         "entry": "bible-gnv.json"
       }
     ],
@@ -551,7 +551,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/57226155acec46b466d3283a95cbd0c0acd50f9faef6061fdaa9da7af8b8b640/bible-ifb.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/43399b691cd65b4ca56805f98ab44a6f79f417bfd0f60a6116eb5e9be80fa6c4/bibles/bible-ifb.json.zip",
         "entry": "bible-ifb.json"
       }
     ],
@@ -611,7 +611,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/20f28fab9576e5d66ee1d2bbbd145d91cf68241518fcaea3381e96b41621cae4/bible-lsv.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/e598a0d7fe3bd6bc141186c67ec5c975a4cbae6d8a3c812201cc4d634c2c29b6/bibles/bible-lsv.json.zip",
         "entry": "bible-lsv.json"
       }
     ],
@@ -623,7 +623,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/2c77467c7652edc165a05b39581b74e8c2012de0adc78b546df48124ab68f821/bible-luth1912.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/0dde0c97470f0d40011cb2be33603b8f094ed705c971c99fc748c8539073104d/bibles/bible-luth1912.json.zip",
         "entry": "bible-luth1912.json"
       }
     ],
@@ -659,7 +659,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/c93bb3f5723cc64e635e4e056ac3e0217164de7b7f9fddea47b84e68d0d2fc43/bible-msb.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/895033c2308a75ec0888bc82d4e16f5372dd16356cd9e477c42b30554c925d2b/bibles/bible-msb.json.zip",
         "entry": "bible-msb.json"
       }
     ],
@@ -695,7 +695,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/353b349118258454c76af589d5d7ec09f5fb69d5331ab6bd4fee2c730f703803/bible-nbg51.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/29796eec894b776a83bef5241c8d915d13231ea1944e0e3dfddea26c6279140d/bibles/bible-nbg51.json.zip",
         "entry": "bible-nbg51.json"
       }
     ],
@@ -719,7 +719,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/55941091161f3f5ffcba682bd203a8a78adb3b1424dcb281053e84c828303c5d/bible-nbves.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/d960bd9cd5fee3840838a049e72c5aa5ab43bee53edbfa2bcff130e5d10cb7ad/bibles/bible-nbves.json.zip",
         "entry": "bible-nbves.json"
       }
     ],
@@ -731,7 +731,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/31eef9d8fd080331db7857e19879d683f1285ae9d270d2a477a99116e28bec65/bible-nbvpt.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/dbe5c312309de2ae45fcdf5ab6e9d61a7f15184e1587916dd94735648ee9a535/bibles/bible-nbvpt.json.zip",
         "entry": "bible-nbvpt.json"
       }
     ],
@@ -839,7 +839,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/39e1f14c97f8cacda53ad229c60f586d33e8352c9c0b91b754f11d1af1d1e905/bible-ojb.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/e61728c8568f36da2a7c1cc65fb7f9b0191a3ea0b1fdef4d05050f82788a143f/bibles/bible-ojb.json.zip",
         "entry": "bible-ojb.json"
       }
     ],
@@ -851,7 +851,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/ef567fc79d9dd0036d9c528bfd3c80674b39a6918ad057f6aaf81ce1622571b5/bible-opv.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/5474831b9753d5e80423e677b490c8d0ffd93aa8137450cfa13d6104eb4f1dd7/bibles/bible-opv.json.zip",
         "entry": "bible-opv.json"
       }
     ],
@@ -863,7 +863,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/ecb41db603e98fb4dbceb9f65ab7fd5570c6a4e453e61b1f6398d0a29a1746ce/bible-opw.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/da6fb6b8348b31900c5bfdf29b184aaf23e301745d54eed9dc22a9806424fc67/bibles/bible-opw.json.zip",
         "entry": "bible-opw.json"
       }
     ],
@@ -887,7 +887,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/e7cc8db8e67c251c05fd589751b203d8917196ac0001447bd851417ea6f0c97c/bible-pdpt.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/e38140342a3157fce754d220cd2e29b58176c328496f7b54c354be3be10d769a/bibles/bible-pdpt.json.zip",
         "entry": "bible-pdpt.json"
       }
     ],
@@ -923,7 +923,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/6daa9e489ceff8884176006b9448ec781576c837deb72cb2e914cb21b56ad487/bible-riv1927.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/9e737aa729d5c0756d81a09a99749f6993c49b7a99cb296542b7f2df38f467e6/bibles/bible-riv1927.json.zip",
         "entry": "bible-riv1927.json"
       }
     ],
@@ -959,7 +959,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/b043a0adc587c2f92de6ff8c4d2d611f849baf394855d2a8357bee51416c46b4/bible-rv1909.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/cfe31ce0a5b3c3d596f2f102336390c47c600c60560d8b2628c7c5c2ec9562fc/bibles/bible-rv1909.json.zip",
         "entry": "bible-rv1909.json"
       }
     ],
@@ -971,7 +971,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/cd90d23585b7196a762ccfc390c8bf0051595dc37acc6146f5abc237cf99be62/bible-rvg.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/ba3c6e3275e193173522c10c94ca1322c08c891f2f76d4fb1eb20911b45b141b/bibles/bible-rvg.json.zip",
         "entry": "bible-rvg.json"
       }
     ],
@@ -1007,7 +1007,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/25e5561e58d0c5d3a6fa1bf4c9814a91cad519c0d50261b657a9c9267d638862/bible-sblf.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/d22286cf2add7e9ab1e8659aee92860e8e6c840d874389098006f1ebb78bc41c/bibles/bible-sblf.json.zip",
         "entry": "bible-sblf.json"
       }
     ],
@@ -1031,7 +1031,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/7e0c2384821d95d6b6257e2685a9e031fd60deae07f3748a37c6424465ba344e/bible-sbll.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/59aaff30f9952125ccafb1c41b24856234538bc7e810bcda83cdce3931ca00da/bibles/bible-sbll.json.zip",
         "entry": "bible-sbll.json"
       }
     ],
@@ -1043,7 +1043,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/4ee1e5febeb334d9a7704ab088851d9ef911d880dcbecba50d67482d1ddff936/bible-sblm.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/982a24769ba28157b8cd89dc89b46ba0622415c5520f2138fae747fb0b8e5921/bibles/bible-sblm.json.zip",
         "entry": "bible-sblm.json"
       }
     ],
@@ -1055,7 +1055,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/364faf7215a2007f4f0dc1ed9d3f0cfad02a169bb23f31b6203e6f3f3b33a59b/bible-sch1951.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/513090baca8f3ebbc1278281d8f02d6a96d95d4546fa928b7e0bcd2b7fc39c40/bibles/bible-sch1951.json.zip",
         "entry": "bible-sch1951.json"
       }
     ],
@@ -1067,7 +1067,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/7d182f0e93f1c1137a03369c4a36be5ec6bffa58634bb2f5fdb1632e8b8cabe5/bible-sv1917.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/51f8db83e55ab1b84286824da3c7ba5e59fa307d077ebeac333a3d23594b4b89/bibles/bible-sv1917.json.zip",
         "entry": "bible-sv1917.json"
       }
     ],
@@ -1079,7 +1079,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/c98ce2e0e971d37b76b43a902203e20b79e89543eea2c8cb34a1208a84785b5a/bible-t4t.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/16f8e2d87e7871ddee5bf9b13afde42f84dc920b0e841ea7e340b70d6a91c810/bibles/bible-t4t.json.zip",
         "entry": "bible-t4t.json"
       }
     ],
@@ -1091,7 +1091,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/ff84026dc57afd4729e2d3f4ce7a42369b690be63a41f2ba4917cc05a48fd2f2/bible-tkw1906.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/b65856f7f8e44f28b2a9e4990cfb920ce6bdc0c3e83a7611f9449b4a500ece51/bibles/bible-tkw1906.json.zip",
         "entry": "bible-tkw1906.json"
       }
     ],
@@ -1139,7 +1139,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/509164cd6485e6181add1abb4d8021aeccb6c4ffed37d29b8dd7654c18c2df2d/bible-ulb.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/f0e67734fd81f5813d027a46c59dfc12fe81b3305d48079c7d9a13b5bbdd942a/bibles/bible-ulb.json.zip",
         "entry": "bible-ulb.json"
       }
     ],
@@ -1151,7 +1151,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/aaaef3dfe355b8c364efded958d4eec448c629170f94cb611d37e4a8271cbea7/bible-v1602p.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/0d0a3e0a722b2b263dd38fc9bb767f5a517465fdd77a3afa4bf92a1a839e7024/bibles/bible-v1602p.json.zip",
         "entry": "bible-v1602p.json"
       }
     ],
@@ -1163,7 +1163,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/62493dab0c9bbd2797f5b83554502f2112149320aea6b0f12b9ce1ebf20b3c88/bible-vbl.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/1ded64f869cdfbed09bf253135ea7d8f4e71a2e1824cc7aa5a5d35d8ae901190/bibles/bible-vbl.json.zip",
         "entry": "bible-vbl.json"
       }
     ],
@@ -1199,7 +1199,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/c797e46aecb3c57e141b613e8858b0929b0dbb57d9aa440dda995e63c95851a1/bible-webu.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/5c448cbcc2e78336bcbe1f92d49c5cfbef300980a96a97b3494e83e2fabd3cf3/bibles/bible-webu.json.zip",
         "entry": "bible-webu.json"
       }
     ],
@@ -1211,7 +1211,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/821954913ef838ffc83c4a29d6849f6be0aab12972f2064a6d5e6e992c1b30d9/bible-wmb.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/68a5ab31396085235a79502838275122f89b3d1d1e890f5e41a9b7524074ee27/bibles/bible-wmb.json.zip",
         "entry": "bible-wmb.json"
       }
     ],
@@ -1223,7 +1223,7 @@
     "sources": [
       {
         "role": "canonical",
-        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/sources/1bfb714bcae7788d95b7b320c2b2b8838d970166d943ce783b88b92a305e4a90/bible-ylt.json",
+        "sourceUrl": "r2://bible-strong-resource-artifacts-prod/revisions/7a125c74a9611eab134d3ff552fe491e4c580115c7a0c0066a789877a58be06c/bibles/bible-ylt.json.zip",
         "entry": "bible-ylt.json"
       }
     ],
