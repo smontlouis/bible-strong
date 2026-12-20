@@ -92,9 +92,8 @@ const CompareVersionSelectorSheet = ({
       >
         <VersionCatalogList
           sections={versionCatalog.sections}
-          grouping={versionCatalog.grouping}
           query={versionCatalog.query}
-          openStyleInfo={versionCatalog.openStyleInfo}
+          onToggleSection={versionCatalog.toggleSection}
           bottomInset={insets.bottom}
           scrollToTopKey={`${scrollToTopKey}:${versionCatalog.filterKey}`}
           renderItem={({ item }) => (
@@ -111,7 +110,6 @@ const CompareVersionSelectorSheet = ({
           )}
         />
       </Container>
-      {versionCatalog.modals}
       <BibleOfflineDetailsSheet
         sheetRef={offlineDetails.sheetRef}
         version={offlineDetails.version}

@@ -126,6 +126,10 @@ jest.mock('~features/resources/useStrongIndexLexicon', () => ({
 
 jest.mock('~helpers/bibleBookCatalog', () => ({ getBooksForCanon: () => [] }))
 jest.mock('../BibleCover', () => ({ BibleCover: () => null }))
+jest.mock('../VersionDetails', () => ({
+  VersionFavoriteButton: () => null,
+  VersionReadingStyle: () => null,
+}))
 jest.mock('~helpers/downloadItemFactory', () => ({
   createBibleDownloadItem: () => ({ id: 'bible:LSG' }),
   createInterlinearSidecarDownloadPlan: jest.fn(),

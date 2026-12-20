@@ -115,9 +115,8 @@ const BibleDefaultSelectorSheet = ({
       >
         <VersionCatalogList
           sections={versionCatalog.sections}
-          grouping={versionCatalog.grouping}
           query={versionCatalog.query}
-          openStyleInfo={versionCatalog.openStyleInfo}
+          onToggleSection={versionCatalog.toggleSection}
           bottomInset={insets.bottom}
           revealVersionId={selectedVersionId}
           revealKey={revealKey}
@@ -138,7 +137,6 @@ const BibleDefaultSelectorSheet = ({
           )}
         />
       </Sheet>
-      {versionCatalog.modals}
       {readerRows && (
         <BibleOfflineDetailsSheet sheetRef={offlineDetailsRef} version={offlineDetailsVersion} />
       )}

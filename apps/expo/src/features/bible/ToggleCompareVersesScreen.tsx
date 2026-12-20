@@ -32,9 +32,8 @@ const ToggleCompareVersesScreen = () => {
       />
       <VersionCatalogList
         sections={versionCatalog.sections}
-        grouping={versionCatalog.grouping}
         query={versionCatalog.query}
-        openStyleInfo={versionCatalog.openStyleInfo}
+        onToggleSection={versionCatalog.toggleSection}
         bottomInset={bottomInset}
         scrollToTopKey={`${versionCatalog.focusKey}:${versionCatalog.filterKey}`}
         renderItem={({ item }) => (
@@ -50,7 +49,6 @@ const ToggleCompareVersesScreen = () => {
           />
         )}
       />
-      {versionCatalog.modals}
       <BibleOfflineDetailsSheet
         sheetRef={offlineDetails.sheetRef}
         version={offlineDetails.version}

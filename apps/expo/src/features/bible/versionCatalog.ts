@@ -1,28 +1,35 @@
-import type {
-  BibleVersionLanguage,
-  TranslationReadingProfile,
-  Version,
-} from '~helpers/bibleVersions'
+import type { BibleVersionLanguage, Version } from '~helpers/bibleVersions'
 import { compareText } from '~helpers/compareText'
 
-export type BibleVersionGrouping = 'alphabetical' | 'language' | 'style'
 export type BibleVersionAvailability = 'all' | 'downloaded'
+
+/** The section of the reader's favourite versions, above the languages. */
+export const FAVORITE_VERSIONS_SECTION = 'favorites'
+/** Hebrew, Greek and the Hebrew and Greek interlinear Bible share one section. */
+export const ORIGINAL_LANGUAGES_SECTION = 'original'
 
 export type VersionCatalogItem = Version & {
   displayName: string
+  /** Set on the rows of « Mes versions ». */
+  isFavoriteEntry?: boolean
 }
 
 export type VersionCatalogLabels = {
-  languages: Record<BibleVersionLanguage, string>
-  profiles: Record<TranslationReadingProfile, string>
-  other: string
+  favorites: string
+  /** The name of a language section, from a language code or ORIGINAL_LANGUAGES_SECTION. */
+  section: (key: string) => string
 }
 
 export type VersionCatalogSection = {
   key: string
   title: string
   data: VersionCatalogItem[]
-  readingProfile?: TranslationReadingProfile
+  /** How many versions the section holds, folded or not. */
+  versionCount: number
+  /** A folded section shows its header alone. */
+  collapsed: boolean
+  /** False while searching: every match is shown. */
+  collapsible: boolean
 }
 
 export const getVersionCatalogLocation = (sections: VersionCatalogSection[], versionId: string) => {
@@ -42,20 +49,33 @@ export const filterVersionCatalogByAvailability = (
     ? catalog.filter(version => downloadedVersionIds.has(version.id))
     : catalog
 
+export const getVersionLanguageSection = (language: BibleVersionLanguage | string) =>
+  language === 'he' || language === 'grc' || language === 'he-grc'
+    ? ORIGINAL_LANGUAGES_SECTION
+    : language
+
+/** Unfolded until the reader folds them: their favourites, the app's language and the originals. */
+export const getDefaultExpandedVersionSections = (uiLanguage: string) => [
+  FAVORITE_VERSIONS_SECTION,
+  uiLanguage,
+  ORIGINAL_LANGUAGES_SECTION,
+]
+
+/** Before the reader picks any: their default Bible, then the Bibles on the device. */
+export const getSeededFavoriteVersionIds = (
+  defaultVersionId: string | undefined,
+  downloadedVersionIds: Iterable<string>
+) => [...new Set([...(defaultVersionId ? [defaultVersionId] : []), ...downloadedVersionIds])]
+
 type GetVersionCatalogSectionsOptions = {
   catalog: Version[]
-  grouping: BibleVersionGrouping
   query: string
   uiLanguage: 'fr' | 'en'
   labels: VersionCatalogLabels
+  favoriteVersionIds?: readonly string[]
+  /** Defaults to getDefaultExpandedVersionSections. */
+  expandedSections?: readonly string[]
 }
-
-const READING_PROFILE_ORDER: TranslationReadingProfile[] = [
-  'word-for-word',
-  'balanced',
-  'thought-for-thought',
-  'paraphrase',
-]
 
 // The families the alphabet would scatter: Segond, Darby, Français courant, King James.
 const VERSIONS_LEADING_THEIR_LANGUAGE = [
@@ -71,6 +91,9 @@ const VERSIONS_LEADING_THEIR_LANGUAGE = [
   'NFC',
   'KJV',
   'NKJV',
+  // The originals: the Hebrew and Greek Bible first, then the Hebrew text
+  'BHG',
+  'BHS',
 ]
 
 const getLeadingRank = (versionId: string) => {
@@ -87,23 +110,9 @@ const normalizeSearchText = (value: string) =>
 export const getVersionDisplayName = (version: Version, uiLanguage: 'fr' | 'en') =>
   uiLanguage === 'en' ? version.name_en || version.name : version.name
 
-const prepareCatalog = (
-  catalog: Version[],
-  query: string,
-  uiLanguage: 'fr' | 'en'
-): VersionCatalogItem[] => {
-  const normalizedQuery = normalizeSearchText(query.trim())
-
-  return catalog
-    .filter(version => {
-      if (!normalizedQuery) return true
-
-      return normalizeSearchText(
-        [version.id, version.name, version.name_en, ...(version.searchKeywords ?? [])]
-          .filter(Boolean)
-          .join(' ')
-      ).includes(normalizedQuery)
-    })
+/** The versions with their display name, in the alphabet of the app's language. */
+export const toCatalogItems = (catalog: Version[], uiLanguage: 'fr' | 'en'): VersionCatalogItem[] =>
+  catalog
     .map(version => ({
       ...version,
       displayName: getVersionDisplayName(version, uiLanguage),
@@ -114,63 +123,104 @@ const prepareCatalog = (
       })
       return byName || compareText(left.id, right.id, 'en', { sensitivity: 'base' })
     })
-}
+
+const matchesQuery = (version: Version, normalizedQuery: string) =>
+  normalizeSearchText(
+    [version.id, version.name, version.name_en, ...(version.searchKeywords ?? [])]
+      .filter(Boolean)
+      .join(' ')
+  ).includes(normalizedQuery)
+
+// A language is found by its name in the app's language, its own code, or the words of its section
+const matchesSectionName = (key: string, title: string, normalizedQuery: string) =>
+  normalizedQuery.length >= 2 &&
+  normalizeSearchText(`${key} ${title}`)
+    .split(/[^a-z0-9-]+/)
+    .some(word => word.length > 0 && word.startsWith(normalizedQuery))
 
 export const getVersionCatalogSections = ({
   catalog,
-  grouping,
   query,
   uiLanguage,
   labels,
+  favoriteVersionIds = [],
+  expandedSections = getDefaultExpandedVersionSections(uiLanguage),
 }: GetVersionCatalogSectionsOptions): VersionCatalogSection[] => {
-  const matchingVersions = prepareCatalog(catalog, query, uiLanguage)
-  if (!matchingVersions.length) return []
+  const items = toCatalogItems(catalog, uiLanguage)
+  const normalizedQuery = normalizeSearchText(query.trim())
+  const isSearching = normalizedQuery.length > 0
 
-  if (grouping === 'alphabetical') {
-    return [{ key: 'alphabetical', title: '', data: matchingVersions }]
+  const itemsBySection = new Map<string, VersionCatalogItem[]>()
+  for (const item of items) {
+    const key = getVersionLanguageSection(item.language)
+    itemsBySection.set(key, [...(itemsBySection.get(key) ?? []), item])
   }
-
-  if (grouping === 'language') {
-    const versionsByLanguage = matchingVersions.reduce((groupedVersions, version) => {
-      const languageVersions = groupedVersions.get(version.language) || []
-      groupedVersions.set(version.language, [...languageVersions, version])
-      return groupedVersions
-    }, new Map<BibleVersionLanguage, VersionCatalogItem[]>())
-    // The Hebrew and Greek Bible sits just before the Greek versions
-    const sortLabel = (language: BibleVersionLanguage) =>
-      labels.languages[language === 'he-grc' ? 'grc' : language]
-    const languages = [...versionsByLanguage.keys()].sort((left, right) => {
-      if (left === uiLanguage) return -1
-      if (right === uiLanguage) return 1
-      return (
-        compareText(sortLabel(left), sortLabel(right), uiLanguage, { sensitivity: 'base' }) ||
-        Number(right === 'he-grc') - Number(left === 'he-grc')
-      )
-    })
-
-    return languages.map(language => ({
-      key: language,
-      title: labels.languages[language],
-      data: (versionsByLanguage.get(language) || []).sort(
-        (left, right) => getLeadingRank(left.id) - getLeadingRank(right.id)
-      ),
-    }))
-  }
-
-  const sections = READING_PROFILE_ORDER.flatMap(readingProfile => {
-    const data = matchingVersions.filter(version => version.readingProfile === readingProfile)
-    return data.length
-      ? [
-          {
-            key: readingProfile,
-            title: labels.profiles[readingProfile],
-            data,
-            readingProfile,
-          },
-        ]
-      : []
+  // The app's language, the originals, then the other languages by name
+  const sectionKeys = [...itemsBySection.keys()].sort((left, right) => {
+    const rank = (key: string) =>
+      key === uiLanguage ? 0 : key === ORIGINAL_LANGUAGES_SECTION ? 1 : 2
+    return (
+      rank(left) - rank(right) ||
+      compareText(labels.section(left), labels.section(right), uiLanguage, { sensitivity: 'base' })
+    )
   })
-  const other = matchingVersions.filter(version => version.readingProfile === null)
 
-  return other.length ? [...sections, { key: 'other', title: labels.other, data: other }] : sections
+  const languageSections = sectionKeys.flatMap((key): VersionCatalogSection[] => {
+    const title = labels.section(key)
+    const sectionItems = (itemsBySection.get(key) ?? []).sort(
+      (left, right) => getLeadingRank(left.id) - getLeadingRank(right.id)
+    )
+    const data = isSearching
+      ? matchesSectionName(key, title, normalizedQuery)
+        ? sectionItems
+        : sectionItems.filter(version => matchesQuery(version, normalizedQuery))
+      : sectionItems
+    if (!data.length) return []
+
+    const collapsed = !isSearching && !expandedSections.includes(key)
+    return [
+      {
+        key,
+        title,
+        data: collapsed ? [] : data,
+        versionCount: data.length,
+        collapsed,
+        collapsible: !isSearching,
+      },
+    ]
+  })
+
+  if (isSearching) return languageSections
+
+  const itemsById = new Map(items.map(item => [item.id, item]))
+  const favorites = favoriteVersionIds.flatMap(id => {
+    const item = itemsById.get(id)
+    return item ? [{ ...item, isFavoriteEntry: true }] : []
+  })
+  if (!favorites.length) return languageSections
+
+  const favoritesCollapsed = !expandedSections.includes(FAVORITE_VERSIONS_SECTION)
+  return [
+    {
+      key: FAVORITE_VERSIONS_SECTION,
+      title: labels.favorites,
+      data: favoritesCollapsed ? [] : favorites,
+      versionCount: favorites.length,
+      collapsed: favoritesCollapsed,
+      collapsible: true,
+    },
+    ...languageSections,
+  ]
 }
+
+/** Folds or unfolds one section; the result is what the reader's setting stores. */
+export const toggleVersionSection = (expandedSections: readonly string[], key: string) =>
+  expandedSections.includes(key)
+    ? expandedSections.filter(section => section !== key)
+    : [...expandedSections, key]
+
+/** Adds a version to « Mes versions », or takes it out. */
+export const toggleFavoriteVersion = (favoriteVersionIds: readonly string[], versionId: string) =>
+  favoriteVersionIds.includes(versionId)
+    ? favoriteVersionIds.filter(id => id !== versionId)
+    : [...favoriteVersionIds, versionId]

@@ -73,7 +73,6 @@ jest.mock('~features/resources/useOfflineResourceRegistry', () => ({
   useOfflineResourceRegistry: () => ({ revision: 0, phase: 'ready', resources: new Map() }),
 }))
 jest.mock('../versionCatalogState', () => ({
-  bibleVersionGroupingAtom: Symbol('bibleVersionGroupingAtom'),
   bibleVersionAvailabilityAtom: Symbol('bibleVersionAvailabilityAtom'),
 }))
 jest.mock('../versionAvailability', () => ({
@@ -88,6 +87,9 @@ jest.mock('~features/resources/resourceAccess', () => ({
 const sections: VersionCatalogSection[] = Array.from({ length: 5 }, (_, sectionIndex) => ({
   key: `section-${sectionIndex}`,
   title: `Section ${sectionIndex}`,
+  versionCount: sectionIndex === 4 ? 1 : 11,
+  collapsed: false,
+  collapsible: true,
   data:
     sectionIndex === 4
       ? [
@@ -127,12 +129,10 @@ const createRenderer = (inPanel = false) => {
         >
           <VersionCatalogList
             sections={sections}
-            grouping="language"
             query=""
             revealVersionId="BHG"
             revealKey={1}
             scrollToTopKey="language:all:"
-            openStyleInfo={jest.fn()}
             renderItem={() => null}
           />
         </PanelNavigationContext.Provider>

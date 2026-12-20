@@ -1,13 +1,10 @@
 import { getSimpleStrongModuleId } from '@bible-strong/resource-domain/strong-lexicon'
-import { versions } from '~helpers/bibleVersions'
+import { versions, type TranslationReadingProfile } from '~helpers/bibleVersions'
 import { databases } from '~helpers/databases'
 import type { ResourceLanguage } from '~helpers/databaseTypes'
 import { getDefaultBibleVersion } from '~helpers/languageUtils'
 import type { StrongBibleVersionId } from '~helpers/strongBiblePublications'
-import {
-  getVersionCatalogSections,
-  type VersionCatalogLabels,
-} from '~features/bible/versionCatalog'
+import { toCatalogItems } from '~features/bible/versionCatalog'
 import {
   getBibleDefaultCatalog,
   type BibleDefaultSelectionKind,
@@ -161,38 +158,34 @@ const getDictionaryOptions = (
   return options
 }
 
-const VERSION_CATALOG_LABELS: VersionCatalogLabels = {
-  languages: { fr: 'fr', en: 'en', he: 'he', grc: 'grc', 'he-grc': 'he-grc', la: 'la' },
-  profiles: {
-    'word-for-word': 'versionCatalog.style.wordForWord',
-    balanced: 'versionCatalog.style.balanced',
-    'thought-for-thought': 'versionCatalog.style.thoughtForThought',
-    paraphrase: 'versionCatalog.style.paraphrase',
-  },
-  other: 'versionCatalog.style.other',
-}
+const READING_PROFILE_SECTIONS: { profile: TranslationReadingProfile | null; titleKey: string }[] =
+  [
+    { profile: 'word-for-word', titleKey: 'versionCatalog.style.wordForWord' },
+    { profile: 'balanced', titleKey: 'versionCatalog.style.balanced' },
+    { profile: 'thought-for-thought', titleKey: 'versionCatalog.style.thoughtForThought' },
+    { profile: 'paraphrase', titleKey: 'versionCatalog.style.paraphrase' },
+    { profile: null, titleKey: 'versionCatalog.style.other' },
+  ]
 
 const getBibleFolderCatalogSections = (kind: BibleDefaultSelectionKind, lang: ResourceLanguage) => {
   const catalog = getBibleDefaultCatalog(kind)
-  const primarySections = getVersionCatalogSections({
-    catalog: catalog.filter(version => version.language === lang),
-    grouping: 'style',
-    query: '',
-    uiLanguage: lang,
-    labels: VERSION_CATALOG_LABELS,
-  }).map(section => ({
-    key: `style-${section.key}`,
-    titleKey: section.title,
-    collapsedByDefault: false,
-    data: section.data,
-  }))
-  const otherLanguagesSection = getVersionCatalogSections({
-    catalog: catalog.filter(version => version.language !== lang),
-    grouping: 'alphabetical',
-    query: '',
-    uiLanguage: lang,
-    labels: VERSION_CATALOG_LABELS,
-  })[0]
+  const primaryVersions = toCatalogItems(
+    catalog.filter(version => version.language === lang),
+    lang
+  )
+  const primarySections = READING_PROFILE_SECTIONS.flatMap(({ profile, titleKey }) => {
+    const data = primaryVersions.filter(version => version.readingProfile === profile)
+    return data.length
+      ? [{ key: `style-${profile ?? 'other'}`, titleKey, collapsedByDefault: false, data }]
+      : []
+  })
+  const otherLanguageVersions = toCatalogItems(
+    catalog.filter(version => version.language !== lang),
+    lang
+  )
+  const otherLanguagesSection = otherLanguageVersions.length
+    ? { data: otherLanguageVersions }
+    : undefined
 
   return otherLanguagesSection
     ? [

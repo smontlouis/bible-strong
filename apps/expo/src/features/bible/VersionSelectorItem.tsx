@@ -145,7 +145,7 @@ const VersionIdentity = ({
   interlinearAttribution,
   interlinearShortcut,
 }: {
-  version: Version & { displayName?: string }
+  version: Version & { displayName?: string; isFavoriteEntry?: boolean }
   color: string
   showPublicationDetails?: boolean
   showCapabilities?: boolean
@@ -180,6 +180,14 @@ const VersionIdentity = ({
         >
           {version.displayName || version.name}
         </Text>
+        {version.isFavoriteEntry && (
+          <Box
+            className="overflow-hidden border-continuous ml-[5px]"
+            accessibilityLabel={t('versionCatalog.favorite')}
+          >
+            <FeatherIcon name="star" size={13} color="primary" />
+          </Box>
+        )}
         {showCapabilities && (
           <Box className="overflow-hidden border-continuous ml-[4px]">
             <VersionAudioMark version={version.id} />
@@ -237,7 +245,8 @@ const VersionIdentity = ({
 }
 
 export interface Props {
-  version: Version & { displayName?: string }
+  /** isFavoriteEntry: the row stands in « Mes versions » and shows its mark. */
+  version: Version & { displayName?: string; isFavoriteEntry?: boolean }
   isSelected?: boolean
   onChange?: (id: VersionCode) => void
   isParameters?: boolean

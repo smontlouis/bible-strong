@@ -109,6 +109,8 @@ import {
   setReadingModeSettings,
   setSettingsBookIntroductions,
   setSettingsFooterAudio,
+  setFavoriteBibleVersions,
+  setExpandedBibleVersionSections,
   setSettingsRelationsDisplay,
   setSettingsTagsDisplay,
   setSettingsTextDisplay,
@@ -567,6 +569,10 @@ export interface UserState {
       dailyMeditationId?: string | null
       defaultBibleVersion?: string
       defaultStrongBibleVersionId?: StrongBibleVersionId
+      /** « Mes versions » of the version selector; absent until the reader picks one. */
+      favoriteBibleVersions?: string[]
+      /** Unfolded sections of the version selector; absent means the defaults. */
+      expandedBibleVersionSections?: string[]
       alignContent: 'left' | 'justify'
       lineHeight: 'normal' | 'small' | 'large'
       fontSizeScale: number
@@ -1391,6 +1397,12 @@ const userSlice = createSlice({
     })
     builder.addCase(setSettingsFooterAudio, (state, action) => {
       state.bible.settings.footerAudio = action.payload
+    })
+    builder.addCase(setFavoriteBibleVersions, (state, action) => {
+      state.bible.settings.favoriteBibleVersions = action.payload
+    })
+    builder.addCase(setExpandedBibleVersionSections, (state, action) => {
+      state.bible.settings.expandedBibleVersionSections = action.payload
     })
     builder.addCase(setSettingsRedWordsDisplay, (state, action) => {
       state.bible.settings.redWordsDisplay = action.payload

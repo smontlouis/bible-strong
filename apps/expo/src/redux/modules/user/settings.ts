@@ -208,6 +208,14 @@ export const setSettingsBookIntroductions = createAction(
 /** On unless the reader turned it off. */
 export const isBookIntroductionsBetweenBooksEnabled = (value?: boolean): boolean => value !== false
 
+/** « Mes versions » in the version selector, in the order the reader added them. */
+export const setFavoriteBibleVersions = createAction<string[]>('user/SET_FAVORITE_BIBLE_VERSIONS')
+
+/** The sections of the version selector left unfolded: « Mes versions » and languages. */
+export const setExpandedBibleVersionSections = createAction<string[]>(
+  'user/SET_EXPANDED_BIBLE_VERSION_SECTIONS'
+)
+
 export const setSettingsInlineCommentaries = createAction<string[]>(
   'user/SET_SETTINGS_INLINE_COMMENTARIES'
 )

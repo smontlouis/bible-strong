@@ -110,9 +110,8 @@ const VersionSelectorSheet = ({ sheetRef }: VersionSelectorSheetProps) => {
       >
         <VersionCatalogList
           sections={versionCatalog.sections}
-          grouping={versionCatalog.grouping}
           query={versionCatalog.query}
-          openStyleInfo={versionCatalog.openStyleInfo}
+          onToggleSection={versionCatalog.toggleSection}
           bottomInset={insets.bottom}
           revealVersionId={selectedVersion}
           revealKey={revealKey}
@@ -129,7 +128,6 @@ const VersionSelectorSheet = ({ sheetRef }: VersionSelectorSheetProps) => {
           )}
         />
       </Sheet>
-      {versionCatalog.modals}
       <BibleOfflineDetailsSheet sheetRef={offlineDetailsRef} version={offlineDetailsVersion} />
     </>
   )

@@ -41,6 +41,7 @@ import { useStrongIndexLexiconModuleId } from '~features/resources/useStrongInde
 import useConnection from '~helpers/useConnection'
 import { getLanguage } from '~i18n'
 import { BibleCover } from '../BibleCover'
+import { VersionFavoriteButton, VersionReadingStyle } from '../VersionDetails'
 const megabyteFormatters = new Map<string, Intl.NumberFormat>()
 
 const formatMegabyteValue = (bytes: number, language: string) => {
@@ -257,6 +258,9 @@ const BibleOfflineDetailsSheet = ({ sheetRef, version }: Props) => {
               </Text>
             )}
           </Box>
+          <Box className="overflow-hidden border-continuous self-start">
+            <VersionFavoriteButton versionId={version.id} />
+          </Box>
         </Box>
 
         <Box
@@ -289,6 +293,8 @@ const BibleOfflineDetailsSheet = ({ sheetRef, version }: Props) => {
             </Text>
           </Box>
         </Box>
+
+        <VersionReadingStyle version={version} className="mt-[20px]" />
 
         {activeQueue && (
           <SheetWell className="mt-[20px] p-[14px]">

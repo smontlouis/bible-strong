@@ -75,9 +75,8 @@ function VersionPanel({
             content: nav => (
               <VersionCatalogList
                 sections={catalog.sections}
-                grouping={catalog.grouping}
                 query={catalog.query}
-                openStyleInfo={catalog.openStyleInfo}
+                onToggleSection={catalog.toggleSection}
                 bottomInset={0}
                 revealVersionId={data.selectedVersion}
                 revealKey={0}
@@ -110,7 +109,6 @@ function VersionPanel({
           },
         }}
       />
-      {catalog.modals}
       <BibleOfflineDetailsSheet sheetRef={detailsRef} version={details} />
     </>
   )

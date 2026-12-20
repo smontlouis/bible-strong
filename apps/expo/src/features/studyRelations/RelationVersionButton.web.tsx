@@ -32,9 +32,8 @@ function VersionChoices({
       </HeaderContent>
       <VersionCatalogList
         sections={catalog.sections}
-        grouping={catalog.grouping}
         query={catalog.query}
-        openStyleInfo={catalog.openStyleInfo}
+        onToggleSection={catalog.toggleSection}
         bottomInset={0}
         scrollToTopKey={catalog.filterKey}
         revealVersionId={version}
