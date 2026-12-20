@@ -11,6 +11,44 @@ import {
 } from "./r2ArtifactSources.js";
 import { DRA_BIBLE } from "./douayRheimsSource.js";
 import {
+  BLIVRE_BIBLE,
+  LUTH1912_BIBLE,
+  RIV1927_BIBLE,
+  RV1909_BIBLE,
+  SV1917_BIBLE,
+  ELB1905_BIBLE,
+  SCH1951_BIBLE,
+  TKW1906_BIBLE,
+  ELBBK_BIBLE,
+  BES_BIBLE,
+  SBLM_BIBLE,
+  SBLL_BIBLE,
+  RVG_BIBLE,
+  V1602P_BIBLE,
+  VBL_BIBLE,
+  NBVES_BIBLE,
+  PDPT_BIBLE,
+  DIO1885_BIBLE,
+  IFB_BIBLE,
+  OPW_BIBLE,
+  OPV_BIBLE,
+  NBG51_BIBLE,
+  BPM_BIBLE,
+  NBVPT_BIBLE,
+  SBLF_BIBLE,
+  YLT_BIBLE,
+  BBE_BIBLE,
+  GNV_BIBLE,
+  MSB_BIBLE,
+  WEBU_BIBLE,
+  WMB_BIBLE,
+  LSV_BIBLE,
+  ULB_BIBLE,
+  FBV_BIBLE,
+  T4T_BIBLE,
+  OJB_BIBLE
+} from "./ebibleBibles.js";
+import {
   buildEbibleCanonicalBible,
   ebibleArchiveUrl,
   ebibleBookFile,
@@ -29,7 +67,43 @@ import {
 /** The Bibles read from eBible.org's USFM archives, by the name the command takes. */
 export const EBIBLE_USFM_BIBLES: Readonly<Record<string, EbibleUsfmBible>> = {
   ncl: NCL_BIBLE,
-  dra: DRA_BIBLE
+  dra: DRA_BIBLE,
+  luth1912: LUTH1912_BIBLE,
+  riv1927: RIV1927_BIBLE,
+  sv1917: SV1917_BIBLE,
+  blivre: BLIVRE_BIBLE,
+  rv1909: RV1909_BIBLE,
+  elb1905: ELB1905_BIBLE,
+  sch1951: SCH1951_BIBLE,
+  tkw1906: TKW1906_BIBLE,
+  elbbk: ELBBK_BIBLE,
+  bes: BES_BIBLE,
+  sblm: SBLM_BIBLE,
+  sbll: SBLL_BIBLE,
+  rvg: RVG_BIBLE,
+  v1602p: V1602P_BIBLE,
+  vbl: VBL_BIBLE,
+  nbves: NBVES_BIBLE,
+  pdpt: PDPT_BIBLE,
+  dio1885: DIO1885_BIBLE,
+  ifb: IFB_BIBLE,
+  opw: OPW_BIBLE,
+  opv: OPV_BIBLE,
+  nbg51: NBG51_BIBLE,
+  bpm: BPM_BIBLE,
+  nbvpt: NBVPT_BIBLE,
+  sblf: SBLF_BIBLE,
+  ylt: YLT_BIBLE,
+  bbe: BBE_BIBLE,
+  gnv: GNV_BIBLE,
+  msb: MSB_BIBLE,
+  webu: WEBU_BIBLE,
+  wmb: WMB_BIBLE,
+  lsv: LSV_BIBLE,
+  ulb: ULB_BIBLE,
+  fbv: FBV_BIBLE,
+  t4t: T4T_BIBLE,
+  ojb: OJB_BIBLE
 };
 
 const fileName = (bible: EbibleUsfmBible) =>
@@ -42,7 +116,7 @@ const repositoryRoot = path.resolve(
 );
 
 /**
- * A Bible from eBible.org's USFM archive (`ncl`, `dra`). The archive is downloaded and unpacked
+ * A Bible from eBible.org's USFM archive (`ncl`, `dra`, `luth1912`…). The archive is downloaded and unpacked
  * by hand into a folder kept outside the repository; this command records the hashes of its
  * books, builds the canonical source, uploads it to R2 and points the source configuration at it.
  */
@@ -51,7 +125,7 @@ export async function runEbibleUsfmSourceCli(argv: readonly string[]) {
   const bible = name ? EBIBLE_USFM_BIBLES[name] : undefined;
   if (!bible) {
     console.log(
-      "usage: ebible-usfm-source <ncl|dra> <record --usfm dir --archive zip --fetched-on YYYY-MM-DD --edition text | build --usfm dir | upload --usfm dir | adopt --sha256 hex>"
+      `usage: ebible-usfm-source <${Object.keys(EBIBLE_USFM_BIBLES).join("|")}> <record --usfm dir --archive zip --fetched-on YYYY-MM-DD --edition text | build --usfm dir | upload --usfm dir | adopt --sha256 hex>`
     );
     return;
   }

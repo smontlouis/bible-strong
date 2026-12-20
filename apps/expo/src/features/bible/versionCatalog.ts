@@ -91,6 +91,12 @@ const VERSIONS_LEADING_THEIR_LANGUAGE = [
   'NFC',
   'KJV',
   'NKJV',
+  // The classic of each newer language: its reference Protestant translation
+  'LUTH1912',
+  'RV1909',
+  'RIV1927',
+  'SV1917',
+  'BLIVRE',
   // The originals: the Hebrew and Greek Bible first, then the Hebrew text
   'BHG',
   'BHS',

@@ -57,6 +57,7 @@ describe('Bible version catalog metadata', () => {
         'PDV2017',
         'POV',
         'LXX_FR',
+        'SBLF',
       ],
       en: [
         'KJV',
@@ -82,7 +83,23 @@ describe('Bible version catalog metadata', () => {
         'CEV',
         'DRA',
         'AMP',
+        'YLT',
+        'BBE',
+        'GNV',
+        'MSB',
+        'WEBU',
+        'WMB',
+        'LSV',
+        'ULB',
+        'FBV',
+        'T4T',
+        'OJB',
       ],
+      de: ['LUTH1912', 'ELB1905', 'SCH1951', 'TKW1906', 'ELBBK'],
+      es: ['RV1909', 'BES', 'SBLM', 'SBLL', 'RVG', 'V1602P', 'VBL', 'NBVES', 'PDPT'],
+      it: ['RIV1927', 'DIO1885', 'IFB'],
+      nl: ['SV1917', 'OPW', 'OPV', 'NBG51'],
+      pt: ['BLIVRE', 'BPM', 'NBVPT'],
       he: ['BHS', 'DEL'],
       grc: ['LXX', 'SBLGNT', 'TR1624', 'TR1894'],
       la: ['VUL'],
@@ -119,14 +136,64 @@ describe('Bible version catalog metadata', () => {
         'NASB2020',
         'AMP',
         'DRA',
+        'RIV1927',
+        'SV1917',
+        'BLIVRE',
+        'RV1909',
+        'ELB1905',
+        'TKW1906',
+        'ELBBK',
+        'SBLM',
+        'SBLL',
+        'RVG',
+        'V1602P',
+        'DIO1885',
+        'IFB',
+        'NBG51',
+        'BPM',
+        'SBLF',
+        'YLT',
+        'GNV',
+        'WEBU',
+        'WMB',
+        'LSV',
+        'ULB',
+        'OJB',
       ],
-      balanced: ['BSB', 'NIV', 'NET', 'GW', 'CSB'],
-      'thought-for-thought': ['BDS', 'BFC', 'FRC97', 'NFC', 'PDV2017', 'EASY', 'NLT', 'GNT', 'CEV'],
-      paraphrase: ['POV'],
+      balanced: [
+        'BSB',
+        'NIV',
+        'NET',
+        'GW',
+        'CSB',
+        'LUTH1912',
+        'SCH1951',
+        'VBL',
+        'OPV',
+        'MSB',
+        'FBV',
+      ],
+      'thought-for-thought': [
+        'BDS',
+        'BFC',
+        'FRC97',
+        'NFC',
+        'PDV2017',
+        'EASY',
+        'NLT',
+        'GNT',
+        'CEV',
+        'BES',
+        'NBVES',
+        'PDPT',
+        'NBVPT',
+        'BBE',
+      ],
+      paraphrase: ['POV', 'OPW', 'T4T'],
       other: ['BHG', 'BHS', 'LXX', 'VUL', 'SBLGNT', 'TR1624', 'TR1894', 'DEL'],
     } as const
 
-    expect(Object.keys(versions)).toHaveLength(52)
+    expect(Object.keys(versions)).toHaveLength(88)
 
     for (const [language, ids] of Object.entries(expectedLanguages)) {
       expect(ids.map(id => versions[id].language)).toEqual(ids.map(() => language))
@@ -344,6 +411,30 @@ describe('Bible version catalog query', () => {
       'CHU',
       'BDS',
     ])
+  })
+
+  it('gives each new language its own section, led by its classic translation', () => {
+    const catalog = Object.values(versions)
+    const sections = getVersionCatalogSections({
+      catalog,
+      query: '',
+      uiLanguage: 'fr',
+      labels,
+      expandedSections: ['fr', 'original', 'de', 'es', 'it', 'nl', 'pt'],
+    })
+    const byKey = Object.fromEntries(sections.map(section => [section.key, section]))
+
+    expect(sections.map(section => section.key)).toEqual(
+      expect.arrayContaining(['fr', 'original', 'en', 'la', 'de', 'es', 'it', 'nl', 'pt'])
+    )
+    expect(byKey.de.data[0].id).toBe('LUTH1912')
+    expect(byKey.es.data[0].id).toBe('RV1909')
+    expect(byKey.it.data[0].id).toBe('RIV1927')
+    expect(byKey.nl.data[0].id).toBe('SV1917')
+    expect(byKey.pt.data[0].id).toBe('BLIVRE')
+    expect(sections.reduce((count, section) => count + section.versionCount, 0)).toBe(
+      catalog.length
+    )
   })
 
   it('names a language without a translated label', () => {
