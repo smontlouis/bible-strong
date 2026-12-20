@@ -52,6 +52,12 @@ export interface UsfmReadOptions {
    * next verse (« Ici finit le texte hébreu » after Esther 10:3).
    */
   editorialLines?: { heading?: RegExp; dropped?: RegExp; trailing?: RegExp };
+  /**
+   * The source's own verse numbers written into the text by a file renumbered to another scheme
+   * (« [3:19] » in eBible's Luther 1912, « (51:2) » in its Statenvertaling), left out with the
+   * spaces before them. The pattern matches the number alone, its brackets included.
+   */
+  originalVerseNumbers?: RegExp;
 }
 
 /** The deuterocanonical books by Bible Strong number (67 = Tobit), as OSIS names them. */
@@ -170,6 +176,8 @@ export interface UsfmBookReport {
   editorialHeadings: number;
   /** Editorial paragraph lines left out (`editorialLines`). */
   editorialDropped: number;
+  /** The source's own verse numbers left out of the text (`originalVerseNumbers`). */
+  originalVerseNumbers: number;
   redLetterSpans: number;
   paragraphs: number;
   lines: number;
@@ -199,6 +207,7 @@ export const emptyUsfmReport = (): UsfmBookReport => ({
   prologueParts: 0,
   editorialHeadings: 0,
   editorialDropped: 0,
+  originalVerseNumbers: 0,
   redLetterSpans: 0,
   paragraphs: 0,
   lines: 0,
@@ -384,6 +393,14 @@ export function readUsfmBook(
 
   const lines = options.editorialLines;
   let stripped = stripUsfmWords(usfm.replace(INTRODUCTION_LINE, ""));
+  if (options.originalVerseNumbers)
+    stripped = stripped.replace(
+      new RegExp(`[ \\t]*(?:${options.originalVerseNumbers.source})`, "gu"),
+      () => {
+        report.originalVerseNumbers += 1;
+        return "";
+      }
+    );
   if (lines?.trailing)
     stripped = stripped.replace(
       new RegExp(`[ \\t]*(${lines.trailing.source})[ \\t]*$`, "gmu"),

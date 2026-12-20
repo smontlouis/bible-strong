@@ -11,6 +11,12 @@ import {
 } from "./r2ArtifactSources.js";
 import { DRA_BIBLE } from "./douayRheimsSource.js";
 import {
+  BLIVRE_BIBLE,
+  LUTH1912_BIBLE,
+  RIV1927_BIBLE,
+  SV1917_BIBLE
+} from "./ebibleBibles.js";
+import {
   buildEbibleCanonicalBible,
   ebibleArchiveUrl,
   ebibleBookFile,
@@ -29,7 +35,11 @@ import {
 /** The Bibles read from eBible.org's USFM archives, by the name the command takes. */
 export const EBIBLE_USFM_BIBLES: Readonly<Record<string, EbibleUsfmBible>> = {
   ncl: NCL_BIBLE,
-  dra: DRA_BIBLE
+  dra: DRA_BIBLE,
+  luth1912: LUTH1912_BIBLE,
+  riv1927: RIV1927_BIBLE,
+  sv1917: SV1917_BIBLE,
+  blivre: BLIVRE_BIBLE
 };
 
 const fileName = (bible: EbibleUsfmBible) =>
@@ -42,7 +52,7 @@ const repositoryRoot = path.resolve(
 );
 
 /**
- * A Bible from eBible.org's USFM archive (`ncl`, `dra`). The archive is downloaded and unpacked
+ * A Bible from eBible.org's USFM archive (`ncl`, `dra`, `luth1912`…). The archive is downloaded and unpacked
  * by hand into a folder kept outside the repository; this command records the hashes of its
  * books, builds the canonical source, uploads it to R2 and points the source configuration at it.
  */
@@ -51,7 +61,7 @@ export async function runEbibleUsfmSourceCli(argv: readonly string[]) {
   const bible = name ? EBIBLE_USFM_BIBLES[name] : undefined;
   if (!bible) {
     console.log(
-      "usage: ebible-usfm-source <ncl|dra> <record --usfm dir --archive zip --fetched-on YYYY-MM-DD --edition text | build --usfm dir | upload --usfm dir | adopt --sha256 hex>"
+      `usage: ebible-usfm-source <${Object.keys(EBIBLE_USFM_BIBLES).join("|")}> <record --usfm dir --archive zip --fetched-on YYYY-MM-DD --edition text | build --usfm dir | upload --usfm dir | adopt --sha256 hex>`
     );
     return;
   }

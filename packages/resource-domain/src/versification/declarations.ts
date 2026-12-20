@@ -61,6 +61,11 @@ export const BIBLE_VERSIFICATIONS: Readonly<Record<string, VersificationId>> = {
   BCC1923: 'bible-strong-catholic-extended-esther-daniel',
   NCL: 'bs-ncl',
   DRA: 'bs-dra',
+  // Renumbered as the KJV by eBible.org, their own numbers left out of the text (issue #663).
+  LUTH1912: 'bs-kjv',
+  RIV1927: 'bs-kjv',
+  SV1917: 'bs-kjv',
+  BLIVRE: 'bs-kjv',
 }
 
 /**
