@@ -47,8 +47,8 @@ export const BIBLE_STRONG_OVERLAYS = [
   'bs-ojb',
   'bs-nbvpt',
   'bs-ulb',
-  'bs-nbv',
-  'bs-pdt',
+  'bs-nbves',
+  'bs-pdpt',
   'bs-t4t',
   'bs-v1602p',
 ] as const

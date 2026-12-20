@@ -193,14 +193,14 @@ const DEFINITIONS: Record<VersificationId, VersificationDefinition> = {
     foldPsalmTitlesIntoVerse1: true,
     overlays: ['eng-fixes', 'bs-eng', 'bs-ulb'],
   },
-  'bs-nbv': {
+  'bs-nbves': {
     table: 'eng',
     foldPsalmTitlesIntoVerse1: true,
-    overlays: ['eng-fixes', 'bs-eng', 'bs-kjv', 'bs-nbv'],
+    overlays: ['eng-fixes', 'bs-eng', 'bs-kjv', 'bs-nbves'],
   },
-  'bs-pdt': {
+  'bs-pdpt': {
     table: 'eng',
-    overlays: ['eng-fixes', 'bs-nrsv', 'bs-pdt'],
+    overlays: ['eng-fixes', 'bs-nrsv', 'bs-pdpt'],
   },
   'bs-t4t': {
     table: 'eng',

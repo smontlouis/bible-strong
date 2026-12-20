@@ -1,4 +1,4 @@
-# Versification "Bible Strong NBV": an overlay on bs-kjv, for the Nueva Biblia Viva.
+# Versification "Bible Strong NBVES": an overlay on bs-kjv, for the Nueva Biblia Viva.
 #
 # Written from eBible's `spaonbv`: a row the text gives several verses (`\v 12-14`) maps to all of
 # them, stored on its first number; the numbers that follow have no row. Where such a row ends

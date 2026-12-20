@@ -44,8 +44,8 @@ export const VERSIFICATION_ID_LIST = [
   'bs-ojb',
   'bs-nbvpt',
   'bs-ulb',
-  'bs-nbv',
-  'bs-pdt',
+  'bs-nbves',
+  'bs-pdpt',
   'bs-t4t',
   'bs-v1602p',
 ] as const

@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import {
   BLIVRE_BIBLE,
   LUTH1912_BIBLE,
-  NBV_BIBLE,
+  NBVES_BIBLE,
   OPV_BIBLE,
   RVG_BIBLE,
   T4T_BIBLE,
@@ -231,7 +231,7 @@ describe("eBible Bibles of other languages", () => {
       "\\d (Al director del coro.)",
       ""
     ].join("\n");
-    const nbv = readEbibleUsfmBook(NBV_BIBLE, habakkuk, 35);
+    const nbv = readEbibleUsfmBook(NBVES_BIBLE, habakkuk, 35);
     assert.equal(
       visibleText(nbv.verses[0]!.text),
       "Me dará la velocidad de un venado. (Al director del coro.)"

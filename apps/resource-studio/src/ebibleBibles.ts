@@ -355,10 +355,10 @@ export const VBL_BIBLE: EbibleUsfmBible = {
 /**
  * Biblica® Open Nueva Biblia Viva 2008 (© 2008 Biblica, Inc., CC BY-SA 4.0), eBible `spaonbv`: a
  * paraphrase that often gives several verses one row (`\v 2-4`), with section headings and the
- * words of Jesus (bs-nbv). Habakkuk's closing « Al director del coro » ends 3:19.
+ * words of Jesus (bs-nbves). Habakkuk's closing « Al director del coro » ends 3:19.
  */
-export const NBV_BIBLE: EbibleUsfmBible = {
-  versionId: "NBV",
+export const NBVES_BIBLE: EbibleUsfmBible = {
+  versionId: "NBVES",
   ebibleId: "spaonbv",
   sourcePath: "config/nueva-biblia-viva-source.json",
   books: PROTESTANT_USFM_BOOKS,
@@ -379,11 +379,11 @@ export const NBV_BIBLE: EbibleUsfmBible = {
 
 /**
  * Palabra de Dios para ti (© 2020 Asociación Bíblica Latinoamericana, CC BY 4.0), eBible `spapddpt`:
- * verses, headings, notes and the words of Jesus, numbered as the NRSV (bs-pdt) with Mark 16:9-20,
+ * verses, headings, notes and the words of Jesus, numbered as the NRSV (bs-pdpt) with Mark 16:9-20,
  * Luke 22:43-44 and John 8:1-11 as one row each.
  */
-export const PDT_BIBLE: EbibleUsfmBible = {
-  versionId: "PDT",
+export const PDPT_BIBLE: EbibleUsfmBible = {
+  versionId: "PDPT",
   ebibleId: "spapddpt",
   sourcePath: "config/palabra-de-dios-para-ti-source.json",
   books: PROTESTANT_USFM_BOOKS,
