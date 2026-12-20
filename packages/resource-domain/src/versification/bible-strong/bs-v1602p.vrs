@@ -1,0 +1,17 @@
+# Versification "Bible Strong V1602P": an overlay on bs-kjv, for the Valera 1602 Purificada.
+#
+# Written from eBible's `spav1602p`: a row the text gives several verses (`\v 12-14`) maps to all of
+# them, stored on its first number; the numbers that follow have no row. Where such a row ends
+# its chapter, the chapter ends there too. Verses the text leaves out keep their number.
+#
+#
+1CH 1:1 = 1CH 1:1-2
+1CH 23:28 = 1CH 23:28-29
+PSA 41:7 = PSA 41:8-9
+PRO 4:16 = PRO 4:16-17
+MAT 26:7 = MAT 26:7-8
+LUK 9:12 = LUK 9:12-13
+JHN 1:47 = JHN 1:47-49
+ACT 25:16 = ACT 25:16-17
+ACT 26:1 = ACT 26:1-2
+1PE 3:10 = 1PE 3:10-11

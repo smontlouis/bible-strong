@@ -34,6 +34,20 @@ export const VERSIFICATION_ID_LIST = [
   'bs-ncl',
   'bs-dra',
   'bs-rv1909',
+  'bs-gnv',
+  'bs-tkw1906',
+  'bs-elbbk',
+  'bs-dio1885',
+  'bs-opw',
+  'bs-opv',
+  'bs-nbg51',
+  'bs-ojb',
+  'bs-nbvpt',
+  'bs-ulb',
+  'bs-nbv',
+  'bs-pdt',
+  'bs-t4t',
+  'bs-v1602p',
 ] as const
 
 export type VersificationId = (typeof VERSIFICATION_ID_LIST)[number]

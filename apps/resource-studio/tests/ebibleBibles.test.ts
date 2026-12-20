@@ -4,6 +4,11 @@ import { describe, it } from "node:test";
 import {
   BLIVRE_BIBLE,
   LUTH1912_BIBLE,
+  NBV_BIBLE,
+  OPV_BIBLE,
+  RVG_BIBLE,
+  T4T_BIBLE,
+  V1602P_BIBLE,
   PROTESTANT_USFM_BOOKS,
   RIV1927_BIBLE,
   RV1909_BIBLE,
@@ -14,7 +19,7 @@ import {
   ebibleArchiveUrl,
   readEbibleUsfmBook
 } from "../src/ebibleUsfmSource.js";
-import { visibleText } from "../src/usfmBibleReader.js";
+import { readUsfmBook, visibleText } from "../src/usfmBibleReader.js";
 
 // Made-up text in the shape of eBible's renumbered files: the source's own verse number written
 // into the text where it differs from the KJV's, and Strong tags on the words.
@@ -125,5 +130,122 @@ describe("eBible Bibles of other languages", () => {
     assert.equal(report.droppedEmptyVerses, 1);
     assert.deepEqual(report.emptyVerses, []);
     assert.equal(EBIBLE_USFM_BIBLES.rv1909, RV1909_BIBLE);
+  });
+
+  it("registers the Bibles of waves 2 and 3 under their own names", () => {
+    const bibles = Object.values(EBIBLE_USFM_BIBLES);
+    assert.equal(bibles.length, 38);
+    for (const [name, bible] of Object.entries(EBIBLE_USFM_BIBLES))
+      assert.equal(name, bible.versionId.toLowerCase());
+    assert.equal(
+      new Set(bibles.map((bible) => bible.ebibleId)).size,
+      bibles.length
+    );
+    assert.equal(
+      new Set(bibles.map((bible) => bible.sourcePath)).size,
+      bibles.length
+    );
+    assert.equal(EBIBLE_USFM_BIBLES.opv, OPV_BIBLE);
+  });
+
+  it("reads nested markers as the marker itself", () => {
+    const usfm = [
+      "\\id EZK",
+      "\\c 1",
+      "\\pm",
+      "\\v 1 Visiones de \\nd \\+nd ʼElohim\\+nd*\\nd*.\\f + \\fr 1:1 \\ft Ver \\xt Gn 1:1\\xt* y \\+nd Yavé\\+nd*.\\f*",
+      "\\qr \\v 2 \\add dijo:\\add* \\+wj Ven\\+wj*, \\vp 3\\vp* \\ord th\\ord*",
+      ""
+    ].join("\n");
+    const { verses, report } = readUsfmBook(usfm, 26, {
+      sourceVersion: "test"
+    });
+    assert.equal(visibleText(verses[0]!.text), "Visiones de ʼELOHIM.");
+    assert.match(verses[0]!.text, /<note[^>]*>Ver Gn 1:1 y YAVÉ\.<\/note>/u);
+    assert.equal(visibleText(verses[1]!.text), "dijo: Ven, th");
+    assert.match(verses[1]!.text, /<red[^>]*>Ven<\/red>/u);
+    assert.equal(report.lines, 1);
+  });
+
+  it("reads OpenVertaling's chapter summaries as headings", () => {
+    const usfm = [
+      "\\id GEN",
+      "\\c 1",
+      "\\cd God schept de hemel, vers 1-2.",
+      "\\p",
+      "\\v 1 In het begin.",
+      ""
+    ].join("\n");
+    const { verses, report } = readEbibleUsfmBook(OPV_BIBLE, usfm, 1);
+    assert.equal(
+      verses[0]!.headings?.[0]?.text,
+      "God schept de hemel, vers 1-2."
+    );
+    assert.equal(report.chapterDescriptions, 1);
+  });
+
+  it("repairs the Reina Valera Gómez's words of Jesus opened twice", () => {
+    const usfm = [
+      "\\id MRK",
+      "\\c 1",
+      "\\p",
+      "\\v 1 Y le dijo: \\wj Levántate, \\wj ve.\\wj*",
+      "\\v 2 \\wj Sígueme.",
+      "\\c 2",
+      "\\p",
+      "\\v 1 Y se fue.",
+      ""
+    ].join("\n");
+    const { verses, report } = readEbibleUsfmBook(RVG_BIBLE, usfm, 41);
+    assert.match(verses[0]!.text, /<red[^>]*>Levántate, ve\.<\/red>/u);
+    assert.match(verses[1]!.text, /<red[^>]*>Sígueme\.<\/red>/u);
+    assert.equal(report.redRepairs, 2);
+  });
+
+  it("keeps the Valera 1602 Purificada's verse written as a number in the text in its row", () => {
+    const usfm = [
+      "\\id 1CH",
+      "\\c 1",
+      "\\m",
+      "\\v 1 ADAM, Set, Enos, 2 Cainán, Mahalaleel,",
+      "\\v 3 Henoc.",
+      ""
+    ].join("\n");
+    const { verses } = readEbibleUsfmBook(V1602P_BIBLE, usfm, 13);
+    assert.deepEqual(
+      verses.map((verse) => [verse.ref, visibleText(verse.text)]),
+      [
+        ["1Chr.1.1", "ADAM, Set, Enos, 2 Cainán, Mahalaleel,"],
+        ["1Chr.1.3", "Henoc."]
+      ]
+    );
+  });
+
+  it("ends a book with the headings after its last verse and leaves out empty notes", () => {
+    const habakkuk = [
+      "\\id HAB",
+      "\\c 1",
+      "\\q1",
+      "\\v 1 Me dará la velocidad de un venado.",
+      "\\b",
+      "\\d (Al director del coro.)",
+      ""
+    ].join("\n");
+    const nbv = readEbibleUsfmBook(NBV_BIBLE, habakkuk, 35);
+    assert.equal(
+      visibleText(nbv.verses[0]!.text),
+      "Me dará la velocidad de un venado. (Al director del coro.)"
+    );
+    assert.equal(nbv.report.trailingHeadings, 1);
+    const isaiah = [
+      "\\id ISA",
+      "\\c 1",
+      "\\p",
+      "\\v 1 Woe to you.\\f + \\fr 1:1 \\f*",
+      ""
+    ].join("\n");
+    const t4t = readEbibleUsfmBook(T4T_BIBLE, isaiah, 23);
+    assert.equal(t4t.verses[0]!.text.includes("<note"), false);
+    assert.equal(t4t.report.emptyNotes, 1);
   });
 });
