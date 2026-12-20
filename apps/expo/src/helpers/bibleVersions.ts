@@ -558,6 +558,16 @@ export const versions: Record<string, Version> = {
     canonId: 'catholic-73',
     hasRedWords: true,
   },
+  RV1909: {
+    id: 'RV1909',
+    name: 'Reina-Valera 1909',
+    c: 'Santa Biblia, versión Reina-Valera 1909. Dominio público. Texto de eBible.org.',
+    sourceUrl: 'https://ebible.org/details.php?id=spaRV1909',
+    type: 'other',
+    language: 'es',
+    readingProfile: 'word-for-word',
+    hasRedWords: true,
+  },
   LUTH1912: {
     id: 'LUTH1912',
     name: 'Lutherbibel 1912',

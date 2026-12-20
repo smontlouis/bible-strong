@@ -141,6 +141,12 @@ const DEFINITIONS: Record<VersificationId, VersificationDefinition> = {
   'bs-ncl': { table: 'org', overlays: ['bs-ncl'] },
   // The Douay-Rheims: the Clementine numbering, apart where the English keeps verses apart.
   'bs-dra': { table: 'vul', foldPsalmTitlesIntoVerse1: true, overlays: ['bs-vul', 'bs-dra'] },
+  // The Reina-Valera 1909 in the KJV's slots, the Spanish numbering kept in twelve places.
+  'bs-rv1909': {
+    table: 'eng',
+    foldPsalmTitlesIntoVerse1: true,
+    overlays: ['eng-fixes', 'bs-eng', 'bs-kjv', 'bs-rv1909'],
+  },
 }
 
 export const VERSIFICATION_IDS = Object.keys(DEFINITIONS) as VersificationId[]

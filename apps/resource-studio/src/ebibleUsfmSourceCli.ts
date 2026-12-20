@@ -14,6 +14,7 @@ import {
   BLIVRE_BIBLE,
   LUTH1912_BIBLE,
   RIV1927_BIBLE,
+  RV1909_BIBLE,
   SV1917_BIBLE
 } from "./ebibleBibles.js";
 import {
@@ -39,7 +40,8 @@ export const EBIBLE_USFM_BIBLES: Readonly<Record<string, EbibleUsfmBible>> = {
   luth1912: LUTH1912_BIBLE,
   riv1927: RIV1927_BIBLE,
   sv1917: SV1917_BIBLE,
-  blivre: BLIVRE_BIBLE
+  blivre: BLIVRE_BIBLE,
+  rv1909: RV1909_BIBLE
 };
 
 const fileName = (bible: EbibleUsfmBible) =>

@@ -87,6 +87,7 @@ export const WORDS_OF_JESUS_DATASET_VERSION_IDS = [
   "POV",
   "RIV1927",
   "RV1895",
+  "RV1909",
   "RWEBSTER",
   "S21",
   "SV1917",

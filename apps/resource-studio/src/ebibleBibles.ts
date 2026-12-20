@@ -99,3 +99,27 @@ export const BLIVRE_BIBLE: EbibleUsfmBible = {
     paragraphs: 1189
   }
 };
+
+/**
+ * The Reina-Valera 1909 (public domain), eBible `spaRV1909`: verses and a paragraph per chapter,
+ * no headings and no notes. eBible put it in the KJV's slots, but its text keeps the Spanish
+ * numbering in twelve places (Numbers 12-13 and 29-30, 1 Samuel 23-24, 2 Samuel 20,
+ * 2 Chronicles 33, Job 35 and 38-40, Hosea 11-12, Jonah 1-2, Acts 19, 2 Corinthians 13): the
+ * eighteen slots left with no text at the end of those chapters are left out, and the numbering
+ * is bs-rv1909 (packages/resource-domain).
+ */
+export const RV1909_BIBLE: EbibleUsfmBible = {
+  versionId: "RV1909",
+  ebibleId: "spaRV1909",
+  sourcePath: "config/reina-valera-1909-source.json",
+  books: PROTESTANT_USFM_BOOKS,
+  readOptions: { dropTrailingEmptyVerses: true },
+  expected: {
+    verses: 31084,
+    notes: 0,
+    sections: 0,
+    paragraphs: 1189,
+    lines: 0,
+    droppedEmptyVerses: 18
+  }
+};

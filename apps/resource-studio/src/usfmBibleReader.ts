@@ -58,6 +58,11 @@ export interface UsfmReadOptions {
    * spaces before them. The pattern matches the number alone, its brackets included.
    */
   originalVerseNumbers?: RegExp;
+  /**
+   * Numbers a renumbered file keeps with no text at the end of a chapter, the text having moved
+   * to the next chapter (eBible's Reina-Valera 1909 in the KJV's slots): left out.
+   */
+  dropTrailingEmptyVerses?: boolean;
 }
 
 /** The deuterocanonical books by Bible Strong number (67 = Tobit), as OSIS names them. */
@@ -178,6 +183,8 @@ export interface UsfmBookReport {
   editorialDropped: number;
   /** The source's own verse numbers left out of the text (`originalVerseNumbers`). */
   originalVerseNumbers: number;
+  /** Numbers with no text at the end of a chapter, left out (`dropTrailingEmptyVerses`). */
+  droppedEmptyVerses: number;
   redLetterSpans: number;
   paragraphs: number;
   lines: number;
@@ -208,6 +215,7 @@ export const emptyUsfmReport = (): UsfmBookReport => ({
   editorialHeadings: 0,
   editorialDropped: 0,
   originalVerseNumbers: 0,
+  droppedEmptyVerses: 0,
   redLetterSpans: 0,
   paragraphs: 0,
   lines: 0,
@@ -683,7 +691,17 @@ export function readUsfmBook(
 
   const result: StrongBibleJsonlVerse[] = [];
   for (const chapterRows of chapters) {
-    for (const row of orderRows(chapterRows, grouped)) {
+    const rows = orderRows(chapterRows, grouped);
+    while (
+      options.dropTrailingEmptyVerses &&
+      rows.length > 1 &&
+      visibleText(normalizeVerseMarkup(rows[rows.length - 1]!.markup)) === "" &&
+      !rows[rows.length - 1]!.verse.headings?.length
+    ) {
+      rows.pop();
+      report.droppedEmptyVerses += 1;
+    }
+    for (const row of rows) {
       const text = normalizeVerseMarkup(row.markup);
       // A number the edition keeps with no text, a footnote saying why
       // (Luke 17:36, Romans 16:25): kept, as the file gives it.

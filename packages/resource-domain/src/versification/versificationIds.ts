@@ -33,6 +33,7 @@ export const VERSIFICATION_ID_LIST = [
   'bible-strong-catholic-extended-esther-daniel',
   'bs-ncl',
   'bs-dra',
+  'bs-rv1909',
 ] as const
 
 export type VersificationId = (typeof VERSIFICATION_ID_LIST)[number]

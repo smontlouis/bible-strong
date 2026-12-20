@@ -6,6 +6,7 @@ import {
   LUTH1912_BIBLE,
   PROTESTANT_USFM_BOOKS,
   RIV1927_BIBLE,
+  RV1909_BIBLE,
   SV1917_BIBLE
 } from "../src/ebibleBibles.js";
 import { EBIBLE_USFM_BIBLES } from "../src/ebibleUsfmSourceCli.js";
@@ -40,6 +41,19 @@ const revelation = [
   "\\c 1",
   "\\p",
   "\\v 1 (G12-18) E si fermò sulla riva del mare. (G13-1) E vidi salir dal mare una bestia.",
+  ""
+].join("\n");
+
+const jonah = [
+  "\\id JON",
+  "\\c 1",
+  "\\p",
+  "\\v 1 Y tomaron á Jonás, y echáronlo á la mar.",
+  "\\v 2 Y temieron aquellos hombres á Jehová.",
+  "\\v 3 ",
+  "\\c 2",
+  "\\p",
+  "\\v 1 Mas Jehová había prevenido un gran pez.",
   ""
 ].join("\n");
 
@@ -100,5 +114,16 @@ describe("eBible Bibles of other languages", () => {
       verses.map((verse) => verse.ref),
       ["Mark.1.18", "Mark.1.20"]
     );
+  });
+
+  it("leaves out the slots the Reina-Valera 1909 leaves empty at a chapter's end", () => {
+    const { verses, report } = readEbibleUsfmBook(RV1909_BIBLE, jonah, 32);
+    assert.deepEqual(
+      verses.map((verse) => verse.ref),
+      ["Jonah.1.1", "Jonah.1.2", "Jonah.2.1"]
+    );
+    assert.equal(report.droppedEmptyVerses, 1);
+    assert.deepEqual(report.emptyVerses, []);
+    assert.equal(EBIBLE_USFM_BIBLES.rv1909, RV1909_BIBLE);
   });
 });

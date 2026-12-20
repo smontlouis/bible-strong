@@ -83,6 +83,7 @@ describe('Bible version catalog metadata', () => {
         'AMP',
       ],
       de: ['LUTH1912'],
+      es: ['RV1909'],
       it: ['RIV1927'],
       nl: ['SV1917'],
       pt: ['BLIVRE'],
@@ -125,6 +126,7 @@ describe('Bible version catalog metadata', () => {
         'RIV1927',
         'SV1917',
         'BLIVRE',
+        'RV1909',
       ],
       balanced: ['BSB', 'NIV', 'NET', 'GW', 'CSB', 'LUTH1912'],
       'thought-for-thought': ['BDS', 'BFC', 'FRC97', 'NFC', 'PDV2017', 'EASY', 'NLT', 'GNT', 'CEV'],
@@ -132,7 +134,7 @@ describe('Bible version catalog metadata', () => {
       other: ['BHG', 'BHS', 'LXX', 'VUL', 'SBLGNT', 'TR1624', 'TR1894', 'DEL'],
     } as const
 
-    expect(Object.keys(versions)).toHaveLength(56)
+    expect(Object.keys(versions)).toHaveLength(57)
 
     for (const [language, ids] of Object.entries(expectedLanguages)) {
       expect(ids.map(id => versions[id].language)).toEqual(ids.map(() => language))

@@ -66,6 +66,7 @@ export const BIBLE_VERSIFICATIONS: Readonly<Record<string, VersificationId>> = {
   RIV1927: 'bs-kjv',
   SV1917: 'bs-kjv',
   BLIVRE: 'bs-kjv',
+  RV1909: 'bs-rv1909',
 }
 
 /**
