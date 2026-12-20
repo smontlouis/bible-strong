@@ -63,14 +63,7 @@ function VersionPanel({
           versions: {
             title: t('Version'),
             flush: true,
-            headerRight: (
-              <FiltersHeader
-                buttonOnly
-                title=""
-                {...catalog.headerProps}
-                filters={catalog.headerProps.filters.filter(filter => filter.key !== 'search')}
-              />
-            ),
+            headerRight: <FiltersHeader buttonOnly title="" {...catalog.headerProps} />,
             headerContent: <PanelSearch value={catalog.query} onChange={catalog.setQuery} />,
             content: nav => (
               <VersionCatalogList

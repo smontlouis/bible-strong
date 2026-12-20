@@ -20,12 +20,7 @@ function VersionChoices({
   return (
     <>
       <HeaderAction>
-        <FiltersHeader
-          buttonOnly
-          title=""
-          {...catalog.headerProps}
-          filters={catalog.headerProps.filters.filter(filter => filter.key !== 'search')}
-        />
+        <FiltersHeader buttonOnly title="" {...catalog.headerProps} />
       </HeaderAction>
       <HeaderContent>
         <PanelSearch value={catalog.query} onChange={catalog.setQuery} />

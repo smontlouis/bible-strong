@@ -53,7 +53,6 @@ const CompareVersionSelectorSheet = ({
               buttonOnly
               title={t('Sélectionner les versions')}
               {...versionCatalog.headerProps}
-              filters={versionCatalog.headerProps.filters.filter(filter => filter.key !== 'search')}
             />
           </HeaderAction>
           <HeaderContent>
@@ -70,7 +69,6 @@ const CompareVersionSelectorSheet = ({
             buttonOnly
             title={t('Sélectionner les versions')}
             {...versionCatalog.headerProps}
-            filters={versionCatalog.headerProps.filters.filter(filter => filter.key !== 'search')}
           />
         }
         panelHeaderContent={
@@ -87,6 +85,8 @@ const CompareVersionSelectorSheet = ({
           <VersionCatalogHeader
             title={t('Sélectionner les versions')}
             {...versionCatalog.headerProps}
+            query={versionCatalog.query}
+            onQueryChange={versionCatalog.setQuery}
           />
         }
       >

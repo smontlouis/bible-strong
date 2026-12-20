@@ -29,6 +29,8 @@ const ToggleCompareVersesScreen = () => {
         title={t('Sélectionner les versions')}
         hasBackButton
         {...versionCatalog.headerProps}
+        query={versionCatalog.query}
+        onQueryChange={versionCatalog.setQuery}
       />
       <VersionCatalogList
         sections={versionCatalog.sections}

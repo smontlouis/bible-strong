@@ -89,12 +89,7 @@ const VersionSelectorSheet = ({ sheetRef }: VersionSelectorSheetProps) => {
         panelWidth={500}
         panelFlush
         panelHeaderRight={
-          <FiltersHeader
-            buttonOnly
-            title={t('Version')}
-            {...versionCatalog.headerProps}
-            filters={versionCatalog.headerProps.filters.filter(filter => filter.key !== 'search')}
-          />
+          <FiltersHeader buttonOnly title={t('Version')} {...versionCatalog.headerProps} />
         }
         panelHeaderContent={
           <PanelSearch value={versionCatalog.query} onChange={versionCatalog.setQuery} />
@@ -106,7 +101,14 @@ const VersionSelectorSheet = ({ sheetRef }: VersionSelectorSheetProps) => {
           versionCatalog.resetSearch()
           setRevealKey(current => current + 1)
         }}
-        header={<VersionCatalogHeader title={t('Version')} {...versionCatalog.headerProps} />}
+        header={
+          <VersionCatalogHeader
+            title={t('Version')}
+            {...versionCatalog.headerProps}
+            query={versionCatalog.query}
+            onQueryChange={versionCatalog.setQuery}
+          />
+        }
       >
         <VersionCatalogList
           sections={versionCatalog.sections}

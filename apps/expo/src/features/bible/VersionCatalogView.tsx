@@ -1,4 +1,3 @@
-import PanelSearch from '~common/ContextualPanel/PanelSearch'
 import { PanelNavigationContext } from '~common/ContextualPanel/NavigationContext'
 import React from 'react'
 import {
@@ -12,6 +11,7 @@ import { useNavigation } from 'expo-router'
 import { useAtom } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
 import FiltersHeader from '~common/FiltersHeader'
+import SheetSearchInput from '~common/SheetSearchInput'
 import { supportsOfflineCopies } from '~desktop/isDesktop'
 import { useSheetScrollableRef } from '~common/sheetScrollable'
 import Box from '~common/ui/Box'
@@ -37,6 +37,7 @@ import {
 } from './versionPreferences'
 import { useOfflineResourceRegistry } from '~features/resources/useOfflineResourceRegistry'
 import { useResourceAccess } from '~features/resources/resourceAccess'
+import LanguageFlag from './LanguageFlag'
 const ESTIMATED_CATALOG_ROW_HEIGHT = 72
 
 export const useVersionCatalog = (
@@ -136,15 +137,6 @@ export const useVersionCatalog = (
     onReset: reset,
     filters: [
       {
-        key: 'search',
-        icon: 'search' as const,
-        label: t('Rechercher'),
-        value: query.trim() || undefined,
-        active: Boolean(query.trim()),
-        onPress: () => {},
-        content: () => <PanelSearch value={query} onChange={setQuery} />,
-      },
-      {
         key: 'languages',
         icon: 'globe' as const,
         label: t('versionCatalog.languages'),
@@ -157,7 +149,7 @@ export const useVersionCatalog = (
         showCheckbox: true,
         options: languageSections.map(section => ({
           key: section.key,
-          label: `${section.title} · ${section.versionCount}`,
+          label: section.title,
           selected: expandedSections.includes(section.key),
           onSelect: () => toggleSection(section.key),
         })),
@@ -199,15 +191,33 @@ export const useVersionCatalog = (
 type VersionCatalogHeaderProps = ReturnType<typeof useVersionCatalog>['headerProps'] & {
   title: string
   hasBackButton?: boolean
+  query: string
+  onQueryChange: (query: string) => void
 }
 
+/** The title with the filters, and the search right under it. */
 export const VersionCatalogHeader = ({
   title,
   hasBackButton,
+  query,
+  onQueryChange,
   ...headerProps
-}: VersionCatalogHeaderProps) => (
-  <FiltersHeader title={title} hasBackButton={hasBackButton} {...headerProps} />
-)
+}: VersionCatalogHeaderProps) => {
+  const { t } = useTranslation()
+  return (
+    <FiltersHeader title={title} hasBackButton={hasBackButton} {...headerProps}>
+      <Box className="overflow-visible border-continuous px-[15px] pb-[5px]">
+        <SheetSearchInput
+          value={query}
+          onChangeText={onQueryChange}
+          onDelete={() => onQueryChange('')}
+          placeholder={t('Rechercher')}
+          returnKeyType="search"
+        />
+      </Box>
+    </FiltersHeader>
+  )
+}
 
 const VersionCatalogSectionHeader = ({
   section,
@@ -231,16 +241,15 @@ const VersionCatalogSectionHeader = ({
         disabled={!toggle}
         onPress={toggle}
       >
-        <Box className="overflow-hidden border-continuous min-h-[56px] pl-[20px] pr-[16px] py-[8px] flex-row items-center bg-reverse border-t-[1px] border-border">
-          {isFavorites && (
-            <Box className="overflow-hidden border-continuous mr-[8px]">
-              <FeatherIcon name="star" size={16} color="primary" />
-            </Box>
-          )}
-          <Box className="overflow-hidden border-continuous flex-[1]">
-            <Text className="text-[16px]">{section.title}</Text>
-            <Text className="text-[13px] text-grey mt-[2px]">{count}</Text>
+        <Box className="overflow-hidden border-continuous min-h-[52px] pl-[20px] pr-[16px] py-[8px] flex-row items-center bg-reverse border-t-[1px] border-border">
+          <Box className="overflow-hidden border-continuous mr-[12px]">
+            {isFavorites ? (
+              <FeatherIcon name="star" size={20} color="primary" />
+            ) : (
+              <LanguageFlag language={section.key} size={24} />
+            )}
           </Box>
+          <Text className="flex-[1] text-[16px]">{section.title}</Text>
           <FeatherIcon name="chevron-down" size={18} color="tertiary" />
         </Box>
       </TouchableOpacity>
@@ -257,13 +266,14 @@ const VersionCatalogSectionHeader = ({
       onPress={toggle}
     >
       <Box className="overflow-hidden border-continuous min-h-[40px] pl-[20px] pr-[16px] pt-[10px] pb-[2px] flex-row items-center bg-reverse">
-        {isFavorites && (
-          <Box className="overflow-hidden border-continuous mr-[6px]">
-            <FeatherIcon name="star" size={13} color="primary" />
-          </Box>
-        )}
+        <Box className="overflow-hidden border-continuous mr-[8px]">
+          {isFavorites ? (
+            <FeatherIcon name="star" size={14} color="primary" />
+          ) : (
+            <LanguageFlag language={section.key} size={16} />
+          )}
+        </Box>
         <Text className="flex-[1] text-[13px] text-grey">{section.title}</Text>
-        <Text className="text-[12px] text-tertiary mr-[8px]">{count}</Text>
         {toggle && <FeatherIcon name="chevron-up" size={16} color="tertiary" />}
       </Box>
     </TouchableOpacity>
