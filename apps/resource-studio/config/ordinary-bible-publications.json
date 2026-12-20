@@ -313,6 +313,222 @@
       "language": "en",
       "attribution": "World English Bible — Public Domain",
       "publicOnline": true
+    },
+    {
+      "id": "RV1909",
+      "language": "es",
+      "attribution": "Santa Biblia, versión Reina-Valera 1909. Dominio público. Texto de eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "LUTH1912",
+      "language": "de",
+      "attribution": "Die Bibel nach der Übersetzung Martin Luthers, Ausgabe 1912. Gemeinfrei. Text von eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "RIV1927",
+      "language": "it",
+      "attribution": "La Sacra Bibbia, versione Riveduta di Giovanni Luzzi, 1927. Pubblico dominio. Testo da eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "SV1917",
+      "language": "nl",
+      "attribution": "Statenvertaling, editie 1917. Publiek domein. Tekst van eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "BLIVRE",
+      "language": "pt",
+      "attribution": "Bíblia Livre © 2018 Diego Santos, Mario Sérgio e Marco Teles, CC BY 3.0 BR. Texto de eBible.org; palavras de Jesus em vermelho acrescentadas por Bible Strong.",
+      "publicOnline": true
+    },
+    {
+      "id": "ELB1905",
+      "language": "de",
+      "attribution": "Darby Unrevidierte Elberfelder, 1905. Gemeinfrei. Text von eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "SCH1951",
+      "language": "de",
+      "attribution": "Die Schlachter-Bibel 1951 © 1951 Genfer Bibelgesellschaft, CC BY 4.0. Text von eBible.org; Worte Jesu in Rot von Bible Strong ergänzt.",
+      "publicOnline": true
+    },
+    {
+      "id": "TKW1906",
+      "language": "de",
+      "attribution": "Textbibel des Alten und Neuen Testaments von Emil Kautzsch und Carl Weizsäcker. Gemeinfrei. Text von eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "ELBBK",
+      "language": "de",
+      "attribution": "Elberfelder Übersetzung (Version von bibelkommentare.de) © 2019 Verbreitung des christlichen Glaubens e.V., CC BY-NC-ND 4.0. Text von eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "BES",
+      "language": "es",
+      "attribution": "La Biblia en Español Sencillo. Dominio público. Texto de eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "SBLM",
+      "language": "es",
+      "attribution": "Santa Biblia libre para el mundo. Dominio público; borrador en revisión. Texto de eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "SBLL",
+      "language": "es",
+      "attribution": "Santa Biblia libre Latinoamericano. Dominio público; borrador en revisión. Texto de eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "RVG",
+      "language": "es",
+      "attribution": "Santa Biblia Reina Valera Gómez © 2004, 2010, 2023 Humberto Gómez Caballero. Se permite copiarla sin cambios y sin fines de lucro. Texto de eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "V1602P",
+      "language": "es",
+      "attribution": "Santa Biblia Valera 1602 Purificada © 2007, 2019, 2024 Iglesia Bautista Bíblica de la Gracia. Se permite copiarla sin cambios y sin fines de lucro. Texto de eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "VBL",
+      "language": "es",
+      "attribution": "Versión Biblia Libre © 2025 Jonathan Gallagher, CC BY-SA 4.0. Texto de eBible.org; palabras de Jesús en rojo añadidas por Bible Strong.",
+      "publicOnline": true
+    },
+    {
+      "id": "NBVES",
+      "language": "es",
+      "attribution": "Biblica® Open Nueva Biblia Viva © 2008 Biblica, Inc., CC BY-SA 4.0. Texto de eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "PDPT",
+      "language": "es",
+      "attribution": "Palabra de Dios para ti © 2020 Asociación Bíblica Latinoamericana, CC BY 4.0. Texto de eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "DIO1885",
+      "language": "it",
+      "attribution": "La Sacra Bibbia, versione di Giovanni Diodati, edizione 1885. Pubblico dominio. Testo da eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "IFB",
+      "language": "it",
+      "attribution": "Bibbia della libertà italiana. Pubblico dominio (CC0); bozza in revisione. Testo da eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "OPW",
+      "language": "nl",
+      "attribution": "OpenWoord, een parafrase van de Statenvertaling. Publiek domein. Tekst van eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "OPV",
+      "language": "nl",
+      "attribution": "OpenVertaling, CC0 1.0. Tekst van eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "NBG51",
+      "language": "nl",
+      "attribution": "NBG-vertaling 1951 © 2024 Jantinus Daling, GNU FDL. Tekst van eBible.org; woorden van Jezus in rood toegevoegd door Bible Strong.",
+      "publicOnline": true
+    },
+    {
+      "id": "BPM",
+      "language": "pt",
+      "attribution": "Bíblia Portuguesa Mundial. Domínio público; rascunho em revisão. Texto de eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "NBVPT",
+      "language": "pt",
+      "attribution": "Biblica® Open Nova Bíblia Viva © 2007, 2010 Biblica, Inc., CC BY-SA 4.0. Texto de eBible.org; palavras de Jesus em vermelho acrescentadas por Bible Strong.",
+      "publicOnline": true
+    },
+    {
+      "id": "SBLF",
+      "language": "fr",
+      "attribution": "Sainte Bible libre pour le monde. Domaine public ; brouillon en cours de révision. Texte d’eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "YLT",
+      "language": "en",
+      "attribution": "Young's Literal Translation. Public domain. Text from eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "BBE",
+      "language": "en",
+      "attribution": "The Bible in Basic English. Public domain. Text from eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "GNV",
+      "language": "en",
+      "attribution": "Geneva Bible, 1599 edition. Public domain. Text from eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "MSB",
+      "language": "en",
+      "attribution": "Majority Standard Bible. Public domain. Text from eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "WEBU",
+      "language": "en",
+      "attribution": "World English Bible Updated. Public domain. Text from eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "WMB",
+      "language": "en",
+      "attribution": "World Messianic Bible. Public domain. Text from eBible.org.",
+      "publicOnline": true
+    },
+    {
+      "id": "LSV",
+      "language": "en",
+      "attribution": "Literal Standard Version © 2020 Covenant Press, CC BY-SA 4.0. Text from eBible.org; words of Jesus in red added by Bible Strong.",
+      "publicOnline": true
+    },
+    {
+      "id": "ULB",
+      "language": "en",
+      "attribution": "Unlocked Literal Bible © 2017 Door43 World Missions Community, CC BY-SA 4.0. Text from eBible.org; words of Jesus in red added by Bible Strong.",
+      "publicOnline": true
+    },
+    {
+      "id": "FBV",
+      "language": "en",
+      "attribution": "Free Bible Version © 2018 Jonathan Gallagher, CC BY-SA 4.0. Text from eBible.org; words of Jesus in red added by Bible Strong.",
+      "publicOnline": true
+    },
+    {
+      "id": "T4T",
+      "language": "en",
+      "attribution": "Translation for Translators © Ellis W. Deibler Jr., CC BY-SA 4.0. Text from eBible.org; words of Jesus in red added by Bible Strong.",
+      "publicOnline": true
+    },
+    {
+      "id": "OJB",
+      "language": "en",
+      "attribution": "The Orthodox Jewish Bible © 2002-2011, 2021, 2024 Artists for Israel International, CC BY 4.0. Text from eBible.org; words of Jesus in red added by Bible Strong.",
+      "publicOnline": true
     }
   ]
 }
