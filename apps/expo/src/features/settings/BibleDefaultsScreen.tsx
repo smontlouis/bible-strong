@@ -12,6 +12,7 @@ import ScrollView from '~common/ui/ScrollView'
 import Text from '~common/ui/Text'
 import StrongMark from '~features/bible/StrongMark'
 import { getVersionDisplayName } from '~features/bible/versionCatalog'
+import { getVersionCreditLine } from '~helpers/bibleVersionRights'
 import { versions, type Version } from '~helpers/bibleVersions'
 import { getDefaultBibleVersion } from '~helpers/languageUtils'
 import type { StrongBibleVersionId } from '~helpers/strongBiblePublications'
@@ -42,34 +43,37 @@ const DefaultVersionSection = ({
   displayName,
   strongAvailable,
   onPress,
-}: DefaultVersionSectionProps) => (
-  <ListSection title={title} footer={description}>
-    <TouchableBox
-      className="flex-row items-center gap-[12px] px-[14px] py-[12px]"
-      accessibilityRole="button"
-      accessibilityLabel={`${title}, ${displayName}`}
-      onPress={onPress}
-    >
-      <Box className="flex-[1]">
-        <Text className="text-[12px] text-grey font-bold">{version.id}</Text>
-        <Box className="mt-[2px] flex-row items-center">
-          <Text className="text-[17px] shrink" numberOfLines={2}>
-            {displayName}
+}: DefaultVersionSectionProps) => {
+  const { t } = useTranslation()
+  return (
+    <ListSection title={title} footer={description}>
+      <TouchableBox
+        className="flex-row items-center gap-[12px] px-[14px] py-[12px]"
+        accessibilityRole="button"
+        accessibilityLabel={`${title}, ${displayName}`}
+        onPress={onPress}
+      >
+        <Box className="flex-[1]">
+          <Text className="text-[12px] text-grey font-bold">{version.id}</Text>
+          <Box className="mt-[2px] flex-row items-center">
+            <Text className="text-[17px] shrink" numberOfLines={2}>
+              {displayName}
+            </Text>
+            {typeof strongAvailable === 'boolean' && (
+              <Box className="ml-[6px]">
+                <StrongMark highlighted={strongAvailable} />
+              </Box>
+            )}
+          </Box>
+          <Text className="mt-[3px] text-[11px] text-grey" numberOfLines={2}>
+            {getVersionCreditLine(version, t)}
           </Text>
-          {typeof strongAvailable === 'boolean' && (
-            <Box className="ml-[6px]">
-              <StrongMark highlighted={strongAvailable} />
-            </Box>
-          )}
         </Box>
-        <Text className="mt-[3px] text-[11px] text-grey" numberOfLines={2}>
-          {version.c}
-        </Text>
-      </Box>
-      <FeatherIcon name="chevron-right" size={18} color="grey" />
-    </TouchableBox>
-  </ListSection>
-)
+        <FeatherIcon name="chevron-right" size={18} color="grey" />
+      </TouchableBox>
+    </ListSection>
+  )
+}
 
 const BibleDefaultsScreen = () => {
   const { t } = useTranslation()

@@ -94,30 +94,29 @@ const BibleDefaultSelectorSheet = ({
         panelWidth={500}
         panelFlush
         panelCentered={readerRows}
-        panelHeaderRight={
-          <FiltersHeader
-            buttonOnly
-            title={title}
-            {...headerProps}
-            filters={headerProps.filters.filter(filter => filter.key !== 'search')}
-          />
-        }
+        panelHeaderRight={<FiltersHeader buttonOnly title={title} {...headerProps} />}
         panelHeaderContent={
           <PanelSearch value={versionCatalog.query} onChange={versionCatalog.setQuery} />
         }
         snapPoints={[1]}
-        backgroundColor={readerRows ? theme.colors.reverse : undefined}
+        backgroundColor={theme.colors.canvas}
         onPresentStart={() => {
           versionCatalog.resetSearch()
           setRevealKey(current => current + 1)
         }}
-        header={<VersionCatalogHeader title={title} {...headerProps} />}
+        header={
+          <VersionCatalogHeader
+            title={title}
+            {...headerProps}
+            query={versionCatalog.query}
+            onQueryChange={versionCatalog.setQuery}
+          />
+        }
       >
         <VersionCatalogList
           sections={versionCatalog.sections}
-          grouping={versionCatalog.grouping}
           query={versionCatalog.query}
-          openStyleInfo={versionCatalog.openStyleInfo}
+          onToggleSection={versionCatalog.toggleSection}
           bottomInset={insets.bottom}
           revealVersionId={selectedVersionId}
           revealKey={revealKey}
@@ -138,7 +137,6 @@ const BibleDefaultSelectorSheet = ({
           )}
         />
       </Sheet>
-      {versionCatalog.modals}
       {readerRows && (
         <BibleOfflineDetailsSheet sheetRef={offlineDetailsRef} version={offlineDetailsVersion} />
       )}

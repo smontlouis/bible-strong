@@ -6,6 +6,7 @@ import {
   getBookIdsForCanon,
   isBookInTestament,
 } from './bibleBookCatalog'
+import type { VersionRights } from './bibleVersionRights'
 import type { StrongBibleDatasetId } from './strongBiblePublications'
 import { createOfflineCopyId } from './offlineCopyId'
 import {
@@ -56,7 +57,10 @@ export interface Version {
   id: string
   name: string
   name_en?: string
+  /** Who holds the rights; a list shows it with the licence (getVersionCreditLine). */
   c?: string
+  rights?: VersionRights
+  /** Where the text was read. */
   sourceUrl?: string
   type?: 'en' | 'fr' | 'other'
   language: BibleVersionLanguage
@@ -129,7 +133,8 @@ export const versions: Record<string, Version> = {
     id: 'BHG',
     name: 'Bible hébraïque et grecque',
     name_en: 'Hebrew & Greek Bible',
-    c: 'STEPBible.org / Tyndale House Cambridge — CC BY 4.0',
+    c: 'STEPBible.org / Tyndale House Cambridge',
+    rights: { licence: 'cc-by-4.0' },
     sourceUrl: 'https://github.com/STEPBible/STEPBible-Data',
     type: 'other',
     language: 'he-grc',
@@ -346,7 +351,7 @@ export const versions: Record<string, Version> = {
   WEB: {
     id: 'WEB',
     name: 'World English Bible',
-    c: 'Public Domain',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/web/',
     type: 'en',
     language: 'en',
@@ -398,7 +403,8 @@ export const versions: Record<string, Version> = {
   NCL: {
     id: 'NCL',
     name: 'Sainte Bible néo-Crampon Libre',
-    c: 'Sainte Bible néo-Crampon Libre © 2022 Fraternité de Tibériade, CC BY-SA 4.0. Texte mis en forme par Bible Strong (introductions, renvois et numéros Strong retirés).',
+    c: '© 2022 Fraternité de Tibériade',
+    rights: { licence: 'cc-by-sa-4.0', changes: 'reformatted' },
     sourceUrl: 'https://ebible.org/details.php?id=francl',
     type: 'fr',
     language: 'fr',
@@ -422,7 +428,7 @@ export const versions: Record<string, Version> = {
   POV: {
     id: 'POV',
     testament: 'new',
-    name: 'Parole vivante (NT)',
+    name: 'Parole vivante',
     c: '© 2013',
     type: 'fr',
     language: 'fr',
@@ -432,8 +438,8 @@ export const versions: Record<string, Version> = {
   LXX_FR: {
     id: 'LXX_FR',
     testament: 'old',
-    name: 'Septante française (AT)',
-    name_en: 'French Septuagint (OT)',
+    name: 'Septante française',
+    name_en: 'French Septuagint',
     c: 'Texte grec-français édité par ThéoTeX Éditions - theotex.org',
     sourceUrl: 'https://theotex.org/',
     type: 'fr',
@@ -550,7 +556,7 @@ export const versions: Record<string, Version> = {
   DRA: {
     id: 'DRA',
     name: 'Douay-Rheims 1899',
-    c: 'Douay-Rheims Bible, American Edition of 1899. Public domain. Text from eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=engDRA',
     type: 'en',
     language: 'en',
@@ -561,7 +567,7 @@ export const versions: Record<string, Version> = {
   RV1909: {
     id: 'RV1909',
     name: 'Reina-Valera 1909',
-    c: 'Santa Biblia, versión Reina-Valera 1909. Dominio público. Texto de eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=spaRV1909',
     type: 'other',
     language: 'es',
@@ -571,7 +577,7 @@ export const versions: Record<string, Version> = {
   LUTH1912: {
     id: 'LUTH1912',
     name: 'Lutherbibel 1912',
-    c: 'Die Bibel nach der Übersetzung Martin Luthers, Ausgabe 1912. Gemeinfrei. Text von eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=deu1912',
     type: 'other',
     language: 'de',
@@ -581,7 +587,7 @@ export const versions: Record<string, Version> = {
   RIV1927: {
     id: 'RIV1927',
     name: 'Riveduta 1927',
-    c: 'La Sacra Bibbia, versione Riveduta di Giovanni Luzzi, 1927. Pubblico dominio. Testo da eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=ita1927',
     type: 'other',
     language: 'it',
@@ -591,7 +597,7 @@ export const versions: Record<string, Version> = {
   SV1917: {
     id: 'SV1917',
     name: 'Statenvertaling 1917',
-    c: 'Statenvertaling, editie 1917. Publiek domein. Tekst van eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=nld',
     type: 'other',
     language: 'nl',
@@ -601,7 +607,12 @@ export const versions: Record<string, Version> = {
   BLIVRE: {
     id: 'BLIVRE',
     name: 'Bíblia Livre',
-    c: 'Bíblia Livre © 2018 Diego Santos, Mario Sérgio e Marco Teles, CC BY 3.0 BR. Texto de eBible.org; palavras de Jesus em vermelho acrescentadas por Bible Strong.',
+    c: '© 2018 Diego Santos, Mario Sérgio e Marco Teles',
+    rights: {
+      licence: 'cc-by-3.0-br',
+      publisherUrl: 'https://sites.google.com/site/biblialivre/',
+      changes: 'redWords',
+    },
     sourceUrl: 'https://ebible.org/details.php?id=porbr2018',
     type: 'other',
     language: 'pt',
@@ -611,7 +622,7 @@ export const versions: Record<string, Version> = {
   ELB1905: {
     id: 'ELB1905',
     name: 'Elberfelder 1905 (unrevidiert)',
-    c: 'Darby Unrevidierte Elberfelder, 1905. Gemeinfrei. Text von eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=deuelo',
     type: 'other',
     language: 'de',
@@ -621,7 +632,8 @@ export const versions: Record<string, Version> = {
   SCH1951: {
     id: 'SCH1951',
     name: 'Schlachter 1951',
-    c: 'Die Schlachter-Bibel 1951 © 1951 Genfer Bibelgesellschaft, CC BY 4.0. Text von eBible.org; Worte Jesu in Rot von Bible Strong ergänzt.',
+    c: '© 1951 Genfer Bibelgesellschaft',
+    rights: { licence: 'cc-by-4.0', changes: 'redWords' },
     sourceUrl: 'https://ebible.org/details.php?id=deu1951',
     type: 'other',
     language: 'de',
@@ -631,7 +643,7 @@ export const versions: Record<string, Version> = {
   TKW1906: {
     id: 'TKW1906',
     name: 'Textbibel (Kautzsch-Weizsäcker)',
-    c: 'Textbibel des Alten und Neuen Testaments von Emil Kautzsch und Carl Weizsäcker. Gemeinfrei. Text von eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=deutkw',
     type: 'other',
     language: 'de',
@@ -641,7 +653,8 @@ export const versions: Record<string, Version> = {
   ELBBK: {
     id: 'ELBBK',
     name: 'Elberfelder (bibelkommentare.de)',
-    c: 'Elberfelder Übersetzung (Version von bibelkommentare.de) © 2019 Verbreitung des christlichen Glaubens e.V., CC BY-NC-ND 4.0. Text von eBible.org.',
+    c: '© 2019 Verbreitung des christlichen Glaubens e.V.',
+    rights: { licence: 'cc-by-nc-nd-4.0', publisherUrl: 'https://www.bibelkommentare.de/' },
     sourceUrl: 'https://ebible.org/details.php?id=deuelbbk',
     type: 'other',
     language: 'de',
@@ -651,7 +664,7 @@ export const versions: Record<string, Version> = {
   BES: {
     id: 'BES',
     name: 'Biblia en Español Sencillo',
-    c: 'La Biblia en Español Sencillo. Dominio público. Texto de eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=spabes',
     type: 'other',
     language: 'es',
@@ -661,7 +674,7 @@ export const versions: Record<string, Version> = {
   SBLM: {
     id: 'SBLM',
     name: 'Santa Biblia libre para el mundo',
-    c: 'Santa Biblia libre para el mundo. Dominio público; borrador en revisión. Texto de eBible.org.',
+    rights: { licence: 'public-domain', draft: true },
     sourceUrl: 'https://ebible.org/details.php?id=spablm',
     type: 'other',
     language: 'es',
@@ -671,7 +684,7 @@ export const versions: Record<string, Version> = {
   SBLL: {
     id: 'SBLL',
     name: 'Santa Biblia libre Latinoamericano',
-    c: 'Santa Biblia libre Latinoamericano. Dominio público; borrador en revisión. Texto de eBible.org.',
+    rights: { licence: 'public-domain', draft: true },
     sourceUrl: 'https://ebible.org/details.php?id=spabll',
     type: 'other',
     language: 'es',
@@ -681,7 +694,8 @@ export const versions: Record<string, Version> = {
   RVG: {
     id: 'RVG',
     name: 'Reina Valera Gómez',
-    c: 'Santa Biblia Reina Valera Gómez © 2004, 2010, 2023 Humberto Gómez Caballero. Se permite copiarla sin cambios y sin fines de lucro. Texto de eBible.org.',
+    c: '© 2004, 2010, 2023 Humberto Gómez Caballero',
+    rights: { notice: 'Se permite copiarla sin cambios y sin fines de lucro.' },
     sourceUrl: 'https://ebible.org/details.php?id=sparvg',
     type: 'other',
     language: 'es',
@@ -691,7 +705,8 @@ export const versions: Record<string, Version> = {
   V1602P: {
     id: 'V1602P',
     name: 'Valera 1602 Purificada',
-    c: 'Santa Biblia Valera 1602 Purificada © 2007, 2019, 2024 Iglesia Bautista Bíblica de la Gracia. Se permite copiarla sin cambios y sin fines de lucro. Texto de eBible.org.',
+    c: '© 2007, 2019, 2024 Iglesia Bautista Bíblica de la Gracia',
+    rights: { notice: 'Se permite copiarla sin cambios y sin fines de lucro.' },
     sourceUrl: 'https://ebible.org/details.php?id=spav1602p',
     type: 'other',
     language: 'es',
@@ -701,7 +716,8 @@ export const versions: Record<string, Version> = {
   VBL: {
     id: 'VBL',
     name: 'Versión Biblia Libre',
-    c: 'Versión Biblia Libre © 2025 Jonathan Gallagher, CC BY-SA 4.0. Texto de eBible.org; palabras de Jesús en rojo añadidas por Bible Strong.',
+    c: '© 2025 Jonathan Gallagher',
+    rights: { licence: 'cc-by-sa-4.0', changes: 'redWords' },
     sourceUrl: 'https://ebible.org/details.php?id=spavbl',
     type: 'other',
     language: 'es',
@@ -711,7 +727,13 @@ export const versions: Record<string, Version> = {
   NBVES: {
     id: 'NBVES',
     name: 'Nueva Biblia Viva',
-    c: 'Biblica® Open Nueva Biblia Viva © 2008 Biblica, Inc., CC BY-SA 4.0. Texto de eBible.org.',
+    c: '© 2006, 2008 Biblica, Inc.',
+    rights: {
+      licence: 'cc-by-sa-4.0',
+      publisherUrl: 'https://www.biblica.com/',
+      notice:
+        'Biblica® Open Nueva Biblia Viva™ Copyright © 2006, 2008 by Biblica, Inc. “Biblica” es una marca registrada en la oficina de Patentes y Marcas de los Estados Unidos por Biblica, Inc. Usado con permiso. “Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission.',
+    },
     sourceUrl: 'https://ebible.org/details.php?id=spaonbv',
     type: 'other',
     language: 'es',
@@ -721,7 +743,8 @@ export const versions: Record<string, Version> = {
   PDPT: {
     id: 'PDPT',
     name: 'Palabra de Dios para ti',
-    c: 'Palabra de Dios para ti © 2020 Asociación Bíblica Latinoamericana, CC BY 4.0. Texto de eBible.org.',
+    c: '© 2020 Asociación Bíblica Latinoamericana',
+    rights: { licence: 'cc-by-4.0' },
     sourceUrl: 'https://ebible.org/details.php?id=spapddpt',
     type: 'other',
     language: 'es',
@@ -731,7 +754,7 @@ export const versions: Record<string, Version> = {
   DIO1885: {
     id: 'DIO1885',
     name: 'Diodati 1885',
-    c: 'La Sacra Bibbia, versione di Giovanni Diodati, edizione 1885. Pubblico dominio. Testo da eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=ita1885',
     type: 'other',
     language: 'it',
@@ -741,7 +764,7 @@ export const versions: Record<string, Version> = {
   IFB: {
     id: 'IFB',
     name: 'Bibbia della libertà italiana',
-    c: 'Bibbia della libertà italiana. Pubblico dominio (CC0); bozza in revisione. Testo da eBible.org.',
+    rights: { licence: 'cc0', draft: true },
     sourceUrl: 'https://ebible.org/details.php?id=itafb',
     type: 'other',
     language: 'it',
@@ -751,7 +774,7 @@ export const versions: Record<string, Version> = {
   OPW: {
     id: 'OPW',
     name: 'OpenWoord',
-    c: 'OpenWoord, een parafrase van de Statenvertaling. Publiek domein. Tekst van eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=nldovp',
     type: 'other',
     language: 'nl',
@@ -761,7 +784,7 @@ export const versions: Record<string, Version> = {
   OPV: {
     id: 'OPV',
     name: 'OpenVertaling',
-    c: 'OpenVertaling, CC0 1.0. Tekst van eBible.org.',
+    rights: { licence: 'cc0' },
     sourceUrl: 'https://ebible.org/details.php?id=nldov',
     type: 'other',
     language: 'nl',
@@ -771,7 +794,8 @@ export const versions: Record<string, Version> = {
   NBG51: {
     id: 'NBG51',
     name: 'NBG-vertaling 1951',
-    c: 'NBG-vertaling 1951 © 2024 Jantinus Daling, GNU FDL. Tekst van eBible.org; woorden van Jezus in rood toegevoegd door Bible Strong.',
+    c: '© 2024 Jantinus Daling',
+    rights: { licence: 'gfdl', changes: 'redWords' },
     sourceUrl: 'https://ebible.org/details.php?id=nldnbg',
     type: 'other',
     language: 'nl',
@@ -781,7 +805,7 @@ export const versions: Record<string, Version> = {
   BPM: {
     id: 'BPM',
     name: 'Bíblia Portuguesa Mundial',
-    c: 'Bíblia Portuguesa Mundial. Domínio público; rascunho em revisão. Texto de eBible.org.',
+    rights: { licence: 'public-domain', draft: true },
     sourceUrl: 'https://ebible.org/details.php?id=porbrbsl',
     type: 'other',
     language: 'pt',
@@ -791,7 +815,14 @@ export const versions: Record<string, Version> = {
   NBVPT: {
     id: 'NBVPT',
     name: 'Nova Bíblia Viva',
-    c: 'Biblica® Open Nova Bíblia Viva © 2007, 2010 Biblica, Inc., CC BY-SA 4.0. Texto de eBible.org; palavras de Jesus em vermelho acrescentadas por Bible Strong.',
+    c: '© 2007, 2010 Biblica, Inc.',
+    rights: {
+      licence: 'cc-by-sa-4.0',
+      publisherUrl: 'https://www.biblica.com/',
+      changes: 'redWords',
+      notice:
+        'Biblica® Open Nova Bíblia Viva™ Copyright © 2007, 2010 by Biblica, Inc. “Biblica” é uma marca registrada na Oficina de Patentes e Marcas dos Estados Unidos por Biblica, Inc. Usado com permissão. “Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission. The original Work by its copyright holders is available for free at www.biblica.com and open.bible.',
+    },
     sourceUrl: 'https://ebible.org/details.php?id=poronbv',
     type: 'other',
     language: 'pt',
@@ -801,7 +832,7 @@ export const versions: Record<string, Version> = {
   SBLF: {
     id: 'SBLF',
     name: 'Sainte Bible libre pour le monde',
-    c: 'Sainte Bible libre pour le monde. Domaine public ; brouillon en cours de révision. Texte d’eBible.org.',
+    rights: { licence: 'public-domain', draft: true },
     sourceUrl: 'https://ebible.org/details.php?id=frasbl',
     type: 'fr',
     language: 'fr',
@@ -811,7 +842,7 @@ export const versions: Record<string, Version> = {
   YLT: {
     id: 'YLT',
     name: "Young's Literal Translation",
-    c: "Young's Literal Translation. Public domain. Text from eBible.org.",
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=engylt',
     type: 'en',
     language: 'en',
@@ -821,7 +852,7 @@ export const versions: Record<string, Version> = {
   BBE: {
     id: 'BBE',
     name: 'Bible in Basic English',
-    c: 'The Bible in Basic English. Public domain. Text from eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=engBBE',
     type: 'en',
     language: 'en',
@@ -831,7 +862,7 @@ export const versions: Record<string, Version> = {
   GNV: {
     id: 'GNV',
     name: 'Geneva Bible 1599',
-    c: 'Geneva Bible, 1599 edition. Public domain. Text from eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=enggnv',
     type: 'en',
     language: 'en',
@@ -841,7 +872,7 @@ export const versions: Record<string, Version> = {
   MSB: {
     id: 'MSB',
     name: 'Majority Standard Bible',
-    c: 'Majority Standard Bible. Public domain. Text from eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=engmsb',
     type: 'en',
     language: 'en',
@@ -851,7 +882,7 @@ export const versions: Record<string, Version> = {
   WEBU: {
     id: 'WEBU',
     name: 'World English Bible Updated',
-    c: 'World English Bible Updated. Public domain. Text from eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=engwebu',
     type: 'en',
     language: 'en',
@@ -861,7 +892,7 @@ export const versions: Record<string, Version> = {
   WMB: {
     id: 'WMB',
     name: 'World Messianic Bible',
-    c: 'World Messianic Bible. Public domain. Text from eBible.org.',
+    rights: { licence: 'public-domain' },
     sourceUrl: 'https://ebible.org/details.php?id=engwmb',
     type: 'en',
     language: 'en',
@@ -871,7 +902,12 @@ export const versions: Record<string, Version> = {
   LSV: {
     id: 'LSV',
     name: 'Literal Standard Version',
-    c: 'Literal Standard Version © 2020 Covenant Press, CC BY-SA 4.0. Text from eBible.org; words of Jesus in red added by Bible Strong.',
+    c: '© 2020 Covenant Press',
+    rights: {
+      licence: 'cc-by-sa-4.0',
+      publisherUrl: 'https://www.lsvbible.com/',
+      changes: 'redWords',
+    },
     sourceUrl: 'https://ebible.org/details.php?id=englsv',
     type: 'en',
     language: 'en',
@@ -881,7 +917,8 @@ export const versions: Record<string, Version> = {
   ULB: {
     id: 'ULB',
     name: 'Unlocked Literal Bible',
-    c: 'Unlocked Literal Bible © 2017 Door43 World Missions Community, CC BY-SA 4.0. Text from eBible.org; words of Jesus in red added by Bible Strong.',
+    c: '© 2017 Door43 World Missions Community',
+    rights: { licence: 'cc-by-sa-4.0', changes: 'redWords' },
     sourceUrl: 'https://ebible.org/details.php?id=engULB',
     type: 'en',
     language: 'en',
@@ -891,7 +928,8 @@ export const versions: Record<string, Version> = {
   FBV: {
     id: 'FBV',
     name: 'Free Bible Version',
-    c: 'Free Bible Version © 2018 Jonathan Gallagher, CC BY-SA 4.0. Text from eBible.org; words of Jesus in red added by Bible Strong.',
+    c: '© 2018 Jonathan Gallagher',
+    rights: { licence: 'cc-by-sa-4.0', changes: 'redWords' },
     sourceUrl: 'https://ebible.org/details.php?id=engfbv',
     type: 'en',
     language: 'en',
@@ -901,7 +939,8 @@ export const versions: Record<string, Version> = {
   T4T: {
     id: 'T4T',
     name: 'Translation for Translators',
-    c: 'Translation for Translators © Ellis W. Deibler Jr., CC BY-SA 4.0. Text from eBible.org; words of Jesus in red added by Bible Strong.',
+    c: '© 2008-2017 Ellis W. Deibler, Jr.',
+    rights: { licence: 'cc-by-sa-4.0', changes: 'redWords' },
     sourceUrl: 'https://ebible.org/details.php?id=eng-t4t',
     type: 'en',
     language: 'en',
@@ -911,7 +950,8 @@ export const versions: Record<string, Version> = {
   OJB: {
     id: 'OJB',
     name: 'Orthodox Jewish Bible',
-    c: 'The Orthodox Jewish Bible © 2002-2011, 2021, 2024 Artists for Israel International, CC BY 4.0. Text from eBible.org; words of Jesus in red added by Bible Strong.',
+    c: '© 2002-2011, 2021, 2024 Artists for Israel International',
+    rights: { licence: 'cc-by-4.0', changes: 'redWords' },
     sourceUrl: 'https://ebible.org/details.php?id=engojb',
     type: 'en',
     language: 'en',
@@ -931,8 +971,8 @@ export const versions: Record<string, Version> = {
   BHS: {
     id: 'BHS',
     testament: 'old',
-    name: 'Codex de Leningrad (AT)',
-    name_en: 'Leningrad Codex (OT)',
+    name: 'Codex de Leningrad',
+    name_en: 'Leningrad Codex',
     c: 'Westminster Leningrad Codex — domaine public',
     type: 'other',
     language: 'he',
@@ -953,8 +993,8 @@ export const versions: Record<string, Version> = {
   LXX: {
     id: 'LXX',
     testament: 'old',
-    name: 'Septante (AT)',
-    name_en: 'Septuagint (OT)',
+    name: 'Septante',
+    name_en: 'Septuagint',
     type: 'other',
     language: 'grc',
     readingProfile: null,
@@ -979,8 +1019,8 @@ export const versions: Record<string, Version> = {
   SBLGNT: {
     id: 'SBLGNT',
     testament: 'new',
-    name: 'SBL NT. Grec (NT)',
-    name_en: 'SBL NT. Greek (NT)',
+    name: 'SBL NT. Grec',
+    name_en: 'SBL NT. Greek',
     c: '© 2010 Society of Bible Litterature',
     type: 'other',
     language: 'grc',
@@ -989,7 +1029,7 @@ export const versions: Record<string, Version> = {
   TR1624: {
     id: 'TR1624',
     testament: 'new',
-    name: 'Elzevir Textus Receptus 1624 (NT)',
+    name: 'Elzevir Textus Receptus 1624',
     type: 'other',
     language: 'grc',
     readingProfile: null,
@@ -997,7 +1037,7 @@ export const versions: Record<string, Version> = {
   TR1894: {
     id: 'TR1894',
     testament: 'new',
-    name: 'Scrivener’s Textus Receptus 1894 (NT)',
+    name: 'Scrivener’s Textus Receptus 1894',
     type: 'other',
     language: 'grc',
     readingProfile: null,

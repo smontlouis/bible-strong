@@ -1,10 +1,9 @@
-import PanelSearch from '~common/ContextualPanel/PanelSearch'
 import { PanelNavigationContext } from '~common/ContextualPanel/NavigationContext'
-import type { PanelNavigation } from '~common/ContextualPanel/types'
 import React from 'react'
 import {
   Platform,
   SectionList,
+  StyleSheet,
   TouchableOpacity,
   useWindowDimensions,
   type SectionListRenderItem,
@@ -13,35 +12,38 @@ import { useNavigation } from 'expo-router'
 import { useAtom } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
 import FiltersHeader from '~common/FiltersHeader'
+import SheetSearchInput from '~common/SheetSearchInput'
 import { supportsOfflineCopies } from '~desktop/isDesktop'
-import { SheetHeader, SheetView, type SheetRef } from '~common/sheet'
 import { useSheetScrollableRef } from '~common/sheetScrollable'
-import Sheet from '~common/ContextualPanel/ContextualSheet'
 import Box from '~common/ui/Box'
+import { twMerge } from '~common/ui/classNames'
 import { FeatherIcon } from '~common/ui/Icon'
+import { ListSectionTitle, ListSeparator } from '~common/ui/ListSection'
 import Text from '~common/ui/Text'
-import { type TranslationReadingProfile, type Version } from '~helpers/bibleVersions'
+import { type Version } from '~helpers/bibleVersions'
 import useLanguage from '~helpers/useLanguage'
-import { bibleVersionAvailabilityAtom, bibleVersionGroupingAtom } from './versionCatalogState'
+import { useTheme } from '~themes/ThemeProvider'
+import { bibleVersionAvailabilityAtom } from './versionCatalogState'
 import {
+  FAVORITE_VERSIONS_SECTION,
   filterVersionCatalogByAvailability,
   getVersionCatalogLocation,
   getVersionCatalogSections,
   type BibleVersionAvailability,
-  type BibleVersionGrouping,
   type VersionCatalogLabels,
   type VersionCatalogItem,
   type VersionCatalogSection,
 } from './versionCatalog'
+import {
+  getVersionLanguageLabel,
+  useExpandedBibleVersionSections,
+  useFavoriteBibleVersions,
+  useHiddenBibleVersionSections,
+} from './versionPreferences'
 import { useOfflineResourceRegistry } from '~features/resources/useOfflineResourceRegistry'
 import { useResourceAccess } from '~features/resources/resourceAccess'
-const STYLE_INFO_KEYS: Record<TranslationReadingProfile, string> = {
-  'word-for-word': 'versionCatalog.style.wordForWord.description',
-  balanced: 'versionCatalog.style.balanced.description',
-  'thought-for-thought': 'versionCatalog.style.thoughtForThought.description',
-  paraphrase: 'versionCatalog.style.paraphrase.description',
-}
-
+import FavoriteStar from './FavoriteStar'
+import LanguageFlag from './LanguageFlag'
 const ESTIMATED_CATALOG_ROW_HEIGHT = 72
 
 export const useVersionCatalog = (
@@ -53,7 +55,9 @@ export const useVersionCatalog = (
   const resources = useResourceAccess()
   const navigation = useNavigation()
   const uiLanguage = useLanguage()
-  const [grouping, setGrouping] = useAtom(bibleVersionGroupingAtom)
+  const { favoriteVersionIds } = useFavoriteBibleVersions()
+  const { expandedSections, toggleSection } = useExpandedBibleVersionSections()
+  const { hiddenSections, toggleHiddenSection, showAllSections } = useHiddenBibleVersionSections()
   const [query, setQuery] = React.useState('')
   const [storedAvailability, setAvailability] = useAtom(bibleVersionAvailabilityAtom)
   const downloadedVersionIds = new Set(
@@ -72,38 +76,11 @@ export const useVersionCatalog = (
     downloadedVersionIds.size === 0
       ? 'all'
       : storedAvailability
-  const [activeStyleInfo, setActiveStyleInfo] = React.useState<TranslationReadingProfile | null>(
-    null
-  )
   const [focusKey, setFocusKey] = React.useState(0)
-  const styleInfoRef = React.useRef<SheetRef>(null)
 
   const labels: VersionCatalogLabels = {
-    languages: {
-      fr: t('versionCatalog.language.fr'),
-      en: t('versionCatalog.language.en'),
-      he: t('versionCatalog.language.he'),
-      grc: t('versionCatalog.language.grc'),
-      'he-grc': t('versionCatalog.language.heGrc'),
-      la: t('versionCatalog.language.la'),
-      de: t('versionCatalog.language.de'),
-      es: t('versionCatalog.language.es'),
-      it: t('versionCatalog.language.it'),
-      nl: t('versionCatalog.language.nl'),
-      pt: t('versionCatalog.language.pt'),
-    },
-    profiles: {
-      'word-for-word': t('versionCatalog.style.wordForWord'),
-      balanced: t('versionCatalog.style.balanced'),
-      'thought-for-thought': t('versionCatalog.style.thoughtForThought'),
-      paraphrase: t('versionCatalog.style.paraphrase'),
-    },
-    other: t('versionCatalog.style.other'),
-  }
-  const groupingLabels: Record<BibleVersionGrouping, string> = {
-    alphabetical: t('versionCatalog.grouping.alphabetical'),
-    language: t('versionCatalog.grouping.language'),
-    style: t('versionCatalog.grouping.style'),
+    favorites: t('versionCatalog.favorites'),
+    section: key => getVersionLanguageLabel(t, key, uiLanguage),
   }
   const availabilityLabels: Record<BibleVersionAvailability, string> = {
     all: t('versionCatalog.availability.all'),
@@ -125,16 +102,29 @@ export const useVersionCatalog = (
   )
   const sections = getVersionCatalogSections({
     catalog: visibleCatalog,
-    grouping,
     query,
     uiLanguage,
     labels,
+    favoriteVersionIds,
+    expandedSections,
+    hiddenSections,
   })
-  const filterKey = `${grouping}:${availability}:${query.trim()}`
+  // Every language of the catalog, in the list's order, for the language filter
+  const languageSections = getVersionCatalogSections({
+    catalog: onlineCatalog,
+    query: '',
+    uiLanguage,
+    labels,
+    expandedSections: [],
+  })
+  const shownLanguageCount = languageSections.filter(
+    section => !hiddenSections.includes(section.key)
+  ).length
+  const filterKey = `${availability}:${query.trim()}`
   const reset = () => {
     setQuery('')
-    setGrouping('language')
     setAvailability('all')
+    showAllSections()
   }
 
   const resetSearch = () => setQuery('')
@@ -151,50 +141,25 @@ export const useVersionCatalog = (
     return () => unsubscribe()
   }, [navigation, resetSearchOnFocus])
 
-  const openStyleInfo = (
-    readingProfile: TranslationReadingProfile,
-    navigation?: PanelNavigation | null
-  ) => {
-    if (navigation?.openScreen) {
-      navigation.openScreen({
-        title: labels.profiles[readingProfile],
-        width: 380,
-        content: () => (
-          <Text className="p-3 text-[14px] leading-[22px]">
-            {t(STYLE_INFO_KEYS[readingProfile])}
-          </Text>
-        ),
-      })
-      return
-    }
-    setActiveStyleInfo(readingProfile)
-    styleInfoRef.current?.present()
-  }
-
   const headerProps = {
     onReset: reset,
     filters: [
       {
-        key: 'search',
-        icon: 'search' as const,
-        label: t('Rechercher'),
-        value: query.trim() || undefined,
-        active: Boolean(query.trim()),
+        key: 'languages',
+        icon: 'globe' as const,
+        label: t('versionCatalog.languages'),
+        value: t('versionCatalog.languagesCount', {
+          count: shownLanguageCount,
+          total: languageSections.length,
+        }),
+        active: shownLanguageCount < languageSections.length,
         onPress: () => {},
-        content: () => <PanelSearch value={query} onChange={setQuery} />,
-      },
-      {
-        key: 'grouping',
-        icon: 'list' as const,
-        label: t('versionCatalog.groupBy'),
-        value: groupingLabels[grouping],
-        active: grouping !== 'language',
-        onPress: () => {},
-        options: (['language', 'alphabetical', 'style'] as const).map(value => ({
-          key: value,
-          label: groupingLabels[value],
-          selected: grouping === value,
-          onSelect: () => setGrouping(value),
+        showCheckbox: true,
+        options: languageSections.map(section => ({
+          key: section.key,
+          label: section.title,
+          selected: !hiddenSections.includes(section.key),
+          onSelect: () => toggleHiddenSection(section.key),
         })),
       },
       ...(!supportsOfflineCopies
@@ -218,65 +183,149 @@ export const useVersionCatalog = (
     ],
   }
 
-  const modals = (
-    <>
-      <Sheet
-        ref={styleInfoRef}
-        header={
-          <SheetHeader
-            title={activeStyleInfo ? labels.profiles[activeStyleInfo] : undefined}
-            centerTitle
-          />
-        }
-      >
-        <SheetView className="pt-[8px] pb-[24px] px-[20px]">
-          {activeStyleInfo && (
-            <Text className="text-[16px] leading-[24px]">
-              {t(STYLE_INFO_KEYS[activeStyleInfo])}
-            </Text>
-          )}
-        </SheetView>
-      </Sheet>
-    </>
-  )
-
   return {
     focusKey,
     filterKey,
     availability,
-    grouping,
     headerProps,
-    modals,
-    openStyleInfo,
     query,
     resetSearch,
     sections,
     setQuery,
+    toggleSection,
   }
 }
 
 type VersionCatalogHeaderProps = ReturnType<typeof useVersionCatalog>['headerProps'] & {
   title: string
   hasBackButton?: boolean
+  query: string
+  onQueryChange: (query: string) => void
 }
 
+/** The title with the filters, and the search right under it. */
 export const VersionCatalogHeader = ({
   title,
   hasBackButton,
+  query,
+  onQueryChange,
   ...headerProps
-}: VersionCatalogHeaderProps) => (
-  <FiltersHeader title={title} hasBackButton={hasBackButton} {...headerProps} />
-)
+}: VersionCatalogHeaderProps) => {
+  const { t } = useTranslation()
+  return (
+    <FiltersHeader title={title} hasBackButton={hasBackButton} {...headerProps}>
+      <Box className="overflow-visible border-continuous px-[15px] pb-[5px]">
+        <SheetSearchInput
+          value={query}
+          onChangeText={onQueryChange}
+          onDelete={() => onQueryChange('')}
+          placeholder={t('Rechercher')}
+          returnKeyType="search"
+          // Version codes are not words: « blivre » became « J'ouvre »
+          autoCorrect={false}
+        />
+      </Box>
+    </FiltersHeader>
+  )
+}
+
+/** The title of the group of languages, above the first of their cards. */
+const LanguagesTitle = () => {
+  const { t } = useTranslation()
+  return (
+    <ListSectionTitle className="mx-[24px] mt-[22px] mb-[1px]">
+      {t('versionCatalog.languagesTitle')}
+    </ListSectionTitle>
+  )
+}
+
+/**
+ * The favourites take a title above their card; a language is the first row of its own card.
+ * Sticky, so it takes the canvas edge to edge to cover the cards scrolling under it.
+ */
+const VersionCatalogSectionHeader = ({
+  section,
+  onToggle,
+}: {
+  section: VersionCatalogSection
+  onToggle?: (key: string) => void
+}) => {
+  const { t } = useTranslation()
+  if (section.key === FAVORITE_VERSIONS_SECTION) {
+    return (
+      <Box className="overflow-hidden border-continuous flex-row items-center gap-[6px] px-[24px] pt-[14px] pb-[9px] bg-canvas">
+        <FavoriteStar size={14} />
+        <ListSectionTitle className="m-[0px]">{section.title}</ListSectionTitle>
+      </Box>
+    )
+  }
+
+  const count = t('versionCatalog.versionCount', { count: section.versionCount })
+  const toggle = section.collapsible && onToggle ? () => onToggle(section.key) : undefined
+
+  return (
+    <Box className="overflow-hidden border-continuous px-[20px] pt-[8px] bg-canvas">
+      <Box
+        className={twMerge(
+          'overflow-hidden border-continuous bg-surface rounded-t-[16px]',
+          section.collapsed && 'rounded-b-[16px]'
+        )}
+      >
+        <TouchableOpacity
+          accessibilityRole={toggle ? 'button' : 'header'}
+          accessibilityState={toggle ? { expanded: !section.collapsed } : undefined}
+          accessibilityLabel={`${section.title}, ${count}`}
+          disabled={!toggle}
+          onPress={toggle}
+        >
+          <Box className="overflow-hidden border-continuous min-h-[52px] px-[14px] py-[8px] flex-row items-center">
+            <Box className="overflow-hidden border-continuous mr-[12px]">
+              <LanguageFlag language={section.key} size={24} />
+            </Box>
+            <Text className="flex-[1] text-[16px]">{section.title}</Text>
+            {toggle && (
+              <FeatherIcon
+                name={section.collapsed ? 'chevron-down' : 'chevron-up'}
+                size={18}
+                color="tertiary"
+              />
+            )}
+          </Box>
+        </TouchableOpacity>
+        {!section.collapsed && <ListSeparator inset={0} overlay />}
+      </Box>
+    </Box>
+  )
+}
+
+/** One row as a slice of its section's card: the last rounds it, as does the first favourite. */
+const VersionCatalogRow = ({
+  section,
+  index,
+  children,
+}: React.PropsWithChildren<{ section: VersionCatalogSection; index: number }>) => {
+  const isFirst = index === 0 && section.key === FAVORITE_VERSIONS_SECTION
+  const isLast = index === section.data.length - 1
+  return (
+    <Box
+      className={twMerge(
+        'border-continuous overflow-hidden mx-[20px] bg-surface',
+        isFirst && 'rounded-t-[16px]',
+        isLast && 'rounded-b-[16px]'
+      )}
+    >
+      {/* The hairline under the last row goes past the card, which clips it */}
+      <Box style={isLast ? { marginBottom: -StyleSheet.hairlineWidth } : undefined}>{children}</Box>
+    </Box>
+  )
+}
 
 type VersionCatalogListProps = {
   sections: VersionCatalogSection[]
-  grouping: BibleVersionGrouping
   query: string
   renderItem: SectionListRenderItem<VersionCatalogItem, VersionCatalogSection>
-  openStyleInfo: (
-    readingProfile: TranslationReadingProfile,
-    navigation?: PanelNavigation | null
-  ) => void
+  /** Folds or unfolds a section. */
+  onToggleSection?: (key: string) => void
   bottomInset?: number
   revealVersionId?: string
   revealKey?: number
@@ -315,6 +364,7 @@ const scheduleCatalogVersionReveal = (
   list: SectionList<VersionCatalogItem, VersionCatalogSection> | null,
   sections: VersionCatalogSection[],
   versionId: string,
+  isCurrent: () => boolean,
   onRevealed: () => void
 ) => {
   const estimatedOffset = getEstimatedCatalogOffset(sections, versionId)
@@ -326,6 +376,8 @@ const scheduleCatalogVersionReveal = (
   })
 
   return requestAnimationFrame(() => {
+    // A search typed meanwhile: the location is for rows the list no longer has
+    if (!isCurrent()) return
     if (scrollToCatalogVersion(list, sections, versionId)) {
       onRevealed()
     }
@@ -334,10 +386,9 @@ const scheduleCatalogVersionReveal = (
 
 export const VersionCatalogList = ({
   sections,
-  grouping,
   query,
   renderItem,
-  openStyleInfo,
+  onToggleSection,
   bottomInset = 0,
   revealVersionId,
   revealKey = 0,
@@ -346,6 +397,7 @@ export const VersionCatalogList = ({
 }: VersionCatalogListProps) => {
   const panelNavigation = React.useContext(PanelNavigationContext)
   const { height: windowHeight } = useWindowDimensions()
+  const theme = useTheme()
   const isWebPanel = Platform.OS === 'web' && Boolean(panelNavigation)
   // On the web every row is rendered: rows differ in height (a description, an interlinear
   // button), so a windowed list placed them by guess and left blanks under a fast scroll.
@@ -355,6 +407,10 @@ export const VersionCatalogList = ({
   const listRef = React.useRef<SectionList<VersionCatalogItem, VersionCatalogSection>>(null)
   const scrollableRef = useSheetScrollableRef(listRef)
   const listHeightRef = React.useRef(0)
+  const sectionsRef = React.useRef(sections)
+  React.useLayoutEffect(() => {
+    sectionsRef.current = sections
+  }, [sections])
   const previousScrollToTopKeyRef = React.useRef(scrollToTopKey)
   const revealRequestKey = `${revealKey}:${revealVersionId ?? ''}`
   // The last request revealed: a ref, so that revealing does not render every row again
@@ -387,28 +443,52 @@ export const VersionCatalogList = ({
     )
       return
 
-    const frame = scheduleCatalogVersionReveal(listRef.current, sections, revealVersionId, () => {
-      revealedRequestKeyRef.current = revealRequestKey
-    })
+    const frame = scheduleCatalogVersionReveal(
+      listRef.current,
+      sections,
+      revealVersionId,
+      () => sectionsRef.current === sections,
+      () => {
+        revealedRequestKeyRef.current = revealRequestKey
+      }
+    )
 
     return () => {
       if (frame !== null) cancelAnimationFrame(frame)
     }
   }, [revealRequestKey, revealRetry, revealVersionId, sections])
 
+  // The reader who opens a language starts at its top, not at the version they read
+  const toggleSection = (key: string) => {
+    markRevealed()
+    onToggleSection?.(key)
+  }
+
   function revealSelectedVersion() {
     if (!isRevealPending() || !revealVersionId || listHeightRef.current <= 0) return
 
-    scheduleCatalogVersionReveal(listRef.current, sections, revealVersionId, markRevealed)
+    scheduleCatalogVersionReveal(
+      listRef.current,
+      sections,
+      revealVersionId,
+      () => sectionsRef.current === sections,
+      markRevealed
+    )
   }
 
   return (
     <SectionList<VersionCatalogItem, VersionCatalogSection>
+      // Without a sticky header (no result), the scroll view stops following its offset: a new one,
+      // or the headers come back where the list was scrolled before
+      key={sections.length ? 'sections' : 'empty'}
       ref={scrollableRef}
-      style={isWebPanel ? { maxHeight: Math.min(420, windowHeight * 0.65) } : undefined}
+      style={{
+        backgroundColor: theme.colors.canvas,
+        ...(isWebPanel ? { maxHeight: Math.min(420, windowHeight * 0.65) } : {}),
+      }}
       contentContainerStyle={{
         paddingTop: 0,
-        paddingBottom: bottomInset,
+        paddingBottom: bottomInset + 8,
         flexGrow: sections.length ? undefined : 1,
       }}
       stickySectionHeadersEnabled
@@ -439,29 +519,21 @@ export const VersionCatalogList = ({
         })
       }}
       ListHeaderComponent={listHeaderComponent}
-      renderSectionHeader={({ section }) => {
-        if (grouping === 'alphabetical') return null
-        return (
-          // Sticky, so it takes the sheet's own ground to cover the rows scrolling under it.
-          <Box className="overflow-hidden border-continuous min-h-[40px] pl-[20px] pr-[8px] pt-[10px] flex-row items-center bg-reverse">
-            <Text className="flex-[1] text-[13px] text-grey" accessibilityRole="header">
-              {section.title}
-            </Text>
-            {grouping === 'style' && section.readingProfile && (
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={t('versionCatalog.styleInfo', { style: section.title })}
-                hitSlop={12}
-                style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
-                onPress={() => openStyleInfo(section.readingProfile!, panelNavigation)}
-              >
-                <FeatherIcon name="info" size={16} color="tertiary" />
-              </TouchableOpacity>
-            )}
-          </Box>
-        )
-      }}
-      renderItem={renderItem}
+      renderSectionHeader={({ section }) => (
+        <VersionCatalogSectionHeader
+          section={section}
+          onToggle={onToggleSection && toggleSection}
+        />
+      )}
+      // Under the favourites rather than in a header, where it would stick with a language
+      renderSectionFooter={({ section }) =>
+        section.key === FAVORITE_VERSIONS_SECTION && sections.length > 1 ? <LanguagesTitle /> : null
+      }
+      renderItem={info => (
+        <VersionCatalogRow section={info.section} index={info.index}>
+          {renderItem(info)}
+        </VersionCatalogRow>
+      )}
       ListEmptyComponent={
         <Box className="overflow-hidden border-continuous flex-[1] items-center justify-center px-[32px]">
           <FeatherIcon name="search" size={28} color="tertiary" />

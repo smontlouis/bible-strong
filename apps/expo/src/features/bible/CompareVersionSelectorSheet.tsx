@@ -53,7 +53,6 @@ const CompareVersionSelectorSheet = ({
               buttonOnly
               title={t('Sélectionner les versions')}
               {...versionCatalog.headerProps}
-              filters={versionCatalog.headerProps.filters.filter(filter => filter.key !== 'search')}
             />
           </HeaderAction>
           <HeaderContent>
@@ -70,14 +69,13 @@ const CompareVersionSelectorSheet = ({
             buttonOnly
             title={t('Sélectionner les versions')}
             {...versionCatalog.headerProps}
-            filters={versionCatalog.headerProps.filters.filter(filter => filter.key !== 'search')}
           />
         }
         panelHeaderContent={
           <PanelSearch value={versionCatalog.query} onChange={versionCatalog.setQuery} />
         }
         snapPoints={[1]}
-        backgroundColor={theme.colors.reverse}
+        backgroundColor={theme.colors.canvas}
         scrollableOptions={{ scrollingExpandsSheet: false }}
         onPresentStart={() => {
           versionCatalog.resetSearch()
@@ -87,14 +85,15 @@ const CompareVersionSelectorSheet = ({
           <VersionCatalogHeader
             title={t('Sélectionner les versions')}
             {...versionCatalog.headerProps}
+            query={versionCatalog.query}
+            onQueryChange={versionCatalog.setQuery}
           />
         }
       >
         <VersionCatalogList
           sections={versionCatalog.sections}
-          grouping={versionCatalog.grouping}
           query={versionCatalog.query}
-          openStyleInfo={versionCatalog.openStyleInfo}
+          onToggleSection={versionCatalog.toggleSection}
           bottomInset={insets.bottom}
           scrollToTopKey={`${scrollToTopKey}:${versionCatalog.filterKey}`}
           renderItem={({ item }) => (
@@ -111,7 +110,6 @@ const CompareVersionSelectorSheet = ({
           )}
         />
       </Container>
-      {versionCatalog.modals}
       <BibleOfflineDetailsSheet
         sheetRef={offlineDetails.sheetRef}
         version={offlineDetails.version}

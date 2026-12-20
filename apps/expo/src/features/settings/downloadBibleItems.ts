@@ -1,3 +1,5 @@
+import { TESTAMENT_LABEL_KEYS } from '~helpers/bibleBookCatalog'
+import { getVersionCreditLine } from '~helpers/bibleVersionRights'
 import type { Version } from '~helpers/bibleVersions'
 import type { ResourceLanguage } from '~helpers/databaseTypes'
 import { createOfflineCopyId } from '~helpers/offlineCopy'
@@ -33,14 +35,17 @@ export function buildBibleItems(
 ): UnifiedDownloadItem[] {
   return versionList.flatMap(version => {
     const displayName = appLang === 'en' && version.name_en ? version.name_en : version.name
+    const creditLine = getVersionCreditLine(version, t)
     const base: UnifiedDownloadItem = {
       id: createOfflineCopyId({ kind: 'bible', versionId: version.id }),
       name: `${version.id}  ${displayName}`,
-      subtitle: version.c,
+      subtitle: [version.testament && t(TESTAMENT_LABEL_KEYS[version.testament]), creditLine]
+        .filter(Boolean)
+        .join(' · '),
       estimatedSize: createBibleDownloadItem(version.id).estimatedSize,
       lang: version.type === 'en' ? 'en' : version.type === 'other' ? 'other' : 'fr',
       searchText:
-        `${version.id} ${version.name} ${version.name_en || ''} ${version.c || ''}`.toLowerCase(),
+        `${version.id} ${version.name} ${version.name_en || ''} ${creditLine}`.toLowerCase(),
     }
 
     if (version.id === 'BHG') {

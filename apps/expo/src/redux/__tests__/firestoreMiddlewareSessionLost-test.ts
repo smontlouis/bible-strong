@@ -12,7 +12,12 @@ import { recordAccountMigrationPreferredDocuments } from '../../migrations/accou
 import firestoreMiddleware from '../firestoreMiddleware'
 import userReducer, { receiveSubcollectionUpdates, type UserState } from '../modules/user'
 import { addHighlightAction } from '../modules/user/highlights'
-import { setSettingsAlignContent } from '../modules/user/settings'
+import {
+  setExpandedBibleVersionSections,
+  setHiddenBibleVersionSections,
+  setFavoriteBibleVersions,
+  setSettingsAlignContent,
+} from '../modules/user/settings'
 import { deleteStudy, updateStudy } from '../modules/user/studies'
 
 jest.mock('react-native', () => ({
@@ -112,6 +117,29 @@ describe('firestoreMiddleware while Firebase does not hold the account', () => {
 
   afterEach(() => {
     jest.restoreAllMocks()
+  })
+
+  it('sends the whole list of my versions and of unfolded sections, so a removal reaches the account', async () => {
+    await run(setFavoriteBibleVersions(['LSG', 'BHG', 'KJV']))
+    await run(setFavoriteBibleVersions(['LSG', 'KJV']))
+    await run(setExpandedBibleVersionSections([]))
+    await run(setHiddenBibleVersionSections(['pt', 'it']))
+    await run(setHiddenBibleVersionSections(['it']))
+
+    // The outbox folds writes to one document together: the last full lists win
+    expect(firestoreSyncOutbox.getPending('user-1').map(entry => entry.intent)).toEqual([
+      expect.objectContaining({
+        data: {
+          bible: {
+            settings: {
+              favoriteBibleVersions: ['LSG', 'KJV'],
+              expandedBibleVersionSections: [],
+              hiddenBibleVersionSections: ['it'],
+            },
+          },
+        },
+      }),
+    ])
   })
 
   it('queues every edit under the account the store shows, and writes nothing', async () => {

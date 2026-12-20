@@ -15,6 +15,7 @@ import { FeatherIcon } from '~common/ui/Icon'
 import Progress from '~common/ui/Progress'
 import Text from '~common/ui/Text'
 import { getBooksForCanon } from '~helpers/bibleBookCatalog'
+import { getVersionCreditLine } from '~helpers/bibleVersionRights'
 import type { Version } from '~helpers/bibleVersions'
 import {
   createBibleDownloadItem,
@@ -41,6 +42,8 @@ import { useStrongIndexLexiconModuleId } from '~features/resources/useStrongInde
 import useConnection from '~helpers/useConnection'
 import { getLanguage } from '~i18n'
 import { BibleCover } from '../BibleCover'
+import { VersionFavoriteButton, VersionReadingStyle, VersionRightsDetails } from '../VersionDetails'
+import { VersionTagLine } from '../VersionTags'
 const megabyteFormatters = new Map<string, Intl.NumberFormat>()
 
 const formatMegabyteValue = (bytes: number, language: string) => {
@@ -141,6 +144,7 @@ const BibleOfflineDetailsSheet = ({ sheetRef, version }: Props) => {
     (!hasInterlinearIndex || interlinearResourceState !== undefined)
   const languageKey = version.language === 'he-grc' ? 'heGrc' : version.language
   const languageLabel = t(`versionCatalog.language.${languageKey}`)
+  const creditLine = getVersionCreditLine(version, t)
   const bookCount = getBooksForCanon(version.canonId ?? 'protestant-66').length
   const formatSize = (bytes: number) =>
     t('downloads.size.mb', {
@@ -235,27 +239,24 @@ const BibleOfflineDetailsSheet = ({ sheetRef, version }: Props) => {
       <SheetScrollView
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 22, paddingBottom: 32 }}
       >
-        <Box className="overflow-hidden border-continuous flex-row items-center gap-[16px]">
+        <Box className="overflow-visible border-continuous flex-row items-center gap-[16px]">
           <BibleCover version={version.id} size="small" />
-          <Box className="overflow-hidden border-continuous flex-[1] gap-[6px]">
-            <Box className="overflow-hidden border-continuous flex-row items-center">
+          <Box className="overflow-visible border-continuous flex-[1] gap-[6px]">
+            <Box className="overflow-visible border-continuous flex-row items-center">
               <Text className="flex-[1] text-[22px] font-semibold" numberOfLines={2}>
                 {version.displayName || version.name}
               </Text>
-              {indexMark && (
-                <Text
-                  className="ml-[8px] text-[22px] font-semibold"
-                  style={{ fontFamily: serifFontFamily }}
-                >
-                  {indexMark}
-                </Text>
-              )}
+              {/* The star's touch area goes past the line, without making it taller */}
+              <Box className="overflow-visible border-continuous my-[-10px] mr-[-11px]">
+                <VersionFavoriteButton versionId={version.id} />
+              </Box>
             </Box>
-            {!!version.c && (
-              <Text className="text-grey text-[13px]" numberOfLines={2}>
-                {version.c}
-              </Text>
-            )}
+            <VersionTagLine
+              version={version}
+              strong={Boolean(strongVersionId)}
+              interlinear={hasInterlinearIndex}
+            />
+            {!!creditLine && <Text className="text-grey text-[13px]">{creditLine}</Text>}
           </Box>
         </Box>
 
@@ -289,6 +290,8 @@ const BibleOfflineDetailsSheet = ({ sheetRef, version }: Props) => {
             </Text>
           </Box>
         </Box>
+
+        <VersionReadingStyle version={version} className="mt-[20px]" />
 
         {activeQueue && (
           <SheetWell className="mt-[20px] p-[14px]">
@@ -343,7 +346,7 @@ const BibleOfflineDetailsSheet = ({ sheetRef, version }: Props) => {
               <SheetWell className="flex-row items-center p-[14px]">
                 <IconTile tint="primary">
                   <Text
-                    className="text-[17px] font-semibold"
+                    className="text-[17px] font-semibold text-tertiary"
                     style={{ fontFamily: serifFontFamily }}
                   >
                     {indexMark}
@@ -417,6 +420,8 @@ const BibleOfflineDetailsSheet = ({ sheetRef, version }: Props) => {
             </Box>
           </Box>
         )}
+
+        <VersionRightsDetails version={version} className="mt-[20px]" />
       </SheetScrollView>
     </Sheet>
   )
