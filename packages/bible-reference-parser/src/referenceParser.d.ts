@@ -1,4 +1,4 @@
-export type BibleReferenceParserLanguage = 'fr' | 'en'
+export type BibleReferenceParserLanguage = 'fr' | 'en' | 'es' | 'pt' | 'de' | 'it' | 'nl'
 
 export interface BibleReferenceMatch {
   osis: string

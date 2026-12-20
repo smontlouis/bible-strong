@@ -97,9 +97,10 @@ const VerseCard = ({
   const { colorScheme } = useCurrentThemeSelector()
   const { i18n, t } = useTranslation()
   const s = metrics.s
-  const isEnglish = i18n.language.startsWith('en')
-  const verseFontSize = s(isEnglish ? 20 : 23)
-  const verseLineHeight = s(isEnglish ? 29 : 34)
+  // The French verse is the shortest: every other language gets the smaller size.
+  const isFrench = i18n.language.startsWith('fr')
+  const verseFontSize = s(isFrench ? 23 : 20)
+  const verseLineHeight = s(isFrench ? 34 : 29)
   const highlightBackgroundColor = highlightOverrideColor ?? theme.colors[highlightColor]
   const highlightTextColor = getContrastTextColor(
     Color(highlightBackgroundColor).hex(),

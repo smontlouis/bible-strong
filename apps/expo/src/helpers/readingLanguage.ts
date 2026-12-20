@@ -1,17 +1,18 @@
 import type { Book } from '~assets/bible_versions/books-desc'
 import { versions } from '~helpers/bibleVersions'
 import i18n, { getLanguage } from '~i18n'
+import { isActiveLanguage, type ActiveLanguage } from '~helpers/languageUtils'
 
-export type ReadingLanguage = 'fr' | 'en'
+export type ReadingLanguage = ActiveLanguage
 
 /**
- * The language of a reading's frame: the book's name, "Chapter", "Psalm". A French or English
- * version brings its own; any other one (Hebrew, Greek, Latin) keeps the app's, so that the
+ * The language of a reading's frame: the book's name, "Chapter", "Psalm". A version in an interface
+ * language (French, English, Spanish…) brings its own; any other one (Hebrew, Greek, Latin) keeps the app's, so that the
  * frame of a text one studies stays readable.
  */
 export const getReadingLanguage = (versionId?: string): ReadingLanguage => {
   const language = versionId ? versions[versionId]?.language : undefined
-  if (language === 'fr' || language === 'en') return language
+  if (language && isActiveLanguage(language)) return language
   return getLanguage()
 }
 

@@ -3,23 +3,58 @@ import { initReactI18next } from 'react-i18next'
 import 'react-native-url-polyfill/auto'
 
 import type { ActiveLanguage } from '~helpers/languageUtils'
-import { DEFAULT_LANGUAGE, isActiveLanguage } from '~helpers/languageUtils'
+import {
+  DEFAULT_LANGUAGE,
+  getResourceLanguageForAppLanguage,
+  isActiveLanguage,
+} from '~helpers/languageUtils'
 import { isPlaygroundEnabled } from '~helpers/runtimeConfig'
 import { storage } from '~helpers/storage'
 
-const enTranslation = require('./locales/en/translation.json')
-const enBooksTranslation = require('./locales/en/translation_book.json')
-const frTranslation = require('./locales/fr/translation.json')
-const frBooksTranslation = require('./locales/fr/translation_book.json')
-
 const resources = {
   en: {
-    translation: { ...enTranslation, ...enBooksTranslation },
+    translation: {
+      ...require('./locales/en/translation.json'),
+      ...require('./locales/en/translation_book.json'),
+    },
   },
   fr: {
-    translation: { ...frTranslation, ...frBooksTranslation },
+    translation: {
+      ...require('./locales/fr/translation.json'),
+      ...require('./locales/fr/translation_book.json'),
+    },
   },
-}
+  es: {
+    translation: {
+      ...require('./locales/es/translation.json'),
+      ...require('./locales/es/translation_book.json'),
+    },
+  },
+  pt: {
+    translation: {
+      ...require('./locales/pt/translation.json'),
+      ...require('./locales/pt/translation_book.json'),
+    },
+  },
+  de: {
+    translation: {
+      ...require('./locales/de/translation.json'),
+      ...require('./locales/de/translation_book.json'),
+    },
+  },
+  it: {
+    translation: {
+      ...require('./locales/it/translation.json'),
+      ...require('./locales/it/translation_book.json'),
+    },
+  },
+  nl: {
+    translation: {
+      ...require('./locales/nl/translation.json'),
+      ...require('./locales/nl/translation_book.json'),
+    },
+  },
+} satisfies Record<ActiveLanguage, { translation: Record<string, string> }>
 
 const getDeviceLanguage = (): ActiveLanguage => {
   const locale = Intl.DateTimeFormat().resolvedOptions().locale
@@ -93,3 +128,9 @@ export const getLanguage = (): ActiveLanguage => {
 }
 
 export default i18n
+
+/**
+ * The language that study resources (lexicons, dictionaries, commentaries…) default to for the
+ * current interface language: French for French, English for every other language.
+ */
+export const getAppResourceLanguage = () => getResourceLanguageForAppLanguage(getLanguage())

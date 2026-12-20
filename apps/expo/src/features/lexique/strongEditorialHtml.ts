@@ -65,7 +65,7 @@ const referencesOverlap = (first: InlineBibleReference, second: InlineBibleRefer
   first.start < second.end && second.start < first.end
 
 const parseStrongEditorialBibleReferences = (text: string): InlineBibleReference[] => {
-  const preferredLanguage: BcvLanguage = getLanguage() === 'en' ? 'en' : 'fr'
+  const preferredLanguage: BcvLanguage = getLanguage() === 'fr' ? 'fr' : 'en'
   const alternateLanguage: BcvLanguage = preferredLanguage === 'fr' ? 'en' : 'fr'
   const references: InlineBibleReference[] = []
   const candidates = [

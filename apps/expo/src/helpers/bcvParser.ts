@@ -4,6 +4,7 @@ import {
 } from '@bible-strong/bible-reference-parser/reference-parser'
 
 import { getLanguage } from '../../i18n'
+import type { ActiveLanguage } from './languageUtils'
 import {
   osisToBibleReferenceTarget,
   parseOsisRef,
@@ -12,7 +13,7 @@ import {
 
 export { osisToBibleReferenceTarget, type BibleReferenceTarget }
 
-export type BcvLanguage = 'fr' | 'en'
+export type BcvLanguage = ActiveLanguage
 
 interface OsisAndIndices {
   osis: string
@@ -27,12 +28,19 @@ export interface InlineBibleReference {
   target: BibleReferenceTarget
 }
 
-const bcvByLanguage: Record<BcvLanguage, BibleReferenceParser> = {
-  fr: createBibleReferenceParser('fr'),
-  en: createBibleReferenceParser('en'),
-}
+// Built on first use: most readers only ever parse in their own language.
+const bcvByLanguage: Partial<Record<BcvLanguage, BibleReferenceParser>> = {}
 
-const getBcvParser = (parserLanguage: BcvLanguage = getLanguage()) => bcvByLanguage[parserLanguage]
+const getBcvParser = (parserLanguage: BcvLanguage = getLanguage()) =>
+  (bcvByLanguage[parserLanguage] ??= createBibleReferenceParser(parserLanguage))
+
+/**
+ * The languages to try for a reference whose language is unknown, the app's first: French and
+ * English read each other's (the resources and Strobi write in both), other languages fall back
+ * to English.
+ */
+export const getReferenceLanguagesToTry = (current: BcvLanguage): BcvLanguage[] =>
+  current === 'fr' ? ['fr', 'en'] : current === 'en' ? ['en', 'fr'] : [current, 'en']
 
 const mergeSameChapterSequence = (
   text: string,
@@ -102,13 +110,14 @@ export const parseInlineBibleReferences = (
 }
 
 /**
- * References written in either supported language, the current one winning where both match.
+ * References written in the app's language or the usual other one, the current one winning
+ * where both match.
  * The study assistant answers in the language of the question, not always in the app's.
  */
 export const parseInlineBibleReferencesInAnyLanguage = (text: string): InlineBibleReference[] => {
   const current: BcvLanguage = getLanguage()
   const references: InlineBibleReference[] = []
-  for (const language of [current, current === 'fr' ? 'en' : 'fr'] as const)
+  for (const language of getReferenceLanguagesToTry(current))
     for (const reference of parseInlineBibleReferences(text, language))
       if (references.every(other => reference.end <= other.start || reference.start >= other.end))
         references.push(reference)

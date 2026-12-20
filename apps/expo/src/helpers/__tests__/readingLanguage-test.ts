@@ -52,6 +52,13 @@ describe('reading language', () => {
     }
   )
 
+  it('follows a version in one of the other interface languages', () => {
+    expect(getReadingLanguage('RV1909')).toBe('es')
+    expect(getReadingLanguage('LUTH1912')).toBe('de')
+    mockAppLanguage = 'en'
+    expect(getReadingLanguage('SV1917')).toBe('nl')
+  })
+
   it('keeps the app language for an unknown version', () => {
     mockAppLanguage = 'en'
     expect(getReadingLanguage('UNKNOWN')).toBe('en')

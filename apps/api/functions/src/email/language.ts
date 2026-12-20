@@ -15,7 +15,9 @@ type UserDoc = { language?: unknown; bible?: { settings?: { defaultBibleVersion?
 export const languageFromAttribute = (value: unknown): MailLanguage | null => {
   if (typeof value !== 'string') return null
   const code = value.toLowerCase().slice(0, 2)
-  return code === 'fr' ? 'fr' : code === 'en' ? 'en' : null
+  // Mails are written in French and English: any other interface language (es, pt, de…) reads
+  // the English ones, like its study resources.
+  return code === 'fr' ? 'fr' : /^[a-z]{2}$/.test(code) ? 'en' : null
 }
 
 /** French or English from the versions a reader reads, or null when they say nothing. */

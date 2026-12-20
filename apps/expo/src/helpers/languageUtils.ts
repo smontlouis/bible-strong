@@ -8,18 +8,19 @@
 import { fr, enGB, enUS, es, de, pt, it, nl } from 'date-fns/locale'
 import type { Locale } from 'date-fns'
 
-// Common Bible version codes used as defaults
+import type { ResourceLanguage } from '@bible-strong/resource-domain/interlinear-bible'
+
+// Bible versions used as defaults, one per interface language
 // Full VersionCode type is defined in src/state/tabs.ts
-type DefaultVersionCode = 'LSG' | 'KJV'
+type DefaultVersionCode = 'LSG' | 'KJV' | 'RV1909' | 'BLIVRE' | 'LUTH1912' | 'RIV1927' | 'SV1917'
 
 // Supported languages in the app
 // Add new languages here when expanding language support
 export const SUPPORTED_LANGUAGES = ['fr', 'en', 'es', 'de', 'pt', 'it', 'nl'] as const
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
 
-// Currently active languages (languages with full translation support)
-// Languages here have translation files in i18n/locales/
-export const ACTIVE_LANGUAGES = ['fr', 'en'] as const
+// Interface languages (languages with translation files in i18n/locales/)
+export const ACTIVE_LANGUAGES = ['fr', 'en', 'es', 'pt', 'de', 'it', 'nl'] as const
 export type ActiveLanguage = (typeof ACTIVE_LANGUAGES)[number]
 
 // Type guard to check if a language is supported
@@ -40,7 +41,19 @@ export const DEFAULT_LANGUAGE: ActiveLanguage = 'en'
 export const DEFAULT_BIBLE_VERSIONS: Record<ActiveLanguage, DefaultVersionCode> = {
   fr: 'LSG',
   en: 'KJV',
+  es: 'RV1909',
+  pt: 'BLIVRE',
+  de: 'LUTH1912',
+  it: 'RIV1927',
+  nl: 'SV1917',
 }
+
+/**
+ * Study resources (lexicons, dictionaries, commentaries, Nave, timeline…) exist in French and
+ * English only. A French interface reads them in French; every other one reads them in English.
+ */
+export const getResourceLanguageForAppLanguage = (lang: string): ResourceLanguage =>
+  lang === 'fr' ? 'fr' : 'en'
 
 /**
  * Get the default Bible version for a language
@@ -164,11 +177,11 @@ export function getLegacyLocalizedField<T>(
  * Language display names in their own language
  */
 export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
-  fr: 'Francais',
+  fr: 'Français',
   en: 'English',
-  es: 'Espanol',
+  es: 'Español',
   de: 'Deutsch',
-  pt: 'Portugues',
+  pt: 'Português',
   it: 'Italiano',
   nl: 'Nederlands',
 }

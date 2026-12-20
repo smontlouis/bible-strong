@@ -15,7 +15,7 @@ import AlphabetList from '~common/AlphabetList'
 import NaveItem, { NAVE_ITEM_HEIGHT } from './NaveItem'
 import { useSearchValue, useInfiniteResultsByLetterOrSearch } from '../lexique/useUtilities'
 import { useTranslation } from 'react-i18next'
-import { getLanguage } from '~i18n'
+import { getAppResourceLanguage } from '~i18n'
 import { NaveTab } from '../../state/tabs'
 import { PrimitiveAtom } from 'jotai/vanilla'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
@@ -81,7 +81,7 @@ const NaveListScreen = ({
   const canGoBackInStack = useCanGoBackInStack()
   const showBackButton = isFormSheet ? canGoBackInStack : hasBackButton
   const [naveResourceLanguage, setNaveResourceLanguage] = useResourceLanguage('NAVE')
-  const appLanguage = getLanguage()
+  const appLanguage = getAppResourceLanguage()
   const [letter, setLetter] = useState('a')
   const { searchValue, debouncedSearchValue, setSearchValue } = useSearchValue()
   const availabilityQuery = useQuery({

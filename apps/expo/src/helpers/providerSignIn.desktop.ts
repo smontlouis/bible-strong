@@ -38,7 +38,7 @@ export const signInWithProvider = async (
   page.searchParams.set('provider', provider.providerId)
   page.searchParams.set('port', String(port))
   page.searchParams.set('state', state)
-  page.searchParams.set('lang', i18n.language === 'en' ? 'en' : 'fr')
+  page.searchParams.set('lang', i18n.language === 'fr' ? 'fr' : 'en')
   await openUrl(page.toString())
 
   const waiting = toast(i18n.t('desktop.signIn.continueInBrowser'), {

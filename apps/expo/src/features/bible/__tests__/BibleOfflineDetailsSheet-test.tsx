@@ -153,7 +153,7 @@ jest.mock('~helpers/mobileResourceCatalog', () => ({
 }))
 jest.mock('~helpers/useConnection', () => ({ __esModule: true, default: () => true }))
 jest.mock('~helpers/useDownloadQueue', () => ({ useDownloadItemStatus: () => undefined }))
-jest.mock('~i18n', () => ({ getLanguage: () => 'fr' }))
+jest.mock('~i18n', () => ({ getLanguage: () => 'fr', getAppResourceLanguage: () => 'fr' }))
 jest.mock('~state/app', () => ({
   bibleDataRefreshSignalAtom: Symbol('bibleDataRefreshSignalAtom'),
 }))

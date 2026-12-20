@@ -65,8 +65,16 @@ Use component state for truly local ephemeral state.
 ## i18n
 
 - User-facing strings should go through `react-i18next`.
-- Translation files live in `i18n/locales/fr/translation.json` and `i18n/locales/en/translation.json`.
-- Run `yarn i18n` when adding/extracting translatable strings.
+- The interface exists in French, English, Spanish, Portuguese (Brazilian), German, Italian and Dutch:
+  `apps/expo/i18n/locales/<lang>/translation.json` and `translation_book.json`. French is the original
+  (keys are often the French text); a missing key falls back to English.
+- A new key goes into all seven files, by hand (`yarn i18n` reorders whole files). `i18n/__tests__/locales-test.ts`
+  fails when a language lacks a French or English key or loses a placeholder (`{{count}}`, `<1>`…).
+  See [i18n-translations.md](i18n-translations.md) for how the other languages are translated.
+- Study resources (lexicons, dictionaries, commentaries, Nave, timeline) exist in French and English only:
+  code that picks a resource language from the interface language goes through
+  `getResourceLanguageForAppLanguage` / `useAppResourceLanguage` / `getAppResourceLanguage` (French
+  for French, English otherwise), never `getLanguage()` directly.
 - In French UI copy, use "étiquette(s)" rather than "tag(s)". Keep `tag` for code identifiers and technical docs.
 
 ## Menus

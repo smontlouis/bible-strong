@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next'
 import useConnection from '~helpers/useConnection'
 import Box, { AnimatedBox, FadingBox, HStack } from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import type { ResourceLanguage } from '~helpers/databaseTypes'
+import type { ActiveLanguage } from '~helpers/languageUtils'
 import { OFFLINE_SETUP_MOTION } from '../offlineSetupMotion'
 import type { OfflineSetupPalette } from '../offlineSetupPalette'
 import {
@@ -40,7 +40,7 @@ type OfflineSetupReviewSheetProps = {
   bottomInset: number
   downloading: boolean
   folderContext?: OfflineSetupReviewFolderContext
-  lang: ResourceLanguage
+  lang: ActiveLanguage
   overviewPalette: OfflineSetupPalette
   reduceMotion: boolean
   safeAreaTop: number

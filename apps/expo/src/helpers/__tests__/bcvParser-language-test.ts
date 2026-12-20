@@ -10,7 +10,7 @@ import {
   isExactBibleReferenceInput,
 } from '../bcvParser'
 
-let mockLanguage: 'fr' | 'en' = 'fr'
+let mockLanguage: 'fr' | 'en' | 'es' | 'de' = 'fr'
 jest.mock('../../../i18n', () => ({
   __esModule: true,
   getLanguage: () => mockLanguage,
@@ -105,6 +105,31 @@ describe('reference parsing follows the current language without reloading modul
   it('rejects invalid and unsupported references without throwing', () => {
     expect(parseBibleReferenceInput('Jean 999:999', 'fr').isExact).toBe(false)
     expect(parseBibleReferenceSegments('inconnu', 'fr')).toEqual([])
+  })
+})
+
+describe('references in the other interface languages', () => {
+  it('reads Spanish book names in a Spanish app', () => {
+    mockLanguage = 'es'
+    expect(parseBibleReferenceSegments('Juan 3:16')).toEqual([
+      { book: 43, chapter: 3, startVerse: 16, endVerse: 16, isWholeChapter: false },
+    ])
+  })
+
+  it('reads German references with a comma between chapter and verse', () => {
+    mockLanguage = 'de'
+    expect(parseBibleReferenceSegments('Johannes 3,16')).toEqual([
+      { book: 43, chapter: 3, startVerse: 16, endVerse: 16, isWholeChapter: false },
+    ])
+  })
+
+  it('also finds English references in a Spanish app', () => {
+    mockLanguage = 'es'
+    expect(
+      parseInlineBibleReferencesInAnyLanguage('Lee Juan 3:16 y Romans 8:28').map(
+        reference => reference.target.book
+      )
+    ).toEqual([43, 45])
   })
 })
 

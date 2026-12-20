@@ -40,7 +40,7 @@ import { bibleDataRefreshSignalAtom } from '~state/app'
 import { useOfflineResourceState } from '~features/resources/useOfflineResourceRegistry'
 import { useStrongIndexLexiconModuleId } from '~features/resources/useStrongIndexLexicon'
 import useConnection from '~helpers/useConnection'
-import { getLanguage } from '~i18n'
+import { getAppResourceLanguage } from '~i18n'
 import { BibleCover } from '../BibleCover'
 import { VersionFavoriteButton, VersionReadingStyle, VersionRightsDetails } from '../VersionDetails'
 import { VersionTagLine } from '../VersionTags'
@@ -75,7 +75,7 @@ const BibleOfflineDetailsSheet = ({ sheetRef, version }: Props) => {
   const strongId = strongVersionId
     ? createOfflineCopyId({ kind: 'strong-bible-index', versionId: strongVersionId })
     : undefined
-  const interlinearLocale = getLanguage()
+  const interlinearLocale = getAppResourceLanguage()
   const hasInterlinearIndex = Boolean(versionId && isInterlinearCapableBibleVersion(versionId))
   const interlinearId = hasInterlinearIndex
     ? createOfflineCopyId({

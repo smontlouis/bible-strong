@@ -124,7 +124,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
       ITSAppUsesNonExemptEncryption: false,
       CFBundleAllowMixedLocalizations: true,
-      CFBundleLocalizations: ['en', 'fr'],
+      // The interface languages: iOS only reports a device language the app declares here.
+      CFBundleLocalizations: ['en', 'fr', 'es', 'pt', 'de', 'it', 'nl'],
       CFBundleDevelopmentRegion: 'en',
       // The status bar follows the root view controller (modules/bible-strong-status-bar): an
       // app built on UIScene ignores the application-wide calls of StatusBar and SystemBars.

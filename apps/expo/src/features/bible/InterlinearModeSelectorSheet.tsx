@@ -22,7 +22,7 @@ import {
   type InterlinearDisplayMode,
 } from '~helpers/interlinearBiblePublications'
 import type { InterlinearSidecarAvailability } from '~helpers/interlinearBibleSidecar'
-import useLanguage from '~helpers/useLanguage'
+import { useAppResourceLanguage } from '~helpers/useLanguage'
 import { useBibleTabActions, type BibleTab } from '~state/tabs'
 import BibleDisplayModeCard from './BibleDisplayModeCard'
 import MorphologyLegendLink from './MorphologyLegendLink'
@@ -60,7 +60,7 @@ const InterlinearModeSelectorSheet = ({
   const stylingTheme = useStylingTheme()
 
   const { t } = useTranslation()
-  const appLanguage = useLanguage()
+  const appLanguage = useAppResourceLanguage()
   const bible = useAtomValue(bibleAtom)
   const actions = useBibleTabActions(bibleAtom)
   const resources = useResourceAccess()

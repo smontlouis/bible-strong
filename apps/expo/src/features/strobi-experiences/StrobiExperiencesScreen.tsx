@@ -9,7 +9,7 @@ import { ListSectionTitle } from '~common/ui/ListSection'
 import ScrollView from '~common/ui/ScrollView'
 import Text from '~common/ui/Text'
 import { HOME_GUTTER, HOME_MAX_WIDTH, HomeGrid, HomeLayout } from '~features/home/homeLayout'
-import useLanguage from '~helpers/useLanguage'
+import { useAppResourceLanguage } from '~helpers/useLanguage'
 import { useTheme } from '~themes/ThemeProvider'
 import { titleFontStyle } from '~themes/styleValues'
 import { ExperienceCard } from './ExperienceCard'
@@ -30,7 +30,7 @@ const CARD_ART_HEIGHT = 124
 function FeaturedExperience() {
   const { t } = useTranslation()
   const theme = useTheme()
-  const language = useLanguage()
+  const language = useAppResourceLanguage()
   const id = FEATURED_EXPERIENCE_ID
   const title = t(experienceKeys(id).title)
   const start = () => launchStrobiExperience(id, t, language)
