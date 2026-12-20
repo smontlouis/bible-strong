@@ -110,6 +110,17 @@ const ENGLISH_BIBLE_VERSION_IDS = new Set([
   'CEV',
   'DRA',
   'AMP',
+  'YLT',
+  'BBE',
+  'GNV',
+  'MSB',
+  'WEBU',
+  'WMB',
+  'LSV',
+  'ULB',
+  'FBV',
+  'T4T',
+  'OJB',
 ])
 
 export const getStrongBibleFallbackPriority = (
