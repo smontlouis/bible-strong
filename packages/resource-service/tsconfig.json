@@ -22,6 +22,7 @@
     "src/runtime/librarySearchEntrypoint.ts",
     "src/runtime/librarySearchOrigin.ts",
     "src/runtime/__tests__/worker.node-test.ts",
+    "src/runtime/workerSecrets.d.ts",
     "worker-configuration.d.ts"
   ]
 }
