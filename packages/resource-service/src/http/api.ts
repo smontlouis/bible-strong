@@ -27,6 +27,10 @@ import {
   BibleVerseTextsQuery,
 } from '@bible-strong/resource-domain/contracts/bibleChapterContract'
 import {
+  BiblePassageDto,
+  BiblePassageQuery,
+} from '@bible-strong/resource-domain/contracts/biblePassageContract'
+import {
   NaveLanguagePath,
   NaveTopicListResponseDto,
   NaveTopicPath,
@@ -752,6 +756,17 @@ const BookIntroductionsApi = HttpApiGroup.make('bookIntroductions').add(
     .addError(ResourceInternalProblem, { status: 500 })
 )
 
+// A passage for an outside site: the Worker asks for its API key first (ADR-0130).
+const EmbedApi = HttpApiGroup.make('embed').add(
+  HttpApiEndpoint.get('readBiblePassage', '/v1/embed/passage')
+    .setUrlParams(BiblePassageQuery)
+    .addSuccess(BiblePassageDto)
+    .addError(InvalidResourceRequestProblem, { status: 400 })
+    .addError(ResourceNotFoundProblem, { status: 404 })
+    .addError(ResourceUnavailableProblem, { status: 503 })
+    .addError(ResourceInternalProblem, { status: 500 })
+)
+
 export class ResourceApi extends HttpApi.make('resource-api')
   .add(SystemApi)
   .add(SearchAnalyticsApi)
@@ -765,4 +780,5 @@ export class ResourceApi extends HttpApi.make('resource-api')
   .add(TimelineApi)
   .add(StudyLinksApi)
   .add(BookIntroductionsApi)
-  .add(VerseStudyApi) {}
+  .add(VerseStudyApi)
+  .add(EmbedApi) {}

@@ -88,6 +88,12 @@ const catalogResourceIdsFrom = (request: Request): string[] => {
       return [`strong-lexicon:simple-${url.searchParams.get('language')}`]
     return ['strong-lexicon:core', 'strong-lexicon:resources', 'strong-lexicon:entities']
   }
+  // A passage asked by an outside site reads one Bible, named as the query spells it: its
+  // identity or its path slug (ADR-0130).
+  if (pathname === '/v1/embed/passage') {
+    const version = url.searchParams.get('version')
+    return version ? [`bible:${version.toUpperCase().replaceAll('-', '_')}`] : []
+  }
   const bible = match(/^\/v1\/bibles\/([^/]+)\//)
   if (bible && bible[0] !== 'search') return [`bible:${decodeURIComponent(bible[0])}`]
   const strongBible = match(/^\/v1\/strong-bibles\/([^/]+)\//)
@@ -256,6 +262,7 @@ const LONG_LIVED_PATHS = [
   /^\/v1\/study-links\/[^/]+\/[^/]+$/,
   /^\/v1\/book-introductions\/[^/]+\/\d+$/,
   /^\/v1\/verse-studies\/[^/]+\/[^/]+$/,
+  /^\/v1\/embed\/passage$/,
   /^\/v1\/dictionaries\/terms\/[^/]+$/,
   // Lists and their pages: their keys name the content they read like those of reads.
   /^\/v1\/naves\/[^/]+\/topics$/,
@@ -295,11 +302,13 @@ export const RESOURCE_API_QUERY_PARAMETERS: ReadonlySet<string> = new Set([
   'prefix',
   'q',
   'reader',
+  'ref',
   'references',
   'search',
   'section',
   'sortOrder',
   'strongCodes',
+  'version',
   'versions',
   'words',
 ])

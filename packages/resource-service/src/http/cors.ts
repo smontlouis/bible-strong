@@ -5,6 +5,8 @@ export const RESOURCE_CORS_ALLOWED_HEADERS = [
   'if-none-match',
   'x-firebase-appcheck',
   'x-request-id',
+  // The API key of an outside site reading `/v1/embed/` (ADR-0130).
+  'x-api-key',
 ] as const
 export const RESOURCE_CORS_EXPOSED_HEADERS = [
   'etag',

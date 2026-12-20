@@ -10,6 +10,7 @@ import {
 import { resourceRequestIdFrom } from '../http/requestId'
 import { TOPIC_EMBEDDING_CONTRACT } from '../search/topicEmbedding'
 import { routeR2ArtifactRequest } from './r2ArtifactDelivery'
+import { authorizeEmbedRequest, isEmbedRequest, parseEmbedClients } from './embedAccess'
 import { createFirebaseAppCheckConfig, verifyFirebaseAppCheckRequest } from './firebaseAppCheck'
 import {
   enforceResourceApiAppCheck,
@@ -103,11 +104,33 @@ export const makeResourceWorker = (
 ) => ({
   async fetch(request: Request, bindings: Env, ctx: ExecutionContext): Promise<Response> {
     const isolateRequest = ++isolateRequests
-    const corsAllowedOrigins = parseResourceCorsOrigins(bindings.RESOURCE_WEB_ORIGINS)
+    // A passage read by an outside site answers the pages its API key allows; a preflight
+    // carries no key, so it is answered for any page (ADR-0130).
+    const embedRequest = isEmbedRequest(request)
+    let corsAllowedOrigins = embedRequest
+      ? ['*']
+      : parseResourceCorsOrigins(bindings.RESOURCE_WEB_ORIGINS)
     const preflight = makeResourcePreflightResponse(request, corsAllowedOrigins)
     if (preflight) return preflight
     const respond = (response: Response) =>
       withResourceCorsHeaders(request, response, corsAllowedOrigins)
+    if (embedRequest) {
+      const access = await authorizeEmbedRequest(
+        request,
+        parseEmbedClients(bindings.EMBED_API_KEYS, reason => {
+          console.error(JSON.stringify({ message: 'embed API keys unreadable', reason }))
+        })
+      )
+      if (access instanceof Response) return respond(access)
+      corsAllowedOrigins = [...access.origins]
+      console.log(
+        JSON.stringify({
+          message: 'embed request',
+          client: access.client,
+          path: new URL(request.url).pathname,
+        })
+      )
+    }
     const isSearchAnalyticsRequest = new URL(request.url).pathname === '/v1/search-events'
     const appCheckConfig = createFirebaseAppCheckConfig({
       projectNumber: bindings.FIREBASE_APP_CHECK_PROJECT_NUMBER,

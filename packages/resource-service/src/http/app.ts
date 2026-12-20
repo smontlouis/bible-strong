@@ -75,6 +75,8 @@ import {
   type BookIntroductionNotFound,
   type BookIntroductionsRepositoryService,
 } from '../domain/bookIntroductions'
+import { readBiblePassage, type BiblePassageReferenceInvalid } from '../domain/biblePassage'
+import { biblePassageVersionId } from '@bible-strong/resource-domain/contracts/biblePassageContract'
 import {
   ActiveStrongBiblePublicationUnavailable,
   readStrongBibleChapter,
@@ -1295,6 +1297,34 @@ const VerseStudyApiLive = HttpApiBuilder.group(ResourceApi, 'verseStudies', hand
   })
 )
 
+const PASSAGE_REFERENCE_DETAILS: Record<BiblePassageReferenceInvalid['reason'], string> = {
+  unreadable: 'The reference names no Bible passage.',
+  'several-passages': 'The reference names several passages; ask for one at a time.',
+  'several-chapters': 'The reference spans several chapters; ask for one chapter at most.',
+}
+
+const EmbedApiLive = HttpApiBuilder.group(ResourceApi, 'embed', handlers =>
+  handlers.handle('readBiblePassage', ({ urlParams, request }) => {
+    const requestId = requestIdFrom(request.headers['x-request-id'])
+    return readBiblePassage({
+      versionId: biblePassageVersionId(urlParams.version),
+      reference: urlParams.ref,
+      language: urlParams.language ?? 'fr',
+    }).pipe(
+      Effect.tap(() => addResponseHeaders({ 'x-request-id': requestId })),
+      Effect.mapError(cause =>
+        cause._tag === 'BiblePassageReferenceInvalid'
+          ? new InvalidResourceRequestProblem({
+              ...problemFields(requestId, PASSAGE_REFERENCE_DETAILS[cause.reason]),
+              status: 400,
+              code: 'INVALID_RESOURCE_REQUEST',
+            })
+          : toHttpProblem(cause, requestId)
+      )
+    )
+  })
+)
+
 export const ResourceApiLive = HttpApiBuilder.api(ResourceApi).pipe(
   Layer.provide(SystemApiLive),
   Layer.provide(SearchAnalyticsApiLive),
@@ -1307,6 +1337,7 @@ export const ResourceApiLive = HttpApiBuilder.api(ResourceApi).pipe(
   Layer.provide(SupplementaryApiLive),
   Layer.provide(TimelineApiLive),
   Layer.provide(StudyLinksApiLive),
+  Layer.provide(EmbedApiLive),
   Layer.provide(BookIntroductionsApiLive),
   Layer.provide(VerseStudyApiLive)
 )
@@ -1552,7 +1583,14 @@ export const makeResourceWebHandler = (
           .clone()
           .json()
           .catch(() => undefined)
-        if (payload && typeof payload === 'object' && '_tag' in payload) {
+        // A request the API could not decode is answered with one detail; a problem a
+        // handler raised keeps its own.
+        if (
+          payload &&
+          typeof payload === 'object' &&
+          '_tag' in payload &&
+          payload._tag !== 'InvalidResourceRequestProblem'
+        ) {
           return Response.json(
             new InvalidResourceRequestProblem({
               ...problemFields(requestId, 'Version, book, or chapter is invalid.'),
