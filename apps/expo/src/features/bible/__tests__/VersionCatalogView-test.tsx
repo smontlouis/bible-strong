@@ -12,6 +12,7 @@ jest.mock('react-native', () => {
   const React = jest.requireActual<typeof import('react')>('react')
   return {
     Platform: { OS: 'ios' },
+    StyleSheet: { hairlineWidth: 0.5 },
     useWindowDimensions: () => ({ width: 1200, height: 800 }),
     SectionList: React.forwardRef(
       (
@@ -59,6 +60,15 @@ jest.mock('~common/ui/Icon', () => ({
   FeatherIcon: () => null,
 }))
 
+jest.mock('~common/ui/ListSection', () => ({
+  ListSectionTitle: ({ children }: React.PropsWithChildren) => children,
+  ListSeparator: () => null,
+}))
+
+jest.mock('~themes/ThemeProvider', () => ({
+  useTheme: () => ({ colors: { canvas: 'canvas' } }),
+}))
+jest.mock('../FavoriteStar', () => () => null)
 jest.mock('~common/ChoiceFilterModal', () => () => null)
 jest.mock('~common/FiltersHeader', () => () => null)
 jest.mock('~common/SheetSearchInput', () => () => null)
@@ -213,6 +223,39 @@ describe('VersionCatalogList', () => {
     })
     expect(mockScrollToLocation).toHaveBeenCalledTimes(3)
   })
+
+  it('does not scroll to the selected version once a search has changed the list', () => {
+    const immediateFrame = global.requestAnimationFrame
+    const frames: FrameRequestCallback[] = []
+    global.requestAnimationFrame = callback => frames.push(callback)
+    try {
+      const renderer = createRenderer()
+      const list = renderer.root.findByType('SectionList' as never)
+      act(() => list.props.onLayout({ nativeEvent: { layout: { height: 700 } } }))
+      expect(frames.length).toBeGreaterThan(0)
+
+      act(() =>
+        renderer.update(
+          <PanelNavigationContext.Provider value={null}>
+            <VersionCatalogList
+              sections={sections.slice(0, 1)}
+              query="lsg"
+              revealVersionId="BHG"
+              revealKey={1}
+              scrollToTopKey="language:all:"
+              renderItem={() => null}
+            />
+          </PanelNavigationContext.Provider>
+        )
+      )
+      frames.forEach(frame => frame(0))
+
+      expect(mockScrollToLocation).not.toHaveBeenCalled()
+    } finally {
+      global.requestAnimationFrame = immediateFrame
+    }
+  })
+
   it('renders every row on the web, placed by measure rather than by a fixed height', () => {
     Platform.OS = 'web'
     const panel = createRenderer(true)
@@ -230,7 +273,7 @@ describe('VersionCatalogList', () => {
     })
     const standalone = createRenderer()
     const standaloneList = standalone.root.findByType('SectionList' as never)
-    expect(standaloneList.props.style).toBeUndefined()
+    expect(standaloneList.props.style.maxHeight).toBeUndefined()
     expect(standaloneList.props.initialNumToRender).toBe(itemCount)
     act(() => {
       panel.unmount()

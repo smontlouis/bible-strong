@@ -10,8 +10,6 @@ export const ORIGINAL_LANGUAGES_SECTION = 'original'
 
 export type VersionCatalogItem = Version & {
   displayName: string
-  /** Set on the rows of « Mes versions ». */
-  isFavoriteEntry?: boolean
 }
 
 export type VersionCatalogLabels = {
@@ -28,7 +26,7 @@ export type VersionCatalogSection = {
   versionCount: number
   /** A folded section shows its header alone. */
   collapsed: boolean
-  /** False while searching: every match is shown. */
+  /** False for the favourites, and while searching: every row is shown. */
   collapsible: boolean
 }
 
@@ -54,9 +52,8 @@ export const getVersionLanguageSection = (language: BibleVersionLanguage | strin
     ? ORIGINAL_LANGUAGES_SECTION
     : language
 
-/** Unfolded until the reader folds them: their favourites, the app's language and the originals. */
+/** Unfolded until the reader folds them: the app's language and the originals. */
 export const getDefaultExpandedVersionSections = (uiLanguage: string) => [
-  FAVORITE_VERSIONS_SECTION,
   uiLanguage,
   ORIGINAL_LANGUAGES_SECTION,
 ]
@@ -75,6 +72,8 @@ type GetVersionCatalogSectionsOptions = {
   favoriteVersionIds?: readonly string[]
   /** Defaults to getDefaultExpandedVersionSections. */
   expandedSections?: readonly string[]
+  /** Languages the reader took out of the list; their favourites stay in « Mes versions ». */
+  hiddenSections?: readonly string[]
 }
 
 // The families the alphabet would scatter: Segond, Darby, Français courant, King James.
@@ -151,6 +150,7 @@ export const getVersionCatalogSections = ({
   labels,
   favoriteVersionIds = [],
   expandedSections = getDefaultExpandedVersionSections(uiLanguage),
+  hiddenSections = [],
 }: GetVersionCatalogSectionsOptions): VersionCatalogSection[] => {
   const items = toCatalogItems(catalog, uiLanguage)
   const normalizedQuery = normalizeSearchText(query.trim())
@@ -159,6 +159,7 @@ export const getVersionCatalogSections = ({
   const itemsBySection = new Map<string, VersionCatalogItem[]>()
   for (const item of items) {
     const key = getVersionLanguageSection(item.language)
+    if (hiddenSections.includes(key)) continue
     itemsBySection.set(key, [...(itemsBySection.get(key) ?? []), item])
   }
   // The app's language, the originals, then the other languages by name
@@ -201,29 +202,26 @@ export const getVersionCatalogSections = ({
   const itemsById = new Map(items.map(item => [item.id, item]))
   const favorites = favoriteVersionIds.flatMap(id => {
     const item = itemsById.get(id)
-    return item ? [{ ...item, isFavoriteEntry: true }] : []
+    return item ? [item] : []
   })
   if (!favorites.length) return languageSections
 
-  const favoritesCollapsed = !expandedSections.includes(FAVORITE_VERSIONS_SECTION)
   return [
     {
       key: FAVORITE_VERSIONS_SECTION,
       title: labels.favorites,
-      data: favoritesCollapsed ? [] : favorites,
+      data: favorites,
       versionCount: favorites.length,
-      collapsed: favoritesCollapsed,
-      collapsible: true,
+      collapsed: false,
+      collapsible: false,
     },
     ...languageSections,
   ]
 }
 
-/** Folds or unfolds one section; the result is what the reader's setting stores. */
-export const toggleVersionSection = (expandedSections: readonly string[], key: string) =>
-  expandedSections.includes(key)
-    ? expandedSections.filter(section => section !== key)
-    : [...expandedSections, key]
+/** Adds a section to a setting (the unfolded ones, the hidden ones), or takes it out. */
+export const toggleVersionSection = (sections: readonly string[], key: string) =>
+  sections.includes(key) ? sections.filter(section => section !== key) : [...sections, key]
 
 /** Adds a version to « Mes versions », or takes it out. */
 export const toggleFavoriteVersion = (favoriteVersionIds: readonly string[], versionId: string) =>

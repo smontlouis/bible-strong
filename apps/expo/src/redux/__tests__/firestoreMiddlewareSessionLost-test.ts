@@ -14,6 +14,7 @@ import userReducer, { receiveSubcollectionUpdates, type UserState } from '../mod
 import { addHighlightAction } from '../modules/user/highlights'
 import {
   setExpandedBibleVersionSections,
+  setHiddenBibleVersionSections,
   setFavoriteBibleVersions,
   setSettingsAlignContent,
 } from '../modules/user/settings'
@@ -122,13 +123,19 @@ describe('firestoreMiddleware while Firebase does not hold the account', () => {
     await run(setFavoriteBibleVersions(['LSG', 'BHG', 'KJV']))
     await run(setFavoriteBibleVersions(['LSG', 'KJV']))
     await run(setExpandedBibleVersionSections([]))
+    await run(setHiddenBibleVersionSections(['pt', 'it']))
+    await run(setHiddenBibleVersionSections(['it']))
 
     // The outbox folds writes to one document together: the last full lists win
     expect(firestoreSyncOutbox.getPending('user-1').map(entry => entry.intent)).toEqual([
       expect.objectContaining({
         data: {
           bible: {
-            settings: { favoriteBibleVersions: ['LSG', 'KJV'], expandedBibleVersionSections: [] },
+            settings: {
+              favoriteBibleVersions: ['LSG', 'KJV'],
+              expandedBibleVersionSections: [],
+              hiddenBibleVersionSections: ['it'],
+            },
           },
         },
       }),

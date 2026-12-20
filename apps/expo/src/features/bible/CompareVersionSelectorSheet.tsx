@@ -75,7 +75,7 @@ const CompareVersionSelectorSheet = ({
           <PanelSearch value={versionCatalog.query} onChange={versionCatalog.setQuery} />
         }
         snapPoints={[1]}
-        backgroundColor={theme.colors.reverse}
+        backgroundColor={theme.colors.canvas}
         scrollableOptions={{ scrollingExpandsSheet: false }}
         onPresentStart={() => {
           versionCatalog.resetSearch()

@@ -111,6 +111,7 @@ import {
   setSettingsFooterAudio,
   setFavoriteBibleVersions,
   setExpandedBibleVersionSections,
+  setHiddenBibleVersionSections,
   setSettingsRelationsDisplay,
   setSettingsTagsDisplay,
   setSettingsTextDisplay,
@@ -573,6 +574,8 @@ export interface UserState {
       favoriteBibleVersions?: string[]
       /** Unfolded sections of the version selector; absent means the defaults. */
       expandedBibleVersionSections?: string[]
+      /** Languages taken out of the version selector. */
+      hiddenBibleVersionSections?: string[]
       alignContent: 'left' | 'justify'
       lineHeight: 'normal' | 'small' | 'large'
       fontSizeScale: number
@@ -1403,6 +1406,9 @@ const userSlice = createSlice({
     })
     builder.addCase(setExpandedBibleVersionSections, (state, action) => {
       state.bible.settings.expandedBibleVersionSections = action.payload
+    })
+    builder.addCase(setHiddenBibleVersionSections, (state, action) => {
+      state.bible.settings.hiddenBibleVersionSections = action.payload
     })
     builder.addCase(setSettingsRedWordsDisplay, (state, action) => {
       state.bible.settings.redWordsDisplay = action.payload

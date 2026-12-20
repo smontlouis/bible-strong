@@ -8,6 +8,7 @@ import type { AppDispatch } from '~redux/store'
 import {
   setExpandedBibleVersionSections,
   setFavoriteBibleVersions,
+  setHiddenBibleVersionSections,
 } from '~redux/modules/user/settings'
 import { selectDefaultBibleVersion } from '~redux/selectors/user'
 import {
@@ -76,7 +77,7 @@ export const useFavoriteBibleVersions = () => {
   }
 }
 
-/** The sections of the version selector left unfolded; the language filter reads the same list. */
+/** The sections of the version selector left unfolded. */
 export const useExpandedBibleVersionSections = () => {
   const dispatch = useDispatch<AppDispatch>()
   const uiLanguage = useLanguage()
@@ -89,7 +90,22 @@ export const useExpandedBibleVersionSections = () => {
     expandedSections,
     toggleSection: (key: string) =>
       dispatch(setExpandedBibleVersionSections(toggleVersionSection(expandedSections, key))),
-    resetSections: () =>
-      dispatch(setExpandedBibleVersionSections(getDefaultExpandedVersionSections(uiLanguage))),
+  }
+}
+
+const NO_SECTIONS: string[] = []
+
+/** The languages taken out of the version selector: hidden ones, so that a new one shows up. */
+export const useHiddenBibleVersionSections = () => {
+  const dispatch = useDispatch<AppDispatch>()
+  const hiddenSections =
+    useSelector((state: RootState) => state.user.bible.settings.hiddenBibleVersionSections) ??
+    NO_SECTIONS
+
+  return {
+    hiddenSections,
+    toggleHiddenSection: (key: string) =>
+      dispatch(setHiddenBibleVersionSections(toggleVersionSection(hiddenSections, key))),
+    showAllSections: () => dispatch(setHiddenBibleVersionSections([])),
   }
 }

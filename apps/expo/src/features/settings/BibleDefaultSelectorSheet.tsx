@@ -99,7 +99,7 @@ const BibleDefaultSelectorSheet = ({
           <PanelSearch value={versionCatalog.query} onChange={versionCatalog.setQuery} />
         }
         snapPoints={[1]}
-        backgroundColor={readerRows ? theme.colors.reverse : undefined}
+        backgroundColor={theme.colors.canvas}
         onPresentStart={() => {
           versionCatalog.resetSearch()
           setRevealKey(current => current + 1)

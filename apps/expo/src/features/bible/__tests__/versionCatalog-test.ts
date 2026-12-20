@@ -255,8 +255,6 @@ describe('Bible version catalog query', () => {
       ['en', ['KJV']],
       ['la', ['VUL']],
     ])
-    expect(sections[0].data.every(version => version.isFavoriteEntry)).toBe(true)
-    expect(sections[1].data[0].isFavoriteEntry).toBeUndefined()
   })
 
   it('puts English first and French with the other languages when English is the app language', () => {
@@ -293,10 +291,10 @@ describe('Bible version catalog query', () => {
       ['en', true, 0, 2],
       ['la', true, 0, 1],
     ])
-    expect(getDefaultExpandedVersionSections('en')).toEqual(['favorites', 'en', 'original'])
+    expect(getDefaultExpandedVersionSections('en')).toEqual(['en', 'original'])
   })
 
-  it('folds a section, my versions included, without moving it', () => {
+  it('folds a section without moving it, my versions always open', () => {
     const sections = getVersionCatalogSections({
       catalog: [versions.LSG, versions.KJV, versions.BHG],
       query: '',
@@ -307,7 +305,7 @@ describe('Bible version catalog query', () => {
     })
 
     expect(sections.map(section => [section.key, section.collapsed])).toEqual([
-      ['favorites', true],
+      ['favorites', false],
       ['fr', true],
       ['original', true],
       ['en', false],
@@ -461,6 +459,21 @@ describe('Bible version catalog query', () => {
         labels,
       })
     ).toEqual([])
+  })
+
+  it('takes hidden languages out of the list and the search, but not out of my versions', () => {
+    const options = {
+      catalog: [versions.LSG, versions.KJV, versions.RIV1927, versions.BLIVRE],
+      uiLanguage: 'fr' as const,
+      labels,
+      favoriteVersionIds: ['LSG', 'RIV1927'],
+      hiddenSections: ['it', 'pt'],
+    }
+
+    const sections = getVersionCatalogSections({ ...options, query: '' })
+    expect(sections.map(section => section.key)).toEqual(['favorites', 'fr', 'en'])
+    expect(sections[0].data.map(version => version.id)).toEqual(['LSG', 'RIV1927'])
+    expect(getVersionCatalogSections({ ...options, query: 'riveduta' })).toEqual([])
   })
 
   it('locates a selected version in the visible section model, my versions first', () => {

@@ -1,14 +1,14 @@
+import { getVersionCreditLine } from '~helpers/bibleVersionRights'
 import { isStrongCapableBibleVersion } from '~helpers/strongBiblePublications'
 import { isInterlinearCapableBibleVersion } from '~helpers/interlinearBiblePublications'
-import StrongMark from './StrongMark'
-import VersionAudioMark from '~features/bible-audio/ui/VersionAudioMark'
+import VersionTags, { VersionTagLine, useVersionTags } from './VersionTags'
 import InterlinearShortcut from './InterlinearShortcut'
 import { twMerge } from '~common/ui/classNames'
 
 import React from 'react'
 import { TouchableOpacity } from 'react-native'
 import { PanelNavigationContext } from '~common/ContextualPanel/NavigationContext'
-import { VersionFavoriteButton, VersionReadingStyle } from './VersionDetails'
+import { VersionFavoriteButton, VersionReadingStyle, VersionRightsDetails } from './VersionDetails'
 import { useTranslation } from 'react-i18next'
 import Box from '~common/ui/Box'
 import Checkbox from '~common/ui/Checkbox'
@@ -20,7 +20,7 @@ import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 import type { Props } from './VersionSelectorItem'
 
-const ROW_PADDING_LEFT = 20
+const ROW_PADDING_LEFT = 14
 const CHECKBOX_SLOT = 42
 
 const VersionSelectorItem = ({
@@ -34,6 +34,7 @@ const VersionSelectorItem = ({
   onOpenOfflineDetails,
 }: Props) => {
   const { t } = useTranslation()
+  const creditLine = getVersionCreditLine(version, t)
   const panelNavigation = React.useContext(PanelNavigationContext)
   // The web has no offline copy to manage: its « … » shows the version's style and its favourite
   const openDetails =
@@ -45,8 +46,14 @@ const VersionSelectorItem = ({
             headerRight: <VersionFavoriteButton versionId={version.id} />,
             content: () => (
               <Box className="overflow-hidden border-continuous gap-[12px] p-[4px]">
-                {version.c ? <Text className="text-grey text-[13px]">{version.c}</Text> : null}
+                <VersionTagLine
+                  version={version}
+                  strong={isStrongCapableBibleVersion(version.id)}
+                  interlinear={isInterlinearCapableBibleVersion(version.id)}
+                />
+                {creditLine ? <Text className="text-grey text-[13px]">{creditLine}</Text> : null}
                 <VersionReadingStyle version={version} />
+                <VersionRightsDetails version={version} />
               </Box>
             ),
           })
@@ -59,6 +66,12 @@ const VersionSelectorItem = ({
       : ({ kind: 'bible-text', versionId: version.id } as const)
   const available = resources.capabilities.getOnlineAccess(identity).status === 'remotely-readable'
   const showInterlinearCapability = showStrongIndex && isInterlinearCapableBibleVersion(version.id)
+  const tags = useVersionTags(version, {
+    strong:
+      (showStrongIndex || selectionRequirement === 'strong') &&
+      isStrongCapableBibleVersion(version.id),
+    interlinear: showInterlinearCapability,
+  })
 
   return (
     // With a checkbox, the box says a version is chosen: the row takes no tint.
@@ -95,40 +108,28 @@ const VersionSelectorItem = ({
               </Box>
             )}
             <Box className="overflow-hidden border-continuous flex-[1]">
-              <Text
-                className={twMerge(
-                  isSelected ? 'text-link' : 'text-default',
-                  'text-[12px] opacity-[0.5] font-bold'
-                )}
-              >
-                {version.id}
-              </Text>
-              <Box className="flex-row items-center gap-[5px] flex-wrap">
+              <Box className="flex-row items-center flex-wrap gap-x-[5px] gap-y-[3px] mb-[2px]">
                 <Text
                   className={twMerge(
                     isSelected ? 'text-link' : 'text-default',
-                    'text-[16px] shrink'
+                    'text-[12px] opacity-[0.5] font-bold mr-[1px]'
                   )}
                 >
-                  {version.displayName || version.name}
+                  {version.id}
                 </Text>
-                {version.isFavoriteEntry && (
-                  <Box accessibilityLabel={t('versionCatalog.favorite')}>
-                    <FeatherIcon name="star" size={13} color="primary" />
-                  </Box>
-                )}
-                <VersionAudioMark version={version.id} />
-                {(showStrongIndex || selectionRequirement === 'strong') &&
-                  isStrongCapableBibleVersion(version.id) && <StrongMark passive />}
+                <VersionTags tags={tags} />
               </Box>
+              <Text className={twMerge(isSelected ? 'text-link' : 'text-default', 'text-[16px]')}>
+                {version.displayName || version.name}
+              </Text>
               {showInterlinearCapability && (
                 <Text className="text-[13px] leading-[18px] text-tertiary mt-[2px]">
                   {t('versionSelector.interlinearDescription')}
                 </Text>
               )}
-              {version.c ? (
+              {creditLine ? (
                 <Text className="text-tertiary text-[10px]" numberOfLines={1}>
-                  {version.c}
+                  {creditLine}
                 </Text>
               ) : null}
             </Box>

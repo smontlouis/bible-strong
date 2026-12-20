@@ -24,7 +24,7 @@ const ToggleCompareVersesScreen = () => {
   )
 
   return (
-    <Container>
+    <Container className="bg-canvas">
       <VersionCatalogHeader
         title={t('Sélectionner les versions')}
         hasBackButton

@@ -95,7 +95,7 @@ const VersionSelectorSheet = ({ sheetRef }: VersionSelectorSheetProps) => {
           <PanelSearch value={versionCatalog.query} onChange={versionCatalog.setQuery} />
         }
         snapPoints={[1]}
-        backgroundColor={theme.colors.reverse}
+        backgroundColor={theme.colors.canvas}
         // Prepared on closing: on opening, rendering the list again would delay every row
         onDismiss={() => {
           versionCatalog.resetSearch()

@@ -145,9 +145,11 @@ Jésus, ni pour Apocalypse 1:8 ; Apocalypse 1:11, les paraboles et l'ouverture d
 d'Apocalypse 2 et 3 sont en rouge. `check` donne 0 verset décalé et `audit` 0 manque, 0 doute,
 0 frontière pour les 19.
 
-Pour les textes sous CC BY, CC BY-SA ou GFDL qui reçoivent ce rouge, la ligne de copyright de
-l'application dit que Bible Strong l'a ajouté. Les brouillons (SBLM, SBLL, IFB, BPM, SBLF) le
-disent aussi dans leur ligne.
+Dans les listes, l'application affiche une ligne courte : le titulaire des droits et la licence, ou
+« Domaine public » (`getVersionCreditLine`), avec « brouillon » pour SBLM, SBLL, IFB, BPM et SBLF.
+Le reste est dans la fiche de la version, bloc « Droits et source » (`rights` dans
+`bibleVersions.ts`) : lien vers la licence, éditeur, source, mention imposée par l'éditeur
+(Biblica), et le rouge ajouté par Bible Strong pour les textes sous CC BY, CC BY-SA ou GFDL.
 
 ## Publication (faite le 20 décembre 2026)
 

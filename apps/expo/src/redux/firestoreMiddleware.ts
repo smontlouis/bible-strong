@@ -80,6 +80,7 @@ import {
   setSettingsFooterAudio,
   setFavoriteBibleVersions,
   setExpandedBibleVersionSections,
+  setHiddenBibleVersionSections,
   setSettingsRelationsDisplay,
   setSettingsTagsDisplay,
   setSettingsTextDisplay,
@@ -564,7 +565,8 @@ const isSettingsAction = isAnyOf(
   setSettingsBookIntroductions,
   setSettingsFooterAudio,
   setFavoriteBibleVersions,
-  setExpandedBibleVersionSections
+  setExpandedBibleVersionSections,
+  setHiddenBibleVersionSections
 )
 
 const isCustomColorAction = isAnyOf(addCustomColor, updateCustomColor, deleteCustomColor)
@@ -807,7 +809,12 @@ const firestoreMiddleware: Middleware = store => next => async action => {
               expandedBibleVersionSections:
                 state.user.bible.settings.expandedBibleVersionSections ?? [],
             }
-          : diffState?.user?.bible?.settings
+          : setHiddenBibleVersionSections.match(action)
+            ? {
+                hiddenBibleVersionSections:
+                  state.user.bible.settings.hiddenBibleVersionSections ?? [],
+              }
+            : diffState?.user?.bible?.settings
     // Empty compare maps are intentional clears, not missing values to strip.
     // Null is an intentional return to the standalone verse, not an empty value to discard.
     const cleanedSettings = setDailyMeditation.match(action)
