@@ -22,20 +22,35 @@ const initializeLanguage = async (locale: string, cachedLanguage?: string) => {
 
 afterEach(() => jest.restoreAllMocks())
 
+const SETTINGS_LABELS: Record<string, string> = {
+  fr: 'Paramètres',
+  en: 'Settings',
+  es: 'Ajustes',
+  pt: 'Configurações',
+  de: 'Einstellungen',
+  it: 'Impostazioni',
+  nl: 'Instellingen',
+}
+
 it.each([
   ['fr-FR', 'fr'],
   ['fr-CA', 'fr'],
   ['en-US', 'en'],
   ['en-GB', 'en'],
-  ['de-CH', 'en'],
-  ['es-ES', 'en'],
-  ['pt-BR', 'en'],
+  ['de-CH', 'de'],
+  ['es-ES', 'es'],
+  ['es-MX', 'es'],
+  ['pt-BR', 'pt'],
+  ['pt-PT', 'pt'],
+  ['it-IT', 'it'],
+  ['nl-BE', 'nl'],
   ['ar-EG', 'en'],
+  ['ja-JP', 'en'],
 ])('starts in %s with the expected app language %s', async (locale, expected) => {
   const { i18n, getLanguage, storage } = await initializeLanguage(locale)
   expect(i18n.language).toBe(expected)
   expect(getLanguage()).toBe(expected)
-  expect(i18n.t('settings.settings')).toBe(expected === 'fr' ? 'Paramètres' : 'Settings')
+  expect(i18n.t('settings.settings')).toBe(SETTINGS_LABELS[expected])
   expect(storage.set).toHaveBeenCalledWith('lang', expected)
 })
 
@@ -49,13 +64,19 @@ it.each([
 })
 
 it('ignores an unsupported cached language', async () => {
-  const { i18n, getLanguage } = await initializeLanguage('de-CH', 'de')
+  const { i18n, getLanguage } = await initializeLanguage('ja-JP', 'ja')
   expect(i18n.t('settings.settings')).toBe('Settings')
   expect(getLanguage()).toBe('en')
 })
 
 it('falls back to English when a translation is unavailable in French', async () => {
   const { i18n } = await initializeLanguage('fr-FR')
+  i18n.addResource('en', 'translation', 'english-only-test', 'English fallback')
+  expect(i18n.t('english-only-test')).toBe('English fallback')
+})
+
+it('falls back to English when a translation is missing in a new language', async () => {
+  const { i18n } = await initializeLanguage('es-ES')
   i18n.addResource('en', 'translation', 'english-only-test', 'English fallback')
   expect(i18n.t('english-only-test')).toBe('English fallback')
 })

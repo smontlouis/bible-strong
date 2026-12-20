@@ -72,7 +72,8 @@ describe('the recent passages of the menu', () => {
 describe('the menu state', () => {
   it('lists the tabs of the active group with the active one checked', () => {
     const state = buildDesktopMenuState({
-      language: 'en-US',
+      // The native menu is written in French and English: Spanish reads the English one.
+      language: 'es',
       group: {
         tabs: [tab('a', 'Jean 3'), tab('b', '  '), tab('c', 'x'.repeat(80))],
         activeTabIndex: 1,
@@ -82,7 +83,7 @@ describe('the menu state', () => {
       untitledTab: 'New tab',
       passageLabel: ({ book, chapter, version }) => `${book} ${chapter} · ${version}`,
     })
-    expect(state.language).toBe('fr')
+    expect(state.language).toBe('en')
     expect(state.tabs.map(({ title, active }) => [title, active])).toEqual([
       ['Jean 3', false],
       ['New tab', true],

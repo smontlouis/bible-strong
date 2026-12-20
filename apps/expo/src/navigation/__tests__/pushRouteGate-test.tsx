@@ -18,7 +18,7 @@ jest.mock('~state/useDefaultBibleVersion', () => ({ useDefaultBibleVersion: () =
 jest.mock('~state/resourcesLanguage', () => ({
   useResourcesLanguageValue: () => ({ TIMELINE: 'fr' }),
 }))
-jest.mock('~i18n', () => ({ getLanguage: () => 'fr' }))
+jest.mock('~i18n', () => ({ getLanguage: () => 'fr', getAppResourceLanguage: () => 'fr' }))
 
 type Push = ReturnType<typeof usePushRouteOnce>
 let push!: Push

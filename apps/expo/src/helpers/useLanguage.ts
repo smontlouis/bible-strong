@@ -1,6 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import type { ActiveLanguage } from '~helpers/languageUtils'
-import { DEFAULT_LANGUAGE, isActiveLanguage, getDateLocale } from '~helpers/languageUtils'
+import {
+  DEFAULT_LANGUAGE,
+  getDateLocale,
+  getResourceLanguageForAppLanguage,
+  isActiveLanguage,
+} from '~helpers/languageUtils'
 
 /**
  * React hook to get the current language code
@@ -38,3 +43,9 @@ export const useDateLocale = () => {
   const lang = useLanguage()
   return getDateLocale(lang)
 }
+
+/**
+ * React hook to get the language that study resources default to for the interface language:
+ * French for a French interface, English for every other one (resources exist in FR/EN only).
+ */
+export const useAppResourceLanguage = () => getResourceLanguageForAppLanguage(useLanguage())

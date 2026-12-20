@@ -5,7 +5,7 @@ export function assistantLanguagePreferences(
   readingBibleVersion?: string,
   defaultStrongBibleVersion?: string
 ) {
-  const appLanguage = language.toLowerCase().startsWith('en') ? 'en' : 'fr'
+  const appLanguage = language.toLowerCase().startsWith('fr') ? 'fr' : 'en'
   const languageDefault = appLanguage === 'en' ? 'KJV' : 'LSG'
   return {
     appLanguage,

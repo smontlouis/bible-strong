@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useResourceAccess } from '~features/resources/resourceAccess'
-import useLanguage from '~helpers/useLanguage'
+import { useAppResourceLanguage } from '~helpers/useLanguage'
 import { WidgetContainer, WidgetLoading } from './widget'
 import { localQueryOptions } from '~helpers/queryOptions'
 import { resourceQueryKeys } from '~helpers/resourceQueryKeys'
@@ -23,7 +23,7 @@ import {
 const DictionnaireOfTheDay = () => {
   const { t } = useTranslation()
   const resources = useResourceAccess()
-  const lang = useLanguage()
+  const lang = useAppResourceLanguage()
   const isConnected = useConnection()
   const registry = useOfflineResourceRegistry()
   const dictionary = selectDictionaryWidgetWork(lang, KNOWN_DICTIONARY_WORKS, registry)

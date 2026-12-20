@@ -2,7 +2,11 @@ import { getSimpleStrongModuleId } from '@bible-strong/resource-domain/strong-le
 import { versions, type TranslationReadingProfile } from '~helpers/bibleVersions'
 import { databases } from '~helpers/databases'
 import type { ResourceLanguage } from '~helpers/databaseTypes'
-import { getDefaultBibleVersion } from '~helpers/languageUtils'
+import {
+  getDefaultBibleVersion,
+  getResourceLanguageForAppLanguage,
+  type ActiveLanguage,
+} from '~helpers/languageUtils'
 import type { StrongBibleVersionId } from '~helpers/strongBiblePublications'
 import { toCatalogItems } from '~features/bible/versionCatalog'
 import {
@@ -51,14 +55,14 @@ export type OfflineSetupSection = {
 
 export type OfflineSetupFolderOptionIds = Record<OfflineSetupFolderId, string[]>
 
-const getBibleLabel = (versionId: string, lang: ResourceLanguage): string => {
+const getBibleLabel = (versionId: string, lang: string): string => {
   const version = versions[versionId]
-  return lang === 'en' ? (version.name_en ?? version.name) : version.name
+  return lang === 'fr' ? version.name : (version.name_en ?? version.name)
 }
 
 const createBibleOption = (
   versionId: string,
-  lang: ResourceLanguage,
+  lang: string,
   label = getBibleLabel(versionId, lang)
 ): OfflineSetupOption => ({
   id: `bible:${versionId}`,
@@ -167,7 +171,7 @@ const READING_PROFILE_SECTIONS: { profile: TranslationReadingProfile | null; tit
     { profile: null, titleKey: 'versionCatalog.style.other' },
   ]
 
-const getBibleFolderCatalogSections = (kind: BibleDefaultSelectionKind, lang: ResourceLanguage) => {
+const getBibleFolderCatalogSections = (kind: BibleDefaultSelectionKind, lang: string) => {
   const catalog = getBibleDefaultCatalog(kind)
   const primaryVersions = toCatalogItems(
     catalog.filter(version => version.language === lang),
@@ -200,7 +204,9 @@ const getBibleFolderCatalogSections = (kind: BibleDefaultSelectionKind, lang: Re
     : primarySections
 }
 
-const getReadableBibleSections = (lang: ResourceLanguage): OfflineSetupSection[] => {
+// Bibles follow the interface language (a Spanish app suggests a Spanish Bible); the other
+// folders hold resources, which exist in French and English only.
+const getReadableBibleSections = (lang: ActiveLanguage): OfflineSetupSection[] => {
   const suggestedVersionId = getDefaultBibleVersion(lang)
   const catalogSections = getBibleFolderCatalogSections('reading', lang).reduce(
     (result, section) => {
@@ -415,22 +421,23 @@ const flattenResourceSections = (sections: OfflineSetupSection[]): OfflineSetupS
 
 export const getOfflineSetupFolderSections = (
   folderId: OfflineSetupFolderId,
-  lang: ResourceLanguage
+  lang: ActiveLanguage
 ): OfflineSetupSection[] => {
+  const resourceLang = getResourceLanguageForAppLanguage(lang)
   switch (folderId) {
     case 'read-bible':
       return flattenResourceSections(getReadableBibleSections(lang))
     case 'understand-words':
-      return flattenResourceSections(getStrongSections(lang))
+      return flattenResourceSections(getStrongSections(resourceLang))
     case 'explore-bible':
-      return getExploreSections(lang)
+      return getExploreSections(resourceLang)
     case 'original-languages':
-      return flattenResourceSections(getOriginalLanguageSections(lang))
+      return flattenResourceSections(getOriginalLanguageSections(resourceLang))
   }
 }
 
 export const getDefaultOfflineSetupFolderOptionIds = (
-  lang: ResourceLanguage
+  lang: ActiveLanguage
 ): OfflineSetupFolderOptionIds => ({
   'read-bible': [`bible:${getDefaultBibleVersion(lang)}`],
   'understand-words': [],
@@ -439,7 +446,7 @@ export const getDefaultOfflineSetupFolderOptionIds = (
 })
 
 const getFolderOptions = (
-  lang: ResourceLanguage
+  lang: ActiveLanguage
 ): Record<OfflineSetupFolderId, OfflineSetupOption[]> => {
   const entries = OFFLINE_SETUP_FOLDER_IDS.map(folderId => [
     folderId,
@@ -528,7 +535,7 @@ export const toggleOfflineSetupFolderOption = (
   selectedIdsByFolder: OfflineSetupFolderOptionIds,
   sourceFolderId: OfflineSetupFolderId,
   option: OfflineSetupOption,
-  lang: ResourceLanguage
+  lang: ActiveLanguage
 ): OfflineSetupFolderOptionIds => {
   const folderOptions = getFolderOptions(lang)
   const isSelected = selectedIdsByFolder[sourceFolderId].includes(option.id)
@@ -543,7 +550,7 @@ export const toggleOfflineSetupFolderOption = (
 
 export const getOfflineSetupLockedOptionIds = (
   selectedIdsByFolder: OfflineSetupFolderOptionIds,
-  lang: ResourceLanguage
+  lang: ActiveLanguage
 ): Set<string> => {
   const folderOptions = getFolderOptions(lang)
   const lockedIds = new Set<string>()
@@ -573,7 +580,7 @@ const getUniqueResourceSelections = (
 export const resolveOfflineSetupFolderSelections = (
   folderId: OfflineSetupFolderId,
   optionIds: readonly string[],
-  lang: ResourceLanguage
+  lang: ActiveLanguage
 ): OnboardingResourceSelection[] => {
   const selectedIds = new Set(optionIds)
   const selections = getOfflineSetupFolderSections(folderId, lang).flatMap(section =>
@@ -587,7 +594,7 @@ export const resolveOfflineSetupFolderSelections = (
 
 export const resolveOfflineSetupFolderOptionIds = (
   optionIdsByFolder: OfflineSetupFolderOptionIds,
-  lang: ResourceLanguage
+  lang: ActiveLanguage
 ): OnboardingResourceSelection[] => {
   const selections = OFFLINE_SETUP_FOLDER_IDS.flatMap(folderId =>
     resolveOfflineSetupFolderSelections(folderId, optionIdsByFolder[folderId], lang)

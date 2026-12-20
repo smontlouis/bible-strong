@@ -15,7 +15,7 @@ import SectionList from '~common/ui/SectionList'
 import { getFirstLetterFrom } from '~helpers/alphabet'
 import { useInfiniteResultsByLetterOrSearch, useSearchValue } from './useUtilities'
 import { useTranslation } from 'react-i18next'
-import { getLanguage } from '~i18n'
+import { getAppResourceLanguage } from '~i18n'
 import LexiqueItem, { LEXIQUE_ITEM_HEIGHT } from './LexiqueItem'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import { useResolveNewTabSelection } from '~features/app-switcher/utils/useResolveNewTabSelection'
@@ -86,7 +86,7 @@ const LexiqueListScreen = ({
   const [lexicalLanguage, setLexicalLanguage] = useState<'all' | 'hebrew' | 'greek'>(
     initialLexicalLanguage ?? 'all'
   )
-  const appLanguage = getLanguage()
+  const appLanguage = getAppResourceLanguage()
   const [letter, setLetter] = useState('a')
   const { searchValue, debouncedSearchValue, setSearchValue } = useSearchValue()
   const coreAvailabilityQuery = useQuery({

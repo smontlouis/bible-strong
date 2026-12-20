@@ -148,7 +148,7 @@ export const loadPremiumOffer = async (): Promise<PremiumOffer> => {
 export const packageIdentifier = (plan: PremiumOfferPlan): string =>
   (plan.package as Package).identifier
 
-const checkoutLanguage = (language: string) => (language === 'en' ? 'en' : 'fr')
+const checkoutLanguage = (language: string) => (language === 'fr' ? 'fr' : 'en')
 
 const errorCodeOf = (error: unknown): number | undefined =>
   (error as { errorCode?: number } | null)?.errorCode

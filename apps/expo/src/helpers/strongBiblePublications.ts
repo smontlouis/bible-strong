@@ -123,10 +123,24 @@ const ENGLISH_BIBLE_VERSION_IDS = new Set([
   'OJB',
 ])
 
+/**
+ * The Spanish, Portuguese, German, Italian and Dutch Bibles (eBible, #663). They have no Strong
+ * edition: their readers, whose study resources are English, get the English Strong Bibles.
+ * Listed here rather than read from bibleVersions, which this module must not import.
+ */
+export const OTHER_INTERFACE_LANGUAGE_BIBLE_VERSION_IDS = new Set([
+  ...['RV1909', 'BES', 'SBLM', 'SBLL', 'RVG', 'V1602P', 'VBL', 'NBVES', 'PDPT'],
+  ...['BLIVRE', 'BPM', 'NBVPT'],
+  ...['LUTH1912', 'ELB1905', 'SCH1951', 'TKW1906', 'ELBBK'],
+  ...['RIV1927', 'DIO1885', 'IFB'],
+  ...['SV1917', 'OPW', 'OPV', 'NBG51'],
+])
+
 export const getStrongBibleFallbackPriority = (
   bibleVersionId: string
 ): readonly StrongBibleVersionId[] =>
-  ENGLISH_BIBLE_VERSION_IDS.has(bibleVersionId)
+  ENGLISH_BIBLE_VERSION_IDS.has(bibleVersionId) ||
+  OTHER_INTERFACE_LANGUAGE_BIBLE_VERSION_IDS.has(bibleVersionId)
     ? ENGLISH_STRONG_BIBLE_PRIORITY
     : FRENCH_STRONG_BIBLE_PRIORITY
 

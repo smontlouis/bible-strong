@@ -81,7 +81,7 @@ const getFocusVersesFromOsis = (osis: string) => {
  */
 export const osisToBibleReferenceTarget = (
   osis: string,
-  _parserLanguage?: 'fr' | 'en'
+  _parserLanguage?: string
 ): BibleReferenceTarget | undefined => {
   const normalizedOsis = normalizeOsisReference(osis)
   const firstSegment = normalizedOsis.split(',')[0]

@@ -5,7 +5,7 @@ import {
   getInstalledVersions,
   removeBibleVersion,
 } from '~helpers/biblesDb'
-import { getLanguage } from '~i18n'
+import { getAppResourceLanguage } from '~i18n'
 import {
   createInterlinearSidecarDownloadPlan,
   createOfflineCopyDownloadItem,
@@ -147,7 +147,7 @@ export const legacyResourceMigration = createLegacyResourceMigration({
   inspectEvidence: () =>
     inspectLegacyResourceEvidence({
       documentDirectory: FileSystem.documentDirectory ?? '',
-      rootLanguage: getLanguage(),
+      rootLanguage: getAppResourceLanguage(),
       storage,
       getInstalledBibleVersions: getInstalledVersions,
       getFileInfo: async path => {

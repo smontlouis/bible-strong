@@ -34,7 +34,7 @@ export function buildBibleItems(
   t: Translate
 ): UnifiedDownloadItem[] {
   return versionList.flatMap(version => {
-    const displayName = appLang === 'en' && version.name_en ? version.name_en : version.name
+    const displayName = appLang !== 'fr' && version.name_en ? version.name_en : version.name
     const creditLine = getVersionCreditLine(version, t)
     const base: UnifiedDownloadItem = {
       id: createOfflineCopyId({ kind: 'bible', versionId: version.id }),

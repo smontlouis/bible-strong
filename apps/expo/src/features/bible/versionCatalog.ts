@@ -67,7 +67,7 @@ export const getSeededFavoriteVersionIds = (
 type GetVersionCatalogSectionsOptions = {
   catalog: Version[]
   query: string
-  uiLanguage: 'fr' | 'en'
+  uiLanguage: string
   labels: VersionCatalogLabels
   favoriteVersionIds?: readonly string[]
   /** Defaults to getDefaultExpandedVersionSections. */
@@ -112,11 +112,13 @@ const normalizeSearchText = (value: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLocaleLowerCase()
 
-export const getVersionDisplayName = (version: Version, uiLanguage: 'fr' | 'en') =>
-  uiLanguage === 'en' ? version.name_en || version.name : version.name
+// Versions carry a French name and, for some, an English one: every interface but French shows the
+// English one.
+export const getVersionDisplayName = (version: Version, uiLanguage: string) =>
+  uiLanguage === 'fr' ? version.name : version.name_en || version.name
 
 /** The versions with their display name, in the alphabet of the app's language. */
-export const toCatalogItems = (catalog: Version[], uiLanguage: 'fr' | 'en'): VersionCatalogItem[] =>
+export const toCatalogItems = (catalog: Version[], uiLanguage: string): VersionCatalogItem[] =>
   catalog
     .map(version => ({
       ...version,

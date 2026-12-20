@@ -85,7 +85,7 @@ export const buildDesktopMenuState = ({
   untitledTab: string
   passageLabel: (passage: RecentPassage) => string
 }): DesktopMenuState => ({
-  language: language === 'en' ? 'en' : 'fr',
+  language: language === 'fr' ? 'fr' : 'en',
   tabs: (group?.tabs ?? []).map((tab, index) => ({
     id: tab.id,
     title: shorten(tab.title?.trim() || untitledTab),

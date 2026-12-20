@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { isLocalResourceAvailable } from '~features/resources/resourceAvailability'
-import type { ResourceLanguage } from '~helpers/databaseTypes'
+import type { ActiveLanguage } from '~helpers/languageUtils'
 import {
   bundledOfflineResourceSizeManifest,
   loadOfflineResourceSizeManifest,
@@ -46,7 +46,7 @@ const summarizeAvailableSelections = (
 
 const checkAvailability = async (
   folderOptionIds: OfflineSetupFolderOptionIds,
-  lang: ResourceLanguage
+  lang: ActiveLanguage
 ): Promise<AvailabilitySummary> => {
   const selections = resolveOfflineSetupFolderOptionIds(folderOptionIds, lang)
   const dictionaryDirectoryAvailable = selections.some(selection => selection.kind === 'dictionary')
@@ -66,7 +66,7 @@ const checkAvailability = async (
   )
 }
 
-const useOfflineSetupSelection = (lang: ResourceLanguage) => {
+const useOfflineSetupSelection = (lang: ActiveLanguage) => {
   const { t } = useTranslation()
   const [folderOptionIds, setFolderOptionIds] = useState<OfflineSetupFolderOptionIds>(() =>
     getDefaultOfflineSetupFolderOptionIds(lang)

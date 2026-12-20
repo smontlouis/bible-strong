@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import passageMediaJson from '~assets/passage-media.json'
 import { getBook } from '~helpers/bibleBookCatalog'
 import type { ActiveLanguage } from '~helpers/languageUtils'
@@ -165,10 +166,12 @@ const getWorkStrongCodes = (work: PassageMediaWork): string[] => {
 
 export const getLocalizedBookName = (book: number, language: ActiveLanguage): string => {
   const bookName = getBook(book)?.Nom
-  if (!bookName) return language === 'en' ? `Book ${book}` : `Livre ${book}`
+  if (!bookName) return language === 'fr' ? `Livre ${book}` : `Book ${book}`
   if (language === 'fr') return bookName
+  if (language === 'en')
+    return englishBookNames[bookName as keyof typeof englishBookNames] ?? bookName
 
-  return englishBookNames[bookName as keyof typeof englishBookNames] ?? bookName
+  return i18n.getFixedT(language)(bookName)
 }
 
 const formatPassageAnchorReference = (
@@ -237,7 +240,8 @@ const resolveEdition = (
   language: ActiveLanguage,
   attributionLabel: string
 ): ResolvedPassageMedia | null => {
-  const edition = work.editions[language]
+  // Videos come in French and English: the other interface languages watch the English one.
+  const edition = work.editions[language] ?? (language === 'fr' ? undefined : work.editions.en)
   if (!edition) return null
 
   return {

@@ -14,6 +14,10 @@ import {
   type VersionCatalogLabels,
 } from '../versionCatalog'
 import { migrateBibleVersionAvailability } from '../versionCatalogState'
+import {
+  getLanguageDefaultStrongBibleVersionId,
+  OTHER_INTERFACE_LANGUAGE_BIBLE_VERSION_IDS,
+} from '~helpers/strongBiblePublications'
 
 jest.mock('~i18n', () => ({
   getLanguage: () => 'fr',
@@ -24,6 +28,19 @@ jest.mock('~features/resources/resourceAvailability', () => ({
 }))
 
 jest.mock('~helpers/atomWithAsyncStorage', () => jest.fn(() => ({})))
+
+describe('Bibles of the other interface languages', () => {
+  it('get the English Strong Bibles, every one of them', () => {
+    const otherLanguageIds = Object.values(versions)
+      .filter(version => ['es', 'pt', 'de', 'it', 'nl'].includes(version.language ?? ''))
+      .map(version => version.id)
+      .sort()
+    expect([...OTHER_INTERFACE_LANGUAGE_BIBLE_VERSION_IDS].sort()).toEqual(otherLanguageIds)
+    expect(getLanguageDefaultStrongBibleVersionId('RV1909')).toBe(
+      getLanguageDefaultStrongBibleVersionId('KJV')
+    )
+  })
+})
 
 describe('Bible version catalog metadata', () => {
   it('reads the néo-Crampon Libre and the Douay-Rheims in 73 books with their own numbering', () => {

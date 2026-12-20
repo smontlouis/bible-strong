@@ -692,9 +692,9 @@ const getInitialState = (): UserState => ({
       commentsDisplay: false,
       inlineCommentaries: [],
       commentarySelection:
-        getLanguage() === 'en'
-          ? ['barnes:en', 'acbc:en', 'mhcc:en']
-          : ['barnes:fr', 'acbc:fr', 'mhy-fr:fr'],
+        getLanguage() === 'fr'
+          ? ['barnes:fr', 'acbc:fr', 'mhy-fr:fr']
+          : ['barnes:en', 'acbc:en', 'mhcc:en'],
       contextualInformationDisplay: true,
       cardCollection: true,
       footerAudio: true,

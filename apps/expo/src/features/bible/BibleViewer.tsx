@@ -138,7 +138,7 @@ import getVersesContent from '~helpers/getVersesContent'
 import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { localQueryOptions, staticResourceQueryOptions } from '~helpers/queryOptions'
 import type { StrongSelection } from '~helpers/strongSelection'
-import useLanguage from '~helpers/useLanguage'
+import useLanguage, { useAppResourceLanguage } from '~helpers/useLanguage'
 import { useSheet } from '~helpers/useSheet'
 import { toast } from '~helpers/toast'
 import { useDownloadItemStatus } from '~helpers/useDownloadQueue'
@@ -381,6 +381,7 @@ const BibleViewer = ({
   const addVerseToStudy = useAddVerseToStudy()
 
   const lang = useLanguage()
+  const resourceLang = useAppResourceLanguage()
   const dispatch = useDispatch<AppDispatch>()
   const isLogged = useSelector(selectIsLogged)
   const [resourceType, onChangeResourceType] = useState<BibleResource>('strong')
@@ -585,7 +586,7 @@ const BibleViewer = ({
     version,
     strongMode,
     interlinearMode,
-    interlinearLocale: interlinearLocale ?? lang,
+    interlinearLocale: interlinearLocale ?? resourceLang,
     interlinearLocaleAutomatic: !interlinearLocale,
   }
   const mainReadingQuery = useQuery({
@@ -656,7 +657,7 @@ const BibleViewer = ({
     version,
     strongMode,
     interlinearMode,
-    interlinearLocale: interlinearLocale ?? lang,
+    interlinearLocale: interlinearLocale ?? resourceLang,
     interlinearLocaleAutomatic: !interlinearLocale,
     presentation: mainChapterData?.presentation,
   }
@@ -733,7 +734,7 @@ const BibleViewer = ({
       chapter,
       mainVersion: version,
       columns: parallelColumns,
-      defaultInterlinearLocale: lang,
+      defaultInterlinearLocale: resourceLang,
     }),
     queryFn: () =>
       loadBibleReadingParallelVerses(
@@ -742,7 +743,7 @@ const BibleViewer = ({
           chapter,
           mainVersion: version,
           parallelColumns,
-          defaultInterlinearLocale: lang,
+          defaultInterlinearLocale: resourceLang,
         },
         resources
       ),
@@ -972,7 +973,7 @@ const BibleViewer = ({
   const chapterEntitiesQuery = useQuery({
     queryKey: [
       ...resourceQueryKeys.strongLexiconChapterEntities({
-        language: lang,
+        language: resourceLang,
         book: book.Numero,
         chapter,
         strongCodes: chapterEntityStrongCodes,
@@ -986,7 +987,7 @@ const BibleViewer = ({
         resources.strongLexicon.loadChapterEntities(
           book.Numero,
           entityChapter,
-          lang,
+          resourceLang,
           chapterEntityStrongCodes
         )
       ),
@@ -1344,7 +1345,7 @@ const BibleViewer = ({
     chapter,
     strongMode,
     interlinearMode,
-    interlinearLocale: interlinearLocale ?? lang,
+    interlinearLocale: interlinearLocale ?? resourceLang,
     parallelVersions,
     parallelTextModes: parallelColumns,
     focusVerses,

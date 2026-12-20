@@ -22,7 +22,7 @@ let mockStrongAvailability: { status: 'available' | 'missing'; moduleId?: 'core'
 
 jest.mock('react-native-section-list-get-item-layout', () => () => jest.fn())
 jest.mock('expo-file-system/legacy', () => ({}))
-jest.mock('~i18n', () => ({ getLanguage: () => 'fr' }))
+jest.mock('~i18n', () => ({ getLanguage: () => 'fr', getAppResourceLanguage: () => 'fr' }))
 jest.mock('expo-sqlite', () => ({}))
 jest.mock('@expo/vector-icons', () => ({ Feather: () => null }))
 jest.mock('~common/ui/Icon', () => ({ FeatherIcon: () => null }))
@@ -50,7 +50,11 @@ jest.mock('~state/resourcesLanguage', () => ({
 jest.mock('src/state/resourcesLanguage', () => ({ useResourceLanguage: () => ['fr', jest.fn()] }), {
   virtual: true,
 })
-jest.mock('~helpers/useLanguage', () => () => 'fr')
+jest.mock('~helpers/useLanguage', () => ({
+  __esModule: true,
+  default: () => 'fr',
+  useAppResourceLanguage: () => 'fr',
+}))
 jest.mock('~helpers/useConnection', () => () => mockIsOnline)
 jest.mock('~features/resources/resourceAccess', () => ({
   useResourceAccess: () => ({ dictionary: {}, nave: {}, strongLexicon: {} }),

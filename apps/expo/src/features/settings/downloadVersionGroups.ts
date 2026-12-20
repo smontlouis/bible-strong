@@ -22,8 +22,8 @@ export const buildBibleVersionGroups = (
   const visibleVersions = versionList
     .filter(version => !version.hidden)
     .sort((left, right) => {
-      const leftName = appLanguage === 'en' ? (left.name_en ?? left.name) : left.name
-      const rightName = appLanguage === 'en' ? (right.name_en ?? right.name) : right.name
+      const leftName = appLanguage === 'fr' ? left.name : (left.name_en ?? left.name)
+      const rightName = appLanguage === 'fr' ? right.name : (right.name_en ?? right.name)
       return compareText(leftName, rightName, appLanguage)
     })
 

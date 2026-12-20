@@ -208,7 +208,11 @@ jest.mock('~state/resourcesLanguage', () => ({
   resourcesLanguageAtom: {},
 }))
 
-jest.mock('~helpers/useLanguage', () => ({ __esModule: true, default: () => 'fr' }))
+jest.mock('~helpers/useLanguage', () => ({
+  __esModule: true,
+  default: () => 'fr',
+  useAppResourceLanguage: () => 'fr',
+}))
 jest.mock('~helpers/useConnection', () => ({
   __esModule: true,
   default: () => mockIsConnected,

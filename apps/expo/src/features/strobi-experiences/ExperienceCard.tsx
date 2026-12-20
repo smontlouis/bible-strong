@@ -4,7 +4,7 @@ import Link from '~common/Link'
 import Box from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
-import useLanguage from '~helpers/useLanguage'
+import { useAppResourceLanguage } from '~helpers/useLanguage'
 import { experienceKeys, type StrobiExperienceId } from './experiences'
 import { EXPERIENCE_PAINTINGS, PAINTING_POSITION } from './experiencePaintings'
 import { launchStrobiExperience } from './launchExperience'
@@ -27,7 +27,7 @@ export function ExperienceCard({
   width?: number
 }) {
   const { t } = useTranslation()
-  const language = useLanguage()
+  const language = useAppResourceLanguage()
   const title = t(experienceKeys(id).title)
   return (
     <Link
