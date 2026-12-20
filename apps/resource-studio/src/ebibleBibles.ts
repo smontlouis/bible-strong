@@ -91,5 +91,11 @@ export const BLIVRE_BIBLE: EbibleUsfmBible = {
   sourcePath: "config/biblia-livre-source.json",
   books: PROTESTANT_USFM_BOOKS,
   readOptions: { groupedVerses: true },
-  expected: { verses: 31101, psalmTitles: 116, notes: 2535, sections: 0, paragraphs: 1189 }
+  expected: {
+    verses: 31101,
+    psalmTitles: 116,
+    notes: 2535,
+    sections: 0,
+    paragraphs: 1189
+  }
 };

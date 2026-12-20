@@ -86,6 +86,11 @@ export const useVersionCatalog = (
       grc: t('versionCatalog.language.grc'),
       'he-grc': t('versionCatalog.language.heGrc'),
       la: t('versionCatalog.language.la'),
+      de: t('versionCatalog.language.de'),
+      es: t('versionCatalog.language.es'),
+      it: t('versionCatalog.language.it'),
+      nl: t('versionCatalog.language.nl'),
+      pt: t('versionCatalog.language.pt'),
     },
     profiles: {
       'word-for-word': t('versionCatalog.style.wordForWord'),

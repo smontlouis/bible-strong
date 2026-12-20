@@ -82,6 +82,10 @@ describe('Bible version catalog metadata', () => {
         'DRA',
         'AMP',
       ],
+      de: ['LUTH1912'],
+      it: ['RIV1927'],
+      nl: ['SV1917'],
+      pt: ['BLIVRE'],
       he: ['BHS', 'DEL'],
       grc: ['LXX', 'SBLGNT', 'TR1624', 'TR1894'],
       la: ['VUL'],
@@ -118,14 +122,17 @@ describe('Bible version catalog metadata', () => {
         'NASB2020',
         'AMP',
         'DRA',
+        'RIV1927',
+        'SV1917',
+        'BLIVRE',
       ],
-      balanced: ['BSB', 'NIV', 'NET', 'GW', 'CSB'],
+      balanced: ['BSB', 'NIV', 'NET', 'GW', 'CSB', 'LUTH1912'],
       'thought-for-thought': ['BDS', 'BFC', 'FRC97', 'NFC', 'PDV2017', 'EASY', 'NLT', 'GNT', 'CEV'],
       paraphrase: ['POV'],
       other: ['BHG', 'BHS', 'LXX', 'VUL', 'SBLGNT', 'TR1624', 'TR1894', 'DEL'],
     } as const
 
-    expect(Object.keys(versions)).toHaveLength(52)
+    expect(Object.keys(versions)).toHaveLength(56)
 
     for (const [language, ids] of Object.entries(expectedLanguages)) {
       expect(ids.map(id => versions[id].language)).toEqual(ids.map(() => language))
@@ -145,6 +152,11 @@ const labels: VersionCatalogLabels = {
     grc: 'Grec',
     'he-grc': 'Hébreu et Grec',
     la: 'Latin',
+    de: 'Allemand',
+    es: 'Espagnol',
+    it: 'Italien',
+    nl: 'Néerlandais',
+    pt: 'Portugais',
   },
   profiles: {
     'word-for-word': 'Mot à mot',

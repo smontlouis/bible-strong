@@ -20,7 +20,18 @@ export type BibleVersificationId =
   | 'theotex-septuagint'
   | 'clementine-vulgate'
 
-export type BibleVersionLanguage = 'fr' | 'en' | 'he' | 'grc' | 'he-grc' | 'la'
+export type BibleVersionLanguage =
+  | 'fr'
+  | 'en'
+  | 'de'
+  | 'es'
+  | 'it'
+  | 'nl'
+  | 'pt'
+  | 'he'
+  | 'grc'
+  | 'he-grc'
+  | 'la'
 
 export type TranslationReadingProfile =
   | 'word-for-word'
@@ -545,6 +556,46 @@ export const versions: Record<string, Version> = {
     language: 'en',
     readingProfile: 'word-for-word',
     canonId: 'catholic-73',
+    hasRedWords: true,
+  },
+  LUTH1912: {
+    id: 'LUTH1912',
+    name: 'Lutherbibel 1912',
+    c: 'Die Bibel nach der Übersetzung Martin Luthers, Ausgabe 1912. Gemeinfrei. Text von eBible.org.',
+    sourceUrl: 'https://ebible.org/details.php?id=deu1912',
+    type: 'other',
+    language: 'de',
+    readingProfile: 'balanced',
+    hasRedWords: true,
+  },
+  RIV1927: {
+    id: 'RIV1927',
+    name: 'Riveduta 1927',
+    c: 'La Sacra Bibbia, versione Riveduta di Giovanni Luzzi, 1927. Pubblico dominio. Testo da eBible.org.',
+    sourceUrl: 'https://ebible.org/details.php?id=ita1927',
+    type: 'other',
+    language: 'it',
+    readingProfile: 'word-for-word',
+    hasRedWords: true,
+  },
+  SV1917: {
+    id: 'SV1917',
+    name: 'Statenvertaling 1917',
+    c: 'Statenvertaling, editie 1917. Publiek domein. Tekst van eBible.org.',
+    sourceUrl: 'https://ebible.org/details.php?id=nld',
+    type: 'other',
+    language: 'nl',
+    readingProfile: 'word-for-word',
+    hasRedWords: true,
+  },
+  BLIVRE: {
+    id: 'BLIVRE',
+    name: 'Bíblia Livre',
+    c: 'Bíblia Livre © 2018 Diego Santos, Mario Sérgio e Marco Teles, CC BY 3.0 BR. Texto de eBible.org; palavras de Jesus em vermelho acrescentadas por Bible Strong.',
+    sourceUrl: 'https://ebible.org/details.php?id=porbr2018',
+    type: 'other',
+    language: 'pt',
+    readingProfile: 'word-for-word',
     hasRedWords: true,
   },
   AMP: {
