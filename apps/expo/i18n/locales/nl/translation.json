@@ -3882,7 +3882,6 @@
   "journey.lamp.alert.lastChance_plural": "Vandaag nog {{count}} dingen (hoofdstukken, meditatie, plandag), anders gaat je lamp uit.",
   "journey.lamp.alert.waitingReserve": "Een hoofdstuk, de meditatie of een plandag houdt je lamp brandend. Voor {{day}} neemt een oliereserve het over.",
   "journey.lamp.setting.title": "Reeksmeldingen",
-  "journey.lamp.setting.detail": "Een herinnering 's avonds als je lamp nog wacht, op de laatste dag om een gemiste dag in te halen, en wanneer een oliereserve is gebruikt.",
   "journey.prototype.announceOne": "Aankondiging van één stap testen",
   "journey.prototype.announceMany": "Aankondiging van vijf stappen testen",
   "journey.streak.outTitle": "Lamp uit",

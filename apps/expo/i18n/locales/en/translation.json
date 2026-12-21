@@ -3854,7 +3854,6 @@
   "journey.lamp.alert.lastChance_plural": "{{count}} more things today (chapters, meditation, plan day), or your lamp goes out.",
   "journey.lamp.alert.waitingReserve": "A chapter, the meditation or a plan day keeps your lamp lit. For {{day}}, an oil reserve will take over.",
   "journey.lamp.setting.title": "Streak alerts",
-  "journey.lamp.setting.detail": "A reminder in the evening if your lamp is still waiting, on the last day to catch up a missed day, and when an oil reserve was used.",
   "journey.prototype.announceOne": "Try the announcement of a step",
   "journey.prototype.announceMany": "Try the announcement of five steps",
   "journey.streak.outTitle": "Lamp out",

@@ -3882,7 +3882,6 @@
   "journey.lamp.alert.lastChance_plural": "{{count}} cosas más hoy (capítulos, meditación, día de plan), o tu lámpara se apaga.",
   "journey.lamp.alert.waitingReserve": "Un capítulo, la meditación o un día de plan mantienen tu lámpara encendida. Para el {{day}}, una reserva de aceite tomará el relevo.",
   "journey.lamp.setting.title": "Alertas de la racha",
-  "journey.lamp.setting.detail": "Un aviso por la tarde si tu lámpara aún espera, el último día para recuperar un día perdido y cuando se usó una reserva de aceite.",
   "journey.prototype.announceOne": "Probar el anuncio de un logro",
   "journey.prototype.announceMany": "Probar el anuncio de cinco logros",
   "journey.streak.outTitle": "Lámpara apagada",

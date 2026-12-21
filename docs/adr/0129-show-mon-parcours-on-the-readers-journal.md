@@ -86,9 +86,10 @@ today and the next two days, until the lamp would go out:
   the day is held (« Dernier jour pour rattraper mardi »);
 - at 9 a.m. on the morning a reserve covered a missed day.
 
-Anything done reschedules them, and the ones no longer true are withdrawn. A touch opens Série. A
-switch on Série, « Alertes de la série », stops them on the device (on by default); turning it on
-asks for notifications when the device never allowed them. No notification for a reserve earned:
+Anything done reschedules them, and the ones no longer true are withdrawn. A touch opens Série. An
+item of the « … » menu of « Mon parcours », « Alertes de la série » (checked when on), stops them on
+the device (on by default); turning them on asks for notifications when the device never allowed
+them, and opens the system's settings when it refused them. No notification for a reserve earned:
 it only comes from something done in the app, where the announcement says it.
 
 ## Consequences

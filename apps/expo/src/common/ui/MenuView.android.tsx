@@ -32,6 +32,7 @@ const iconMap = {
   'arrow.triangle.merge': 'git-merge',
   'arrow.up.forward.square': 'external-link',
   'arrow.up.left.and.arrow.down.right': 'maximize-2',
+  bell: 'bell',
   book: 'book-open',
   bookmark: 'bookmark',
   'bookmark.fill': 'bookmark',

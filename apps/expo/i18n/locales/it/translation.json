@@ -3882,7 +3882,6 @@
   "journey.lamp.alert.lastChance_plural": "Ancora {{count}} cose oggi (capitoli, meditazione, giorno del piano), altrimenti la tua lampada si spegne.",
   "journey.lamp.alert.waitingReserve": "Un capitolo, la meditazione o un giorno del piano tengono accesa la tua lampada. Per {{day}}, una riserva d'olio prenderà il suo posto.",
   "journey.lamp.setting.title": "Avvisi della serie",
-  "journey.lamp.setting.detail": "Un promemoria la sera se la tua lampada aspetta ancora, l'ultimo giorno per recuperare un giorno mancato e quando è stata usata una riserva d'olio.",
   "journey.prototype.announceOne": "Prova l'annuncio di un traguardo",
   "journey.prototype.announceMany": "Prova l'annuncio di cinque traguardi",
   "journey.streak.outTitle": "Lampada spenta",

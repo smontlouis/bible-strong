@@ -3882,7 +3882,6 @@
   "journey.lamp.alert.lastChance_plural": "Heute noch {{count}} Dinge (Kapitel, Andacht, Plantag), sonst erlischt deine Lampe.",
   "journey.lamp.alert.waitingReserve": "Ein Kapitel, die Andacht oder ein Plantag halten deine Lampe am Brennen. Für {{day}} springt eine Ölreserve ein.",
   "journey.lamp.setting.title": "Serien-Hinweise",
-  "journey.lamp.setting.detail": "Eine Erinnerung am Abend, wenn deine Lampe noch wartet, am letzten Tag zum Aufholen eines verpassten Tages und wenn eine Ölreserve verbraucht wurde.",
   "journey.prototype.announceOne": "Ankündigung einer Etappe testen",
   "journey.prototype.announceMany": "Ankündigung von fünf Etappen testen",
   "journey.streak.outTitle": "Lampe erloschen",

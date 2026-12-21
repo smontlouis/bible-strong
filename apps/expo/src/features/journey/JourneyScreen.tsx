@@ -49,6 +49,7 @@ import { StepFamilyDetail, StepsList } from './StepsTab'
 import type { StepTarget } from './steps'
 import StreakTab from './StreakTab'
 import { useJourney, useJourneyCollectedCards, useJourneyRouteAccess } from './useJourney'
+import { useLampAlerts } from './useLampAlerts'
 
 /**
  * « Mon parcours » (ADR-0128): the way the reader has walked in Scripture, in four tabs, Ma Bible,
@@ -174,7 +175,10 @@ const JourneyCardsFilter = () => {
   )
 }
 
-/** The reader's say over the journal (ADR-0128): stop it, resume it, or empty it everywhere. */
+/**
+ * The reader's say over the journal (ADR-0128): empty it everywhere; and over the lamp's
+ * notifications on this device.
+ */
 const JourneyMenu = () => {
   const { t } = useTranslation()
   const { journey, setScenario, cases, setCase, resetCases } = useJourney()
@@ -185,6 +189,7 @@ const JourneyMenu = () => {
   const album = useCardAlbumActions()
   const dispatch = useDispatch()
   const confirm = useConfirmDialog()
+  const lampAlerts = useLampAlerts()
   const clear = async () => {
     const confirmed = await confirm({
       title: t('journey.settings.clearTitle'),
@@ -270,6 +275,16 @@ const JourneyMenu = () => {
               },
             ] satisfies MenuAction[])
           : []),
+        ...(lampAlerts.available
+          ? ([
+              {
+                id: 'lamp-alerts',
+                title: t('journey.lamp.setting.title'),
+                image: 'bell',
+                state: lampAlerts.on ? 'on' : 'off',
+              },
+            ] satisfies MenuAction[])
+          : []),
         {
           id: 'clear',
           title: t('journey.settings.clear'),
@@ -280,6 +295,7 @@ const JourneyMenu = () => {
       onPressAction={({ nativeEvent }) => {
         const event = nativeEvent.event
         if (event === 'clear') void clear()
+        else if (event === 'lamp-alerts') void lampAlerts.toggle()
         else if (event === 'cards-disable')
           void album.turnOff(() => router.replace(journeyTabPath('streak') as never))
         else if (event === 'cards-reset') void album.reset()
