@@ -2761,6 +2761,7 @@ __metadata:
     "@shopify/react-native-skia": "patch:@shopify/react-native-skia@npm%3A2.14.0#~/.yarn/patches/@shopify-react-native-skia-npm-2.14.0-a7851b04a6.patch"
     "@tanstack/react-query": "npm:^5.101.4"
     "@tauri-apps/api": "npm:2.12.4"
+    "@tauri-apps/plugin-dialog": "npm:^2"
     "@tauri-apps/plugin-opener": "npm:^2"
     "@tauri-apps/plugin-process": "npm:^2"
     "@tauri-apps/plugin-updater": "npm:^2"
@@ -2899,7 +2900,7 @@ __metadata:
     rn-fetch-blob: "patch:rn-fetch-blob@npm%3A0.12.0#~/.yarn/patches/rn-fetch-blob-npm-0.12.0-cf02e3c544.patch"
     shaka-player: "npm:^4.7.9"
     slugify: "npm:^1.4.0"
-    sonner-native: "npm:^0.22.2"
+    sonner-native: "patch:sonner-native@npm%3A0.22.2#~/.yarn/patches/sonner-native-npm-0.22.2-bebe2f3eec.patch"
     streamdown: "npm:2.6.0"
     tailwind-merge: "npm:^3.6.0"
     tailwindcss: "npm:^4.3.3"
@@ -13720,6 +13721,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tauri-apps/api@npm:^2.13.0":
+  version: 2.13.0
+  resolution: "@tauri-apps/api@npm:2.13.0"
+  checksum: 10c0/b2ce957e5b69a7a1731cab7f0324107a1316352a8e120d1032016e87036ef4da3f7ced0eeb4c18d28b38b2100881494c89676159beba85210d445bf354ef2ad3
+  languageName: node
+  linkType: hard
+
 "@tauri-apps/cli-darwin-arm64@npm:2.12.4":
   version: 2.12.4
   resolution: "@tauri-apps/cli-darwin-arm64@npm:2.12.4"
@@ -13838,6 +13846,15 @@ __metadata:
   bin:
     tauri: tauri.js
   checksum: 10c0/e1043cb0b0ab15ce24d1835bd3fc929ed1479d64d784459153d249ffa34a83c9020c4699520950373830112614bc8b71d9257e7db773481e73f73a8b97b69c45
+  languageName: node
+  linkType: hard
+
+"@tauri-apps/plugin-dialog@npm:^2":
+  version: 2.9.0
+  resolution: "@tauri-apps/plugin-dialog@npm:2.9.0"
+  dependencies:
+    "@tauri-apps/api": "npm:^2.13.0"
+  checksum: 10c0/772f0a709eacc8eea3e3ff3fdfd3fa7171571a01202367d1bef0701d3960af236cd6150183857a5b8d3b3ede8751dd0afc75ed497e2c1b85e00653f9c7f2fc67
   languageName: node
   linkType: hard
 
@@ -32653,7 +32670,7 @@ multer@emadalam/multer:
   languageName: node
   linkType: hard
 
-"sonner-native@npm:^0.22.2":
+"sonner-native@npm:0.22.2":
   version: 0.22.2
   resolution: "sonner-native@npm:0.22.2"
   peerDependencies:
@@ -32665,6 +32682,21 @@ multer@emadalam/multer:
     react-native-screens: ">=3.31.1"
     react-native-svg: ">=15.6.0"
   checksum: 10c0/13657fc4612b7b5a91827afad721c9d4a5f7d143266bc07b15e9566b43376bc915c7d96cc01468680351b8f518a5d136c583cdad78170c06dbcd13faf38e8cd1
+  languageName: node
+  linkType: hard
+
+"sonner-native@patch:sonner-native@npm%3A0.22.2#~/.yarn/patches/sonner-native-npm-0.22.2-bebe2f3eec.patch":
+  version: 0.22.2
+  resolution: "sonner-native@patch:sonner-native@npm%3A0.22.2#~/.yarn/patches/sonner-native-npm-0.22.2-bebe2f3eec.patch::version=0.22.2&hash=a02694"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+    react-native-gesture-handler: ">=2.16.1"
+    react-native-reanimated: ">=3.10.1"
+    react-native-safe-area-context: ">=4.10.5"
+    react-native-screens: ">=3.31.1"
+    react-native-svg: ">=15.6.0"
+  checksum: 10c0/08c2ed1acf4c5bf9060efd9e0ec039a6aa26d7bf675e3f5349b6ea856ec87682218a162c4e135c4793d4fc268ddb8b5bfd0f8a6e4486879dfbf9e8e38ffe3351
   languageName: node
   linkType: hard
 
