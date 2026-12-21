@@ -19,6 +19,7 @@ mod reminders;
 mod services;
 mod sign_in;
 mod sqlite;
+mod update_log;
 
 use std::time::Duration;
 use tauri::{
@@ -166,6 +167,7 @@ pub fn run() {
             focus_main_window(app)
         }))
         .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_window_state::Builder::default().build())
@@ -196,6 +198,7 @@ pub fn run() {
             files::fs_sha256,
             global_shortcut::global_shortcut_get,
             global_shortcut::global_shortcut_set,
+            update_log::update_log,
             inbox::inbox_take,
             kv::kv_apply,
             menu::menu_update,
