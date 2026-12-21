@@ -15,6 +15,7 @@ import { useTheme } from '~themes/ThemeProvider'
 import { OilVialIcon } from './JourneyIcons'
 import { formatJourneyDate } from './journeyFormat'
 import type { Journey } from './journey'
+import LampAlertsSetting from './LampAlertsSetting'
 import LampSprite from './LampSprite'
 import StreakHelpSheet from './StreakHelpSheet'
 import { addDays, daysBetween, STREAK_RULES, type DayState } from './streak'
@@ -268,6 +269,8 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
           />
         </Card>
       </VStack>
+
+      <LampAlertsSetting />
 
       <StreakHelpSheet sheetRef={helpRef} streak={streak} />
     </VStack>

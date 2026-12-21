@@ -6,12 +6,14 @@ import { storage } from '~helpers/storage'
 import { recordFirstDate } from '~redux/modules/activity'
 import type { RootState } from '~redux/modules/reducer'
 
+import { checkReservesUsed } from './lampWatch'
 import { realJourneyOfState } from './realJourney'
 import { newlyReachedSteps } from './realSteps'
 import { announceSteps } from './stepAnnouncements'
 import { levelsOf, stepsToAnnounce, takeStepActions, type StepLevels } from './stepWatch'
 import { journeyDate } from './streak'
 import { useJourneyPrototypeEnabled, useJourneyReadsRealData } from './useJourney'
+import { useJourneyToday } from './useJourneyToday'
 
 /** The study settles this long before its levels are counted again. */
 const SETTLE_MS = 1000
@@ -52,7 +54,7 @@ const checkSteps = (state: RootState) => {
 
 /**
  * Watches the reader's study for a step of « Mon parcours » reached on this device, and announces
- * it. Mounted once at the root, for a reader who sees the journey on their own data.
+ * it; and the lamp for a reserve used while the reader was away. Mounted once at the root, for a reader who sees the journey on their own data.
  */
 export default function JourneyStepWatcher() {
   const store = useStore<RootState>()
@@ -65,6 +67,7 @@ export default function JourneyStepWatcher() {
   const notes = useSelector((state: RootState) => state.user.bible.notes)
   const studies = useSelector((state: RootState) => state.user.bible.studies)
   const cards = useSelector((state: RootState) => state.cards.collected)
+  const today = useJourneyToday()
 
   useEffect(() => {
     if (!enabled) {
@@ -77,6 +80,14 @@ export default function JourneyStepWatcher() {
     }, SETTLE_MS)
     return () => clearTimeout(timer)
   }, [enabled, uid, journal, highlights, notes, studies, cards, store])
+
+  // A reserve covers a missed day at the turn of the day, with nothing done: said when the reader
+  // comes back, once the journal of the account had time to arrive.
+  useEffect(() => {
+    if (!enabled) return
+    const timer = setTimeout(() => checkReservesUsed(store.getState(), today), SETTLE_MS)
+    return () => clearTimeout(timer)
+  }, [enabled, uid, journal, today, store])
 
   return null
 }

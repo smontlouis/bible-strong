@@ -6,6 +6,7 @@ import { atom, getDefaultStore } from 'jotai/vanilla'
 
 import { strobiCheerAtom } from '~features/study-assistant/strobiCheer'
 
+import type { LampNews } from './lampNews'
 import type { StepFamilyId } from './steps'
 
 /** A step reached: its family and the index of its level, 0 for Bronze I to 8 for Or III. */
@@ -56,3 +57,30 @@ export const dismissStepAnnouncement = (id: number) => {
 
 /** Strobi hops when an announcement comes in, if its bubble is on the screen. */
 export const cheerStrobi = () => getDefaultStore().set(strobiCheerAtom, Date.now())
+
+/** What the lamp has to say at the top of the screen, before any step: one at a time. */
+export type LampAnnouncement = { id: number; news: LampNews }
+
+export const lampAnnouncementsAtom = atom<LampAnnouncement[]>([])
+
+/** At most this many words of the lamp wait in line; older ones give way to the newest. */
+const MAX_LAMP_ANNOUNCEMENTS = 2
+
+/** Announces what the lamp just did: the day held, a day caught up, a reserve earned or used. */
+export const announceLamp = (news: LampNews[]) => {
+  if (news.length === 0) return
+  const store = getDefaultStore()
+  const queue = [
+    ...store.get(lampAnnouncementsAtom),
+    ...news.map(item => ({ id: nextId++, news: item })),
+  ]
+  store.set(lampAnnouncementsAtom, queue.slice(-MAX_LAMP_ANNOUNCEMENTS))
+}
+
+export const dismissLampAnnouncement = (id: number) => {
+  const store = getDefaultStore()
+  store.set(
+    lampAnnouncementsAtom,
+    store.get(lampAnnouncementsAtom).filter(item => item.id !== id)
+  )
+}

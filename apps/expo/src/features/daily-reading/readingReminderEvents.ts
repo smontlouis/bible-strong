@@ -5,6 +5,7 @@ export type ReadingReminderDestination =
   | { pathname: '/meditation'; params: { collectionId: string; date: string } }
   | { pathname: '/plan'; params: { planId: string; date: string } }
   | { pathname: '/daily-verse'; params: { date: string } }
+  | { pathname: '/journey/streak'; params: Record<string, never> }
 
 export interface ReadingReminderPress {
   id: string
@@ -12,6 +13,7 @@ export interface ReadingReminderPress {
     | { kind: 'verse' }
     | { kind: 'meditation'; collectionId: string }
     | { kind: 'plan'; planId: string }
+    | { kind: 'journey' }
   )
 }
 
@@ -30,6 +32,9 @@ export const readReminderPress = (id: unknown, data: unknown): ReadingReminderPr
     typeof value.deliveryAt === 'string' ? { deliveryAt: value.deliveryAt } : {}
   if (value.kind === 'verse')
     return { id, data: { ...delivery, kind: 'verse', owner: value.owner, date: value.date } }
+  // The lamp of « Mon parcours »: it waits, a day is about to be lost, a reserve covered one.
+  if (value.kind === 'journey')
+    return { id, data: { ...delivery, kind: 'journey', owner: value.owner, date: value.date } }
   if (value.kind === 'meditation' && typeof value.collectionId === 'string' && value.collectionId)
     return {
       id,
@@ -68,6 +73,7 @@ export const getReminderDestination = (
     }
   if (data.kind === 'plan')
     return { pathname: '/plan', params: { planId: data.planId, date: data.date } }
+  if (data.kind === 'journey') return { pathname: '/journey/streak', params: {} }
   return { pathname: '/daily-verse', params: { date: data.date } }
 }
 
