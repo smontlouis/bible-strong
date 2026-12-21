@@ -6,6 +6,12 @@ import app from './package.json'
 // `yarn release:version`. The build numbers (versionCode, buildNumber) are not set here: EAS gives
 // the next one to each production build (eas.json, appVersionSource remote).
 const APP_VERSION = app.version
+
+// The interface languages (ACTIVE_LANGUAGES in src/helpers/languageUtils.ts; a test keeps both
+// in sync). iOS reports only a device language the app declares, the App Store lists the
+// languages it finds a <lang>.lproj folder for, and Android 13+ offers them in the per-app
+// language settings.
+const APP_LANGUAGES = ['en', 'fr', 'es', 'pt', 'de', 'it', 'nl'] as const
 // Patch releases share a runtime and receive the same OTA updates. Any native change must
 // ship in a new major or minor version, which creates a new runtime.
 const [majorVersion, minorVersion] = APP_VERSION.split('.')
@@ -79,6 +85,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'default',
   icon: './assets/images/icon-2.png',
   userInterfaceStyle: 'automatic',
+  // Translated Info.plist strings: they also give the iOS app one <lang>.lproj folder per language.
+  locales: Object.fromEntries(APP_LANGUAGES.map(lang => [lang, `./i18n/native/${lang}.json`])),
 
   android: {
     package: 'com.smontlouis.biblestrong',
@@ -124,8 +132,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
       ITSAppUsesNonExemptEncryption: false,
       CFBundleAllowMixedLocalizations: true,
-      // The interface languages: iOS only reports a device language the app declares here.
-      CFBundleLocalizations: ['en', 'fr', 'es', 'pt', 'de', 'it', 'nl'],
+      CFBundleLocalizations: [...APP_LANGUAGES],
       CFBundleDevelopmentRegion: 'en',
       // The status bar follows the root view controller (modules/bible-strong-status-bar): an
       // app built on UIScene ignores the application-wide calls of StatusBar and SystemBars.
@@ -150,7 +157,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-asset',
     'expo-image',
     'expo-sqlite',
-    'expo-audio',
+    [
+      'expo-audio',
+      {
+        // English base text; i18n/native/<lang>.json translates it.
+        microphonePermission:
+          'Bible Strong uses the microphone when you dictate a message to Strobi.',
+      },
+    ],
     // CocoaPods, not SPM: RNFirebase 26 rejects SPM with our static frameworks linkage.
     ['@react-native-firebase/app', { ios: { disableSPM: true } }],
     './plugins/withFirebaseAppCheckSwiftBridge.js',
@@ -213,6 +227,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     ['./plugins/gradleProperties.js'],
+    ['./plugins/withAndroidLocaleConfig.js', { locales: [...APP_LANGUAGES] }],
     [
       './plugins/withAndroidUsesFeature.js',
       {

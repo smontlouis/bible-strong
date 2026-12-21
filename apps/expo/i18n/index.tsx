@@ -65,14 +65,32 @@ const getDeviceLanguage = (): ActiveLanguage => {
 
 const languageTag = getDeviceLanguage()
 
+// The device language when the app language was last saved. A later change of the device
+// language, or of the app's own language in the system settings (iOS, Android 13+), wins over
+// the saved one; a choice made in the app holds as long as the device language stays.
+const DEVICE_LANGUAGE_KEY = 'lang.device'
+
+export const detectAppLanguage = (
+  cachedLanguage: string | undefined,
+  deviceLanguageAtSave: string | undefined,
+  deviceLanguage: ActiveLanguage
+): ActiveLanguage => {
+  if (!cachedLanguage || !isActiveLanguage(cachedLanguage)) return deviceLanguage
+  if (deviceLanguageAtSave && deviceLanguageAtSave !== deviceLanguage) return deviceLanguage
+  return cachedLanguage
+}
+
 const languageDetector = {
   type: 'languageDetector' as const,
   async: false,
   init: () => {},
   detect: () => {
     try {
-      const cachedLanguage = storage.getString('lang')
-      return cachedLanguage && isActiveLanguage(cachedLanguage) ? cachedLanguage : languageTag
+      return detectAppLanguage(
+        storage.getString('lang'),
+        storage.getString(DEVICE_LANGUAGE_KEY),
+        languageTag
+      )
     } catch (error) {
       console.warn('[i18n] Failed to read cached language from MMKV:', error)
       return languageTag
@@ -83,6 +101,7 @@ const languageDetector = {
 
     try {
       storage.set('lang', language)
+      storage.set(DEVICE_LANGUAGE_KEY, languageTag)
     } catch (error) {
       console.warn('[i18n] Failed to cache language in MMKV:', error)
     }
