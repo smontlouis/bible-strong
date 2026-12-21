@@ -3882,7 +3882,6 @@
   "journey.lamp.alert.lastChance_plural": "Mais {{count}} coisas hoje (capítulos, meditação, dia de plano), ou sua lâmpada se apaga.",
   "journey.lamp.alert.waitingReserve": "Um capítulo, a meditação ou um dia de plano mantêm sua lâmpada acesa. Para {{day}}, uma reserva de azeite vai assumir.",
   "journey.lamp.setting.title": "Alertas da sequência",
-  "journey.lamp.setting.detail": "Um lembrete à noite se sua lâmpada ainda estiver esperando, no último dia para recuperar um dia perdido e quando uma reserva de azeite foi usada.",
   "journey.prototype.announceOne": "Testar o anúncio de uma etapa",
   "journey.prototype.announceMany": "Testar o anúncio de cinco etapas",
   "journey.streak.outTitle": "Lâmpada apagada",

@@ -3882,7 +3882,6 @@
   "journey.lamp.alert.lastChance_plural": "Encore {{count}} choses aujourd'hui (chapitres, méditation, jour de plan), sinon votre lampe s'éteint.",
   "journey.lamp.alert.waitingReserve": "Un chapitre, la méditation ou un jour de plan garde votre lampe allumée. Pour {{day}}, une réserve d'huile prendra le relais.",
   "journey.lamp.setting.title": "Alertes de la série",
-  "journey.lamp.setting.detail": "Un rappel le soir si votre lampe attend encore, le dernier jour pour rattraper un jour manqué, et quand une réserve d'huile a servi.",
   "journey.prototype.announceOne": "Tester l’annonce d’une étape",
   "journey.prototype.announceMany": "Tester l’annonce de cinq étapes",
   "journey.streak.outTitle": "Lampe éteinte",

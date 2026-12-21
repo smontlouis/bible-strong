@@ -19,6 +19,7 @@ export type AccessibleMenuComponentProps = MenuComponentProps & {
 }
 
 const icons: Record<string, React.ComponentProps<typeof Feather>['name']> = {
+  bell: 'bell',
   gearshape: 'settings',
   'slider.horizontal.3': 'sliders',
   'rectangle.split.2x1': 'columns',
