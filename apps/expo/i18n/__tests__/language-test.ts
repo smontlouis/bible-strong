@@ -7,14 +7,22 @@ jest.mock('~helpers/storage', () => ({
   storage: { getString: jest.fn(), set: jest.fn() },
 }))
 
-const initializeLanguage = async (locale: string, cachedLanguage?: string) => {
+const initializeLanguage = async (
+  locale: string,
+  cachedLanguage?: string,
+  deviceLanguageAtSave?: string
+) => {
   jest.resetModules()
   const originalOptions = new Intl.DateTimeFormat().resolvedOptions()
   jest
     .spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions')
     .mockReturnValue({ ...originalOptions, locale })
   const { storage } = await import('~helpers/storage')
-  jest.mocked(storage.getString).mockReturnValue(cachedLanguage)
+  jest
+    .mocked(storage.getString)
+    .mockImplementation(key =>
+      key === 'lang' ? cachedLanguage : key === 'lang.device' ? deviceLanguageAtSave : undefined
+    )
   const { default: i18n, setI18n, getLanguage } = await import('../index')
   await setI18n()
   return { i18n, getLanguage, storage }
@@ -52,6 +60,7 @@ it.each([
   expect(getLanguage()).toBe(expected)
   expect(i18n.t('settings.settings')).toBe(SETTINGS_LABELS[expected])
   expect(storage.set).toHaveBeenCalledWith('lang', expected)
+  expect(storage.set).toHaveBeenCalledWith('lang.device', expected)
 })
 
 it.each([
@@ -61,6 +70,23 @@ it.each([
   const { i18n, getLanguage } = await initializeLanguage(locale, saved)
   expect(i18n.language).toBe(saved)
   expect(getLanguage()).toBe(saved)
+})
+
+it('keeps a language chosen in the app while the device language stays', async () => {
+  const { getLanguage } = await initializeLanguage('de-CH', 'fr', 'de')
+  expect(getLanguage()).toBe('fr')
+})
+
+it('follows a device or system-settings language changed since the last save', async () => {
+  const { getLanguage, storage } = await initializeLanguage('es-ES', 'fr', 'fr')
+  expect(getLanguage()).toBe('es')
+  expect(storage.set).toHaveBeenCalledWith('lang', 'es')
+  expect(storage.set).toHaveBeenCalledWith('lang.device', 'es')
+})
+
+it('treats two unsupported device languages as the same', async () => {
+  const { getLanguage } = await initializeLanguage('ja-JP', 'fr', 'en')
+  expect(getLanguage()).toBe('fr')
 })
 
 it('ignores an unsupported cached language', async () => {
