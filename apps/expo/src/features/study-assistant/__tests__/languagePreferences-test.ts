@@ -1,4 +1,8 @@
-import { assistantLanguagePreferences, responseBibleVersion } from '../languagePreferences'
+import {
+  assistantAppLanguage,
+  assistantLanguagePreferences,
+  responseBibleVersion,
+} from '../languagePreferences'
 import {
   parseStudyRequest,
   parseStudyWidget,
@@ -26,6 +30,26 @@ it('keeps the reading Bible, default Bible and default Strong Bible independent'
     defaultBibleVersion: 'S21',
     defaultStrongBibleVersion: 'DBY',
   })
+})
+it('sends each of the seven interface languages with its own default Bible', () => {
+  const expected = {
+    es: 'RV1909',
+    pt: 'BLIVRE',
+    de: 'LUTH1912',
+    it: 'RIV1927',
+    nl: 'SV1917',
+  } as const
+  for (const [language, version] of Object.entries(expected))
+    expect(assistantLanguagePreferences(language)).toEqual({
+      appLanguage: language,
+      defaultBibleVersion: version,
+      defaultStrongBibleVersion: 'KJV',
+    })
+  expect(assistantAppLanguage('pt-BR')).toBe('pt')
+  expect(assistantAppLanguage('de-AT')).toBe('de')
+  expect(assistantAppLanguage('pl')).toBe('en')
+  for (const appLanguage of ['fr', 'en', 'es', 'pt', 'de', 'it', 'nl'])
+    expect(parseStudyRequest({ question: 'Read', appLanguage })).toMatchObject({ appLanguage })
 })
 it('validates locale/version preferences and retains the actual source version', () => {
   expect(

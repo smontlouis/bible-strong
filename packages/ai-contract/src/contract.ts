@@ -63,10 +63,19 @@ export type StudySurfaceContext = {
   bibleVersion?: string
   reference?: string
 }
+/**
+ * The languages of the app's interface (2026-12-20): Strobi answers in the reader's language and
+ * falls back on this one when a message gives no evidence. Resources stay French or English.
+ * A service older than ADR-0131 refuses all but fr and en.
+ */
+export const APP_LANGUAGES = ['fr', 'en', 'es', 'pt', 'de', 'it', 'nl'] as const
+export type AppLanguage = (typeof APP_LANGUAGES)[number]
+export const isAppLanguage = (value: unknown): value is AppLanguage =>
+  (APP_LANGUAGES as readonly unknown[]).includes(value)
 export type StudyRequest = {
   question: string
   clientCapabilities?: ClientCapability[]
-  appLanguage?: 'fr' | 'en'
+  appLanguage?: AppLanguage
   /** Legacy combined preference, retained for older clients. */
   bibleVersion?: string
   defaultBibleVersion?: string
@@ -186,7 +195,7 @@ export function parseStudyRequest(value: unknown): StudyRequest {
   if (typeof input.question !== 'string' || !input.question.trim() || input.question.length > 4000)
     throw new Error('INVALID_REQUEST')
   const clientCapabilities = parseClientCapabilities(input.clientCapabilities)
-  if (input.appLanguage !== undefined && !['fr', 'en'].includes(String(input.appLanguage)))
+  if (input.appLanguage !== undefined && !isAppLanguage(input.appLanguage))
     throw new Error('INVALID_LANGUAGE')
   for (const field of [
     'bibleVersion',
@@ -207,7 +216,7 @@ export function parseStudyRequest(value: unknown): StudyRequest {
   return {
     question: input.question.trim(),
     ...(clientCapabilities.length ? { clientCapabilities } : {}),
-    ...(input.appLanguage ? { appLanguage: input.appLanguage as 'fr' | 'en' } : {}),
+    ...(input.appLanguage ? { appLanguage: input.appLanguage as AppLanguage } : {}),
     ...(input.bibleVersion ? { bibleVersion: input.bibleVersion as string } : {}),
     ...(input.defaultBibleVersion
       ? { defaultBibleVersion: input.defaultBibleVersion as string }
