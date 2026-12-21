@@ -21,7 +21,8 @@ reached them.
 
 `journey_open` (default `false`) shows « Mon parcours » to every reader; `journey_beta_uids` lists
 the Firebase uids that see it while it is closed. Closed, nothing of it shows: no screen entry, no
-lamp in the home header, no word at the foot of a chapter, and the reading reminder is unchanged.
+lamp in the home header, no announcement of the lamp, no notification of the lamp, and the reading
+reminder is unchanged.
 The journal records in every case, as ADR-0128 decided. The dev tools (development builds, and the accounts of `devToolsAccess.ts`) keep the prototype's
 switch and its scenarios, plus « Mes données ».
 
@@ -64,6 +65,31 @@ Notes, highlights, studies and cards are not touched.
 When « Mon parcours » is open to the reader, the daily reminder of a day the lamp waits for says
 « Votre lampe attend la lecture d'aujourd'hui », and a day already held (a chapter read or heard,
 the meditation, a plan's day) loses its daily reminder. Plan reminders are unchanged.
+
+### What the lamp says (2026-12-21)
+
+At the top of the screen, like a step reached and before it, the lamp announces what a thing done
+on this device changed: the day held (« Votre lampe est allumée »); on a day that still owes a
+missed day, the day held and what is left (« Encore un chapitre, la méditation ou un jour de plan
+pour rattraper mardi »); the missed day caught up by the next thing; a reserve earned. A reserve
+used while the reader was away (the day after a missed day's window closes) is announced once
+when they come back, within a day. What sync brings from another device is not announced. The
+words at the foot of a chapter are gone: everything is said at the top.
+
+The lamp also sends notifications, planned with the reading reminders (same queue, ids
+`reading:lamp:<date>` and `reading:lamp-reserve:<date>`), as if the reader did nothing more, for
+today and the next two days, until the lamp would go out:
+
+- at 8 p.m. while the lamp waits for the day (left to the daily reminder when that one is set at
+  7 p.m. or later);
+- at 8 p.m. on the last evening to catch up a missed day that no reserve will cover, even once
+  the day is held (« Dernier jour pour rattraper mardi »);
+- at 9 a.m. on the morning a reserve covered a missed day.
+
+Anything done reschedules them, and the ones no longer true are withdrawn. A touch opens Série. A
+switch on Série, « Alertes de la série », stops them on the device (on by default); turning it on
+asks for notifications when the device never allowed them. No notification for a reserve earned:
+it only comes from something done in the app, where the announcement says it.
 
 ## Consequences
 

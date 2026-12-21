@@ -1,16 +1,19 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useAtom } from 'jotai/react'
+import { useAtom, useAtomValue } from 'jotai/react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector, useStore } from 'react-redux'
 import { lampForReminder } from '~features/journey/journey'
+import { deriveDays } from '~features/journey/activity'
 import { useJourneyOpen } from '~features/journey/journeyOpening'
+import { lampAlertsAtom } from '~features/journey/lampAlertsAtom'
+import { buildLampReminders } from '~features/journey/lampReminders'
 import { useJourneyToday } from '~features/journey/useJourneyToday'
 import { getCurrentAuthUser } from '~helpers/firebaseAuthRuntime'
 import { addPlan, fetchPlan } from '~redux/modules/plan'
 import type { RootState } from '~redux/modules/reducer'
 import type { AppDispatch } from '~redux/store'
-import type { createReadingReminderQueue } from './readingReminderReconciler'
+import type { createReadingReminderQueue, ReminderDelivery } from './readingReminderReconciler'
 import { buildReadingReminderSchedule } from './readingReminderSchedule'
 import { readingReminderStateAtom } from './readingReminderState'
 import { useLocalReadingDate } from './useDailyMeditation'
@@ -36,13 +39,18 @@ export const useReadingReminderSchedule = (
   const store = useStore<RootState>()
   const dispatch = useDispatch<AppDispatch>()
   const queryClient = useQueryClient()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   // « Mon parcours » (ADR-0128): the daily reminder speaks of the lamp, and is withdrawn for a day
   // already held by a reading, a chapter heard, the meditation or a plan's day.
   const journeyOpen = useJourneyOpen()
   const journal = useSelector((state: RootState) => state.activity.journal)
   const lampDay = useJourneyToday()
   const lamp = journeyOpen ? lampForReminder(Object.values(journal), lampDay) : undefined
+  // The lamp's own notifications: the evenings it waits, a last chance, a reserve used.
+  const lampAlertsOn = useAtomValue(lampAlertsAtom)
+  const lampDays = journeyOpen && lampAlertsOn ? deriveDays(Object.values(journal)) : undefined
+  // The journal moves the lamp's notifications; none while they are off.
+  const lampJournal = lampDays ? journal : undefined
 
   useEffect(() => {
     const owner = getCurrentAuthUser()?.uid ?? ''
@@ -98,21 +106,37 @@ export const useReadingReminderSchedule = (
         ? buildReadingReminderSchedule({ sourceId, time, plans, ongoing, owner })
         : []
     ).filter(reminder => !(lamp?.held && reminder.id === `reading:daily:${lampDay}`))
+    const lampReminders =
+      lampDays && owner === userId
+        ? buildLampReminders({
+            days: lampDays,
+            today: lampDay,
+            owner,
+            language: i18n.language,
+            t,
+            daily: desired,
+          })
+        : []
     setRuntime(current => ({ ...current, phase: 'busy' }))
     void readingReminderQueue
       .reconcile(
-        desired.map(reminder => ({
-          ...reminder,
-          title: reminder.title ?? t('dailyReading.title'),
-          body:
-            reminder.id !== `reading:daily:${lampDay}` || !lamp
-              ? t('dailyReading.reminderBody')
-              : lamp.catchUp
-                ? t('journey.reminder.catchUp', { count: lamp.catchUp })
-                : lamp.waiting
-                  ? t('journey.reminder.lampWaiting')
-                  : t('dailyReading.reminderBody'),
-        })),
+        [
+          ...desired.map(
+            (reminder): ReminderDelivery => ({
+              ...reminder,
+              title: reminder.title ?? t('dailyReading.title'),
+              body:
+                reminder.id !== `reading:daily:${lampDay}` || !lamp
+                  ? t('dailyReading.reminderBody')
+                  : lamp.catchUp
+                    ? t('journey.reminder.catchUp', { count: lamp.catchUp })
+                    : lamp.waiting
+                      ? t('journey.reminder.lampWaiting')
+                      : t('dailyReading.reminderBody'),
+            })
+          ),
+          ...lampReminders,
+        ].sort((a, b) => a.timestamp - b.timestamp),
         owner
       )
       .then(result => {
@@ -150,5 +174,6 @@ export const useReadingReminderSchedule = (
     lamp?.waiting,
     lamp?.catchUp,
     lampDay,
+    lampJournal,
   ])
 }

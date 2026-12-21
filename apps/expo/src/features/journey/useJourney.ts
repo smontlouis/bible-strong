@@ -23,7 +23,6 @@ import {
 } from './journey'
 import { journeyOpeningSettledAtom, useJourneyOpen } from './journeyOpening'
 import { applyJourneyCases, casesCollectedCards, type JourneyCases } from './prototypeCases'
-import { journeyCelebrationsAtom } from './realCelebrations'
 import { realJourney } from './realJourney'
 import { useJourneyToday } from './useJourneyToday'
 
@@ -127,13 +126,13 @@ export const useJourneyReading = () => {
   const [stored, setState] = useAtom(journeyPrototypeAtom)
   const open = useJourneyOpen()
   const source = useSource()
-  const realCelebrations = useAtomValue(journeyCelebrationsAtom)
   const today = useJourneyToday()
   if (source === 'real') {
-    // The journal records a chapter once it is read (ADR-0128); what it changed is said here.
+    // The journal records a chapter once it is read (ADR-0128); what it changed in the lamp is
+    // announced at the top of the screen, not at its foot (`lampWatch.ts`).
     return {
       enabled: open || (devTools && stored.enabled),
-      celebrations: realCelebrations.day === today ? realCelebrations.byChapter : {},
+      celebrations: {},
       readChapter: (_book: number, _chapter: number) => {},
     }
   }

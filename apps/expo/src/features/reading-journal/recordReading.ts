@@ -4,7 +4,6 @@ import { trackAnalyticsEvent } from '~helpers/analytics'
 import { storage } from '~helpers/storage'
 import { recordActivity } from '~redux/modules/activity'
 import { store } from '~redux/store'
-import { withChapterCelebration } from '~features/journey/realCelebrations'
 import { createAudioReadingTracker } from './audioReading'
 import { type ActivityKind, getChapterKey, getJournalDate } from './journalModel'
 import {
@@ -41,11 +40,8 @@ export const recordJournalEntry = (
   kind: ActivityKind,
   details: { chapter?: string; completedPlanId?: string } = {}
 ) => {
-  const record = () =>
-    store.dispatch(recordActivity({ date: getJournalDate(new Date()), kind, ...details }))
-  // A chapter read or heard may light the lamp or reach a level, said at its foot.
-  if (details.chapter) withChapterCelebration(store.getState, details.chapter, record)
-  else record()
+  // What it changes in the lamp is announced at the top of the screen (`journeyStepsMiddleware`).
+  store.dispatch(recordActivity({ date: getJournalDate(new Date()), kind, ...details }))
 }
 
 /** The progress kept towards a chapter not read yet. */

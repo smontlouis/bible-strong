@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics'
-import { useRouter } from 'expo-router'
+import { useRouter, type Href } from 'expo-router'
 import { useAtomValue } from 'jotai'
-import { useEffect, useEffectEvent } from 'react'
+import { useEffect, useEffectEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AccessibilityInfo, Platform, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -26,12 +26,17 @@ import Text from '~common/ui/Text'
 import { AboveEverything } from './AboveEverything'
 import { HexBadge } from './HexBadge'
 import { CENTER, OUTER, VIEW, hexPath } from './hexGeometry'
+import { LampIcon, OilVialIcon } from './JourneyIcons'
 import { rankName } from './journeyFormat'
-import { journeyStepPath } from './journeyRoutes'
+import { lampNewsView } from './lampFormat'
+import { journeyStepPath, journeyTabPath } from './journeyRoutes'
 import {
   cheerStrobi,
+  dismissLampAnnouncement,
   dismissStepAnnouncement,
+  lampAnnouncementsAtom,
   stepAnnouncementsAtom,
+  type LampAnnouncement,
   type StepAnnouncement,
 } from './stepAnnouncements'
 import { badgeRank, STEP_THRESHOLDS } from './steps'
@@ -91,45 +96,47 @@ const BadgeGleam = ({ size, play }: { size: number; play: boolean }) => {
   )
 }
 
-const StepToast = ({ announcement }: { announcement: StepAnnouncement }) => {
-  const { t } = useTranslation()
+type ToastProps = {
+  /** What a screen reader says, and the small line above the title. */
+  eyebrow: string
+  title: string
+  detail: string
+  spoken: string
+  openHint: string
+  art: ReactNode
+  /** The page a touch opens. */
+  href: Href
+  onGone: () => void
+}
+
+/** A card that slides down from under the notch, stays a few seconds, and goes back up. */
+const Toast = ({ eyebrow, title, detail, spoken, openHint, art, href, onGone }: ToastProps) => {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const { width } = useWindowDimensions()
   const reduced = useReducedMotion()
-  const { family, level, more, id } = announcement
-  const rank = badgeRank(level)
   const wide = width >= WIDE
   const cardWidth = wide ? 360 : Math.min(width - 24, 420)
   const top = insets.top + (wide ? 12 : 6)
   // Far enough above the screen that its shadow is gone too.
   const away = -(top + 140)
 
-  const familyName = t(`journey.steps.families.${family}.name`)
-  const tier = t(`journey.steps.families.${family}.tier`, {
-    count: STEP_THRESHOLDS[family][level],
-  })
-  const title = `${familyName} · ${rankName(rank, t)}`
-  const moreLabel = more > 0 ? t('journey.toast.more', { count: more }) : undefined
-  const spoken = [t('journey.toast.reached'), title, tier, moreLabel].filter(Boolean).join(', ')
-
   const shown = useSharedValue(0)
   const drag = useSharedValue(0)
   const leaving = useSharedValue(false)
 
-  const remove = () => dismissStepAnnouncement(id)
   const leave = () => {
     if (leaving.get()) return
     leaving.set(true)
     shown.set(
       withTiming(0, reduced ? FADE : LEAVE, finished => {
-        if (finished) scheduleOnRN(remove)
+        if (finished) scheduleOnRN(onGone)
       })
     )
   }
   const open = () => {
-    // From anywhere in the app: the tabs come under the badge's page, so Back leads to them.
-    router.push(journeyStepPath(family), { withAnchor: true })
+    // From anywhere in the app: the tabs come under the page, so Back leads to them.
+    router.push(href, { withAnchor: true })
     leave()
   }
 
@@ -176,7 +183,7 @@ const StepToast = ({ announcement }: { announcement: StepAnnouncement }) => {
           accessible
           accessibilityRole="button"
           accessibilityLabel={spoken}
-          accessibilityHint={t('journey.toast.openHint')}
+          accessibilityHint={openHint}
           accessibilityActions={[{ name: 'activate' }, { name: 'escape' }]}
           onAccessibilityAction={event => {
             if (event.nativeEvent.actionName === 'activate') open()
@@ -195,22 +202,19 @@ const StepToast = ({ announcement }: { announcement: StepAnnouncement }) => {
           ]}
         >
           <HStack className="items-center gap-3 py-2.5 pl-3 pr-5">
-            <Box style={{ width: BADGE_SIZE }}>
-              <HexBadge family={family} rank={rank} size={BADGE_SIZE} />
-              {!reduced && <BadgeGleam size={BADGE_SIZE} play />}
-            </Box>
+            {art}
             <VStack className="flex-1 gap-0.5">
               <Text
                 className="text-[11px] font-semibold uppercase text-grey"
                 style={{ letterSpacing: 1.4 }}
               >
-                {t('journey.toast.reached')}
+                {eyebrow}
               </Text>
               <Text className="text-[15px] font-semibold text-default" numberOfLines={1}>
                 {title}
               </Text>
-              <Text className="text-[13px] text-grey" numberOfLines={1}>
-                {moreLabel ? `${tier} · ${moreLabel}` : tier}
+              <Text className="text-[13px] text-grey" numberOfLines={2}>
+                {detail}
               </Text>
             </VStack>
           </HStack>
@@ -220,18 +224,82 @@ const StepToast = ({ announcement }: { announcement: StepAnnouncement }) => {
   )
 }
 
+const StepToast = ({ announcement }: { announcement: StepAnnouncement }) => {
+  const { t } = useTranslation()
+  const reduced = useReducedMotion()
+  const { family, level, more, id } = announcement
+  const rank = badgeRank(level)
+  const familyName = t(`journey.steps.families.${family}.name`)
+  const tier = t(`journey.steps.families.${family}.tier`, {
+    count: STEP_THRESHOLDS[family][level],
+  })
+  const title = `${familyName} · ${rankName(rank, t)}`
+  const moreLabel = more > 0 ? t('journey.toast.more', { count: more }) : undefined
+  const eyebrow = t('journey.toast.reached')
+  return (
+    <Toast
+      eyebrow={eyebrow}
+      title={title}
+      detail={moreLabel ? `${tier} · ${moreLabel}` : tier}
+      spoken={[eyebrow, title, tier, moreLabel].filter(Boolean).join(', ')}
+      openHint={t('journey.toast.openHint')}
+      href={journeyStepPath(family)}
+      onGone={() => dismissStepAnnouncement(id)}
+      art={
+        <Box style={{ width: BADGE_SIZE }}>
+          <HexBadge family={family} rank={rank} size={BADGE_SIZE} />
+          {!reduced && <BadgeGleam size={BADGE_SIZE} play />}
+        </Box>
+      }
+    />
+  )
+}
+
+/** The lamp's word: the day held, a day caught up, a reserve earned or used. Opens the series. */
+const LampToast = ({ announcement }: { announcement: LampAnnouncement }) => {
+  const { t, i18n } = useTranslation()
+  const { title, detail, icon } = lampNewsView(announcement.news, i18n.language, t)
+  const eyebrow = t('journey.lamp.eyebrow')
+  return (
+    <Toast
+      eyebrow={eyebrow}
+      title={title}
+      detail={detail}
+      spoken={[eyebrow, title, detail].join(', ')}
+      openHint={t('journey.lamp.openHint')}
+      href={journeyTabPath('streak')}
+      onGone={() => dismissLampAnnouncement(announcement.id)}
+      art={
+        <Box
+          className="items-center justify-center"
+          style={{ width: BADGE_SIZE, height: BADGE_SIZE }}
+        >
+          {icon === 'vial' ? <OilVialIcon full size={34} /> : <LampIcon status="lit" size={38} />}
+        </Box>
+      }
+    />
+  )
+}
+
 /**
- * The announcement of a step reached, as a console announces an achievement: it slides down from
+ * The announcements of « Mon parcours » at the top of the screen: what the lamp did, then a step
+ * reached, as a console announces an achievement: it slides down from
  * under the notch with a small vibration, the badge catches the light, and after a few seconds it
  * goes back up. A touch opens the badge's page; a swipe up sends it away. Above everything, sheets
  * included, as Strobi's bubble.
  */
 export default function JourneyStepToast() {
-  const current = useAtomValue(stepAnnouncementsAtom)[0]
-  if (!current) return null
+  // The lamp speaks first: the day held comes before the step it may have reached.
+  const lamp = useAtomValue(lampAnnouncementsAtom)[0]
+  const step = useAtomValue(stepAnnouncementsAtom)[0]
+  if (!lamp && !step) return null
   return (
     <AboveEverything>
-      <StepToast key={current.id} announcement={current} />
+      {lamp ? (
+        <LampToast key={`lamp-${lamp.id}`} announcement={lamp} />
+      ) : (
+        <StepToast key={`step-${step!.id}`} announcement={step!} />
+      )}
     </AboveEverything>
   )
 }
