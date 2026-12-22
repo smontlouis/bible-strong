@@ -24,3 +24,6 @@ export function getWorkspacePageForPath(path: string): 'home' | 'settings' | nul
   if (path === '/home') return 'home'
   return settingsPaths.has(path) ? 'settings' : null
 }
+
+/** A verse meditation or a book's day as stories (`DailyStoryScreen`). */
+export const DAILY_STORY_PATH = '/daily-story'

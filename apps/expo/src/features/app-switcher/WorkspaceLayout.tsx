@@ -42,7 +42,7 @@ import {
   useWorkspaceSidebarWidth,
   workspaceSidebarVariant,
 } from './utils/useResponsiveWorkspace'
-import { getWorkspacePageForPath, workspacePagePath } from './workspaceRoutes'
+import { DAILY_STORY_PATH, getWorkspacePageForPath, workspacePagePath } from './workspaceRoutes'
 import { shortcutTitle } from '~features/keyboard-shortcuts/shortcutTitle'
 import {
   WORKSPACE_SIDEBAR_BUTTON_HEIGHT,
@@ -263,6 +263,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // A form sheet opened over a tab leaves the tab on screen and selected in the sidebar.
   const basePath = panel.basePath ?? pathname
   const showsReader = basePath === '/' || panel.showsStudy
+  // A meditation fills the page and has its own music button: no small player over it, and its
+  // music does not show in the sidebar either.
+  const showsStory = basePath === DAILY_STORY_PATH
   // Only iOS presents these routes as sheets above the reader. Android pushes them as pages inside
   // the stack (createFormSheetOptions), so lifting the reader would hide them (#531).
   const sheetOverReader = Platform.OS === 'ios' && basePath === '/' && !isWorkspace
@@ -329,6 +332,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
               openMenu={() => visitPage('settings')}
               activePage={getWorkspacePageForPath(basePath)}
               isContentActive={showsReader}
+              hideMusic={showsStory}
               onSelectContent={() => {
                 setOverlayOpen(false)
                 if (!isWorkspace) router.push('/')
@@ -507,7 +511,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           </StatusBarRoomProvider>
         </WorkspaceHeaderInsetProvider>
         {/* With the sidebar hidden, the small audio player floats where it would be. */}
-        {isWide && !sidebarVisible && (
+        {isWide && !sidebarVisible && !showsStory && (
           <FloatingMiniPlayer bottom={12 + insets.bottom} centered={bookPose} />
         )}
       </Box>

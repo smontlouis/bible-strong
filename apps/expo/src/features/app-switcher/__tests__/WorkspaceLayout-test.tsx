@@ -29,8 +29,9 @@ jest.mock('~features/bible/useBookPageCurl', () => ({ useBookPageCurl: () => fal
 jest.mock('react-native-edge-to-edge', () => ({
   SystemBars: { pushStackEntry: jest.fn(), popStackEntry: jest.fn() },
 }))
+let mockSidebarHidden = false
 jest.mock('jotai', () => ({
-  useAtom: () => [false, jest.fn()],
+  useAtom: () => [mockSidebarHidden, jest.fn()],
   useAtomValue: () => null,
   useSetAtom: () => jest.fn(),
 }))
@@ -139,6 +140,7 @@ afterEach(() => {
   mockBasePath = undefined
   mockIsWide = true
   mockBookPose = false
+  mockSidebarHidden = false
 })
 
 it('keeps the underlying tab active while an auxiliary panel is open', () => {
@@ -225,4 +227,27 @@ it('keeps the web reader beside the panel out of reading mode', () => {
   expect(view.root.findByProps({ testID: 'workspace-reader-motion' }).props.style.right).toBe(500)
   expect(view.root.findAllByType('ReadingModeToolbar' as never)).toHaveLength(0)
   cleanup()
+})
+
+// The meditation has its own music button: the small player would cover its controls.
+it('shows no small player over a meditation, and leaves its music out of the sidebar', () => {
+  mockShowsStudy = false
+  mockSidebarHidden = true
+  const players = () => {
+    const { view, cleanup } = renderLayout()
+    const result = {
+      floating: view.root.findAllByType('BibleAudioMiniPlayer' as never).length,
+      hideMusic: view.root.findByType(WorkspaceSidebar).props.hideMusic,
+    }
+    cleanup()
+    return result
+  }
+  mockPath = '/home'
+  expect(players()).toEqual({ floating: 1, hideMusic: false })
+  mockPath = '/daily-story'
+  expect(players()).toEqual({ floating: 0, hideMusic: true })
+  // A Strong word opened from it, in a sheet or the panel.
+  mockPath = '/strong'
+  mockBasePath = '/daily-story'
+  expect(players()).toEqual({ floating: 0, hideMusic: true })
 })
