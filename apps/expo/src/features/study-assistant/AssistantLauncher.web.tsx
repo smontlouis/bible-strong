@@ -47,13 +47,14 @@ import { useStrobiBubbleDrag } from './useStrobiBubbleDrag.web'
 import { MenuView } from '~common/ui/MenuView'
 import { contextCaption } from './contextDisplay'
 import ContextMarkIcon from './ContextMarkIcon.web'
-import FireAuth from '~helpers/FireAuth'
 import {
   useAssistantQuota,
   useAssistantQuotaSync,
   useEmailVerificationWatch,
 } from './useAssistantQuota'
 import { useAssistantSession } from './useAssistantSession'
+import { useVerificationEmail } from './useVerificationEmail'
+import { useHandedQuestion, withHandedQuestion } from './handedQuestion'
 import { MAX_CONVERSATIONS } from './conversations'
 import { useReadingContext } from './useReadingContext.web'
 import './assistant-modal.css'
@@ -387,7 +388,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
   // Nothing can be asked: the card that says why stands in the composer's place.
   const docked = spent || verification
   useEmailVerificationWatch(open && verification)
-  const [sendingVerification, setSendingVerification] = useState(false)
+  const verificationEmail = useVerificationEmail()
   // Opening a conversation shows its last question at the top, not the end of its last
   // answer (2026-11-08); reopening one already read here comes back where the reader left it
   // (2026-11-12). A question asked here rises on its own (`turnAnchor` below).
@@ -485,6 +486,11 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
     },
     // Only the last answer is written again: see `regenerate`.
     ...(session.regenerate ? { onReload: async () => session.regenerate?.() } : {}),
+  })
+  useHandedQuestion(open, question => {
+    const { composer } = runtime.thread
+    composer.setText(withHandedQuestion(composer.getState().text, question))
+    inputRef.current?.focus()
   })
   const vars = {
     // The panel is portaled outside ScopedTheme: shared components drawn in it (`text-default`,
@@ -914,17 +920,23 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
                           ? t('assistant.verifyCard.detail', { count: quota.limit })
                           : t('assistant.verifyEmail')}
                       </p>
+                      {!!verificationEmail.address && (
+                        <p className="bs-assistant-verify-address">
+                          {t('assistant.verifyCard.sentTo')}{' '}
+                          <strong>{verificationEmail.address}</strong>
+                        </p>
+                      )}
+                      <p>{t('assistant.verifyCard.spam')}</p>
                       <button
                         type="button"
-                        disabled={sendingVerification}
-                        onClick={() => {
-                          setSendingVerification(true)
-                          void FireAuth.sendEmailVerification().finally(() =>
-                            setSendingVerification(false)
-                          )
-                        }}
+                        disabled={verificationEmail.state !== 'idle'}
+                        onClick={() => void verificationEmail.resend()}
                       >
-                        {t('assistant.verifyCard.resend')}
+                        {t(
+                          verificationEmail.state === 'sent'
+                            ? 'assistant.verifyCard.sent'
+                            : 'assistant.verifyCard.resend'
+                        )}
                       </button>
                     </div>
                   ) : spent ? (
@@ -1192,7 +1204,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
         </Modal.Content>
       </Modal.Root>
       {/* An opinion on Strobi as a whole, asked from the conversation's menu. */}
-      <AssistantFeedbackSheet place="conversation" />
+      <AssistantFeedbackSheet place="conversation" onAskStrobi={() => changeOpen(true)} />
     </AssistantRuntimeProvider>
   )
 }

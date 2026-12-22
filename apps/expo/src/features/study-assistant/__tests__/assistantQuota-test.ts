@@ -1,5 +1,6 @@
 import { getDefaultStore } from 'jotai'
 import {
+  canCompose,
   asksEmailVerification,
   freeQuestionsPaused,
   assistantQuotaAtom,
@@ -128,4 +129,14 @@ describe('questionsSpent', () => {
     expect(questionsSpent({ kind: 'verify_email', limit: 3 })).toBe(false)
     expect(questionsSpent(null)).toBe(false)
   })
+})
+
+it('offers the composer unless a card stands in its place', () => {
+  const resetsAt = '2026-12-23T00:00:00.000Z'
+  expect(canCompose(null)).toBe(true)
+  expect(canCompose({ kind: 'unlimited' })).toBe(true)
+  expect(canCompose({ kind: 'daily', limit: 5, remaining: 1, resetsAt })).toBe(true)
+  expect(canCompose({ kind: 'daily', limit: 5, remaining: 0, resetsAt })).toBe(false)
+  expect(canCompose({ kind: 'verify_email', limit: 5 })).toBe(false)
+  expect(canCompose({ kind: 'paused', resumesAt: '2027-01-01T00:00:00.000Z' })).toBe(false)
 })
