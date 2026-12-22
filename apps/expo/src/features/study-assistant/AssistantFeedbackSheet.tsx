@@ -3,7 +3,7 @@ import { useAtom } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
 import Sheet from '~common/ModalSheet'
 import { SheetHeader, SheetScrollView, type SheetRef } from '~common/sheet'
-import Box, { HStack } from '~common/ui/Box'
+import Box, { HStack, TouchableBox } from '~common/ui/Box'
 import Button from '~common/ui/Button'
 import Chip from '~common/ui/Chip'
 import { TextInput } from '~common/ui/InterfaceTextInput'
@@ -18,13 +18,23 @@ import {
   type FeedbackPlace,
   type FeedbackReason,
 } from './assistantFeedback'
+import { handQuestionOver } from './handedQuestion'
 import { feedbackDraftAtom, useAssistantFeedback } from './useAssistantFeedback'
 
 /**
  * Where an opinion is written: what went wrong with an answer, or what the reader thinks of
  * Strobi as a whole. Each page that asks for opinions mounts it for its own place.
+ *
+ * Readers also ask Strobi their questions here, where nobody answers: the sheet hands what they
+ * wrote over to the conversation, which `onAskStrobi` shows once the sheet has closed.
  */
-export default function AssistantFeedbackSheet({ place }: { place: FeedbackPlace }) {
+export default function AssistantFeedbackSheet({
+  place,
+  onAskStrobi,
+}: {
+  place: FeedbackPlace
+  onAskStrobi: () => void
+}) {
   const { t } = useTranslation()
   const theme = useTheme()
   const wellColor = useSheetWellColor()
@@ -52,6 +62,11 @@ export default function AssistantFeedbackSheet({ place }: { place: FeedbackPlace
     toast.success(t('assistant.feedback.sent'))
     sheet.current?.dismiss()
   }
+  const askStrobi = () =>
+    sheet.current?.dismissThen(() => {
+      handQuestionOver(comment)
+      onAskStrobi()
+    })
   const toggle = (reason: FeedbackReason) =>
     setReasons(
       reasons.includes(reason) ? reasons.filter(item => item !== reason) : [...reasons, reason]
@@ -108,7 +123,21 @@ export default function AssistantFeedbackSheet({ place }: { place: FeedbackPlace
         {shown?.kind === 'answer' && (
           <Text className="text-grey mt-3 text-[13px]">{t('assistant.feedback.attached')}</Text>
         )}
-        <Box className="mt-5">
+        {shown?.kind === 'general' && (
+          <TouchableBox
+            accessibilityRole="button"
+            onPress={askStrobi}
+            className="min-h-[44px] justify-center self-start pt-1"
+          >
+            <Text className="text-grey text-[14px]">
+              {t('assistant.feedback.questionHint')}{' '}
+              <Text className="text-link text-[14px] font-semibold">
+                {t('assistant.feedback.askStrobi')}
+              </Text>
+            </Text>
+          </TouchableBox>
+        )}
+        <Box className={shown?.kind === 'general' ? 'mt-2' : 'mt-5'}>
           <Button fullWidth disabled={empty} onPress={send}>
             {t('assistant.feedback.send')}
           </Button>

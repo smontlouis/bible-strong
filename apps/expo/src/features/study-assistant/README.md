@@ -205,7 +205,9 @@ the form of a thumb down (a sheet on native, a form in the answer's flow on the 
 `convertRatedMessage` gives each message the thumb this device remembers, so the buttons show it.
 Strobi's settings page and the conversation's menu take an opinion on the assistant as a whole, in
 a sheet as tall as what it holds (on the web the conversation's window closes first: one dialog
-at a time). Opinions are documents of
+at a time). Readers also write their questions there, where nobody answers: under the field, « Posez-la
+à Strobi » closes the sheet and puts what they wrote in the conversation's composer, unsent
+(`handedQuestion.ts`), after the draft already there if any. Opinions are documents of
 `users/{uid}/assistantFeedback` (the answer's message id, so a new thumb replaces the old one): the
 account's own folder, which the rules already open to its owner and which deleting the account
 erases. Read them across accounts as the collection group `assistantFeedback`. An opinion on an
@@ -219,8 +221,9 @@ The app only shows what it is told. `useAssistantQuotaSync` reads the quota rout
 assistant opens, after a failed answer and when the day's questions come back; a question then
 declares the `quota` capability and its stream begins with the quota; a refusal carries it in its
 body. The line above the composer counts what is left for an account without Premium, the limit
-card names the daily number, and a verification card resends the link and opens the questions once
-the address is verified (`assistantAuthHeaders` refreshes a token issued before the verification).
+card names the daily number, and a verification card names the address the link went to, mentions
+the spam folder, resends the link (`useVerificationEmail`) and opens the questions once the address
+is verified (`assistantAuthHeaders` refreshes a token issued before the verification).
 The capability is declared only after the service has shown it counts questions, because an older
 Worker refuses it as unknown. Sending stays open at zero: the Worker checks Premium again before it
 refuses.

@@ -24,6 +24,8 @@ import { experienceOf } from '~features/strobi-experiences/experienceContext'
 import { useExperienceAnswer } from '~features/strobi-experiences/useExperienceAnswer'
 import { useAssistantAccessible } from './assistantConfig'
 import { nextQuotaReset } from './assistantQuota'
+import { requestComposerFocus } from './composerFocus'
+import { useHandedQuestion, withHandedQuestion } from './handedQuestion'
 import AssistantLauncherButton from './AssistantLauncherButton'
 import {
   ASSISTANT_PATH,
@@ -255,6 +257,11 @@ function AccountAssistant({ account }: { account: string }) {
     },
     // Only the last answer is written again: see `regenerate`.
     ...(session.regenerate ? { onReload: async () => session.regenerate?.() } : {}),
+  })
+  useHandedQuestion(open, question => {
+    const { composer } = runtime.thread
+    composer.setText(withHandedQuestion(composer.getState().text, question))
+    requestComposerFocus()
   })
   const avatarAnimation: StrobiAnimation = busy
     ? 'thinking'
