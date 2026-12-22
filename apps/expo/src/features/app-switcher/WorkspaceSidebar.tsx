@@ -59,6 +59,8 @@ interface WorkspaceSidebarProps {
   onNavigate?: () => void
   activePage?: 'home' | 'settings' | null
   isContentActive?: boolean
+  /** Leaves the background music out of the small player: the page has its own button for it. */
+  hideMusic?: boolean
   openHome: () => void
   openMenu: () => void
 }
@@ -68,6 +70,7 @@ const WorkspaceSidebar = ({
   openMenu,
   activePage,
   isContentActive = true,
+  hideMusic,
   onSelectContent,
   onNavigate,
 }: WorkspaceSidebarProps) => {
@@ -467,7 +470,7 @@ const WorkspaceSidebar = ({
               </TouchableBox>
             </HStack>
             <NewsMessagePeek style={{ marginTop: 4 }} />
-            <BibleAudioMiniPlayer variant="card" className="mt-[4px]" />
+            <BibleAudioMiniPlayer variant="card" className="mt-[4px]" hideMusic={hideMusic} />
             <Box className="mt-[4px]">
               <SidebarAccountCard openSettings={openMenu} onNavigate={onNavigate} />
             </Box>

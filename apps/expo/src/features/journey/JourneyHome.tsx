@@ -30,6 +30,11 @@ const CELL_PADDING = 14
 const PICTURE = 40
 /** The gap between the three badges of their quarter. */
 const BADGE_GAP = 4
+/**
+ * The widest a badge gets, 60 pt tall: it stays inside its quarter (68 pt) where the card is wide,
+ * on a tablet or an open iPhone Duo.
+ */
+const BADGE_MAX_WIDTH = 48
 
 /**
  * One quarter of the home's card, on one line: a small picture on the left, its figure on the
@@ -119,12 +124,13 @@ const Figure = ({
 }
 
 /**
- * The badges last reached, as wide as their quarter lets them. Their row keeps the other cells'
+ * The badges last reached, as wide as their quarter lets them, up to its height. Their row keeps the other cells'
  * picture height, the badges spilling over the padding, so the two rows of the card stay equal.
  */
 const BadgeRow = ({ families }: { families: StepFamily[] }) => {
   const [width, setWidth] = useState(0)
-  const size = width ? Math.floor((width - BADGE_GAP * (families.length - 1)) / families.length) : 0
+  const share = Math.floor((width - BADGE_GAP * (families.length - 1)) / families.length)
+  const size = width ? Math.min(share, BADGE_MAX_WIDTH) : 0
   return (
     <HStack
       className="items-center"

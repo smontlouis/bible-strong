@@ -179,7 +179,7 @@ const StoryPlaceholder = ({
         style={{
           position: 'absolute',
           top: insets.top + 16,
-          right: 16,
+          right: insets.right + 16,
           width: 44,
           height: 44,
           alignItems: 'center',

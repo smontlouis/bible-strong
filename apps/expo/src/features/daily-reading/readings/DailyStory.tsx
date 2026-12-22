@@ -41,6 +41,7 @@ import { StoryArrival } from './storyArrival'
 import StoryMotion, { StoryPresence } from './StoryMotion'
 import StoryStrobi from './StoryStrobi'
 import StorySceneLayer from './StorySceneLayer'
+import { getStoryHeaderEdges } from './storyHeader'
 import {
   BACKGROUND_DEPTH,
   cameraOf,
@@ -206,6 +207,15 @@ const DailyStory = ({
   // The stage, once measured: the whole area when it is taller than wide (a phone, a narrow
   // window), or the square in the middle of a wide one.
   const stage = area ? { width: stageWidth ?? area.width, height: area.height } : null
+  // Clear of the sidebar button on the left and, on an iPhone Duo open in landscape, of the status
+  // bar's column on the right.
+  const headerEdges = getStoryHeaderEdges({
+    // The web's first frame, not measured yet, is taken as wide (see `wide`).
+    margin: area ? (area.width - (stageWidth ?? area.width)) / 2 : native ? 0 : Infinity,
+    // On a wide workspace the sidebar covers the left safe area.
+    left: workspaceInset || insets.left,
+    right: insets.right,
+  })
   const tilt = useEntityPortraitTilt()
   const pointer = useEntityPortraitPointer(tilt)
   const textTilt = useTiltStyle(tilt, TEXT_SHIFT, 1, still)
@@ -714,9 +724,7 @@ const DailyStory = ({
             pointerEvents="box-none"
             style={{
               position: 'absolute',
-              // Centred in a wide area, the scene leaves the sidebar button its corner.
-              left: 16 + (wide ? 0 : workspaceInset),
-              right: 16,
+              ...headerEdges,
               top: insets.top + 10,
             }}
           >
