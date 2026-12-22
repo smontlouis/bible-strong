@@ -18,8 +18,10 @@ import {
   type FeedbackPlace,
   type FeedbackReason,
 } from './assistantFeedback'
+import { canCompose } from './assistantQuota'
 import { handQuestionOver } from './handedQuestion'
 import { feedbackDraftAtom, useAssistantFeedback } from './useAssistantFeedback'
+import { useAssistantQuota } from './useAssistantQuota'
 
 /**
  * Where an opinion is written: what went wrong with an answer, or what the reader thinks of
@@ -54,6 +56,7 @@ export default function AssistantFeedbackSheet({
   }, [draft, place])
 
   const down = shown?.kind === 'answer' && shown.rating === 'down'
+  const offersConversation = canCompose(useAssistantQuota()) && shown?.kind === 'general'
   const empty = !comment.trim() && !reasons.length
   const send = () => {
     if (!shown || empty) return
@@ -123,7 +126,7 @@ export default function AssistantFeedbackSheet({
         {shown?.kind === 'answer' && (
           <Text className="text-grey mt-3 text-[13px]">{t('assistant.feedback.attached')}</Text>
         )}
-        {shown?.kind === 'general' && (
+        {offersConversation && (
           <TouchableBox
             accessibilityRole="button"
             onPress={askStrobi}
@@ -137,7 +140,7 @@ export default function AssistantFeedbackSheet({
             </Text>
           </TouchableBox>
         )}
-        <Box className={shown?.kind === 'general' ? 'mt-2' : 'mt-5'}>
+        <Box className={offersConversation ? 'mt-2' : 'mt-5'}>
           <Button fullWidth disabled={empty} onPress={send}>
             {t('assistant.feedback.send')}
           </Button>

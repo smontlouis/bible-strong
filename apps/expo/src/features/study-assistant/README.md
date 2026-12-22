@@ -207,7 +207,8 @@ Strobi's settings page and the conversation's menu take an opinion on the assist
 a sheet as tall as what it holds (on the web the conversation's window closes first: one dialog
 at a time). Readers also write their questions there, where nobody answers: under the field, « Posez-la
 à Strobi » closes the sheet and puts what they wrote in the conversation's composer, unsent
-(`handedQuestion.ts`), after the draft already there if any. Opinions are documents of
+(`handedQuestion.ts`), after the draft already there if any. The line is left out while a card stands in the
+composer's place (address to verify, questions spent). Opinions are documents of
 `users/{uid}/assistantFeedback` (the answer's message id, so a new thumb replaces the old one): the
 account's own folder, which the rules already open to its owner and which deleting the account
 erases. Read them across accounts as the collection group `assistantFeedback`. An opinion on an
