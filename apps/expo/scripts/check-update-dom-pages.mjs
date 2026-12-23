@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { isIntactBytecode } from './lib/hermesBytecode.mjs'
 import { findMissingDomAssets } from './lib/updateDomPages.mjs'
 
 const dist = path.resolve(process.argv[2] ?? 'dist')
@@ -9,9 +10,15 @@ const domDirectory = path.join(dist, 'www.bundle')
 
 let failed = false
 for (const [platform, { assets, bundle }] of Object.entries(fileMetadata)) {
+  const bundleContent = readFileSync(path.join(dist, bundle))
+  if (!isIntactBytecode(bundleContent)) {
+    failed = true
+    console.error(`${platform}: the bundle is not bytecode as Hermes compiled it: ${bundle}`)
+  }
+
   const missing = findMissingDomAssets({
     assets,
-    bundle: readFileSync(path.join(dist, bundle)),
+    bundle: bundleContent,
     readPage: page => readFileSync(path.join(domDirectory, page), 'utf8'),
   })
 

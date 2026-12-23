@@ -134,6 +134,8 @@
     "@expo/cli@npm:^58.1.11": "patch:@expo/cli@npm%3A58.1.11#~/.yarn/patches/@expo-cli-npm-58.1.11-9bf913ac4e.patch",
     "react-native-screens@npm:^4.30.0 || ^5.0.0-alpha.3": "patch:react-native-screens@npm%3A4.30.0#~/.yarn/patches/react-native-screens-npm-4.30.0-e2241f2fe4.patch",
     "open-ota@npm:0.3.0": "patch:open-ota@npm%3A0.3.0#~/.yarn/patches/open-ota-npm-0.3.0-4606f145ac.patch",
-    "lodash@npm:~4.17.21": "^4.18.1"
+    "lodash@npm:~4.17.21": "^4.18.1",
+    "@expo/metro-config@npm:~58.0.14": "patch:@expo/metro-config@npm%3A58.0.14#~/.yarn/patches/@expo-metro-config-npm-58.0.14-15352e33f0.patch",
+    "@expo/metro-config@npm:58.0.14": "patch:@expo/metro-config@npm%3A58.0.14#~/.yarn/patches/@expo-metro-config-npm-58.0.14-15352e33f0.patch"
   }
 }
