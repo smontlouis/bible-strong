@@ -4653,7 +4653,7 @@ __metadata:
 
 "@expo/cli@patch:@expo/cli@npm%3A58.1.11#~/.yarn/patches/@expo-cli-npm-58.1.11-9bf913ac4e.patch":
   version: 58.1.11
-  resolution: "@expo/cli@patch:@expo/cli@npm%3A58.1.11#~/.yarn/patches/@expo-cli-npm-58.1.11-9bf913ac4e.patch::version=58.1.11&hash=8fbd2f"
+  resolution: "@expo/cli@patch:@expo/cli@npm%3A58.1.11#~/.yarn/patches/@expo-cli-npm-58.1.11-9bf913ac4e.patch::version=58.1.11&hash=a61ec2"
   dependencies:
     2g: "npm:^1.0.1"
     "@expo/code-signing-certificates": "npm:^0.0.7"
@@ -4729,7 +4729,7 @@ __metadata:
       optional: true
   bin:
     expo-internal: bin/cli.js
-  checksum: 10c0/85125b90790ef04c8e4c5eb10f16d561537d1e5edf42e4763c9a9708bf83edb9fe6175a2c0a5b6d343ce3f1bcfc51e11b135c1c34a037fb4fe46b8d275ea1e06
+  checksum: 10c0/65041cb22295165fe12bab785530dd8a43335b5332d5a6ee72e35b2cba289ef1dfd49e0c16fc277f46747f5012c454fba10130f73e052d3ef8c06a40cb0c4d9b
   languageName: node
   linkType: hard
 
@@ -4942,7 +4942,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@expo/metro-config@npm:58.0.14, @expo/metro-config@npm:~58.0.14":
+"@expo/metro-config@npm:58.0.14":
   version: 58.0.14
   resolution: "@expo/metro-config@npm:58.0.14"
   dependencies:
@@ -4980,6 +4980,47 @@ __metadata:
     expo:
       optional: true
   checksum: 10c0/3d6f178f810440cefbdc7b0feaad0f50a35f66af781bae15649fcfbe580c5c7ce967add01582c0101f1891fea0fbc48dfa04f218b9b60ad414b8b38ba2c81aeb
+  languageName: node
+  linkType: hard
+
+"@expo/metro-config@patch:@expo/metro-config@npm%3A58.0.14#~/.yarn/patches/@expo-metro-config-npm-58.0.14-15352e33f0.patch":
+  version: 58.0.14
+  resolution: "@expo/metro-config@patch:@expo/metro-config@npm%3A58.0.14#~/.yarn/patches/@expo-metro-config-npm-58.0.14-15352e33f0.patch::version=58.0.14&hash=2bd1ab"
+  dependencies:
+    2g: "npm:^1.0.1"
+    "@babel/code-frame": "npm:^7.20.0"
+    "@babel/core": "npm:^7.20.0"
+    "@babel/generator": "npm:^7.20.5"
+    "@expo/config": "npm:~58.0.6"
+    "@expo/env": "npm:~2.5.2"
+    "@expo/json-file": "npm:~11.2.1"
+    "@expo/metro": "npm:~58.0.0"
+    "@expo/platforms": "npm:^58.0.1"
+    "@expo/require-utils": "npm:^58.0.4"
+    "@expo/spawn-async": "npm:^1.8.0"
+    "@jridgewell/gen-mapping": "npm:^0.3.13"
+    "@jridgewell/remapping": "npm:^2.3.5"
+    "@jridgewell/sourcemap-codec": "npm:^1.5.5"
+    "@jridgewell/trace-mapping": "npm:^0.3.31"
+    "@react-native/js-polyfills": "npm:0.88.0"
+    browserslist: "npm:^4.25.0"
+    chalk: "npm:^4.1.0"
+    debug: "npm:^4.3.2"
+    getenv: "npm:^2.0.0"
+    glob: "npm:^13.0.0"
+    hermes-parser: "npm:^0.36.0"
+    jsc-safe-url: "npm:^0.2.4"
+    lightningcss: "npm:^1.30.1"
+    noxcturnal: "npm:^0.1.0"
+    picomatch: "npm:^4.0.4"
+    postcss: "npm:^8.5.23"
+    resolve-from: "npm:^5.0.0"
+  peerDependencies:
+    expo: "*"
+  peerDependenciesMeta:
+    expo:
+      optional: true
+  checksum: 10c0/e2a6190cc0043cb8fd722553078969762ea9bcb5da4e3c01fc51e06b9aa98f3e6ae0dc1f67b5fdd4177abef190fcf0ba0aabd6738195623ea13280dfc5bfa9e5
   languageName: node
   linkType: hard
 
