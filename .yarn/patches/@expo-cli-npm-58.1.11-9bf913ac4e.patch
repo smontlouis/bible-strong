@@ -1,8 +1,8 @@
 diff --git a/build/src/export/exportApp.js b/build/src/export/exportApp.js
-index 201becc..c92317f 100644
+index 201becc..c6f40a6 100644
 --- a/build/src/export/exportApp.js
 +++ b/build/src/export/exportApp.js
-@@ -265,9 +265,12 @@ async function exportAppAsync(projectRoot, { platforms, outputDir, clear, dev, d
+@@ -265,15 +265,34 @@ async function exportAppAsync(projectRoot, { platforms, outputDir, clear, dev, d
                          files,
                          htmlOutputName
                      });
@@ -16,8 +16,30 @@ index 201becc..c92317f 100644
                          ...(0, _exportDomComponents.transformDomEntryForMd5Filename)({
                              files,
                              htmlOutputName
+                         })
+                     ];
+                 }));
++                // The bundle now carries the final name of every DOM page: only then compile it. Renaming
++                // a page inside Hermes bytecode also rewrites the strings stored over that name.
++                for (const artifact of bundle.artifacts){
++                    const { compileBytecodeAsync } = artifact.metadata;
++                    if (!compileBytecodeAsync) {
++                        continue;
++                    }
++                    delete artifact.metadata.compileBytecodeAsync;
++                    const assetEntity = files.get(artifact.filename);
++                    const bytecode = await compileBytecodeAsync(assetEntity.contents);
++                    assetEntity.contents = bytecode.source;
++                    const sourceMapEntity = files.get(`${artifact.filename}.map`);
++                    if (sourceMapEntity && bytecode.sourceMap) {
++                        sourceMapEntity.contents = bytecode.sourceMap;
++                    }
++                }
+                 if (platform === 'web') {
+                     const faviconAsset = await (0, _favicon.generateFaviconAssetAsync)(projectRoot, {
+                         outputDir,
 diff --git a/build/src/export/exportDomComponents.js b/build/src/export/exportDomComponents.js
-index b08f8fc7570b3b478be85511dc87868060420738..d8581af2913773e938d9f5e11d415cda212abda4 100644
+index b08f8fc..d8581af 100644
 --- a/build/src/export/exportDomComponents.js
 +++ b/build/src/export/exportDomComponents.js
 @@ -81,6 +81,20 @@ function _interop_require_default(obj) {
@@ -54,7 +76,7 @@ index b08f8fc7570b3b478be85511dc87868060420738..d8581af2913773e938d9f5e11d415cda
      const html = await (0, _serializeHtml.serializeHtmlWithAssets)({
          isExporting: true,
 diff --git a/build/src/start/server/middleware/DomComponentsMiddleware.js b/build/src/start/server/middleware/DomComponentsMiddleware.js
-index 30ec48871ef3739092489fc92d9dc919cf6bff23..8f89a524e229e4fe299d6dc15843f45dbcd2ec15 100644
+index 30ec488..8f89a52 100644
 --- a/build/src/start/server/middleware/DomComponentsMiddleware.js
 +++ b/build/src/start/server/middleware/DomComponentsMiddleware.js
 @@ -137,13 +137,22 @@ function getDomComponentHtml(src, { title } = {}) {
