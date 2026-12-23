@@ -93,7 +93,7 @@ const EditGroupModal = ({
     <Container
       ref={sheetRef}
       onDismiss={handleDismiss}
-      onPresentStart={handlePresent}
+      onPresent={handlePresent}
       header={<SheetHeader title={title ?? t('tabs.editGroup')} />}
       footer={props => (
         <SheetFooter {...props}>

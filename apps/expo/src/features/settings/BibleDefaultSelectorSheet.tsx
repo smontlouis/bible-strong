@@ -100,7 +100,7 @@ const BibleDefaultSelectorSheet = ({
         }
         snapPoints={[1]}
         backgroundColor={theme.colors.canvas}
-        onPresentStart={() => {
+        onPresent={() => {
           versionCatalog.resetSearch()
           setRevealKey(current => current + 1)
         }}

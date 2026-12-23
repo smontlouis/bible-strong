@@ -82,7 +82,7 @@ const RenameModal = ({
     <Sheet
       ref={sheetRef}
       onDismiss={handleDismiss}
-      onPresentStart={handlePresent}
+      onPresent={handlePresent}
       header={<SheetHeader title={title} />}
       footer={props => (
         <SheetFooter {...props}>

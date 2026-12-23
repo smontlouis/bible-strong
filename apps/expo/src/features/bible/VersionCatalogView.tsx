@@ -14,7 +14,6 @@ import { useTranslation } from 'react-i18next'
 import FiltersHeader from '~common/FiltersHeader'
 import SheetSearchInput from '~common/SheetSearchInput'
 import { supportsOfflineCopies } from '~desktop/isDesktop'
-import { useSheetScrollableRef } from '~common/sheetScrollable'
 import Box from '~common/ui/Box'
 import { twMerge } from '~common/ui/classNames'
 import { FeatherIcon } from '~common/ui/Icon'
@@ -405,7 +404,6 @@ export const VersionCatalogList = ({
   const itemCount = sections.reduce((count, section) => count + section.data.length, 0)
   const { t } = useTranslation()
   const listRef = React.useRef<SectionList<VersionCatalogItem, VersionCatalogSection>>(null)
-  const scrollableRef = useSheetScrollableRef(listRef)
   const listHeightRef = React.useRef(0)
   const sectionsRef = React.useRef(sections)
   React.useLayoutEffect(() => {
@@ -481,7 +479,7 @@ export const VersionCatalogList = ({
       // Without a sticky header (no result), the scroll view stops following its offset: a new one,
       // or the headers come back where the list was scrolled before
       key={sections.length ? 'sections' : 'empty'}
-      ref={scrollableRef}
+      ref={listRef}
       style={{
         backgroundColor: theme.colors.canvas,
         ...(isWebPanel ? { maxHeight: Math.min(420, windowHeight * 0.65) } : {}),

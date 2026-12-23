@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { Platform, useWindowDimensions } from 'react-native'
 import { SystemBars } from 'react-native-edge-to-edge'
-import { setStatusBarHidden } from '../../../modules/bible-strong-status-bar'
+import { hasStatusBarModule, setStatusBarHidden } from '../../../modules/bible-strong-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import {
@@ -188,7 +188,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   }, [bookPose])
   useEffect(() => {
     if (!bookPose || Platform.OS === 'web') return
-    if (Platform.OS === 'ios') {
+    // Binaries of runtime 28.3 have no status bar module: SystemBars there too.
+    if (Platform.OS === 'ios' && hasStatusBarModule) {
       setStatusBarHidden(!readingControlsShown)
       return
     }

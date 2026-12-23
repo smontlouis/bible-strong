@@ -21,7 +21,6 @@ export default function ContextualSheet({
   panelFlush,
   panelCentered,
   onPresent,
-  onPresentStart,
   onDismissStart,
   onDismiss,
   onClose,
@@ -107,7 +106,6 @@ export default function ContextualSheet({
         width={panelWidth ?? maxWidth ?? 440}
         centered={panelCentered}
         onOpen={() => {
-          onPresentStart?.()
           onPresent?.()
           onOpenChange?.(true)
         }}

@@ -1002,8 +1002,7 @@ const SearchSelectionSheet = ({
           resetPicker()
           onDismiss?.()
         }}
-        onPresentStart={() => searchInputRef.current?.focus()}
-        scrollableRef={resultsListRef}
+        onPresent={() => searchInputRef.current?.focus()}
         panelWidth={500}
         panelHeaderContent={searchRow}
         snapPoints={[0.75]}

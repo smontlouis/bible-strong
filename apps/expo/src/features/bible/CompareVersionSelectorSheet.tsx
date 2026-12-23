@@ -77,7 +77,7 @@ const CompareVersionSelectorSheet = ({
         snapPoints={[1]}
         backgroundColor={theme.colors.canvas}
         scrollableOptions={{ scrollingExpandsSheet: false }}
-        onPresentStart={() => {
+        onPresent={() => {
           versionCatalog.resetSearch()
           setScrollToTopKey(current => current + 1)
         }}

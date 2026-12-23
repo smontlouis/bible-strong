@@ -130,7 +130,6 @@ const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
     onDismissStart,
     onOpenChange,
     onPresent,
-    onPresentStart,
     snapPoints,
     webContainerBounds,
   } = props
@@ -160,7 +159,6 @@ const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
       if (isOpenRef.current) return
       isOpenRef.current = true
       dismissStartedRef.current = false
-      onPresentStart?.()
       onOpenChange?.(true)
       onPresent?.()
     }
@@ -193,7 +191,7 @@ const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
       close: () => dismiss(),
       forceClose: () => dismiss(true),
     }
-  }, [onDismissStart, onOpenChange, onPresent, onPresentStart, snapPoints])
+  }, [onDismissStart, onOpenChange, onPresent, snapPoints])
 
   const handleClose = () => {
     if (!isOpenRef.current) return
@@ -464,8 +462,6 @@ export {
   useSheetFooterInset,
   useSheetInternal,
 }
-
-export { useSheetScrollableRef } from '~common/sheetScrollable'
 
 export type {
   SheetFooterProps,

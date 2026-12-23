@@ -18,19 +18,14 @@ import {
   type ViewProps,
 } from 'react-native'
 import { TrueSheet, TrueSheetProvider, type TrueSheetProps } from '@lodev09/react-native-true-sheet'
-import { FlashList, type FlashListProps, type FlashListRef } from '@shopify/flash-list'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { FlashList, type FlashListProps } from '@shopify/flash-list'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Back from '~common/Back'
 import Box, { FadingText, type BoxProps, TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text, { type TextProps } from '~common/ui/Text'
 import { useTheme } from '~themes/ThemeProvider'
 import { WithoutWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
-import {
-  SheetScrollableContext,
-  useSheetScrollableRef,
-  type RegisterSheetScrollable,
-} from '~common/sheetScrollable'
 // The app sizes its sheets by content or by fraction; TrueSheet's `peek` detent is left out.
 export type SheetSnapPoint = Exclude<NonNullable<TrueSheetProps['detents']>[number], 'peek'>
 export type SheetScrollableOptions = NonNullable<TrueSheetProps['scrollableOptions']>
@@ -116,11 +111,6 @@ export type SheetProps = {
   detached?: boolean
   detachedOffset?: number
   scrollableOptions?: SheetScrollableOptions
-  /**
-   * The list that scrolls in a sheet with fixed snap points, when the component rendering the
-   * sheet renders it too (a `Sheet*` list or `useSheetScrollableRef` plugs itself otherwise).
-   */
-  scrollableRef?: React.RefObject<object | null>
   backdrop?: boolean
   backgroundColor?: string
   cornerRadius?: number
@@ -218,12 +208,6 @@ const runSheetCommand = (
   }
 }
 
-const fillStyle = { flex: 1 }
-const sheetSideEdges = ['left', 'right'] as const
-// Floats over the content and rises above the keyboard, as in TrueSheet 3. The content keeps
-// clear of it with `footerHeight` (SheetView, Sheet* lists).
-const footerOptions = { position: 'absolute' } as const
-
 const SheetItem = ({ children, tag, onPress, ...props }: SheetItemProps) => (
   <TouchableBox
     className="border-continuous overflow-visible flex-row items-center justify-between p-[20px] border-separator"
@@ -263,7 +247,6 @@ const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
     onOpenChange,
     onPresent,
     scrollableOptions,
-    scrollableRef: providedScrollableRef,
     snapPoints,
   } = props
   const { height } = useWindowDimensions()
@@ -277,49 +260,10 @@ const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
   const [footerHeight, setFooterHeight] = React.useState(0)
   const hasFooter = Boolean(footer)
   const effectiveFooterHeight = hasFooter ? footerHeight : 0
-  const scrollableRef = React.useRef<object | null>(null)
-  // Lists in mount order: the first one is plugged, the next takes over when it unmounts.
-  const scrollableCandidatesRef = React.useRef<{ owner: object; instance: object }[]>([])
-  // TrueSheet reads `scrollableRef` when it re-renders: a list that mounts later (after loading,
-  // or replacing an error view) re-renders the sheet so it gets plugged.
-  const [, setScrollableVersion] = React.useState(0)
 
-  const registerScrollable = React.useCallback<RegisterSheetScrollable>((owner, instance) => {
-    const candidates = scrollableCandidatesRef.current
-    const index = candidates.findIndex(candidate => candidate.owner === owner)
-    if (instance && index >= 0) candidates[index] = { owner, instance }
-    else if (instance) candidates.push({ owner, instance })
-    else if (index >= 0) candidates.splice(index, 1)
-
-    const next = candidates[0]?.instance ?? null
-    if (next === scrollableRef.current) return
-    scrollableRef.current = next
-    setScrollableVersion(version => version + 1)
-  }, [])
-
-  // The lists pad for the footer themselves (see `footerHeight`); the sheet still keeps their
-  // end above the keyboard.
-  const resolvedScrollableOptions = React.useMemo<SheetScrollableOptions>(
-    () => ({ contentInsetAdjustment: 'never', ...scrollableOptions }),
-    [scrollableOptions]
-  )
-
-  const contextValue = React.useMemo(
-    () => ({ footerHeight: effectiveFooterHeight, hasFooter, setFooterHeight }),
-    [effectiveFooterHeight, hasFooter]
-  )
-
-  // The header and footer sit outside the content: they clear the side safe areas too.
-  const renderedFooter = footer ? (
-    <SafeAreaView edges={sheetSideEdges}>
-      {React.createElement(footer as React.ComponentType<SheetFooterProps>)}
-    </SafeAreaView>
-  ) : undefined
-  const renderedHeader = header ? (
-    <SafeAreaView edges={sheetSideEdges}>
-      {React.isValidElement(header) ? header : React.createElement(header)}
-    </SafeAreaView>
-  ) : undefined
+  const renderedFooter = footer
+    ? React.createElement(footer as React.ComponentType<SheetFooterProps>)
+    : undefined
 
   const runAfterDismiss = () => {
     const action = afterDismissRef.current
@@ -381,78 +325,68 @@ const Sheet = forwardRef<SheetRef, SheetProps>((props, ref) => {
   }, [detents, initialDetentIndex])
 
   return (
-    <SheetContext.Provider value={contextValue}>
-      <SheetScrollableContext.Provider value={registerScrollable}>
-        <TrueSheet
-          ref={sheetRef}
-          detents={detents}
-          dismissible={dismissible}
-          dimmed={backdrop}
-          draggable={draggable}
-          footer={renderedFooter}
-          footerOptions={footerOptions}
-          header={renderedHeader}
-          grabber
-          {...(Platform.OS === 'android'
-            ? {
-                grabberOptions: {
-                  width: 38,
-                  height: 5,
-                  topMargin: 5,
-                },
-              }
-            : undefined)}
-          cornerRadius={cornerRadius}
-          maxContentHeight={height}
-          maxContentWidth={maxWidth ?? IPAD_SHEET_MAX_WIDTH}
-          // Fixed detents: the content fills the sheet and its list scrolls (TrueSheet 3's
-          // `scrollable`). `auto` sizes the sheet to its content.
-          style={scrollable ? fillStyle : undefined}
-          scrollableRef={
-            scrollable
-              ? ((providedScrollableRef ?? scrollableRef) as TrueSheetProps['scrollableRef'])
-              : undefined
-          }
-          scrollableOptions={resolvedScrollableOptions}
-          // No colour on iOS: the system glass shows the page through the sheet. Android has no glass.
-          backgroundColor={
-            backgroundColor ?? (Platform.OS === 'android' ? theme.colors.reverse : undefined)
-          }
-          detached={detached}
-          detachedOffset={detachedOffset}
-          onWillPresent={() => onPresentStart?.()}
-          onDidPresent={() => {
-            lifecycleStateRef.current = 'presented'
-            onOpenChange?.(true)
-            onPresent?.()
-          }}
-          onWillDismiss={() => {
-            lifecycleStateRef.current = 'dismissing'
-            onDismissStart?.()
-          }}
-          onDidDismiss={() => {
-            lifecycleStateRef.current = 'dismissed'
-            onOpenChange?.(false)
-            onClose?.()
-            onDismiss?.()
-            runAfterDismiss()
-          }}
-        >
-          <WithoutWorkspaceHeaderInset>
-            {/* Only where the sheet itself runs under a side safe area: an iPhone Duo folded keeps
-            its camera in a column on the side, and a full-width sheet reaches under it. */}
-            <SafeAreaView edges={sheetSideEdges} style={scrollable ? fillStyle : undefined}>
-              {children}
-            </SafeAreaView>
-          </WithoutWorkspaceHeaderInset>
-        </TrueSheet>
-      </SheetScrollableContext.Provider>
+    <SheetContext.Provider
+      value={{ footerHeight: effectiveFooterHeight, hasFooter, setFooterHeight }}
+    >
+      <TrueSheet
+        ref={sheetRef}
+        detents={detents}
+        dismissible={dismissible}
+        dimmed={backdrop}
+        draggable={draggable}
+        footer={renderedFooter}
+        header={header}
+        grabber
+        {...(Platform.OS === 'android'
+          ? {
+              grabberOptions: {
+                width: 38,
+                height: 5,
+                topMargin: 5,
+              },
+            }
+          : undefined)}
+        cornerRadius={cornerRadius}
+        maxContentHeight={height}
+        maxContentWidth={maxWidth ?? IPAD_SHEET_MAX_WIDTH}
+        scrollable={scrollable}
+        scrollableOptions={scrollableOptions}
+        blurOptions={{
+          intensity: 90,
+        }}
+        // No colour on iOS: the system glass shows the page through the sheet. Android has no glass.
+        backgroundColor={
+          backgroundColor ?? (Platform.OS === 'android' ? theme.colors.reverse : undefined)
+        }
+        detached={detached}
+        detachedOffset={detachedOffset}
+        onWillPresent={() => onPresentStart?.()}
+        onDidPresent={() => {
+          lifecycleStateRef.current = 'presented'
+          onOpenChange?.(true)
+          onPresent?.()
+        }}
+        onWillDismiss={() => {
+          lifecycleStateRef.current = 'dismissing'
+          onDismissStart?.()
+        }}
+        onDidDismiss={() => {
+          lifecycleStateRef.current = 'dismissed'
+          onOpenChange?.(false)
+          onClose?.()
+          onDismiss?.()
+          runAfterDismiss()
+        }}
+      >
+        <WithoutWorkspaceHeaderInset>{children}</WithoutWorkspaceHeaderInset>
+      </TrueSheet>
     </SheetContext.Provider>
   )
 })
 Sheet.displayName = 'Sheet'
 
 const SheetFooter = ({ children, onLayout, style, ...props }: SheetFooterProps) => {
+  const insets = useSafeAreaInsets()
   const { hasFooter, setFooterHeight } = React.useContext(SheetContext)
 
   const handleLayout: NonNullable<ViewProps['onLayout']> = event => {
@@ -466,8 +400,7 @@ const SheetFooter = ({ children, onLayout, style, ...props }: SheetFooterProps) 
   return (
     <Box
       onLayout={handleLayout}
-      // TrueSheet pads the footer for the bottom safe area itself.
-      style={style}
+      style={[{ marginBottom: insets.bottom }, style]}
       {...props}
       className={twMerge(
         'overflow-hidden border-continuous',
@@ -561,11 +494,10 @@ SheetView.displayName = 'SheetView'
 const SheetScrollView = forwardRef<ScrollView, ScrollViewProps>(
   ({ contentContainerStyle, ...props }, ref) => {
     const { footerHeight } = React.useContext(SheetContext)
-    const scrollableRef = useSheetScrollableRef(ref, !props.horizontal)
 
     return (
       <ScrollView
-        ref={scrollableRef}
+        ref={ref}
         contentContainerStyle={withFooterMargin(contentContainerStyle, footerHeight)}
         {...props}
       />
@@ -574,17 +506,11 @@ const SheetScrollView = forwardRef<ScrollView, ScrollViewProps>(
 )
 SheetScrollView.displayName = 'SheetScrollView'
 
-const SheetFlatList = <T,>({
-  contentContainerStyle,
-  ref,
-  ...props
-}: FlatListProps<T> & { ref?: React.Ref<FlatList<T>> }) => {
+const SheetFlatList = <T,>({ contentContainerStyle, ...props }: FlatListProps<T>) => {
   const { footerHeight } = React.useContext(SheetContext)
-  const scrollableRef = useSheetScrollableRef(ref, !props.horizontal)
 
   return (
     <FlatList
-      ref={scrollableRef}
       contentContainerStyle={withFooterMargin(contentContainerStyle, footerHeight)}
       {...props}
     />
@@ -593,15 +519,12 @@ const SheetFlatList = <T,>({
 
 const SheetSectionList = <ItemT, SectionT>({
   contentContainerStyle,
-  ref,
   ...props
-}: SectionListProps<ItemT, SectionT> & { ref?: React.Ref<SectionList<ItemT, SectionT>> }) => {
+}: SectionListProps<ItemT, SectionT>) => {
   const { footerHeight } = React.useContext(SheetContext)
-  const scrollableRef = useSheetScrollableRef(ref, !props.horizontal)
 
   return (
     <SectionList
-      ref={scrollableRef}
       contentContainerStyle={withFooterMargin(contentContainerStyle, footerHeight)}
       {...props}
     />
@@ -612,19 +535,11 @@ const SheetTextInput = TextInput
 const SheetFlashList = <T,>({
   estimatedItemSize: _estimatedItemSize,
   contentContainerStyle,
-  ref,
   ...props
-}: FlashListProps<T> & { estimatedItemSize?: number; ref?: React.Ref<FlashListRef<T>> }) => {
+}: FlashListProps<T> & { estimatedItemSize?: number }) => {
   const { footerHeight } = React.useContext(SheetContext)
-  const scrollableRef = useSheetScrollableRef(ref, !props.horizontal)
 
-  return (
-    <FlashList
-      ref={scrollableRef}
-      contentContainerStyle={getFooterMarginStyle(footerHeight)}
-      {...props}
-    />
-  )
+  return <FlashList contentContainerStyle={getFooterMarginStyle(footerHeight)} {...props} />
 }
 
 type KeyboardState = { target?: number }
@@ -652,7 +567,6 @@ export {
   SheetView,
   useSheetFooterInset,
   useSheetInternal,
-  useSheetScrollableRef,
 }
 
 export type {

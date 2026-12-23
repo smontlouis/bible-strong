@@ -37,7 +37,7 @@ import { applyPreferredColorScheme } from '~redux/themeAppearanceMiddleware'
 import getTheme, { baseTheme, Theme } from '~themes/index'
 import { isPlaygroundEnabled } from '~helpers/runtimeConfig'
 import { statusBarStyleForTheme } from '~navigation/statusBarOptions'
-import { setStatusBarStyle } from '../../../modules/bible-strong-status-bar'
+import { hasStatusBarModule, setStatusBarStyle } from '../../../modules/bible-strong-status-bar'
 import i18n, { setI18n } from '../../../i18n'
 // installReduxDevToolsPolyfill()
 
@@ -202,7 +202,8 @@ function InnerApp() {
   const currentTheme = isPlaygroundEnabled ? 'default' : selectedTheme
 
   useEffect(() => {
-    if (Platform.OS === 'ios') {
+    // Binaries of runtime 28.3 have no status bar module: SystemBars, as they shipped.
+    if (Platform.OS === 'ios' && hasStatusBarModule) {
       setStatusBarStyle(statusBarStyleForTheme(currentTheme))
       return
     }

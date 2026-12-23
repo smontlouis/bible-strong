@@ -11,6 +11,9 @@ type BibleStrongStatusBarNativeModule = {
 const nativeModule =
   requireOptionalNativeModule<BibleStrongStatusBarNativeModule>('BibleStrongStatusBar')
 
+/** Whether this binary has the module. Binaries of runtime 28.3 do not. */
+export const hasStatusBarModule = Boolean(nativeModule)
+
 /** Hides or shows the iOS status bar. A no-op where the module is absent. */
 export const setStatusBarHidden = (hidden: boolean) => nativeModule?.setHidden(hidden)
 

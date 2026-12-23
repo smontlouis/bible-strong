@@ -166,7 +166,7 @@ const ColorEditModal = ({
   return (
     <Container
       ref={modalRef}
-      onPresentStart={handlePresent}
+      onPresent={handlePresent}
       onDismiss={onClose}
       header={
         <SheetHeader
