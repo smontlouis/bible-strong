@@ -4,9 +4,11 @@ import {
   type ActivityEntry,
   type ActivityJournal,
   type ActivityYear,
+  type ElsewhereChange,
   emptyActivityYear,
   type FirstDateField,
   getActivityEntryWrite,
+  getElsewhereWrites,
   getFirstDateWrite,
   getJournalYear,
   isClearedSince,
@@ -58,6 +60,16 @@ const activitySlice = createSlice({
         write
       )
     },
+    /** Chapters read outside the app, marked or taken back (« J'ai lu ailleurs », ADR-0132). */
+    recordElsewhere(state, action: PayloadAction<{ changes: ElsewhereChange[]; at: string }>) {
+      const { changes, at } = action.payload
+      Object.entries(getElsewhereWrites(state.journal, changes, at)).forEach(([yearId, write]) => {
+        state.journal[yearId] = mergeActivityYears(
+          state.journal[yearId] ?? emptyActivityYear(),
+          write
+        )
+      })
+    },
     /** Empties the journal, here and in the account (each year's document keeps only the time). */
     clearActivityJournal(state) {
       state.journal = {}
@@ -82,7 +94,12 @@ const activitySlice = createSlice({
   },
 })
 
-export const { recordActivity, recordFirstDate, clearActivityJournal, receiveActivityYear } =
-  activitySlice.actions
+export const {
+  recordActivity,
+  recordFirstDate,
+  recordElsewhere,
+  clearActivityJournal,
+  receiveActivityYear,
+} = activitySlice.actions
 
 export default activitySlice.reducer

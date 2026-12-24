@@ -118,7 +118,8 @@ export const readFamily = (chapters: Record<string, ChapterRecord>) => {
   // Only the 66 books count: a deuterocanonical chapter never fills the last stone of Read.
   const firsts = Object.entries(chapters)
     .filter(([key]) => Number(key.split('-')[0]) <= 66)
-    .map(([key, record]) => ({ key, date: record.first }))
+    // A chapter read « avant », elsewhere, has no date: it fills the map, not the badge.
+    .flatMap(([key, { first }]) => (first === undefined ? [] : [{ key, date: first }]))
     .sort((a, b) => (a.date === b.date ? 0 : a.date < b.date ? -1 : 1))
   const reached = STEP_THRESHOLDS.read.flatMap(threshold => {
     const crossing = firsts[threshold - 1]

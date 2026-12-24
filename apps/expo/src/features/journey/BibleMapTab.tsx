@@ -1,25 +1,27 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PixelRatio, useWindowDimensions } from 'react-native'
+import { useWindowDimensions } from 'react-native'
 
-import books, { type Book } from '~assets/bible_versions/books-desc'
 import Box, { HStack, VStack } from '~common/ui/Box'
+import Button from '~common/ui/Button'
 import Card from '~common/ui/Card'
 import Text from '~common/ui/Text'
-import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
 
-import { chapterKey } from './activity'
-import { formatJourneyAgo } from './journeyFormat'
+import BibleMap, {
+  BIBLE,
+  type BibleCounts,
+  countBible,
+  TESTAMENT_TOTALS,
+  TESTAMENTS,
+  useBibleMapColors,
+} from './BibleMap'
+import { CELL_RADIUS, type MapColors } from './BibleMapParts'
+import { ElsewhereLegend } from './ElsewhereLegend'
 import type { Journey } from './journey'
-import { bookAbbreviation } from './bookAbbreviations'
-import BibleMapGrid from './BibleMapGrid'
-import { CELL_RADIUS, type MapBookText, type MapColors } from './BibleMapParts'
-import { layoutBibleMap, type MapSection } from './bibleMapLayout'
 import { type Mark, MarkShapes } from './MarkShapes'
 import { BIBLE_CHAPTERS } from './steps'
 
-const BIBLE = (books as readonly Book[]).filter(book => book.Numero <= 66)
 const TOTAL = BIBLE_CHAPTERS
 /** The line of the summary: one bar per book, as tall as a name line and a half. */
 const SPINE_HEIGHT = 22
@@ -29,19 +31,6 @@ const TESTAMENT_GAP = 6
 /** A book begun keeps a visible sliver, even at one chapter of fifty. */
 const SPINE_MIN_FILL = 2
 
-type Testament = 'old' | 'new'
-
-const TESTAMENTS: Testament[] = ['old', 'new']
-
-const testamentOf = (book: Book): Testament => (book.Numero >= 40 ? 'new' : 'old')
-const TESTAMENT_BOOKS: Record<Testament, Book[]> = {
-  old: BIBLE.filter(book => testamentOf(book) === 'old'),
-  new: BIBLE.filter(book => testamentOf(book) === 'new'),
-}
-const TESTAMENT_TOTALS: Record<Testament, number> = {
-  old: TESTAMENT_BOOKS.old.reduce((sum, book) => sum + book.Chapitres, 0),
-  new: TESTAMENT_BOOKS.new.reduce((sum, book) => sum + book.Chapitres, 0),
-}
 /** The width the page gives Ma Bible: the screen, at most 600, less its margins. */
 const CONTENT_MAX = 600
 const CONTENT_PADDING = 20
@@ -49,16 +38,27 @@ const CONTENT_PADDING = 20
 const SUMMARY_PADDING = 20
 
 /** The Bible in one line: a bar per book, filled from the bottom to the share read. */
-const spineMarks = (shares: Record<Testament, number[]>, width: number, colors: MapColors) => {
+const spineMarks = (shares: BibleCounts['shares'], width: number, colors: MapColors) => {
   const marks: Mark[] = []
   const fills: Mark[] = []
+  // Rounded at the foot with the bar; square at the top where the reading stops, unless it reaches
+  // the bar's own rounded top.
+  const fill = (x: number, bar: number, share: number, color: string) => {
+    const height = Math.max(SPINE_MIN_FILL, share * SPINE_HEIGHT)
+    const top = SPINE_HEIGHT - height
+    fills.push({ x, y: top, width: bar, height, radius: Math.min(CELL_RADIUS, height / 2), color })
+    if (top > CELL_RADIUS) {
+      const cap = Math.min(height / 2, CELL_RADIUS)
+      fills.push({ x, y: top, width: bar, height: cap, radius: 0, color })
+    }
+  }
   const inner = width - TESTAMENT_GAP
   let left = 0
   for (const testament of TESTAMENTS) {
     const list = shares[testament]
     const span = (inner * list.length) / BIBLE.length
     const bar = (span - SPINE_GAP * (list.length - 1)) / list.length
-    list.forEach((share, index) => {
+    list.forEach(({ read, elsewhere }, index) => {
       const x = left + index * (bar + SPINE_GAP)
       marks.push({
         x,
@@ -68,30 +68,9 @@ const spineMarks = (shares: Record<Testament, number[]>, width: number, colors: 
         radius: CELL_RADIUS,
         color: colors.unread,
       })
-      if (share > 0) {
-        const height = Math.max(SPINE_MIN_FILL, share * SPINE_HEIGHT)
-        const top = SPINE_HEIGHT - height
-        // Rounded at the foot with the bar; square at the top where the reading stops, unless it
-        // reaches the bar's own rounded top.
-        fills.push({
-          x,
-          y: top,
-          width: bar,
-          height,
-          radius: Math.min(CELL_RADIUS, height / 2),
-          color: colors.read,
-        })
-        if (top > CELL_RADIUS) {
-          fills.push({
-            x,
-            y: top,
-            width: bar,
-            height: Math.min(height / 2, CELL_RADIUS),
-            radius: 0,
-            color: colors.read,
-          })
-        }
-      }
+      // What was read elsewhere stands on what was read here: drawn first, up to both.
+      if (elsewhere > 0) fill(x, bar, read + elsewhere, colors.elsewhere)
+      if (read > 0) fill(x, bar, read, colors.read)
     })
     left += span + TESTAMENT_GAP
   }
@@ -104,17 +83,16 @@ const spineMarks = (shares: Record<Testament, number[]>, width: number, colors: 
  * as its tile.
  */
 export const BibleSummary = ({
-  read: byTestament,
-  shares,
-  finished,
+  map: { read: byTestament, shares, finished, elsewhere },
   width,
   colors,
+  onMark,
 }: {
-  read: Record<Testament, number>
-  shares: Record<Testament, number[]>
-  finished: number
+  map: BibleCounts
   width: number
   colors: MapColors
+  /** Opens « J'ai lu ailleurs ». */
+  onMark?: () => void
 }) => {
   const { t } = useTranslation()
   const theme = useTheme()
@@ -164,124 +142,44 @@ export const BibleSummary = ({
           )
         })}
       </HStack>
-      <Text className="mt-[10px] text-[13px] text-grey">
-        {t('journey.bible.finishedBooksOf', { count: finished, total: BIBLE.length })}
-      </Text>
+      <HStack className="mt-[10px] items-center justify-between gap-[12px]">
+        <VStack className="flex-shrink gap-[4px]">
+          <Text className="text-[13px] text-grey">
+            {t('journey.bible.finishedBooksOf', { count: finished, total: BIBLE.length })}
+          </Text>
+          {elsewhere > 0 && (
+            <ElsewhereLegend label={t('journey.elsewhere.chapters', { count: elsewhere })} />
+          )}
+        </VStack>
+        {onMark && (
+          <Button small reverse onPress={onMark}>
+            {t('journey.elsewhere.title')}
+          </Button>
+        )}
+      </HStack>
     </>
   )
 }
 
-/** The colours of the map and of its summary, from the theme. */
-export const useBibleMapColors = () => {
-  const theme = useTheme()
-  return useMemo<MapColors>(
-    () => ({
-      read: theme.colors.primary,
-      unread: colorWithOpacity(theme.colors.default, 0.08) ?? theme.colors.border,
-      // The number of a chapter not read yet is washed out, so the read ones stand out.
-      unreadNumber: colorWithOpacity(theme.colors.default, 0.4) ?? theme.colors.grey,
-      reverse: theme.colors.reverse,
-      text: theme.colors.default,
-      grey: theme.colors.grey,
-      separator: theme.colors.separator,
-      surface: theme.colors.surface,
-    }),
-    [theme]
-  )
-}
-
 /**
- * « Ma Bible »: the chapters of the Bible (1 190 in the app's numbering), each a small square that
- * colours in once read. A book opens its chapters with the dates of the first and last reading; a
- * chapter opens in a tab. Nothing of this shows in the text while reading.
- *
- * The two Testaments are one picture on a phone (BibleMapGrid): some 1 400 marks would otherwise be
- * as many native views, and a canvas per book 66 surfaces. The summary's bars are a picture too.
+ * « Lecture »: how much of the Bible is read, the way to « J'ai lu ailleurs », and the map of the
+ * chapters, each opening in the Bible.
  */
 const BibleMapTab = ({
   journey,
   onOpenChapter,
+  onMark,
 }: {
   journey: Journey
   onOpenChapter: (book: number, chapter: number) => void
+  onMark?: () => void
 }) => {
-  const { t, i18n } = useTranslation()
   const window = useWindowDimensions()
-  const [openBook, setOpenBook] = useState<number>()
   const [measured, setMeasured] = useState<number>()
   const { chapters } = journey
   const contentWidth = measured ?? Math.min(window.width, CONTENT_MAX) - 2 * CONTENT_PADDING
-  const spineWidth = contentWidth - 2 * SUMMARY_PADDING
-
   const colors = useBibleMapColors()
-
-  // One pass over the chapters: each book's chapters read, and what is read by Testament.
-  const map = useMemo(() => {
-    const sections: MapSection<Testament>[] = []
-    const read = { old: 0, new: 0 } as Record<Testament, number>
-    const shares = { old: [], new: [] } as Record<Testament, number[]>
-    const counts: Record<number, number> = {}
-    let finished = 0
-    for (const testament of TESTAMENTS) {
-      sections.push({
-        key: testament,
-        books: TESTAMENT_BOOKS[testament].map(book => {
-          const chapterRead = Array.from(
-            { length: book.Chapitres },
-            (_, index) => !!chapters[chapterKey(book.Numero, index + 1)]
-          )
-          const readCount = chapterRead.filter(Boolean).length
-          counts[book.Numero] = readCount
-          read[testament] += readCount
-          shares[testament].push(readCount / book.Chapitres)
-          if (readCount === book.Chapitres) finished += 1
-          return { id: book.Numero, read: chapterRead }
-        }),
-      })
-    }
-    return { sections, counts, read, shares, finished, total: read.old + read.new }
-  }, [chapters])
-
-  const layout = useMemo(
-    () =>
-      layoutBibleMap({
-        sections: map.sections,
-        width: contentWidth,
-        openBook,
-        hairline: 1 / PixelRatio.get(),
-      }),
-    [map.sections, contentWidth, openBook]
-  )
-
-  const bookTexts = useMemo(() => {
-    const texts: Record<number, MapBookText> = {}
-    for (const book of BIBLE) {
-      const count = map.counts[book.Numero] ?? 0
-      texts[book.Numero] = {
-        abbreviation: bookAbbreviation(book.Numero, i18n.language),
-        name: t(book.Nom),
-        count: `${count} / ${book.Chapitres}`,
-        finished: count === book.Chapitres,
-        label: t('journey.bible.bookLabel', { book: t(book.Nom), count, total: book.Chapitres }),
-      }
-    }
-    return texts
-  }, [map.counts, t, i18n.language])
-
-  const titles = {
-    old: { title: t('journey.bible.oldTitle'), count: `${map.read.old} / ${TESTAMENT_TOTALS.old}` },
-    new: { title: t('journey.bible.newTitle'), count: `${map.read.new} / ${TESTAMENT_TOTALS.new}` },
-  }
-
-  const chapterLabel = (book: number, chapter: number) => {
-    const record = chapters[chapterKey(book, chapter)]
-    return record
-      ? t('journey.bible.chapterRead', {
-          chapter,
-          ago: formatJourneyAgo(record.last, i18n.language, t),
-        })
-      : t('journey.bible.chapterUnread', { chapter })
-  }
+  const map = useMemo(() => countBible(chapters), [chapters])
 
   return (
     <VStack
@@ -293,23 +191,13 @@ const BibleMapTab = ({
     >
       <Card className="p-[20px]">
         <BibleSummary
-          read={map.read}
-          shares={map.shares}
-          finished={map.finished}
-          width={spineWidth}
+          map={map}
+          width={contentWidth - 2 * SUMMARY_PADDING}
           colors={colors}
+          onMark={onMark}
         />
       </Card>
-
-      <BibleMapGrid
-        layout={layout}
-        titles={titles}
-        books={bookTexts}
-        chapterLabel={chapterLabel}
-        colors={colors}
-        onToggle={book => setOpenBook(current => (current === book ? undefined : book))}
-        onOpenChapter={onOpenChapter}
-      />
+      <BibleMap chapters={chapters} map={map} width={contentWidth} onPressChapter={onOpenChapter} />
     </VStack>
   )
 }

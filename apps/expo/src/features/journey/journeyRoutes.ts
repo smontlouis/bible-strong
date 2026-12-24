@@ -17,4 +17,7 @@ export const isStepFamilyId = (value: unknown): value is StepFamilyId =>
 
 export const journeyTabPath = (tab: JourneyTab = 'bible') => `/journey/${tab}` as const
 
+/** « J'ai lu ailleurs », pushed over « Lecture ». */
+export const JOURNEY_ELSEWHERE_PATH = '/journey/elsewhere' as const
+
 export const journeyStepPath = (family: StepFamilyId) => `/journey/steps/${family}` as const

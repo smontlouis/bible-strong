@@ -2,7 +2,7 @@ import type { Action } from '@reduxjs/toolkit'
 import { setDoc } from '~helpers/firebase'
 import { setAccountMigrationWriteScope } from '~state/migration'
 import firestoreMiddleware from '../firestoreMiddleware'
-import activityReducer, { recordActivity } from '../modules/activity'
+import activityReducer, { recordActivity, recordElsewhere } from '../modules/activity'
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios' },
   Appearance: { getColorScheme: jest.fn(() => 'light') },
@@ -137,6 +137,29 @@ describe('firestoreMiddleware reading journal (ADR-0128)', () => {
           merge: true,
         },
       }),
+    ])
+  })
+
+  it('merges the chapters read elsewhere into the document of each year', async () => {
+    const at = '2027-01-01T10:00:00.000Z'
+    const changes = [
+      { year: '2026', chapter: '43-3', when: '2026-12-31', read: true },
+      { year: '2027', chapter: '43-4', when: 'before', read: true },
+    ]
+    await run(recordElsewhere({ changes, at }))
+    await run(recordElsewhere({ changes, at }))
+
+    expect((setDoc as jest.Mock).mock.calls).toEqual([
+      [
+        { path: 'users/user-1/activity/2026' },
+        { elsewhere: { '43-3': { '2026-12-31': { read: true, at } } } },
+        { merge: true },
+      ],
+      [
+        { path: 'users/user-1/activity/2027' },
+        { elsewhere: { '43-4': { before: { read: true, at } } } },
+        { merge: true },
+      ],
     ])
   })
 })
