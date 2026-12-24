@@ -3575,7 +3575,6 @@
   "customPlan.version.choose": "Biblia del plan",
   "customPlan.version.change": "Cambiar de versión",
   "customPlan.version.readIn": "Leer en {{code}} · {{version}}",
-  "customPlan.byBook": "Elegir por libro",
   "customPlan.byBookDescription": "Arma tu propia selección, libro por libro",
   "customPlan.presets.all.short": "Toda la Biblia",
   "customPlan.presets.old.short": "Antiguo Testamento",

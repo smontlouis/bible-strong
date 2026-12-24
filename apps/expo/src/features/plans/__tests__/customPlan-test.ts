@@ -19,6 +19,7 @@ import {
   presetOf,
   presetsFor,
   recipeDraft,
+  startOwnBooks,
 } from '../customPlan/customPlanDraft'
 import {
   generatePlan,
@@ -333,6 +334,21 @@ describe('the Bible of a custom plan', () => {
     const deutero = presetBooks('deutero', CATHOLIC)
     expect(booksInVersion(deutero, CATHOLIC, PROTESTANT)).toEqual(presetBooks('all', PROTESTANT))
     expect(booksInVersion([43, 67, 44], CATHOLIC, PROTESTANT)).toEqual([43, 44])
+  })
+
+  it('starts the reader on no book when they leave a ready-made set for their own', () => {
+    expect(startOwnBooks(lsg)).toEqual({ books: [], ownBooks: true })
+    // Back on their own books, they find them, even the four that make « Les Évangiles ».
+    const own = { books: [40, 41, 42, 43], ownBooks: true }
+    expect(startOwnBooks(own)).toEqual(own)
+  })
+
+  it('never fills in books the reader did not pick when they change the Bible', () => {
+    expect(booksInVersion([43, 67, 44], CATHOLIC, PROTESTANT, true)).toEqual([43, 44])
+    expect(booksInVersion([67], CATHOLIC, PROTESTANT, true)).toEqual([])
+    expect(booksInVersion([], CATHOLIC, PROTESTANT, true)).toEqual([])
+    // Every book picked by hand is not « Toute la Bible »: the deuterocanon is not added.
+    expect(booksInVersion(PROTESTANT, PROTESTANT, CATHOLIC, true)).toHaveLength(66)
   })
 
   // Parole vivante holds the New Testament only.

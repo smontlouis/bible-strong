@@ -133,7 +133,12 @@ const CreatePlanScreen = () => {
       return change.version && change.version !== current.version
         ? {
             ...next,
-            books: booksInVersion(current.books, canonOf(current.version), canonOf(change.version)),
+            books: booksInVersion(
+              current.books,
+              canonOf(current.version),
+              canonOf(change.version),
+              current.ownBooks
+            ),
             // The daily psalm and proverb are read in the plan's Bible: gone if it lacks them.
             dailyPsalm: current.dailyPsalm && canonOf(change.version).includes(19),
             dailyProverb: current.dailyProverb && canonOf(change.version).includes(20),
@@ -149,12 +154,12 @@ const CreatePlanScreen = () => {
     scroll.current?.scrollTo({ y: 0, animated: false })
   }
 
-  const canContinue =
-    STEPS[step]?.id === 'books'
-      ? draft.books.length > 0
-      : STEPS[step]?.id === 'weekdays'
-        ? draft.weekdays.length > 0
-        : true
+  // The first step still without an answer: nothing past it opens, by the arrow or the list.
+  const unanswered = STEPS.findIndex(
+    ({ id }) =>
+      (id === 'books' && !draft.books.length) || (id === 'weekdays' && !draft.weekdays.length)
+  )
+  const canContinue = step !== unanswered
 
   const create = () => {
     if (!estimate || estimate.verdict === 'impossible') return
@@ -179,8 +184,8 @@ const CreatePlanScreen = () => {
     <Box className="gap-[2px]">
       {[...STEPS.map((_, index) => index), SUMMARY].map(index => {
         const current = index === step
-        const reachable = index <= visited
-        const done = reachable && !current && index < SUMMARY
+        const reachable = index <= visited && (unanswered < 0 || index <= unanswered)
+        const done = reachable && !current && index < SUMMARY && index !== unanswered
         return (
           <Link
             key={index}

@@ -3575,7 +3575,6 @@
   "customPlan.version.choose": "Bijbel van het plan",
   "customPlan.version.change": "Andere vertaling",
   "customPlan.version.readIn": "Gelezen in {{code}} · {{version}}",
-  "customPlan.byBook": "Per boek kiezen",
   "customPlan.byBookDescription": "Stel je eigen selectie samen, boek voor boek",
   "customPlan.presets.all.short": "Hele Bijbel",
   "customPlan.presets.old.short": "Oude Testament",
