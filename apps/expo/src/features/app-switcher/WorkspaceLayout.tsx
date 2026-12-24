@@ -345,9 +345,14 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
       {isWide && overlayMode && (
         <TouchableBox
           testID="workspace-sidebar-backdrop"
-          pointerEvents={sidebarVisible ? 'auto' : 'none'}
           aria-hidden={!sidebarVisible}
-          style={{ opacity: sidebarVisible ? 1 : 0 }}
+          // In the style: React Native's TouchableOpacity drops the `pointerEvents` prop, and on
+          // Android an invisible view still takes the touches. The closed sidebar's backdrop then
+          // blocked the whole page of a tablet held upright (28.5.2).
+          style={{
+            opacity: sidebarVisible ? 1 : 0,
+            pointerEvents: sidebarVisible ? 'auto' : 'none',
+          }}
           className="absolute inset-0 z-20 bg-black/20"
           accessibilityRole="button"
           accessibilityLabel={t('Fermer')}

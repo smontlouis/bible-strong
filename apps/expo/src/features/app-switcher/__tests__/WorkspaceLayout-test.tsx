@@ -9,6 +9,7 @@ const mockPlatform = Platform as { OS: string }
 let mockPath = '/note'
 let mockShowsStudy = true
 let mockBasePath: string | undefined
+let mockSidebarDocked = true
 const mockRouterPush = jest.fn()
 jest.mock('expo-router', () => ({
   usePathname: () => mockPath,
@@ -53,7 +54,7 @@ jest.mock('~navigation/useWorkspaceRoutePanel', () => ({
     basePath: mockBasePath,
     showsStudy: mockShowsStudy,
     reservedWidth: 500,
-    sidebarDocked: true,
+    sidebarDocked: mockSidebarDocked,
   }),
   workspaceSidebarDockedAtom: {},
   workspaceSidebarHiddenAtom: {},
@@ -138,6 +139,7 @@ function readerZIndex() {
 afterEach(() => {
   mockPlatform.OS = 'web'
   mockBasePath = undefined
+  mockSidebarDocked = true
   mockIsWide = true
   mockBookPose = false
   mockSidebarHidden = false
@@ -250,4 +252,16 @@ it('shows no small player over a meditation, and leaves its music out of the sid
   mockPath = '/strong'
   mockBasePath = '/daily-story'
   expect(players()).toEqual({ floating: 0, hideMusic: true })
+})
+
+// TouchableOpacity drops the `pointerEvents` prop, and Android gives touches to an invisible view: the
+// backdrop blocked every tablet held upright (28.5.2).
+it('lets the touches through the backdrop of a closed sidebar', () => {
+  mockPlatform.OS = 'android'
+  mockPath = '/'
+  mockSidebarDocked = false
+  const { view, cleanup } = renderLayout()
+  const backdrop = view.root.findByProps({ testID: 'workspace-sidebar-backdrop' })
+  expect(backdrop.props.style).toMatchObject({ opacity: 0, pointerEvents: 'none' })
+  cleanup()
 })
