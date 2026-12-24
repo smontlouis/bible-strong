@@ -280,7 +280,6 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
               { label: t('journey.legend.read'), color: primary },
               { label: t('journey.legend.elsewhere'), color: away },
               { label: t('journey.legend.caught'), ...caughtLook },
-              { label: t('journey.legend.none'), color: unread },
             ]}
           />
         </Card>

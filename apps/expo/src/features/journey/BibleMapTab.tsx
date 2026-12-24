@@ -185,24 +185,23 @@ const BibleMapTab = ({
         if (width !== measured) setMeasured(width)
       }}
     >
-      <Card className="p-[20px] gap-[16px]">
-        <Box>
-          <BibleSummary
-            map={map}
-            width={contentWidth - 2 * SUMMARY_PADDING}
-            colors={colors}
-            onMark={onMark}
-          />
-        </Box>
+      <Card className="p-[20px]">
+        <BibleSummary
+          map={map}
+          width={contentWidth - 2 * SUMMARY_PADDING}
+          colors={colors}
+          onMark={onMark}
+        />
+      </Card>
+      <BibleMap chapters={chapters} map={map} width={contentWidth} onPressChapter={onOpenChapter} />
+      <Box className="px-[4px]">
         <JourneyLegend
           items={[
             { label: t('journey.legend.read'), color: colors.read },
             { label: t('journey.legend.elsewhere'), color: colors.elsewhere },
-            { label: t('journey.legend.unread'), color: colors.unread },
           ]}
         />
-      </Card>
-      <BibleMap chapters={chapters} map={map} width={contentWidth} onPressChapter={onOpenChapter} />
+      </Box>
     </VStack>
   )
 }

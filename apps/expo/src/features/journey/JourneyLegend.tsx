@@ -8,8 +8,8 @@ import { CELL } from './bibleMapLayout'
 export type LegendItem = { label: string; color?: string; outlined?: boolean }
 
 /**
- * What the squares of « Lecture » and « Série » mean, one of each beside its
- * name. On the card that holds them: their colours are made for its ground.
+ * What the coloured squares of « Lecture » and « Série » mean, one of each beside its name. An empty
+ * square needs no word.
  */
 export const JourneyLegend = ({ items }: { items: LegendItem[] }) => (
   <HStack className="flex-wrap gap-x-[16px] gap-y-[6px]">
