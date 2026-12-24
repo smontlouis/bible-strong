@@ -37,8 +37,6 @@ export type BibleCounts = {
   read: Record<Testament, number>
   /** Of each book, the share read in the app and the share read only elsewhere. */
   shares: Record<Testament, { read: number; elsewhere: number }[]>
-  /** Chapters read only outside the app. */
-  elsewhere: number
   finished: number
 }
 
@@ -51,7 +49,6 @@ export const countBible = (
     counts: {},
     read: { old: 0, new: 0 },
     shares: { old: [], new: [] },
-    elsewhere: 0,
     finished: 0,
   }
   for (const testament of TESTAMENTS) {
@@ -67,7 +64,6 @@ export const countBible = (
         const away = elsewhere.filter(Boolean).length
         result.counts[book.Numero] = here + away
         result.read[testament] += here + away
-        result.elsewhere += away
         result.shares[testament].push({
           read: here / book.Chapitres,
           elsewhere: away / book.Chapitres,

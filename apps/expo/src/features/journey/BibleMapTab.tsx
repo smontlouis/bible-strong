@@ -17,8 +17,8 @@ import BibleMap, {
   useBibleMapColors,
 } from './BibleMap'
 import { CELL_RADIUS, type MapColors } from './BibleMapParts'
-import { ElsewhereLegend } from './ElsewhereLegend'
 import type { Journey } from './journey'
+import { JourneyLegend } from './JourneyLegend'
 import { type Mark, MarkShapes } from './MarkShapes'
 import { BIBLE_CHAPTERS } from './steps'
 
@@ -83,7 +83,7 @@ const spineMarks = (shares: BibleCounts['shares'], width: number, colors: MapCol
  * as its tile.
  */
 export const BibleSummary = ({
-  map: { read: byTestament, shares, finished, elsewhere },
+  map: { read: byTestament, shares, finished },
   width,
   colors,
   onMark,
@@ -143,14 +143,9 @@ export const BibleSummary = ({
         })}
       </HStack>
       <HStack className="mt-[10px] items-center justify-between gap-[12px]">
-        <VStack className="flex-shrink gap-[4px]">
-          <Text className="text-[13px] text-grey">
-            {t('journey.bible.finishedBooksOf', { count: finished, total: BIBLE.length })}
-          </Text>
-          {elsewhere > 0 && (
-            <ElsewhereLegend label={t('journey.elsewhere.chapters', { count: elsewhere })} />
-          )}
-        </VStack>
+        <Text className="flex-shrink text-[13px] text-grey">
+          {t('journey.bible.finishedBooksOf', { count: finished, total: BIBLE.length })}
+        </Text>
         {onMark && (
           <Button small reverse onPress={onMark}>
             {t('journey.elsewhere.title')}
@@ -174,6 +169,7 @@ const BibleMapTab = ({
   onOpenChapter: (book: number, chapter: number) => void
   onMark?: () => void
 }) => {
+  const { t } = useTranslation()
   const window = useWindowDimensions()
   const [measured, setMeasured] = useState<number>()
   const { chapters } = journey
@@ -189,12 +185,21 @@ const BibleMapTab = ({
         if (width !== measured) setMeasured(width)
       }}
     >
-      <Card className="p-[20px]">
-        <BibleSummary
-          map={map}
-          width={contentWidth - 2 * SUMMARY_PADDING}
-          colors={colors}
-          onMark={onMark}
+      <Card className="p-[20px] gap-[16px]">
+        <Box>
+          <BibleSummary
+            map={map}
+            width={contentWidth - 2 * SUMMARY_PADDING}
+            colors={colors}
+            onMark={onMark}
+          />
+        </Box>
+        <JourneyLegend
+          items={[
+            { label: t('journey.legend.read'), color: colors.read },
+            { label: t('journey.legend.elsewhere'), color: colors.elsewhere },
+            { label: t('journey.legend.unread'), color: colors.unread },
+          ]}
         />
       </Card>
       <BibleMap chapters={chapters} map={map} width={contentWidth} onPressChapter={onOpenChapter} />

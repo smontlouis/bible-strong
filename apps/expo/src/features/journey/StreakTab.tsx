@@ -13,11 +13,11 @@ import { isDarkTheme } from '~themes/bibleBookColors'
 import { useTheme } from '~themes/ThemeProvider'
 
 import { isElsewhereDay } from './activity'
-import { ElsewhereLegend } from './ElsewhereLegend'
 import { elsewhereColor } from './journeyColors'
 import { OilVialIcon } from './JourneyIcons'
 import { formatJourneyDate } from './journeyFormat'
 import type { Journey } from './journey'
+import { JourneyLegend } from './JourneyLegend'
 import LampSprite from './LampSprite'
 import StreakHelpSheet from './StreakHelpSheet'
 import { addDays, daysBetween, STREAK_RULES, type DayState } from './streak'
@@ -190,6 +190,8 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
 
   const yearLayout = layoutYearGrid(Number(year), yearWidth)
   const away = elsewhereColor(theme)
+  const caughtLook = { color: colorWithOpacity(primary, 0.6), outlined: true }
+  const unread = colorWithOpacity(ink, 0.08)
   const yearLooks = yearLayout.months.map(month =>
     month.days.map(({ date }): YearDayLook => {
       const day = days[date]
@@ -198,14 +200,10 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
       if (day && (day.kinds.length || day.chapters))
         return { color: isElsewhereDay(day) ? away : primary }
       // A day without a reading of its own is only outlined, unlike a pale one, read elsewhere.
-      if (state === 'caught' || state === 'reserve')
-        return { color: colorWithOpacity(primary, 0.6), outlined: true }
-      return { color: colorWithOpacity(ink, 0.08) }
+      if (state === 'caught' || state === 'reserve') return caughtLook
+      return { color: unread }
     })
   )
-  const daysElsewhere = Object.keys(days).filter(
-    date => date.startsWith(year) && date <= today && isElsewhereDay(days[date])
-  ).length
   const monthNames = yearLayout.months.map(({ month }) => {
     const date = new Date(Number(year), month, 1)
     return {
@@ -259,7 +257,7 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
           </Text>
         </HStack>
         <Card
-          className="p-[14px]"
+          className="p-[14px] gap-[14px]"
           onLayout={event => {
             const width = event.nativeEvent.layout.width - 28
             if (Math.abs(width - yearWidth) > 0.5) setYearWidth(width)
@@ -277,12 +275,15 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
             })}
             monthLabels={monthLabels}
           />
+          <JourneyLegend
+            items={[
+              { label: t('journey.legend.read'), color: primary },
+              { label: t('journey.legend.elsewhere'), color: away },
+              { label: t('journey.legend.caught'), ...caughtLook },
+              { label: t('journey.legend.none'), color: unread },
+            ]}
+          />
         </Card>
-        {daysElsewhere > 0 && (
-          <Box className="px-[4px]">
-            <ElsewhereLegend label={t('journey.elsewhere.days', { count: daysElsewhere })} />
-          </Box>
-        )}
       </VStack>
 
       <StreakHelpSheet sheetRef={helpRef} streak={streak} />
