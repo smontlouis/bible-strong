@@ -41,6 +41,9 @@ A chapter or a day read elsewhere shows in a pale tone of the theme's primary (`
 The year of the Série used such a tone for the days caught up or covered by a reserve; those are now
 outlined, as they hold no reading of their own.
 
+A legend in « Lecture » and « Série » says what each square means. It counts nothing: how much was read
+elsewhere does not matter, only that the reader understands the colours.
+
 ### One map in the year document, where the last word wins
 
 ```ts
