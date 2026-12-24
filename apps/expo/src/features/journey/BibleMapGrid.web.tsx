@@ -82,6 +82,7 @@ const BibleMapGrid = ({
             backgroundColor: fillOf(colors, tile),
             borderWidth: tile.ringed ? RING : 0,
             borderColor: colors.read,
+            // surface-allow: a line drawn inside the tile, not a shadow.
             ...(tile.ringed &&
               tile.read && { boxShadow: `inset 0 0 0 ${RING_GAP}px ${colors.reverse}` }),
           }}
