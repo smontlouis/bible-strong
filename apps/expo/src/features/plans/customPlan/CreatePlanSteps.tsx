@@ -8,8 +8,9 @@ import { useTranslation } from 'react-i18next'
 import Animated, { useReducedMotion } from 'react-native-reanimated'
 import Link from '~common/Link'
 import Sheet from '~common/ModalSheet'
-import { SheetHeader, SheetScrollView, type SheetRef } from '~common/sheet'
+import { SheetFooter, SheetHeader, SheetScrollView, type SheetRef } from '~common/sheet'
 import Box from '~common/ui/Box'
+import Button from '~common/ui/Button'
 import { twMerge } from '~common/ui/classNames'
 import { TextInput } from '~common/ui/InterfaceTextInput'
 import Text from '~common/ui/Text'
@@ -36,6 +37,7 @@ import {
   presetBooks,
   presetOf,
   presetsFor,
+  startOwnBooks,
   WEEKDAYS_ONLY,
   type BookPreset,
   type CustomPlanDraft,
@@ -177,7 +179,7 @@ export const BooksStep = ({ draft, update, canon }: StepProps) => {
   const { t, i18n } = useTranslation()
   const theme = useTheme()
   const lang = i18n.language.startsWith('fr') ? 'fr' : 'en'
-  const preset = presetOf(draft.books, canon)
+  const preset = draft.ownBooks ? undefined : presetOf(draft.books, canon)
   const booksSheet = useRef<SheetRef>(null)
   const books = choosableBooks(canon)
   const toggle = (book: number) => {
@@ -185,6 +187,10 @@ export const BooksStep = ({ draft, update, canon }: StepProps) => {
     if (chosen.has(book)) chosen.delete(book)
     else chosen.add(book)
     update({ books: books.filter(item => chosen.has(item)) })
+  }
+  const pickOwnBooks = () => {
+    update(startOwnBooks(draft))
+    booksSheet.current?.present()
   }
   const available = presetsFor(canon)
   const presets = TILE_ORDER.filter(item => available.includes(item))
@@ -220,14 +226,14 @@ export const BooksStep = ({ draft, update, canon }: StepProps) => {
               books={presetBooks(item, canon)}
               selected={preset === item}
               index={rowIndex * 2 + column}
-              onPress={() => update({ books: presetBooks(item, canon) })}
+              onPress={() => update({ books: presetBooks(item, canon), ownBooks: false })}
             />
           ))}
         </Box>
       ))}
       <Rise index={presets.length}>
         <Link
-          onPress={() => booksSheet.current?.present()}
+          onPress={pickOwnBooks}
           accessibilityRole="button"
           accessibilityState={{ selected: !preset }}
           accessibilityLabel={t('customPlan.myBooks')}
@@ -250,15 +256,34 @@ export const BooksStep = ({ draft, update, canon }: StepProps) => {
                   : t('customPlan.noBooks')}
             </Text>
           </Box>
-          <FeatherIcon name="chevron-right" size={20} color="default" />
+          {/* The same check as the tiles once the reader has books of their own. */}
+          {!preset && draft.books.length > 0 ? (
+            <Box className="w-[22px] h-[22px] rounded-full bg-primary items-center justify-center">
+              <FeatherIcon name="check" size={14} color="white" />
+            </Box>
+          ) : (
+            <FeatherIcon name="chevron-right" size={20} color="default" />
+          )}
         </Link>
       </Rise>
       <FlowText text={chosen} size={14} tone="grey" className="justify-center px-[2px]" />
       <Sheet
         ref={booksSheet}
-        modalTitle={t('customPlan.byBook')}
+        modalTitle={t('customPlan.myBooks')}
         snapPoints={[1]}
-        header={<SheetHeader title={t('customPlan.byBook')} />}
+        // The count follows each book picked, and asks for a first one while there is none.
+        header={<SheetHeader title={t('customPlan.myBooks')} subTitle={chosen} />}
+        footer={props => (
+          <SheetFooter {...props}>
+            <Button
+              fullWidth
+              disabled={!draft.books.length}
+              onPress={() => booksSheet.current?.dismiss()}
+            >
+              {t('Valider')}
+            </Button>
+          </SheetFooter>
+        )}
       >
         <SheetScrollView contentContainerStyle={{ padding: 20, gap: 18 }}>
           {PARTS.map(part => {

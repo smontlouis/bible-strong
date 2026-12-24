@@ -3547,7 +3547,6 @@
   "customPlan.version.choose": "Plan's Bible",
   "customPlan.version.change": "Change version",
   "customPlan.version.readIn": "Read in {{code}} · {{version}}",
-  "customPlan.byBook": "Choose by book",
   "customPlan.byBookDescription": "Build your own selection, book by book",
   "customPlan.presets.all.short": "Whole Bible",
   "customPlan.presets.old.short": "Old Testament",

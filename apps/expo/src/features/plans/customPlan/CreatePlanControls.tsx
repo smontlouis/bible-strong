@@ -49,7 +49,10 @@ export const Rise = ({
   )
 }
 
-/** A pill to pick among short answers: durations, days of the week, books. */
+/**
+ * A pill to pick among short answers: durations, days of the week, books. A book carries a round
+ * mark before its name, an empty ring that fills with a check once chosen.
+ */
 export const ChoiceChip = ({
   label,
   selected,
@@ -73,14 +76,23 @@ export const ChoiceChip = ({
     // on the canvas (surface); a book stands in a sheet, on the surface, so it takes a grey well.
     className={twMerge(
       'rounded-[12px] border-continuous px-[14px] py-[8px] bg-surface',
-      tint && 'bg-light-grey',
+      tint && 'flex-row items-center gap-[8px] pl-[10px] bg-light-grey',
       selected && !tint && 'bg-light-primary'
     )}
     style={tint && selected ? { backgroundColor: tint.ground } : undefined}
   >
+    {tint && (
+      <Box
+        className="w-[18px] h-[18px] rounded-full items-center justify-center border-2 border-border"
+        style={selected ? { backgroundColor: tint.accent, borderColor: tint.accent } : undefined}
+      >
+        {selected && <FeatherIcon name="check" size={12} color={tint.ground} />}
+      </Box>
+    )}
+    {/* A book keeps its weight once chosen, so that the names around it never move. */}
     <Text
       className={twMerge('text-[15px] text-default', selected && !tint && 'text-link font-bold')}
-      style={tint && selected ? { color: tint.ink, fontWeight: 'bold' } : undefined}
+      style={tint && selected ? { color: tint.ink } : undefined}
     >
       {label}
     </Text>

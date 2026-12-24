@@ -25,6 +25,8 @@ export interface CustomPlanDraft {
   /** The Bible the plan is read in: it decides which books there are to choose. */
   version: string
   books: number[]
+  /** The reader picks the books one by one (« Choisir mes livres »), not a ready-made set. */
+  ownBooks: boolean
   order: CustomPlanRecipe['order']
   split: CustomPlanRecipe['split']
   days: number
@@ -91,19 +93,32 @@ export const presetOf = (books: readonly number[], canon: readonly number[]) =>
   })
 
 /**
+ * « Choisir mes livres »: from a ready-made set, the reader starts on an empty selection; back on
+ * their own books, they find them as they left them.
+ */
+export const startOwnBooks = (
+  draft: Pick<CustomPlanDraft, 'books' | 'ownBooks'>
+): Pick<CustomPlanDraft, 'books' | 'ownBooks'> => ({
+  books: draft.ownBooks ? draft.books : [],
+  ownBooks: true,
+})
+
+/**
  * The books once the reader picks another Bible (`before` and `after` are the books of each):
  * the same set when it has one there, else the chosen books it still holds, else the whole of it.
+ * Books picked one by one (`own`) stay the reader's: only those the Bible lacks go, even if none
+ * is left.
  */
 export const booksInVersion = (
   books: readonly number[],
   before: readonly number[],
-  after: readonly number[]
+  after: readonly number[],
+  own = false
 ): number[] => {
+  const held = choosableBooks(after).filter(book => books.includes(book))
+  if (own) return held
   const preset = presetOf(books, before)
-  const kept =
-    preset && presetsFor(after).includes(preset)
-      ? presetBooks(preset, after)
-      : choosableBooks(after).filter(book => books.includes(book))
+  const kept = preset && presetsFor(after).includes(preset) ? presetBooks(preset, after) : held
   return kept.length ? kept : presetBooks('all', after)
 }
 
@@ -114,6 +129,7 @@ export const defaultDraft = (
 ): CustomPlanDraft => ({
   version,
   books: presetBooks('all', canon),
+  ownBooks: false,
   order: 'canonical',
   split: 'length',
   days: 365,
@@ -168,6 +184,8 @@ export const recipeDraft = (
 ): CustomPlanDraft => ({
   version: recipe.version ?? defaultVersion,
   books: recipe.books,
+  // A recipe keeps the books, not how they were picked.
+  ownBooks: false,
   order: recipe.order,
   split: recipe.split,
   days: recipe.days,
