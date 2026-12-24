@@ -31,17 +31,24 @@ export const SECTION_GAP = 12
 export type MapBook = {
   /** The book's number, 1 to 66. */
   id: number
-  /** Whether each chapter is read, in order. */
+  /** Whether each chapter is read in the app, in order. */
   read: boolean[]
+  /** Whether each chapter is only read outside the app. */
+  elsewhere?: boolean[]
+  /** Whether each chapter is ringed: marked for the day chosen, while the reader marks. */
+  ringed?: boolean[]
 }
 
 export type MapSection<Key extends string = string> = { key: Key; books: MapBook[] }
 
 export type Box = { x: number; y: number; width: number; height: number }
 
-export type Square = { x: number; y: number; size: number; read: boolean }
+/** What colours a chapter: read in the app, only outside it, or neither. */
+export type ChapterReading = { read: boolean; elsewhere?: boolean }
 
-export type Tile = Box & { chapter: number; read: boolean }
+export type Square = ChapterReading & { x: number; y: number; size: number }
+
+export type Tile = Box & ChapterReading & { chapter: number; ringed?: boolean }
 
 export type BookLine = {
   book: MapBook
@@ -135,6 +142,7 @@ export const layoutBibleMap = <Key extends string>({
           y: y + Math.floor(chapter / cellsPerLine) * (cell + CELL_GAP),
           size: cell,
           read,
+          ...(book.elsewhere?.[chapter] && { elsewhere: true }),
         }))
         squares.push(...lineSquares)
         const line: BookLine = {
@@ -164,6 +172,8 @@ export const layoutBibleMap = <Key extends string>({
         height: tile,
         chapter: chapter + 1,
         read,
+        ...(book.elsewhere?.[chapter] && { elsewhere: true }),
+        ...(book.ringed?.[chapter] && { ringed: true }),
       }))
       const rows = Math.ceil(book.read.length / tilesPerLine)
       y += rows * tile + (rows - 1) * TILE_GAP + OPEN_BOTTOM

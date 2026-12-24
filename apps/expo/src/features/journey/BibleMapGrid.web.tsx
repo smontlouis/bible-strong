@@ -6,8 +6,13 @@ import {
   type BibleMapGridProps,
   BibleMapTargets,
   BookAbbreviation,
+  fillOf,
+  numberColorOf,
+  OpenBookAction,
   OpenBookHeader,
   radiusOf,
+  RING,
+  RING_GAP,
 } from './BibleMapParts'
 import { MarkShapes } from './MarkShapes'
 
@@ -23,6 +28,7 @@ const BibleMapGrid = ({
   colors,
   onToggle,
   onOpenChapter,
+  bookAction,
 }: BibleMapGridProps) => (
   <BibleMapFrame layout={layout} titles={titles}>
     {layout.rules.map(rule => (
@@ -60,7 +66,7 @@ const BibleMapGrid = ({
                 width: square.size,
                 height: square.size,
                 radius: radiusOf(square.size),
-                color: square.read ? colors.read : colors.unread,
+                color: fillOf(colors, square),
               }))}
             />
           </>
@@ -73,13 +79,17 @@ const BibleMapGrid = ({
             width: tile.width,
             height: tile.height,
             borderRadius: radiusOf(tile.width),
-            backgroundColor: tile.read ? colors.read : colors.unread,
+            backgroundColor: fillOf(colors, tile),
+            borderWidth: tile.ringed ? RING : 0,
+            borderColor: colors.read,
+            ...(tile.ringed &&
+              tile.read && { boxShadow: `inset 0 0 0 ${RING_GAP}px ${colors.reverse}` }),
           }}
         >
           <Text
             className="text-[11px] font-semibold"
             style={{
-              color: tile.read ? colors.reverse : colors.unreadNumber,
+              color: numberColorOf(colors, tile),
               fontVariant: ['tabular-nums'],
             }}
           >
@@ -88,6 +98,7 @@ const BibleMapGrid = ({
         </Box>
       )}
     />
+    <OpenBookAction layout={layout} action={bookAction} />
   </BibleMapFrame>
 )
 

@@ -32,7 +32,7 @@ const StreakHelpSheet = ({
       key: 'counts',
       icon: <LampIcon status="lit" size={20} />,
       title: t('journey.streak.help.countsTitle'),
-      body: t('journey.streak.help.counts'),
+      body: `${t('journey.streak.help.counts')} ${t('journey.streak.help.elsewhere')}`,
     },
     {
       key: 'missed',

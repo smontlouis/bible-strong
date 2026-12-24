@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom'
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
 import { useSelector } from 'react-redux'
 import { useAtomValue, useSetAtom } from 'jotai'
+import { JOURNEY_ELSEWHERE_PATH } from '~features/journey/journeyRoutes'
 import { workspaceStoryOpenAtom } from '~features/onboarding/workspace/state'
 import { useTranslation } from 'react-i18next'
 import { usePathname, useRouter } from 'expo-router'
@@ -537,14 +538,15 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
       >
         {ready &&
           // Strobi stays out of the Premium page, the onboarding's story, the full-screen player and
-          // the reading-plan wizard, whose next button sits in the bubble's corner, and reading mode,
-          // which shows the pages alone. Put away, the bubble stays mounted to shrink away and grow
-          // back (its class).
+          // the reading-plan wizard and « J'ai lu ailleurs », whose button sits in the bubble's
+          // corner, and reading mode, which shows the pages alone. Put away, the bubble stays
+          // mounted to shrink away and grow back (its class).
           (open ||
             (!readingMode &&
               pathname !== '/premium' &&
               pathname !== '/daily-story' &&
               pathname !== '/plan-create' &&
+              pathname !== JOURNEY_ELSEWHERE_PATH &&
               !storyOpen &&
               !audioScreenOpen)) &&
           createPortal(

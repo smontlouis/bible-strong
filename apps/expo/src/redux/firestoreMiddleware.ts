@@ -131,9 +131,15 @@ import {
   setPlanReminder,
 } from './modules/plan'
 import { collectCard, parseCollectedCards, resetCards } from './modules/cards'
-import { clearActivityJournal, recordActivity, recordFirstDate } from './modules/activity'
+import {
+  clearActivityJournal,
+  recordActivity,
+  recordElsewhere,
+  recordFirstDate,
+} from './modules/activity'
 import {
   getActivityEntryWrite,
+  getElsewhereWrites,
   getFirstDateWrite,
   getJournalDate,
   getJournalYear,
@@ -755,6 +761,29 @@ const firestoreMiddleware: Middleware = store => next => async action => {
     const intent: FirestoreSyncIntent = { kind: 'document-set', path, data, merge: true }
     await syncIntents('activity_sync', [intent], () =>
       setDoc(doc(firebaseDb, path.join('/')), data, { merge: true })
+    )
+    return result
+  }
+
+  // Chapters read outside the app: each mark goes to the document of its year, as a merge.
+  if (recordElsewhere.match(action)) {
+    const { changes, at } = action.payload
+    const writes = Object.entries(getElsewhereWrites(oldState.activity.journal, changes, at)).map(
+      ([yearId, data]) => ({ path: ['users', userId, 'activity', yearId], data })
+    )
+    if (!writes.length) return result
+    const intents: FirestoreSyncIntent[] = writes.map(({ path, data }) => ({
+      kind: 'document-set',
+      path,
+      data,
+      merge: true,
+    }))
+    await syncIntents('activity_sync', intents, () =>
+      Promise.all(
+        writes.map(({ path, data }) =>
+          setDoc(doc(firebaseDb, path.join('/')), data, { merge: true })
+        )
+      )
     )
     return result
   }

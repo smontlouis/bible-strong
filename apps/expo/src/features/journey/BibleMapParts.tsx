@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode, useEffect, useState } from 'react'
 import { AccessibilityInfo, Pressable } from 'react-native'
-import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated'
+import Animated, { FadeIn, type SharedValue, useAnimatedStyle } from 'react-native-reanimated'
 
 import Box, { HStack } from '~common/ui/Box'
 import Card from '~common/ui/Card'
@@ -11,6 +11,7 @@ import Text from '~common/ui/Text'
 import {
   type BibleMapLayout,
   type BookLine,
+  type ChapterReading,
   LABEL_LINE,
   type SectionLayout,
   LABEL_WIDTH,
@@ -24,6 +25,8 @@ import { lerp } from './bibleMapMotion'
 
 export type MapColors = {
   read: string
+  /** A chapter only read outside the app. */
+  elsewhere: string
   unread: string
   unreadNumber: string
   reverse: string
@@ -32,6 +35,23 @@ export type MapColors = {
   separator: string
   surface: string
 }
+
+/** The colour of a chapter's square, and of its number once the book is opened. */
+export const fillOf = (colors: MapColors, { read, elsewhere }: ChapterReading) => {
+  'worklet'
+  return read ? colors.read : elsewhere ? colors.elsewhere : colors.unread
+}
+export const numberColorOf = (colors: MapColors, { read, elsewhere }: ChapterReading) => {
+  'worklet'
+  return read ? colors.reverse : elsewhere ? colors.text : colors.unreadNumber
+}
+
+/**
+ * The ring of a chapter marked for the day chosen, in the reading's colour inside its tile. On a
+ * chapter read in the app, of the same colour, a line of the card's background sets it apart.
+ */
+export const RING = 2
+export const RING_GAP = 1.5
 
 /** What is written for a book: its short name on its line, its name and count once opened. */
 export type MapBookText = {
@@ -51,7 +71,11 @@ export type BibleMapGridProps = {
   colors: MapColors
   onToggle: (book: number) => void
   onOpenChapter: (book: number, chapter: number) => void
+  /** While the reader marks chapters: the opened book's own action, left of its count. */
+  bookAction?: BookAction
 }
+
+export type BookAction = { label: string; onPress: () => void }
 
 /** A chapter square is a mark, drawn at half the radius of a mark at CELL; larger, it rounds more. */
 export const CELL_RADIUS = radii.mark / 2
@@ -249,6 +273,47 @@ export const OpenBookHeader = ({ text }: { text: MapBookText }) => (
   </HStack>
 )
 
+/** The room the opened book's count and chevron take, right of its action. */
+const COUNT_ROOM = 76
+
+/**
+ * The opened book's action (« Tout le livre »), over its line: a view on a phone too, shown once
+ * the book is open.
+ */
+export const OpenBookAction = ({
+  layout,
+  action,
+}: {
+  layout: BibleMapLayout
+  action?: BookAction
+}) => {
+  const line = layout.sections.flatMap(section => section.lines).find(item => item.open)
+  if (!line || !action) return null
+  return (
+    <Animated.View
+      key={line.book.id}
+      entering={FadeIn.delay(250).duration(200)}
+      style={{
+        position: 'absolute',
+        right: ROW_PADDING + COUNT_ROOM,
+        top: line.hit.y,
+        height: OPEN_HEADER,
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        onPress={action.onPress}
+        hitSlop={8}
+        style={({ pressed }) => ({ paddingTop: 8, opacity: pressed ? 0.6 : 1 })}
+      >
+        <Text className="text-[13px] font-semibold text-link" style={{ lineHeight: 17 }}>
+          {action.label}
+        </Text>
+      </Pressable>
+    </Animated.View>
+  )
+}
+
 /**
  * The books and the opened book's chapters as buttons, where the layout puts them. On the Web they
  * draw themselves (`render`); on a phone they stay empty and exist only for the screen reader, the
@@ -290,6 +355,7 @@ export const BibleMapTargets = ({
             key={tile.chapter}
             accessibilityRole="button"
             accessibilityLabel={chapterLabel(line.book.id, tile.chapter)}
+            accessibilityState={tile.ringed ? { selected: true } : undefined}
             onPress={() => onOpenChapter(line.book.id, tile.chapter)}
             // Half the gap on each side: every point of the grid lands on a chapter.
             hitSlop={TILE_GAP / 2}

@@ -1,4 +1,12 @@
-import { Canvas, Picture, rect, rrect, Skia, type SkPaint } from '@shopify/react-native-skia'
+import {
+  Canvas,
+  PaintStyle,
+  Picture,
+  rect,
+  rrect,
+  Skia,
+  type SkPaint,
+} from '@shopify/react-native-skia'
 import { PixelRatio, View } from 'react-native'
 
 import { useScreenReaderEnabled } from './BibleMapParts'
@@ -6,10 +14,16 @@ import { baselineAt, useJourneyTypefaces } from './journeyFont'
 import { MONTH_LABEL_SIZE, type YearGridLayout } from './yearGridLayout'
 import { useSkiaRedrawKey } from './useSkiaRedrawKey'
 
+/** A day's square: filled with its colour, or only outlined by it. */
+export type YearDayLook = { color?: string; outlined?: boolean }
+
+/** The line of an outlined day. */
+export const DAY_OUTLINE = 1
+
 export type YearGridProps = {
   layout: YearGridLayout
-  /** Each day's colour, by month then day, as the layout lists them. */
-  colors: (string | undefined)[][]
+  /** Each day's look, by month then day, as the layout lists them. */
+  looks: YearDayLook[][]
   /** The months' short names, and what the screen reader says of the year and of each month. */
   labels: string[]
   labelColor: string
@@ -25,7 +39,7 @@ export type YearGridProps = {
  */
 const YearGrid = ({
   layout,
-  colors,
+  looks,
   labels,
   labelColor,
   radius,
@@ -43,13 +57,18 @@ const YearGrid = ({
   const recorder = Skia.PictureRecorder()
   const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, width, height))
   const paints = new Map<string, SkPaint>()
-  const paintOf = (color: string) => {
-    let paint = paints.get(color)
+  const paintOf = (color: string, outlined = false) => {
+    const key = outlined ? `${color}|outlined` : color
+    let paint = paints.get(key)
     if (!paint) {
       paint = Skia.Paint()
       paint.setColor(Skia.Color(color))
       paint.setAntiAlias(true)
-      paints.set(color, paint)
+      if (outlined) {
+        paint.setStyle(PaintStyle.Stroke)
+        paint.setStrokeWidth(DAY_OUTLINE)
+      }
+      paints.set(key, paint)
     }
     return paint
   }
@@ -57,9 +76,21 @@ const YearGrid = ({
     month.days.forEach((day, index) => {
       const left = snap(day.x)
       const top = snap(day.y)
+      const { color = labelColor, outlined } = looks[row]?.[index] ?? {}
+      // The outline is drawn inside the square.
+      const inset = outlined ? DAY_OUTLINE / 2 : 0
       canvas.drawRRect(
-        rrect(rect(left, top, snap(day.x + cell) - left, snap(day.y + cell) - top), radius, radius),
-        paintOf(colors[row]?.[index] ?? labelColor)
+        rrect(
+          rect(
+            left + inset,
+            top + inset,
+            snap(day.x + cell) - left - 2 * inset,
+            snap(day.y + cell) - top - 2 * inset
+          ),
+          radius,
+          radius
+        ),
+        paintOf(color, outlined)
       )
     })
   })

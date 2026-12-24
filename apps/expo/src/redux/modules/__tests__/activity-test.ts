@@ -2,6 +2,7 @@ import reducer, {
   clearActivityJournal,
   receiveActivityYear,
   recordActivity,
+  recordElsewhere,
   recordFirstDate,
 } from '../activity'
 import { USER_LOGOUT } from '../user'
@@ -149,5 +150,34 @@ describe('activity', () => {
     )
     expect(state.journal['2026'].steps).toEqual({ 'keep:1': '2019-02-02' })
     expect(state.journal['2019']).toBeUndefined()
+  })
+
+  it('marks chapters read elsewhere and takes them back', () => {
+    const change = (chapter: string, read: boolean) => ({
+      year: '2026',
+      chapter,
+      when: '2026-12-12',
+      read,
+    })
+    const state = reducer(
+      initial,
+      recordElsewhere({
+        changes: [change('43-3', true), change('43-4', true)],
+        at: '2026-12-12T10:00:00.000Z',
+      })
+    )
+    const back = reducer(
+      state,
+      recordElsewhere({ changes: [change('43-3', false)], at: '2026-12-12T11:00:00.000Z' })
+    )
+    expect(back.journal['2026']).toEqual({
+      days: {},
+      chapters: {},
+      plans: {},
+      elsewhere: {
+        '43-3': { '2026-12-12': { read: false, at: '2026-12-12T11:00:00.000Z' } },
+        '43-4': { '2026-12-12': { read: true, at: '2026-12-12T10:00:00.000Z' } },
+      },
+    })
   })
 })

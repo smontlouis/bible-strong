@@ -12,13 +12,16 @@ import { colorWithOpacity } from '~themes/colorValues'
 import { isDarkTheme } from '~themes/bibleBookColors'
 import { useTheme } from '~themes/ThemeProvider'
 
+import { isElsewhereDay } from './activity'
+import { ElsewhereLegend } from './ElsewhereLegend'
+import { elsewhereColor } from './journeyColors'
 import { OilVialIcon } from './JourneyIcons'
 import { formatJourneyDate } from './journeyFormat'
 import type { Journey } from './journey'
 import LampSprite from './LampSprite'
 import StreakHelpSheet from './StreakHelpSheet'
 import { addDays, daysBetween, STREAK_RULES, type DayState } from './streak'
-import YearGrid from './YearGrid'
+import YearGrid, { type YearDayLook } from './YearGrid'
 import { layoutYearGrid } from './yearGridLayout'
 
 /**
@@ -39,12 +42,15 @@ export const StreakSummary = ({
 }) => {
   const { t, i18n } = useTranslation()
   const theme = useTheme()
-  const { streak, today } = journey
+  const { streak, today, days } = journey
   const { primary, default: ink, reverse } = theme.colors
   const rim = colorWithOpacity(ink, 0.12) ?? theme.colors.border
 
   const week = Array.from({ length: 7 }, (_, index) => addDays(today, index - 6))
-  const dayLook = (state: DayState | undefined) => {
+  const away = elsewhereColor(theme)
+  const dayLook = (state: DayState | undefined, elsewhere: boolean) => {
+    // Kept by a reading outside the app: the same circle, pale as its chapters on the map.
+    if (elsewhere) return { backgroundColor: away, color: ink, borderColor: away }
     switch (state) {
       case 'read':
       case 'caught':
@@ -134,7 +140,8 @@ export const StreakSummary = ({
       <HStack className="justify-between">
         {week.map(date => {
           const state = streak.states[date]
-          const look = dayLook(state)
+          const elsewhere = isElsewhereDay(days[date])
+          const look = dayLook(state, elsewhere)
           const [y, m, d] = date.split('-').map(Number)
           return (
             <VStack key={date} className="items-center gap-[6px]">
@@ -142,7 +149,7 @@ export const StreakSummary = ({
                 {new Date(y, m - 1, d).toLocaleDateString(i18n.language, { weekday: 'short' })}
               </Text>
               <Box
-                accessibilityLabel={`${formatJourneyDate(date, i18n.language)}, ${t(`journey.streak.state.${state ?? 'none'}`)}`}
+                accessibilityLabel={`${formatJourneyDate(date, i18n.language)}, ${t(`journey.streak.state.${elsewhere ? 'elsewhere' : (state ?? 'none')}`)}`}
                 className="w-[38px] h-[38px] rounded-full items-center justify-center"
                 style={{
                   backgroundColor: look.backgroundColor,
@@ -182,19 +189,23 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
   const [yearWidth, setYearWidth] = useState(Math.min(window.width, 600) - 40 - 28)
 
   const yearLayout = layoutYearGrid(Number(year), yearWidth)
-  const yearColors = yearLayout.months.map(month =>
-    month.days.map(({ date }) => {
+  const away = elsewhereColor(theme)
+  const yearLooks = yearLayout.months.map(month =>
+    month.days.map(({ date }): YearDayLook => {
       const day = days[date]
       const state = streak.states[date]
-      return date > today
-        ? colorWithOpacity(ink, 0.03)
-        : day && (day.kinds.length || day.chapters)
-          ? primary
-          : state === 'caught' || state === 'reserve'
-            ? colorWithOpacity(primary, 0.35)
-            : colorWithOpacity(ink, 0.08)
+      if (date > today) return { color: colorWithOpacity(ink, 0.03) }
+      if (day && (day.kinds.length || day.chapters))
+        return { color: isElsewhereDay(day) ? away : primary }
+      // A day without a reading of its own is only outlined, unlike a pale one, read elsewhere.
+      if (state === 'caught' || state === 'reserve')
+        return { color: colorWithOpacity(primary, 0.6), outlined: true }
+      return { color: colorWithOpacity(ink, 0.08) }
     })
   )
+  const daysElsewhere = Object.keys(days).filter(
+    date => date.startsWith(year) && date <= today && isElsewhereDay(days[date])
+  ).length
   const monthNames = yearLayout.months.map(({ month }) => {
     const date = new Date(Number(year), month, 1)
     return {
@@ -256,7 +267,7 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
         >
           <YearGrid
             layout={yearLayout}
-            colors={yearColors}
+            looks={yearLooks}
             labels={monthNames.map(name => name.short)}
             labelColor={theme.colors.grey}
             radius={radii.mark / 2}
@@ -267,6 +278,11 @@ const StreakTab = ({ journey }: { journey: Journey }) => {
             monthLabels={monthLabels}
           />
         </Card>
+        {daysElsewhere > 0 && (
+          <Box className="px-[4px]">
+            <ElsewhereLegend label={t('journey.elsewhere.days', { count: daysElsewhere })} />
+          </Box>
+        )}
       </VStack>
 
       <StreakHelpSheet sheetRef={helpRef} streak={streak} />

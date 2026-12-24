@@ -22,7 +22,12 @@ import {
   BibleMapFrame,
   type BibleMapGridProps,
   BibleMapTargets,
+  fillOf,
+  numberColorOf,
+  OpenBookAction,
   radiusOf,
+  RING,
+  RING_GAP,
   type FrameScene,
   frameScene,
   type MapColors,
@@ -35,6 +40,7 @@ import {
   type BookLine,
   type Box,
   CELL,
+  type ChapterReading,
   hitBibleMap,
   OPEN_HEADER,
   ROW_PADDING,
@@ -113,6 +119,22 @@ const paintOf = (color: string) => {
   return paint
 }
 
+/** A line of a marked chapter's ring, `from` the tile's edge and `line` wide, rounded with it. */
+const ringOf = ({ x, y }: { x: number; y: number }, size: number, from: number, line: number) => {
+  'worklet'
+  const inset = from + line / 2
+  const side = size - 2 * inset
+  const radius = Math.max(0, radiusOf(size) - inset)
+  return Skia.RRectXY(Skia.XYWHRect(x + inset, y + inset, side, side), radius, radius)
+}
+
+const ringPaint = (color: string, line: number) => {
+  const paint = paintOf(color)
+  paint.setStyle(PaintStyle.Stroke)
+  paint.setStrokeWidth(line)
+  return paint
+}
+
 const chevronPaint = (color: string) => {
   const paint = paintOf(color)
   paint.setStyle(PaintStyle.Stroke)
@@ -139,14 +161,17 @@ const recordLines = (
   const snap = (value: number) => Math.round(value * scale) / scale
   const paints = {
     read: paintOf(colors.read),
+    elsewhere: paintOf(colors.elsewhere),
     unread: paintOf(colors.unread),
     unreadNumber: paintOf(colors.unreadNumber),
     reverse: paintOf(colors.reverse),
+    ring: ringPaint(colors.read, RING),
+    ringGap: ringPaint(colors.reverse, RING_GAP),
     text: paintOf(colors.text),
     grey: paintOf(colors.grey),
     separator: paintOf(colors.separator),
   }
-  const roundedRect = (canvas: SkCanvas, box: Box, radius: number, read: boolean) => {
+  const roundedRect = (canvas: SkCanvas, box: Box, radius: number, reading: ChapterReading) => {
     const left = snap(box.x)
     const top = snap(box.y)
     canvas.drawRRect(
@@ -155,7 +180,7 @@ const recordLines = (
         radius,
         radius
       ),
-      read ? paints.read : paints.unread
+      reading.read ? paints.read : reading.elsewhere ? paints.elsewhere : paints.unread
     )
   }
 
@@ -167,7 +192,7 @@ const recordLines = (
         canvas,
         { x: square.x, y: square.y, width: square.size, height: square.size },
         radiusOf(square.size),
-        square.read
+        square
       )
     }
     for (const rule of line.rules) {
@@ -179,7 +204,7 @@ const recordLines = (
     const text = books[line.book.id]
     // The squares first: the very first time, the letters follow once the face is read.
     if (!text || !fonts) {
-      for (const tile of line.tiles) roundedRect(canvas, tile, radiusOf(tile.width), tile.read)
+      for (const tile of line.tiles) roundedRect(canvas, tile, radiusOf(tile.width), tile)
       continue
     }
     if (!line.open) {
@@ -204,15 +229,19 @@ const recordLines = (
       fonts.count
     )
     for (const tile of line.tiles) {
-      roundedRect(canvas, tile, radiusOf(tile.width), tile.read)
+      roundedRect(canvas, tile, radiusOf(tile.width), tile)
       const number = String(tile.chapter)
       canvas.drawText(
         number,
         tile.x + (tile.width - advance(fonts.number, number)) / 2,
         baselineAt(fonts.number, tile.y + tile.height / 2),
-        tile.read ? paints.reverse : paints.unreadNumber,
+        tile.read ? paints.reverse : tile.elsewhere ? paints.text : paints.unreadNumber,
         fonts.number
       )
+      if (tile.ringed) {
+        canvas.drawRRect(ringOf(tile, tile.width, 0, RING), paints.ring)
+        if (tile.read) canvas.drawRRect(ringOf(tile, tile.width, RING, RING_GAP), paints.ringGap)
+      }
     }
   }
   return recorder.finishRecordingAsPicture()
@@ -227,6 +256,8 @@ type BookDrawing = {
     closed: Box
     open: Box
     read: boolean
+    elsewhere: boolean
+    ringed: boolean
     number: string
     /** The number's width at its size, 11. */
     numberWidth: number
@@ -260,6 +291,8 @@ const bookDrawing = (
     closed: cell.closed,
     open: cell.open,
     read: cell.read,
+    elsewhere: !!cell.elsewhere,
+    ringed: !!cell.ringed,
     number: String(cell.chapter),
     numberWidth: fonts ? advance(fonts.number, String(cell.chapter)) : 0,
   })),
@@ -350,11 +383,11 @@ const drawBook = (
     const size = lerp(cell.closed.width, cell.open.width, step)
     // The tile is the square drawn larger: its rounding grows with it.
     const radius = radiusOf(size)
-    paint.setColor(Skia.Color(cell.read ? colors.read : colors.unread))
+    paint.setColor(Skia.Color(fillOf(colors, cell)))
     canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(x, y, size, size), radius, radius), paint)
     const numberAlpha = clamp01((step - 0.55) / 0.45)
     if (fonts && book.text && numberAlpha > 0) {
-      paint.setColor(faded(cell.read ? colors.reverse : colors.unreadNumber, numberAlpha))
+      paint.setColor(faded(numberColorOf(colors, cell), numberAlpha))
       const scale = size / cell.open.width
       canvas.save()
       canvas.translate(x + size / 2, y + size / 2)
@@ -367,6 +400,19 @@ const drawBook = (
         fonts.number
       )
       canvas.restore()
+    }
+    if (cell.ringed && numberAlpha > 0) {
+      const ring = Skia.Paint()
+      ring.setAntiAlias(true)
+      ring.setStyle(PaintStyle.Stroke)
+      ring.setStrokeWidth(RING)
+      ring.setColor(faded(colors.read, numberAlpha))
+      canvas.drawRRect(ringOf({ x, y }, size, 0, RING), ring)
+      if (cell.read) {
+        ring.setStrokeWidth(RING_GAP)
+        ring.setColor(faded(colors.reverse, numberAlpha))
+        canvas.drawRRect(ringOf({ x, y }, size, RING, RING_GAP), ring)
+      }
     }
   }
 
@@ -466,6 +512,7 @@ const BibleMapGrid = ({
   colors,
   onToggle,
   onOpenChapter,
+  bookAction,
 }: BibleMapGridProps) => {
   const typefaces = useJourneyTypefaces()
   // Drawn again once the screen has arrived: see useSkiaRedrawKey.
@@ -596,6 +643,7 @@ const BibleMapGrid = ({
           onOpenChapter={onOpenChapter}
         />
       )}
+      <OpenBookAction layout={layout} action={bookAction} />
     </BibleMapFrame>
   )
 }
