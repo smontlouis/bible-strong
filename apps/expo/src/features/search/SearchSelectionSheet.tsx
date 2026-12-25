@@ -9,7 +9,7 @@ import {
 } from '~state/searchVersionFilter'
 import PassageSearchFiltersSheet from './PassageSearchFiltersSheet'
 import SearchFiltersTrigger from './SearchFiltersTrigger'
-import { isSelectableVersePassage } from './passageSelection'
+import { getSelectableReferenceItems } from './passageSelection'
 import { toast } from '~helpers/toast'
 import type { SearchSortOrder } from '~features/resources/bibleSearchAccess'
 import { usePassageSearch } from './usePassageSearch'
@@ -66,11 +66,7 @@ import SearchSectionBlock, {
   type SearchResultSection,
 } from '~features/search/shared/SearchSectionBlock'
 import { searchRelationTargetsWithMatches } from '~features/search/shared/searchFuzzy'
-import {
-  getStrongSearchItems,
-  getPassageSearchItems,
-  getReferenceSearchItems,
-} from '~features/search/shared/searchItems'
+import { getStrongSearchItems, getPassageSearchItems } from '~features/search/shared/searchItems'
 import type { SearchEntityResult } from '~features/search/shared/searchResultTypes'
 import { removeBreakLines } from '~helpers/utils'
 import { RootState } from '~redux/modules/reducer'
@@ -650,10 +646,10 @@ const SearchSelectionSheet = ({
   const referenceItems = isAllowed('verse')
     ? [
         ...bookIntroductionItems,
-        ...getReferenceSearchItems(searchValue, {
-          mode: 'navigation',
+        ...getSelectableReferenceItems(searchValue, {
           version: passageVersion,
-        }).filter(isSelectableVersePassage),
+          allowWholeChapter: browsePassages && !requirePassageVerse,
+        }),
       ]
     : []
   const passageItems = [...referenceItems, ...getPassageSearchItems(passageSearch.passages)]

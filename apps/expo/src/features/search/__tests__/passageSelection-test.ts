@@ -1,4 +1,5 @@
 import {
+  getSelectableReferenceItems,
   createPassageSelectionTarget,
   resolvePassageTarget,
   isSelectableVersePassage,
@@ -7,7 +8,11 @@ import {
 } from '../passageSelection'
 import type { SearchEntityResult } from '../shared/searchResultTypes'
 
-jest.mock('~i18n', () => ({ __esModule: true, default: { t: (key: string) => key } }))
+jest.mock('~i18n', () => ({
+  __esModule: true,
+  default: { t: (key: string) => key },
+  getLanguage: () => 'fr',
+}))
 jest.mock('~helpers/verseToReference', () => ({
   __esModule: true,
   default: (keys: string[]) => keys.join(', '),
@@ -73,6 +78,19 @@ it('rejects a whole chapter in both results and insertion', async () => {
     'Choose explicit verses'
   )
   expect(loadChapter).not.toHaveBeenCalled()
+})
+
+it('offers a typed chapter where a passage is opened, and only verses where one is linked', () => {
+  const segments = (query: string, allowWholeChapter: boolean) =>
+    getSelectableReferenceItems(query, { version: 'LSG', allowWholeChapter }).map(
+      result => result.referenceSegment
+    )
+  const luke2 = { book: 42, chapter: 2, startVerse: 1, endVerse: 52, isWholeChapter: true }
+  expect(segments('Luc 2', true)).toEqual([luke2])
+  expect(segments('Luc 2', false)).toEqual([])
+  expect(segments('Luc 2:7', false)).toEqual([
+    { book: 42, chapter: 2, startVerse: 7, endVerse: 7, isWholeChapter: false },
+  ])
 })
 
 it('inserts a clicked verse immediately without loading the chapter', async () => {

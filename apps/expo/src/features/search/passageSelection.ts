@@ -1,4 +1,5 @@
 import type { Verse } from '~common/types'
+import { getReferenceSearchItems } from './shared/searchItems'
 import type { SearchEntityResult } from './shared/searchResultTypes'
 import { createVerseEndpoint } from '~features/studyRelations/endpoints'
 import type { RelationTargetResult } from '~features/studyRelations/targetSearch'
@@ -6,6 +7,15 @@ import verseToReference from '~helpers/verseToReference'
 
 export const isSelectableVersePassage = (item: SearchEntityResult) =>
   !item.referenceSegment?.isWholeChapter
+
+/** The references typed in a picker. Only a picker that opens a passage accepts a whole chapter. */
+export const getSelectableReferenceItems = (
+  query: string,
+  { version, allowWholeChapter }: { version: string; allowWholeChapter: boolean }
+) => {
+  const items = getReferenceSearchItems(query, { mode: 'navigation', version })
+  return allowWholeChapter ? items : items.filter(isSelectableVersePassage)
+}
 
 export function getPassageSelectionRange(item: SearchEntityResult, version: string) {
   if (item.passage) {
