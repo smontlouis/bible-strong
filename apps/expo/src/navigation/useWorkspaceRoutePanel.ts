@@ -7,6 +7,7 @@ import {
   workspaceSidebarVariant,
 } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { incomingLinkPendingAtom } from '~features/app-switcher/IncomingLinkGate'
+import { SHEET_ROUTES } from './sheetPresentation'
 import { resolveWorkspaceLayout } from './workspaceLayoutPolicy'
 export { WORKSPACE_ROUTE_PANEL_WIDTH } from './workspaceLayoutPolicy'
 
@@ -37,8 +38,15 @@ export function useWorkspaceRoutePanel() {
   })
   const workspaceState = state?.routes.find(route => route.name === '__root')?.state ?? state
   const routes = workspaceState?.routes.slice(0, (workspaceState.index ?? 0) + 1) ?? []
-  const baseRoute = routes.findLast(route => !panelRoutes.has(route.name))
-  const baseIndex = routes.findLastIndex(route => !panelRoutes.has(route.name))
+  // On iOS every route from the first sheet up is a sheet (`isPageOverSheet`): the page that stays
+  // on screen is the one under that first sheet, even when a page was opened over it.
+  const firstSheetIndex =
+    Platform.OS === 'ios' ? routes.findIndex(route => SHEET_ROUTES.has(route.name)) : -1
+  const baseIndex =
+    firstSheetIndex >= 0
+      ? firstSheetIndex - 1
+      : routes.findLastIndex(route => !panelRoutes.has(route.name))
+  const baseRoute = routes[baseIndex]
   const closeTarget =
     baseIndex >= 0 && workspaceState?.key
       ? { key: workspaceState.key, count: routes.length - 1 - baseIndex }

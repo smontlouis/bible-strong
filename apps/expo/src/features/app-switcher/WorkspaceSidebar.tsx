@@ -25,6 +25,7 @@ import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import SidebarHoverActions from '~common/ui/HoverActionsRow'
 import Color from 'color'
+import generateUUID from '~helpers/generateUUID'
 import useCurrentThemeSelector from '~helpers/useCurrentThemeSelector'
 import { useCreateGroup, useSwitchGroup, useUpdateGroup } from '~state/tabGroups'
 import {
@@ -65,6 +66,65 @@ interface WorkspaceSidebarProps {
   openMenu: () => void
 }
 
+const rowHeight = Platform.OS === 'web' ? 32 : 44
+const getLabelColor = (colorScheme: string) => (colorScheme === 'dark' ? '#e3e3e3' : '#3c4043')
+
+/** A row above the tabs that opens a page of the app. */
+const SidebarPageRow = ({
+  icon,
+  label,
+  selected = false,
+  onPress,
+}: {
+  icon: 'home' | 'search'
+  label: string
+  selected?: boolean
+  onPress: () => void
+}) => {
+  const theme = useStylingTheme()
+  const { colorScheme } = useCurrentThemeSelector()
+  const labelColor = getLabelColor(colorScheme)
+  return (
+    <SidebarHoverActions showOnTouch={false}>
+      {showActions => (
+        // The open page is filled with the surface; a hovered one is tinted.
+        <HStack
+          className="border-continuous overflow-visible items-center rounded-[8px]"
+          style={{
+            backgroundColor: colorWithOpacity(
+              resolveThemeColor(theme, selected ? 'surface' : showActions ? 'default' : undefined),
+              !selected && showActions ? 0.05 : undefined
+            ),
+          }}
+        >
+          <TouchableBox
+            className="overflow-hidden border-continuous flex-[1] flex-row items-center px-[8px]"
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            accessibilityState={{ selected }}
+            style={{ minHeight: rowHeight }}
+          >
+            <Box
+              className="w-[20px] h-[20px] rounded-[4px] items-center justify-center shrink-0"
+              style={{ backgroundColor: colorWithOpacity(labelColor, 0.12) }}
+            >
+              <FeatherIcon name={icon} size={12} color={labelColor} />
+            </Box>
+            <Text
+              className="ml-[8px] flex-[1] text-[13px]"
+              style={{ color: labelColor }}
+              numberOfLines={1}
+            >
+              {label}
+            </Text>
+          </TouchableBox>
+        </HStack>
+      )}
+    </SidebarHoverActions>
+  )
+}
+
 const WorkspaceSidebar = ({
   openHome,
   openMenu,
@@ -86,8 +146,7 @@ const WorkspaceSidebar = ({
   const seeThrough = useWindowMaterial() && sidebarDocked
   const sidebarWidth = useWorkspaceSidebarWidth()
   const { colorScheme } = useCurrentThemeSelector()
-  const rowHeight = Platform.OS === 'web' ? 32 : 44
-  const labelStyle = { color: colorScheme === 'dark' ? '#e3e3e3' : '#3c4043' }
+  const labelStyle = { color: getLabelColor(colorScheme) }
   const actionSize = Platform.OS === 'web' ? 28 : 44
   const createHeight = Platform.OS === 'web' ? 36 : 44
   const groups = useAtomValue(tabGroupsAtom)
@@ -119,6 +178,27 @@ const WorkspaceSidebar = ({
   const closeTab = useCloseWorkspaceTab()
 
   const addTab = () => openInNewTab(undefined, { autoRedirect: true })
+
+  // As the phone's bottom bar does: back to the group's search tab, or a new one.
+  const openSearch = () => {
+    const group = groups.find(candidate => candidate.id === activeGroupId)
+    const searchIndex = group?.tabs.findIndex(tab => tab.type === 'search') ?? -1
+    if (group && searchIndex >= 0) {
+      selectTab(group.id, searchIndex)
+      return
+    }
+    onNavigate?.()
+    openInNewTab(
+      {
+        id: generateUUID(),
+        title: t('tabs.search'),
+        isRemovable: true,
+        type: 'search',
+        data: { searchValue: '' },
+      },
+      { autoRedirect: true }
+    )
+  }
 
   return (
     <SidebarDragProvider
@@ -282,52 +362,20 @@ const WorkspaceSidebar = ({
                         }}
                       >
                         {group.isDefault && (
-                          <SidebarHoverActions showOnTouch={false}>
-                            {showActions => (
-                              // The open page is filled with the surface; a hovered one is tinted.
-                              <HStack
-                                className="border-continuous overflow-visible items-center rounded-[8px]"
-                                style={{
-                                  backgroundColor: colorWithOpacity(
-                                    resolveThemeColor(
-                                      stylingTheme,
-                                      activePage === 'home'
-                                        ? 'surface'
-                                        : showActions
-                                          ? 'default'
-                                          : undefined
-                                    ),
-                                    activePage !== 'home' && showActions ? 0.05 : undefined
-                                  ),
-                                }}
-                              >
-                                <TouchableBox
-                                  className="overflow-hidden border-continuous flex-[1] flex-row items-center px-[8px]"
-                                  onPress={openHome}
-                                  accessibilityRole="button"
-                                  accessibilityLabel={t('accessibility.home')}
-                                  accessibilityState={{ selected: activePage === 'home' }}
-                                  style={{ minHeight: rowHeight }}
-                                >
-                                  <Box
-                                    className="w-[20px] h-[20px] rounded-[4px] items-center justify-center shrink-0"
-                                    style={{
-                                      backgroundColor: colorWithOpacity(labelStyle.color, 0.12),
-                                    }}
-                                  >
-                                    <FeatherIcon name="home" size={12} color={labelStyle.color} />
-                                  </Box>
-                                  <Text
-                                    className="ml-[8px] flex-[1] text-[13px]"
-                                    style={labelStyle}
-                                    numberOfLines={1}
-                                  >
-                                    {t('accessibility.home')}
-                                  </Text>
-                                </TouchableBox>
-                              </HStack>
-                            )}
-                          </SidebarHoverActions>
+                          <SidebarPageRow
+                            icon="home"
+                            label={t('accessibility.home')}
+                            selected={activePage === 'home'}
+                            onPress={openHome}
+                          />
+                        )}
+                        {/* The web searches from its home and with ⌘K. */}
+                        {group.isDefault && Platform.OS !== 'web' && (
+                          <SidebarPageRow
+                            icon="search"
+                            label={t('Rechercher')}
+                            onPress={openSearch}
+                          />
                         )}
                         {group.tabs.map((tab, index) => {
                           const iconColor = resolveThemeColor(
