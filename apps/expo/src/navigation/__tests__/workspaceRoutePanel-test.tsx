@@ -1,5 +1,6 @@
 import React from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { SHEET_ROUTES } from '../sheetPresentation'
 import { useWorkspaceRoutePanel } from '../useWorkspaceRoutePanel'
 
 let mockWidth = 1440
@@ -9,6 +10,8 @@ let mockRoutes = [{ name: 'index' }, { name: '(explore)' }]
 jest.mock('~features/app-switcher/IncomingLinkGate', () => ({
   incomingLinkPendingAtom: jest.requireActual('jotai').atom(false),
 }))
+jest.mock('expo-router/build/react-navigation/core/NavigationContext', () => ({}))
+jest.mock('expo-router/build/react-navigation/core/NavigationProvider', () => ({}))
 jest.mock('react-native', () => ({
   Platform: {
     get OS() {
@@ -118,6 +121,23 @@ it('names the page that stays under native sheets', () => {
   mockRoutes = [{ name: 'index' }, { name: 'home' }, { name: 'strong' }]
   expect(readPanel()?.basePath).toBe('/home')
   mockRoutes = [{ name: 'index' }, { name: 'home' }]
+  expect(readPanel()?.basePath).toBeUndefined()
+})
+// Without a base page, the tab leaves the screen and only the empty index shows, white, around the sheet.
+it('keeps the page under every native sheet, and under the pages opened over one', () => {
+  mockPlatform = 'ios'
+  for (const sheet of SHEET_ROUTES) {
+    mockRoutes = [{ name: 'index' }, { name: sheet }]
+    expect(readPanel()?.basePath).toBe('/')
+    mockRoutes = [{ name: 'index' }, { name: sheet }, { name: 'strobi' }]
+    expect(readPanel()?.basePath).toBe('/')
+    mockRoutes = [{ name: 'index' }, { name: 'home' }, { name: sheet }, { name: 'login' }]
+    expect(readPanel()?.basePath).toBe('/home')
+  }
+})
+it('leaves the assistant a page of its own on Android', () => {
+  mockPlatform = 'android'
+  mockRoutes = [{ name: 'index' }, { name: 'study-assistant' }]
   expect(readPanel()?.basePath).toBeUndefined()
 })
 it('floats the native sidebar over the page when the page would be too narrow beside it', () => {

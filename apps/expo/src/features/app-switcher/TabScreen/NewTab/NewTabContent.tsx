@@ -103,6 +103,13 @@ export default function NewTabContent({
         >
           {t('newTab.heading')}
         </Text>
+        {/* A phone searches from its bottom bar. Beside the sidebar there is none, however narrow
+            the page (an iPhone Duo open). */}
+        {isWide && (
+          <Box className="mb-[30px]">
+            <NewTabSearch tabAtom={tabAtom} onPlanPress={onPlanPress} />
+          </Box>
+        )}
         <SectionHeading title={t('newTab.reading')} compact />
         <NewTabItem
           type="bible"
