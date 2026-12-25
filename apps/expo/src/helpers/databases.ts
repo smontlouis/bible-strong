@@ -9,7 +9,8 @@ import {
   getSharedSqliteDirPath,
   getJsonDirPath,
   isSharedDB,
-  BASE_SQLITE_DIR,
+  LEGACY_SQLITE_DIR,
+  getBaseSqliteDir,
 } from '~helpers/databaseTypes'
 import { resolveResourceCatalogStatus } from '~helpers/resourcePublication'
 import { createOfflineCopyId } from '~helpers/offlineCopyId'
@@ -78,14 +79,15 @@ export const getLegacyDbPath = (dbId: DatabaseId): string => {
     return `${FileSystem.documentDirectory}${fileName}`
   }
 
-  return `${BASE_SQLITE_DIR}/${fileName}`
+  return `${LEGACY_SQLITE_DIR}/${fileName}`
 }
 
 const initSQLiteDir = async () => {
+  const sqliteDirPath = getBaseSqliteDir()
   const sqliteDir = await FileSystem.getInfoAsync(sqliteDirPath)
 
   if (!sqliteDir.exists) {
-    await FileSystem.makeDirectoryAsync(sqliteDirPath)
+    await FileSystem.makeDirectoryAsync(sqliteDirPath, { intermediates: true })
   } else if (!sqliteDir.isDirectory) {
     throw new Error('SQLite dir is not a directory')
   }
@@ -102,8 +104,6 @@ export const initLanguageDirs = async (lang: ResourceLanguage) => {
     }
   }
 }
-
-const sqliteDirPath = `${FileSystem.documentDirectory}SQLite`
 
 export const getIfDatabaseNeedsUpdate = async (dbId: IdDatabase) => {
   const { path } = databases()[dbId]

@@ -15,6 +15,8 @@ import {
   isSharedDB,
   getSqliteDirPath,
   getSharedSqliteDirPath,
+  getBaseSqliteDir,
+  LEGACY_SQLITE_DIR,
 } from './databaseTypes'
 import { appLogger } from '~helpers/agentObservability'
 import { restoreOrphanedResourceBackup } from './atomicResourceFile'
@@ -335,9 +337,8 @@ export const deleteAllDatabases = async () => {
   )
 }
 
-export const sqliteDirPath = `${FileSystem.documentDirectory}SQLite`
-
 export const initSQLiteDir = async () => {
+  const sqliteDirPath = getBaseSqliteDir()
   const sqliteDir = await FileSystem.getInfoAsync(sqliteDirPath)
 
   if (!sqliteDir.exists) {
@@ -371,7 +372,8 @@ export const initSharedSQLiteDir = async () => {
 
 export const checkDatabasesStorage = async () => {
   await initSQLiteDir()
-  const sqliteDirPath = `${FileSystem.documentDirectory}SQLite`
+  // The databases of older versions, in the documents folder.
+  const sqliteDirPath = LEGACY_SQLITE_DIR
   const dir = await FileSystem.readDirectoryAsync(sqliteDirPath)
 
   console.log('[DBManager] Checking databases...')
@@ -383,7 +385,7 @@ export const checkDatabasesStorage = async () => {
 }
 
 export const checkForDatabase = async (dbName: string, filesInDir: string[]) => {
-  const filePath = `${FileSystem.documentDirectory}SQLite/${dbName}`
+  const filePath = `${LEGACY_SQLITE_DIR}/${dbName}`
   const file = await FileSystem.getInfoAsync(filePath)
 
   // If file does not exist, find the first file that starts with dbName, and rename it to dbName
@@ -392,12 +394,12 @@ export const checkForDatabase = async (dbName: string, filesInDir: string[]) => 
     if (fileToRename) {
       // Check if file is not empty
       console.log('[DBManager] Rename file', fileToRename)
-      const fileToRenameInfo = await FileSystem.getInfoAsync(`${sqliteDirPath}/${fileToRename}`)
+      const fileToRenameInfo = await FileSystem.getInfoAsync(`${LEGACY_SQLITE_DIR}/${fileToRename}`)
 
       if (fileToRenameInfo.exists && fileToRenameInfo.size !== 0) {
         console.log(`[DBManager] Renaming ${fileToRename} to ${dbName}`)
         await FileSystem.moveAsync({
-          from: `${sqliteDirPath}/${fileToRename}`,
+          from: `${LEGACY_SQLITE_DIR}/${fileToRename}`,
           to: filePath,
         })
         console.log('[DBManager] Done renaming')
@@ -409,7 +411,7 @@ export const checkForDatabase = async (dbName: string, filesInDir: string[]) => 
   const filesToRemove = filesInDir.filter(
     f => f.startsWith(dbName.replace('.sqlite', '')) && f !== dbName
   )
-  filesToRemove.map(f => FileSystem.deleteAsync(`${sqliteDirPath}/${f}`))
+  filesToRemove.map(f => FileSystem.deleteAsync(`${LEGACY_SQLITE_DIR}/${f}`))
 }
 
 // Check if a database exists for a specific language
