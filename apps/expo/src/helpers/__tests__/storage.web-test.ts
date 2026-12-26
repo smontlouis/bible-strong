@@ -274,15 +274,18 @@ describe('the web storage over IndexedDB', () => {
   describe('when the page is left', () => {
     const openPage = async (
       durable: ReturnType<typeof fakeDurable>,
-      local: ReturnType<typeof fakeLocalStorage>
+      local: ReturnType<typeof fakeLocalStorage>,
+      channel?: ReturnType<typeof fakeChannels>
     ) => {
       const page = webStorageWith({
         openDurable: async () => durable.store,
         localStorage: () => local,
+        ...(channel && { channel }),
       })
       await page.prepareStorage()
       return page
     }
+    type Page = Awaited<ReturnType<typeof openPage>>
 
     it('starts no write to IndexedDB, and the next page writes what was left', async () => {
       const durable = fakeDurable({ root: 'old' })
@@ -317,6 +320,53 @@ describe('the web storage over IndexedDB', () => {
       const third = await openPage(durable, local)
       expect(third.storage.getString('root')).toBe('second')
       expect(third.storage.getString('tabs')).toBe('[1]')
+    })
+
+    it('does not erase what another page wrote after a clear it parked', async () => {
+      const durable = fakeDurable({ root: 'old', tabs: '[1]' })
+      const local = fakeLocalStorage()
+      const first = await openPage(durable, local)
+      const second = await openPage(durable, local)
+
+      first.suspend()
+      first.storage.clearAll()
+      second.storage.set('root', 'new')
+      await second.flushStorage()
+
+      const third = await openPage(durable, local)
+      expect(third.storage.getString('root')).toBe('new')
+      expect(third.storage.getString('tabs')).toBeUndefined()
+      expect(Object.fromEntries(durable.values)).toEqual({ root: 'new' })
+    })
+
+    it.each([
+      ['a write', (page: Page) => page.storage.set('root', 'first')],
+      ['a clear', (page: Page) => page.storage.clearAll()],
+    ])('does not bring back %s under way that another page has overtaken', async (_, act) => {
+      const durable = fakeDurable({ root: 'old' })
+      const local = fakeLocalStorage()
+      const channel = fakeChannels()
+      const apply = durable.store.apply
+      let release = () => {}
+      const slow: DurableStore = {
+        ...durable.store,
+        apply: async ops => {
+          await apply(ops)
+          await new Promise<void>(resolve => (release = resolve))
+        },
+      }
+      const first = await openPage({ ...durable, store: slow }, local, channel)
+      const second = await openPage(durable, local, channel)
+
+      act(first)
+      await Promise.resolve()
+      second.storage.set('root', 'second')
+      await second.flushStorage()
+      first.suspend()
+      release()
+
+      const third = await openPage(durable, local)
+      expect(third.storage.getString('root')).toBe('second')
     })
 
     it('writes again once it comes back, unless another page took over', async () => {
