@@ -4,15 +4,16 @@ import { useDeferredValue, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, ScrollView, TextInput } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Transition from 'react-native-screen-transitions'
 
 import Box from '~common/ui/Box'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
 import { matchesSearch, type KidsCatalog, type KidsSeries, type KidsStory } from './kidsCatalog'
-import { KIDS_READER_PATH } from './kidsConfig'
+import { KIDS_READER_PATH, KIDS_SERIES_PATH } from './kidsConfig'
 import { useKidsProgress } from './kidsProgress'
-import { useKidsSheet } from './KidsSheet'
 import { AGE_COLORS, KIDS, KIDS_FONTS } from './kidsTheme'
+import { seriesBoundary } from './kidsTransition'
 import { KidsIcon, KidsText, StoryRow } from './KidsUi'
 
 const FILTERS = ['all', 'unread', 'read', 'age4', 'age6', 'short', 'old', 'new'] as const
@@ -54,7 +55,6 @@ const KidsList = ({
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   const push = usePushRouteOnce()
-  const sheet = useKidsSheet()
   const { isRead } = useKidsProgress()
   const [filter, setFilter] = useState<Filter>('all')
   const [search, setSearch] = useState(initialSearch)
@@ -84,18 +84,23 @@ const KidsList = ({
         item.type === 'series' ? (
           <Pressable
             accessibilityRole="button"
-            onPress={() => sheet.open({ type: 'series', series: item.series })}
-            className="flex-row items-center gap-[14px] px-[20px] pt-[28px] pb-[6px]"
+            onPress={() => push({ pathname: KIDS_SERIES_PATH, params: { key: item.series.key } })}
+            className="px-[20px] pt-[28px] pb-[6px]"
           >
-            <Box className="flex-1">
-              <KidsText face="heavy" size={24}>
-                {item.series.title}
-              </KidsText>
-              <KidsText size={15} color={KIDS.soft}>
-                {t('kids.stories', { count: item.series.stories.length })}
-              </KidsText>
-            </Box>
-            <KidsIcon name="next" />
+            <Transition.Boundary
+              id={seriesBoundary(item.series)}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16 }}
+            >
+              <Box className="flex-1">
+                <KidsText face="heavy" size={24}>
+                  {item.series.title}
+                </KidsText>
+                <KidsText size={15} color={KIDS.soft}>
+                  {t('kids.stories', { count: item.series.stories.length })}
+                </KidsText>
+              </Box>
+              <KidsIcon name="next" />
+            </Transition.Boundary>
           </Pressable>
         ) : (
           <StoryRow

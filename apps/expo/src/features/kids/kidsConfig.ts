@@ -9,6 +9,7 @@ export const isKidsEnabled = MEDIA_URL !== ''
 
 export const KIDS_PATH = '/kids'
 export const KIDS_READER_PATH = '/kids/read'
+export const KIDS_SERIES_PATH = '/kids/series'
 
 /** Whether a page belongs to the section, where the app's own floating pieces step aside. */
 export const isKidsPath = (pathname: string) =>

@@ -12,15 +12,13 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
 
-import type { KidsPerson, KidsSeries } from './kidsCatalog'
+import type { KidsPerson } from './kidsCatalog'
 import { KIDS } from './kidsTheme'
 import { RoundButton } from './KidsUi'
 import PeriodsSheet from './sheets/PeriodsSheet'
 import PersonSheet from './sheets/PersonSheet'
-import SeriesSheet from './sheets/SeriesSheet'
 
 export type KidsSheetContent =
-  | { type: 'series'; series: KidsSeries }
   | { type: 'person'; person: KidsPerson }
   | { type: 'periods'; onSelect: (index: number) => void }
 
@@ -118,7 +116,6 @@ const SheetPanel = ({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: Math.max(26, insets.bottom + 14) }}
         >
-          {content.type === 'series' && <SeriesSheet series={content.series} width={panelWidth} />}
           {content.type === 'person' && <PersonSheet person={content.person} wide={wide} />}
           {content.type === 'periods' && <PeriodsSheet onSelect={content.onSelect} />}
         </ScrollView>
@@ -186,8 +183,4 @@ export const KidsSheetProvider = ({ children }: { children: ReactNode }) => {
 }
 
 const contentKey = (content: KidsSheetContent) =>
-  content.type === 'series'
-    ? content.series.key
-    : content.type === 'person'
-      ? content.person.slug
-      : content.type
+  content.type === 'person' ? content.person.slug : content.type

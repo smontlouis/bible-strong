@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, type TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Transition from 'react-native-screen-transitions'
 
 import Box from '~common/ui/Box'
 import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
@@ -11,13 +12,14 @@ import { goBackOrHome } from '~navigation/goBackOrHome'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
 import type { KidsCatalog } from './kidsCatalog'
-import { coverPicture, KIDS_READER_PATH } from './kidsConfig'
+import { coverPicture, KIDS_READER_PATH, KIDS_SERIES_PATH } from './kidsConfig'
 import KidsList from './KidsList'
 import KidsPath, { type KidsPathHandle } from './KidsPath'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsSheet } from './KidsSheet'
 import KidsWaiting from './KidsWaiting'
 import { cardShadow, KIDS } from './kidsTheme'
+import { storyBoundary } from './kidsTransition'
 import { KidsPicture, KidsText, RoundButton } from './KidsUi'
 import { useKidsCatalog } from './useKidsCatalog'
 
@@ -90,7 +92,7 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
               isRead={isRead}
               readCount={readCount}
               current={next.series}
-              onOpenSeries={series => sheet.open({ type: 'series', series })}
+              onOpenSeries={({ key }) => push({ pathname: KIDS_SERIES_PATH, params: { key } })}
             />
           </View>
         ) : (
@@ -129,10 +131,12 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
               boxShadow: '0px 4px 16px rgba(58, 35, 11, 0.27)',
             }}
           >
-            <KidsPicture
-              uri={coverPicture(next.id)}
-              style={{ width: 46, height: 46, borderRadius: 18 }}
-            />
+            <Transition.Boundary id={storyBoundary(next)} style={{ borderRadius: 18 }}>
+              <KidsPicture
+                uri={coverPicture(next.id)}
+                style={{ width: 46, height: 46, borderRadius: 18 }}
+              />
+            </Transition.Boundary>
             <Box className="flex-1">
               <KidsText size={13} line={1.25} color={KIDS.soft} numberOfLines={1}>
                 {t('kids.continueWith', { series: next.series.title })}

@@ -16,6 +16,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Transition from 'react-native-screen-transitions'
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets'
 import Svg, { Circle, Defs, G, LinearGradient, Path, Stop } from 'react-native-svg'
 
@@ -34,6 +35,7 @@ import {
   type PathThing,
 } from './kidsPath'
 import { KIDS } from './kidsTheme'
+import { seriesBoundary } from './kidsTransition'
 import { KidsPicture, KidsText, WoodenSign } from './KidsUi'
 import { useKidsClock } from './useKidsClock'
 
@@ -228,34 +230,39 @@ const StopMedallion = ({
         onPressOut={() => press.set(withSpring(1, { damping: 9, stiffness: 260 }))}
         style={{ width: size, height: size }}
       >
-        <Svg width={size} height={size} viewBox="0 0 112 112" style={{ position: 'absolute' }}>
-          <Circle cx={56} cy={56} r={55} fill={KIDS.paper} />
-          <Circle cx={56} cy={56} r={radius} fill="none" stroke={KIDS.line} strokeWidth={5} />
-          {read > 0 && (
-            <Circle
-              cx={56}
-              cy={56}
-              r={radius}
-              fill="none"
-              stroke="#ffc021"
-              strokeWidth={5}
-              strokeLinecap="round"
-              strokeDasharray={[(around * read) / total, around * 2]}
-              transform="rotate(-90 56 56)"
-            />
-          )}
-        </Svg>
-        <KidsPicture
-          uri={coverPicture(stop.series.stories[0].id)}
-          style={{
-            position: 'absolute',
-            left: size * 0.09,
-            top: size * 0.09,
-            width: size * 0.82,
-            height: size * 0.82,
-            borderRadius: size,
-          }}
-        />
+        <Transition.Boundary
+          id={seriesBoundary(stop.series)}
+          style={{ width: size, height: size, borderRadius: size / 2 }}
+        >
+          <Svg width={size} height={size} viewBox="0 0 112 112" style={{ position: 'absolute' }}>
+            <Circle cx={56} cy={56} r={55} fill={KIDS.paper} />
+            <Circle cx={56} cy={56} r={radius} fill="none" stroke={KIDS.line} strokeWidth={5} />
+            {read > 0 && (
+              <Circle
+                cx={56}
+                cy={56}
+                r={radius}
+                fill="none"
+                stroke="#ffc021"
+                strokeWidth={5}
+                strokeLinecap="round"
+                strokeDasharray={[(around * read) / total, around * 2]}
+                transform="rotate(-90 56 56)"
+              />
+            )}
+          </Svg>
+          <KidsPicture
+            uri={coverPicture(stop.series.stories[0].id)}
+            style={{
+              position: 'absolute',
+              left: size * 0.09,
+              top: size * 0.09,
+              width: size * 0.82,
+              height: size * 0.82,
+              borderRadius: size,
+            }}
+          />
+        </Transition.Boundary>
       </Pressable>
     </Animated.View>
   )

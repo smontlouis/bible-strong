@@ -3,6 +3,7 @@ import { Image, type ImageProps } from 'expo-image'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
+import Transition from 'react-native-screen-transitions'
 import Svg, { Path } from 'react-native-svg'
 
 import Box from '~common/ui/Box'
@@ -11,6 +12,7 @@ import Text, { type TextProps } from '~common/ui/Text'
 import type { KidsPerson, KidsStory } from './kidsCatalog'
 import { coverPicture, portraitPicture } from './kidsConfig'
 import { AGE_COLORS, cardShadow, KIDS, KIDS_FONTS } from './kidsTheme'
+import { storyBoundary } from './kidsTransition'
 
 const ICONS = {
   close: 'M6 6l12 12M18 6 6 18',
@@ -393,7 +395,9 @@ export const StoryRow = ({
         opacity: pressed ? 0.75 : 1,
       })}
     >
-      <StoryPicture story={story} read={read} size={112} />
+      <Transition.Boundary id={storyBoundary(story)} style={{ borderRadius: 26 }}>
+        <StoryPicture story={story} read={read} size={112} />
+      </Transition.Boundary>
       <Box className="flex-1">
         <KidsText face="title" size={19}>
           {story.title}
@@ -437,16 +441,18 @@ export const NextStoryCard = ({
         transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >
-      <KidsPicture
-        uri={coverPicture(story.id)}
-        contentPosition={{ top: '46%', left: '50%' }}
-        style={{
-          width: '100%',
-          height: Math.min(236, width * 0.6),
-          borderTopLeftRadius: 30,
-          borderTopRightRadius: 30,
-        }}
-      />
+      <Transition.Boundary id={storyBoundary(story)} style={{ borderRadius: 30 }}>
+        <KidsPicture
+          uri={coverPicture(story.id)}
+          contentPosition={{ top: '46%', left: '50%' }}
+          style={{
+            width: '100%',
+            height: Math.min(236, width * 0.6),
+            borderTopLeftRadius: 30,
+            borderTopRightRadius: 30,
+          }}
+        />
+      </Transition.Boundary>
       <EpisodeBadge story={story} read={false} size={56} style={{ left: -8, top: -10 }} />
       <Box className="px-[18px] pt-[16px] pb-[18px]">
         <KidsText face="heavy" size={25}>

@@ -1,0 +1,195 @@
+diff --git a/lib/module/components/activity/activity-view.web.js b/lib/module/components/activity/activity-view.web.js
+index c07a27ce223863de9c2978e53ef9c0f4fa6507d4..e193a543dfa4c3781bd183281a29d2398800ae9e 100644
+--- a/lib/module/components/activity/activity-view.web.js
++++ b/lib/module/components/activity/activity-view.web.js
+@@ -32,7 +32,8 @@ export function ActivityView({
+         }
+         child.style.display = display;
+         const observer = new MutationObserver(() => {
+-          child.style.display = display;
++          // Writing the same value again would wake this observer without end.
++          if (child.style.display !== display) child.style.display = display;
+         });
+         observer.observe(child, {
+           attributes: true,
+diff --git a/lib/module/navigators/blank-stack/hooks/use-navigation-helpers.js b/lib/module/navigators/blank-stack/hooks/use-navigation-helpers.js
+index 30e1986c1a56e9f01ce2d37bae3b423ee908ce6a..86777ac979d5a99f07db703afc7ef0b0b37f7d00 100644
+--- a/lib/module/navigators/blank-stack/hooks/use-navigation-helpers.js
++++ b/lib/module/navigators/blank-stack/hooks/use-navigation-helpers.js
+@@ -2,6 +2,7 @@
+ 
+ import { useCallback } from "react";
+ import { runOnUISync } from "react-native-worklets";
++import { IS_WEB } from "../../../constants";
+ import { useBuilderStore } from "../../../providers/builder";
+ import { getMotionStore } from "../../../providers/motion";
+ import { LifecycleTransitionRequestKind } from "../../../providers/motion/hooks/use-transition-values";
+@@ -47,13 +48,16 @@ export function useNavigationHelpers() {
+     } = getMotionStore(route.key).state;
+ 
+     // Publish before the remaining React commit delays JS's queued UI writes.
+-    runOnUISync(() => {
++    const close = () => {
+       "worklet";
+ 
+       if (!closing.get()) {
+         requestLifecycleTransition(LifecycleTransitionRequestKind.Close, 0);
+       }
+-    });
++    };
++    // Worklets has no synchronous call on the web, where there is a single thread.
++    if (IS_WEB) close();
++    else runOnUISync(close);
+     return true;
+   }, [navigation, route, requestStackDismiss]);
+   return {
+diff --git a/lib/module/providers/motion/hooks/use-maybe-block-visibility.js b/lib/module/providers/motion/hooks/use-maybe-block-visibility.js
+index 190b4606320187b3a678ee5bb2922e43af92e8bb..9e21c61667172cbbab942e8af0ec4f919ac8ce3b 100644
+--- a/lib/module/providers/motion/hooks/use-maybe-block-visibility.js
++++ b/lib/module/providers/motion/hooks/use-maybe-block-visibility.js
+@@ -2,6 +2,7 @@
+ 
+ import { useWindowDimensions } from "react-native";
+ import { useAnimatedProps, useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue } from "react-native-reanimated";
++import { IS_WEB } from "../../../constants";
+ import { getVisibilityBlockOffset } from "../../../utils/visibility-block-offset";
+ import { useBuilderStore } from "../../builder";
+ import { hasCloseTransitionFinished, hasOpenTransitionStarted, isScreenReady as resolveScreenReady } from "../helpers/transition-visual-state";
+@@ -111,7 +112,8 @@ export const useMaybeBlockVisibility = ({
+     "worklet";
+ 
+     return {
+-      pointerEvents: isScreenReady.get() ? "box-none" : "none"
++      // An animated "none" stays on the web once the screen is ready.
++      pointerEvents: IS_WEB || isScreenReady.get() ? "box-none" : "none"
+     };
+   });
+   return {
+diff --git a/lib/module/stores/bounds/internals/links.js b/lib/module/stores/bounds/internals/links.js
+index 9c72d75f308cd1ae7b7c9cc2bd72dbd890ef4c76..bd4bd465955e80747667e7d7abb9712dc6bdc65a 100644
+--- a/lib/module/stores/bounds/internals/links.js
++++ b/lib/module/stores/bounds/internals/links.js
+@@ -22,7 +22,9 @@ const snapshotTransformArrayValue = value => {
+ 
+   const snapshot = [];
+   for (let index = 0; index < value.length; index++) {
+-    const snapshotValue = snapshotTransformEntryValue(value[index]);
++    const entry = value[index];
++    // Not snapshotTransformEntryValue: two worklets that name each other cannot be created on the web.
++    const snapshotValue = isSharedValueLike(entry) ? snapshotSharedValue(entry) : entry === null || typeof entry !== "object" && typeof entry !== "function" ? entry : undefined;
+     if (snapshotValue !== undefined) {
+       snapshot.push(snapshotValue);
+     }
+diff --git a/package.json b/package.json
+index 2e235c9a123800bd679f08e954f61232f5bf8590..8d662f522eeb660fc67437f3622a8d595c2f0485 100644
+--- a/package.json
++++ b/package.json
+@@ -25,22 +25,22 @@
+ 	"react-native": "src/index",
+ 	"exports": {
+ 		".": {
++			"types": "./lib/typescript/index.d.ts",
+ 			"react-native": "./src/index.ts",
+ 			"import": "./lib/module/index.js",
+-			"require": "./lib/commonjs/index.js",
+-			"types": "./lib/typescript/index.d.ts"
++			"require": "./lib/commonjs/index.js"
+ 		},
+ 		"./react-navigation": {
++			"types": "./lib/typescript/navigators/react-navigation/index.d.ts",
+ 			"react-native": "./src/navigators/react-navigation/index.tsx",
+ 			"import": "./lib/module/navigators/react-navigation/index.js",
+-			"require": "./lib/commonjs/navigators/react-navigation/index.js",
+-			"types": "./lib/typescript/navigators/react-navigation/index.d.ts"
++			"require": "./lib/commonjs/navigators/react-navigation/index.js"
+ 		},
+ 		"./expo-router": {
++			"types": "./lib/typescript/navigators/expo-router/index.d.ts",
+ 			"react-native": "./src/navigators/expo-router/index.tsx",
+ 			"import": "./lib/module/navigators/expo-router/index.js",
+-			"require": "./lib/commonjs/navigators/expo-router/index.js",
+-			"types": "./lib/typescript/navigators/expo-router/index.d.ts"
++			"require": "./lib/commonjs/navigators/expo-router/index.js"
+ 		}
+ 	},
+ 	"scripts": {
+diff --git a/src/components/activity/activity-view.web.tsx b/src/components/activity/activity-view.web.tsx
+index dcaa6fbef638222c291f1a4e9f51ee4b39fb09e7..8543efdab0bebd72f1039aebbc7eade658b859b8 100644
+--- a/src/components/activity/activity-view.web.tsx
++++ b/src/components/activity/activity-view.web.tsx
+@@ -38,7 +38,8 @@ export function ActivityView({ children, mode, visible }: ActivityViewProps) {
+ 
+ 					child.style.display = display;
+ 					const observer = new MutationObserver(() => {
+-						child.style.display = display;
++						// Writing the same value again would wake this observer without end.
++						if (child.style.display !== display) child.style.display = display;
+ 					});
+ 					observer.observe(child, {
+ 						attributes: true,
+diff --git a/src/navigators/blank-stack/hooks/use-navigation-helpers.ts b/src/navigators/blank-stack/hooks/use-navigation-helpers.ts
+index 7ce4c1ff1f787d65bfbf325028ffbd17013b467a..f54292b8311033a05cfc8b3338854bc0ca045d13 100644
+--- a/src/navigators/blank-stack/hooks/use-navigation-helpers.ts
++++ b/src/navigators/blank-stack/hooks/use-navigation-helpers.ts
+@@ -1,5 +1,6 @@
+ import { useCallback } from "react";
+ import { runOnUISync } from "react-native-worklets";
++import { IS_WEB } from "../../../constants";
+ import { useBuilderStore } from "../../../providers/builder";
+ import { getMotionStore } from "../../../providers/motion";
+ import { LifecycleTransitionRequestKind } from "../../../providers/motion/hooks/use-transition-values";
+@@ -52,12 +53,15 @@ export function useNavigationHelpers() {
+ 		} = getMotionStore(route.key).state;
+ 
+ 		// Publish before the remaining React commit delays JS's queued UI writes.
+-		runOnUISync(() => {
++		const close = () => {
+ 			"worklet";
+ 			if (!closing.get()) {
+ 				requestLifecycleTransition(LifecycleTransitionRequestKind.Close, 0);
+ 			}
+-		});
++		};
++		// Worklets has no synchronous call on the web, where there is a single thread.
++		if (IS_WEB) close();
++		else runOnUISync(close);
+ 		return true;
+ 	}, [navigation, route, requestStackDismiss]);
+ 
+diff --git a/src/providers/motion/hooks/use-maybe-block-visibility.tsx b/src/providers/motion/hooks/use-maybe-block-visibility.tsx
+index 5a988242d065eac1e13523bb08e32bc7348cdf87..811b57aacef806c649373dee8dd24cd7b982ed72 100644
+--- a/src/providers/motion/hooks/use-maybe-block-visibility.tsx
++++ b/src/providers/motion/hooks/use-maybe-block-visibility.tsx
+@@ -7,6 +7,7 @@ import {
+ 	useDerivedValue,
+ 	useSharedValue,
+ } from "react-native-reanimated";
++import { IS_WEB } from "../../../constants";
+ import { getVisibilityBlockOffset } from "../../../utils/visibility-block-offset";
+ import { useBuilderStore } from "../../builder";
+ import {
+@@ -148,7 +149,8 @@ export const useMaybeBlockVisibility = ({
+ 	const animatedProps = useAnimatedProps(() => {
+ 		"worklet";
+ 		return {
+-			pointerEvents: isScreenReady.get()
++			// An animated "none" stays on the web once the screen is ready.
++			pointerEvents: IS_WEB || isScreenReady.get()
+ 				? ("box-none" as const)
+ 				: ("none" as const),
+ 		};
+diff --git a/src/stores/bounds/internals/links.ts b/src/stores/bounds/internals/links.ts
+index 4260f42896b2ed11947a61072451007f40d97c72..e22f073b8db2b4c4b3ba84315cc83e898440d972 100644
+--- a/src/stores/bounds/internals/links.ts
++++ b/src/stores/bounds/internals/links.ts
+@@ -61,7 +61,9 @@ const snapshotTransformArrayValue = (
+ 	const snapshot: unknown[] = [];
+ 
+ 	for (let index = 0; index < value.length; index++) {
+-		const snapshotValue = snapshotTransformEntryValue(value[index]);
++		const entry = value[index];
++		// Not snapshotTransformEntryValue: two worklets that name each other cannot be created on the web.
++		const snapshotValue = isSharedValueLike(entry) ? snapshotSharedValue(entry) : entry === null || typeof entry !== "object" && typeof entry !== "function" ? entry : undefined;
+ 		if (snapshotValue !== undefined) {
+ 			snapshot.push(snapshotValue);
+ 		}

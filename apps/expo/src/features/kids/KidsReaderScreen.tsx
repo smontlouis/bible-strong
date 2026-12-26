@@ -11,7 +11,7 @@ import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderI
 
 import KidsBook from './KidsBook'
 import type { KidsCatalog, KidsStory } from './kidsCatalog'
-import { coverPicture, KIDS_PATH, KIDS_READER_PATH, pagePicture } from './kidsConfig'
+import { coverPicture, KIDS_PATH, pagePicture } from './kidsConfig'
 import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsSheet } from './KidsSheet'
@@ -105,8 +105,11 @@ const Pages = ({
             >
               <KidsPicture
                 uri={pagePicture(story.id, index + 1)}
+                // The picture tapped holds the first page's place until its own has come.
                 placeholder={
-                  index + 1 === story.cover ? { uri: coverPicture(story.id) } : undefined
+                  index === 0 || index + 1 === story.cover
+                    ? { uri: coverPicture(story.id) }
+                    : undefined
                 }
                 placeholderContentFit="cover"
                 priority={Math.abs(index - page) < 2 ? 'high' : 'low'}
@@ -253,10 +256,13 @@ const Reader = ({
   story,
   catalog,
   text,
+  opened,
 }: {
   story: KidsStory
   catalog: KidsCatalog
   text: StoryText
+  /** The story the reader first tapped. */
+  opened: string
 }) => {
   const router = useRouter()
   const window = useWindowDimensions()
@@ -275,8 +281,8 @@ const Reader = ({
   const before = story.index > 0 ? catalog.stories[story.index - 1] : undefined
   const after = catalog.stories[story.index + 1]
   const toPath = () => router.dismissTo(KIDS_PATH)
-  const toStory = (other: KidsStory) =>
-    router.replace({ pathname: KIDS_READER_PATH, params: { id: other.id } })
+  // The same page goes on with the other story, and still closes into the picture it came from.
+  const toStory = (other: KidsStory) => router.setParams({ from: opened, id: other.id })
 
   if (!warned) return <Warning story={story} onRead={() => setWarned(true)} onClose={close} />
 
@@ -321,12 +327,24 @@ const Reader = ({
   )
 }
 
+/** The story's picture where its first page will be, so the page has grown before its words come. */
+const Opening = ({ story }: { story: KidsStory }) => (
+  <View style={{ flex: 1, backgroundColor: KIDS.paper }}>
+    <KidsPicture
+      uri={coverPicture(story.id)}
+      transition={0}
+      style={{ width: '100%', aspectRatio: 1, maxHeight: '60%' }}
+    />
+  </View>
+)
+
 const KidsReaderScreen = () => {
-  const { id } = useLocalSearchParams<{ id?: string }>()
+  const { id, from } = useLocalSearchParams<{ id?: string; from?: string }>()
   const catalog = useKidsCatalog()
   const story =
     catalog.data?.stories.find(candidate => candidate.id === id) ?? catalog.data?.stories[0]
   const text = useKidsStoryText(story)
+  if (story && !text.data && !text.isError) return <Opening story={story} />
   if (!catalog.data || !story || !text.data)
     return (
       <KidsWaiting
@@ -334,7 +352,15 @@ const KidsReaderScreen = () => {
         onRetry={() => (catalog.isError ? catalog.refetch() : text.refetch())}
       />
     )
-  return <Reader key={story.id} story={story} catalog={catalog.data} text={text.data} />
+  return (
+    <Reader
+      key={story.id}
+      story={story}
+      catalog={catalog.data}
+      text={text.data}
+      opened={from ?? story.id}
+    />
+  )
 }
 
 export default KidsReaderScreen
