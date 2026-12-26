@@ -1,10 +1,13 @@
-import { splitNames, type KidsPerson } from './kidsCatalog'
+import { splitPage, type KidsPerson } from './kidsCatalog'
 import { use } from 'react'
-import { PageToneContext } from './kidsReading'
+import { PageToneContext, useKidsReading } from './kidsReading'
 import { useKidsSheet } from './KidsSheet'
 import { KidsText } from './KidsUi'
 
-/** A page's words; the first time it names someone, the name opens their card. */
+/**
+ * A page's words; the first time it names someone, the name opens their card. Hard sentences are
+ * dotted underneath, for a parent to see them coming, unless the reading options leave them out.
+ */
 const KidsPageText = ({
   text,
   names,
@@ -17,11 +20,12 @@ const KidsPageText = ({
   line: number
 }) => {
   const sheet = useKidsSheet()
-  const { link } = use(PageToneContext)
+  const { ink, link, soft } = use(PageToneContext)
+  const { settings } = useKidsReading()
   return (
     <KidsText size={size} line={line}>
-      {splitNames(text, names).map((part, index) => {
-        const { person } = part
+      {splitPage(text, names, settings.hideSensitive).map((part, index) => {
+        const { person, sensitive } = part
         return person ? (
           <KidsText
             key={index}
@@ -32,6 +36,21 @@ const KidsPageText = ({
             color={link}
             style={{ textDecorationLine: 'underline' }}
             onPress={() => sheet.open({ type: 'person', person })}
+          >
+            {part.text}
+          </KidsText>
+        ) : sensitive ? (
+          <KidsText
+            key={index}
+            size={size}
+            line={line}
+            color={ink}
+            style={{
+              textDecorationLine: 'underline',
+              // iOS and the web only: Android draws a plain line in the letters' colour.
+              textDecorationStyle: 'dotted',
+              textDecorationColor: soft,
+            }}
           >
             {part.text}
           </KidsText>

@@ -1,7 +1,6 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -16,12 +15,12 @@ import KidsPageScroll from './KidsPageScroll'
 import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
 import KidsWaiting from './KidsWaiting'
+import KidsWarning from './KidsWarning'
 import { PageToneContext, useKidsReading } from './kidsReading'
 import KidsStoryBar from './KidsStoryBar'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import { useStoryBars } from './useStoryBars'
-import { KIDS } from './kidsTheme'
-import { BigButton, KidsPicture, KidsText, StoryChips, StoryHeading } from './KidsUi'
+import { KidsPicture, StoryHeading } from './KidsUi'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
 
 type StoryText = NonNullable<ReturnType<typeof useKidsStoryText>['data']>
@@ -170,52 +169,6 @@ const Pages = ({
   )
 }
 
-/** What an adult should know before reading one of the few hard stories aloud. */
-const Warning = ({
-  story,
-  onRead,
-  onClose,
-}: {
-  story: KidsStory
-  onRead: () => void
-  onClose: () => void
-}) => {
-  const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
-  return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: KIDS.paper }}
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{
-        flexGrow: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingTop: insets.top + 24,
-        paddingBottom: insets.bottom + 24,
-        paddingHorizontal: 22,
-      }}
-    >
-      <Box className="w-full" style={{ maxWidth: 460 }}>
-        <StoryHeading story={story} size={30} />
-        <StoryChips story={story} />
-        <Box
-          className="rounded-[18px] px-[16px] py-[14px] mt-[18px]"
-          style={{ backgroundColor: '#fde3d3' }}
-        >
-          <KidsText size={17}>
-            <KidsText face="bold" size={17}>{`${t('kids.beforeReading')} `}</KidsText>
-            {story.warning}
-          </KidsText>
-        </Box>
-        <Box className="gap-[10px] mt-[22px]">
-          <BigButton label={t('kids.readStory')} onPress={onRead} />
-          <BigButton light label={t('kids.back')} onPress={onClose} />
-        </Box>
-      </Box>
-    </ScrollView>
-  )
-}
-
 const Reader = ({
   story,
   catalog,
@@ -290,7 +243,13 @@ const Reader = ({
             />
           )
         )}
-        <KidsStoryBar shown={controls} page={page} pages={story.pages} onClose={close} />
+        <KidsStoryBar
+          sensitive={!!story.warning}
+          shown={controls}
+          page={page}
+          pages={story.pages}
+          onClose={close}
+        />
       </View>
     </PageToneContext>
   )
@@ -331,7 +290,7 @@ const KidsReaderScreen = () => {
   const controls = called || screenReader
   // The story alone, without the status bar, which comes back as soon as the page starts to close.
   const here = usePathname() === KIDS_READER_PATH
-  useStoryBars(here && !!story && !text.isError && !warning && !controls)
+  useStoryBars(here && !!story && !text.isError && (warning || !controls))
   if (story && !text.data && !text.isError) return <Opening story={story} />
   if (!catalog.data || !story || !text.data)
     return (
@@ -342,7 +301,7 @@ const KidsReaderScreen = () => {
     )
   if (warning)
     return (
-      <Warning
+      <KidsWarning
         story={story}
         onRead={() => setWarned(story.id)}
         onClose={() => goBackOrHome(router)}

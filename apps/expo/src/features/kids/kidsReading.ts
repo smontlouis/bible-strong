@@ -52,7 +52,13 @@ export const LINE_HEIGHTS = { tight: 1.35, normal: 1.55, airy: 1.85 } as const
 export type LineHeightName = keyof typeof LINE_HEIGHTS
 export const LINE_HEIGHT_NAMES = ['tight', 'normal', 'airy'] as const satisfies LineHeightName[]
 
-type ReadingSettings = { size: number; line: LineHeightName; tone: PageToneName }
+type ReadingSettings = {
+  size: number
+  line: LineHeightName
+  tone: PageToneName
+  /** The hard sentences of a story are left out. */
+  hideSensitive?: boolean
+}
 
 /** How the reader likes the stories' pages, on this device. */
 const readingAtom = atomWithAsyncStorage<ReadingSettings>('kidsReading', {

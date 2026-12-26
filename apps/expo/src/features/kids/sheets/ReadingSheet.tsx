@@ -92,7 +92,7 @@ const SizeButton = ({
 )
 
 /** How a story's pages are written: the size of the letters, the room between lines, the paper. */
-const ReadingSheet = () => {
+const ReadingSheet = ({ sensitive }: { sensitive: boolean }) => {
   const { t } = useTranslation()
   const { settings, change, scale, line, tone } = useKidsReading()
   const last = TEXT_SCALES.length - 1
@@ -165,6 +165,20 @@ const ReadingSheet = () => {
           />
         ))}
       </Row>
+      {sensitive && (
+        <Row label={t('kids.reading.sensitive')}>
+          <Choice
+            label={t('kids.reading.sensitive.shown')}
+            selected={!settings.hideSensitive}
+            onPress={() => change({ hideSensitive: false })}
+          />
+          <Choice
+            label={t('kids.reading.sensitive.hidden')}
+            selected={!!settings.hideSensitive}
+            onPress={() => change({ hideSensitive: true })}
+          />
+        </Row>
+      )}
     </Box>
   )
 }

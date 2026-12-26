@@ -1,4 +1,4 @@
-import { buildCatalog, matchesSearch, splitNames, type RawCatalog } from '../kidsCatalog'
+import { buildCatalog, matchesSearch, splitNames, splitPage, type RawCatalog } from '../kidsCatalog'
 import { coverPicture, pagePicture } from '../kidsConfig'
 import { layoutPath, SLICE_COUNT, walkTable } from '../kidsPath'
 import { previewOf, setPreviews } from '../kidsPreviews'
@@ -77,6 +77,28 @@ describe('the catalogue of the children’s stories', () => {
       '[Ève]',
       '. Ève dort.',
     ])
+  })
+
+  it('marks the hard sentences without showing their tags, and can leave them out', () => {
+    const [eve] = catalog.people
+    const names = [{ person: eve, words: ['Ève'] }]
+    const page =
+      'Il vient. <sensible>Il tue Ève.</sensible> Fin d’Ève<sensible>, dehors</sensible>.'
+    const show = (hidden?: boolean) =>
+      splitPage(page, names, hidden).map(({ text, person, sensitive }) =>
+        [sensitive && '!', person && '@', text].filter(Boolean).join('')
+      )
+    expect(show()).toEqual([
+      'Il vient. ',
+      '!Il tue ',
+      '!@Ève',
+      '!.',
+      ' Fin d’Ève',
+      '!, dehors',
+      '.',
+    ])
+    expect(show(true)).toEqual(['Il vient. Fin d’', '@Ève', '.'])
+    expect(splitPage('Un <sensible>oubli', [])).toEqual([{ text: 'Un oubli', sensitive: false }])
   })
 })
 

@@ -111,7 +111,13 @@ const drawWords = (
     context.fillText(word[0], left, baseline)
     if (style.textDecorationLine.includes('underline')) {
       const size = parseFloat(style.fontSize)
-      context.fillRect(left, baseline + size * 0.11, rect.width, Math.max(1, size * 0.06))
+      const thickness = Math.max(1, size * 0.06)
+      const dotted = style.textDecorationStyle === 'dotted'
+      const dot = dotted ? thickness : rect.width
+      context.fillStyle = style.textDecorationColor
+      for (let x = 0; x < rect.width; x += dot * 2)
+        context.fillRect(left + x, baseline + size * 0.11, dot, thickness)
+      context.fillStyle = style.color
     }
   }
 }

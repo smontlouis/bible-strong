@@ -13,11 +13,14 @@ const KidsStoryBar = ({
   shown,
   page,
   pages,
+  sensitive,
   onClose,
 }: {
   shown: boolean
   page: number
   pages: number
+  /** The story holds hard sentences, which its reading options can leave out. */
+  sensitive: boolean
   onClose: () => void
 }) => {
   const { t } = useTranslation()
@@ -50,7 +53,7 @@ const KidsStoryBar = ({
         icon="letters"
         size={HEADER_BUTTON}
         label={t('kids.reading.title')}
-        onPress={() => sheet.open({ type: 'reading' })}
+        onPress={() => sheet.open({ type: 'reading', sensitive })}
       />
     </AnimatedBox>
   )

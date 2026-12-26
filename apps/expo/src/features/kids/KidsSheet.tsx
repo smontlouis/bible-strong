@@ -22,7 +22,7 @@ import ReadingSheet from './sheets/ReadingSheet'
 export type KidsSheetContent =
   | { type: 'person'; person: KidsPerson }
   | { type: 'periods'; onSelect: (index: number) => void }
-  | { type: 'reading' }
+  | { type: 'reading'; sensitive: boolean }
 
 type KidsSheetApi = {
   open: (content: KidsSheetContent) => void
@@ -120,7 +120,7 @@ const SheetPanel = ({
         >
           {content.type === 'person' && <PersonSheet person={content.person} wide={wide} />}
           {content.type === 'periods' && <PeriodsSheet onSelect={content.onSelect} />}
-          {content.type === 'reading' && <ReadingSheet />}
+          {content.type === 'reading' && <ReadingSheet sensitive={content.sensitive} />}
         </ScrollView>
         <GestureDetector gesture={drag}>
           <View

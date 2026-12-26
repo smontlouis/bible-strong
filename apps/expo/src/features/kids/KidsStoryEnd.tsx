@@ -1,6 +1,6 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { LinearGradient } from 'expo-linear-gradient'
-import { use } from 'react'
+import { use, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, ScrollView, View } from 'react-native'
 
@@ -11,7 +11,7 @@ import { coverPicture } from './kidsConfig'
 import { PageToneContext } from './kidsReading'
 import { useKidsSheet } from './KidsSheet'
 import { KIDS } from './kidsTheme'
-import { EpisodeBadge, KidsIcon, KidsPicture, KidsText, People } from './KidsUi'
+import { EpisodeBadge, KidsIcon, type KidsIconName, KidsPicture, KidsText, People } from './KidsUi'
 
 export type StoryEndLinks = {
   before?: KidsStory
@@ -20,19 +20,21 @@ export type StoryEndLinks = {
   onPath: () => void
 }
 
-/** The question to talk about, on a card laid over the story's picture. */
-export const TalkCard = ({
-  story,
-  question,
-  read,
+/** A card laid over a story's picture, with a label pinned to its edge. */
+export const PinnedCard = ({
+  icon,
+  label,
+  color,
   size,
+  children,
 }: {
-  story: KidsStory
-  question: string
-  read: boolean
+  icon: KidsIconName
+  label: string
+  color: string
+  /** The letters' size, which gives the card its margins. */
   size: number
+  children: ReactNode
 }) => {
-  const { t } = useTranslation()
   const tone = use(PageToneContext)
   return (
     <View
@@ -47,18 +49,60 @@ export const TalkCard = ({
     >
       <View
         className="absolute flex-row items-center gap-[7px] h-[36px] pl-[12px] pr-[16px] rounded-full"
-        style={{
-          top: -18,
-          left: 18,
-          backgroundColor: KIDS.blue,
-          transform: [{ rotate: '-2deg' }],
-        }}
+        style={{ top: -18, left: 18, backgroundColor: color, transform: [{ rotate: '-2deg' }] }}
       >
-        <KidsIcon name="talk" size={18} color={KIDS.white} />
+        <KidsIcon name={icon} size={18} color={KIDS.white} />
         <KidsText face="title" size={17} color={KIDS.white}>
-          {t('kids.talkAbout')}
+          {label}
         </KidsText>
       </View>
+      {children}
+    </View>
+  )
+}
+
+/** A quieter way to go than the big button beside it. */
+export const PillButton = ({
+  icon,
+  label,
+  accessibilityLabel,
+  onPress,
+}: {
+  icon: KidsIconName
+  label: string
+  accessibilityLabel?: string
+  onPress: () => void
+}) => {
+  const tone = use(PageToneContext)
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      className="flex-row items-center justify-center gap-[7px] min-h-[46px] px-[14px] rounded-full"
+      style={{ backgroundColor: tone.card, borderWidth: 2, borderColor: tone.line }}
+    >
+      <KidsIcon name={icon} size={18} weight={2.8} color={tone.ink} />
+      <KidsText face="title">{label}</KidsText>
+    </Pressable>
+  )
+}
+
+/** The question to talk about, over the story's picture. */
+export const TalkCard = ({
+  story,
+  question,
+  read,
+  size,
+}: {
+  story: KidsStory
+  question: string
+  read: boolean
+  size: number
+}) => {
+  const { t } = useTranslation()
+  return (
+    <PinnedCard icon="talk" label={t('kids.talkAbout')} color={KIDS.blue} size={size}>
       {/* Gold as soon as the story is read: this page is where it is. */}
       <EpisodeBadge
         story={story}
@@ -75,7 +119,7 @@ export const TalkCard = ({
       >
         {question}
       </KidsText>
-    </View>
+    </PinnedCard>
   )
 }
 
@@ -103,7 +147,6 @@ export const StoryEndLinksView = ({
       onPress={person => sheet.open({ type: 'person', person })}
     />
   )
-  const small = 'flex-row items-center justify-center gap-[7px] min-h-[46px] px-[14px] rounded-full'
   return (
     <Box className="gap-[26px]">
       {story.people.length > 0 && (
@@ -167,26 +210,14 @@ export const StoryEndLinksView = ({
       )}
       <Box className="flex-row flex-wrap justify-center gap-[10px]">
         {before && (
-          <Pressable
-            accessibilityRole="button"
+          <PillButton
+            icon="back"
+            label={t('kids.previous')}
             accessibilityLabel={`${t('kids.previous')} : ${before.title}`}
             onPress={() => onStory(before)}
-            className={small}
-            style={{ backgroundColor: tone.card, borderWidth: 2, borderColor: tone.line }}
-          >
-            <KidsIcon name="back" size={17} weight={3} color={tone.ink} />
-            <KidsText face="title">{t('kids.previous')}</KidsText>
-          </Pressable>
+          />
         )}
-        <Pressable
-          accessibilityRole="button"
-          onPress={onPath}
-          className={small}
-          style={{ backgroundColor: tone.card, borderWidth: 2, borderColor: tone.line }}
-        >
-          <KidsIcon name="map" size={18} color={tone.ink} />
-          <KidsText face="title">{t('kids.backToPath')}</KidsText>
-        </Pressable>
+        <PillButton icon="map" label={t('kids.backToPath')} onPress={onPath} />
       </Box>
     </Box>
   )

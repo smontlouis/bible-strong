@@ -206,3 +206,49 @@ export function splitNames(
   if (last < text.length) parts.push({ text: text.slice(last) })
   return parts
 }
+
+export type PagePart = { text: string; person?: KidsPerson; sensitive?: boolean }
+
+const SENSITIVE = /<sensible>([\s\S]*?)<\/sensible>/g
+/** A mark left alone by a slip in the stories' files: it never shows. */
+const STRAY_MARK = /<\/?sensible>/g
+
+/**
+ * A page's words, cut around the names to tap and around the hard sentences. The stories' files
+ * put those between `<sensible>` marks, so a parent sees them coming or leaves them out.
+ */
+export function splitPage(
+  marked: string,
+  names: { person: KidsPerson; words: string[] }[],
+  hideSensitive = false
+): PagePart[] {
+  let text = ''
+  const passages: { start: number; end: number }[] = []
+  const add = (piece: string) => (text += piece.replace(STRAY_MARK, ''))
+  if (hideSensitive) {
+    // The space before a passage goes with it, so the words around it meet as they should.
+    add(marked.replace(new RegExp(`\\s*${SENSITIVE.source}`, 'g'), '').trim())
+  } else {
+    // A captured group: the hard sentences are at the odd positions.
+    marked.split(SENSITIVE).forEach((piece, index) => {
+      const start = text.length
+      add(piece)
+      if (index % 2) passages.push({ start, end: text.length })
+    })
+  }
+  const parts: PagePart[] = []
+  let start = 0
+  // The names are looked for in the whole page, so each is marked once, in a passage or out of it.
+  for (const { text: words, person } of splitNames(text, names)) {
+    const end = start + words.length
+    const cuts = passages.flatMap(passage => [passage.start, passage.end])
+    const edges = [start, ...cuts.filter(cut => cut > start && cut < end), end]
+    edges.slice(1).forEach((edge, index) => {
+      const from = edges[index]
+      const sensitive = passages.some(passage => from >= passage.start && edge <= passage.end)
+      parts.push({ text: text.slice(from, edge), person, sensitive })
+    })
+    start = end
+  }
+  return parts
+}
