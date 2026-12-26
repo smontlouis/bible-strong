@@ -163,11 +163,17 @@ export function buildCatalog(raw: RawCatalog, language: 0 | 1): KidsCatalog {
   }
 }
 
-/** Every word of the search is in the story, whatever the accents. */
-export const matchesSearch = (story: KidsStory, query: string) =>
-  searchable(query)
-    .split(/\s+/)
-    .every(word => story.haystack.includes(word))
+const wordsOf = (text: string) =>
+  text.split(/[\s'’‘"“”«»()[\].,:;!?/·–—-]+/).filter(word => word !== '')
+
+/**
+ * Every word of the search starts a word of the story, whatever the accents: « eve » is Eve, and
+ * not the middle of « rêve ».
+ */
+export const matchesSearch = (story: KidsStory, query: string) => {
+  const words = wordsOf(story.haystack)
+  return wordsOf(searchable(query)).every(asked => words.some(word => word.startsWith(asked)))
+}
 
 /** A page cut around the first word that names each person, so a reader can tap it. */
 export function splitNames(

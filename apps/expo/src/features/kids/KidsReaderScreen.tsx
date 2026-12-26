@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import Box, { AnimatedBox } from '~common/ui/Box'
+import Box from '~common/ui/Box'
 import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 
@@ -14,59 +14,37 @@ import type { KidsCatalog, KidsStory } from './kidsCatalog'
 import { coverPicture, KIDS_PATH, KIDS_READER_PATH, pagePicture } from './kidsConfig'
 import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
-import { useKidsSheet } from './KidsSheet'
 import KidsWaiting from './KidsWaiting'
-import { HEADER_BUTTON, useKidsHeader } from './useKidsHeader'
+import { PageToneContext, useKidsReading } from './kidsReading'
+import KidsStoryBar from './KidsStoryBar'
+import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import { useStoryBars } from './useStoryBars'
 import { KIDS } from './kidsTheme'
-import {
-  BigButton,
-  KidsPicture,
-  KidsText,
-  Neighbour,
-  People,
-  RoundButton,
-  StoryChips,
-  StoryHeading,
-  storyControls,
-} from './KidsUi'
+import { BigButton, KidsPicture, KidsText, StoryChips, StoryHeading } from './KidsUi'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
 
 type StoryText = NonNullable<ReturnType<typeof useKidsStoryText>['data']>
 
-const TEXT_MAX_WIDTH = 640
+const TEXT_MAX_WIDTH = 720
 
 /** A story page by page on a phone held upright: the picture, then its words. */
 const Pages = ({
   story,
   text,
   page,
-  controls,
   onTap,
   onPage,
-  onClose,
-  onPath,
-  before,
-  after,
-  onStory,
+  ...links
 }: {
   story: KidsStory
   text: StoryText
   page: number
-  controls: boolean
   onTap: () => void
   onPage: (page: number) => void
-  onClose: () => void
-  onPath: () => void
-  before?: KidsStory
-  after?: KidsStory
-  onStory: (story: KidsStory) => void
-}) => {
-  const { t } = useTranslation()
+} & StoryEndLinks) => {
   const insets = useSafeAreaInsets()
-  const header = useKidsHeader()
-  const sheet = useKidsSheet()
   const { isRead } = useKidsProgress()
+  const { scale, line, tone } = useKidsReading()
   // `start`: the page a new width opens on. It never follows the swipe: iOS would jump to it
   // under the finger, and stop between two pages.
   const [box, setBox] = useState({ width: 0, height: 0, start: page })
@@ -76,11 +54,16 @@ const Pages = ({
   useLayoutEffect(() => {
     if (width > 0) scroll.current?.scrollTo({ x: start * width, animated: false })
   }, [width, start])
-  const picture = Math.min(width, height * 0.6)
-  const neighbour = (Math.min(width - header.left - header.right, TEXT_MAX_WIDTH) - 44 - 16) / 2
+  const large = width > 600
+  const words = 'w-full px-[22px]'
+  const content = {
+    flexGrow: 1,
+    alignItems: 'center',
+    paddingBottom: insets.bottom + 40,
+  } as const
   return (
     <View
-      style={{ flex: 1, backgroundColor: KIDS.paper }}
+      style={{ flex: 1, backgroundColor: tone.paper }}
       onLayout={({ nativeEvent: { layout } }) =>
         setBox(before => ({
           width: layout.width,
@@ -104,7 +87,7 @@ const Pages = ({
             if (next !== page) onPage(next)
           }}
         >
-          {text.pages.map((words, index) => (
+          {text.pages.map((pageText, index) => (
             <ScrollView
               key={index}
               style={{ width, height }}
@@ -112,11 +95,7 @@ const Pages = ({
               contentInsetAdjustmentBehavior="never"
               contentContainerStyle={{ flexGrow: 1 }}
             >
-              <Pressable
-                accessible={false}
-                onPress={onTap}
-                style={{ flexGrow: 1, alignItems: 'center', paddingBottom: insets.bottom + 40 }}
-              >
+              <Pressable accessible={false} onPress={onTap} style={content}>
                 <KidsPicture
                   uri={pagePicture(story.id, index + 1)}
                   // The picture tapped holds the first page's place until its own has come.
@@ -126,23 +105,16 @@ const Pages = ({
                       : undefined
                   }
                   priority={Math.abs(index - page) < 2 ? 'high' : 'low'}
-                  style={{ width, height: picture }}
+                  style={{ width, height: Math.min(width, height * 0.6) }}
                 />
-                <Box
-                  className="pt-[20px] w-full"
-                  style={{
-                    maxWidth: TEXT_MAX_WIDTH,
-                    paddingLeft: 22 + header.left,
-                    paddingRight: 22 + header.right,
-                  }}
-                >
-                  {index === 0 && <StoryHeading story={story} size={28} />}
-                  <KidsPageText text={words} names={text.names} size={width > 600 ? 22 : 19} />
-                  {index === 0 && width < 600 && (
-                    <KidsText size={14} color={KIDS.soft} className="mt-[22px]">
-                      {t('kids.turnPhone')}
-                    </KidsText>
-                  )}
+                <Box className={`pt-[20px] ${words}`} style={{ maxWidth: TEXT_MAX_WIDTH }}>
+                  {index === 0 && <StoryHeading story={story} size={large ? 36 : 30} />}
+                  <KidsPageText
+                    text={pageText}
+                    names={text.names}
+                    size={(large ? 28 : 23) * scale}
+                    line={line}
+                  />
                 </Box>
               </Pressable>
             </ScrollView>
@@ -153,84 +125,27 @@ const Pages = ({
             contentInsetAdjustmentBehavior="never"
             contentContainerStyle={{ flexGrow: 1 }}
           >
-            <Pressable
-              accessible={false}
-              onPress={onTap}
-              style={{
-                flexGrow: 1,
-                alignItems: 'center',
-                paddingTop: header.bottom + 18,
-                paddingLeft: header.left,
-                paddingRight: header.right,
-                paddingBottom: insets.bottom + 40,
-              }}
-            >
-              <Box className="px-[22px] w-full" style={{ maxWidth: TEXT_MAX_WIDTH }}>
-                <KidsText face="heavy" size={31} className="mb-[8px]">
-                  {t('kids.talkAbout')}
-                </KidsText>
-                <KidsText size={19} line={1.55}>
-                  {text.question}
-                </KidsText>
-                {story.people.length > 0 && (
-                  <>
-                    <KidsText face="heavy" size={20} className="mt-[26px] mb-[14px]">
-                      {t('kids.whoDidYouMeet')}
-                    </KidsText>
-                    <People
-                      people={story.people}
-                      onPress={person => sheet.open({ type: 'person', person })}
-                    />
-                  </>
-                )}
-                <BigButton
-                  label={t('kids.backToPath')}
-                  onPress={onPath}
-                  className="mt-[28px] mb-[32px]"
+            <Pressable accessible={false} onPress={onTap} style={content}>
+              <KidsPicture
+                uri={coverPicture(story.id)}
+                style={{ width, height: Math.min(width, height * 0.5) }}
+              />
+              <Box
+                className={`gap-[30px] ${words}`}
+                style={{ marginTop: -64, maxWidth: TEXT_MAX_WIDTH }}
+              >
+                <TalkCard
+                  story={story}
+                  question={text.question}
+                  read={isRead(story)}
+                  size={(large ? 32 : 26) * Math.min(1.3, scale)}
                 />
-                <Box className="flex-row justify-between">
-                  <Neighbour
-                    story={before}
-                    read={!!before && isRead(before)}
-                    size={neighbour}
-                    onPress={onStory}
-                  />
-                  <Neighbour
-                    after
-                    story={after}
-                    read={!!after && isRead(after)}
-                    size={neighbour}
-                    onPress={onStory}
-                  />
-                </Box>
+                <StoryEndLinksView story={story} {...links} />
               </Box>
             </Pressable>
           </ScrollView>
         </ScrollView>
       )}
-      <AnimatedBox
-        pointerEvents={controls ? 'box-none' : 'none'}
-        style={[header.style, storyControls(controls)]}
-      >
-        <RoundButton icon="close" size={HEADER_BUTTON} label={t('kids.close')} onPress={onClose} />
-        <Box
-          accessible
-          accessibilityLabel={t('kids.pageOf', {
-            page: Math.min(page + 1, story.pages),
-            total: story.pages,
-          })}
-          className="flex-1 flex-row gap-[4px] ml-[12px] px-[10px] py-[8px] rounded-[12px]"
-          style={{ backgroundColor: 'rgba(44, 32, 22, 0.6)' }}
-        >
-          {text.pages.map((_, index) => (
-            <Box
-              key={index}
-              className="flex-1 h-[5px] rounded-[3px]"
-              style={{ backgroundColor: index <= page ? KIDS.white : 'rgba(255, 255, 255, 0.4)' }}
-            />
-          ))}
-        </Box>
-      </AnimatedBox>
     </View>
   )
 }
@@ -301,6 +216,7 @@ const Reader = ({
   const router = useRouter()
   const window = useWindowDimensions()
   const { markRead } = useKidsProgress()
+  const { tone } = useKidsReading()
   const [page, setPage] = useState(0)
   const [box, setBox] = useState({ width: 0, height: 0 })
 
@@ -319,48 +235,44 @@ const Reader = ({
   // The same page goes on with the other story, and still closes into the picture it came from.
   const toStory = (other: KidsStory) => router.setParams({ from: opened, id: other.id })
 
-  if (!book)
-    return (
-      <Pages
-        story={story}
-        text={text}
-        page={page}
-        controls={controls}
-        onTap={toggle}
-        onPage={goToPage}
-        onClose={close}
-        onPath={toPath}
-        before={before}
-        after={after}
-        onStory={toStory}
-      />
-    )
+  const shared = {
+    story,
+    page,
+    onPage: goToPage,
+    onTap: toggle,
+    before,
+    after,
+    onStory: toStory,
+    onPath: toPath,
+  }
+
   return (
-    <View
-      style={{ flex: 1, backgroundColor: '#7a4a2a', overflow: 'hidden' }}
-      onLayout={({ nativeEvent: { layout } }) =>
-        setBox({ width: layout.width, height: layout.height })
-      }
-    >
-      {box.width > box.height && (
-        <KidsBook
-          key={`${box.width}x${box.height}`}
-          story={story}
-          pages={text.pages}
-          names={text.names}
-          question={text.question}
-          width={box.width}
-          height={box.height}
-          page={Math.min(page, story.pages)}
-          controls={controls}
-          onTap={toggle}
-          onPage={goToPage}
-          onClose={close}
-          onPath={toPath}
-          onNext={after && (() => toStory(after))}
-        />
-      )}
-    </View>
+    <PageToneContext value={tone}>
+      <View
+        style={{ flex: 1, backgroundColor: tone.paper, overflow: 'hidden' }}
+        onLayout={({ nativeEvent: { layout } }) =>
+          setBox({ width: layout.width, height: layout.height })
+        }
+      >
+        {!book ? (
+          <Pages {...shared} text={text} />
+        ) : (
+          box.width > box.height && (
+            <KidsBook
+              {...shared}
+              key={`${box.width}x${box.height}`}
+              page={Math.min(page, story.pages)}
+              pages={text.pages}
+              names={text.names}
+              question={text.question}
+              width={box.width}
+              height={box.height}
+            />
+          )
+        )}
+        <KidsStoryBar shown={controls} page={page} pages={story.pages} onClose={close} />
+      </View>
+    </PageToneContext>
   )
 }
 

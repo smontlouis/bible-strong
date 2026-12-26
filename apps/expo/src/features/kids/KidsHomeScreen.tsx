@@ -134,7 +134,11 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
               boxShadow: '0px 4px 16px rgba(58, 35, 11, 0.27)',
             }}
           >
-            <Transition.Boundary id={storyBoundary(next)} style={{ borderRadius: 18 }}>
+            <Transition.Boundary
+              key={next.id}
+              id={storyBoundary(next)}
+              style={{ borderRadius: 18 }}
+            >
               <KidsPicture
                 uri={coverPicture(next.id)}
                 style={{ width: 46, height: 46, borderRadius: 18 }}

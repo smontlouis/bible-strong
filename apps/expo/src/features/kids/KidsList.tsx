@@ -95,6 +95,8 @@ const KidsList = ({
             className="px-[20px] pt-[28px] pb-[6px]"
           >
             <Transition.Boundary
+              // The list hands its rows over: a view of its own keeps no size from another.
+              key={item.series.key}
               id={seriesBoundary(item.series)}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16 }}
             >

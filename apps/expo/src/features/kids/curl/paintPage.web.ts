@@ -57,14 +57,24 @@ const horizontalGradient = (context: CanvasRenderingContext2D, image: string, bo
   return gradient
 }
 
-const drawCovering = (context: CanvasRenderingContext2D, image: HTMLImageElement, box: Box) => {
+/** `place`: where the browser puts the picture in its frame, as in `50% 0%`. */
+const drawCovering = (
+  context: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  box: Box,
+  place: string
+) => {
+  const [across = 0.5, down = 0.5] = place
+    .split(' ')
+    .filter(part => part.endsWith('%'))
+    .map(part => parseFloat(part) / 100)
   const scale = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight)
   const width = box.width / scale
   const height = box.height / scale
   context.drawImage(
     image,
-    (image.naturalWidth - width) / 2,
-    (image.naturalHeight - height) / 2,
+    (image.naturalWidth - width) * across,
+    (image.naturalHeight - height) * down,
     width,
     height,
     box.left,
@@ -161,7 +171,7 @@ export const paintPage = async (page: HTMLElement, width: number) => {
     }
     if (element instanceof HTMLImageElement) {
       const image = images.get(element.src)
-      if (image) drawCovering(context, image, box)
+      if (image) drawCovering(context, image, box, style.objectPosition)
     }
     element.childNodes.forEach(child => {
       if (child instanceof Element) paint(child)

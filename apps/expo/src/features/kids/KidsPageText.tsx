@@ -1,6 +1,7 @@
 import { splitNames, type KidsPerson } from './kidsCatalog'
+import { use } from 'react'
+import { PageToneContext } from './kidsReading'
 import { useKidsSheet } from './KidsSheet'
-import { KIDS } from './kidsTheme'
 import { KidsText } from './KidsUi'
 
 /** A page's words; the first time it names someone, the name opens their card. */
@@ -8,14 +9,15 @@ const KidsPageText = ({
   text,
   names,
   size,
-  line = 1.55,
+  line,
 }: {
   text: string
   names: { person: KidsPerson; words: string[] }[]
   size: number
-  line?: number
+  line: number
 }) => {
   const sheet = useKidsSheet()
+  const { link } = use(PageToneContext)
   return (
     <KidsText size={size} line={line}>
       {splitNames(text, names).map((part, index) => {
@@ -27,7 +29,7 @@ const KidsPageText = ({
             face="bold"
             size={size}
             line={line}
-            color={KIDS.orange}
+            color={link}
             style={{ textDecorationLine: 'underline' }}
             onPress={() => sheet.open({ type: 'person', person })}
           >

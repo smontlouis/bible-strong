@@ -17,10 +17,12 @@ import { KIDS } from './kidsTheme'
 import { RoundButton } from './KidsUi'
 import PeriodsSheet from './sheets/PeriodsSheet'
 import PersonSheet from './sheets/PersonSheet'
+import ReadingSheet from './sheets/ReadingSheet'
 
 export type KidsSheetContent =
   | { type: 'person'; person: KidsPerson }
   | { type: 'periods'; onSelect: (index: number) => void }
+  | { type: 'reading' }
 
 type KidsSheetApi = {
   open: (content: KidsSheetContent) => void
@@ -118,6 +120,7 @@ const SheetPanel = ({
         >
           {content.type === 'person' && <PersonSheet person={content.person} wide={wide} />}
           {content.type === 'periods' && <PeriodsSheet onSelect={content.onSelect} />}
+          {content.type === 'reading' && <ReadingSheet />}
         </ScrollView>
         <GestureDetector gesture={drag}>
           <View

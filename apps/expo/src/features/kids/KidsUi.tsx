@@ -1,6 +1,6 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { Image, type ImageProps } from 'expo-image'
-import type { ReactNode } from 'react'
+import { use, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
 import Transition from 'react-native-screen-transitions'
@@ -11,6 +11,7 @@ import Text, { type TextProps } from '~common/ui/Text'
 
 import type { KidsPerson, KidsStory } from './kidsCatalog'
 import { coverPicture, portraitPicture } from './kidsConfig'
+import { PageToneContext } from './kidsReading'
 import { AGE_COLORS, cardShadow, KIDS, KIDS_FONTS } from './kidsTheme'
 import { previewOf } from './kidsPreviews'
 import { storyBoundary } from './kidsTransition'
@@ -18,6 +19,7 @@ import { storyBoundary } from './kidsTransition'
 const ICONS = {
   close: 'M6 6l12 12M18 6 6 18',
   back: 'M15 5l-7 7 7 7',
+  talk: 'M4 5.5h16v11h-8l-4.5 4v-4H4z',
   next: 'M9 5l7 7-7 7',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14m9 16-4-4',
   map: 'M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4v13m6-10v13',
@@ -25,6 +27,7 @@ const ICONS = {
   age: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9 10v.01M15 10v.01M8.5 14.5q3.5 3 7 0',
   time: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7.5V12l3 2',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  letters: 'M2.5 18.5 8 5.5l5.5 13M4.5 14h7M21.5 11.5v7M21.5 15a3 3.2 0 1 0-6 0 3 3.2 0 0 0 6 0',
   warning: 'M12 4 2.5 20h19L12 4m0 6v4m0 3v.01',
 } as const
 export type KidsIconName = keyof typeof ICONS
@@ -53,31 +56,34 @@ export const KidsIcon = ({
 
 type Face = keyof typeof KIDS_FONTS
 
-/** Text of the section: its own faces and ink, whatever the reader's theme. */
+/** Text of the section: its own faces, and the ink of the page it is on, not the app's theme. */
 export const KidsText = ({
   face = 'text',
   size = 16,
-  color = KIDS.ink,
+  color,
   line,
   style,
   ...props
-}: TextProps & { face?: Face; size?: number; color?: string; line?: number }) => (
-  <Text
-    maxFontSizeMultiplier={1.25}
-    {...props}
-    style={[
-      {
-        fontFamily: KIDS_FONTS[face],
-        fontSize: size,
-        lineHeight: Math.round(
-          size * (line ?? (face === 'title' || face === 'heavy' ? 1.16 : 1.4))
-        ),
-        color,
-      },
-      style as StyleProp<TextStyle>,
-    ]}
-  />
-)
+}: TextProps & { face?: Face; size?: number; color?: string; line?: number }) => {
+  const tone = use(PageToneContext)
+  return (
+    <Text
+      maxFontSizeMultiplier={1.25}
+      {...props}
+      style={[
+        {
+          fontFamily: KIDS_FONTS[face],
+          fontSize: size,
+          lineHeight: Math.round(
+            size * (line ?? (face === 'title' || face === 'heavy' ? 1.16 : 1.4))
+          ),
+          color: color === KIDS.soft ? tone.soft : (color ?? tone.ink),
+        },
+        style as StyleProp<TextStyle>,
+      ]}
+    />
+  )
+}
 
 export const RoundButton = ({
   icon,
@@ -114,14 +120,6 @@ export const RoundButton = ({
     <KidsIcon name={icon} size={Math.min(22, size / 2 + 1)} />
   </Pressable>
 )
-
-/** What shows over a story at a tap on it, and leaves it alone the rest of the time. */
-export const storyControls = (shown: boolean) =>
-  ({
-    opacity: shown ? 1 : 0,
-    transitionProperty: 'opacity',
-    transitionDuration: 200,
-  }) as const
 
 export const BigButton = ({
   label,
@@ -278,16 +276,13 @@ export const EpisodeBadge = ({
   </Box>
 )
 
-const ReadTick = ({ left = false }: { left?: boolean }) => {
+const ReadTick = () => {
   const { t } = useTranslation()
   return (
     <Box
       accessibilityLabel={t('kids.alreadyRead')}
       className="absolute -bottom-[6px] w-[34px] h-[34px] rounded-full items-center justify-center"
-      style={[
-        { backgroundColor: KIDS.gold, borderWidth: 4, borderColor: KIDS.paper },
-        left ? { left: -6 } : { right: -6 },
-      ]}
+      style={{ right: -6, backgroundColor: KIDS.gold, borderWidth: 4, borderColor: KIDS.paper }}
     >
       <KidsIcon name="check" size={16} weight={4} color={KIDS.goldInk} />
     </Box>
@@ -306,6 +301,8 @@ export const KidsPicture = ({
     recyclingKey={uri}
     cachePolicy="memory-disk"
     contentFit="cover"
+    // Cut from below: a face is never lost.
+    contentPosition="top"
     transition={150}
     accessible={false}
     placeholder={placeholder ?? previewOf(uri)}
@@ -320,24 +317,18 @@ export const StoryPicture = ({
   story,
   read,
   size,
-  mirrored = false,
 }: {
   story: KidsStory
   read: boolean
   size: number
-  mirrored?: boolean
 }) => (
   <Box style={{ width: size, height: size }}>
     <KidsPicture
       uri={coverPicture(story.id)}
       style={{ width: size, height: size, borderRadius: 26 }}
     />
-    <EpisodeBadge
-      story={story}
-      read={read}
-      style={[{ top: -9 }, mirrored ? { right: -9 } : { left: -9 }]}
-    />
-    {read && <ReadTick left={mirrored} />}
+    <EpisodeBadge story={story} read={read} style={{ top: -9, left: -9 }} />
+    {read && <ReadTick />}
   </Box>
 )
 
@@ -408,7 +399,8 @@ export const StoryRow = ({
         opacity: pressed ? 0.75 : 1,
       })}
     >
-      <Transition.Boundary id={storyBoundary(story)} style={{ borderRadius: 26 }}>
+      {/* Lists hand their rows over: a view of its own keeps no size from another story. */}
+      <Transition.Boundary key={story.id} id={storyBoundary(story)} style={{ borderRadius: 26 }}>
         <StoryPicture story={story} read={read} size={112} />
       </Transition.Boundary>
       <Box className="flex-1">
@@ -454,10 +446,9 @@ export const NextStoryCard = ({
         transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >
-      <Transition.Boundary id={storyBoundary(story)} style={{ borderRadius: 30 }}>
+      <Transition.Boundary key={story.id} id={storyBoundary(story)} style={{ borderRadius: 30 }}>
         <KidsPicture
           uri={coverPicture(story.id)}
-          contentPosition={{ top: '46%', left: '50%' }}
           style={{
             width: '100%',
             height: Math.min(236, width * 0.6),
@@ -544,44 +535,3 @@ export const WoodenSign = ({
     </Box>
   </Box>
 )
-
-/** The story before or after, with its picture. */
-export const Neighbour = ({
-  story,
-  read,
-  size,
-  after = false,
-  onPress,
-}: {
-  story: KidsStory | undefined
-  read: boolean
-  size: number
-  after?: boolean
-  onPress: (story: KidsStory) => void
-}) => {
-  const { t } = useTranslation()
-  if (!story) return <Box style={{ width: size }} />
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => onPress(story)}
-      style={({ pressed }) => ({
-        width: size,
-        alignItems: after ? 'flex-end' : 'flex-start',
-        opacity: pressed ? 0.8 : 1,
-      })}
-    >
-      <Box className="flex-row items-center gap-[4px] mb-[18px]">
-        {!after && <KidsIcon name="back" size={18} weight={3} color={KIDS.soft} />}
-        <KidsText face="title" color={KIDS.soft}>
-          {after ? t('kids.next') : t('kids.previous')}
-        </KidsText>
-        {after && <KidsIcon name="next" size={18} weight={3} color={KIDS.soft} />}
-      </Box>
-      <StoryPicture story={story} read={read} size={size} mirrored={after} />
-      <KidsText face="title" size={18} className={after ? 'mt-[12px] text-right' : 'mt-[12px]'}>
-        {story.title}
-      </KidsText>
-    </Pressable>
-  )
-}

@@ -1,35 +1,41 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
-import { useEffect, useRef, useState } from 'react'
+import { LinearGradient } from 'expo-linear-gradient'
+import { use, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PixelRatio, Platform, Pressable, StyleSheet, View } from 'react-native'
+import {
+  PixelRatio,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  type GestureResponderEvent,
+} from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { useReducedMotion } from 'react-native-reanimated'
-import { LinearGradient } from 'expo-linear-gradient'
 
-import { AnimatedBox } from '~common/ui/Box'
-import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
 import { CurlBook } from '~features/bible/pageCurl/curlBook'
+import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
 
 import CurlSurface, { canCurl, type PageCapture } from './curl/CurlSurface'
 import type { CurlSurfaceHandle } from './curl/types'
 import type { KidsPerson, KidsStory } from './kidsCatalog'
 import { coverPicture, pagePicture } from './kidsConfig'
 import KidsPageText from './KidsPageText'
-import { useKidsSheet } from './KidsSheet'
+import { useKidsProgress } from './kidsProgress'
+import { PageToneContext, useKidsReading } from './kidsReading'
+import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import { KIDS } from './kidsTheme'
-import {
-  BigButton,
-  KidsPicture,
-  KidsText,
-  People,
-  RoundButton,
-  StoryHeading,
-  storyControls,
-} from './KidsUi'
-import { useKidsHeader } from './useKidsHeader'
+import { KidsPicture, KidsText, StoryHeading } from './KidsUi'
+import { useBareInsets } from './useKidsHeader'
 
-/** The colour of the paper (KIDS.paper), as the curl takes it. */
-const PAPER = [1, 250 / 255, 240 / 255, 1] as const
+/** A colour of kidsTheme, `#rrggbb`, as the curl takes it. */
+const rgba = (hex: string) =>
+  [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255).concat(1) as [
+    number,
+    number,
+    number,
+    number,
+  ]
 
 type Names = { person: KidsPerson; words: string[] }[]
 
@@ -44,7 +50,7 @@ type Pages = {
 const Binding = ({ side }: { side: 'left' | 'right' }) => (
   <LinearGradient
     pointerEvents="none"
-    colors={['rgba(42, 22, 5, 0.36)', 'rgba(42, 22, 5, 0.09)', 'rgba(42, 22, 5, 0)']}
+    colors={['rgba(42, 22, 5, 0.32)', 'rgba(42, 22, 5, 0.08)', 'rgba(42, 22, 5, 0)']}
     locations={[0, 0.45, 1]}
     start={{ x: side === 'left' ? 1 : 0, y: 0 }}
     end={{ x: side === 'left' ? 0 : 1, y: 0 }}
@@ -52,116 +58,121 @@ const Binding = ({ side }: { side: 'left' | 'right' }) => (
       position: 'absolute',
       top: 0,
       bottom: 0,
-      width: '16%',
+      width: '11%',
       ...(side === 'left' ? { right: 0 } : { left: 0 }),
     }}
   />
 )
 
-/** The left page of an opening: a picture, and at the end the question to talk about. */
+type Tap = { label: string; onPress: (event: GestureResponderEvent) => void }
+
+/** The left page of an opening: a picture, and at the end the question laid over it. */
 const LeftFace = ({
   opening,
   story,
   pages,
   question,
-  scale,
+  large,
   onShown,
-  onNext,
-}: Pages & {
-  opening: number
-  scale: number
-  onShown: () => void
-  onNext?: () => void
-}) => {
-  const { t } = useTranslation()
+  tap,
+}: Pages & { opening: number; large: boolean; onShown: () => void; tap: Tap }) => {
+  const { isRead } = useKidsProgress()
+  const { scale } = useKidsReading()
+  const over = opening >= pages.length
   return (
-    <View style={{ flex: 1, backgroundColor: KIDS.paper }}>
-      {opening < pages.length ? (
-        <KidsPicture
-          uri={pagePicture(story.id, opening + 1)}
-          placeholder={opening + 1 === story.cover ? { uri: coverPicture(story.id) } : undefined}
-          transition={0}
-          // A mouse takes the page, not the picture on it.
-          draggable={false}
-          onLoad={onShown}
-          style={{ flex: 1 }}
-        />
-      ) : (
-        <View
-          className="flex-1 justify-center gap-[10px]"
-          style={{ paddingLeft: 28, paddingRight: 38 }}
-        >
-          <KidsText face="heavy" size={25 * scale}>
-            {t('kids.talkAbout')}
-          </KidsText>
-          <KidsText size={18 * scale} line={1.5}>
-            {question}
-          </KidsText>
-          {onNext && (
-            <BigButton light label={t('kids.nextStory')} onPress={onNext} className="mt-[10px]" />
-          )}
+    // No button role: a page holds buttons of its own, and one cannot hold another.
+    <Pressable accessibilityLabel={tap.label} onPress={tap.onPress} style={{ flex: 1 }}>
+      <KidsPicture
+        uri={over ? coverPicture(story.id) : pagePicture(story.id, opening + 1)}
+        placeholder={opening + 1 === story.cover ? { uri: coverPicture(story.id) } : undefined}
+        transition={0}
+        // A mouse takes the page, not the picture on it.
+        draggable={false}
+        onLoad={onShown}
+        style={{ flex: 1 }}
+      />
+      {over && (
+        <View className="absolute left-[22px] right-[30px] bottom-[26px]">
+          <TalkCard
+            story={story}
+            question={question}
+            read={isRead(story)}
+            size={(large ? 30 : 21) * Math.min(1.2, scale)}
+          />
         </View>
       )}
       <Binding side="left" />
-    </View>
+    </Pressable>
   )
 }
 
-/** The right page: the words, and at the end the people met. */
+/** The right page: the words, which scroll when they are many, and at the end where to go on. */
 const RightFace = ({
   opening,
+  shown,
   story,
   pages,
   names,
-  scale,
-  onPath,
-}: Pages & { opening: number; scale: number; onPath: () => void }) => {
+  large,
+  clear,
+  tap,
+  links,
+}: Pages & {
+  opening: number
+  shown: boolean
+  large: boolean
+  /** What a notch hides of the page, on its right. */
+  clear: number
+  tap: Tap
+  links: StoryEndLinks
+}) => {
   const { t } = useTranslation()
-  const sheet = useKidsSheet()
+  const { scale, line } = useKidsReading()
+  const { paper } = use(PageToneContext)
+  const scroll = useRef<ScrollView>(null)
   const words = pages[opening]
-  // The first page also carries the story's name.
-  const length = (words?.length ?? 0) + (opening === 0 ? 110 : 0)
-  const size = length > 330 ? 15.5 : length > 260 ? 17 : 19
+  // A page left half read opens on its first words the next time.
+  useEffect(() => {
+    if (!shown) scroll.current?.scrollTo({ y: 0, animated: false })
+  }, [shown])
   return (
-    <View
-      className="flex-1 justify-center"
-      style={{
-        backgroundColor: KIDS.paper,
-        paddingTop: 18,
-        paddingBottom: 28,
-        paddingLeft: 38,
-        paddingRight: 26,
-      }}
-    >
-      {words ? (
-        <>
-          {opening === 0 && <StoryHeading story={story} size={22 * scale} />}
-          <KidsPageText text={words} names={names} size={size * scale} line={1.5} />
-          <KidsText
-            size={14}
-            color={KIDS.soft}
-            style={{ position: 'absolute', bottom: 9, right: 24 }}
-          >
-            {t('kids.pageOf', { page: opening + 1, total: pages.length })}
-          </KidsText>
-        </>
-      ) : (
-        <>
-          {story.people.length > 0 && (
+    <View style={{ flex: 1, backgroundColor: paper }}>
+      <ScrollView
+        ref={scroll}
+        style={{ flex: 1 }}
+        showsVerticalScrollIndicator={false}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{ flexGrow: 1 }}
+      >
+        <Pressable
+          accessibilityLabel={tap.label}
+          onPress={tap.onPress}
+          style={{
+            flexGrow: 1,
+            justifyContent: 'center',
+            paddingVertical: large ? 44 : 30,
+            paddingLeft: large ? 46 : 34,
+            paddingRight: Math.max(large ? 40 : 26, clear + 4),
+          }}
+        >
+          {words ? (
             <>
-              <KidsText face="heavy" size={24 * scale} className="mb-[12px]">
-                {t('kids.whoDidYouMeet')}
-              </KidsText>
-              <People
-                people={story.people.slice(0, 6)}
-                size={56 * scale}
-                onPress={person => sheet.open({ type: 'person', person })}
+              {opening === 0 && <StoryHeading story={story} size={large ? 34 : 25} />}
+              <KidsPageText
+                text={words}
+                names={names}
+                size={(large ? 27 : 21) * scale}
+                line={line}
               />
+              <KidsText size={14} color={KIDS.soft} className="text-right mt-[14px]">
+                {t('kids.pageOf', { page: opening + 1, total: pages.length })}
+              </KidsText>
             </>
+          ) : (
+            <StoryEndLinksView story={story} swipes={false} {...links} />
           )}
-          <BigButton label={t('kids.backToPath')} onPress={onPath} className="mt-[16px]" />
-        </>
-      )}
+        </Pressable>
+      </ScrollView>
       <Binding side="right" />
     </View>
   )
@@ -169,14 +180,12 @@ const RightFace = ({
 
 /** Seconds after a finger let go of a page during which the browser may still report a tap. */
 const TAP_AFTER_DRAG = 0.4
-/** The width the close button takes at the left of the book, its margins included. */
-const CLOSE_ROOM = 66
 /** The part of a page, from its outer edge, where a tap turns it. */
 const TURN_EDGE = 0.4
 /** A picture slower than this comes in once the page has turned. */
 const PICTURE_WAIT = 2500
 
-/** The story as a book lying open: a picture on the left, its words on the right. */
+/** The story as a book open over the whole screen: a picture on the left, its words on the right. */
 const KidsBook = ({
   story,
   pages,
@@ -185,44 +194,32 @@ const KidsBook = ({
   width,
   height,
   page,
-  controls,
   onTap,
   onPage,
-  onClose,
-  onPath,
-  onNext,
+  ...links
 }: Pages & {
   width: number
   height: number
   page: number
-  controls: boolean
   /** A tap that turns no page. */
   onTap: () => void
   onPage: (page: number) => void
-  onClose: () => void
-  onPath: () => void
-  onNext?: () => void
-}) => {
+} & StoryEndLinks) => {
   const { t } = useTranslation()
-  const { side: camera } = useKidsHeader()
+  const clear = useBareInsets()
+  const { tone } = useKidsReading()
   const screenReader = useScreenReaderEnabled() && Platform.OS !== 'web'
   const curls = !useReducedMotion() && canCurl()
   const [opening, setOpening] = useState(page)
   const last = pages.length
 
-  // The close button stands beside the book, never on its picture.
-  const margin = Math.max(CLOSE_ROOM, camera + 6)
-  const room = width - 2 * margin
-  const bookHeight = Math.round(Math.min(height - 34, room / 1.35))
-  const half = Math.round(Math.min(room, bookHeight * 2.05) / 2)
+  // The binding falls in the middle, on the fold of an iPhone Duo.
+  const half = Math.round(width / 2)
   const bookWidth = half * 2
-  const book = {
-    x: Math.round((width - bookWidth) / 2),
-    y: Math.round((height - bookHeight) / 2),
-    width: bookWidth,
-    height: bookHeight,
-  }
-  const scale = Math.min(1.7, Math.max(0.9, bookHeight / 356))
+  const bookHeight = height
+  const book = { x: 0, y: 0, width: bookWidth, height: bookHeight }
+  const large = height > 560
+  const paper = rgba(tone.paper)
 
   // The openings around the one shown lie under it, ready to be pictured.
   const views = useRef(new Map<number, View>())
@@ -238,7 +235,7 @@ const KidsBook = ({
     loaded.current.get(index)?.()
   }
   const waitForPicture = (index: number) =>
-    shown.current.has(index) || index >= last
+    shown.current.has(index)
       ? Promise.resolve()
       : new Promise<void>(resolve => {
           loaded.current.set(index, resolve)
@@ -259,9 +256,9 @@ const KidsBook = ({
     return true
   }
   // Read by the curl as it goes: always this render's.
-  const steps = useRef({ picture, move, onPage })
+  const steps = useRef({ picture, move, onPage, paper })
   useEffect(() => {
-    steps.current = { picture, move, onPage }
+    steps.current = { picture, move, onPage, paper }
   })
 
   useEffect(() => {
@@ -271,7 +268,7 @@ const KidsBook = ({
       captureTurned: () => steps.current.picture(),
       turnReader: async forward => (steps.current.move(forward) ? 'turned' : 'refused'),
       release: capture => surface.current?.release(capture),
-      paper: () => PAPER,
+      paper: () => steps.current.paper,
       draw: scene => {
         surface.current?.draw(scene)
         // The page has landed.
@@ -293,10 +290,9 @@ const KidsBook = ({
   // By its outer edge a page turns; anywhere else a tap calls the buttons, or sends them back.
   const tapPage = (x: number, forward: boolean) => {
     if (curl.current?.touchedWithin(TAP_AFTER_DRAG)) return
-    const inside = x >= book.x && x <= book.x + bookWidth
-    const fromEdge = forward ? book.x + bookWidth - x : x - book.x
-    // A keyboard and a screen reader press the page itself, wherever it is.
-    const turns = screenReader || !inside || fromEdge < half * TURN_EDGE
+    const fromEdge = forward ? bookWidth - x : x
+    // A keyboard presses the page itself, without a place.
+    const turns = screenReader || !x || fromEdge < half * TURN_EDGE
     if (turns && (forward ? opening < last : opening > 0)) turnPage(forward)
     else onTap()
   }
@@ -306,7 +302,9 @@ const KidsBook = ({
     .runOnJS(true)
     .enabled(curls)
     .maxPointers(1)
-    .minDistance(8)
+    // Up and down the words scroll.
+    .activeOffsetX([-10, 10])
+    .failOffsetY([-12, 12])
     .onBegin(event => {
       touched.current = [event.x, event.y]
     })
@@ -321,37 +319,13 @@ const KidsBook = ({
       else curl.current?.dragCancel()
     })
 
-  const common = { story, pages, names, question, scale }
+  const common = { story, pages, names, question, large }
   const side = { width: half, height: bookHeight, overflow: 'hidden' } as const
 
   return (
     <View style={{ width, height }}>
-      {/* The table the book lies on. */}
-      <Pressable accessible={false} onPress={onTap} style={StyleSheet.absoluteFill} />
-      <GestureDetector gesture={drag}>
-        <View
-          collapsable={false}
-          style={{
-            position: 'absolute',
-            left: book.x,
-            top: book.y,
-            width: bookWidth,
-            height: bookHeight,
-          }}
-        >
-          {/* The cover, and the edge of the paper under the open pages. */}
-          <View
-            className="absolute rounded-[12px]"
-            style={{ inset: -8, backgroundColor: '#4d2c17' }}
-          />
-          <View
-            className="absolute rounded-[7px]"
-            style={{ top: -2, bottom: -2, left: -5, right: -5, backgroundColor: '#e8d5b0' }}
-          />
-          <View
-            className="absolute rounded-[6px]"
-            style={{ top: -1, bottom: -1, left: -2, right: -2, backgroundColor: '#fff7e6' }}
-          />
+      <GestureDetector gesture={drag} touchAction="pan-y">
+        <View collapsable={false} style={{ width: bookWidth, height: bookHeight }}>
           {[opening - 1, opening, opening + 1].map(index =>
             index >= 0 && index <= last ? (
               <View
@@ -371,40 +345,36 @@ const KidsBook = ({
                   zIndex: index === opening ? 1 : 0,
                 }}
               >
-                {/* No button role: a page holds buttons of its own, and one cannot hold another. */}
-                <Pressable
-                  accessibilityLabel={t('kids.previousPage')}
-                  onPress={({ nativeEvent }) => tapPage(nativeEvent.pageX, false)}
-                  style={side}
-                >
+                <View style={side}>
                   <LeftFace
                     {...common}
                     opening={index}
                     onShown={() => pictureShown(index)}
-                    onNext={onNext}
+                    tap={{
+                      label: t('kids.previousPage'),
+                      onPress: ({ nativeEvent }) => tapPage(nativeEvent.pageX, false),
+                    }}
                   />
-                </Pressable>
-                <Pressable
-                  accessibilityLabel={t('kids.nextPage')}
-                  onPress={({ nativeEvent }) => tapPage(nativeEvent.pageX, true)}
-                  style={side}
-                >
-                  <RightFace {...common} opening={index} onPath={onPath} />
-                </Pressable>
+                </View>
+                <View style={side}>
+                  <RightFace
+                    {...common}
+                    opening={index}
+                    shown={index === opening}
+                    clear={clear.right}
+                    links={links}
+                    tap={{
+                      label: t('kids.nextPage'),
+                      onPress: ({ nativeEvent }) => tapPage(nativeEvent.pageX, true),
+                    }}
+                  />
+                </View>
               </View>
             ) : null
           )}
         </View>
       </GestureDetector>
-      {curls && <CurlSurface ref={surface} book={book} paper={PAPER} />}
-      {/* In the corner, above a camera on that side. */}
-      <AnimatedBox
-        pointerEvents={controls ? 'box-none' : 'none'}
-        className="absolute top-[10px] left-[11px]"
-        style={storyControls(controls)}
-      >
-        <RoundButton icon="close" label={t('kids.close')} onPress={onClose} />
-      </AnimatedBox>
+      {curls && <CurlSurface ref={surface} book={book} paper={paper} />}
     </View>
   )
 }

@@ -59,6 +59,16 @@ describe('the catalogue of the children’s stories', () => {
     ).toEqual(['noel-3'])
   })
 
+  it('finds a word by its first letters, never by its middle', () => {
+    const [eve, noah] = catalog.stories
+    const dream = { ...noah, haystack: 'le reve d’elie, la tour inachevee, genese 3:1' }
+    expect(matchesSearch(eve, 'Éve')).toBe(true)
+    expect(matchesSearch(dream, 'Éve')).toBe(false)
+    expect(matchesSearch(dream, 'éli ')).toBe(true)
+    expect(matchesSearch(dream, 'l’a tour 3:1')).toBe(false)
+    expect(matchesSearch(dream, 'tour 3:1')).toBe(true)
+  })
+
   it('marks the first mention of a name, never the middle of a word', () => {
     const [eve] = catalog.people
     const parts = splitNames('Le rêve d’Ève. Ève dort.', [{ person: eve, words: ['Ève', 'ève'] }])

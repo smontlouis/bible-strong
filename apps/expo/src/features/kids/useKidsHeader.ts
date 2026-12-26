@@ -18,8 +18,6 @@ type Room = {
   right: number
   rowLeft: number
   rowRight: number
-  /** The widest of the safe area's sides: what a book lying in the middle keeps free. */
-  side: number
 }
 
 // The room last seen in each window size with the status bar on screen.
@@ -45,19 +43,36 @@ const useRoom = (): Room => {
     right,
     rowLeft: row.paddingLeft,
     rowRight: row.paddingRight,
-    side: Math.max(insets.left, insets.right),
   }
-  const turned = rooms.get(`${height}x${width}`)
-  const room = seen
-    ? now
-    : (rooms.get(pose) ??
-      // Turned during a story to a side never seen with the status bar: its column follows.
-      (turned ? { ...now, side: Math.max(turned.side, turned.top) } : now))
+  const room = seen ? now : (rooms.get(pose) ?? now)
   useEffect(() => {
     if (seen) rooms.set(pose, now)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seen, pose, now.top, now.left, now.right, now.rowLeft, now.rowRight, now.side])
+  }, [seen, pose, now.top, now.left, now.right, now.rowLeft, now.rowRight])
   return room
+}
+
+// The least the sides of the safe area ever took in each window size: with no status bar.
+const bareSides = new Map<string, { left: number; right: number }>()
+
+/**
+ * What the screen itself hides on its sides: a notch, whether the status bar shows or not. A page
+ * under the status bar keeps only this free, and does not move when the bar comes back.
+ */
+export const useBareInsets = () => {
+  const { left, right } = useSafeAreaInsets()
+  const { width, height } = useWindowDimensions()
+  const pose = `${width}x${height}`
+  const known = bareSides.get(pose)
+  const least = {
+    left: Math.min(left, known?.left ?? left),
+    right: Math.min(right, known?.right ?? right),
+  }
+  useEffect(() => {
+    bareSides.set(pose, least)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pose, least.left, least.right])
+  return least
 }
 
 /**
@@ -66,7 +81,7 @@ const useRoom = (): Room => {
  * and of a camera on the side. The pictures run under it.
  */
 export function useKidsHeader() {
-  const { top, left, right, rowLeft, rowRight, side } = useRoom()
+  const { top, left, right, rowLeft, rowRight } = useRoom()
   return {
     top,
     /** Where the content of the page may start. */
@@ -74,7 +89,6 @@ export function useKidsHeader() {
     /** What the sides hide of the page: its words stay out of it. */
     left,
     right,
-    side,
     style: {
       position: 'absolute',
       left: 0,

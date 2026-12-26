@@ -107,7 +107,9 @@ const Tile = () => {
   const drawer = useAtomValue(compactWorkspaceDrawerAtom)
   const drawerClosed = usePathname() === '/' && drawer !== 'home'
   const clock = useKidsClock(!drawerClosed)
-  useFonts(fonts)
+  // Never measured in other letters: iOS keeps the first width, and cuts what comes after.
+  const [loaded, failed] = useFonts(fonts)
+  const lettered = loaded || !!failed
   // The small version of the path, 160 kB in all, so it is painted as soon as it opens.
   useEffect(() => {
     void Image.prefetch(
@@ -168,7 +170,7 @@ const Tile = () => {
           />
           {dove && <Dove atlas={dove} size={46 * z} width={width} clock={clock} />}
           <View className="items-center" style={{ paddingTop: 7 * z }}>
-            <Logo size={23 * z} />
+            {lettered && <Logo size={23 * z} />}
           </View>
           <View
             className="absolute flex-row items-center justify-between"
@@ -180,11 +182,14 @@ const Tile = () => {
                 backgroundColor: KIDS.paper,
                 paddingHorizontal: 13 * z,
                 paddingVertical: 6 * z,
+                opacity: lettered ? 1 : 0,
               }}
             >
-              <KidsText face="bold" size={14 * z} line={1.3}>
-                {t('kids.stories', { count })}
-              </KidsText>
+              {lettered && (
+                <KidsText face="bold" size={14 * z} line={1.3}>
+                  {t('kids.stories', { count })}
+                </KidsText>
+              )}
             </View>
             <View
               className="items-center justify-center rounded-full"
