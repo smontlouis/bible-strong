@@ -270,4 +270,135 @@ describe('the web storage over IndexedDB', () => {
     expect(local.values.get('bible-strong:root')).toBe('{}')
     expect(storage.getString('root')).toBe('{}')
   })
+
+  describe('when the page is left', () => {
+    const openPage = async (
+      durable: ReturnType<typeof fakeDurable>,
+      local: ReturnType<typeof fakeLocalStorage>,
+      channel?: ReturnType<typeof fakeChannels>
+    ) => {
+      const page = webStorageWith({
+        openDurable: async () => durable.store,
+        localStorage: () => local,
+        ...(channel && { channel }),
+      })
+      await page.prepareStorage()
+      return page
+    }
+    type Page = Awaited<ReturnType<typeof openPage>>
+
+    it('starts no write to IndexedDB, and the next page writes what was left', async () => {
+      const durable = fakeDurable({ root: 'old' })
+      const local = fakeLocalStorage()
+      const first = await openPage(durable, local)
+
+      first.suspend()
+      first.storage.set('root', 'new')
+      first.storage.set('tabs', '[1]')
+      await first.flushStorage()
+      expect(durable.applied).toEqual([])
+
+      const second = await openPage(durable, local)
+      expect(second.storage.getString('root')).toBe('new')
+      expect(second.storage.getString('tabs')).toBe('[1]')
+      expect(durable.values.get('root')).toBe('new')
+      expect(local.values.size).toBe(0)
+    })
+
+    it('leaves the later write of another open page alone', async () => {
+      const durable = fakeDurable()
+      const local = fakeLocalStorage()
+      const first = await openPage(durable, local)
+      const second = await openPage(durable, local)
+
+      first.storage.set('root', 'first')
+      first.storage.set('tabs', '[1]')
+      first.suspend()
+      second.storage.set('root', 'second')
+      await second.flushStorage()
+
+      const third = await openPage(durable, local)
+      expect(third.storage.getString('root')).toBe('second')
+      expect(third.storage.getString('tabs')).toBe('[1]')
+    })
+
+    it('does not erase what another page wrote after a clear it parked', async () => {
+      const durable = fakeDurable({ root: 'old', tabs: '[1]' })
+      const local = fakeLocalStorage()
+      const first = await openPage(durable, local)
+      const second = await openPage(durable, local)
+
+      first.suspend()
+      first.storage.clearAll()
+      second.storage.set('root', 'new')
+      await second.flushStorage()
+
+      const third = await openPage(durable, local)
+      expect(third.storage.getString('root')).toBe('new')
+      expect(third.storage.getString('tabs')).toBeUndefined()
+      expect(Object.fromEntries(durable.values)).toEqual({ root: 'new' })
+    })
+
+    it.each([
+      ['a write', (page: Page) => page.storage.set('root', 'first')],
+      ['a clear', (page: Page) => page.storage.clearAll()],
+    ])('does not bring back %s under way that another page has overtaken', async (_, act) => {
+      const durable = fakeDurable({ root: 'old' })
+      const local = fakeLocalStorage()
+      const channel = fakeChannels()
+      const apply = durable.store.apply
+      let release = () => {}
+      const slow: DurableStore = {
+        ...durable.store,
+        apply: async ops => {
+          await apply(ops)
+          await new Promise<void>(resolve => (release = resolve))
+        },
+      }
+      const first = await openPage({ ...durable, store: slow }, local, channel)
+      const second = await openPage(durable, local, channel)
+
+      act(first)
+      await Promise.resolve()
+      second.storage.set('root', 'second')
+      await second.flushStorage()
+      first.suspend()
+      release()
+
+      const third = await openPage(durable, local)
+      expect(third.storage.getString('root')).toBe('second')
+    })
+
+    it('writes again once it comes back, unless another page took over', async () => {
+      const durable = fakeDurable()
+      const local = fakeLocalStorage()
+      const page = await openPage(durable, local)
+
+      page.suspend()
+      page.storage.set('root', '1')
+      expect(page.resume()).toBe(true)
+      await page.flushStorage()
+      expect(durable.values.get('root')).toBe('1')
+      expect(local.values.size).toBe(0)
+
+      page.suspend()
+      await openPage(durable, local)
+      expect(page.resume()).toBe(false)
+    })
+
+    it('writes to IndexedDB all the same where localStorage has no room', async () => {
+      const durable = fakeDurable()
+      const local = fakeLocalStorage()
+      const page = await openPage(durable, local)
+      local.setItem = () => {
+        throw new Error('quota')
+      }
+
+      page.storage.set('root', 'large')
+      page.suspend()
+      await page.flushStorage()
+
+      expect(durable.values.get('root')).toBe('large')
+    })
+  })
 })
