@@ -1,4 +1,5 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
+import { LinearGradient } from 'expo-linear-gradient'
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
@@ -16,7 +17,7 @@ import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
 import KidsWaiting from './KidsWaiting'
 import KidsWarning from './KidsWarning'
-import { PageToneContext, useKidsReading } from './kidsReading'
+import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
 import KidsStoryBar from './KidsStoryBar'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import { useStoryBars } from './useStoryBars'
@@ -26,16 +27,6 @@ import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
 type StoryText = NonNullable<ReturnType<typeof useKidsStoryText>['data']>
 
 const TEXT_MAX_WIDTH = 720
-
-/** How much the page's paper, rounded, lies over the foot of the picture. */
-const SHEET = 26
-
-/**
- * The picture stays while the words scroll under it. It is square: a tall phone shows nearly all
- * of it, a wide one cuts its foot.
- */
-const pictureHeight = (width: number, height: number) =>
-  Math.round(Math.min(height * 0.58, Math.max(height * 0.52, width))) + SHEET
 
 /** A story page by page on a phone held upright: the picture, and its words scrolling under it. */
 const Pages = ({
@@ -112,14 +103,7 @@ const Pages = ({
                   style={{ width, height: pictureHeight(width, height) }}
                 />
               </Pressable>
-              <View
-                className="flex-1 overflow-hidden"
-                style={{
-                  marginTop: -SHEET,
-                  borderTopLeftRadius: SHEET,
-                  borderTopRightRadius: SHEET,
-                }}
-              >
+              <View className="flex-1">
                 <KidsPageScroll
                   shown={index === page}
                   onPress={onTap}
@@ -135,6 +119,11 @@ const Pages = ({
                     />
                   </Box>
                 </KidsPageScroll>
+                <LinearGradient
+                  pointerEvents="none"
+                  colors={tone.shade}
+                  style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 14 }}
+                />
               </View>
             </View>
           ))}

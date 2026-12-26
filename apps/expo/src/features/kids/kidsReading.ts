@@ -12,6 +12,8 @@ export type PageTone = {
   /** A card lying on the page, and its edge. */
   card: string
   line: string
+  /** What the picture throws on the words that scroll under it, and the same fully faded. */
+  shade: readonly [string, string]
 }
 
 export const PAGE_TONES = {
@@ -22,6 +24,7 @@ export const PAGE_TONES = {
     link: KIDS.orange,
     card: KIDS.white,
     line: KIDS.line,
+    shade: ['rgba(42, 26, 10, 0.26)', 'rgba(42, 26, 10, 0)'],
   },
   white: {
     paper: KIDS.white,
@@ -30,6 +33,7 @@ export const PAGE_TONES = {
     link: KIDS.orange,
     card: KIDS.paper,
     line: KIDS.line,
+    shade: ['rgba(42, 26, 10, 0.26)', 'rgba(42, 26, 10, 0)'],
   },
   night: {
     paper: '#1f1811',
@@ -38,6 +42,7 @@ export const PAGE_TONES = {
     link: '#ff9d66',
     card: '#33281d',
     line: '#120d08',
+    shade: ['rgba(0, 0, 0, 0.6)', 'rgba(0, 0, 0, 0)'],
   },
 } as const satisfies Record<string, PageTone>
 export type PageToneName = keyof typeof PAGE_TONES
@@ -51,6 +56,13 @@ export const TEXT_SCALES = [0.85, 1, 1.2, 1.4, 1.65]
 export const LINE_HEIGHTS = { tight: 1.35, normal: 1.55, airy: 1.85 } as const
 export type LineHeightName = keyof typeof LINE_HEIGHTS
 export const LINE_HEIGHT_NAMES = ['tight', 'normal', 'airy'] as const satisfies LineHeightName[]
+
+/**
+ * The picture stays while the words scroll under it. It is square: a tall phone shows nearly all
+ * of it, a wide one cuts its foot.
+ */
+export const pictureHeight = (width: number, height: number) =>
+  Math.round(Math.min(height * 0.58, Math.max(height * 0.52, width)))
 
 type ReadingSettings = {
   size: number

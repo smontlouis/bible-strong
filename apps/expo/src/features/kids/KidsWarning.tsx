@@ -7,7 +7,7 @@ import Box from '~common/ui/Box'
 
 import type { KidsStory } from './kidsCatalog'
 import { coverPicture } from './kidsConfig'
-import { PageToneContext, useKidsReading } from './kidsReading'
+import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
 import { PillButton, PinnedCard } from './KidsStoryEnd'
 import { KIDS } from './kidsTheme'
 import { BigButton, KidsPicture, KidsText, StoryChips } from './KidsUi'
@@ -31,9 +31,11 @@ const KidsWarning = ({
   const { tone } = useKidsReading()
   const beside = width > height
   const size = Math.min(width, height) > 600 ? 34 : 27
+  // The size it opened at, so it does not move when this page comes.
   const picture = beside
     ? { width: width / 2, height }
-    : { width, height: Math.round(Math.min(width, height * 0.5)) }
+    : { width, height: pictureHeight(width, height) }
+  const cardTop = Math.round(Math.min(width, height * 0.5)) - 72
   return (
     <PageToneContext value={tone}>
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: tone.paper }}>
@@ -53,7 +55,7 @@ const KidsWarning = ({
           {!beside && <KidsPicture uri={coverPicture(story.id)} transition={0} style={picture} />}
           <Box
             className="w-full px-[22px] gap-[24px]"
-            style={{ maxWidth: 560, marginTop: beside ? 0 : -72 }}
+            style={{ maxWidth: 560, marginTop: beside ? 0 : cardTop - picture.height }}
           >
             <PinnedCard
               icon="warning"
