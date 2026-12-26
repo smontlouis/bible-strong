@@ -86,6 +86,13 @@ describe('the path', () => {
     expect(first.lanterns[1].y).toBeLessThan(layout.signs[1].y)
   })
 
+  it('hangs its clouds between the medallions, so none hides a name for long', () => {
+    expect(layout.clouds.length).toBeGreaterThan(0)
+    for (const cloud of layout.clouds) {
+      for (const stop of layout.stops) expect(Math.abs(cloud - stop.y)).toBeGreaterThan(100)
+    }
+  })
+
   it('walks at an even pace from one medallion to the next', () => {
     const { xs, ys, length } = walkTable(layout.segments[1], 16)
     const steps = xs

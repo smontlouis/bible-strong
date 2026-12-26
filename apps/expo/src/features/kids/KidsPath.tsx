@@ -516,7 +516,12 @@ const Cloud = ({
     <Animated.View
       pointerEvents="none"
       style={[
-        { position: 'absolute', left: width * (index % 2 ? -0.14 : 0.62), top: y, width: size },
+        {
+          position: 'absolute',
+          left: width * (index % 2 ? -0.14 : 0.62),
+          top: y - size / 2,
+          width: size,
+        },
         style,
       ]}
     >
@@ -738,12 +743,12 @@ const KidsPath = ({
             </KidsText>
           </Box>
           {/* Last, over the path, its medallions and its signs: taps go through them. */}
-          {Array.from({ length: Math.ceil((layout.height - width * 0.72 - 300) / 760) }, (_, i) =>
-            near(width * 0.72 + i * 760, width * 0.72 + i * 760 + width * 0.5) ? (
+          {layout.clouds.map((y, index) =>
+            near(y - width * 0.3, y + width * 0.3) ? (
               <Cloud
-                key={i}
-                index={i}
-                y={width * 0.72 + i * 760}
+                key={index}
+                index={index}
+                y={y}
                 width={width}
                 scrollY={scrollY}
                 viewport={viewport}

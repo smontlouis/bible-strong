@@ -9,6 +9,8 @@ export const PATH_UNIT = 390
 export const SLICE_COUNT = 18
 const SLICE_HEIGHT = 780
 const HERO = 1.3
+/** How far down the opening picture its cloud hangs. */
+const CLOUD_IN_HERO = 0.76
 
 export type PathPoint = { x: number; y: number }
 export type PathStop = PathPoint & {
@@ -44,6 +46,8 @@ export type KidsPathLayout = {
   segments: PathSegment[]
   things: PathThing[]
   slices: { index: number; y: number; height: number }[]
+  /** The heights the clouds are centred on. */
+  clouds: number[]
   end: number
 }
 
@@ -151,9 +155,21 @@ export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout 
     })
   })
 
+  // Clouds pass over everything, so each one hangs where a stretch is clear: it may brush a
+  // medallion or a sign as the page slides, but never hides a name for long.
+  const clouds = [heroHeight * CLOUD_IN_HERO]
+  stops.slice(0, -1).forEach((stop, index) => {
+    const next = stops[index + 1]
+    const top = stop.y + 55 * z
+    const bottom = next.y - (next.opensPeriod ? 185 : 55) * z
+    const y = (top + bottom) / 2
+    if (bottom - top >= 115 * z && y - clouds[clouds.length - 1] >= 560 * z) clouds.push(y)
+  })
+
   return {
     scale: z,
     height,
+    clouds,
     heroHeight,
     signs,
     stops,
