@@ -71,7 +71,6 @@ const LeftFace = ({
         <KidsPicture
           uri={pagePicture(story.id, opening + 1)}
           placeholder={opening + 1 === story.cover ? { uri: coverPicture(story.id) } : undefined}
-          placeholderContentFit="cover"
           transition={0}
           // A mouse takes the page, not the picture on it.
           draggable={false}

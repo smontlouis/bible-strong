@@ -12,6 +12,7 @@ import Text, { type TextProps } from '~common/ui/Text'
 import type { KidsPerson, KidsStory } from './kidsCatalog'
 import { coverPicture, portraitPicture } from './kidsConfig'
 import { AGE_COLORS, cardShadow, KIDS, KIDS_FONTS } from './kidsTheme'
+import { previewOf } from './kidsPreviews'
 import { storyBoundary } from './kidsTransition'
 
 const ICONS = {
@@ -285,9 +286,11 @@ const ReadTick = ({ left = false }: { left?: boolean }) => {
   )
 }
 
+/** A picture of the section over its blurred preview, which is there before it. */
 export const KidsPicture = ({
   uri,
   style,
+  placeholder,
   ...props
 }: Omit<ImageProps, 'source'> & { uri: string }) => (
   <Image
@@ -297,6 +300,8 @@ export const KidsPicture = ({
     contentFit="cover"
     transition={150}
     accessible={false}
+    placeholder={placeholder ?? previewOf(uri)}
+    placeholderContentFit="cover"
     {...props}
     style={[{ backgroundColor: KIDS.cream }, style]}
   />

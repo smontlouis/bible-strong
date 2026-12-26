@@ -20,4 +20,7 @@ export const kidsMedia = (path: string) => `${MEDIA_URL}/${path}`
 export const pagePicture = (storyId: string, page: number) => kidsMedia(`p/${storyId}-${page}.webp`)
 export const coverPicture = (storyId: string) => kidsMedia(`t/${storyId}.webp`)
 export const portraitPicture = (slug: string) => kidsMedia(`v/${slug}.webp`)
+/** A slice of the painted path; `low` is the same at a quarter of its size, a few kilobytes. */
+export const slicePicture = (index: number, low = false) =>
+  kidsMedia(`b/${low ? 'low/' : ''}${String(index).padStart(2, '0')}.webp`)
 export const decorPicture = (name: string) => kidsMedia(`d/${name}.webp`)

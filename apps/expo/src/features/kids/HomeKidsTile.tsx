@@ -1,4 +1,6 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
+import { Image } from 'expo-image'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, View } from 'react-native'
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated'
@@ -11,7 +13,8 @@ import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
 import AtlasLoop from './AtlasLoop'
 import type { Atlas } from './kidsCatalog'
-import { isKidsEnabled, KIDS_PATH, kidsMedia } from './kidsConfig'
+import { SLICE_COUNT } from './kidsPath'
+import { isKidsEnabled, KIDS_PATH, kidsMedia, slicePicture } from './kidsConfig'
 import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
 import { KIDS_BOUNDARY } from './kidsTransition'
 import { KidsIcon, KidsPicture, KidsText } from './KidsUi'
@@ -35,6 +38,8 @@ const SCENE_RATIO = 1.5
 /** The width the tile is drawn for: its title, its buttons and the dove scale from it. */
 const TILE_UNIT = 330
 const FRAME = 4
+/** The banner's own preview: the tile shows before the file that holds the others. */
+const BANNER_PREVIEW = 'qSkOFYJVh3d/iHeaeIiZhg1X6JCk'
 
 /** On a phone the section grows out of the tile. The root stack of the web has no such opening. */
 const Frame = Platform.OS === 'web' ? View : Transition.Boundary
@@ -97,6 +102,13 @@ const Tile = () => {
   const { data: catalog } = useKidsCatalog()
   const clock = useKidsClock()
   useFonts(fonts)
+  // The small version of the path, 160 kB in all, so it is painted as soon as it opens.
+  useEffect(() => {
+    void Image.prefetch(
+      Array.from({ length: SLICE_COUNT }, (_, index) => slicePicture(index, true)),
+      'disk'
+    )
+  }, [])
   const width = content - 2 * FRAME
   const height = content / TILE_RATIO - 2 * FRAME
   const z = content / TILE_UNIT
@@ -137,6 +149,7 @@ const Tile = () => {
         >
           <KidsPicture
             uri={kidsMedia('d/banniere.jpg')}
+            placeholder={{ thumbhash: BANNER_PREVIEW }}
             style={{
               position: 'absolute',
               left: 0,

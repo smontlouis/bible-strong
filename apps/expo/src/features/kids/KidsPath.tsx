@@ -24,9 +24,10 @@ import Box from '~common/ui/Box'
 
 import AtlasLoop from './AtlasLoop'
 import type { Atlas, KidsCatalog, KidsSeries, KidsStory } from './kidsCatalog'
-import { coverPicture, decorPicture, kidsMedia } from './kidsConfig'
+import { coverPicture, decorPicture, slicePicture } from './kidsConfig'
 import {
   layoutPath,
+  SLICE_COUNT,
   segmentCurve,
   signScale,
   walkTable,
@@ -42,6 +43,8 @@ import { useKidsClock } from './useKidsClock'
 
 /** How far past the screen the scenery stands ready, and how often that is looked at. */
 const MARGIN = 700
+/** The painting itself is asked for from further away: it takes the longest to come. */
+const SLICE_MARGIN = 1500
 const CHUNK = 350
 /** The sky of the opening picture. */
 const SKY = '#fee2b9'
@@ -49,11 +52,22 @@ const SKY = '#fee2b9'
 const FLYING = /colombe|corbeau|etoile|nuage/
 const FLOATING = /barque|voilier|poisson/
 
-const Slice = ({ index, y, height }: { index: number; y: number; height: number }) => (
+const Slice = ({
+  index,
+  y,
+  height,
+  low = false,
+}: {
+  index: number
+  y: number
+  height: number
+  low?: boolean
+}) => (
   <Image
-    source={{ uri: kidsMedia(`b/${String(index).padStart(2, '0')}.webp`) }}
+    source={{ uri: slicePicture(index, low) }}
     contentFit="fill"
-    transition={120}
+    priority={low ? 'high' : 'normal'}
+    transition={low ? 0 : 120}
     accessible={false}
     // A point of overlap, so no line shows between two slices.
     style={{ position: 'absolute', left: 0, right: 0, top: y, height: height + 1 }}
@@ -584,7 +598,8 @@ const KidsPath = ({
   )
   const from = chunk * CHUNK - MARGIN
   const to = (chunk + 1) * CHUNK + viewport + MARGIN
-  const near = (top: number, bottom = top) => bottom > from && top < to
+  const near = (top: number, bottom = top, further = 0) =>
+    bottom > from - further && top < to + further
 
   // The ground's own colour shows while a slice is on its way.
   const heights = [layout.heroHeight, ...layout.stops.map(({ y }) => y)]
@@ -604,6 +619,20 @@ const KidsPath = ({
     if (typeof ref === 'function') ref(handle)
     else if (ref) ref.current = handle
   })
+
+  // Once the page has opened, the rest of the path comes to the disk, so scrolling only reads it.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void Image.prefetch(
+        [
+          ...Array.from({ length: SLICE_COUNT }, (_, index) => slicePicture(index)),
+          ...catalog.series.map(({ stories }) => coverPicture(stories[0].id)),
+        ],
+        'disk'
+      )
+    }, 1200)
+    return () => clearTimeout(timer)
+  }, [catalog])
 
   // A reader who has begun finds the place where they are.
   const placed = useRef(false)
@@ -625,8 +654,12 @@ const KidsPath = ({
         }}
       >
         <View style={{ width, height: layout.height, overflow: 'hidden' }}>
+          {/* The whole path, small, always there: however fast the reader scrolls, it is painted. */}
+          {layout.slices.map(slice => (
+            <Slice key={slice.index} low {...slice} />
+          ))}
           {layout.slices
-            .filter(slice => near(slice.y, slice.y + slice.height))
+            .filter(slice => near(slice.y, slice.y + slice.height, SLICE_MARGIN - MARGIN))
             .map(slice => (
               <Slice key={slice.index} {...slice} />
             ))}

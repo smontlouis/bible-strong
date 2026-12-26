@@ -8,6 +8,7 @@ import {
   type RawCatalog,
 } from './kidsCatalog'
 import { isKidsEnabled, kidsMedia } from './kidsConfig'
+import { setPreviews, type KidsPreviews } from './kidsPreviews'
 
 const read = async <T>(path: string): Promise<T> => {
   const response = await fetch(kidsMedia(path))
@@ -22,7 +23,15 @@ export function useKidsCatalog() {
   const language = languageIndex()
   return useQuery({
     queryKey: ['kids', 'catalog'],
-    queryFn: () => read<RawCatalog>('catalogue.json'),
+    queryFn: async () => {
+      const [raw, previews] = await Promise.all([
+        read<RawCatalog>('catalogue.json'),
+        // Without them the pictures still come, on a plain ground.
+        read<KidsPreviews>('previews.json').catch(() => undefined),
+      ])
+      setPreviews(previews)
+      return raw
+    },
     staleTime: Infinity,
     gcTime: Infinity,
     enabled: isKidsEnabled,

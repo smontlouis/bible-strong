@@ -1,5 +1,7 @@
 import { buildCatalog, matchesSearch, splitNames, type RawCatalog } from '../kidsCatalog'
+import { coverPicture, pagePicture } from '../kidsConfig'
 import { layoutPath, SLICE_COUNT, walkTable } from '../kidsPath'
+import { previewOf, setPreviews } from '../kidsPreviews'
 
 const story = (e: number, title: string, people: number[]) => ({
   e,
@@ -104,5 +106,18 @@ describe('the path', () => {
       .slice(1)
       .map((x, index) => Math.hypot(x - xs[index], ys[index + 1] - ys[index]))
     for (const step of steps) expect(step).toBeCloseTo(length / 16, -1)
+  })
+})
+
+describe('the previews', () => {
+  afterEach(() => setPreviews(undefined))
+
+  it('finds the preview of a picture by its address', () => {
+    expect(previewOf(coverPicture('noel-3'))).toBeUndefined()
+    setPreviews({ t: { 'noel-3': 'AA==' }, v: {}, d: {}, p: { 'noel-3': ['BB==', 'CC=='] } })
+    expect(previewOf(coverPicture('noel-3'))).toEqual({ thumbhash: 'AA==' })
+    expect(previewOf(pagePicture('noel-3', 2))).toEqual({ thumbhash: 'CC==' })
+    expect(previewOf(pagePicture('noel-3', 9))).toBeUndefined()
+    expect(previewOf('https://example.com/t/noel-3.webp')).toBeUndefined()
   })
 })

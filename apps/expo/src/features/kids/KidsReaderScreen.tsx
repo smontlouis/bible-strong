@@ -113,7 +113,6 @@ const Pages = ({
                     ? { uri: coverPicture(story.id) }
                     : undefined
                 }
-                placeholderContentFit="cover"
                 priority={Math.abs(index - page) < 2 ? 'high' : 'low'}
                 style={{ width, height: picture }}
               />
