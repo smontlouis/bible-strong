@@ -678,19 +678,6 @@ const KidsPath = ({
               />
             ) : null
           })}
-          {Array.from({ length: Math.ceil((layout.height - width * 0.72 - 300) / 760) }, (_, i) =>
-            near(width * 0.72 + i * 760, width * 0.72 + i * 760 + width * 0.5) ? (
-              <Cloud
-                key={i}
-                index={i}
-                y={width * 0.72 + i * 760}
-                width={width}
-                scrollY={scrollY}
-                viewport={viewport}
-                clock={clock}
-              />
-            ) : null
-          )}
           {layout.stops.map(stop =>
             near(stop.y - size, stop.y + size) ? (
               <StopMedallion
@@ -750,6 +737,20 @@ const KidsPath = ({
               {t('kids.pathEnd')}
             </KidsText>
           </Box>
+          {/* Last, over the path, its medallions and its signs: taps go through them. */}
+          {Array.from({ length: Math.ceil((layout.height - width * 0.72 - 300) / 760) }, (_, i) =>
+            near(width * 0.72 + i * 760, width * 0.72 + i * 760 + width * 0.5) ? (
+              <Cloud
+                key={i}
+                index={i}
+                y={width * 0.72 + i * 760}
+                width={width}
+                scrollY={scrollY}
+                viewport={viewport}
+                clock={clock}
+              />
+            ) : null
+          )}
         </View>
       </Animated.ScrollView>
     </Animated.View>
