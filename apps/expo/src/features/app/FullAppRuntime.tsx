@@ -1,4 +1,5 @@
 import ReadingReminders from '~features/daily-reading/ReadingReminders'
+import { dailyStoryOptions } from '~features/daily-reading/readings/dailyStoryTransition'
 import AssistantLauncher from '~features/study-assistant/AssistantLauncher'
 import JourneyStepToast from '~features/journey/JourneyStepToast'
 import JourneyStepWatcher from '~features/journey/JourneyStepWatcher'
@@ -20,6 +21,7 @@ import type { ReactNode } from 'react'
 import { runAfterInteractions } from '~helpers/runAfterInteractions'
 import { RootSiblingParent } from 'react-native-root-siblings'
 import { useKeepAwake } from 'expo-keep-awake'
+import { withScreenTransitions } from 'react-native-screen-transitions'
 import { PortalProvider } from 'react-native-teleport'
 
 import NewsRuntime from '~features/news/NewsRuntime'
@@ -48,6 +50,9 @@ import { useAutomaticUpdates } from '~helpers/useAutomaticUpdates'
 import { offlineResourceRegistry } from '~features/resources/resourceAvailability'
 import DeferredVerseOfTheDayPrefetch from '~features/home/DeferredVerseOfTheDayPrefetch'
 import AgentTools from '~devtools/AgentTools'
+
+// The native stack, whose pages may also grow out of what was tapped (`enableTransitions`).
+const RootStack = withScreenTransitions({ Navigator: Stack }).Navigator as typeof Stack
 
 const PostMigrationStartup = ({ children }: { children: ReactNode }) => {
   const [resourcesReady, setResourcesReady] = useState(false)
@@ -168,7 +173,7 @@ const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
                     <NavigationTracking />
                     <WorkspaceLayout>
                       <NavigationThemeProvider value={navigationTheme}>
-                        <Stack
+                        <RootStack
                           // A page opened over a sheet becomes a sheet (iOS cannot slip it under
                           // one): Strobi's settings from its conversation, the timeline from an
                           // event, a plan from an answer… From anywhere else, a page.
@@ -189,6 +194,17 @@ const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
                           }}
                         >
                           <Stack.Screen name="index" />
+                          <Stack.Screen
+                            name="daily-story"
+                            // Over a sheet it stays the sheet of `screenOptions`.
+                            options={({ route, navigation }) => {
+                              const { routes } = navigation.getState()
+                              const index = routes.findIndex(
+                                ({ key }: { key: string }) => key === route.key
+                              )
+                              return isPageOverSheet(routes, index) ? {} : dailyStoryOptions
+                            }}
+                          />
                           <Stack.Screen
                             name="(timeline-search)"
                             options={createFormSheetOptions(theme, {
@@ -242,7 +258,7 @@ const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
                               sheetExpandsWhenScrolledToEdge: true,
                             })}
                           />
-                        </Stack>
+                        </RootStack>
                       </NavigationThemeProvider>
                     </WorkspaceLayout>
                     <AssistantLauncher />

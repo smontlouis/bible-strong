@@ -1,6 +1,6 @@
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Link, useRouter, type Href } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { createContext, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -12,6 +12,7 @@ import {
   View,
   type ViewStyle,
 } from 'react-native'
+import Transition from 'react-native-screen-transitions'
 import { useSelector } from 'react-redux'
 import CommonLink from '~common/Link'
 import { FeatherIcon } from '~common/ui/Icon'
@@ -20,6 +21,7 @@ import { radii } from '~common/ui/surfaces'
 import { getVerseCardHeight, VERSE_CARD_HEIGHT } from '~features/home/verseCardLayout'
 import { selectFontFamily } from '~redux/selectors/user'
 import { resolveFontFamily } from '~themes/styleValues'
+import { dayBoundary } from './dailyStoryTransition'
 import { useDailySceneThumbhash, useDailySceneUri } from './useDailyReadings'
 
 const INK = '#ffffff'
@@ -34,8 +36,9 @@ const SHADOW = {
 export const OverSceneContext = createContext(false)
 
 export type DailySceneCardProps = {
-  /** The stories this card opens; on iOS the card grows into them (zoom transition). */
-  href: Href
+  /** The day this card opens as stories; on a phone the card grows into them. */
+  collectionId: string
+  date: string
   sceneId: string
   /** « Verset du jour », « Méditation du jour », or the day. */
   label: string
@@ -61,7 +64,8 @@ export type DailySceneCardProps = {
  * « Méditer » button, and the reader's actions. The whole card opens the day as stories.
  */
 const DailySceneCard = ({
-  href,
+  collectionId,
+  date,
   sceneId,
   label,
   text,
@@ -90,10 +94,11 @@ const DailySceneCard = ({
   if (active && !seen) setSeen(true)
   const showPicture = Boolean(background) && seen
   const router = useRouter()
+  const open = () => router.push({ pathname: '/daily-story', params: { collectionId, date } })
   // On the web a link is an anchor and a Pressable a <button>: neither may hold the card's own
   // buttons (the day arrows, « Changer », the actions), whose clicks the anchor would follow
   // too. There the card is a plain block that opens the stories on a click outside them, or on
-  // Enter. Elsewhere the link carries the iOS zoom into the stories.
+  // Enter. Elsewhere the card grows into the stories.
   const web = Platform.OS === 'web'
   const webOpen = {
     role: 'link',
@@ -102,10 +107,10 @@ const DailySceneCard = ({
     onClick: (event: { target: unknown; currentTarget: unknown }) => {
       const control = (event.target as Element | null)?.closest?.('button, a, [role="button"]')
       if (control && control !== event.currentTarget) return
-      router.push(href)
+      open()
     },
     onKeyDown: (event: { key: string; target: unknown; currentTarget: unknown }) => {
-      if (event.key === 'Enter' && event.target === event.currentTarget) router.push(href)
+      if (event.key === 'Enter' && event.target === event.currentTarget) open()
     },
   }
   const cardStyle = StyleSheet.flatten([
@@ -237,16 +242,19 @@ const DailySceneCard = ({
       </View>
     )
   return (
-    <Link href={href} asChild>
-      {/* A Link's child takes one style object, not a list. */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityHint={t('dailyReading.meditate')}
-        style={cardStyle}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint={t('dailyReading.meditate')}
+      onPress={open}
+      style={cardStyle}
+    >
+      <Transition.Boundary
+        id={dayBoundary(collectionId, date)}
+        style={{ flex: 1, borderRadius: radii.sheet }}
       >
-        <Link.AppleZoom>{scene}</Link.AppleZoom>
-      </Pressable>
-    </Link>
+        {scene}
+      </Transition.Boundary>
+    </Pressable>
   )
 }
 
