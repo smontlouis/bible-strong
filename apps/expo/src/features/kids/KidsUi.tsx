@@ -342,7 +342,7 @@ export const People = ({
   center?: boolean
   onPress: (person: KidsPerson) => void
 }) => (
-  <Box className={`flex-row flex-wrap gap-x-[10px] gap-y-[16px] ${center ? 'justify-center' : ''}`}>
+  <Box className={`flex-row flex-wrap gap-x-[8px] gap-y-[16px] ${center ? 'justify-center' : ''}`}>
     {people.map(person => (
       <Pressable
         key={person.slug}
