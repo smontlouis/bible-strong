@@ -20,6 +20,7 @@ import {
 import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
 import { useTheme } from '~themes/ThemeProvider'
 import { FeatherIcon } from '~common/ui/Icon'
+import { KIDS_READER_PATH } from '~features/kids/kidsConfig'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
 import { WorkspaceReader, WorkspaceReaderHost } from './WorkspaceReader'
@@ -196,7 +197,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
     return () => SystemBars.popStackEntry(bars)
   }, [bookPose, readingControlsShown])
   useReadingModeRoom(bookPose)
-  const overlayMode = !panel.sidebarDocked || bookPose
+  // A child's story, open like a book, takes the whole window: no sidebar, no frame, no button.
+  const storyFillsWindow = (panel.basePath ?? pathname) === KIDS_READER_PATH
+  const overlayMode = !panel.sidebarDocked || bookPose || storyFillsWindow
   useLayoutEffect(() => {
     setSidebarDocked(!overlayMode)
   }, [overlayMode, setSidebarDocked])
@@ -205,7 +208,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // Reading mode on the web: the reader fills the window, over the panel. Its pages are laid out
   // on the window's width (bookPages.ts), as in the WebView of the native apps.
   const webReadingMode = Platform.OS === 'web' && bookPose
-  const inset = isWide && workspaceSidebarVariant === 'inset' && !webReadingMode
+  const inset =
+    isWide && workspaceSidebarVariant === 'inset' && !webReadingMode && !storyFillsWindow
   // The inset panel keeps its gap on the left only when no sidebar sits beside it.
   const contentLeft = sidebarBesideContent ? sidebarWidth : inset ? WORKSPACE_FRAME_GAP : 0
   // The reader is a web page: resized, it shows its former layout at its new place for a frame or
@@ -265,7 +269,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const showsReader = basePath === '/' || panel.showsStudy
   // A meditation fills the page and has its own music button: no small player over it, and its
   // music does not show in the sidebar either.
-  const showsStory = basePath === DAILY_STORY_PATH
+  const showsStory = basePath === DAILY_STORY_PATH || storyFillsWindow
   // Only iOS presents these routes as sheets above the reader. Android pushes them as pages inside
   // the stack (createFormSheetOptions), so lifting the reader would hide them (#531).
   const sheetOverReader = Platform.OS === 'ios' && basePath === '/' && !isWorkspace
@@ -377,7 +381,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         }
       >
         {/* Page headers leave this button's room, so it never moves their content. */}
-        {isWide && !bookPose && (
+        {isWide && !bookPose && !storyFillsWindow && (
           <Box
             className="absolute z-20 bg-transparent"
             // On the row page headers raise beside an iPhone Duo's status bar (useTopBarArea).
@@ -417,7 +421,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           </Box>
         )}
         <WorkspaceHeaderInsetProvider
-          value={isWide ? sidebarButtonLeft + WORKSPACE_SIDEBAR_BUTTON_WIDTH : 0}
+          value={
+            isWide && !storyFillsWindow ? sidebarButtonLeft + WORKSPACE_SIDEBAR_BUTTON_WIDTH : 0
+          }
         >
           <StatusBarRoomProvider value={topBar.trailing}>
             <Box className="flex-1 min-h-0">

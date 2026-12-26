@@ -1,6 +1,6 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -64,6 +64,10 @@ const Pages = ({
   const scroll = useRef<ScrollView>(null)
   const first = useRef(page)
   const { width, height } = box
+  // The browser takes no first place for a list: back from the book, it goes to the page read.
+  useLayoutEffect(() => {
+    if (width > 0) scroll.current?.scrollTo({ x: first.current * width, animated: false })
+  }, [width])
   const picture = Math.min(width, height * 0.6)
   const neighbour = (Math.min(width, TEXT_MAX_WIDTH) - 44 - 16) / 2
   return (

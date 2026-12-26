@@ -8,7 +8,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 
 import Box from '~common/ui/Box'
-import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
 import { CurlBook } from '~features/bible/pageCurl/curlBook'
 
 import CurlSurface, { canCurl, type PageCapture } from './curl/CurlSurface'
@@ -162,6 +161,8 @@ const RightFace = ({
 
 /** Seconds after a finger let go of a page during which the browser may still report a tap. */
 const TAP_AFTER_DRAG = 0.4
+/** The width the close button takes at the left of the book, its margins included. */
+const CLOSE_ROOM = 66
 /** A picture slower than this comes in once the page has turned. */
 const PICTURE_WAIT = 2500
 
@@ -189,14 +190,15 @@ const KidsBook = ({
 }) => {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
-  const headerInset = useWorkspaceHeaderInset()
   const curls = !useReducedMotion() && canCurl()
   const [opening, setOpening] = useState(page)
   const last = pages.length
 
-  const camera = Math.max(insets.left, insets.right)
-  const bookHeight = Math.round(Math.min(height - 34, (width - 40) / 1.35))
-  const half = Math.round(Math.min(width - Math.max(40, 2 * camera + 12), bookHeight * 2.05) / 2)
+  // The close button stands beside the book, never on its picture.
+  const margin = Math.max(CLOSE_ROOM, insets.left + 6, insets.right + 6)
+  const room = width - 2 * margin
+  const bookHeight = Math.round(Math.min(height - 34, room / 1.35))
+  const half = Math.round(Math.min(room, bookHeight * 2.05) / 2)
   const bookWidth = half * 2
   const book = {
     x: Math.round((width - bookWidth) / 2),
@@ -370,7 +372,8 @@ const KidsBook = ({
         </View>
       </GestureDetector>
       {curls && <CurlSurface ref={surface} book={book} paper={PAPER} />}
-      <Box className="absolute top-[10px]" style={{ left: Math.max(insets.left + 8, headerInset) }}>
+      {/* In the corner, above a camera on that side. */}
+      <Box className="absolute top-[10px] left-[11px]">
         <RoundButton icon="close" label={t('kids.close')} onPress={onClose} />
       </Box>
     </View>
