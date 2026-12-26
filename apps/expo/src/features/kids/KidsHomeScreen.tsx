@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
 
 import Box from '~common/ui/Box'
-import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
@@ -17,6 +16,7 @@ import KidsList from './KidsList'
 import KidsPath, { type KidsPathHandle } from './KidsPath'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsSheet } from './KidsSheet'
+import { useKidsHeader } from './useKidsHeader'
 import KidsWaiting from './KidsWaiting'
 import { cardShadow, KIDS } from './kidsTheme'
 import { storyBoundary } from './kidsTransition'
@@ -61,7 +61,7 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
   const router = useRouter()
   const push = usePushRouteOnce()
   const insets = useSafeAreaInsets()
-  const headerInset = useWorkspaceHeaderInset()
+  const header = useKidsHeader()
   const params = useLocalSearchParams<{ view?: string; search?: string }>()
   const [view, setView] = useState<KidsView>(params.view === 'list' ? 'list' : 'path')
   const [box, setBox] = useState({ width: 0, height: 0 })
@@ -100,11 +100,7 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
             <KidsList catalog={catalog} initialSearch={params.search} inputRef={search} />
           </View>
         ))}
-      <Box
-        pointerEvents="box-none"
-        className="absolute left-0 right-0 flex-row items-center justify-between px-[14px]"
-        style={{ top: insets.top + 12, paddingLeft: Math.max(14, headerInset) }}
-      >
+      <Box pointerEvents="box-none" className="justify-between" style={header.style}>
         <RoundButton icon="back" label={t('kids.back')} onPress={() => goBackOrHome(router)} />
         <ViewSwitch view={view} onChange={setView} />
         <RoundButton

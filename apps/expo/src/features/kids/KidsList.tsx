@@ -11,6 +11,7 @@ import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
 import { matchesSearch, type KidsCatalog, type KidsSeries, type KidsStory } from './kidsCatalog'
 import { KIDS_READER_PATH, KIDS_SERIES_PATH } from './kidsConfig'
+import { useKidsHeader } from './useKidsHeader'
 import { useKidsProgress } from './kidsProgress'
 import { AGE_COLORS, KIDS, KIDS_FONTS } from './kidsTheme'
 import { seriesBoundary } from './kidsTransition'
@@ -54,6 +55,7 @@ const KidsList = ({
 }) => {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
+  const header = useKidsHeader()
   const push = usePushRouteOnce()
   const { isRead } = useKidsProgress()
   const [filter, setFilter] = useState<Filter>('all')
@@ -77,7 +79,12 @@ const KidsList = ({
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingTop: insets.top + 72, paddingBottom: insets.bottom + 40 }}
+      contentContainerStyle={{
+        paddingTop: header.bottom + 8,
+        paddingBottom: insets.bottom + 40,
+        paddingLeft: header.left,
+        paddingRight: header.right,
+      }}
       getItemType={row => row.type}
       keyExtractor={row => (row.type === 'series' ? `series-${row.series.key}` : row.story.id)}
       renderItem={({ item }) =>

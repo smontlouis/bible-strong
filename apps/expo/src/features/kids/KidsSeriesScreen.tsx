@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
 
 import Box from '~common/ui/Box'
-import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
@@ -26,6 +25,7 @@ import {
   WoodenSign,
 } from './KidsUi'
 import KidsWaiting from './KidsWaiting'
+import { useKidsHeader } from './useKidsHeader'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
 
 const MAX_WIDTH = 640
@@ -35,12 +35,12 @@ const Series = ({ series }: { series: KidsSeries }) => {
   const { t } = useTranslation()
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const headerInset = useWorkspaceHeaderInset()
+  const header = useKidsHeader()
   const { isRead, readCount } = useKidsProgress()
   const duration = useDuration()
   const push = usePushRouteOnce()
   const [page, setPage] = useState(0)
-  const width = Math.min(page, MAX_WIDTH)
+  const width = Math.min(page - header.left - header.right, MAX_WIDTH)
   const total = series.stories.length
   const done = readCount(series)
   const next = series.stories.find(story => !isRead(story))
@@ -63,7 +63,7 @@ const Series = ({ series }: { series: KidsSeries }) => {
         >
           <Box
             className="overflow-hidden"
-            style={{ height: insets.top + 268, backgroundColor: series.color }}
+            style={{ height: header.top + 268, backgroundColor: series.color }}
           >
             <KidsPicture
               uri={decorPicture(series.background)}
@@ -72,7 +72,12 @@ const Series = ({ series }: { series: KidsSeries }) => {
             />
             <View
               className="flex-1 items-center justify-center"
-              style={{ paddingTop: insets.top + 24, paddingBottom: 52 }}
+              style={{
+                paddingTop: header.top + 24,
+                paddingBottom: 52,
+                paddingLeft: header.left,
+                paddingRight: header.right,
+              }}
             >
               <WoodenSign title={series.title} size={27} maxWidth={Math.min(width * 0.72, 320)} />
             </View>
@@ -89,59 +94,65 @@ const Series = ({ series }: { series: KidsSeries }) => {
               }}
             />
           </Box>
-          <Box className="self-center" style={{ width }}>
-            <Box className="px-[20px]">
-              <Box className="flex-row flex-wrap justify-center gap-[6px]">
-                <Chip icon="book">{t('kids.stories', { count: total })}</Chip>
-                <Chip icon="time">{duration(series.minutes)}</Chip>
-              </Box>
-              <Box className="flex-row items-center gap-[12px] mt-[18px] mb-[6px]">
-                <Box
-                  className="flex-1 h-[16px] rounded-[8px] overflow-hidden"
-                  style={{ backgroundColor: '#f0dfbf' }}
-                >
-                  <Box
-                    className="h-full rounded-[8px]"
-                    style={{ width: `${(done / total) * 100}%`, backgroundColor: KIDS.gold }}
-                  />
+          <Box
+            className="items-center"
+            style={{ paddingLeft: header.left, paddingRight: header.right }}
+          >
+            <Box style={{ width }}>
+              <Box className="px-[20px]">
+                <Box className="flex-row flex-wrap justify-center gap-[6px]">
+                  <Chip icon="book">{t('kids.stories', { count: total })}</Chip>
+                  <Chip icon="time">{duration(series.minutes)}</Chip>
                 </Box>
-                <KidsText face="title">{t('kids.readOf', { count: done, total })}</KidsText>
+                <Box className="flex-row items-center gap-[12px] mt-[18px] mb-[6px]">
+                  <Box
+                    className="flex-1 h-[16px] rounded-[8px] overflow-hidden"
+                    style={{ backgroundColor: '#f0dfbf' }}
+                  >
+                    <Box
+                      className="h-full rounded-[8px]"
+                      style={{ width: `${(done / total) * 100}%`, backgroundColor: KIDS.gold }}
+                    />
+                  </Box>
+                  <KidsText face="title">{t('kids.readOf', { count: done, total })}</KidsText>
+                </Box>
               </Box>
-            </Box>
-            <Box className="pt-[10px]">
-              {/* The thread that ties the stories together, behind their pictures. */}
-              <View
-                pointerEvents="none"
-                style={{
-                  position: 'absolute',
-                  left: 79,
-                  top: 60,
-                  bottom: 70,
-                  width: 0,
-                  borderLeftWidth: 6,
-                  borderColor: '#e2c48c',
-                  borderStyle: 'dotted',
-                }}
-              />
-              {series.stories.map(story => (
-                <Fragment key={story.id}>
-                  {story === next ? (
-                    <NextStoryCard story={story} width={width} onPress={() => openStory(story)} />
-                  ) : (
-                    <StoryRow story={story} read={isRead(story)} onPress={() => openStory(story)} />
-                  )}
-                </Fragment>
-              ))}
+              <Box className="pt-[10px]">
+                {/* The thread that ties the stories together, behind their pictures. */}
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    left: 79,
+                    top: 60,
+                    bottom: 70,
+                    width: 0,
+                    borderLeftWidth: 6,
+                    borderColor: '#e2c48c',
+                    borderStyle: 'dotted',
+                  }}
+                />
+                {series.stories.map(story => (
+                  <Fragment key={story.id}>
+                    {story === next ? (
+                      <NextStoryCard story={story} width={width} onPress={() => openStory(story)} />
+                    ) : (
+                      <StoryRow
+                        story={story}
+                        read={isRead(story)}
+                        onPress={() => openStory(story)}
+                      />
+                    )}
+                  </Fragment>
+                ))}
+              </Box>
             </Box>
           </Box>
         </Transition.ScrollView>
       )}
-      <RoundButton
-        icon="close"
-        label={t('kids.close')}
-        onPress={() => goBackOrHome(router)}
-        style={{ position: 'absolute', left: Math.max(14, headerInset), top: insets.top + 12 }}
-      />
+      <Box pointerEvents="box-none" style={header.style}>
+        <RoundButton icon="close" label={t('kids.close')} onPress={() => goBackOrHome(router)} />
+      </Box>
     </View>
   )
 }

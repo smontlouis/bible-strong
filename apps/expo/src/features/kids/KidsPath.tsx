@@ -15,7 +15,6 @@ import Animated, {
   withSpring,
   type SharedValue,
 } from 'react-native-reanimated'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets'
 import Svg, { Circle, Defs, G, LinearGradient, Path, Stop } from 'react-native-svg'
@@ -40,6 +39,7 @@ import { KIDS } from './kidsTheme'
 import { seriesBoundary } from './kidsTransition'
 import { KidsPicture, KidsText, WoodenSign } from './KidsUi'
 import { useKidsClock } from './useKidsClock'
+import { useKidsHeader } from './useKidsHeader'
 
 /** How far past the screen the scenery stands ready, and how often that is looked at. */
 const MARGIN = 700
@@ -580,7 +580,7 @@ const KidsPath = ({
   onOpenSeries: (series: KidsSeries) => void
 }) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
+  const header = useKidsHeader()
   const layout: KidsPathLayout = layoutPath(catalog, width)
   const { scale, medallion: size } = layout
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
@@ -693,8 +693,12 @@ const KidsPath = ({
             ) : null
           )}
           <Box
-            className="absolute left-0 right-0 px-[20px]"
-            style={{ top: insets.top + 78 }}
+            className="absolute left-0 right-0"
+            style={{
+              top: header.bottom + 14,
+              paddingLeft: 20 + header.left,
+              paddingRight: 20 + header.right,
+            }}
             pointerEvents="none"
           >
             <KidsText accessibilityRole="header" face="heavy" size={39} className="text-center">

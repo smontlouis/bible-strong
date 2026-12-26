@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import Box from '~common/ui/Box'
 import { goBackOrHome } from '~navigation/goBackOrHome'
-import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
 
 import KidsBook from './KidsBook'
 import type { KidsCatalog, KidsStory } from './kidsCatalog'
@@ -16,6 +15,7 @@ import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsSheet } from './KidsSheet'
 import KidsWaiting from './KidsWaiting'
+import { useKidsHeader } from './useKidsHeader'
 import { KIDS } from './kidsTheme'
 import {
   BigButton,
@@ -57,7 +57,7 @@ const Pages = ({
 }) => {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
-  const headerInset = useWorkspaceHeaderInset()
+  const header = useKidsHeader()
   const sheet = useKidsSheet()
   const { isRead } = useKidsProgress()
   // `start`: the page a new width opens on. It never follows the swipe: iOS would jump to it
@@ -70,7 +70,7 @@ const Pages = ({
     if (width > 0) scroll.current?.scrollTo({ x: start * width, animated: false })
   }, [width, start])
   const picture = Math.min(width, height * 0.6)
-  const neighbour = (Math.min(width, TEXT_MAX_WIDTH) - 44 - 16) / 2
+  const neighbour = (Math.min(width - header.left - header.right, TEXT_MAX_WIDTH) - 44 - 16) / 2
   return (
     <View
       style={{ flex: 1, backgroundColor: KIDS.paper }}
@@ -116,7 +116,14 @@ const Pages = ({
                 priority={Math.abs(index - page) < 2 ? 'high' : 'low'}
                 style={{ width, height: picture }}
               />
-              <Box className="px-[22px] pt-[20px] w-full" style={{ maxWidth: TEXT_MAX_WIDTH }}>
+              <Box
+                className="pt-[20px] w-full"
+                style={{
+                  maxWidth: TEXT_MAX_WIDTH,
+                  paddingLeft: 22 + header.left,
+                  paddingRight: 22 + header.right,
+                }}
+              >
                 {index === 0 && <StoryHeading story={story} size={28} />}
                 <KidsPageText text={words} names={text.names} size={width > 600 ? 22 : 19} />
                 {index === 0 && width < 600 && (
@@ -133,7 +140,9 @@ const Pages = ({
             contentInsetAdjustmentBehavior="never"
             contentContainerStyle={{
               alignItems: 'center',
-              paddingTop: insets.top + 84,
+              paddingTop: header.bottom + 18,
+              paddingLeft: header.left,
+              paddingRight: header.right,
               paddingBottom: insets.bottom + 40,
             }}
           >
@@ -179,11 +188,7 @@ const Pages = ({
           </ScrollView>
         </ScrollView>
       )}
-      <Box
-        pointerEvents="box-none"
-        className="absolute left-0 right-0 flex-row items-center px-[14px]"
-        style={{ top: insets.top + 12, paddingLeft: Math.max(14, headerInset) }}
-      >
+      <Box pointerEvents="box-none" style={header.style}>
         <RoundButton icon="close" label={t('kids.close')} onPress={onClose} />
         <Box
           accessible
