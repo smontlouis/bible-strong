@@ -5,6 +5,9 @@ import { useTopBarArea } from '~helpers/useTopBarArea'
 
 const SIDE = 14
 
+/** Its buttons are about as tall as the Bible header's, so the row keeps air above and below. */
+export const HEADER_BUTTON = 34
+
 /**
  * The row of round buttons at the top of a page of the section, where the Bible's header stands:
  * against the safe area, beside the status bar of an open iPhone Duo, clear of the sidebar button

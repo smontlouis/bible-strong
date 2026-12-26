@@ -16,7 +16,7 @@ import KidsList from './KidsList'
 import KidsPath, { type KidsPathHandle } from './KidsPath'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsSheet } from './KidsSheet'
-import { useKidsHeader } from './useKidsHeader'
+import { HEADER_BUTTON, useKidsHeader } from './useKidsHeader'
 import KidsWaiting from './KidsWaiting'
 import { cardShadow, KIDS } from './kidsTheme'
 import { storyBoundary } from './kidsTransition'
@@ -32,8 +32,8 @@ const ViewSwitch = ({ view, onChange }: { view: KidsView; onChange: (view: KidsV
   const { t } = useTranslation()
   return (
     <Box
-      className="flex-row rounded-[24px] p-[4px]"
-      style={{ backgroundColor: KIDS.paper, boxShadow: cardShadow }}
+      className="flex-row rounded-full p-[3px]"
+      style={{ height: HEADER_BUTTON, backgroundColor: KIDS.paper, boxShadow: cardShadow }}
     >
       {(['path', 'list'] as const).map(name => {
         const selected = name === view
@@ -43,10 +43,11 @@ const ViewSwitch = ({ view, onChange }: { view: KidsView; onChange: (view: KidsV
             accessibilityRole="button"
             accessibilityState={{ selected }}
             onPress={() => onChange(name)}
-            className="h-[38px] rounded-[20px] px-[20px] justify-center"
+            hitSlop={{ top: 10, bottom: 10 }}
+            className="rounded-full px-[16px] justify-center"
             style={{ backgroundColor: selected ? KIDS.ink : 'transparent' }}
           >
-            <KidsText face="title" size={17} color={selected ? KIDS.white : KIDS.ink}>
+            <KidsText face="title" size={15} color={selected ? KIDS.white : KIDS.ink}>
               {t(`kids.view.${name}`)}
             </KidsText>
           </Pressable>
@@ -101,10 +102,16 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
           </View>
         ))}
       <Box pointerEvents="box-none" className="justify-between" style={header.style}>
-        <RoundButton icon="back" label={t('kids.back')} onPress={() => goBackOrHome(router)} />
+        <RoundButton
+          icon="back"
+          size={HEADER_BUTTON}
+          label={t('kids.back')}
+          onPress={() => goBackOrHome(router)}
+        />
         <ViewSwitch view={view} onChange={setView} />
         <RoundButton
           icon="search"
+          size={HEADER_BUTTON}
           label={t('kids.search')}
           onPress={() => {
             setView('list')

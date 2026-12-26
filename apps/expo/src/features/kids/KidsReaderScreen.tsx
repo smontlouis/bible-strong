@@ -15,7 +15,7 @@ import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsSheet } from './KidsSheet'
 import KidsWaiting from './KidsWaiting'
-import { useKidsHeader } from './useKidsHeader'
+import { HEADER_BUTTON, useKidsHeader } from './useKidsHeader'
 import { KIDS } from './kidsTheme'
 import {
   BigButton,
@@ -189,7 +189,7 @@ const Pages = ({
         </ScrollView>
       )}
       <Box pointerEvents="box-none" style={header.style}>
-        <RoundButton icon="close" label={t('kids.close')} onPress={onClose} />
+        <RoundButton icon="close" size={HEADER_BUTTON} label={t('kids.close')} onPress={onClose} />
         <Box
           accessible
           accessibilityLabel={t('kids.pageOf', {

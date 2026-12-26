@@ -96,7 +96,7 @@ export const RoundButton = ({
     accessibilityRole="button"
     accessibilityLabel={label}
     onPress={onPress}
-    hitSlop={6}
+    hitSlop={Math.max(6, (48 - size) / 2)}
     style={({ pressed }) => [
       {
         width: size,
@@ -111,7 +111,7 @@ export const RoundButton = ({
       style,
     ]}
   >
-    <KidsIcon name={icon} />
+    <KidsIcon name={icon} size={Math.min(22, size / 2 + 1)} />
   </Pressable>
 )
 

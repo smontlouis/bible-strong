@@ -5,7 +5,7 @@ import Box from '~common/ui/Box'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 import { KIDS } from './kidsTheme'
 import { BigButton, KidsText, RoundButton } from './KidsUi'
-import { useKidsHeader } from './useKidsHeader'
+import { HEADER_BUTTON, useKidsHeader } from './useKidsHeader'
 
 /** While the stories come, or when they cannot be reached. */
 const KidsWaiting = ({ failed, onRetry }: { failed: boolean; onRetry: () => void }) => {
@@ -26,7 +26,12 @@ const KidsWaiting = ({ failed, onRetry }: { failed: boolean; onRetry: () => void
         <ActivityIndicator color={KIDS.orange} />
       )}
       <Box style={header.style}>
-        <RoundButton icon="back" label={t('kids.back')} onPress={() => goBackOrHome(router)} />
+        <RoundButton
+          icon="back"
+          size={HEADER_BUTTON}
+          label={t('kids.back')}
+          onPress={() => goBackOrHome(router)}
+        />
       </Box>
     </Box>
   )

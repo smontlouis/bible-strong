@@ -25,7 +25,7 @@ import {
   WoodenSign,
 } from './KidsUi'
 import KidsWaiting from './KidsWaiting'
-import { useKidsHeader } from './useKidsHeader'
+import { HEADER_BUTTON, useKidsHeader } from './useKidsHeader'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
 
 const MAX_WIDTH = 640
@@ -151,7 +151,12 @@ const Series = ({ series }: { series: KidsSeries }) => {
         </Transition.ScrollView>
       )}
       <Box pointerEvents="box-none" style={header.style}>
-        <RoundButton icon="close" label={t('kids.close')} onPress={() => goBackOrHome(router)} />
+        <RoundButton
+          icon="close"
+          size={HEADER_BUTTON}
+          label={t('kids.close')}
+          onPress={() => goBackOrHome(router)}
+        />
       </Box>
     </View>
   )
