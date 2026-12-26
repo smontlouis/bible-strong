@@ -1,7 +1,7 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { createContext, use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, useWindowDimensions, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { Gesture, GestureDetector, ScrollView } from 'react-native-gesture-handler'
 import Animated, {
   useAnimatedStyle,
@@ -13,7 +13,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
 
 import type { KidsPerson, KidsSeries } from './kidsCatalog'
-import KidsStage from './KidsStage'
 import { KIDS } from './kidsTheme'
 import { RoundButton } from './KidsUi'
 import PeriodsSheet from './sheets/PeriodsSheet'
@@ -28,14 +27,11 @@ export type KidsSheetContent =
 type KidsSheetApi = {
   open: (content: KidsSheetContent) => void
   close: () => void
-  /** The book turns itself in a phone locked upright, and its sheets with it. */
-  setTurned: (turned: boolean) => void
 }
 
 const KidsSheetContext = createContext<KidsSheetApi>({
   open: () => {},
   close: () => {},
-  setTurned: () => {},
 })
 
 export const useKidsSheet = () => use(KidsSheetContext)
@@ -44,8 +40,8 @@ export const useKidsSheet = () => use(KidsSheetContext)
 const AWAY = 1400
 
 /**
- * The section's own sheet, above its pages. A native sheet cannot turn with the book, which lies
- * in landscape on a phone held upright, so this one is drawn in the page.
+ * The section's own sheet, drawn above its pages: over the book it takes most of the height, and
+ * holds the section's own letters and pictures.
  */
 const SheetPanel = ({
   content,
@@ -150,39 +146,39 @@ const SheetPanel = ({
 
 export const KidsSheetProvider = ({ children }: { children: ReactNode }) => {
   const [content, setContent] = useState<KidsSheetContent | null>(null)
-  const [turned, setTurned] = useState(false)
   // How the sheet on screen closes itself, once it is laid out.
   const [bound, setBound] = useState<{ close: () => void } | null>(null)
-  const window = useWindowDimensions()
-  const portrait = window.height >= window.width
+  const [box, setBox] = useState({ width: 0, height: 0 })
   const api: KidsSheetApi = {
     open: next => {
       setBound(null)
       setContent(next)
     },
     close: () => bound?.close(),
-    setTurned,
   }
   return (
     <KidsSheetContext value={api}>
       {children}
       {content && (
-        <View className="absolute inset-0">
-          <KidsStage turned={turned && portrait}>
-            {({ width, height }) => (
-              <SheetPanel
-                key={contentKey(content)}
-                content={content}
-                width={width}
-                height={height}
-                bindClose={close => setBound({ close })}
-                onClosed={() => {
-                  setContent(null)
-                  setBound(null)
-                }}
-              />
-            )}
-          </KidsStage>
+        <View
+          className="absolute inset-0 overflow-hidden"
+          onLayout={({ nativeEvent: { layout } }) =>
+            setBox({ width: layout.width, height: layout.height })
+          }
+        >
+          {box.width > 0 && (
+            <SheetPanel
+              key={contentKey(content)}
+              content={content}
+              width={box.width}
+              height={box.height}
+              bindClose={close => setBound({ close })}
+              onClosed={() => {
+                setContent(null)
+                setBound(null)
+              }}
+            />
+          )}
         </View>
       )}
     </KidsSheetContext>

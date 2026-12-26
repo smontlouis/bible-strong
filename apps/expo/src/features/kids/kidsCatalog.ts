@@ -20,8 +20,11 @@ type RawStory = {
   w?: Localized
 }
 
-/** [width, height, frames, columns, frames per second] of a sheet of drawings. */
-export type Atlas = [number, number, number, number, number]
+/**
+ * [width, height, frames, columns, frames per second] of a sheet of drawings; for an animal that
+ * walks, also how far its stride takes it, in its own widths per second.
+ */
+export type Atlas = [number, number, number, number, number, number?]
 /** [sheet, mirrored, x, y, width, height] on the painted strip, in units of a 390-wide path. */
 export type StripLoop = [string, 0 | 1, number, number, number, number]
 /** A thing that lives beside the path after a series: `x` and `w` in % of the width. */
@@ -165,33 +168,6 @@ export const matchesSearch = (story: KidsStory, query: string) =>
   searchable(query)
     .split(/\s+/)
     .every(word => story.haystack.includes(word))
-
-/**
- * The people a series is about: those at home in it come first, and those it only mentions in
- * passing are left out.
- */
-export function heroesOf(series: KidsSeries, catalog: KidsCatalog, limit = 8): KidsPerson[] {
-  const count = (stories: KidsStory[]) => {
-    const counts = new Map<KidsPerson, number>()
-    for (const story of stories)
-      for (const person of story.people) counts.set(person, (counts.get(person) ?? 0) + 1)
-    return counts
-  }
-  const everywhere = count(catalog.stories)
-  const length = series.stories.length
-  return [...count(series.stories)]
-    .map(([person, here]) => {
-      const share = here / (everywhere.get(person) ?? here)
-      return { person, here, share, weight: here * Math.sqrt(share) }
-    })
-    .filter(
-      ({ here, share, weight }) =>
-        length < 4 || (weight >= 0.9 && (share >= 0.3 || here / length >= 0.5 || here > 3))
-    )
-    .sort((a, b) => b.weight - a.weight)
-    .slice(0, limit)
-    .map(({ person }) => person)
-}
 
 /** A page cut around the first word that names each person, so a reader can tap it. */
 export function splitNames(

@@ -1,4 +1,4 @@
-import { buildCatalog, heroesOf, matchesSearch, splitNames, type RawCatalog } from '../kidsCatalog'
+import { buildCatalog, matchesSearch, splitNames, type RawCatalog } from '../kidsCatalog'
 import { layoutPath, SLICE_COUNT, walkTable } from '../kidsPath'
 
 const story = (e: number, title: string, people: number[]) => ({
@@ -55,10 +55,6 @@ describe('the catalogue of the children’s stories', () => {
     expect(
       catalog.stories.filter(item => matchesSearch(item, 'jesus 3')).map(({ id }) => id)
     ).toEqual(['noel-3'])
-  })
-
-  it('leaves out of a series the people it only mentions', () => {
-    expect(heroesOf(catalog.series[1], catalog).map(({ slug }) => slug)).toEqual(['jesus'])
   })
 
   it('marks the first mention of a name, never the middle of a word', () => {

@@ -8,7 +8,6 @@ const MEDIA_URL = (process.env.EXPO_PUBLIC_KIDS_MEDIA_URL ?? '').replace(/\/$/, 
 export const isKidsEnabled = MEDIA_URL !== ''
 
 export const KIDS_PATH = '/kids'
-export const KIDS_STORY_PATH = '/kids/story'
 export const KIDS_READER_PATH = '/kids/read'
 
 /** Whether a page belongs to the section, where the app's own floating pieces step aside. */

@@ -17,7 +17,6 @@ const KidsPages = () => {
     <KidsSheetProvider>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: KIDS.paper } }}>
         <Stack.Screen name="index" />
-        <Stack.Screen name="story" />
         <Stack.Screen name="read" options={{ animation: 'fade' }} />
       </Stack>
     </KidsSheetProvider>

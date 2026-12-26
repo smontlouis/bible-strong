@@ -197,15 +197,7 @@ export const useDuration = () => {
         })
 }
 
-export const StoryChips = ({
-  story,
-  pages = false,
-  warning = false,
-}: {
-  story: KidsStory
-  pages?: boolean
-  warning?: boolean
-}) => {
+export const StoryChips = ({ story, warning = false }: { story: KidsStory; warning?: boolean }) => {
   const { t } = useTranslation()
   const duration = useDuration()
   return (
@@ -214,7 +206,6 @@ export const StoryChips = ({
         {t('kids.fromAge', { age: story.age })}
       </Chip>
       <Chip icon="time">{duration(story.minutes)}</Chip>
-      {pages && <Chip icon="book">{t('kids.pages', { count: story.pages })}</Chip>}
       {warning && !!story.warning && (
         <Chip icon="warning" background="#fbd5c0" color="#87300e">
           {t('kids.sensitive')}
@@ -223,6 +214,18 @@ export const StoryChips = ({
     </Box>
   )
 }
+
+/** A story's name and where the Bible tells it, above its first words. */
+export const StoryHeading = ({ story, size }: { story: KidsStory; size: number }) => (
+  <Box style={{ marginBottom: size * 0.45 }}>
+    <KidsText accessibilityRole="header" face="heavy" size={size} line={1.14}>
+      {story.title}
+    </KidsText>
+    <KidsText size={Math.max(12, size * 0.56)} color={KIDS.soft} className="mt-[2px]">
+      {story.reference}
+    </KidsText>
+  </Box>
+)
 
 /** The episode's number, orange until the story is read, then gold. */
 export const EpisodeBadge = ({
@@ -505,3 +508,44 @@ export const WoodenSign = ({
     </Box>
   </Box>
 )
+
+/** The story before or after, with its picture. */
+export const Neighbour = ({
+  story,
+  read,
+  size,
+  after = false,
+  onPress,
+}: {
+  story: KidsStory | undefined
+  read: boolean
+  size: number
+  after?: boolean
+  onPress: (story: KidsStory) => void
+}) => {
+  const { t } = useTranslation()
+  if (!story) return <Box style={{ width: size }} />
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => onPress(story)}
+      style={({ pressed }) => ({
+        width: size,
+        alignItems: after ? 'flex-end' : 'flex-start',
+        opacity: pressed ? 0.8 : 1,
+      })}
+    >
+      <Box className="flex-row items-center gap-[4px] mb-[18px]">
+        {!after && <KidsIcon name="back" size={18} weight={3} color={KIDS.soft} />}
+        <KidsText face="title" color={KIDS.soft}>
+          {after ? t('kids.next') : t('kids.previous')}
+        </KidsText>
+        {after && <KidsIcon name="next" size={18} weight={3} color={KIDS.soft} />}
+      </Box>
+      <StoryPicture story={story} read={read} size={size} mirrored={after} />
+      <KidsText face="title" size={18} className={after ? 'mt-[12px] text-right' : 'mt-[12px]'}>
+        {story.title}
+      </KidsText>
+    </Pressable>
+  )
+}

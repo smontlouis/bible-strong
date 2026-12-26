@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import Box from '~common/ui/Box'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
-import { heroesOf, type KidsSeries, type KidsStory } from '../kidsCatalog'
-import { decorPicture, KIDS_STORY_PATH } from '../kidsConfig'
+import type { KidsSeries, KidsStory } from '../kidsCatalog'
+import { decorPicture, KIDS_READER_PATH } from '../kidsConfig'
 import { useKidsProgress } from '../kidsProgress'
 import { useKidsSheet } from '../KidsSheet'
 import { KIDS } from '../kidsTheme'
@@ -14,17 +14,14 @@ import {
   KidsPicture,
   KidsText,
   NextStoryCard,
-  People,
   StoryRow,
   useDuration,
   WoodenSign,
 } from '../KidsUi'
-import { useKidsCatalog } from '../useKidsCatalog'
 
-/** A series: its painted land, the people in it, and its stories along a dotted thread. */
+/** A series: its painted land, how far it is read, and its stories along a dotted thread. */
 const SeriesSheet = ({ series, width }: { series: KidsSeries; width: number }) => {
   const { t } = useTranslation()
-  const { data: catalog } = useKidsCatalog()
   const { isRead, readCount } = useKidsProgress()
   const duration = useDuration()
   const sheet = useKidsSheet()
@@ -32,10 +29,9 @@ const SeriesSheet = ({ series, width }: { series: KidsSeries; width: number }) =
   const total = series.stories.length
   const done = readCount(series)
   const next = series.stories.find(story => !isRead(story))
-  const heroes = catalog ? heroesOf(series, catalog) : []
   const openStory = (story: KidsStory) => {
     sheet.close()
-    push({ pathname: KIDS_STORY_PATH, params: { id: story.id } })
+    push({ pathname: KIDS_READER_PATH, params: { id: story.id } })
   }
   return (
     <Box>
@@ -81,15 +77,6 @@ const SeriesSheet = ({ series, width }: { series: KidsSeries; width: number }) =
           </Box>
           <KidsText face="title">{t('kids.readOf', { count: done, total })}</KidsText>
         </Box>
-        {heroes.length > 0 && (
-          <Box className="mt-[18px]">
-            <People
-              center
-              people={heroes}
-              onPress={person => sheet.open({ type: 'person', person })}
-            />
-          </Box>
-        )}
       </Box>
       <Box className="pt-[10px]">
         {/* The thread that ties the stories together, behind their pictures. */}

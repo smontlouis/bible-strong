@@ -20,8 +20,10 @@ import {
   type SkCanvas,
   type SkImage,
   type SkJSIInstance,
+  type SkPicture,
   type SkShader,
 } from '@shopify/react-native-skia'
+import type { CurlBookScene } from './curlBook'
 import {
   MODE_COLOR,
   MODE_TINT,
@@ -231,4 +233,41 @@ export function drawTouch(
     made.push(arc)
   }
   return made
+}
+
+let noPicture: SkPicture | null = null
+
+/** What a curl's canvas shows between two turns. */
+export const emptyPicture = () => {
+  if (!noPicture) {
+    const recorder = Skia.PictureRecorder()
+    recorder.beginRecording(Skia.XYWHRect(0, 0, 1, 1))
+    noPicture = recorder.finishRecordingAsPicture()
+  }
+  return noPicture
+}
+
+/** Records a frame of a turn, the pages lying at `at` within the canvas. */
+export function recordScene(
+  scene: CurlBookScene<ReaderCapture>,
+  at: { x: number; y: number; width: number; height: number },
+  ink: Rgba,
+  paper: Rgba
+): SkPicture {
+  const recorder = Skia.PictureRecorder()
+  const canvas = recorder.beginRecording(
+    Skia.XYWHRect(0, 0, at.x + at.width * 2, at.y + at.height * 2)
+  )
+  canvas.translate(at.x, at.y)
+  const made: SkJSIInstance<string>[] = []
+  for (const { page, x } of scene.flat) {
+    made.push(...drawFlatPage(canvas, page, x, at.height, paper))
+  }
+  scene.layers((mesh, layer) => {
+    made.push(...drawCurlMesh(canvas, mesh, layer.page, layer, paper))
+  })
+  if (scene.touch) made.push(...drawTouch(canvas, scene.touch, ink, paper))
+  const picture = recorder.finishRecordingAsPicture()
+  for (const m of made) m.dispose()
+  return picture
 }

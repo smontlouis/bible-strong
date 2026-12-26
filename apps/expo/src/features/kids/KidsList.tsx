@@ -9,7 +9,7 @@ import Box from '~common/ui/Box'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
 import { matchesSearch, type KidsCatalog, type KidsSeries, type KidsStory } from './kidsCatalog'
-import { KIDS_STORY_PATH } from './kidsConfig'
+import { KIDS_READER_PATH } from './kidsConfig'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsSheet } from './KidsSheet'
 import { AGE_COLORS, KIDS, KIDS_FONTS } from './kidsTheme'
@@ -101,7 +101,7 @@ const KidsList = ({
           <StoryRow
             story={item.story}
             read={isRead(item.story)}
-            onPress={() => push({ pathname: KIDS_STORY_PATH, params: { id: item.story.id } })}
+            onPress={() => push({ pathname: KIDS_READER_PATH, params: { id: item.story.id } })}
           />
         )
       }

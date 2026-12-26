@@ -1,39 +1,27 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Platform, Pressable, View } from 'react-native'
+import { PixelRatio, Pressable, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useDerivedValue,
-  useSharedValue,
-  withTiming,
-  type SharedValue,
-} from 'react-native-reanimated'
+import { useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { scheduleOnRN } from 'react-native-worklets'
 import { LinearGradient } from 'expo-linear-gradient'
 
 import Box from '~common/ui/Box'
 import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
+import { CurlBook } from '~features/bible/pageCurl/curlBook'
 
+import CurlSurface, { canCurl, type PageCapture } from './curl/CurlSurface'
+import type { CurlSurfaceHandle } from './curl/types'
 import type { KidsPerson, KidsStory } from './kidsCatalog'
 import { coverPicture, pagePicture } from './kidsConfig'
 import KidsPageText from './KidsPageText'
 import { useKidsSheet } from './KidsSheet'
 import { KIDS } from './kidsTheme'
-import { BigButton, KidsPicture, KidsText, People, RoundButton } from './KidsUi'
+import { BigButton, KidsPicture, KidsText, People, RoundButton, StoryHeading } from './KidsUi'
 
-/**
- * A sheet of paper is made of upright strips, each turned a little less than the one before: the
- * sheet curls as it goes over. Android cannot place a view with a full 3D matrix, so a sheet
- * there turns in one flat piece.
- */
-const STRIPS = Platform.OS === 'android' ? 1 : 12
-const CURL = Platform.OS === 'android' ? 0 : (64 * Math.PI) / 180
-const IS_WEB = Platform.OS === 'web'
-const NONE = -1
+/** The colour of the paper (KIDS.paper), as the curl takes it. */
+const PAPER = [1, 250 / 255, 240 / 255, 1] as const
 
 type Names = { person: KidsPerson; words: string[] }[]
 
@@ -69,7 +57,14 @@ const LeftFace = ({
   pages,
   question,
   scale,
-}: Pages & { opening: number; scale: number }) => {
+  onShown,
+  onNext,
+}: Pages & {
+  opening: number
+  scale: number
+  onShown: () => void
+  onNext?: () => void
+}) => {
   const { t } = useTranslation()
   return (
     <View style={{ flex: 1, backgroundColor: KIDS.paper }}>
@@ -79,12 +74,15 @@ const LeftFace = ({
           placeholder={opening + 1 === story.cover ? { uri: coverPicture(story.id) } : undefined}
           placeholderContentFit="cover"
           transition={0}
+          // A mouse takes the page, not the picture on it.
+          draggable={false}
+          onLoad={onShown}
           style={{ flex: 1 }}
         />
       ) : (
         <View
           className="flex-1 justify-center gap-[10px]"
-          style={{ paddingLeft: 28, paddingRight: 38, backgroundColor: KIDS.cream }}
+          style={{ paddingLeft: 28, paddingRight: 38 }}
         >
           <KidsText face="heavy" size={25 * scale}>
             {t('kids.talkAbout')}
@@ -92,6 +90,9 @@ const LeftFace = ({
           <KidsText size={18 * scale} line={1.5}>
             {question}
           </KidsText>
+          {onNext && (
+            <BigButton light label={t('kids.nextStory')} onPress={onNext} className="mt-[10px]" />
+          )}
         </View>
       )}
       <Binding side="left" />
@@ -111,7 +112,9 @@ const RightFace = ({
   const { t } = useTranslation()
   const sheet = useKidsSheet()
   const words = pages[opening]
-  const size = words && words.length > 330 ? 15.5 : words && words.length > 260 ? 17 : 19
+  // The first page also carries the story's name.
+  const length = (words?.length ?? 0) + (opening === 0 ? 110 : 0)
+  const size = length > 330 ? 15.5 : length > 260 ? 17 : 19
   return (
     <View
       className="flex-1 justify-center"
@@ -125,6 +128,7 @@ const RightFace = ({
     >
       {words ? (
         <>
+          {opening === 0 && <StoryHeading story={story} size={22 * scale} />}
           <KidsPageText text={words} names={names} size={size * scale} line={1.5} />
           <KidsText
             size={14}
@@ -156,152 +160,10 @@ const RightFace = ({
   )
 }
 
-/** Where each strip stands, from the binding out: its place, its depth and its angle. */
-const poseStrips = (progress: number, strip: number) => {
-  'worklet'
-  const bend = (Math.sin(Math.PI * progress) * CURL) / STRIPS
-  const start = Math.min(Math.PI, Math.max(0, Math.PI * progress + (bend * (STRIPS - 1)) / 2))
-  let x = 0
-  let z = 0
-  return Array.from({ length: STRIPS }, (_, index) => {
-    const angle = start - index * bend
-    const pose = { x, z, angle }
-    x += strip * Math.cos(angle)
-    z += strip * Math.sin(angle)
-    return pose
-  })
-}
-type Pose = ReturnType<typeof poseStrips>[number]
-
-const Strip = ({
-  index,
-  poses,
-  width,
-  height,
-  strip,
-  depth,
-  front,
-  back,
-}: {
-  index: number
-  poses: SharedValue<Pose[]>
-  width: number
-  height: number
-  strip: number
-  depth: number
-  front: ReactNode
-  back: ReactNode
-}) => {
-  const place = useAnimatedStyle(() => {
-    const { x, z, angle } = poses.get()[index]
-    if (STRIPS === 1)
-      return {
-        transformOrigin: ['0%', '50%', 0],
-        transform: [{ perspective: depth }, { rotateY: `${-angle}rad` }],
-      }
-    // The strip's own turn and place, then the view of the whole book from its middle. A view is
-    // transformed around its centre, hence the halves.
-    const cos = Math.cos(angle)
-    const sin = Math.sin(angle)
-    const half = strip / 2
-    const near = z + sin * half
-    const w = 1 - near / depth
-    // prettier-ignore
-    const matrix = [
-      cos + (half * sin) / depth, 0, sin, -sin / depth,
-      0, 1, 0, 0,
-      0, 0, 1, 0,
-      x + cos * half - half * w, 0, near, w,
-    ]
-    // The browser reads sixteen numbers under another name.
-    return {
-      transform: [IS_WEB ? ({ matrix3d: matrix } as unknown as { matrix: number[] }) : { matrix }],
-    }
-  })
-  // The side that faces the reader, whatever the angle it is seen from.
-  const seen = useDerivedValue(() => {
-    const { x, z, angle } = poses.get()[index]
-    const farX = x + strip * Math.cos(angle)
-    const farZ = z + strip * Math.sin(angle)
-    return farX / (1 - farZ / depth) >= x / (1 - z / depth)
-  })
-  const frontStyle = useAnimatedStyle(() => ({ opacity: seen.get() ? 1 : 0 }))
-  const backStyle = useAnimatedStyle(() => ({ opacity: seen.get() ? 0 : 1 }))
-  const shade = useAnimatedStyle(() => ({
-    opacity: (1 - Math.abs(Math.cos(poses.get()[index].angle))) * 0.34,
-  }))
-  const fill = { position: 'absolute', top: 0, left: 0, width: strip, height } as const
-  return (
-    <Animated.View
-      style={[
-        { position: 'absolute', left: 0, top: 0, width: strip + (STRIPS > 1 ? 0.6 : 0), height },
-        place,
-      ]}
-    >
-      <Animated.View style={[{ ...fill, width: strip + 0.6, overflow: 'hidden' }, frontStyle]}>
-        <View style={{ position: 'absolute', left: -index * strip, width, height }}>{front}</View>
-      </Animated.View>
-      <Animated.View
-        style={[
-          { ...fill, width: strip + 0.6, overflow: 'hidden', transform: [{ scaleX: -1 }] },
-          backStyle,
-        ]}
-      >
-        <View style={{ position: 'absolute', left: -(STRIPS - 1 - index) * strip, width, height }}>
-          {back}
-        </View>
-      </Animated.View>
-      <Animated.View style={[{ ...fill, width: strip + 0.6, backgroundColor: '#3a1f08' }, shade]} />
-    </Animated.View>
-  )
-}
-
-/** The sheet between two openings: words on its front, the next picture on its back. */
-const Leaf = ({
-  sheet,
-  opening,
-  moving,
-  progress,
-  width,
-  height,
-  front,
-  back,
-}: {
-  sheet: number
-  opening: number
-  moving: SharedValue<number>
-  progress: SharedValue<number>
-  width: number
-  height: number
-  front: ReactNode
-  back: ReactNode
-}) => {
-  const strip = width / STRIPS
-  const poses = useDerivedValue(() =>
-    poseStrips(moving.get() === sheet ? progress.get() : sheet < opening ? 1 : 0, strip)
-  )
-  const order = useAnimatedStyle(() => ({ zIndex: moving.get() === sheet ? 3 : 1 }))
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[{ position: 'absolute', left: width, top: 0, width, height }, order]}
-    >
-      {Array.from({ length: STRIPS }, (_, index) => (
-        <Strip
-          key={index}
-          index={index}
-          poses={poses}
-          width={width}
-          height={height}
-          strip={strip}
-          depth={width * 4.4}
-          front={front}
-          back={back}
-        />
-      ))}
-    </Animated.View>
-  )
-}
+/** Seconds after a finger let go of a page during which the browser may still report a tap. */
+const TAP_AFTER_DRAG = 0.4
+/** A picture slower than this comes in once the page has turned. */
+const PICTURE_WAIT = 2500
 
 /** The story as a book lying open: a picture on the left, its words on the right. */
 const KidsBook = ({
@@ -311,109 +173,129 @@ const KidsBook = ({
   question,
   width,
   height,
-  turned,
   page,
   onPage,
   onClose,
   onPath,
+  onNext,
 }: Pages & {
   width: number
   height: number
-  /** The page turned the book itself: the finger moves along the other axis of the screen. */
-  turned: boolean
   page: number
   onPage: (page: number) => void
   onClose: () => void
   onPath: () => void
+  onNext?: () => void
 }) => {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   const headerInset = useWorkspaceHeaderInset()
+  const curls = !useReducedMotion() && canCurl()
   const [opening, setOpening] = useState(page)
-  const moving = useSharedValue(NONE)
-  const progress = useSharedValue(0)
-  const from = useSharedValue(0)
   const last = pages.length
 
-  // The room beside the camera, which is on the left once the page has turned itself.
-  const camera = turned ? insets.top : Math.max(insets.left, insets.right)
-  const bookHeight = Math.min(height - 34, (width - 40) / 1.35)
-  const bookWidth = Math.min(width - Math.max(40, 2 * camera + 12), bookHeight * 2.05)
-  const half = bookWidth / 2
+  const camera = Math.max(insets.left, insets.right)
+  const bookHeight = Math.round(Math.min(height - 34, (width - 40) / 1.35))
+  const half = Math.round(Math.min(width - Math.max(40, 2 * camera + 12), bookHeight * 2.05) / 2)
+  const bookWidth = half * 2
+  const book = {
+    x: Math.round((width - bookWidth) / 2),
+    y: Math.round((height - bookHeight) / 2),
+    width: bookWidth,
+    height: bookHeight,
+  }
   const scale = Math.min(1.7, Math.max(0.9, bookHeight / 356))
 
-  // The flat pages come back once the opening they show is the one the sheet has uncovered.
-  useEffect(() => {
-    moving.set(NONE)
-  }, [opening, moving])
+  // The openings around the one shown lie under it, ready to be pictured.
+  const views = useRef(new Map<number, View>())
+  const surface = useRef<CurlSurfaceHandle<PageCapture>>(null)
+  const curl = useRef<CurlBook<PageCapture> | null>(null)
+  // The opening the turn under way leads to: what the turn's own steps read.
+  const current = useRef(page)
+  const loaded = useRef(new Map<number, () => void>())
+  const shown = useRef(new Set<number>())
 
-  const settle = (next: number) => {
-    if (next === opening) {
-      moving.set(NONE)
-      return
-    }
+  const pictureShown = (index: number) => {
+    shown.current.add(index)
+    loaded.current.get(index)?.()
+  }
+  const waitForPicture = (index: number) =>
+    shown.current.has(index) || index >= last
+      ? Promise.resolve()
+      : new Promise<void>(resolve => {
+          loaded.current.set(index, resolve)
+          setTimeout(resolve, PICTURE_WAIT)
+        })
+  const picture = async () => {
+    const index = current.current
+    await waitForPicture(index)
+    const view = views.current.get(index)
+    if (!view || !surface.current) throw new Error('KIDS_BOOK_NO_PAGE')
+    return surface.current.capture(view, bookWidth)
+  }
+  const move = (forward: boolean) => {
+    const next = current.current + (forward ? 1 : -1)
+    if (next < 0 || next > last) return false
+    current.current = next
     setOpening(next)
-    onPage(next)
-  }
-  const finish = (sheet: number, to: 0 | 1) => {
-    'worklet'
-    progress.set(
-      withTiming(
-        to,
-        {
-          duration: Math.max(180, 620 * Math.abs(to - progress.get())),
-          easing: Easing.inOut(Easing.quad),
-        },
-        finished => {
-          if (finished) scheduleOnRN(settle, to ? sheet + 1 : sheet)
-        }
-      )
-    )
-  }
-  const start = (forward: boolean) => {
-    'worklet'
-    const sheet = forward ? opening : opening - 1
-    if (moving.get() !== NONE || sheet < 0 || sheet >= last) return false
-    progress.set(forward ? 0 : 1)
-    moving.set(sheet)
     return true
   }
+  // Read by the curl as it goes: always this render's.
+  const steps = useRef({ picture, move, onPage })
+  useEffect(() => {
+    steps.current = { picture, move, onPage }
+  })
+
+  useEffect(() => {
+    if (!curls) return
+    const made = new CurlBook<PageCapture>({
+      capture: () => steps.current.picture(),
+      captureTurned: () => steps.current.picture(),
+      turnReader: async forward => (steps.current.move(forward) ? 'turned' : 'refused'),
+      release: capture => surface.current?.release(capture),
+      paper: () => PAPER,
+      draw: scene => {
+        surface.current?.draw(scene)
+        // The page has landed.
+        if (!scene) steps.current.onPage(current.current)
+      },
+    })
+    made.setLayout(bookWidth, bookHeight, PixelRatio.get(), true)
+    curl.current = made
+    return () => {
+      made.destroy()
+      curl.current = null
+    }
+  }, [curls, bookWidth, bookHeight])
+
   const turnPage = (forward: boolean) => {
-    if (start(forward)) finish(forward ? opening : opening - 1, forward ? 1 : 0)
+    if (curl.current) {
+      if (!curl.current.touchedWithin(TAP_AFTER_DRAG)) curl.current.turn(forward)
+    } else if (move(forward)) onPage(current.current)
   }
 
+  const touched = useRef<readonly [number, number]>([0, 0])
   const drag = Gesture.Pan()
-    .minDistance(9)
+    .runOnJS(true)
+    .enabled(curls)
+    .maxPointers(1)
+    .minDistance(8)
+    .onBegin(event => {
+      touched.current = [event.x, event.y]
+    })
     .onStart(event => {
-      const travelled = turned ? event.translationY : event.translationX
-      from.set(turned ? event.absoluteY : event.absoluteX)
-      if (!start(travelled < 0)) from.set(Number.NaN)
+      // The way the finger went says which page it takes: a browser counts in its speed what the
+      // pointer did before it was down.
+      curl.current?.dragStart(touched.current, [event.x, event.y], 0)
     })
-    .onUpdate(event => {
-      if (Number.isNaN(from.get())) return
-      const travelled = ((turned ? event.absoluteY : event.absoluteX) - from.get()) / (half * 1.6)
-      const base = moving.get() === opening ? 0 : 1
-      progress.set(Math.min(1, Math.max(0, base - travelled)))
+    .onUpdate(event => curl.current?.dragMove([event.x, event.y]))
+    .onEnd((event, success) => {
+      if (success) curl.current?.dragEnd([event.x, event.y], event.velocityX)
+      else curl.current?.dragCancel()
     })
-    .onEnd(event => {
-      if (Number.isNaN(from.get())) return
-      const speed = turned ? event.velocityY : event.velocityX
-      const sheet = moving.get()
-      const forward = sheet === opening
-      if (forward) finish(sheet, progress.get() > 0.35 || speed < -350 ? 1 : 0)
-      else finish(sheet, progress.get() < 0.65 || speed > 350 ? 0 : 1)
-    })
-
-  const flat = useAnimatedStyle(() => ({
-    opacity: moving.get() === NONE ? 1 : 0,
-    zIndex: moving.get() === NONE ? 5 : 0,
-  }))
 
   const common = { story, pages, names, question, scale }
-  const left = (index: number) => <LeftFace {...common} opening={index} />
-  const right = (index: number) => <RightFace {...common} opening={index} onPath={onPath} />
-  const place = (side: 0 | 1) =>
-    ({ position: 'absolute', top: 0, left: side * half, width: half, height: bookHeight }) as const
+  const side = { width: half, height: bookHeight, overflow: 'hidden' } as const
 
   return (
     <View style={{ width, height }}>
@@ -422,8 +304,8 @@ const KidsBook = ({
           collapsable={false}
           style={{
             position: 'absolute',
-            left: (width - bookWidth) / 2,
-            top: (height - bookHeight) / 2,
+            left: book.x,
+            top: book.y,
             width: bookWidth,
             height: bookHeight,
           }}
@@ -441,51 +323,55 @@ const KidsBook = ({
             className="absolute rounded-[6px]"
             style={{ top: -1, bottom: -1, left: -2, right: -2, backgroundColor: '#fff7e6' }}
           />
-          {opening > 0 && <View style={place(0)}>{left(opening - 1)}</View>}
-          {opening < last && <View style={place(1)}>{right(opening + 1)}</View>}
-          {opening === 0 && <View style={place(0)}>{left(0)}</View>}
-          {opening === last && <View style={place(1)}>{right(last)}</View>}
-          {[opening - 1, opening].map(sheet =>
-            sheet >= 0 && sheet < last ? (
-              <Leaf
-                key={sheet}
-                sheet={sheet}
-                opening={opening}
-                moving={moving}
-                progress={progress}
-                width={half}
-                height={bookHeight}
-                front={right(sheet)}
-                back={left(sheet + 1)}
-              />
+          {[opening - 1, opening, opening + 1].map(index =>
+            index >= 0 && index <= last ? (
+              <View
+                key={index}
+                ref={view => {
+                  if (view) views.current.set(index, view)
+                  return () => void views.current.delete(index)
+                }}
+                collapsable={false}
+                pointerEvents={index === opening ? 'auto' : 'none'}
+                aria-hidden={index !== opening}
+                importantForAccessibility={index === opening ? 'auto' : 'no-hide-descendants'}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  flexDirection: 'row',
+                  zIndex: index === opening ? 1 : 0,
+                }}
+              >
+                {/* No button role: a page holds buttons of its own, and one cannot hold another. */}
+                <Pressable
+                  accessibilityLabel={t('kids.previousPage')}
+                  disabled={index === 0}
+                  onPress={() => turnPage(false)}
+                  style={side}
+                >
+                  <LeftFace
+                    {...common}
+                    opening={index}
+                    onShown={() => pictureShown(index)}
+                    onNext={onNext}
+                  />
+                </Pressable>
+                <Pressable
+                  accessibilityLabel={t('kids.nextPage')}
+                  disabled={index === last}
+                  onPress={() => turnPage(true)}
+                  style={side}
+                >
+                  <RightFace {...common} opening={index} onPath={onPath} />
+                </Pressable>
+              </View>
             ) : null
           )}
-          <Animated.View style={[{ position: 'absolute', inset: 0 }, flat]}>
-            {/* No button role: a page holds buttons of its own, and one cannot hold another. */}
-            <Pressable
-              accessibilityLabel={t('kids.previousPage')}
-              disabled={opening === 0}
-              onPress={() => turnPage(false)}
-              style={[place(0), { overflow: 'hidden' }]}
-            >
-              {left(opening)}
-            </Pressable>
-            <Pressable
-              accessibilityLabel={t('kids.nextPage')}
-              disabled={opening === last}
-              onPress={() => turnPage(true)}
-              style={[place(1), { overflow: 'hidden' }]}
-            >
-              {right(opening)}
-            </Pressable>
-          </Animated.View>
         </View>
       </GestureDetector>
-      <Box
-        className="absolute top-[10px]"
-        style={{ left: turned ? insets.top : Math.max(insets.left + 8, headerInset) }}
-      >
-        <RoundButton icon="close" label={t('kids.closeBook')} onPress={onClose} />
+      {curls && <CurlSurface ref={surface} book={book} paper={PAPER} />}
+      <Box className="absolute top-[10px]" style={{ left: Math.max(insets.left + 8, headerInset) }}>
+        <RoundButton icon="close" label={t('kids.close')} onPress={onClose} />
       </Box>
     </View>
   )

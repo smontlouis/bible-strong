@@ -1,8 +1,8 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
+import { ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import Box from '~common/ui/Box'
@@ -11,14 +11,22 @@ import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderI
 
 import KidsBook from './KidsBook'
 import type { KidsCatalog, KidsStory } from './kidsCatalog'
-import { coverPicture, KIDS_PATH, KIDS_STORY_PATH, pagePicture } from './kidsConfig'
+import { coverPicture, KIDS_PATH, KIDS_READER_PATH, pagePicture } from './kidsConfig'
 import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsSheet } from './KidsSheet'
-import KidsStage from './KidsStage'
 import KidsWaiting from './KidsWaiting'
-import { cardShadow, KIDS } from './kidsTheme'
-import { BigButton, KidsIcon, KidsPicture, KidsText, People, RoundButton } from './KidsUi'
+import { KIDS } from './kidsTheme'
+import {
+  BigButton,
+  KidsPicture,
+  KidsText,
+  Neighbour,
+  People,
+  RoundButton,
+  StoryChips,
+  StoryHeading,
+} from './KidsUi'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
 
 type StoryText = NonNullable<ReturnType<typeof useKidsStoryText>['data']>
@@ -32,28 +40,32 @@ const Pages = ({
   page,
   onPage,
   onClose,
-  onOpenBook,
   onPath,
-  onNext,
+  before,
+  after,
+  onStory,
 }: {
   story: KidsStory
   text: StoryText
   page: number
   onPage: (page: number) => void
   onClose: () => void
-  onOpenBook: () => void
   onPath: () => void
-  onNext?: () => void
+  before?: KidsStory
+  after?: KidsStory
+  onStory: (story: KidsStory) => void
 }) => {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   const headerInset = useWorkspaceHeaderInset()
   const sheet = useKidsSheet()
+  const { isRead } = useKidsProgress()
   const [box, setBox] = useState({ width: 0, height: 0 })
   const scroll = useRef<ScrollView>(null)
   const first = useRef(page)
   const { width, height } = box
   const picture = Math.min(width, height * 0.6)
+  const neighbour = (Math.min(width, TEXT_MAX_WIDTH) - 44 - 16) / 2
   return (
     <View
       style={{ flex: 1, backgroundColor: KIDS.paper }}
@@ -97,7 +109,13 @@ const Pages = ({
                 style={{ width, height: picture }}
               />
               <Box className="px-[22px] pt-[20px] w-full" style={{ maxWidth: TEXT_MAX_WIDTH }}>
+                {index === 0 && <StoryHeading story={story} size={28} />}
                 <KidsPageText text={words} names={text.names} size={width > 600 ? 22 : 19} />
+                {index === 0 && width < 600 && (
+                  <KidsText size={14} color={KIDS.soft} className="mt-[22px]">
+                    {t('kids.turnPhone')}
+                  </KidsText>
+                )}
               </Box>
             </ScrollView>
           ))}
@@ -129,9 +147,25 @@ const Pages = ({
                   />
                 </>
               )}
-              <Box className="gap-[10px] mt-[28px]">
-                <BigButton label={t('kids.backToPath')} onPress={onPath} />
-                {onNext && <BigButton light label={t('kids.nextStory')} onPress={onNext} />}
+              <BigButton
+                label={t('kids.backToPath')}
+                onPress={onPath}
+                className="mt-[28px] mb-[32px]"
+              />
+              <Box className="flex-row justify-between">
+                <Neighbour
+                  story={before}
+                  read={!!before && isRead(before)}
+                  size={neighbour}
+                  onPress={onStory}
+                />
+                <Neighbour
+                  after
+                  story={after}
+                  read={!!after && isRead(after)}
+                  size={neighbour}
+                  onPress={onStory}
+                />
               </Box>
             </Box>
           </ScrollView>
@@ -149,7 +183,7 @@ const Pages = ({
             page: Math.min(page + 1, story.pages),
             total: story.pages,
           })}
-          className="flex-1 flex-row gap-[4px] mx-[12px] px-[10px] py-[8px] rounded-[12px]"
+          className="flex-1 flex-row gap-[4px] ml-[12px] px-[10px] py-[8px] rounded-[12px]"
           style={{ backgroundColor: 'rgba(44, 32, 22, 0.6)' }}
         >
           {text.pages.map((_, index) => (
@@ -160,19 +194,54 @@ const Pages = ({
             />
           ))}
         </Box>
-        <Pressable
-          accessibilityRole="button"
-          onPress={onOpenBook}
-          className="h-[44px] rounded-[22px] flex-row items-center gap-[8px] pl-[11px] pr-[15px]"
-          style={{ backgroundColor: KIDS.paper, boxShadow: cardShadow }}
-        >
-          <KidsIcon name="book" />
-          <KidsText face="title" size={15}>
-            {t('kids.book')}
-          </KidsText>
-        </Pressable>
       </Box>
     </View>
+  )
+}
+
+/** What an adult should know before reading one of the few hard stories aloud. */
+const Warning = ({
+  story,
+  onRead,
+  onClose,
+}: {
+  story: KidsStory
+  onRead: () => void
+  onClose: () => void
+}) => {
+  const { t } = useTranslation()
+  const insets = useSafeAreaInsets()
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: KIDS.paper }}
+      contentInsetAdjustmentBehavior="never"
+      contentContainerStyle={{
+        flexGrow: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingTop: insets.top + 24,
+        paddingBottom: insets.bottom + 24,
+        paddingHorizontal: 22,
+      }}
+    >
+      <Box className="w-full" style={{ maxWidth: 460 }}>
+        <StoryHeading story={story} size={30} />
+        <StoryChips story={story} />
+        <Box
+          className="rounded-[18px] px-[16px] py-[14px] mt-[18px]"
+          style={{ backgroundColor: '#fde3d3' }}
+        >
+          <KidsText size={17}>
+            <KidsText face="bold" size={17}>{`${t('kids.beforeReading')} `}</KidsText>
+            {story.warning}
+          </KidsText>
+        </Box>
+        <Box className="gap-[10px] mt-[22px]">
+          <BigButton label={t('kids.readStory')} onPress={onRead} />
+          <BigButton light label={t('kids.back')} onPress={onClose} />
+        </Box>
+      </Box>
+    </ScrollView>
   )
 }
 
@@ -180,38 +249,32 @@ const Reader = ({
   story,
   catalog,
   text,
-  startsAsBook,
 }: {
   story: KidsStory
   catalog: KidsCatalog
   text: StoryText
-  startsAsBook: boolean
 }) => {
   const router = useRouter()
   const window = useWindowDimensions()
   const { markRead } = useKidsProgress()
-  const { setTurned } = useKidsSheet()
   const [page, setPage] = useState(0)
-  const [asBook, setAsBook] = useState(startsAsBook)
-  const landscape = window.width > window.height
-  // Held in landscape, the story is a book; upright, the book lies across the screen.
-  const book = asBook || landscape
-  const turned = book && !landscape
-  useEffect(() => {
-    setTurned(turned)
-    return () => setTurned(false)
-  }, [turned, setTurned])
+  const [warned, setWarned] = useState(!story.warning)
+  const [box, setBox] = useState({ width: 0, height: 0 })
 
   const goToPage = (next: number) => {
     setPage(next)
     if (next >= story.pages) markRead(story)
   }
+  // Held upright, the picture then its words; in landscape, a book lying open.
+  const book = window.width > window.height
   const close = () => goBackOrHome(router)
-  const following = catalog.stories[story.index + 1]
+  const before = story.index > 0 ? catalog.stories[story.index - 1] : undefined
+  const after = catalog.stories[story.index + 1]
   const toPath = () => router.dismissTo(KIDS_PATH)
-  const toNext = following
-    ? () => router.dismissTo({ pathname: KIDS_STORY_PATH, params: { id: following.id } })
-    : undefined
+  const toStory = (other: KidsStory) =>
+    router.replace({ pathname: KIDS_READER_PATH, params: { id: other.id } })
+
+  if (!warned) return <Warning story={story} onRead={() => setWarned(true)} onClose={close} />
 
   if (!book)
     return (
@@ -221,37 +284,41 @@ const Reader = ({
         page={page}
         onPage={goToPage}
         onClose={close}
-        onOpenBook={() => setAsBook(true)}
         onPath={toPath}
-        onNext={toNext}
+        before={before}
+        after={after}
+        onStory={toStory}
       />
     )
   return (
-    <View style={{ flex: 1, backgroundColor: '#7a4a2a' }}>
-      <KidsStage turned={turned}>
-        {({ width, height }) => (
-          <KidsBook
-            key={`${width}x${height}`}
-            story={story}
-            pages={text.pages}
-            names={text.names}
-            question={text.question}
-            width={width}
-            height={height}
-            turned={turned}
-            page={Math.min(page, story.pages)}
-            onPage={goToPage}
-            onClose={landscape || startsAsBook ? close : () => setAsBook(false)}
-            onPath={toPath}
-          />
-        )}
-      </KidsStage>
+    <View
+      style={{ flex: 1, backgroundColor: '#7a4a2a', overflow: 'hidden' }}
+      onLayout={({ nativeEvent: { layout } }) =>
+        setBox({ width: layout.width, height: layout.height })
+      }
+    >
+      {box.width > box.height && (
+        <KidsBook
+          key={`${box.width}x${box.height}`}
+          story={story}
+          pages={text.pages}
+          names={text.names}
+          question={text.question}
+          width={box.width}
+          height={box.height}
+          page={Math.min(page, story.pages)}
+          onPage={goToPage}
+          onClose={close}
+          onPath={toPath}
+          onNext={after && (() => toStory(after))}
+        />
+      )}
     </View>
   )
 }
 
 const KidsReaderScreen = () => {
-  const { id, book } = useLocalSearchParams<{ id?: string; book?: string }>()
+  const { id } = useLocalSearchParams<{ id?: string }>()
   const catalog = useKidsCatalog()
   const story =
     catalog.data?.stories.find(candidate => candidate.id === id) ?? catalog.data?.stories[0]
@@ -263,15 +330,7 @@ const KidsReaderScreen = () => {
         onRetry={() => (catalog.isError ? catalog.refetch() : text.refetch())}
       />
     )
-  return (
-    <Reader
-      key={story.id}
-      story={story}
-      catalog={catalog.data}
-      text={text.data}
-      startsAsBook={book === '1'}
-    />
-  )
+  return <Reader key={story.id} story={story} catalog={catalog.data} text={text.data} />
 }
 
 export default KidsReaderScreen

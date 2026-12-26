@@ -384,7 +384,7 @@ const Walker = ({
   const { length, xs, ys } = walkTable(thing.segment)
   const steps = xs.length - 1
   // Its own stride sets the pace, so the feet do not slide.
-  const duration = atlas ? length / (size * 0.35) : 17
+  const duration = atlas ? length / (size * (atlas[5] ?? 0.35)) : 17
   const late = (thing.order * 5) % 17
   const style = useAnimatedStyle(() => {
     const t = ((clock.get() + late) % duration) / duration

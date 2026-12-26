@@ -11,7 +11,7 @@ import { goBackOrHome } from '~navigation/goBackOrHome'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
 import type { KidsCatalog } from './kidsCatalog'
-import { coverPicture, KIDS_STORY_PATH } from './kidsConfig'
+import { coverPicture, KIDS_READER_PATH } from './kidsConfig'
 import KidsList from './KidsList'
 import KidsPath, { type KidsPathHandle } from './KidsPath'
 import { useKidsProgress } from './kidsProgress'
@@ -122,7 +122,7 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
         >
           <Pressable
             accessibilityRole="button"
-            onPress={() => push({ pathname: KIDS_STORY_PATH, params: { id: next.id } })}
+            onPress={() => push({ pathname: KIDS_READER_PATH, params: { id: next.id } })}
             className="flex-1 flex-row items-center gap-[12px] rounded-[24px] p-[7px] pr-[14px]"
             style={{
               backgroundColor: KIDS.paper,
