@@ -115,6 +115,14 @@ export const RoundButton = ({
   </Pressable>
 )
 
+/** What shows over a story at a tap on it, and leaves it alone the rest of the time. */
+export const storyControls = (shown: boolean) =>
+  ({
+    opacity: shown ? 1 : 0,
+    transitionProperty: 'opacity',
+    transitionDuration: 200,
+  }) as const
+
 export const BigButton = ({
   label,
   icon,

@@ -1,13 +1,13 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PixelRatio, Pressable, View } from 'react-native'
+import { PixelRatio, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { useReducedMotion } from 'react-native-reanimated'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 
-import Box from '~common/ui/Box'
+import { AnimatedBox } from '~common/ui/Box'
+import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
 import { CurlBook } from '~features/bible/pageCurl/curlBook'
 
 import CurlSurface, { canCurl, type PageCapture } from './curl/CurlSurface'
@@ -17,7 +17,16 @@ import { coverPicture, pagePicture } from './kidsConfig'
 import KidsPageText from './KidsPageText'
 import { useKidsSheet } from './KidsSheet'
 import { KIDS } from './kidsTheme'
-import { BigButton, KidsPicture, KidsText, People, RoundButton, StoryHeading } from './KidsUi'
+import {
+  BigButton,
+  KidsPicture,
+  KidsText,
+  People,
+  RoundButton,
+  StoryHeading,
+  storyControls,
+} from './KidsUi'
+import { useKidsHeader } from './useKidsHeader'
 
 /** The colour of the paper (KIDS.paper), as the curl takes it. */
 const PAPER = [1, 250 / 255, 240 / 255, 1] as const
@@ -162,6 +171,8 @@ const RightFace = ({
 const TAP_AFTER_DRAG = 0.4
 /** The width the close button takes at the left of the book, its margins included. */
 const CLOSE_ROOM = 66
+/** The part of a page, from its outer edge, where a tap turns it. */
+const TURN_EDGE = 0.4
 /** A picture slower than this comes in once the page has turned. */
 const PICTURE_WAIT = 2500
 
@@ -174,6 +185,8 @@ const KidsBook = ({
   width,
   height,
   page,
+  controls,
+  onTap,
   onPage,
   onClose,
   onPath,
@@ -182,19 +195,23 @@ const KidsBook = ({
   width: number
   height: number
   page: number
+  controls: boolean
+  /** A tap that turns no page. */
+  onTap: () => void
   onPage: (page: number) => void
   onClose: () => void
   onPath: () => void
   onNext?: () => void
 }) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
+  const { side: camera } = useKidsHeader()
+  const screenReader = useScreenReaderEnabled() && Platform.OS !== 'web'
   const curls = !useReducedMotion() && canCurl()
   const [opening, setOpening] = useState(page)
   const last = pages.length
 
   // The close button stands beside the book, never on its picture.
-  const margin = Math.max(CLOSE_ROOM, insets.left + 6, insets.right + 6)
+  const margin = Math.max(CLOSE_ROOM, camera + 6)
   const room = width - 2 * margin
   const bookHeight = Math.round(Math.min(height - 34, room / 1.35))
   const half = Math.round(Math.min(room, bookHeight * 2.05) / 2)
@@ -270,9 +287,18 @@ const KidsBook = ({
   }, [curls, bookWidth, bookHeight])
 
   const turnPage = (forward: boolean) => {
-    if (curl.current) {
-      if (!curl.current.touchedWithin(TAP_AFTER_DRAG)) curl.current.turn(forward)
-    } else if (move(forward)) onPage(current.current)
+    if (curl.current) curl.current.turn(forward)
+    else if (move(forward)) onPage(current.current)
+  }
+  // By its outer edge a page turns; anywhere else a tap calls the buttons, or sends them back.
+  const tapPage = (x: number, forward: boolean) => {
+    if (curl.current?.touchedWithin(TAP_AFTER_DRAG)) return
+    const inside = x >= book.x && x <= book.x + bookWidth
+    const fromEdge = forward ? book.x + bookWidth - x : x - book.x
+    // A keyboard and a screen reader press the page itself, wherever it is.
+    const turns = screenReader || !inside || fromEdge < half * TURN_EDGE
+    if (turns && (forward ? opening < last : opening > 0)) turnPage(forward)
+    else onTap()
   }
 
   const touched = useRef<readonly [number, number]>([0, 0])
@@ -300,6 +326,8 @@ const KidsBook = ({
 
   return (
     <View style={{ width, height }}>
+      {/* The table the book lies on. */}
+      <Pressable accessible={false} onPress={onTap} style={StyleSheet.absoluteFill} />
       <GestureDetector gesture={drag}>
         <View
           collapsable={false}
@@ -346,8 +374,7 @@ const KidsBook = ({
                 {/* No button role: a page holds buttons of its own, and one cannot hold another. */}
                 <Pressable
                   accessibilityLabel={t('kids.previousPage')}
-                  disabled={index === 0}
-                  onPress={() => turnPage(false)}
+                  onPress={({ nativeEvent }) => tapPage(nativeEvent.pageX, false)}
                   style={side}
                 >
                   <LeftFace
@@ -359,8 +386,7 @@ const KidsBook = ({
                 </Pressable>
                 <Pressable
                   accessibilityLabel={t('kids.nextPage')}
-                  disabled={index === last}
-                  onPress={() => turnPage(true)}
+                  onPress={({ nativeEvent }) => tapPage(nativeEvent.pageX, true)}
                   style={side}
                 >
                   <RightFace {...common} opening={index} onPath={onPath} />
@@ -372,9 +398,13 @@ const KidsBook = ({
       </GestureDetector>
       {curls && <CurlSurface ref={surface} book={book} paper={PAPER} />}
       {/* In the corner, above a camera on that side. */}
-      <Box className="absolute top-[10px] left-[11px]">
+      <AnimatedBox
+        pointerEvents={controls ? 'box-none' : 'none'}
+        className="absolute top-[10px] left-[11px]"
+        style={storyControls(controls)}
+      >
         <RoundButton icon="close" label={t('kids.close')} onPress={onClose} />
-      </Box>
+      </AnimatedBox>
     </View>
   )
 }

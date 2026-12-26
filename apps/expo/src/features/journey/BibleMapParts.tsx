@@ -1,5 +1,5 @@
-import { Fragment, type ReactNode, useEffect, useState } from 'react'
-import { AccessibilityInfo, Pressable } from 'react-native'
+import { Fragment, type ReactNode } from 'react'
+import { Pressable } from 'react-native'
 import Animated, { FadeIn, type SharedValue, useAnimatedStyle } from 'react-native-reanimated'
 
 import Box, { HStack } from '~common/ui/Box'
@@ -82,23 +82,6 @@ export const CELL_RADIUS = radii.mark / 2
 export const radiusOf = (size: number) => {
   'worklet'
   return (size * CELL_RADIUS) / CELL
-}
-
-/** Whether VoiceOver or TalkBack is on, kept up to date. */
-export const useScreenReaderEnabled = () => {
-  const [enabled, setEnabled] = useState(false)
-  useEffect(() => {
-    let live = true
-    void AccessibilityInfo.isScreenReaderEnabled().then(value => {
-      if (live) setEnabled(value)
-    })
-    const subscription = AccessibilityInfo.addEventListener('screenReaderChanged', setEnabled)
-    return () => {
-      live = false
-      subscription.remove()
-    }
-  }, [])
-  return enabled
 }
 
 /**

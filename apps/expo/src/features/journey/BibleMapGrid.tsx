@@ -32,8 +32,8 @@ import {
   frameScene,
   type MapColors,
   type MapBookText,
-  useScreenReaderEnabled,
 } from './BibleMapParts'
+import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
 import { useSkiaRedrawKey } from './useSkiaRedrawKey'
 import {
   type BibleMapLayout,
