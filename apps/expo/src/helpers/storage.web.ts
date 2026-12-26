@@ -14,6 +14,11 @@ import type { Storage } from 'redux-persist'
  * IndexedDB cannot be opened, the store stays in localStorage, as before. A later start where
  * IndexedDB does not answer begins from that emptied localStorage, and what it writes there is
  * dropped once IndexedDB answers again: a signed-in reader gets it back from the sync.
+ *
+ * A page being left starts no more writes to IndexedDB. Safari keeps it in memory, frozen, and a
+ * write it had under way then held the database for good: the next page's first read never
+ * answered, and the app stayed white (2026-12-26). What it still has to write is parked in
+ * localStorage, at once, and the next page to start writes it.
  */
 
 export type StorageOp =
@@ -42,6 +47,8 @@ export interface WebStorageEnvironment {
 }
 
 const STORAGE_PREFIX = 'bible-strong:'
+/** What a page being left had still to write: one entry per page. */
+const PARKED_PREFIX = 'bible-strong-parked:'
 const DATABASE_NAME = 'bible-strong-storage'
 const STORE_NAME = 'values'
 const CHANNEL_NAME = 'bible-strong:storage'
@@ -61,13 +68,34 @@ const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T | undefined>
     )
   })
 
+type Parked = { at: number; ops: StorageOp[] }
+
+const readParked = (raw: string | null): Parked => {
+  try {
+    return raw ? (JSON.parse(raw) as Parked) : { at: 0, ops: [] }
+  } catch {
+    return { at: 0, ops: [] }
+  }
+}
+
+const applyTo = (values: Map<string, string>, op: StorageOp) => {
+  if (op.op === 'set') values.set(op.key, op.value)
+  else if (op.op === 'remove') values.delete(op.key)
+  else values.clear()
+}
+
 export const createWebStorage = (environment: WebStorageEnvironment) => {
   // Until IndexedDB is ready, and for good where it is missing: localStorage, then memory.
   const memoryStorage = new Map<string, string>()
   let durable: DurableStore | undefined
   const values = new Map<string, string>()
   let queued: StorageOp[] = []
+  let sending: StorageOp[] = []
   let inFlight: Promise<void> | undefined
+  // The page is being left (suspend), and what it parked then.
+  let suspended = false
+  let parked: string | undefined
+  const parkedKey = `${PARKED_PREFIX}${Math.random().toString(36).slice(2)}`
   let channel: Channel | undefined
   const listeners = new Map<string, Set<(value: string | null) => void>>()
 
@@ -79,11 +107,49 @@ export const createWebStorage = (environment: WebStorageEnvironment) => {
     }
   }
 
+  const keysWith = (target: globalThis.Storage, prefix: string) =>
+    Array.from({ length: target.length }, (_, index) => target.key(index)).filter(
+      (key): key is string => Boolean(key?.startsWith(prefix))
+    )
+
+  /** Leaves what is still to write to the next page. False where localStorage cannot hold it. */
+  const park = () => {
+    parked = undefined
+    const target = local()
+    if (!target) return false
+    const entry: Parked = { at: Date.now(), ops: [...sending, ...queued] }
+    try {
+      const raw = JSON.stringify(entry)
+      target.setItem(parkedKey, raw)
+      parked = raw
+      return true
+    } catch {
+      target.removeItem(parkedKey)
+      return false
+    }
+  }
+
+  /** The page is being left and its writes wait in localStorage: IndexedDB stays closed to it. */
+  const isParked = () => suspended && parked !== undefined
+
+  /** This write comes after those the pages already left have parked for the same key. */
+  const supersede = (op: StorageOp) => {
+    const target = local()
+    if (!target) return
+    for (const key of keysWith(target, PARKED_PREFIX)) {
+      if (key === parkedKey) continue
+      const { at, ops } = readParked(target.getItem(key))
+      const kept = op.op === 'clear' ? [] : ops.filter(o => o.op === 'clear' || o.key !== op.key)
+      if (kept.length !== ops.length) target.setItem(key, JSON.stringify({ at, ops: kept }))
+    }
+  }
+
   const send = (): Promise<void> => {
     const store = durable
     const ops = queued
     queued = []
     if (!store || !ops.length) return Promise.resolve()
+    sending = ops
     let failed = false
     inFlight = store
       .apply(ops)
@@ -95,8 +161,9 @@ export const createWebStorage = (environment: WebStorageEnvironment) => {
       })
       .finally(() => {
         inFlight = undefined
+        sending = []
         // What was written meanwhile.
-        if (!failed && queued.length) void send()
+        if (!failed && queued.length && !isParked()) void send()
       })
     return inFlight
   }
@@ -108,7 +175,12 @@ export const createWebStorage = (environment: WebStorageEnvironment) => {
     } catch {
       // Another page reads the value again at its next start.
     }
-    if (!inFlight) queueMicrotask(() => !inFlight && queued.length && void send())
+    supersede(op)
+    if (suspended && park()) return
+    if (inFlight) return
+    queueMicrotask(() => {
+      if (!inFlight && queued.length && !isParked()) void send()
+    })
   }
 
   const notify = (key: string, value: string | null) =>
@@ -128,10 +200,7 @@ export const createWebStorage = (environment: WebStorageEnvironment) => {
     }
   }
 
-  const legacyKeys = (target: globalThis.Storage) =>
-    Array.from({ length: target.length }, (_, index) => target.key(index)).filter(
-      (key): key is string => Boolean(key?.startsWith(STORAGE_PREFIX))
-    )
+  const legacyKeys = (target: globalThis.Storage) => keysWith(target, STORAGE_PREFIX)
 
   const read = (key: string): string | undefined => {
     if (durable) return values.get(key)
@@ -190,9 +259,23 @@ export const createWebStorage = (environment: WebStorageEnvironment) => {
           stored.set(key, value)
           moved.push({ op: 'set', key, value })
         }
+        // What the pages left before this one had still to write, the first left first.
+        const left = (target ? keysWith(target, PARKED_PREFIX) : [])
+          .map(key => {
+            const raw = target?.getItem(key) ?? null
+            return { key, raw, ...readParked(raw) }
+          })
+          .sort((a, b) => a.at - b.at)
+        for (const op of left.flatMap(({ ops }) => ops)) {
+          applyTo(stored, op)
+          moved.push(op)
+        }
         if (moved.length) await store.apply(moved)
         // Removed only once IndexedDB holds them.
         keys.forEach(key => target?.removeItem(key))
+        left.forEach(({ key, raw }) => {
+          if (target?.getItem(key) === raw) target?.removeItem(key)
+        })
         stored.forEach((value, key) => values.set(key, value))
         memoryStorage.forEach((value, namespacedKey) => {
           const key = namespacedKey.slice(STORAGE_PREFIX.length)
@@ -213,8 +296,32 @@ export const createWebStorage = (environment: WebStorageEnvironment) => {
 
   /** Resolves once every write made so far has reached IndexedDB, or failed to. */
   const flushStorage = async (): Promise<void> => {
+    if (isParked()) return
     if (!inFlight && queued.length) void send()
     while (inFlight) await inFlight
+  }
+
+  /** The page is being left: from now on its writes are parked, and IndexedDB is let go. */
+  const suspend = () => {
+    if (!durable) return
+    suspended = true
+    if (!park() && !inFlight) void send()
+  }
+
+  /**
+   * The page comes back as it was left. False when another page has taken over since: what this
+   * one holds in memory is out of date, and it has to start again.
+   */
+  const resume = (): boolean => {
+    if (!suspended) return true
+    suspended = false
+    if (parked === undefined) return true
+    const target = local()
+    if (target?.getItem(parkedKey) !== parked) return false
+    target.removeItem(parkedKey)
+    parked = undefined
+    if (!inFlight && queued.length) void send()
+    return true
   }
 
   const storage = {
@@ -278,7 +385,7 @@ export const createWebStorage = (environment: WebStorageEnvironment) => {
     removeItem: async key => storage.remove(key),
   }
 
-  return { storage, mmkvStorage, prepareStorage, flushStorage }
+  return { storage, mmkvStorage, prepareStorage, flushStorage, suspend, resume }
 }
 
 const request = <T>(operation: IDBRequest<T>): Promise<T> =>
@@ -317,6 +424,8 @@ const indexedDbStore = (database: IDBDatabase): DurableStore => ({
         else if (op.op === 'remove') store.delete(op.key)
         else store.clear()
       }
+      // Without waiting for the requests to answer: a page frozen meanwhile would never end it.
+      transaction.commit?.()
       transaction.oncomplete = () => resolve()
       transaction.onerror = () => reject(transaction.error)
       transaction.onabort = () => reject(transaction.error)
@@ -352,9 +461,12 @@ const webStorage = createWebStorage({
 export const { storage, mmkvStorage, prepareStorage, flushStorage } = webStorage
 
 if (typeof window !== 'undefined') {
-  // A closing page still sends what it holds.
-  window.addEventListener('pagehide', () => void flushStorage())
+  window.addEventListener('pagehide', webStorage.suspend)
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && !webStorage.resume()) window.location.reload()
+  })
   document.addEventListener('visibilitychange', () => {
+    // The reader may not come back to a page out of sight.
     if (document.visibilityState === 'hidden') void flushStorage()
   })
 }
