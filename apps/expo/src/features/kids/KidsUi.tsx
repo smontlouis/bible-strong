@@ -500,13 +500,18 @@ export const WoodenSign = ({
         backgroundColor: 'rgba(42, 26, 10, 0.2)',
       }}
     />
-    {(['20%', '74%'] as const).map(left => (
-      <Box
-        key={left}
-        className="absolute rounded-b-[4px]"
-        style={{ left, bottom: -26, width: 9, height: 40, backgroundColor: KIDS.woodDark }}
-      />
-    ))}
+    {/* Spaced by flex: placed by percentage, they stood off a short board on Android. */}
+    <Box
+      className="absolute left-0 right-0 flex-row"
+      style={{ bottom: -26, height: 40 }}
+      pointerEvents="none"
+    >
+      <Box style={{ flex: 20 }} />
+      <Box className="rounded-b-[4px]" style={{ width: 9, backgroundColor: KIDS.woodDark }} />
+      <Box style={{ flex: 54 }} />
+      <Box className="rounded-b-[4px]" style={{ width: 9, backgroundColor: KIDS.woodDark }} />
+      <Box style={{ flex: 26 }} />
+    </Box>
     <Box
       className="items-center rounded-[12px] px-[24px] pt-[11px] pb-[12px]"
       style={{
