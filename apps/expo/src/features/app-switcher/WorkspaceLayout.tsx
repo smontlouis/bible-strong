@@ -20,7 +20,7 @@ import {
 import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
 import { useTheme } from '~themes/ThemeProvider'
 import { FeatherIcon } from '~common/ui/Icon'
-import { KIDS_READER_PATH } from '~features/kids/kidsConfig'
+import { isKidsPath, KIDS_READER_PATH } from '~features/kids/kidsConfig'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
 import { WorkspaceReader, WorkspaceReaderHost } from './WorkspaceReader'
@@ -164,7 +164,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // Too narrow for the sidebar beside the page (an iPhone Duo or a small iPad in portrait), it
   // opens over the page, as on the web, instead of squeezing it.
   // In reading mode the page takes the whole screen: the sidebar folds away, its button too.
-  useReadingModeFollowsTheScreen()
+  useReadingModeFollowsTheScreen(isKidsPath(panel.basePath ?? pathname))
   const bookPose = useBookPose()
   // Reading mode is a screen of the stack (app/reading.tsx): folding an iPhone Duo like a book
   // opens it, unfolding it or turning to a screen too small for it closes it.

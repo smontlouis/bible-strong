@@ -48,8 +48,11 @@ export const useBookPose = () => {
 /**
  * Mounted once: folding an iPhone Duo half open enters reading mode and unfolding it leaves; a
  * web window that no longer fits it (narrower than the workspace) leaves it too.
+ *
+ * `foldIsThePages`: the page shown opens like a book of its own (a child's story), so folding there
+ * is for it, and leaving it still folded does not open the Bible either.
  */
-export const useReadingModeFollowsTheScreen = () => {
+export const useReadingModeFollowsTheScreen = (foldIsThePages: boolean) => {
   const [on, setOn] = useAtom(readingModeAtom)
   const folded = useFoldedLikeABook()
   const available = useReadingModeAvailable()
@@ -58,9 +61,9 @@ export const useReadingModeFollowsTheScreen = () => {
   useEffect(() => {
     if (folded != wasFolded.current) {
       wasFolded.current = folded
-      setOn(folded)
+      setOn(folded && !foldIsThePages)
     }
-  }, [folded, setOn])
+  }, [folded, foldIsThePages, setOn])
   useEffect(() => {
     if (on && !available) setOn(false)
   }, [on, available, setOn])
