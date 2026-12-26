@@ -1,8 +1,9 @@
 import { useFonts } from 'expo-font'
-import { Redirect } from 'expo-router'
+import { Redirect, useNavigation, usePathname } from 'expo-router'
+import { useEffect } from 'react'
 import { Platform, useWindowDimensions, View } from 'react-native'
 import { BlankStack } from 'react-native-screen-transitions/expo-router'
-import { isKidsEnabled, kidsMedia } from './kidsConfig'
+import { isKidsEnabled, KIDS_PATH, kidsMedia } from './kidsConfig'
 import { KidsSheetProvider } from './KidsSheet'
 import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
 import { growOptions } from './kidsTransition'
@@ -15,6 +16,13 @@ const fonts = Object.fromEntries(
 const KidsPages = () => {
   const [ready, error] = useFonts(fonts)
   const { width, height } = useWindowDimensions()
+  const navigation = useNavigation()
+  const home = usePathname() === KIDS_PATH
+  // For iOS the whole section is one page: its own back swipe would close it all at once from a
+  // series or a story, which close themselves.
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: home })
+  }, [navigation, home])
   // Without its letters the section still reads, in the phone's own.
   if (!ready && !error) return <KidsWaiting failed={false} onRetry={() => {}} />
   return (
