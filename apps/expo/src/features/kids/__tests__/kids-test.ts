@@ -1,0 +1,100 @@
+import { buildCatalog, heroesOf, matchesSearch, splitNames, type RawCatalog } from '../kidsCatalog'
+import { layoutPath, SLICE_COUNT, walkTable } from '../kidsPath'
+
+const story = (e: number, title: string, people: number[]) => ({
+  e,
+  t: [title, `${title} (en)`] as [string, string],
+  r: [`Genèse ${e}`, `Genesis ${e}`] as [string, string],
+  a: 4,
+  m: 3,
+  n: 8,
+  c: 1,
+  g: people,
+})
+
+const raw: RawCatalog = {
+  series: [
+    {
+      k: 'commencements',
+      t: ['Les commencements', 'In the beginning'],
+      h: [story(1, 'Ève', [0]), story(2, 'Noé', [1])],
+    },
+    {
+      k: 'noel',
+      t: ['Noël', 'Christmas'],
+      h: [1, 2, 3, 4].map(e => story(e, `Jésus ${e}`, e === 1 ? [0, 2] : [2])),
+    },
+  ],
+  people: [
+    { s: 'eve', n: ['Ève', 'Eve'], d: ['', ''] },
+    { s: 'noe', n: ['Noé', 'Noah'], d: ['', ''] },
+    { s: 'jesus', n: ['Jésus', 'Jesus'], d: ['', ''] },
+  ],
+  periods: [
+    { t: ['Début', 'Start'], d: ['', ''], bg: [{ f: '01', c: '#111111', s: ['commencements'] }] },
+    { t: ['Étoile', 'Star'], d: ['', ''], bg: [{ f: '13', c: '#222222', s: ['noel'] }] },
+  ],
+  objects: { commencements: [{ n: 'ane', x: 0, w: 20, m: 'va', dy: 0 }] },
+  atlas: {},
+  loops: [],
+}
+const catalog = buildCatalog(raw, 0)
+
+describe('the catalogue of the children’s stories', () => {
+  it('numbers the stories through all the series and reads them in one language', () => {
+    expect(catalog.stories.map(({ index, id }) => `${index} ${id}`).slice(0, 3)).toEqual([
+      '0 commencements-1',
+      '1 commencements-2',
+      '2 noel-1',
+    ])
+    expect(buildCatalog(raw, 1).stories[1].title).toBe('Noé (en)')
+    expect(catalog.series.map(({ newTestament }) => newTestament)).toEqual([false, true])
+  })
+
+  it('finds a story by a person’s name typed without accents', () => {
+    expect(
+      catalog.stories.filter(item => matchesSearch(item, 'jesus 3')).map(({ id }) => id)
+    ).toEqual(['noel-3'])
+  })
+
+  it('leaves out of a series the people it only mentions', () => {
+    expect(heroesOf(catalog.series[1], catalog).map(({ slug }) => slug)).toEqual(['jesus'])
+  })
+
+  it('marks the first mention of a name, never the middle of a word', () => {
+    const [eve] = catalog.people
+    const parts = splitNames('Le rêve d’Ève. Ève dort.', [{ person: eve, words: ['Ève', 'ève'] }])
+    expect(parts.map(part => (part.person ? `[${part.text}]` : part.text))).toEqual([
+      'Le rêve d’',
+      '[Ève]',
+      '. Ève dort.',
+    ])
+  })
+})
+
+describe('the path', () => {
+  const layout = layoutPath(catalog, 390)
+
+  it('scales with the page, so the painted strip always fits', () => {
+    const wide = layoutPath(catalog, 780)
+    expect(wide.height).toBeCloseTo(layout.height * 2)
+    expect(wide.stops[1].y).toBeCloseTo(layout.stops[1].y * 2)
+    expect(wide.segments[1].lanterns[0].y).toBeCloseTo(layout.segments[1].lanterns[0].y * 2)
+    expect(layout.slices).toHaveLength(SLICE_COUNT)
+  })
+
+  it('hangs a lantern per story, clear of the medallions and of the next sign', () => {
+    const [, first] = layout.segments
+    expect(first.lanterns).toHaveLength(2)
+    expect(first.lanterns[0].y).toBeGreaterThan(first.from.y + 60)
+    expect(first.lanterns[1].y).toBeLessThan(layout.signs[1].y)
+  })
+
+  it('walks at an even pace from one medallion to the next', () => {
+    const { xs, ys, length } = walkTable(layout.segments[1], 16)
+    const steps = xs
+      .slice(1)
+      .map((x, index) => Math.hypot(x - xs[index], ys[index + 1] - ys[index]))
+    for (const step of steps) expect(step).toBeCloseTo(length / 16, -1)
+  })
+})

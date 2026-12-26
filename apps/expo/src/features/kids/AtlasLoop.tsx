@@ -1,0 +1,73 @@
+import { Image } from 'expo-image'
+import { PixelRatio, View } from 'react-native'
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated'
+
+import type { Atlas } from './kidsCatalog'
+import { kidsMedia } from './kidsConfig'
+
+/**
+ * A short drawn loop, played by sliding its sheet behind a window one frame wide. The clock is
+ * the page's: it stops with the page, and one frame callback serves every loop on screen.
+ */
+const AtlasLoop = ({
+  name,
+  atlas,
+  width,
+  height,
+  clock,
+  phase = 0,
+  mirrored = false,
+}: {
+  name: string
+  atlas: Atlas
+  width: number
+  height: number
+  /** Seconds since the page opened, while it plays. */
+  clock: SharedValue<number>
+  phase?: number
+  mirrored?: boolean
+}) => {
+  const [, , frames, columns, fps] = atlas
+  // Whole pixels, so a frame never shows the edge of its neighbour.
+  const cellWidth = PixelRatio.roundToNearestPixel(width)
+  const cellHeight = PixelRatio.roundToNearestPixel(height)
+  const sheet = useAnimatedStyle(() => {
+    const frame = Math.floor(clock.get() * fps + phase) % frames
+    return {
+      transform: [
+        { translateX: -(frame % columns) * cellWidth },
+        { translateY: -Math.floor(frame / columns) * cellHeight },
+      ],
+    }
+  })
+  return (
+    <View
+      style={{
+        width: cellWidth,
+        height: cellHeight,
+        overflow: 'hidden',
+        transform: [{ scaleX: mirrored ? -1 : 1 }],
+      }}
+    >
+      <Animated.View
+        style={[
+          {
+            width: cellWidth * columns,
+            height: cellHeight * Math.ceil(frames / columns),
+          },
+          sheet,
+        ]}
+      >
+        <Image
+          source={{ uri: kidsMedia(`a/${name}.webp`) }}
+          contentFit="fill"
+          transition={0}
+          accessible={false}
+          style={{ width: '100%', height: '100%' }}
+        />
+      </Animated.View>
+    </View>
+  )
+}
+
+export default AtlasLoop

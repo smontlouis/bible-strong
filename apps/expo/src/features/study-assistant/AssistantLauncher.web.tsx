@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom'
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
 import { useSelector } from 'react-redux'
 import { useAtomValue, useSetAtom } from 'jotai'
+import { isKidsPath } from '~features/kids/kidsConfig'
 import { JOURNEY_ELSEWHERE_PATH } from '~features/journey/journeyRoutes'
 import { workspaceStoryOpenAtom } from '~features/onboarding/workspace/state'
 import { useTranslation } from 'react-i18next'
@@ -547,6 +548,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
               pathname !== '/daily-story' &&
               pathname !== '/plan-create' &&
               pathname !== JOURNEY_ELSEWHERE_PATH &&
+              !isKidsPath(pathname) &&
               !storyOpen &&
               !audioScreenOpen)) &&
           createPortal(

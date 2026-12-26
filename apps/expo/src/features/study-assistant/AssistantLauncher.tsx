@@ -23,6 +23,7 @@ import { assistantLaunchAtom, launchOutcome, type AssistantLaunch } from './assi
 import { experienceOf } from '~features/strobi-experiences/experienceContext'
 import { useExperienceAnswer } from '~features/strobi-experiences/useExperienceAnswer'
 import { useAssistantAccessible } from './assistantConfig'
+import { isKidsPath } from '~features/kids/kidsConfig'
 import { JOURNEY_ELSEWHERE_PATH } from '~features/journey/journeyRoutes'
 import { nextQuotaReset } from './assistantQuota'
 import { requestComposerFocus } from './composerFocus'
@@ -64,7 +65,7 @@ export default function AssistantLauncher() {
 /**
  * Where the bubble steps aside: the Premium page has its own Strobi, the daily meditation and the
  * large audio player cover the place it rests on, « J'ai lu ailleurs » has its days and its button
- * there, and on iOS its layer is above the onboarding's full-screen modal.
+ * there, the children's stories are a world of their own, and on iOS its layer is above the onboarding's full-screen modal.
  */
 function useLauncherCovered() {
   const pathname = usePathname()
@@ -78,6 +79,7 @@ function useLauncherCovered() {
     pathname === PREMIUM_PATH ||
     pathname === DAILY_STORY_PATH ||
     pathname === JOURNEY_ELSEWHERE_PATH ||
+    isKidsPath(pathname) ||
     isAudioPlayerOpen
   )
 }

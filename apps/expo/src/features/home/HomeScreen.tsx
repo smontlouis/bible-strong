@@ -36,6 +36,7 @@ import './homeStyles'
 import ProfileStats, { HomeSyncingSpinner } from '~features/profile/components/ProfileStats'
 import HomeStrobiExperiences from '~features/strobi-experiences/HomeStrobiExperiences'
 import { HomeJourneyTile } from '~features/journey/JourneyEntries'
+import HomeKidsTile from '~features/kids/HomeKidsTile'
 import { useJourneyPrototypeEnabled } from '~features/journey/useJourney'
 
 /** Width of the column that stays in place beside the scrolling one on a large Web window. */
@@ -117,6 +118,7 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
       <HomeStrobiExperiences />
       {showBelow && (
         <>
+          <HomeKidsTile />
           <HomeSectionTitle title={t('home.explore')} />
           <HomeExploreGrid />
           <HomeSubsectionTitle title={t('home.discovery.random')} className="pt-[16px] pb-[4px]" />

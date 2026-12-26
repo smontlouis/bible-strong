@@ -1,0 +1,166 @@
+// surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Pressable, type TextInput, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
+import Box from '~common/ui/Box'
+import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
+import { goBackOrHome } from '~navigation/goBackOrHome'
+import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
+
+import type { KidsCatalog } from './kidsCatalog'
+import { coverPicture, KIDS_STORY_PATH } from './kidsConfig'
+import KidsList from './KidsList'
+import KidsPath, { type KidsPathHandle } from './KidsPath'
+import { useKidsProgress } from './kidsProgress'
+import { useKidsSheet } from './KidsSheet'
+import KidsWaiting from './KidsWaiting'
+import { cardShadow, KIDS } from './kidsTheme'
+import { KidsPicture, KidsText, RoundButton } from './KidsUi'
+import { useKidsCatalog } from './useKidsCatalog'
+
+type KidsView = 'path' | 'list'
+
+/** The path at its widest: past that the painting would only grow blurred. */
+const PATH_MAX_WIDTH = 720
+
+const ViewSwitch = ({ view, onChange }: { view: KidsView; onChange: (view: KidsView) => void }) => {
+  const { t } = useTranslation()
+  return (
+    <Box
+      className="flex-row rounded-[24px] p-[4px]"
+      style={{ backgroundColor: KIDS.paper, boxShadow: cardShadow }}
+    >
+      {(['path', 'list'] as const).map(name => {
+        const selected = name === view
+        return (
+          <Pressable
+            key={name}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(name)}
+            className="h-[38px] rounded-[20px] px-[20px] justify-center"
+            style={{ backgroundColor: selected ? KIDS.ink : 'transparent' }}
+          >
+            <KidsText face="title" size={17} color={selected ? KIDS.white : KIDS.ink}>
+              {t(`kids.view.${name}`)}
+            </KidsText>
+          </Pressable>
+        )
+      })}
+    </Box>
+  )
+}
+
+const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
+  const { t } = useTranslation()
+  const router = useRouter()
+  const push = usePushRouteOnce()
+  const insets = useSafeAreaInsets()
+  const headerInset = useWorkspaceHeaderInset()
+  const params = useLocalSearchParams<{ view?: string; search?: string }>()
+  const [view, setView] = useState<KidsView>(params.view === 'list' ? 'list' : 'path')
+  const [box, setBox] = useState({ width: 0, height: 0 })
+  const { isRead, readCount, nextStory } = useKidsProgress()
+  const sheet = useKidsSheet()
+  const path = useRef<KidsPathHandle>(null)
+  const search = useRef<TextInput>(null)
+  const next = nextStory(catalog)
+
+  return (
+    <View
+      style={{ flex: 1, backgroundColor: view === 'path' ? catalog.series[0].color : KIDS.paper }}
+      onLayout={({ nativeEvent: { layout } }) =>
+        setBox({ width: layout.width, height: layout.height })
+      }
+    >
+      {box.width > 0 &&
+        (view === 'path' ? (
+          <View
+            className="flex-1 self-center"
+            style={{ width: Math.min(box.width, PATH_MAX_WIDTH) }}
+          >
+            <KidsPath
+              ref={path}
+              catalog={catalog}
+              width={Math.min(box.width, PATH_MAX_WIDTH)}
+              viewport={box.height}
+              isRead={isRead}
+              readCount={readCount}
+              current={next.series}
+              onOpenSeries={series => sheet.open({ type: 'series', series })}
+            />
+          </View>
+        ) : (
+          <View className="flex-1 self-center w-full" style={{ maxWidth: PATH_MAX_WIDTH }}>
+            <KidsList catalog={catalog} initialSearch={params.search} inputRef={search} />
+          </View>
+        ))}
+      <Box
+        pointerEvents="box-none"
+        className="absolute left-0 right-0 flex-row items-center justify-between px-[14px]"
+        style={{ top: insets.top + 12, paddingLeft: Math.max(14, headerInset) }}
+      >
+        <RoundButton icon="back" label={t('kids.back')} onPress={() => goBackOrHome(router)} />
+        <ViewSwitch view={view} onChange={setView} />
+        <RoundButton
+          icon="search"
+          label={t('kids.search')}
+          onPress={() => {
+            setView('list')
+            setTimeout(() => search.current?.focus(), 80)
+          }}
+        />
+      </Box>
+      {view === 'path' && (
+        <Box
+          pointerEvents="box-none"
+          className="absolute left-[14px] right-[14px] flex-row items-center gap-[10px] self-center"
+          style={{ bottom: insets.bottom + 10, maxWidth: 520, marginHorizontal: 'auto' }}
+        >
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => push({ pathname: KIDS_STORY_PATH, params: { id: next.id } })}
+            className="flex-1 flex-row items-center gap-[12px] rounded-[24px] p-[7px] pr-[14px]"
+            style={{
+              backgroundColor: KIDS.paper,
+              boxShadow: '0px 4px 16px rgba(58, 35, 11, 0.27)',
+            }}
+          >
+            <KidsPicture
+              uri={coverPicture(next.id)}
+              style={{ width: 46, height: 46, borderRadius: 18 }}
+            />
+            <Box className="flex-1">
+              <KidsText size={13} line={1.25} color={KIDS.soft} numberOfLines={1}>
+                {t('kids.continueWith', { series: next.series.title })}
+              </KidsText>
+              <KidsText face="title" numberOfLines={1}>
+                {next.title}
+              </KidsText>
+            </Box>
+          </Pressable>
+          <RoundButton
+            icon="map"
+            size={60}
+            label={t('kids.goToPeriod')}
+            style={{ borderRadius: 24 }}
+            onPress={() =>
+              sheet.open({ type: 'periods', onSelect: index => path.current?.goToPeriod(index) })
+            }
+          />
+        </Box>
+      )}
+    </View>
+  )
+}
+
+const KidsHomeScreen = () => {
+  const { data: catalog, isError, refetch } = useKidsCatalog()
+  if (!catalog) return <KidsWaiting failed={isError} onRetry={refetch} />
+  return <KidsHome catalog={catalog} />
+}
+
+export default KidsHomeScreen

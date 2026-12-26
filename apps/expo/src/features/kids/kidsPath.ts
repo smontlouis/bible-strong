@@ -1,0 +1,198 @@
+import type { KidsCatalog, KidsSeries, PathObject } from './kidsCatalog'
+
+/**
+ * The geometry of the path. The scenery is one painting cut into 18 slices, composed for exactly
+ * these places (`decor-bande/plan.py` in the project's files): move a stop, a sign or a height
+ * and the strip has to be painted again. Everything is drawn for a width of 390 and scales.
+ */
+export const PATH_UNIT = 390
+export const SLICE_COUNT = 18
+const SLICE_HEIGHT = 780
+const HERO = 1.3
+
+export type PathPoint = { x: number; y: number }
+export type PathStop = PathPoint & {
+  series: KidsSeries
+  water: boolean
+  color: string
+  /** Its period's sign stands just above it. */
+  opensPeriod: boolean
+}
+export type PathSegment = {
+  from: PathPoint
+  to: PathPoint
+  /** The series whose stories light this stretch; none for the way in. */
+  series?: KidsSeries
+  water: boolean
+  /** One place per story of the series. */
+  lanterns: PathPoint[]
+}
+export type PathThing = PathObject & {
+  key: string
+  /** Where it stands: its centre for a still thing, the stretch it walks for a walker. */
+  y: number
+  segment: PathSegment
+  order: number
+}
+
+export type KidsPathLayout = {
+  scale: number
+  height: number
+  heroHeight: number
+  signs: { index: number; x: number; y: number }[]
+  stops: PathStop[]
+  segments: PathSegment[]
+  things: PathThing[]
+  slices: { index: number; y: number; height: number }[]
+  end: number
+}
+
+/** A point of the curve that leaves and arrives upright, as every stretch of the path does. */
+export function pointOnSegment(from: PathPoint, to: PathPoint, t: number): PathPoint {
+  const middle = (from.y + to.y) / 2
+  const u = 1 - t
+  const a = u * u * u
+  const b = 3 * u * u * t
+  const c = 3 * u * t * t
+  const d = t * t * t
+  return {
+    x: a * from.x + b * from.x + c * to.x + d * to.x,
+    y: a * from.y + b * middle + c * middle + d * to.y,
+  }
+}
+
+/** Where the curve reaches a height, by bisection. */
+function timeAtHeight(from: PathPoint, to: PathPoint, y: number) {
+  let low = 0
+  let high = 1
+  for (let step = 0; step < 18; step++) {
+    const middle = (low + high) / 2
+    if (pointOnSegment(from, to, middle).y < y) low = middle
+    else high = middle
+  }
+  return low
+}
+
+export const segmentCurve = ({ from, to }: PathSegment, top = 0) => {
+  const middle = (from.y + to.y) / 2 - top
+  return `M${from.x} ${from.y - top}C${from.x} ${middle} ${to.x} ${middle} ${to.x} ${to.y - top}`
+}
+
+export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout {
+  const z = width / PATH_UNIT
+  const heroHeight = width * HERO
+  const signs: KidsPathLayout['signs'] = []
+  const stops: PathStop[] = []
+  let y = heroHeight + 20 * z
+  catalog.raw.periods.forEach((period, index) => {
+    y += 60 * z
+    signs.push({ index, x: (index === 0 ? 0.375 : 0.5) * width, y })
+    y += (index === 0 ? 160 : 130) * z
+    let opensPeriod = true
+    for (const background of period.bg) {
+      for (const key of background.s) {
+        const series = catalog.series.find(candidate => candidate.key === key)
+        if (!series) continue
+        stops.push({
+          series,
+          x: (stops.length % 2 ? 0.79 : 0.21) * width,
+          y,
+          water: !!background.water,
+          color: background.c,
+          opensPeriod,
+        })
+        opensPeriod = false
+        y += (key === 'jonas' ? 580 : Math.max(225, series.stories.length * 12.5 + 125)) * z
+      }
+    }
+  })
+  const end = y + 40 * z
+  const height = end + 330 * z
+
+  const segments: PathSegment[] = [
+    {
+      from: { x: width / 2, y: heroHeight - 70 * z },
+      to: stops[0],
+      water: false,
+      lanterns: [],
+    },
+  ]
+  const things: PathThing[] = []
+  stops.forEach((stop, index) => {
+    const next = stops[index + 1]
+    const to: PathPoint = next ?? { x: width / 2, y: end }
+    const count = stop.series.stories.length
+    // The lanterns leave the medallions clear, and the sign of a new period.
+    const first = timeAtHeight(stop, to, stop.y + 80 * z)
+    const last = timeAtHeight(stop, to, to.y - (next?.opensPeriod ? 160 : 72) * z)
+    const segment: PathSegment = {
+      from: stop,
+      to,
+      series: stop.series,
+      water: stop.water,
+      lanterns: stop.series.stories.map((_, story) =>
+        pointOnSegment(
+          stop,
+          to,
+          count > 1 ? first + ((last - first) * story) / (count - 1) : (first + last) / 2
+        )
+      ),
+    }
+    segments.push(segment)
+    const middle = (stop.y + to.y) / 2
+    catalog.raw.objects[stop.series.key]?.forEach((thing, order) => {
+      things.push({
+        ...thing,
+        key: `${stop.series.key}-${order}`,
+        y: thing.m === 'va' ? middle : middle + ((next?.opensPeriod ? -30 : 14) + thing.dy) * z,
+        segment,
+        order: index,
+      })
+    })
+  })
+
+  return {
+    scale: z,
+    height,
+    heroHeight,
+    signs,
+    stops,
+    segments,
+    things,
+    slices: Array.from({ length: SLICE_COUNT }, (_, index) => {
+      const top = index * SLICE_HEIGHT * z
+      return {
+        index,
+        y: top,
+        height: index < SLICE_COUNT - 1 ? SLICE_HEIGHT * z : height - top,
+      }
+    }),
+    end,
+  }
+}
+
+/** Evenly spaced points along a stretch, so a walker keeps the same pace on every curve. */
+export function walkTable({ from, to }: PathSegment, steps = 32) {
+  const points = Array.from({ length: 97 }, (_, index) => pointOnSegment(from, to, index / 96))
+  const lengths = [0]
+  for (let index = 1; index < points.length; index++)
+    lengths.push(
+      lengths[index - 1] +
+        Math.hypot(points[index].x - points[index - 1].x, points[index].y - points[index - 1].y)
+    )
+  const length = lengths[lengths.length - 1]
+  const table = Array.from({ length: steps + 1 }, (_, step) => {
+    const target = (length * step) / steps
+    const index = Math.max(
+      1,
+      lengths.findIndex(value => value >= target)
+    )
+    const share =
+      (target - lengths[index - 1]) / Math.max(0.001, lengths[index] - lengths[index - 1])
+    return {
+      x: points[index - 1].x + (points[index].x - points[index - 1].x) * share,
+      y: points[index - 1].y + (points[index].y - points[index - 1].y) * share,
+    }
+  })
+  return { length, xs: table.map(({ x }) => x), ys: table.map(({ y: height }) => height) }
+}
