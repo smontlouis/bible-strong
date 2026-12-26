@@ -28,6 +28,7 @@ import { coverPicture, decorPicture, kidsMedia } from './kidsConfig'
 import {
   layoutPath,
   segmentCurve,
+  signScale,
   walkTable,
   type KidsPathLayout,
   type PathSegment,
@@ -42,7 +43,6 @@ import { useKidsClock } from './useKidsClock'
 /** How far past the screen the scenery stands ready, and how often that is looked at. */
 const MARGIN = 700
 const CHUNK = 350
-const MEDALLION = 112
 /** Atlases of the things beside the path; the others are single pictures that sway. */
 const FLYING = /colombe|corbeau|etoile|nuage/
 const FLOATING = /barque|voilier|poisson/
@@ -572,9 +572,7 @@ const KidsPath = ({
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   const layout: KidsPathLayout = layoutPath(catalog, width)
-  const { scale } = layout
-  // Medallions, names and signs grow a little with the page, less than the scenery.
-  const size = MEDALLION * Math.min(1.5, Math.max(1, scale))
+  const { scale, medallion: size } = layout
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
   const scrollY = useSharedValue(0)
   const clock = useKidsClock()
@@ -736,7 +734,7 @@ const KidsPath = ({
                   title={catalog.periods[index].title}
                   subtitle={catalog.periods[index].subtitle}
                   maxWidth={width * (index === 0 ? 0.72 : 0.84)}
-                  scale={Math.min(1.4, Math.max(1, scale))}
+                  scale={signScale(scale)}
                 />
               </View>
             ) : null

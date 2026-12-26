@@ -483,6 +483,18 @@ export const WoodenSign = ({
   scale?: number
 }): ReactNode => (
   <Box style={{ maxWidth, transform: [{ rotate: '-1.5deg' }, { scale }] }}>
+    {/* Its shadow on the ground, where the posts stand. */}
+    <Box
+      style={{
+        position: 'absolute',
+        left: '6%',
+        right: '6%',
+        bottom: -33,
+        height: 15,
+        borderRadius: '50%',
+        backgroundColor: 'rgba(42, 26, 10, 0.2)',
+      }}
+    />
     {(['20%', '74%'] as const).map(left => (
       <Box
         key={left}

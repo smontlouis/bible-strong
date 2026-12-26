@@ -75,15 +75,20 @@ describe('the path', () => {
     const wide = layoutPath(catalog, 780)
     expect(wide.height).toBeCloseTo(layout.height * 2)
     expect(wide.stops[1].y).toBeCloseTo(layout.stops[1].y * 2)
-    expect(wide.segments[1].lanterns[0].y).toBeCloseTo(layout.segments[1].lanterns[0].y * 2)
     expect(layout.slices).toHaveLength(SLICE_COUNT)
   })
 
-  it('hangs a lantern per story, clear of the medallions and of the next sign', () => {
-    const [, first] = layout.segments
+  it.each([390, 780])('hangs its lanterns from one medallion to the next at %i wide', width => {
+    const { segments, signs, stops, medallion, scale } = layoutPath(catalog, width)
+    const [, first] = segments
     expect(first.lanterns).toHaveLength(2)
-    expect(first.lanterns[0].y).toBeGreaterThan(first.from.y + 60)
-    expect(first.lanterns[1].y).toBeLessThan(layout.signs[1].y)
+    const edge = medallion / 2 + 16 * scale
+    const apart = (one: { x: number; y: number }, other: { x: number; y: number }) =>
+      Math.hypot(one.x - other.x, one.y - other.y)
+    expect(apart(first.lanterns[0], stops[0])).toBeCloseTo(edge, 0)
+    // Past the sign of the next period, up to the medallion it announces.
+    expect(first.lanterns[1].y).toBeGreaterThan(signs[1].y)
+    expect(apart(first.lanterns[1], stops[1])).toBeCloseTo(edge, 0)
   })
 
   it('hangs its clouds between the medallions, so none hides a name for long', () => {

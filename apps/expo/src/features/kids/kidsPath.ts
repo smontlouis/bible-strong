@@ -11,6 +11,13 @@ const SLICE_HEIGHT = 780
 const HERO = 1.3
 /** How far down the opening picture its cloud hangs. */
 const CLOUD_IN_HERO = 0.76
+const MEDALLION = 112
+/** From the middle of a sign to just past its board, and how far it stands above its stop. */
+const SIGN_HALF = 44
+const SIGN_ABOVE = 130
+
+/** How much a sign grows with the page. */
+export const signScale = (scale: number) => Math.min(1.4, Math.max(1, scale))
 
 export type PathPoint = { x: number; y: number }
 export type PathStop = PathPoint & {
@@ -39,6 +46,8 @@ export type PathThing = PathObject & {
 
 export type KidsPathLayout = {
   scale: number
+  /** The width of a medallion. */
+  medallion: number
   height: number
   heroHeight: number
   signs: { index: number; x: number; y: number }[]
@@ -65,16 +74,35 @@ export function pointOnSegment(from: PathPoint, to: PathPoint, t: number): PathP
   }
 }
 
-/** Where the curve reaches a height, by bisection. */
-function timeAtHeight(from: PathPoint, to: PathPoint, y: number) {
-  let low = 0
-  let high = 1
-  for (let step = 0; step < 18; step++) {
-    const middle = (low + high) / 2
-    if (pointOnSegment(from, to, middle).y < y) low = middle
-    else high = middle
+/** A stretch measured along its curve: its length, and the point at any distance from its start. */
+function measureCurve(from: PathPoint, to: PathPoint) {
+  const points = Array.from({ length: 97 }, (_, index) => pointOnSegment(from, to, index / 96))
+  const lengths = [0]
+  for (let index = 1; index < points.length; index++)
+    lengths.push(
+      lengths[index - 1] +
+        Math.hypot(points[index].x - points[index - 1].x, points[index].y - points[index - 1].y)
+    )
+  const length = lengths[lengths.length - 1]
+  const at = (distance: number): PathPoint => {
+    const found = lengths.findIndex(value => value >= distance)
+    const index = found < 0 ? lengths.length - 1 : Math.max(1, found)
+    const share =
+      (distance - lengths[index - 1]) / Math.max(0.001, lengths[index] - lengths[index - 1])
+    return {
+      x: points[index - 1].x + (points[index].x - points[index - 1].x) * share,
+      y: points[index - 1].y + (points[index].y - points[index - 1].y) * share,
+    }
   }
-  return low
+  /** How far along the curve comes down to a height. */
+  const reach = (y: number) =>
+    lengths[
+      Math.max(
+        0,
+        points.findIndex(point => point.y >= y)
+      )
+    ]
+  return { length, at, reach }
 }
 
 export const segmentCurve = ({ from, to }: PathSegment, top = 0) => {
@@ -84,6 +112,9 @@ export const segmentCurve = ({ from, to }: PathSegment, top = 0) => {
 
 export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout {
   const z = width / PATH_UNIT
+  // Medallions, names and signs grow a little with the page, less than the scenery.
+  const medallion = MEDALLION * Math.min(1.5, Math.max(1, z))
+  const signHalf = SIGN_HALF * signScale(z)
   const heroHeight = width * HERO
   const signs: KidsPathLayout['signs'] = []
   const stops: PathStop[] = []
@@ -91,7 +122,7 @@ export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout 
   catalog.raw.periods.forEach((period, index) => {
     y += 60 * z
     signs.push({ index, x: (index === 0 ? 0.375 : 0.5) * width, y })
-    y += (index === 0 ? 160 : 130) * z
+    y += (index === 0 ? 160 : SIGN_ABOVE) * z
     let opensPeriod = true
     for (const background of period.bg) {
       for (const key of background.s) {
@@ -126,21 +157,25 @@ export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout 
     const next = stops[index + 1]
     const to: PathPoint = next ?? { x: width / 2, y: end }
     const count = stop.series.stories.length
-    // The lanterns leave the medallions clear, and the sign of a new period.
-    const first = timeAtHeight(stop, to, stop.y + 80 * z)
-    const last = timeAtHeight(stop, to, to.y - (next?.opensPeriod ? 160 : 72) * z)
+    // The lanterns run from one medallion's edge to the next, evenly, and step over the sign that
+    // stands on the way.
+    const { length, at, reach } = measureCurve(stop, to)
+    const clear = 16 * z
+    const first = medallion / 2 + clear
+    const last = length - (next ? medallion / 2 + clear : clear)
+    const sign = next?.opensPeriod ? next.y - SIGN_ABOVE * z : undefined
+    const signTop = sign === undefined ? last : Math.min(last, reach(sign - signHalf))
+    const hidden = sign === undefined ? 0 : Math.min(last, reach(sign + signHalf)) - signTop
+    const room = last - first - hidden
     const segment: PathSegment = {
       from: stop,
       to,
       series: stop.series,
       water: stop.water,
-      lanterns: stop.series.stories.map((_, story) =>
-        pointOnSegment(
-          stop,
-          to,
-          count > 1 ? first + ((last - first) * story) / (count - 1) : (first + last) / 2
-        )
-      ),
+      lanterns: stop.series.stories.map((_, story) => {
+        const along = first + (count > 1 ? (room * story) / (count - 1) : room / 2)
+        return at(along > signTop ? along + hidden : along)
+      }),
     }
     segments.push(segment)
     const middle = (stop.y + to.y) / 2
@@ -168,6 +203,7 @@ export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout 
 
   return {
     scale: z,
+    medallion,
     height,
     clouds,
     heroHeight,
@@ -189,26 +225,7 @@ export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout 
 
 /** Evenly spaced points along a stretch, so a walker keeps the same pace on every curve. */
 export function walkTable({ from, to }: PathSegment, steps = 32) {
-  const points = Array.from({ length: 97 }, (_, index) => pointOnSegment(from, to, index / 96))
-  const lengths = [0]
-  for (let index = 1; index < points.length; index++)
-    lengths.push(
-      lengths[index - 1] +
-        Math.hypot(points[index].x - points[index - 1].x, points[index].y - points[index - 1].y)
-    )
-  const length = lengths[lengths.length - 1]
-  const table = Array.from({ length: steps + 1 }, (_, step) => {
-    const target = (length * step) / steps
-    const index = Math.max(
-      1,
-      lengths.findIndex(value => value >= target)
-    )
-    const share =
-      (target - lengths[index - 1]) / Math.max(0.001, lengths[index] - lengths[index - 1])
-    return {
-      x: points[index - 1].x + (points[index].x - points[index - 1].x) * share,
-      y: points[index - 1].y + (points[index].y - points[index - 1].y) * share,
-    }
-  })
-  return { length, xs: table.map(({ x }) => x), ys: table.map(({ y: height }) => height) }
+  const { length, at } = measureCurve(from, to)
+  const table = Array.from({ length: steps + 1 }, (_, step) => at((length * step) / steps))
+  return { length, xs: table.map(({ x }) => x), ys: table.map(({ y }) => y) }
 }
