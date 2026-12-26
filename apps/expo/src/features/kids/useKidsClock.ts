@@ -3,8 +3,11 @@ import { useEffect, useState } from 'react'
 import { AppState } from 'react-native'
 import { useFrameCallback, useReducedMotion, useSharedValue } from 'react-native-reanimated'
 
-/** Seconds of play: it holds still behind another page, away from the app and in reduced motion. */
-export function useKidsClock() {
+/**
+ * Seconds of play: it holds still out of sight (`shown`, or behind another page), away from the app
+ * and in reduced motion.
+ */
+export function useKidsClock(shown = true) {
   const clock = useSharedValue(0)
   const reduced = useReducedMotion()
   const focused = useIsFocused()
@@ -20,7 +23,7 @@ export function useKidsClock() {
     // A long pause does not make everything jump.
     clock.set(clock.get() + Math.min(timeSincePreviousFrame ?? 0, 100) / 1000)
   }, false)
-  const running = focused && active && !reduced
+  const running = shown && focused && active && !reduced
   useEffect(() => {
     frames.setActive(running)
   }, [frames, running])

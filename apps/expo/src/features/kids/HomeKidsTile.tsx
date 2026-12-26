@@ -1,5 +1,7 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { Image } from 'expo-image'
+import { usePathname } from 'expo-router'
+import { useAtomValue } from 'jotai/react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, View } from 'react-native'
@@ -8,6 +10,7 @@ import Transition from 'react-native-screen-transitions'
 import { useFonts } from 'expo-font'
 
 import { radii } from '~common/ui/surfaces'
+import { compactWorkspaceDrawerAtom } from '~features/app-switcher/workspaceViewTracking'
 import { HOME_GUTTER, useHomeLayout } from '~features/home/homeLayout'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
@@ -100,7 +103,10 @@ const Tile = () => {
   const { content } = useHomeLayout()
   const push = usePushRouteOnce()
   const { data: catalog } = useKidsCatalog()
-  const clock = useKidsClock()
+  // On a phone the home is a drawer of the tabs' own page, still mounted once it is closed.
+  const drawer = useAtomValue(compactWorkspaceDrawerAtom)
+  const drawerClosed = usePathname() === '/' && drawer !== 'home'
+  const clock = useKidsClock(!drawerClosed)
   useFonts(fonts)
   // The small version of the path, 160 kB in all, so it is painted as soon as it opens.
   useEffect(() => {

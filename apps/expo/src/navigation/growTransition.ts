@@ -11,7 +11,8 @@ export const growFrom = (
 ) => {
   'worklet'
   const source = bounds(id)
-  const styles = source.navigation.zoom({ backdropColor, borderRadius: 40 })
+  // The page behind keeps its size: a page closed while it opens would leave it shrunk.
+  const styles = source.navigation.zoom({ backdropColor, borderRadius: 40, backgroundScale: 1 })
   // Nothing on the page behind to grow from (a link, another way in): it fades in.
   if (focused && !source.link()?.source)
     return {
