@@ -84,6 +84,14 @@ const applyTo = (values: Map<string, string>, op: StorageOp) => {
   else values.clear()
 }
 
+/** What is left to write of these once another page has written `op`, later than all of them. */
+const overtakenBy = (op: StorageOp, ops: StorageOp[]): StorageOp[] => {
+  if (op.op === 'clear') return []
+  const kept = ops.filter(o => o.op === 'clear' || o.key !== op.key)
+  // Written again after the clear, which would erase it.
+  return kept.some(o => o.op === 'clear') ? [...kept, op] : kept
+}
+
 export const createWebStorage = (environment: WebStorageEnvironment) => {
   // Until IndexedDB is ready, and for good where it is missing: localStorage, then memory.
   const memoryStorage = new Map<string, string>()
@@ -139,7 +147,13 @@ export const createWebStorage = (environment: WebStorageEnvironment) => {
     for (const key of keysWith(target, PARKED_PREFIX)) {
       if (key === parkedKey) continue
       const { at, ops } = readParked(target.getItem(key))
-      const kept = op.op === 'clear' ? [] : ops.filter(o => o.op === 'clear' || o.key !== op.key)
+      if (op.op !== 'clear' && ops.some(o => o.op === 'clear')) {
+        // Replayed later, that clear would erase this write: this page takes them over, before it.
+        queued.push(...ops)
+        target.removeItem(key)
+        continue
+      }
+      const kept = overtakenBy(op, ops)
       if (kept.length !== ops.length) target.setItem(key, JSON.stringify({ at, ops: kept }))
     }
   }
@@ -156,7 +170,7 @@ export const createWebStorage = (environment: WebStorageEnvironment) => {
       .catch(error => {
         // Keep the writes for the next one rather than lose them, without retrying at once.
         failed = true
-        queued = [...ops, ...queued]
+        queued = [...sending, ...queued]
         environment.onError('web.storage.write_failed', error)
       })
       .finally(() => {
@@ -169,13 +183,13 @@ export const createWebStorage = (environment: WebStorageEnvironment) => {
   }
 
   const enqueue = (op: StorageOp) => {
+    supersede(op)
     queued.push(op)
     try {
       channel?.postMessage(op)
     } catch {
       // Another page reads the value again at its next start.
     }
-    supersede(op)
     if (suspended && park()) return
     if (inFlight) return
     queueMicrotask(() => {
@@ -188,6 +202,9 @@ export const createWebStorage = (environment: WebStorageEnvironment) => {
 
   // What another page of the workspace wrote: it reaches IndexedDB from that page.
   const receive = (op: StorageOp) => {
+    // This page's own older writes must not come back over it, now or from where they get parked.
+    sending = overtakenBy(op, sending)
+    queued = overtakenBy(op, queued)
     if (op.op === 'set') {
       values.set(op.key, op.value)
       notify(op.key, op.value)
