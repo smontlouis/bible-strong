@@ -43,6 +43,8 @@ import { useKidsClock } from './useKidsClock'
 /** How far past the screen the scenery stands ready, and how often that is looked at. */
 const MARGIN = 700
 const CHUNK = 350
+/** The sky of the opening picture. */
+const SKY = '#fee2b9'
 /** Atlases of the things beside the path; the others are single pictures that sway. */
 const FLYING = /colombe|corbeau|etoile|nuage/
 const FLOATING = /barque|voilier|poisson/
@@ -107,14 +109,8 @@ const Stretch = ({
         </>
       ) : segment.water ? (
         <>
-          <Path {...line} d={curve} stroke="#c4e9e4" strokeWidth={34 * scale} />
-          <Path
-            {...line}
-            d={curve}
-            stroke="#ffffff"
-            strokeWidth={26 * scale}
-            strokeDasharray={[1, 40 * scale]}
-          />
+          <Path {...line} d={curve} stroke="#c4e9e4" strokeWidth={38 * scale} />
+          <Path {...line} d={curve} stroke="#e2f5f1" strokeWidth={30 * scale} />
         </>
       ) : (
         <>
@@ -591,8 +587,8 @@ const KidsPath = ({
   const near = (top: number, bottom = top) => bottom > from && top < to
 
   // The ground's own colour shows while a slice is on its way.
-  const heights = [0, ...layout.stops.map(({ y }) => y)]
-  const colors = [catalog.series[0].color, ...layout.stops.map(({ color }) => color)]
+  const heights = [layout.heroHeight, ...layout.stops.map(({ y }) => y)]
+  const colors = [SKY, ...layout.stops.map(({ color }) => color)]
   const ground = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(scrollY.get() + viewport / 2, heights, colors),
   }))

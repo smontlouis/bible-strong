@@ -60,21 +60,26 @@ const Pages = ({
   const headerInset = useWorkspaceHeaderInset()
   const sheet = useKidsSheet()
   const { isRead } = useKidsProgress()
-  const [box, setBox] = useState({ width: 0, height: 0 })
+  // `start`: the page a new width opens on. It never follows the swipe: iOS would jump to it
+  // under the finger, and stop between two pages.
+  const [box, setBox] = useState({ width: 0, height: 0, start: page })
   const scroll = useRef<ScrollView>(null)
-  const first = useRef(page)
-  const { width, height } = box
+  const { width, height, start } = box
   // The browser takes no first place for a list: back from the book, it goes to the page read.
   useLayoutEffect(() => {
-    if (width > 0) scroll.current?.scrollTo({ x: first.current * width, animated: false })
-  }, [width])
+    if (width > 0) scroll.current?.scrollTo({ x: start * width, animated: false })
+  }, [width, start])
   const picture = Math.min(width, height * 0.6)
   const neighbour = (Math.min(width, TEXT_MAX_WIDTH) - 44 - 16) / 2
   return (
     <View
       style={{ flex: 1, backgroundColor: KIDS.paper }}
       onLayout={({ nativeEvent: { layout } }) =>
-        setBox({ width: layout.width, height: layout.height })
+        setBox(before => ({
+          width: layout.width,
+          height: layout.height,
+          start: layout.width === before.width ? before.start : page,
+        }))
       }
     >
       {width > 0 && (
@@ -85,14 +90,11 @@ const Pages = ({
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
-          contentOffset={{ x: first.current * width, y: 0 }}
+          contentOffset={{ x: start * width, y: 0 }}
           scrollEventThrottle={32}
           onScroll={({ nativeEvent }) => {
             const next = Math.round(nativeEvent.contentOffset.x / width)
-            if (next !== page) {
-              first.current = next
-              onPage(next)
-            }
+            if (next !== page) onPage(next)
           }}
         >
           {text.pages.map((words, index) => (

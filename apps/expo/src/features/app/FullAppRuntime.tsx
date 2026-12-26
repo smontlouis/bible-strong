@@ -1,4 +1,5 @@
 import ReadingReminders from '~features/daily-reading/ReadingReminders'
+import { kidsOptions } from '~features/kids/kidsTransition'
 import { dailyStoryOptions } from '~features/daily-reading/readings/dailyStoryTransition'
 import AssistantLauncher from '~features/study-assistant/AssistantLauncher'
 import JourneyStepToast from '~features/journey/JourneyStepToast'
@@ -51,6 +52,8 @@ import { offlineResourceRegistry } from '~features/resources/resourceAvailabilit
 import DeferredVerseOfTheDayPrefetch from '~features/home/DeferredVerseOfTheDayPrefetch'
 import AgentTools from '~devtools/AgentTools'
 
+/** The pages that grow out of a card of the home. */
+const growingPages = { 'daily-story': dailyStoryOptions, kids: kidsOptions }
 // The native stack, whose pages may also grow out of what was tapped (`enableTransitions`).
 const RootStack = withScreenTransitions({ Navigator: Stack }).Navigator as typeof Stack
 
@@ -194,17 +197,20 @@ const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
                           }}
                         >
                           <Stack.Screen name="index" />
-                          <Stack.Screen
-                            name="daily-story"
-                            // Over a sheet it stays the sheet of `screenOptions`.
-                            options={({ route, navigation }) => {
-                              const { routes } = navigation.getState()
-                              const index = routes.findIndex(
-                                ({ key }: { key: string }) => key === route.key
-                              )
-                              return isPageOverSheet(routes, index) ? {} : dailyStoryOptions
-                            }}
-                          />
+                          {Object.entries(growingPages).map(([name, options]) => (
+                            <Stack.Screen
+                              key={name}
+                              name={name}
+                              // Over a sheet it stays the sheet of `screenOptions`.
+                              options={({ route, navigation }) => {
+                                const { routes } = navigation.getState()
+                                const index = routes.findIndex(
+                                  ({ key }: { key: string }) => key === route.key
+                                )
+                                return isPageOverSheet(routes, index) ? {} : options
+                              }}
+                            />
+                          ))}
                           <Stack.Screen
                             name="(timeline-search)"
                             options={createFormSheetOptions(theme, {

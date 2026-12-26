@@ -7,6 +7,9 @@ import { KIDS } from './kidsTheme'
 export const seriesBoundary = (series: KidsSeries) => `series-${series.key}`
 export const storyBoundary = (story: KidsStory) => `story-${story.id}`
 
+/** The tile of the home, which the whole section grows out of. */
+export const KIDS_BOUNDARY = 'kids'
+
 const BACKDROP = KIDS.ink
 
 const grow: ScreenStyleInterpolator = props => {
@@ -21,3 +24,17 @@ const grow: ScreenStyleInterpolator = props => {
 }
 
 export const growOptions = { screenStyleInterpolator: grow, transitionSpec: growSpec } as const
+
+const growFromHome: ScreenStyleInterpolator = props => {
+  'worklet'
+  return growFrom(props, 'kids', BACKDROP)
+}
+
+/** For the root stack, native: the path itself. Its swipe is off below the path (KidsLayout). */
+export const kidsOptions = {
+  enableTransitions: true,
+  screenStyleInterpolator: growFromHome,
+  transitionSpec: growSpec,
+  gestureEnabled: true,
+  gestureDirection: [{ gesture: 'horizontal', area: 'edge' }],
+} as const
