@@ -3,7 +3,11 @@ import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import type { KidsCatalog, KidsSeries, KidsStory } from './kidsCatalog'
 
 /** The stories read to their last page on this device, by id. */
-const readStoriesAtom = atomWithAsyncStorage<string[]>('kidsReadStories', [])
+const readStoriesAtom = atomWithAsyncStorage<string[]>('kidsReadStories', [], {
+  // Two pages open in the browser: neither forgets what was read in the other.
+  mergeFromOtherPages: (written, current) =>
+    written.length ? Array.from(new Set([...written, ...current])) : written,
+})
 
 export function useKidsProgress() {
   const [ids, setIds] = useAtom(readStoriesAtom)
