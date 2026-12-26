@@ -42,15 +42,19 @@ const roundedPath = (context: CanvasRenderingContext2D, box: Box, radius: number
   context.closePath()
 }
 
-/** A gradient going left (270deg) or right (90deg), the only ones the pages have. */
-const horizontalGradient = (context: CanvasRenderingContext2D, image: string, box: Box) => {
+/** A gradient going left (270deg), right (90deg) or down, the only ones the pages have. */
+const straightGradient = (context: CanvasRenderingContext2D, image: string, box: Box) => {
   const angle = /linear-gradient\(\s*(-?[\d.]+)deg/.exec(image)
   const stops = [...image.matchAll(/(rgba?\([^)]*\))\s*([\d.]+%)?/g)]
   if (!angle || stops.length < 2) return undefined
-  const leftwards = Math.round(Number(angle[1])) % 360 === 270
+  const turn = Math.round(Number(angle[1])) % 360
+  const leftwards = turn === 270
   const from = leftwards ? box.left + box.width : box.left
   const to = leftwards ? box.left : box.left + box.width
-  const gradient = context.createLinearGradient(from, 0, to, 0)
+  const gradient =
+    turn === 180
+      ? context.createLinearGradient(0, box.top, 0, box.top + box.height)
+      : context.createLinearGradient(from, 0, to, 0)
   stops.forEach(([, color, place], index) =>
     gradient.addColorStop(place ? parseFloat(place) / 100 : index / (stops.length - 1), color)
   )
@@ -159,7 +163,7 @@ export const paintPage = async (page: HTMLElement, width: number) => {
       context.fill()
     }
     if (style.backgroundImage !== 'none') {
-      const gradient = horizontalGradient(context, style.backgroundImage, box)
+      const gradient = straightGradient(context, style.backgroundImage, box)
       if (gradient) {
         context.fillStyle = gradient
         context.fillRect(box.left, box.top, box.width, box.height)

@@ -1,15 +1,8 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { LinearGradient } from 'expo-linear-gradient'
-import { use, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  PixelRatio,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-  type GestureResponderEvent,
-} from 'react-native'
+import { PixelRatio, Platform, Pressable, View, type GestureResponderEvent } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { useReducedMotion } from 'react-native-reanimated'
 
@@ -20,9 +13,10 @@ import CurlSurface, { canCurl, type PageCapture } from './curl/CurlSurface'
 import type { CurlSurfaceHandle } from './curl/types'
 import type { KidsPerson, KidsStory } from './kidsCatalog'
 import { coverPicture, pagePicture } from './kidsConfig'
+import KidsPageScroll from './KidsPageScroll'
 import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
-import { PageToneContext, useKidsReading } from './kidsReading'
+import { useKidsReading } from './kidsReading'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import { KIDS } from './kidsTheme'
 import { KidsPicture, KidsText, StoryHeading } from './KidsUi'
@@ -128,51 +122,32 @@ const RightFace = ({
 }) => {
   const { t } = useTranslation()
   const { scale, line } = useKidsReading()
-  const { paper } = use(PageToneContext)
-  const scroll = useRef<ScrollView>(null)
   const words = pages[opening]
-  // A page left half read opens on its first words the next time.
-  useEffect(() => {
-    if (!shown) scroll.current?.scrollTo({ y: 0, animated: false })
-  }, [shown])
   return (
-    <View style={{ flex: 1, backgroundColor: paper }}>
-      <ScrollView
-        ref={scroll}
-        style={{ flex: 1 }}
-        showsVerticalScrollIndicator={false}
-        contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{ flexGrow: 1 }}
+    <View style={{ flex: 1 }}>
+      <KidsPageScroll
+        shown={shown}
+        label={tap.label}
+        onPress={tap.onPress}
+        style={{
+          justifyContent: 'center',
+          paddingVertical: large ? 44 : 30,
+          paddingLeft: large ? 46 : 34,
+          paddingRight: Math.max(large ? 40 : 26, clear + 4),
+        }}
       >
-        <Pressable
-          accessibilityLabel={tap.label}
-          onPress={tap.onPress}
-          style={{
-            flexGrow: 1,
-            justifyContent: 'center',
-            paddingVertical: large ? 44 : 30,
-            paddingLeft: large ? 46 : 34,
-            paddingRight: Math.max(large ? 40 : 26, clear + 4),
-          }}
-        >
-          {words ? (
-            <>
-              {opening === 0 && <StoryHeading story={story} size={large ? 34 : 25} />}
-              <KidsPageText
-                text={words}
-                names={names}
-                size={(large ? 27 : 21) * scale}
-                line={line}
-              />
-              <KidsText size={14} color={KIDS.soft} className="text-right mt-[14px]">
-                {t('kids.pageOf', { page: opening + 1, total: pages.length })}
-              </KidsText>
-            </>
-          ) : (
-            <StoryEndLinksView story={story} swipes={false} {...links} />
-          )}
-        </Pressable>
-      </ScrollView>
+        {words ? (
+          <>
+            {opening === 0 && <StoryHeading story={story} size={large ? 34 : 25} />}
+            <KidsPageText text={words} names={names} size={(large ? 27 : 21) * scale} line={line} />
+            <KidsText size={14} color={KIDS.soft} className="text-right mt-[14px]">
+              {t('kids.pageOf', { page: opening + 1, total: pages.length })}
+            </KidsText>
+          </>
+        ) : (
+          <StoryEndLinksView story={story} swipes={false} {...links} />
+        )}
+      </KidsPageScroll>
       <Binding side="right" />
     </View>
   )

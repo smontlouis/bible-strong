@@ -12,6 +12,7 @@ import { goBackOrHome } from '~navigation/goBackOrHome'
 import KidsBook from './KidsBook'
 import type { KidsCatalog, KidsStory } from './kidsCatalog'
 import { coverPicture, KIDS_PATH, KIDS_READER_PATH, pagePicture } from './kidsConfig'
+import KidsPageScroll from './KidsPageScroll'
 import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
 import KidsWaiting from './KidsWaiting'
@@ -27,7 +28,17 @@ type StoryText = NonNullable<ReturnType<typeof useKidsStoryText>['data']>
 
 const TEXT_MAX_WIDTH = 720
 
-/** A story page by page on a phone held upright: the picture, then its words. */
+/** How much the page's paper, rounded, lies over the foot of the picture. */
+const SHEET = 26
+
+/**
+ * The picture stays while the words scroll under it. It is square: a tall phone shows nearly all
+ * of it, a wide one cuts its foot.
+ */
+const pictureHeight = (width: number, height: number) =>
+  Math.round(Math.min(height * 0.58, Math.max(height * 0.52, width))) + SHEET
+
+/** A story page by page on a phone held upright: the picture, and its words scrolling under it. */
 const Pages = ({
   story,
   text,
@@ -88,14 +99,8 @@ const Pages = ({
           }}
         >
           {text.pages.map((pageText, index) => (
-            <ScrollView
-              key={index}
-              style={{ width, height }}
-              showsVerticalScrollIndicator={false}
-              contentInsetAdjustmentBehavior="never"
-              contentContainerStyle={{ flexGrow: 1 }}
-            >
-              <Pressable accessible={false} onPress={onTap} style={content}>
+            <View key={index} style={{ width, height, backgroundColor: tone.paper }}>
+              <Pressable accessible={false} onPress={onTap}>
                 <KidsPicture
                   uri={pagePicture(story.id, index + 1)}
                   // The picture tapped holds the first page's place until its own has come.
@@ -105,19 +110,34 @@ const Pages = ({
                       : undefined
                   }
                   priority={Math.abs(index - page) < 2 ? 'high' : 'low'}
-                  style={{ width, height: Math.min(width, height * 0.6) }}
+                  style={{ width, height: pictureHeight(width, height) }}
                 />
-                <Box className={`pt-[20px] ${words}`} style={{ maxWidth: TEXT_MAX_WIDTH }}>
-                  {index === 0 && <StoryHeading story={story} size={large ? 36 : 30} />}
-                  <KidsPageText
-                    text={pageText}
-                    names={text.names}
-                    size={(large ? 28 : 23) * scale}
-                    line={line}
-                  />
-                </Box>
               </Pressable>
-            </ScrollView>
+              <View
+                className="flex-1 overflow-hidden"
+                style={{
+                  marginTop: -SHEET,
+                  borderTopLeftRadius: SHEET,
+                  borderTopRightRadius: SHEET,
+                }}
+              >
+                <KidsPageScroll
+                  shown={index === page}
+                  onPress={onTap}
+                  style={{ alignItems: 'center', paddingBottom: insets.bottom + 34 }}
+                >
+                  <Box className={`pt-[22px] ${words}`} style={{ maxWidth: TEXT_MAX_WIDTH }}>
+                    {index === 0 && <StoryHeading story={story} size={large ? 36 : 28} />}
+                    <KidsPageText
+                      text={pageText}
+                      names={text.names}
+                      size={(large ? 28 : 23) * scale}
+                      line={line}
+                    />
+                  </Box>
+                </KidsPageScroll>
+              </View>
+            </View>
           ))}
           <ScrollView
             style={{ width, height }}
@@ -277,15 +297,23 @@ const Reader = ({
 }
 
 /** The story's picture where its first page will be, so the page has grown before its words come. */
-const Opening = ({ story }: { story: KidsStory }) => (
-  <View style={{ flex: 1, backgroundColor: KIDS.paper }}>
-    <KidsPicture
-      uri={coverPicture(story.id)}
-      transition={0}
-      style={{ width: '100%', aspectRatio: 1, maxHeight: '60%' }}
-    />
-  </View>
-)
+const Opening = ({ story }: { story: KidsStory }) => {
+  const { width, height } = useWindowDimensions()
+  const { tone } = useKidsReading()
+  return (
+    <View style={{ flex: 1, backgroundColor: tone.paper }}>
+      <KidsPicture
+        uri={coverPicture(story.id)}
+        transition={0}
+        style={
+          width > height
+            ? { width: '50%', height: '100%' }
+            : { width: '100%', height: pictureHeight(width, height) }
+        }
+      />
+    </View>
+  )
+}
 
 const KidsReaderScreen = () => {
   const router = useRouter()
