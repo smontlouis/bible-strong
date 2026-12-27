@@ -120,17 +120,17 @@
           {
             "title": "Catechism of the Catholic Church (1992)",
             "note": "The complete presentation of the Catholic faith",
-            "url": "https://www.vatican.va/archive/FRA0013/_INDEX.HTM"
+            "url": "https://www.vatican.va/archive/ENG0015/_INDEX.HTM"
           },
           {
             "title": "Documents of the Second Vatican Council",
             "note": "Including Lumen gentium on the Church and Dei Verbum on Revelation",
-            "url": "https://www.vatican.va/archive/hist_councils/ii_vatican_council/index_fr.htm"
+            "url": "https://www.vatican.va/archive/hist_councils/ii_vatican_council/index.htm"
           },
           {
             "title": "Code of Canon Law (1983)",
             "note": "The organization of the Latin Church",
-            "url": "https://www.vatican.va/archive/cod-iuris-canonici/cic_index_fr.html"
+            "url": "https://www.vatican.va/archive/cod-iuris-canonici/cic_index_en.html"
           }
         ],
         "sources": "Lumen gentium 8 and 11; Dei Verbum 10; CCC 830, 1113, 1324; Pontifical Yearbook 2026 (2024 figures)"
@@ -904,12 +904,12 @@
           {
             "title": "The beliefs of Jehovah’s Witnesses",
             "note": "Their faith presented by themselves",
-            "url": "https://www.jw.org/fr/temoins-de-jehovah/faq/croyances-temoins-de-jehovah/"
+            "url": "https://www.jw.org/en/jehovahs-witnesses/faq/jehovah-witness-beliefs/"
           },
           {
             "title": "New World Translation",
             "note": "The Bible they use",
-            "url": "https://www.jw.org/fr/biblioth%C3%A8que/bible/"
+            "url": "https://www.jw.org/en/library/bible/"
           },
           {
             "title": "2024 World Report",
@@ -990,18 +990,18 @@
         "texts": [
           {
             "title": "The Book of Mormon",
-            "note": "Scripture specific to the Church, in French",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=fra"
+            "note": "Scripture specific to the Church",
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=eng"
           },
           {
             "title": "Doctrine and Covenants",
             "note": "The revelations received by Joseph Smith and his successors",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/dc-testament?lang=fra"
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/dc-testament?lang=eng"
           },
           {
             "title": "The Articles of Faith",
             "note": "Thirteen statements that sum up the faith",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=fra"
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=eng"
           }
         ],
         "sources": "Articles of Faith 1, 3, 8 and 9; Doctrine and Covenants 89, 130 and 132; Official Declarations 1 and 2; The Church, statistics at the end of 2024"

@@ -120,17 +120,17 @@
           {
             "title": "Catecismo de la Iglesia Católica (1992)",
             "note": "La exposición completa de la fe católica",
-            "url": "https://www.vatican.va/archive/FRA0013/_INDEX.HTM"
+            "url": "https://www.vatican.va/archive/ENG0015/_INDEX.HTM"
           },
           {
             "title": "Documentos del concilio Vaticano II",
             "note": "Entre ellos, Lumen gentium sobre la Iglesia y Dei Verbum sobre la Revelación",
-            "url": "https://www.vatican.va/archive/hist_councils/ii_vatican_council/index_fr.htm"
+            "url": "https://www.vatican.va/archive/hist_councils/ii_vatican_council/index.htm"
           },
           {
             "title": "Código de Derecho Canónico (1983)",
             "note": "La organización de la Iglesia latina",
-            "url": "https://www.vatican.va/archive/cod-iuris-canonici/cic_index_fr.html"
+            "url": "https://www.vatican.va/archive/cod-iuris-canonici/cic_index_en.html"
           }
         ],
         "sources": "Lumen gentium 8 y 11; Dei Verbum 10; CIC 830, 1113, 1324; Anuario Pontificio 2026 (cifras de 2024)"
@@ -904,12 +904,12 @@
           {
             "title": "Las creencias de los Testigos de Jehová",
             "note": "Su fe presentada por ellos mismos",
-            "url": "https://www.jw.org/fr/temoins-de-jehovah/faq/croyances-temoins-de-jehovah/"
+            "url": "https://www.jw.org/en/jehovahs-witnesses/faq/jehovah-witness-beliefs/"
           },
           {
             "title": "Traducción del Nuevo Mundo",
             "note": "La Biblia que utilizan",
-            "url": "https://www.jw.org/fr/biblioth%C3%A8que/bible/"
+            "url": "https://www.jw.org/en/library/bible/"
           },
           {
             "title": "Informe mundial 2024",
@@ -990,18 +990,18 @@
         "texts": [
           {
             "title": "El Libro de Mormón",
-            "note": "Escritura propia de la Iglesia, en francés",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=fra"
+            "note": "Escritura propia de la Iglesia, en inglés",
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=eng"
           },
           {
             "title": "Doctrina y Convenios",
             "note": "Las revelaciones recibidas por Joseph Smith y sus sucesores",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/dc-testament?lang=fra"
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/dc-testament?lang=eng"
           },
           {
             "title": "Los Artículos de Fe",
             "note": "Trece frases que resumen la fe",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=fra"
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=eng"
           }
         ],
         "sources": "Artículos de Fe 1, 3, 8 y 9; Doctrina y Convenios 89, 130 y 132; Declaraciones Oficiales 1 y 2; Iglesia, estadísticas de fines de 2024"

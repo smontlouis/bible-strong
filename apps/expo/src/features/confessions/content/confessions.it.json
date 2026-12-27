@@ -120,17 +120,17 @@
           {
             "title": "Catechismo della Chiesa Cattolica (1992)",
             "note": "L’esposizione completa della fede cattolica",
-            "url": "https://www.vatican.va/archive/FRA0013/_INDEX.HTM"
+            "url": "https://www.vatican.va/archive/ENG0015/_INDEX.HTM"
           },
           {
             "title": "Documenti del concilio Vaticano II",
             "note": "Tra cui Lumen gentium sulla Chiesa e Dei Verbum sulla Rivelazione",
-            "url": "https://www.vatican.va/archive/hist_councils/ii_vatican_council/index_fr.htm"
+            "url": "https://www.vatican.va/archive/hist_councils/ii_vatican_council/index.htm"
           },
           {
             "title": "Codice di diritto canonico (1983)",
             "note": "L’organizzazione della Chiesa latina",
-            "url": "https://www.vatican.va/archive/cod-iuris-canonici/cic_index_fr.html"
+            "url": "https://www.vatican.va/archive/cod-iuris-canonici/cic_index_en.html"
           }
         ],
         "sources": "Lumen gentium 8 e 11; Dei Verbum 10; CCC 830, 1113, 1324; Annuario Pontificio 2026 (dati 2024)"
@@ -904,12 +904,12 @@
           {
             "title": "Le credenze dei Testimoni di Geova",
             "note": "La loro fede presentata da loro stessi",
-            "url": "https://www.jw.org/fr/temoins-de-jehovah/faq/croyances-temoins-de-jehovah/"
+            "url": "https://www.jw.org/en/jehovahs-witnesses/faq/jehovah-witness-beliefs/"
           },
           {
             "title": "Traduzione del Nuovo Mondo",
             "note": "La Bibbia che utilizzano",
-            "url": "https://www.jw.org/fr/biblioth%C3%A8que/bible/"
+            "url": "https://www.jw.org/en/library/bible/"
           },
           {
             "title": "Rapporto mondiale 2024",
@@ -990,18 +990,18 @@
         "texts": [
           {
             "title": "Il Libro di Mormon",
-            "note": "Scrittura propria della Chiesa, in francese",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=fra"
+            "note": "Scrittura propria della Chiesa, in inglese",
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=eng"
           },
           {
             "title": "Dottrina e Alleanze",
             "note": "Le rivelazioni ricevute da Joseph Smith e dai suoi successori",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/dc-testament?lang=fra"
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/dc-testament?lang=eng"
           },
           {
             "title": "Gli Articoli di Fede",
             "note": "Tredici frasi che riassumono la fede",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=fra"
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=eng"
           }
         ],
         "sources": "Articoli di Fede 1, 3, 8 e 9; Dottrina e Alleanze 89, 130 e 132; Dichiarazioni Ufficiali 1 e 2; Chiesa, statistiche a fine 2024"

@@ -120,17 +120,17 @@
           {
             "title": "Katechismus der Katholischen Kirche (1992)",
             "note": "Die vollständige Darstellung des katholischen Glaubens",
-            "url": "https://www.vatican.va/archive/FRA0013/_INDEX.HTM"
+            "url": "https://www.vatican.va/archive/ENG0015/_INDEX.HTM"
           },
           {
             "title": "Die Dokumente des Zweiten Vatikanischen Konzils",
             "note": "Darunter Lumen gentium über die Kirche und Dei Verbum über die Offenbarung",
-            "url": "https://www.vatican.va/archive/hist_councils/ii_vatican_council/index_fr.htm"
+            "url": "https://www.vatican.va/archive/hist_councils/ii_vatican_council/index.htm"
           },
           {
             "title": "Kodex des kanonischen Rechts (1983)",
             "note": "Die Ordnung der lateinischen Kirche",
-            "url": "https://www.vatican.va/archive/cod-iuris-canonici/cic_index_fr.html"
+            "url": "https://www.vatican.va/archive/cod-iuris-canonici/cic_index_en.html"
           }
         ],
         "sources": "Lumen gentium 8 und 11; Dei Verbum 10; KKK 830, 1113, 1324; Päpstliches Jahrbuch 2026 (Zahlen 2024)"
@@ -904,12 +904,12 @@
           {
             "title": "Die Glaubensansichten der Zeugen Jehovas",
             "note": "Ihr Glaube, von ihnen selbst dargestellt",
-            "url": "https://www.jw.org/fr/temoins-de-jehovah/faq/croyances-temoins-de-jehovah/"
+            "url": "https://www.jw.org/en/jehovahs-witnesses/faq/jehovah-witness-beliefs/"
           },
           {
             "title": "Neue-Welt-Übersetzung",
             "note": "Die Bibel, die sie verwenden",
-            "url": "https://www.jw.org/fr/biblioth%C3%A8que/bible/"
+            "url": "https://www.jw.org/en/library/bible/"
           },
           {
             "title": "Weltweiter Bericht 2024",
@@ -990,18 +990,18 @@
         "texts": [
           {
             "title": "Das Buch Mormon",
-            "note": "Eine eigene heilige Schrift der Kirche, auf Französisch",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=fra"
+            "note": "Eine eigene heilige Schrift der Kirche, auf Englisch",
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=eng"
           },
           {
             "title": "Lehre und Bündnisse",
             "note": "Die Offenbarungen, die Joseph Smith und seine Nachfolger empfangen haben",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/dc-testament?lang=fra"
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/dc-testament?lang=eng"
           },
           {
             "title": "Die Glaubensartikel",
             "note": "Dreizehn Sätze, die den Glauben zusammenfassen",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=fra"
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=eng"
           }
         ],
         "sources": "Glaubensartikel 1, 3, 8 und 9; Lehre und Bündnisse 89, 130 und 132; Amtliche Erklärungen 1 und 2; Angaben der Kirche, Statistik Ende 2024"

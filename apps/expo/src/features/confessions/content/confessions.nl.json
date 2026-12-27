@@ -120,17 +120,17 @@
           {
             "title": "Catechismus van de Katholieke Kerk (1992)",
             "note": "De volledige uiteenzetting van het katholieke geloof",
-            "url": "https://www.vatican.va/archive/FRA0013/_INDEX.HTM"
+            "url": "https://www.vatican.va/archive/ENG0015/_INDEX.HTM"
           },
           {
             "title": "Documenten van het Tweede Vaticaans Concilie",
             "note": "Waaronder Lumen gentium over de Kerk en Dei Verbum over de Openbaring",
-            "url": "https://www.vatican.va/archive/hist_councils/ii_vatican_council/index_fr.htm"
+            "url": "https://www.vatican.va/archive/hist_councils/ii_vatican_council/index.htm"
           },
           {
             "title": "Wetboek van Canoniek Recht (1983)",
             "note": "De organisatie van de Latijnse Kerk",
-            "url": "https://www.vatican.va/archive/cod-iuris-canonici/cic_index_fr.html"
+            "url": "https://www.vatican.va/archive/cod-iuris-canonici/cic_index_en.html"
           }
         ],
         "sources": "Lumen gentium 8 en 11; Dei Verbum 10; KKK 830, 1113, 1324; Pauselijk Jaarboek 2026 (cijfers 2024)"
@@ -904,12 +904,12 @@
           {
             "title": "De geloofsopvattingen van Jehovah’s Getuigen",
             "note": "Hun geloof, door henzelf uitgelegd",
-            "url": "https://www.jw.org/fr/temoins-de-jehovah/faq/croyances-temoins-de-jehovah/"
+            "url": "https://www.jw.org/en/jehovahs-witnesses/faq/jehovah-witness-beliefs/"
           },
           {
             "title": "Nieuwe-Wereldvertaling",
             "note": "De Bijbel die zij gebruiken",
-            "url": "https://www.jw.org/fr/biblioth%C3%A8que/bible/"
+            "url": "https://www.jw.org/en/library/bible/"
           },
           {
             "title": "Wereldrapport 2024",
@@ -990,18 +990,18 @@
         "texts": [
           {
             "title": "Het Boek van Mormon",
-            "note": "Schriftuur eigen aan de Kerk, in het Frans",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=fra"
+            "note": "Schriftuur eigen aan de Kerk, in het Engels",
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/bofm?lang=eng"
           },
           {
             "title": "Leer en Verbonden",
             "note": "De openbaringen die Joseph Smith en zijn opvolgers hebben ontvangen",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/dc-testament?lang=fra"
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/dc-testament?lang=eng"
           },
           {
             "title": "De geloofsartikelen",
             "note": "Dertien zinnen die het geloof samenvatten",
-            "url": "https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=fra"
+            "url": "https://www.churchofjesuschrist.org/study/scriptures/pgp/a-of-f/1?lang=eng"
           }
         ],
         "sources": "Geloofsartikelen 1, 3, 8 en 9; Leer en Verbonden 89, 130 en 132; Officiële Verklaringen 1 en 2; Kerk, statistieken eind 2024"
