@@ -14,25 +14,27 @@ import type { ConfessionsContent } from './types'
  * weights and links never change), and a text not translated yet stays in French.
  */
 const loadContent = (language: ActiveLanguage): ConfessionsContent | null => {
-  if (!__DEV__) return null
-  switch (language) {
-    case 'fr':
-      return require('./content/confessions.fr.json') as ConfessionsContent
-    case 'en':
-      return require('./content/confessions.en.json') as ConfessionsContent
-    case 'es':
-      return require('./content/confessions.es.json') as ConfessionsContent
-    case 'pt':
-      return require('./content/confessions.pt.json') as ConfessionsContent
-    case 'de':
-      return require('./content/confessions.de.json') as ConfessionsContent
-    case 'it':
-      return require('./content/confessions.it.json') as ConfessionsContent
-    case 'nl':
-      return require('./content/confessions.nl.json') as ConfessionsContent
-    default:
-      return null
+  // Around the requires, not an early return before them: Metro drops the files only from a block
+  // it removes whole.
+  if (__DEV__) {
+    switch (language) {
+      case 'fr':
+        return require('./content/confessions.fr.json') as ConfessionsContent
+      case 'en':
+        return require('./content/confessions.en.json') as ConfessionsContent
+      case 'es':
+        return require('./content/confessions.es.json') as ConfessionsContent
+      case 'pt':
+        return require('./content/confessions.pt.json') as ConfessionsContent
+      case 'de':
+        return require('./content/confessions.de.json') as ConfessionsContent
+      case 'it':
+        return require('./content/confessions.it.json') as ConfessionsContent
+      case 'nl':
+        return require('./content/confessions.nl.json') as ConfessionsContent
+    }
   }
+  return null
 }
 
 export const useConfessions = (): ConfessionsContent | null => loadContent(useLanguage())
