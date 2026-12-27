@@ -48,7 +48,7 @@ The blues were settled in October 2026: `blue-brand` for graphics, `blue-button`
 
 ## The mark
 
-The mark is a white disc, a grey ring lit from the top and a dot in `brand`. It carries its own disc and reads on any ground. Rules and files are in the `Logo` card and in `assets/Logos/README.md`. The 2019 icon, whose dot is `blue-legacy-logo`, is still the favicon and the header image of the site; replace it when either is next touched.
+The mark is a white disc, a grey ring lit from the top and a dot in `brand`. It carries its own disc and reads on any ground. Rules and files are in the `Logo` card and in `assets/Logos/README.md`. The 2019 icon, whose dot is `blue-legacy-logo`, is retired: the header of the site shows the mark, and its favicon (`icon-144.png`) is drawn from it.
 
 ## Icons
 

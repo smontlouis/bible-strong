@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { useCurrentLocale, useI18n } from '../locales'
 import LandingBibleViewerDemo from '../components/LandingBibleViewerDemo'
+import LandingExplore from '../components/LandingExplore'
 import { TextReveal } from '../components/ui/text-reveal'
 import { MobileDownloadLink } from '../components/MobileAppPromotion'
 import {
@@ -17,7 +18,7 @@ import {
   type ThemePreference,
 } from '../components/SiteThemeControls'
 import ExploreMenu from '../features/resources/ExploreMenu'
-import { RESOURCE_SECTIONS, resourceSection } from '../features/resources/sections'
+import { RESOURCE_SECTIONS } from '../features/resources/sections'
 import LandingDownloadChoices from '../features/download/LandingDownloadChoices'
 import StrobiJourney from '../features/strobi/StrobiJourney'
 import { pinStrobiJourney } from '../features/strobi/strobiJourneyScroll'
@@ -25,62 +26,6 @@ import { STROBI_PATHS } from '../features/strobi/strobiMessages'
 import { webAppUrl } from '../lib/app-links'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
-
-/**
- * Tous les réglages du carrousel « Chaque question ouvre un univers ».
- * Les distances de reveal sont exprimées en pourcentage de la largeur du viewport :
- * 100 = bord droit, 50 = centre de l'écran.
- */
-const WORLDS_CAROUSEL_CONFIG = {
-  scroll: {
-    minimumDistancePx: 1,
-    // > 1 ralentit la traversée ; < 1 la raccourcit.
-    distanceMultiplier: 1,
-    // Plus la valeur est haute, plus le mouvement suit le scroll avec souplesse.
-    scrub: 0.7,
-    anticipatePin: 1,
-  },
-  cards: {
-    // 0 anime aussi la première carte ; 1 la laisse immédiatement visible.
-    animateFromIndex: 1,
-    // État d'entrée des cartes avant leur arrivée dans la zone de reveal.
-    minimumScale: 0.76,
-    minimumOpacity: 0.45,
-    entryOffsetYPx: 50,
-    // 100 = bord droit du viewport ; 50 = centre du viewport.
-    resizeStartsAtViewportPercent: 92,
-    resizeEndsAtViewportPercent: 60,
-    scrub: true,
-    ease: 'none',
-  },
-  progress: {
-    smoothingDuration: 0.42,
-    ease: 'power2.out',
-    maxWidthPx: 500,
-    viewportWidthPercent: 48,
-    heightPx: 7,
-    marginTopPx: 90,
-  },
-  layout: {
-    gapPx: 22,
-    cardMaxWidthPx: 620,
-    cardViewportWidthPercent: 43,
-    trackSidePaddingMinPx: 24,
-    contentMaxWidthPx: 1180,
-  },
-} as const
-
-const worldsCarouselStyle = {
-  '--worlds-gap': `${WORLDS_CAROUSEL_CONFIG.layout.gapPx}px`,
-  '--worlds-card-max-width': `${WORLDS_CAROUSEL_CONFIG.layout.cardMaxWidthPx}px`,
-  '--worlds-card-vw': `${WORLDS_CAROUSEL_CONFIG.layout.cardViewportWidthPercent}vw`,
-  '--worlds-track-padding-min': `${WORLDS_CAROUSEL_CONFIG.layout.trackSidePaddingMinPx}px`,
-  '--worlds-content-max-width': `${WORLDS_CAROUSEL_CONFIG.layout.contentMaxWidthPx}px`,
-  '--worlds-progress-max-width': `${WORLDS_CAROUSEL_CONFIG.progress.maxWidthPx}px`,
-  '--worlds-progress-vw': `${WORLDS_CAROUSEL_CONFIG.progress.viewportWidthPercent}vw`,
-  '--worlds-progress-height': `${WORLDS_CAROUSEL_CONFIG.progress.heightPx}px`,
-  '--worlds-progress-margin-top': `${WORLDS_CAROUSEL_CONFIG.progress.marginTopPx}px`,
-} as CSSProperties
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -113,14 +58,13 @@ function LandingHeader({
     <header className="landing-nav-wrap">
       <nav className="landing-nav" aria-label={t('home.nav.label')}>
         <SiteLink className="brand" href={homePath} aria-label="Bible Strong">
-          <img src="/images/icon-144.png" alt="" width="44" height="44" />
+          <img src="/images/bible-strong-mark.svg" alt="" width="44" height="44" />
           <span>Bible Strong</span>
         </SiteLink>
         <div className="landing-nav__links">
-          <a href="#parcours">{t('home.nav.journey')}</a>
-          <a href="#univers">{t('home.nav.tools')}</a>
-          <a href="#strobi">Strobi</a>
           <ExploreMenu />
+          <a href="#parcours">{t('home.nav.journey')}</a>
+          <a href="#strobi">Strobi</a>
           <SiteLink className="support-link" href={supportPath}>
             {t('support')}
             <svg aria-hidden="true" viewBox="0 0 16 16">
@@ -476,8 +420,6 @@ export default function Home() {
   const homePath = locale === 'fr' ? '/fr' : '/'
   const supportPath = locale === 'fr' ? '/fr/give' : '/give'
   const alternatePath = locale === 'fr' ? '/' : '/fr'
-  // Reading starts on the public pages of the site; the workspace stays one click away.
-  const readPath = resourceSection('bible').path(locale)
   const changeTheme = (nextTheme: ThemePreference) => {
     setTheme(nextTheme)
     persistThemePreference(nextTheme)
@@ -521,64 +463,6 @@ export default function Home() {
     }
   }, [])
 
-  const worlds: {
-    tone: string
-    image: string
-    title: string
-    body: string
-    alt: string
-    /** The public section where the tool can be read without the app. */
-    path?: string
-  }[] = [
-    {
-      tone: 'blue',
-      image: '/images/landing/lexicon-universe.webp',
-      title: t('home.worlds.lexicon.title'),
-      body: t('home.worlds.lexicon.body'),
-      alt: t('home.worlds.lexicon.alt'),
-      path: resourceSection('strong').path(locale),
-    },
-    {
-      tone: 'violet',
-      image: '/images/landing/comparisons-universe.webp',
-      title: t('home.worlds.compare.title'),
-      body: t('home.worlds.compare.body'),
-      alt: t('home.worlds.compare.alt'),
-      path: readPath,
-    },
-    {
-      tone: 'amber',
-      image: '/images/landing/dictionary-universe-v3.webp',
-      title: t('home.worlds.dictionary.title'),
-      body: t('home.worlds.dictionary.body'),
-      alt: t('home.worlds.dictionary.alt'),
-      path: resourceSection('dictionary').path(locale),
-    },
-    {
-      tone: 'coral',
-      image: '/images/landing/references-universe.webp',
-      title: t('home.worlds.references.title'),
-      body: t('home.worlds.references.body'),
-      alt: t('home.worlds.references.alt'),
-    },
-    {
-      tone: 'sky',
-      image: '/images/landing/themes-universe-v2.webp',
-      title: t('home.worlds.themes.title'),
-      body: t('home.worlds.themes.body'),
-      alt: t('home.worlds.themes.alt'),
-      path: resourceSection('nave').path(locale),
-    },
-    {
-      tone: 'mint',
-      image: '/images/landing/commentaries-universe-v3.webp',
-      title: t('home.worlds.commentaries.title'),
-      body: t('home.worlds.commentaries.body'),
-      alt: t('home.worlds.commentaries.alt'),
-      path: resourceSection('commentary').path(locale),
-    },
-  ]
-
   useGSAP(
     () => {
       const media = gsap.matchMedia()
@@ -613,7 +497,7 @@ export default function Home() {
               const demo = step.querySelector<HTMLElement>('.journey-demo')
               return demo ? [demo] : []
             })
-            const journeyDistance = 2100
+            const journeyDistance = 1700
             let activeJourneyStep = 0
             let noteTypingTween: gsap.core.Tween | null = null
 
@@ -651,8 +535,9 @@ export default function Home() {
               trigger: '.journey-section',
               start: 'top top',
               end: `+=${journeyDistance}`,
+              // No `anticipatePin`: Lenis scrolls on the main thread, so the pin takes on time,
+              // and anticipating it made the section jump by 25px as it took.
               pin: true,
-              anticipatePin: 1,
             })
 
             const activateJourneyStep = (nextIndex: number) => {
@@ -719,80 +604,10 @@ export default function Home() {
               })
             })
 
-            // Strobi's journey comes after the journey through Abel, and before the worlds: its pin
-            // is made in that order, so that each section starts where the one above ends.
+            // Strobi's journey comes after the journey through Abel: its pin is made in that
+            // order, so that each section starts where the one above ends.
             const strobiJourney = rootRef.current?.querySelector<HTMLElement>('.strobi-journey')
             if (strobiJourney) pinStrobiJourney(strobiJourney)
-
-            const track = rootRef.current?.querySelector<HTMLElement>('.worlds-track')
-            const worldsSection = rootRef.current?.querySelector<HTMLElement>('.worlds-section')
-            const progress = rootRef.current?.querySelector<HTMLElement>('.worlds-progress span')
-
-            if (track && worldsSection && progress) {
-              const distance = () =>
-                Math.max(
-                  WORLDS_CAROUSEL_CONFIG.scroll.minimumDistancePx,
-                  track.scrollWidth - window.innerWidth
-                )
-              gsap.set(progress, { scaleX: 0, transformOrigin: 'left center' })
-              const updateProgress = gsap.quickTo(progress, 'scaleX', {
-                duration: WORLDS_CAROUSEL_CONFIG.progress.smoothingDuration,
-                ease: WORLDS_CAROUSEL_CONFIG.progress.ease,
-              })
-              const horizontalTimeline = gsap.to(track, {
-                x: () => -distance(),
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: worldsSection,
-                  start: 'top top',
-                  end: () => `+=${distance() * WORLDS_CAROUSEL_CONFIG.scroll.distanceMultiplier}`,
-                  pin: true,
-                  scrub: WORLDS_CAROUSEL_CONFIG.scroll.scrub,
-                  anticipatePin: WORLDS_CAROUSEL_CONFIG.scroll.anticipatePin,
-                  invalidateOnRefresh: true,
-                  onUpdate: self => updateProgress(self.progress),
-                  onRefresh: self => gsap.set(progress, { scaleX: self.progress }),
-                },
-              })
-
-              gsap.utils
-                .toArray<HTMLElement>('.world-card')
-                .slice(WORLDS_CAROUSEL_CONFIG.cards.animateFromIndex)
-                .forEach(card => {
-                  gsap.fromTo(
-                    card,
-                    {
-                      autoAlpha: WORLDS_CAROUSEL_CONFIG.cards.minimumOpacity,
-                      scale: WORLDS_CAROUSEL_CONFIG.cards.minimumScale,
-                      y: WORLDS_CAROUSEL_CONFIG.cards.entryOffsetYPx,
-                    },
-                    {
-                      autoAlpha: 1,
-                      scale: 1,
-                      y: 0,
-                      ease: WORLDS_CAROUSEL_CONFIG.cards.ease,
-                      scrollTrigger: {
-                        trigger: card,
-                        containerAnimation: horizontalTimeline,
-                        start: `left ${WORLDS_CAROUSEL_CONFIG.cards.resizeStartsAtViewportPercent}%`,
-                        end: `center ${WORLDS_CAROUSEL_CONFIG.cards.resizeEndsAtViewportPercent}%`,
-                        scrub: WORLDS_CAROUSEL_CONFIG.cards.scrub,
-                      },
-                    }
-                  )
-                })
-            }
-          } else {
-            ScrollTrigger.batch('.world-card', {
-              start: 'top 86%',
-              once: true,
-              onEnter: cards =>
-                gsap.fromTo(
-                  cards,
-                  { autoAlpha: 0, x: 38 },
-                  { autoAlpha: 1, x: 0, duration: 0.75, stagger: 0.1, ease: 'power3.out' }
-                ),
-            })
           }
 
           gsap.fromTo(
@@ -882,9 +697,9 @@ export default function Home() {
             <a className="button" href="#telecharger">
               {t('home.cta.download')}
             </a>
-            <SiteLink className="text-link text-link--web" href={readPath}>
-              {t('home.cta.readOnline')} <span aria-hidden="true">→</span>
-            </SiteLink>
+            <a className="text-link" href="#explorer">
+              {t('home.cta.explore')} <span aria-hidden="true">↓</span>
+            </a>
           </div>
           <p className="hero-proof">{t('home.hero.proof')}</p>
         </div>
@@ -902,6 +717,14 @@ export default function Home() {
             <img src="/images/landing/references-universe.webp" alt="" />
           </div>
         </div>
+      </section>
+
+      <section className="explore-section" id="explorer">
+        <Reveal className="section-heading">
+          <h2>{t('home.explore.title')}</h2>
+          <p>{t('home.explore.body')}</p>
+        </Reveal>
+        <LandingExplore />
       </section>
 
       <section className="journey-section" id="parcours">
@@ -1037,37 +860,6 @@ export default function Home() {
 
       <StrobiJourney language={locale} id="strobi" moreLink ctaClassName="button" />
 
-      <section className="worlds-section" id="univers" style={worldsCarouselStyle}>
-        <Reveal className="section-heading">
-          <h2>
-            <TextReveal>{t('home.worlds.title')}</TextReveal>
-          </h2>
-          <p>{t('home.worlds.body')}</p>
-        </Reveal>
-        <div className="worlds-viewport">
-          <ul className="worlds-track" aria-label={t('home.worlds.aria')}>
-            {worlds.map((world, index) => (
-              <li className={`world-card world-card--${world.tone}`} key={world.title}>
-                <div className="world-card__number">0{index + 1}</div>
-                <img src={world.image} alt={world.alt} loading="lazy" />
-                <div className="world-card__copy">
-                  <h3>{world.title}</h3>
-                  <p>{world.body}</p>
-                  {world.path && (
-                    <SiteLink className="world-card__link" href={world.path}>
-                      {t('home.worlds.explore')} <span aria-hidden="true">→</span>
-                    </SiteLink>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="worlds-progress" aria-hidden="true">
-          <span />
-        </div>
-      </section>
-
       <section className="relations-section">
         <Reveal className="relations-visual">
           <img
@@ -1131,7 +923,33 @@ export default function Home() {
           <p>{t('home.download.body')}</p>
           <LandingDownloadChoices />
         </Reveal>
-        <div className="download-word" aria-hidden="true" data-word="Strong" data-original="חָזָק" />
+        <div className="download-scene" aria-hidden="true">
+          <img
+            className="download-scene__reader download-scene__reader--left"
+            src="/images/landing/bible-reader.webp"
+            alt=""
+            loading="lazy"
+            width="840"
+            height="559"
+          />
+          <div className="download-scene__phone">
+            <img
+              src={`/images/landing/app-david-${locale}.webp`}
+              alt=""
+              loading="lazy"
+              width="680"
+              height="1478"
+            />
+          </div>
+          <img
+            className="download-scene__reader download-scene__reader--right"
+            src="/images/landing/library-reader.webp"
+            alt=""
+            loading="lazy"
+            width="639"
+            height="640"
+          />
+        </div>
       </section>
 
       <footer className="landing-footer">
@@ -1143,7 +961,7 @@ export default function Home() {
           ))}
         </nav>
         <SiteLink className="brand brand--footer" href={homePath} aria-label="Bible Strong">
-          <img src="/images/icon-144.png" alt="" width="38" height="38" />
+          <img src="/images/bible-strong-mark.svg" alt="" width="38" height="38" />
           <span>Bible Strong</span>
         </SiteLink>
         <p>{t('home.footer.line')}</p>

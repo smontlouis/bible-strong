@@ -28,8 +28,8 @@ const SECTION_ICONS: Record<ResourceSectionKey, LucideIcon> = {
   kids: Baby,
 }
 
-/** Bible Strong World is a site of its own, not a section of this one: only the menu leads to it. */
-const WORLD = {
+/** Bible Strong World is a site of its own, not a section of this one: the menu and the home page lead to it. */
+export const WORLD = {
   href: 'https://world.bible-strong.app',
   label: { fr: 'World', en: 'World' },
   short: { fr: 'Le monde à explorer', en: 'A world to explore' },
