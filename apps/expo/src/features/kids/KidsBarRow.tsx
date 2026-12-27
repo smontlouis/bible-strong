@@ -25,24 +25,25 @@ export type KidsBarProps = {
   children: ReactNode
 }
 
-/** The room of one of iOS's own buttons beside the middle piece. */
-const NATIVE_BUTTON = 48
-
-/** The row at the top of a page. `native`: iOS draws the buttons, and the row keeps their room. */
+/** The row at the top of a page: its buttons, and the section's own piece between them. */
 const KidsBarRow = ({
   shown = true,
   left,
   right,
   center,
-  native = false,
-}: Omit<KidsBarProps, 'children' | 'tone'> & { native?: boolean }) => {
+  renderButton = button => <RoundButton size={HEADER_BUTTON} {...button} />,
+  buttonSize = HEADER_BUTTON,
+}: Omit<KidsBarProps, 'children' | 'tone'> & {
+  renderButton?: (button: KidsBarButton) => ReactNode
+  buttonSize?: number
+}) => {
   const header = useKidsHeader()
-  const side = (button?: KidsBarButton) =>
-    button && !native ? (
-      <RoundButton size={HEADER_BUTTON} {...button} />
-    ) : (
-      <Box pointerEvents="none" style={{ width: native ? NATIVE_BUTTON : HEADER_BUTTON }} />
-    )
+  // A side with no button keeps its room, so the middle stays in the middle.
+  const side = (button?: KidsBarButton) => (
+    <Box pointerEvents="box-none" style={{ width: buttonSize }}>
+      {button && renderButton(button)}
+    </Box>
+  )
   return (
     <AnimatedBox
       pointerEvents={shown ? 'box-none' : 'none'}

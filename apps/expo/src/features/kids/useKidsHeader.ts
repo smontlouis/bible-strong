@@ -89,6 +89,8 @@ export function useKidsHeader() {
     /** What the sides hide of the page: its words stay out of it. */
     left,
     right,
+    /** On an iPhone Duo open and upright: the row stands beside the status bar, not under it. */
+    raised: rowRight > 0,
     style: {
       position: 'absolute',
       left: 0,

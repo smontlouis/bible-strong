@@ -177,11 +177,7 @@ const Series = ({ series }: { series: KidsSeries }) => {
                   {series.stories.map(story => (
                     <Fragment key={story.id}>
                       {story === next ? (
-                        <NextStoryCard
-                          story={story}
-                          width={width}
-                          onPress={() => openStory(story)}
-                        />
+                        <NextStoryCard story={story} onPress={() => openStory(story)} />
                       ) : (
                         <StoryRow
                           story={story}

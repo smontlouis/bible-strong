@@ -421,52 +421,53 @@ export const StoryRow = ({
   )
 }
 
-/** The next story to read, in large. */
-export const NextStoryCard = ({
-  story,
-  width,
-  onPress,
-}: {
-  story: KidsStory
-  width: number
-  onPress: () => void
-}) => {
+/** The next story to read: a row like the others, on a card of its own that says so. */
+export const NextStoryCard = ({ story, onPress }: { story: KidsStory; onPress: () => void }) => {
   const { t } = useTranslation()
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => ({
-        marginHorizontal: 18,
-        marginTop: 14,
-        marginBottom: 16,
-        borderRadius: 30,
+        flexDirection: 'row',
+        marginHorizontal: 14,
+        marginVertical: 12,
+        padding: 12,
+        gap: 18,
+        borderRadius: 34,
         backgroundColor: KIDS.white,
-        boxShadow: `0px 5px 0px ${KIDS.line}`,
+        boxShadow: `0px 4px 0px ${KIDS.line}, 0px 6px 18px rgba(58, 35, 11, 0.1)`,
         transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >
-      <Transition.Boundary key={story.id} id={storyBoundary(story)} style={{ borderRadius: 30 }}>
+      <Transition.Boundary
+        key={story.id}
+        id={storyBoundary(story)}
+        style={{ width: 112, minHeight: 144, borderRadius: 24 }}
+      >
         <KidsPicture
           uri={coverPicture(story.id)}
-          style={{
-            width: '100%',
-            height: Math.min(236, width * 0.6),
-            borderTopLeftRadius: 30,
-            borderTopRightRadius: 30,
-          }}
+          contentPosition="center"
+          style={{ position: 'absolute', inset: 0, borderRadius: 24 }}
         />
+        <EpisodeBadge story={story} read={false} size={42} style={{ left: -10, top: -10 }} />
       </Transition.Boundary>
-      <EpisodeBadge story={story} read={false} size={56} style={{ left: -8, top: -10 }} />
-      <Box className="px-[18px] pt-[16px] pb-[18px]">
-        <KidsText face="heavy" size={25}>
+      <Box className="flex-1 justify-center py-[2px]">
+        <KidsText face="heavy" size={20} line={1.2}>
           {story.title}
         </KidsText>
-        <KidsText size={15} color={KIDS.soft} className="mt-[4px] mb-[11px]">
+        <KidsText size={14} color={KIDS.soft} className="mt-[2px] mb-[8px]">
           {story.reference}
         </KidsText>
         <StoryChips story={story} warning />
-        <BigButton label={t('kids.readStory')} className="mt-[15px]" />
+        <Box
+          className="self-start justify-center rounded-full px-[18px] py-[7px] min-h-[38px] mt-[11px]"
+          style={{ backgroundColor: KIDS.orange }}
+        >
+          <KidsText face="title" size={16} line={1.2} color={KIDS.white}>
+            {t('kids.readStory')}
+          </KidsText>
+        </Box>
       </Box>
     </Pressable>
   )
