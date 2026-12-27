@@ -73,6 +73,11 @@ const nativeCallPattern =
 const withNativeCallFingerprint = (event: ErrorEvent): ErrorEvent => {
   // An OTA update's failure names the asset's address, new with each update: its code groups it.
   const errorCode = event.tags?.['diagnostic.error_code']?.toString()
+  // A process ended by Android (#684): one issue per exit reason, whatever its description says.
+  if (errorCode?.startsWith('ANDROID_EXIT_')) {
+    event.fingerprint = ['android-exit', errorCode]
+    return event
+  }
   if (errorCode?.startsWith('OTA_')) {
     event.fingerprint = [
       'expo-updates',

@@ -34,6 +34,7 @@ import { useAccountMigrations } from '~helpers/useAccountMigrations'
 import type { RootState } from '~redux/modules/reducer'
 import { useTabGroupsSync } from '~state/useTabGroupsSync'
 import { useActivityJournalSync } from '~features/reading-journal/useActivityJournalSync'
+import { reportPreviousAndroidExits } from '~helpers/androidExitReports'
 import { resumePendingAnnotationMigration } from '~helpers/annotationMigrationJournal'
 import { canStartRemoteHydration } from '~helpers/accountEntry'
 
@@ -57,6 +58,9 @@ const ensureBiblesDbOpen = (): ReturnType<typeof openBiblesDb> => {
   if (!biblesDbOpenPromise) biblesDbOpenPromise = openBiblesDb()
   return biblesDbOpenPromise
 }
+
+// Late enough for the signed-in account to be on Sentry's scope, so a report matches a support mail.
+const ANDROID_EXIT_REPORT_DELAY_MS = 10_000
 
 const InitHooks = (_props: InitHooksProps) => {
   const accountEntryState = useInitFireAuth()
@@ -174,6 +178,12 @@ const InitHooks = (_props: InitHooksProps) => {
 
     const event = AppState.addEventListener('change', handleAppStateChange)
 
+    // Closures that Android caused (memory, frozen…) are invisible to Sentry otherwise (#684).
+    const exitReportTimer =
+      Platform.OS === 'android'
+        ? setTimeout(reportPreviousAndroidExits, ANDROID_EXIT_REPORT_DELAY_MS)
+        : undefined
+
     // Defer non-critical operations to after first interactions
     const deferred = runAfterInteractions(() => {
       // Check legacy database storage (renamed/duplicate cleanup)
@@ -200,6 +210,7 @@ const InitHooks = (_props: InitHooksProps) => {
     return () => {
       disposed = true
       if (migrationResetTimer) clearTimeout(migrationResetTimer)
+      if (exitReportTimer) clearTimeout(exitReportTimer)
       event.remove()
       deferred.cancel()
     }

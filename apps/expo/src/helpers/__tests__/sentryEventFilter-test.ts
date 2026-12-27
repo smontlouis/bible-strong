@@ -183,4 +183,20 @@ describe('Sentry event filter', () => {
       'OTA_DOWNLOAD_TIMEOUT',
     ])
   })
+
+  it('groups the closures Android caused by their reason, whatever their description says', () => {
+    const filter = createSentryEventFilter({ random: () => 0 })
+    const exit = (description: string) =>
+      errorEvent({
+        area: 'startup',
+        event: 'android_exit.unreported',
+        errorCode: 'ANDROID_EXIT_LOW_MEMORY',
+        value: `ANDROID_EXIT_LOW_MEMORY: ${description}`,
+      })
+
+    expect(filter(exit('lmk adj 0'), {})?.fingerprint).toEqual([
+      'android-exit',
+      'ANDROID_EXIT_LOW_MEMORY',
+    ])
+  })
 })
