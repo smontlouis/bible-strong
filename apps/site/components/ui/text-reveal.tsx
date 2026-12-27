@@ -18,7 +18,12 @@ export const TextReveal: FC<TextRevealProps> = ({ children, className, ...props 
     throw new Error('TextReveal: children must be a string')
   }
 
-  const words = [...children.matchAll(/\S+/g)]
+  // Each sentence starts a line of its own, and breaks where its lines come out even.
+  const sentences = (children.match(/[^.]+\.?/g) ?? [children]).map(sentence =>
+    sentence.trim().split(/\s+/)
+  )
+  const wordCount = sentences.flat().length
+  let wordIndex = 0
 
   return (
     <span
@@ -28,19 +33,23 @@ export const TextReveal: FC<TextRevealProps> = ({ children, className, ...props 
     >
       {/* The sentence is read once, whole; its words appearing one by one are for the eye. */}
       <span className="sr-only">{children}</span>
-      {words.map((wordMatch, index) => {
-        const start = index / words.length
-        const end = start + 1 / words.length
+      {sentences.map((words, sentenceIndex) => (
+        <span key={sentenceIndex} className="text-reveal__sentence">
+          {words.map((word, index) => {
+            const start = wordIndex / wordCount
+            wordIndex += 1
 
-        return (
-          <span key={`${wordMatch.index}-${wordMatch[0]}`}>
-            <Word progress={scrollYProgress} range={[start, end]}>
-              {wordMatch[0]}
-            </Word>
-            {index < words.length - 1 ? ' ' : null}
-          </span>
-        )
-      })}
+            return (
+              <span key={`${index}-${word}`}>
+                <Word progress={scrollYProgress} range={[start, start + 1 / wordCount]}>
+                  {word}
+                </Word>
+                {index < words.length - 1 ? ' ' : null}
+              </span>
+            )
+          })}
+        </span>
+      ))}
     </span>
   )
 }

@@ -532,6 +532,11 @@ input {
   text-decoration: none;
 }
 
+.text-reveal__sentence {
+  display: block;
+  text-wrap: balance;
+}
+
 .text-reveal__word {
   position: relative;
   display: inline-block;
@@ -2386,7 +2391,7 @@ input {
 .hero-copy h1 {
   max-width: 720px;
   margin: 0;
-  font-size: clamp(4rem, 6.6vw, 7rem);
+  font-size: clamp(3.6rem, 6.4vw, 6.2rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 0.96;
