@@ -1,7 +1,7 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { createContext, use, useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View, type ViewStyle } from 'react-native'
+import { Platform, Pressable, View, type ViewStyle } from 'react-native'
 import Animated, {
   interpolateColor,
   scrollTo,
@@ -38,6 +38,7 @@ import {
 import { prefetchKids, syncKidsFiles } from './kidsFiles'
 import KidsImage from './KidsImage'
 import KidsLogo from './KidsLogo'
+import KidsMelt from './KidsMelt'
 import KidsPathLoader from './KidsPathLoader'
 import { KIDS } from './kidsTheme'
 import { seriesBoundary } from './kidsTransition'
@@ -50,6 +51,13 @@ const MARGIN = 700
 /** The painting itself is asked for from further away: it takes the longest to come. */
 const SLICE_MARGIN = 1500
 const CHUNK = 350
+/** The painting fills the page up to here; past that it would only grow blurred. */
+const PATH_FILLS = 860
+/** The painting on a wider page, in the middle of its land. */
+const PATH_WIDTH = 720
+/** On a wider page: how far its edges melt into the land around it, and how blurred that land is. */
+const MELT = 110
+const BLUR = 9
 /** The sky of the opening picture. */
 const SKY = '#fee2b9'
 /** Atlases of the things beside the path; the others are single pictures that sway. */
@@ -94,11 +102,13 @@ const Slice = ({
   y,
   height,
   low = false,
+  blurred = false,
 }: {
   index: number
   y: number
   height: number
   low?: boolean
+  blurred?: boolean
 }) => (
   <KidsImage
     name={slicePicture(index, low)}
@@ -106,6 +116,7 @@ const Slice = ({
     priority={low ? 'high' : 'normal'}
     transition={low ? 0 : 120}
     accessible={false}
+    blurRadius={blurred ? BLUR : undefined}
     // A point of overlap, so no line shows between two slices.
     style={{ position: 'absolute', left: 0, right: 0, top: y, height: height + 1 }}
   />
@@ -192,6 +203,85 @@ const Stretch = ({
       </Svg>
     </FadeIn>
   )
+}
+
+/**
+ * On a page wider than the painting, the land goes on beside it, out of focus: the same slices,
+ * every other one turned over like a page so that their edges meet.
+ */
+const Surroundings = ({
+  layout,
+  width,
+  side,
+  near,
+}: {
+  layout: KidsPathLayout
+  width: number
+  /** What is left of the page on each side of the painting. */
+  side: number
+  near: (top: number, bottom: number) => boolean
+}) => {
+  // A browser blurs a whole row at once, with a little of what surrounds it: a picture blurred
+  // alone fades out at its edges, and a line would show between two of them.
+  const row = Platform.OS === 'web'
+  const margin = row ? 3 * BLUR : 0
+  const reach = Math.ceil((side + margin) / width)
+  const tiles = Array.from({ length: 2 * reach + 1 }, (_, index) => index - reach)
+  return layout.slices.map(({ index, y, height }) => (
+    <View
+      key={index}
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: -side,
+        right: -side,
+        top: y,
+        height: height + 1,
+        overflow: 'hidden',
+      }}
+    >
+      <View
+        style={{
+          position: 'absolute',
+          inset: -margin,
+          overflow: 'hidden',
+          ...(row && { filter: `blur(${BLUR}px)` }),
+        }}
+      >
+        {tiles
+          // Behind the painting it is always there, as the small path is on a narrow page.
+          .filter(tile => !tile || near(y, y + height))
+          .map(tile => (
+            <View
+              key={tile}
+              style={{
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                left: margin + side + tile * width,
+                width,
+                transform: [{ scaleX: tile % 2 ? -1 : 1 }],
+              }}
+            >
+              {layout.slices
+                .filter(
+                  slice => slice.index === index || (row && Math.abs(slice.index - index) < 2)
+                )
+                .map(slice => (
+                  <Slice
+                    key={slice.index}
+                    index={slice.index}
+                    y={slice.y - y + margin}
+                    height={slice.height}
+                    low
+                    blurred={!row}
+                  />
+                ))}
+            </View>
+          ))}
+      </View>
+    </View>
+  ))
 }
 
 /** Where the reader is: a gold ring that opens again and again. */
@@ -511,7 +601,8 @@ const Beside = ({
       const x = back ? 1.2 - 1.7 * t : -0.4 + 1.6 * t
       const y = back ? 20 - 70 * t : 30 - 90 * t
       return {
-        opacity,
+        // It comes and goes in the open sky of a wide page, out of sight on a narrow one.
+        opacity: opacity * Math.min(1, t / 0.08, (1 - t) / 0.08),
         transform: [
           { translateX: x * width },
           { translateY: (y + Math.sin(now * 1.2) * 8) * scale },
@@ -614,7 +705,7 @@ export type KidsPathHandle = { goToPeriod: (index: number) => void }
 const KidsPath = ({
   ref,
   catalog,
-  width,
+  pageWidth,
   viewport,
   isRead,
   readCount,
@@ -623,7 +714,7 @@ const KidsPath = ({
 }: {
   ref?: Ref<KidsPathHandle>
   catalog: KidsCatalog
-  width: number
+  pageWidth: number
   viewport: number
   isRead: (story: KidsStory) => boolean
   readCount: (series: KidsSeries) => number
@@ -633,6 +724,8 @@ const KidsPath = ({
 }) => {
   const { t } = useTranslation()
   const header = usePageBarRoom()
+  const width = pageWidth > PATH_FILLS ? PATH_WIDTH : pageWidth
+  const side = (pageWidth - width) / 2
   const layout: KidsPathLayout = layoutPath(catalog, width)
   const { scale, medallion: size } = layout
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
@@ -701,6 +794,17 @@ const KidsPath = ({
     const top = Math.min(furthest, Math.max(0, scrollY.get()))
     return !mounted.get().some(({ from, to }) => top >= from && top + viewport <= to)
   })
+
+  // Another width moves the whole path: the reader keeps the place they were looking at.
+  const laid = useRef(layout.height)
+  useEffect(() => {
+    const ratio = layout.height / laid.current
+    laid.current = layout.height
+    if (ratio === 1) return
+    const y = (scrollY.get() + viewport / 2) * ratio - viewport / 2
+    scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: false })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each width
+  }, [layout.height])
 
   // The ground's own colour shows while a slice is on its way.
   const heights = [layout.heroHeight, ...layout.stops.map(({ y }) => y)]
@@ -771,138 +875,152 @@ const KidsPath = ({
             if (start > 0) scrollRef.current?.scrollTo({ y: start, animated: false })
           }}
         >
-          <View style={{ width, height: layout.height, overflow: 'hidden' }}>
-            {/* The whole path, small, always there: however fast the reader scrolls, it is painted. */}
-            {layout.slices.map(slice => (
-              <Slice key={slice.index} low {...slice} />
-            ))}
-            {layout.slices
-              .filter(slice => near(slice.y, slice.y + slice.height, SLICE_MARGIN - MARGIN))
-              .map(slice => (
-                <Slice key={slice.index} {...slice} />
-              ))}
-            {catalog.scenery.loops.map(([name, mirrored, x, y, w, h], index) =>
-              near(y * scale, (y + h) * scale) ? (
-                <FadeIn key={`${name}-${index}`} style={{ left: x * scale, top: y * scale }}>
-                  <AtlasLoop
-                    name={name}
-                    atlas={catalog.scenery.atlas[name]}
-                    width={w * scale}
-                    height={h * scale}
+          {/* The page scrolls over its whole width, the painting in its middle. */}
+          <View style={{ height: layout.height, overflow: 'hidden', paddingHorizontal: side }}>
+            <View style={{ width, height: layout.height }}>
+              {side > 0 && <Surroundings layout={layout} width={width} side={side} near={near} />}
+              {/* The whole path, small, always there: however fast the reader scrolls, it is painted. */}
+              {!side && layout.slices.map(slice => <Slice key={slice.index} low {...slice} />)}
+              {layout.slices
+                .filter(slice => near(slice.y, slice.y + slice.height, SLICE_MARGIN - MARGIN))
+                .map(slice =>
+                  side ? (
+                    <KidsMelt
+                      key={slice.index}
+                      size={MELT}
+                      width={width}
+                      height={slice.height + 1}
+                      style={{ position: 'absolute', left: 0, top: slice.y }}
+                    >
+                      <Slice {...slice} y={0} />
+                    </KidsMelt>
+                  ) : (
+                    <Slice key={slice.index} {...slice} />
+                  )
+                )}
+              {catalog.scenery.loops.map(([name, mirrored, x, y, w, h], index) =>
+                near(y * scale, (y + h) * scale) ? (
+                  <FadeIn key={`${name}-${index}`} style={{ left: x * scale, top: y * scale }}>
+                    <AtlasLoop
+                      name={name}
+                      atlas={catalog.scenery.atlas[name]}
+                      width={w * scale}
+                      height={h * scale}
+                      clock={clock}
+                      mirrored={!!mirrored}
+                    />
+                  </FadeIn>
+                ) : null
+              )}
+              {layout.segments.map((segment, index) =>
+                near(segment.from.y, segment.to.y) ? (
+                  <Stretch
+                    key={segment.series?.key ?? `in-${index}`}
+                    segment={segment}
+                    width={width}
+                    scale={scale}
+                    isRead={isRead}
+                  />
+                ) : null
+              )}
+              <Box
+                className="absolute left-0 right-0"
+                style={{
+                  top: header.bottom + 14,
+                  paddingLeft: 20 + header.left,
+                  paddingRight: 20 + header.right,
+                }}
+                pointerEvents="none"
+              >
+                <View accessible accessibilityRole="header" accessibilityLabel="Bible Strong Kids">
+                  <KidsLogo stacked size={36} />
+                </View>
+              </Box>
+              {layout.things.map(thing => {
+                const Thing = thing.m === 'va' ? Walker : Beside
+                return near(thing.segment.from.y, thing.segment.to.y) ? (
+                  <Thing
+                    key={thing.key}
+                    thing={thing}
+                    width={width}
+                    scale={scale}
+                    atlases={catalog.scenery.atlas}
                     clock={clock}
-                    mirrored={!!mirrored}
                   />
-                </FadeIn>
-              ) : null
-            )}
-            {layout.segments.map((segment, index) =>
-              near(segment.from.y, segment.to.y) ? (
-                <Stretch
-                  key={segment.series?.key ?? `in-${index}`}
-                  segment={segment}
-                  width={width}
-                  scale={scale}
-                  isRead={isRead}
-                />
-              ) : null
-            )}
-            <Box
-              className="absolute left-0 right-0"
-              style={{
-                top: header.bottom + 14,
-                paddingLeft: 20 + header.left,
-                paddingRight: 20 + header.right,
-              }}
-              pointerEvents="none"
-            >
-              <View accessible accessibilityRole="header" accessibilityLabel="Bible Strong Kids">
-                <KidsLogo stacked size={36} />
-              </View>
-            </Box>
-            {layout.things.map(thing => {
-              const Thing = thing.m === 'va' ? Walker : Beside
-              return near(thing.segment.from.y, thing.segment.to.y) ? (
-                <Thing
-                  key={thing.key}
-                  thing={thing}
-                  width={width}
-                  scale={scale}
-                  atlases={catalog.scenery.atlas}
-                  clock={clock}
-                />
-              ) : null
-            })}
-            {layout.stops.map(stop =>
-              near(stop.y - size, stop.y + size) ? (
-                <StopMedallion
-                  key={stop.series.key}
-                  stop={stop}
-                  read={readCount(stop.series)}
-                  current={stop.series === current}
-                  size={size}
-                  scrollY={scrollY}
-                  viewport={viewport}
-                  clock={clock}
-                  onPress={() => onOpenSeries(stop.series)}
-                />
-              ) : null
-            )}
-            {layout.stops.map(stop =>
-              near(stop.y - size, stop.y + size) ? (
-                <StopName
-                  key={stop.series.key}
-                  stop={stop}
-                  read={readCount(stop.series)}
-                  width={width}
-                  size={size}
-                  onPress={() => onOpenSeries(stop.series)}
-                />
-              ) : null
-            )}
-            {layout.signs.map(({ index, x, y }) =>
-              near(y - 60, y + 80) ? (
-                <FadeIn
-                  key={index}
-                  style={{
-                    left: x - width / 2,
-                    width,
-                    top: y - 60,
-                    height: 120,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <WoodenSign
-                    title={catalog.periods[index].title}
-                    subtitle={catalog.periods[index].subtitle}
-                    maxWidth={width * (index === 0 ? 0.72 : 0.84)}
-                    scale={signScale(scale)}
+                ) : null
+              })}
+              {layout.stops.map(stop =>
+                near(stop.y - size, stop.y + size) ? (
+                  <StopMedallion
+                    key={stop.series.key}
+                    stop={stop}
+                    read={readCount(stop.series)}
+                    current={stop.series === current}
+                    size={size}
+                    scrollY={scrollY}
+                    viewport={viewport}
+                    clock={clock}
+                    onPress={() => onOpenSeries(stop.series)}
                   />
-                </FadeIn>
-              ) : null
-            )}
-            <Box
-              className="absolute left-0 right-0 px-[30px]"
-              style={{ top: layout.end + 98 * scale }}
-            >
-              <KidsText face="heavy" size={28} className="text-center">
-                {t('kids.pathEnd')}
-              </KidsText>
-            </Box>
-            {/* Last, over the path, its medallions and its signs: taps go through them. */}
-            {layout.clouds.map((y, index) =>
-              near(y - width * 0.3, y + width * 0.3) ? (
-                <Cloud
-                  key={index}
-                  index={index}
-                  y={y}
-                  width={width}
-                  scrollY={scrollY}
-                  viewport={viewport}
-                  clock={clock}
-                />
-              ) : null
-            )}
+                ) : null
+              )}
+              {layout.stops.map(stop =>
+                near(stop.y - size, stop.y + size) ? (
+                  <StopName
+                    key={stop.series.key}
+                    stop={stop}
+                    read={readCount(stop.series)}
+                    width={width}
+                    size={size}
+                    onPress={() => onOpenSeries(stop.series)}
+                  />
+                ) : null
+              )}
+              {layout.signs.map(({ index, x, y }) =>
+                near(y - 60, y + 80) ? (
+                  <FadeIn
+                    key={index}
+                    style={{
+                      left: x - width / 2,
+                      width,
+                      top: y - 60,
+                      height: 120,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <WoodenSign
+                      title={catalog.periods[index].title}
+                      subtitle={catalog.periods[index].subtitle}
+                      maxWidth={width * (index === 0 ? 0.72 : 0.84)}
+                      scale={signScale(scale)}
+                    />
+                  </FadeIn>
+                ) : null
+              )}
+              <Box
+                className="absolute left-0 right-0 px-[30px]"
+                style={{ top: layout.end + 98 * scale }}
+              >
+                <KidsText face="heavy" size={28} className="text-center">
+                  {t('kids.pathEnd')}
+                </KidsText>
+              </Box>
+              {/* Last, over the path, its medallions and its signs: taps go through them. */}
+              {layout.clouds.map((y, index) =>
+                near(y - width * 0.3, y + width * 0.3) ? (
+                  <Cloud
+                    key={index}
+                    index={index}
+                    y={y}
+                    width={width}
+                    scrollY={scrollY}
+                    viewport={viewport}
+                    clock={clock}
+                  />
+                ) : null
+              )}
+            </View>
           </View>
         </Transition.ScrollView>
         <KidsPathLoader waiting={waiting} />

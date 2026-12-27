@@ -42,15 +42,23 @@ const passes = (story: KidsStory, filter: Filter, isRead: (story: KidsStory) => 
   }
 }
 
+/** The list at its widest, and from where its stories stand two by two. */
+const LIST_MAX_WIDTH = 1040
+const TWO_COLUMNS = 900
+/** From this width every filter shows at once: a mouse has no finger to slide them with. */
+const FILTERS_WRAP = 600
+
 type Row = { type: 'series'; series: KidsSeries } | { type: 'story'; story: KidsStory }
 
 /** Every story in the order of the Bible, to search and to narrow. */
 const KidsList = ({
   catalog,
+  pageWidth,
   initialSearch = '',
   inputRef,
 }: {
   catalog: KidsCatalog
+  pageWidth: number
   initialSearch?: string
   inputRef?: Ref<TextInput>
 }) => {
@@ -62,6 +70,10 @@ const KidsList = ({
   const [filter, setFilter] = useState<Filter>('all')
   const [search, setSearch] = useState(initialSearch)
   const query = useDeferredValue(search.trim())
+  // The list scrolls over the whole page, and keeps its rows in the middle.
+  const columns = pageWidth >= TWO_COLUMNS ? 2 : 1
+  const side = Math.max(0, (pageWidth - (columns > 1 ? LIST_MAX_WIDTH : 720)) / 2)
+  const wraps = pageWidth >= FILTERS_WRAP
 
   const stories = catalog.stories.filter(
     story => passes(story, filter, isRead) && (!query || matchesSearch(story, query))
@@ -73,9 +85,40 @@ const KidsList = ({
     rows.push({ type: 'story', story })
   })
 
+  const filters = FILTERS.map(name => {
+    const selected = name === filter
+    const age = name === 'age4' ? 4 : name === 'age6' ? 6 : undefined
+    const tint = age && AGE_COLORS[age]
+    return (
+      <Pressable
+        key={name}
+        accessibilityRole="button"
+        accessibilityState={{ selected }}
+        onPress={() => setFilter(name)}
+        className="h-[42px] rounded-[21px] px-[16px] justify-center"
+        style={{
+          backgroundColor: selected ? KIDS.blue : tint ? tint.background : KIDS.cream,
+        }}
+      >
+        <KidsText
+          face="title"
+          size={15}
+          color={selected ? KIDS.white : tint ? tint.color : KIDS.ink}
+        >
+          {age ? t('kids.fromAge', { age }) : t(`kids.filter.${name}`)}
+        </KidsText>
+      </Pressable>
+    )
+  })
+
   return (
     <FlashList
+      key={columns}
       data={rows}
+      numColumns={columns}
+      overrideItemLayout={(layout, row) => {
+        layout.span = row.type === 'series' ? columns : 1
+      }}
       renderScrollComponent={KidsListScroll}
       style={{ flex: 1, backgroundColor: KIDS.paper }}
       keyboardShouldPersistTaps="handled"
@@ -84,8 +127,8 @@ const KidsList = ({
       contentContainerStyle={{
         paddingTop: header.bottom + 8,
         paddingBottom: insets.bottom + 40,
-        paddingLeft: header.left,
-        paddingRight: header.right,
+        paddingLeft: Math.max(side, header.left),
+        paddingRight: Math.max(side, header.right),
       }}
       getItemType={row => row.type}
       keyExtractor={row => (row.type === 'series' ? `series-${row.series.key}` : row.story.id)}
@@ -127,6 +170,7 @@ const KidsList = ({
             {t('kids.allStories')}
           </KidsText>
           <Box
+            dataSet={{ focusGroup: 'true' }}
             className="flex-row items-center mx-[20px] mt-[14px] mb-[12px] h-[50px] rounded-[25px] pl-[17px] pr-[10px] gap-[10px]"
             style={{ backgroundColor: KIDS.white, borderWidth: 2, borderColor: KIDS.line }}
           >
@@ -160,39 +204,19 @@ const KidsList = ({
               </Pressable>
             )}
           </Box>
-          {/* At its start, a finger across closes the section, as elsewhere. */}
-          <Transition.ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}
-          >
-            {FILTERS.map(name => {
-              const selected = name === filter
-              const age = name === 'age4' ? 4 : name === 'age6' ? 6 : undefined
-              const tint = age && AGE_COLORS[age]
-              return (
-                <Pressable
-                  key={name}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  onPress={() => setFilter(name)}
-                  className="h-[42px] rounded-[21px] px-[16px] justify-center"
-                  style={{
-                    backgroundColor: selected ? KIDS.blue : tint ? tint.background : KIDS.cream,
-                  }}
-                >
-                  <KidsText
-                    face="title"
-                    size={15}
-                    color={selected ? KIDS.white : tint ? tint.color : KIDS.ink}
-                  >
-                    {age ? t('kids.fromAge', { age }) : t(`kids.filter.${name}`)}
-                  </KidsText>
-                </Pressable>
-              )
-            })}
-          </Transition.ScrollView>
+          {wraps ? (
+            <Box className="flex-row flex-wrap gap-[10px] px-[20px]">{filters}</Box>
+          ) : (
+            // At its start, a finger across closes the section, as elsewhere.
+            <Transition.ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ gap: 10, paddingHorizontal: 20 }}
+            >
+              {filters}
+            </Transition.ScrollView>
+          )}
           <KidsText color={KIDS.soft} className="px-[20px] pt-[16px]">
             {stories.length ? t('kids.stories', { count: stories.length }) : t('kids.nothingFound')}
           </KidsText>

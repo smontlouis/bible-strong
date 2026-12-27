@@ -7,6 +7,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { useReducedMotion } from 'react-native-reanimated'
 
 import { CurlBook } from '~features/bible/pageCurl/curlBook'
+import { useHoverPointer } from '~helpers/useHoverPointer'
 import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
 
 import CurlSurface, { canCurl, type PageCapture } from './curl/CurlSurface'
@@ -15,11 +16,12 @@ import type { KidsPerson, KidsStory } from './kidsCatalog'
 import { coverPicture, pagePicture } from './kidsConfig'
 import KidsPageScroll from './KidsPageScroll'
 import KidsPageText from './KidsPageText'
+import { usePageKeys } from './usePageKeys'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsReading } from './kidsReading'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import { KIDS } from './kidsTheme'
-import { KidsPicture, KidsText, StoryHeading } from './KidsUi'
+import { KidsPicture, KidsText, PageArrows, StoryHeading } from './KidsUi'
 import { useBareInsets } from '~common/PageBar/usePageBarRoom'
 
 /** A colour of kidsTheme, `#rrggbb`, as the curl takes it. */
@@ -57,6 +59,14 @@ const Binding = ({ side }: { side: 'left' | 'right' }) => (
     }}
   />
 )
+
+/** How much larger the words of a book are than on a tablet: the wider its pages, up to a screen's. */
+const growth = (width: number, height: number) =>
+  Math.min(1.35, Math.max(1, Math.min(width / 1440, height / 860)))
+/** What the arrow takes on the side of the words, with some air. */
+const ARROW_ROOM = 76
+/** The longest line of a page, in letters' heights: longer, the eye loses its way back. */
+const LINE_LENGTH = 27
 
 type Tap = { label: string; onPress: (event: GestureResponderEvent) => void }
 
@@ -108,6 +118,8 @@ const RightFace = ({
   pages,
   names,
   large,
+  grown,
+  arrow,
   clear,
   tap,
   links,
@@ -115,6 +127,9 @@ const RightFace = ({
   opening: number
   shown: boolean
   large: boolean
+  grown: number
+  /** Whether the arrow that turns the page stands on it. */
+  arrow: boolean
   /** What a notch hides of the page, on its right. */
   clear: number
   tap: Tap
@@ -123,6 +138,7 @@ const RightFace = ({
   const { t } = useTranslation()
   const { scale, line } = useKidsReading()
   const words = pages[opening]
+  const size = (large ? 27 : 21) * grown
   return (
     <View style={{ flex: 1 }}>
       <KidsPageScroll
@@ -133,19 +149,21 @@ const RightFace = ({
           justifyContent: 'center',
           paddingVertical: large ? 44 : 30,
           paddingLeft: large ? 46 : 34,
-          paddingRight: Math.max(large ? 40 : 26, clear + 4),
+          paddingRight: Math.max(arrow ? ARROW_ROOM : large ? 40 : 26, clear + 4),
         }}
       >
         {words ? (
-          <>
-            {opening === 0 && <StoryHeading story={story} size={large ? 34 : 25} />}
-            <KidsPageText text={words} names={names} size={(large ? 27 : 21) * scale} line={line} />
+          <View style={{ width: '100%', maxWidth: size * LINE_LENGTH, alignSelf: 'center' }}>
+            {opening === 0 && <StoryHeading story={story} size={(large ? 34 : 25) * grown} />}
+            <KidsPageText text={words} names={names} size={size * scale} line={line} />
             <KidsText size={14} color={KIDS.soft} className="text-right mt-[14px]">
               {t('kids.pageOf', { page: opening + 1, total: pages.length })}
             </KidsText>
-          </>
+          </View>
         ) : (
-          <StoryEndLinksView story={story} swipes={false} {...links} />
+          <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+            <StoryEndLinksView story={story} swipes={false} {...links} />
+          </View>
         )}
       </KidsPageScroll>
       <Binding side="right" />
@@ -184,6 +202,7 @@ const KidsBook = ({
   const clear = useBareInsets()
   const { tone } = useKidsReading()
   const screenReader = useScreenReaderEnabled() && Platform.OS !== 'web'
+  const mouse = useHoverPointer()
   const curls = !useReducedMotion() && canCurl()
   const [opening, setOpening] = useState(page)
   const last = pages.length
@@ -262,12 +281,16 @@ const KidsBook = ({
     if (curl.current) curl.current.turn(forward)
     else if (move(forward)) onPage(current.current)
   }
-  // By its outer edge a page turns; anywhere else a tap calls the buttons, or sends them back.
+  const previous = opening > 0 ? () => turnPage(false) : undefined
+  const next = opening < last ? () => turnPage(true) : undefined
+  usePageKeys(previous, next)
+  // By its outer edge a page turns; anywhere else a tap calls the buttons, or sends them back. The
+  // buttons stay for a mouse, which turns a page from anywhere on it.
   const tapPage = (x: number, forward: boolean) => {
     if (curl.current?.touchedWithin(TAP_AFTER_DRAG)) return
     const fromEdge = forward ? bookWidth - x : x
     // A keyboard presses the page itself, without a place.
-    const turns = screenReader || !x || fromEdge < half * TURN_EDGE
+    const turns = screenReader || mouse || !x || fromEdge < half * TURN_EDGE
     if (turns && (forward ? opening < last : opening > 0)) turnPage(forward)
     else onTap()
   }
@@ -294,6 +317,7 @@ const KidsBook = ({
       else curl.current?.dragCancel()
     })
 
+  const grown = growth(width, height)
   const common = { story, pages, names, question, large }
   const side = { width: half, height: bookHeight, overflow: 'hidden' } as const
 
@@ -336,6 +360,8 @@ const KidsBook = ({
                     {...common}
                     opening={index}
                     shown={index === opening}
+                    grown={grown}
+                    arrow={mouse}
                     clear={clear.right}
                     links={links}
                     tap={{
@@ -350,6 +376,7 @@ const KidsBook = ({
         </View>
       </GestureDetector>
       {curls && <CurlSurface ref={surface} book={book} paper={paper} />}
+      {mouse && <PageArrows previous={previous} next={next} />}
     </View>
   )
 }

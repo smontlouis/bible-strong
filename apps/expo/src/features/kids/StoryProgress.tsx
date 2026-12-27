@@ -13,7 +13,7 @@ const StoryProgress = ({ page, pages }: { page: number; pages: number }) => {
       accessible
       accessibilityLabel={t('kids.pageOf', { page: Math.min(page + 1, pages), total: pages })}
       className="flex-1 flex-row gap-[4px] px-[10px] py-[8px] rounded-[12px]"
-      style={{ backgroundColor: 'rgba(44, 32, 22, 0.6)' }}
+      style={{ backgroundColor: 'rgba(44, 32, 22, 0.6)', maxWidth: 640 }}
     >
       {Array.from({ length: pages }, (_, index) => (
         <Box

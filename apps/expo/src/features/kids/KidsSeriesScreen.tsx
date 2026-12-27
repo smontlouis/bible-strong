@@ -1,5 +1,5 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
 import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
@@ -8,13 +8,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
 
 import Box from '~common/ui/Box'
+import { useWebKeys } from '~helpers/useWebKeys'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
 import KidsBar from './KidsBar'
 import type { KidsSeries, KidsStory } from './kidsCatalog'
-import { decorPicture, KIDS_READER_PATH } from './kidsConfig'
+import { decorPicture, KIDS_READER_PATH, KIDS_SERIES_PATH } from './kidsConfig'
 import { useKidsProgress } from './kidsProgress'
+import { useKidsSheet } from './KidsSheet'
 import { KIDS } from './kidsTheme'
 import {
   Chip,
@@ -120,6 +122,8 @@ const Series = ({ series }: { series: KidsSeries }) => {
   const left = beside ? 0 : header.left
   const room = (beside ? page.width - landWidth : page.width) - left - header.right
   const width = Math.min(room, MAX_WIDTH)
+  const { covered } = useKidsSheet()
+  useWebKeys({ Escape: () => goBackOrHome(router) }, usePathname() === KIDS_SERIES_PATH && !covered)
   const total = series.stories.length
   const done = readCount(series)
   return (
@@ -177,10 +181,9 @@ const Series = ({ series }: { series: KidsSeries }) => {
                   position: 'absolute',
                   left: '-6%',
                   right: '-6%',
-                  bottom: -34,
-                  height: 58,
-                  borderTopLeftRadius: page.width,
-                  borderTopRightRadius: page.width,
+                  bottom: -92,
+                  height: 116,
+                  borderRadius: '50%',
                   backgroundColor: KIDS.paper,
                 }}
               />

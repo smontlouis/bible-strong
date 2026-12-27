@@ -124,6 +124,32 @@ export const RoundButton = ({
   </Pressable>
 )
 
+/** For a mouse, which does not swipe: an arrow on each side of a story, while it has a page there. */
+export const PageArrows = ({ previous, next }: { previous?: () => void; next?: () => void }) => {
+  const { t } = useTranslation()
+  const place = { position: 'absolute', top: '50%', marginTop: -22 } as const
+  return (
+    <>
+      {previous && (
+        <RoundButton
+          icon="back"
+          label={t('kids.previousPage')}
+          onPress={previous}
+          style={[place, { left: 14 }]}
+        />
+      )}
+      {next && (
+        <RoundButton
+          icon="next"
+          label={t('kids.nextPage')}
+          onPress={next}
+          style={[place, { right: 14 }]}
+        />
+      )}
+    </>
+  )
+}
+
 export const BigButton = ({
   label,
   icon,

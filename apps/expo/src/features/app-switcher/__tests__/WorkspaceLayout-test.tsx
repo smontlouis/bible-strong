@@ -71,6 +71,7 @@ jest.mock('~themes/ThemeProvider', () => ({
 }))
 jest.mock('~features/bible/SharedBibleDOM', () => 'SharedBibleDOM')
 jest.mock('~features/news/NewsMessagePeek', () => 'NewsMessagePeek')
+jest.mock('~features/kids/kidsTheme', () => ({ KIDS: {}, cardShadow: '' }))
 jest.mock('../CachedTabScreens', () => 'CachedTabScreens')
 jest.mock('../WorkspaceSidebar', () => 'WorkspaceSidebar')
 jest.mock('~features/bible-audio/ui/BibleAudioMiniPlayer', () => 'BibleAudioMiniPlayer')

@@ -8,7 +8,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
 
 import Box from '~common/ui/Box'
+import { useHoverPointer } from '~helpers/useHoverPointer'
 import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
+import { useWebKeys } from '~helpers/useWebKeys'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 
 import KidsBar from './KidsBar'
@@ -26,8 +28,9 @@ import { useKidsSheet } from './KidsSheet'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import StoryProgress from './StoryProgress'
 import { useFullScreenBars } from '~common/PageBar/useFullScreenBars'
-import { KidsPicture, StoryHeading } from './KidsUi'
+import { KidsPicture, PageArrows, StoryHeading } from './KidsUi'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
+import { usePageKeys } from './usePageKeys'
 import { usePageTop } from './usePageTop'
 
 type StoryText = NonNullable<ReturnType<typeof useKidsStoryText>['data']>
@@ -82,7 +85,7 @@ const EndPage = ({
             read={isRead(story)}
             size={(large ? 32 : 26) * Math.min(1.3, scale)}
           />
-          <StoryEndLinksView story={story} {...links} />
+          <StoryEndLinksView story={story} swipes={!large} {...links} />
         </Box>
       </Pressable>
     </Transition.ScrollView>
@@ -116,6 +119,12 @@ const Pages = ({
     if (width > 0) scroll.current?.scrollTo({ x: start * width, animated: false })
   }, [width, start])
   const large = width > 600
+  const turn = (step: number) => () =>
+    scroll.current?.scrollTo({ x: (page + step) * width, animated: true })
+  const previous = page > 0 ? turn(-1) : undefined
+  const next = page < text.pages.length ? turn(1) : undefined
+  usePageKeys(previous, next)
+  const mouse = useHoverPointer()
   return (
     <View
       style={{ flex: 1, backgroundColor: tone.paper }}
@@ -190,6 +199,7 @@ const Pages = ({
           />
         </ScrollView>
       )}
+      {mouse && <PageArrows previous={previous} next={next} />}
     </View>
   )
 }
@@ -312,12 +322,15 @@ const KidsReaderScreen = () => {
   const { tone } = useKidsReading()
   // How far each story is read: another one starts at its first page.
   const [place, setPlace] = useState({ id: '', page: 0 })
-  // A screen reader keeps the buttons: it finds none it cannot see. (A browser never tells.)
+  // A screen reader keeps the buttons: it finds none it cannot see. (A browser never tells.) So
+  // does a mouse, which has none to tap for on a page it cannot swipe.
   const screenReader = useScreenReaderEnabled() && Platform.OS !== 'web'
-  const controls = called || screenReader
+  const mouse = useHoverPointer()
+  const controls = called || screenReader || mouse
   // The story alone, without the status bar, which comes back as soon as the page starts to close.
   const here = usePathname() === KIDS_READER_PATH
   useFullScreenBars(here && !!story && !text.isError && (warning || !controls))
+  useWebKeys({ Escape: close }, here && !sheet.covered)
   const waiting = !story || text.isError
   const read = story?.id === place.id ? place.page : 0
   const content = () => {

@@ -1,7 +1,7 @@
 /**
  * Paints a page of the book as the browser shows it: a browser gives no picture of a part of its
  * page. It knows only what these pages are made of: colours, rounded corners, horizontal
- * gradients, pictures and words. The words are laid where the browser laid them, so nothing moves
+ * gradients, pictures, icons and words. The words are laid where the browser laid them, so nothing moves
  * when the picture takes the page's place.
  */
 
@@ -61,7 +61,7 @@ const straightGradient = (context: CanvasRenderingContext2D, image: string, box:
   return gradient
 }
 
-/** `place`: where the browser puts the picture in its frame, as in `50% 0%`. */
+/** `place`: where the browser puts the picture in its frame, as in `50% 40%` or `50% 0px`. */
 const drawCovering = (
   context: CanvasRenderingContext2D,
   image: HTMLImageElement,
@@ -70,8 +70,7 @@ const drawCovering = (
 ) => {
   const [across = 0.5, down = 0.5] = place
     .split(' ')
-    .filter(part => part.endsWith('%'))
-    .map(part => parseFloat(part) / 100)
+    .map(part => (part.endsWith('%') ? parseFloat(part) / 100 : 0))
   const scale = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight)
   const width = box.width / scale
   const height = box.height / scale
@@ -120,6 +119,26 @@ const drawWords = (
       context.fillStyle = style.color
     }
   }
+}
+
+/** A stroke of an icon, where and as large as the browser shows it. */
+const drawStroke = (
+  context: CanvasRenderingContext2D,
+  path: SVGPathElement,
+  style: CSSStyleDeclaration,
+  origin: DOMRect
+) => {
+  const place = path.getScreenCTM()
+  const shape = path.getAttribute('d')
+  if (!place || !shape || style.stroke === 'none') return
+  context.save()
+  context.transform(place.a, place.b, place.c, place.d, place.e - origin.left, place.f - origin.top)
+  context.strokeStyle = style.stroke
+  context.lineWidth = parseFloat(style.strokeWidth)
+  context.lineCap = 'round'
+  context.lineJoin = 'round'
+  context.stroke(new Path2D(shape))
+  context.restore()
 }
 
 /** Resolves once every picture of the page can be painted. */
@@ -183,6 +202,7 @@ export const paintPage = async (page: HTMLElement, width: number) => {
       const image = images.get(element.src)
       if (image) drawCovering(context, image, box, style.objectPosition)
     }
+    if (element instanceof SVGPathElement) drawStroke(context, element, style, origin)
     element.childNodes.forEach(child => {
       if (child instanceof Element) paint(child)
       else if (child instanceof Text) drawWords(context, child, style, origin)

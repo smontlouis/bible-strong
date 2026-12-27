@@ -174,7 +174,9 @@ export const StoryEndLinksView = ({
           accessibilityLabel={`${t('kids.nextStory')} : ${after.title}`}
           onPress={() => onStory(after)}
           style={({ pressed }) => ({
-            height: 190,
+            // On a wide page it grows, so that the picture still shows who is in it.
+            aspectRatio: 2,
+            minHeight: 190,
             borderRadius: 30,
             overflow: 'hidden',
             boxShadow: `0px 5px 0px ${tone.line}`,
@@ -183,6 +185,8 @@ export const StoryEndLinksView = ({
         >
           <KidsPicture
             name={coverPicture(after.id)}
+            // Wider than tall: from the very top it would show the sky above the faces.
+            contentPosition={{ top: '20%', left: '50%' }}
             style={{ position: 'absolute', width: '100%', height: '100%' }}
           />
           <LinearGradient

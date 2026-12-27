@@ -18,7 +18,11 @@ jest.mock('~helpers/hardwareBackPress', () => ({
     }
   },
 }))
-jest.mock('react-native', () => ({ Pressable: 'Pressable', View: 'View' }))
+jest.mock('react-native', () => ({
+  Platform: { OS: 'android' },
+  Pressable: 'Pressable',
+  View: 'View',
+}))
 jest.mock('react-native-gesture-handler', () => ({
   Gesture: {},
   GestureDetector: () => null,

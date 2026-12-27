@@ -27,9 +27,6 @@ import { useKidsCatalog, warmKidsWords } from './useKidsCatalog'
 
 type KidsView = 'path' | 'list'
 
-/** The path at its widest: past that the painting would only grow blurred. */
-const PATH_MAX_WIDTH = 720
-
 const ViewSwitch = ({ view, onChange }: { view: KidsView; onChange: (view: KidsView) => void }) => {
   const { t } = useTranslation()
   return (
@@ -100,25 +97,23 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
       >
         {box.width > 0 &&
           (view === 'path' ? (
-            <View
-              className="flex-1 self-center"
-              style={{ width: Math.min(box.width, PATH_MAX_WIDTH) }}
-            >
-              <KidsPath
-                ref={path}
-                catalog={catalog}
-                width={Math.min(box.width, PATH_MAX_WIDTH)}
-                viewport={box.height}
-                isRead={isRead}
-                readCount={readCount}
-                current={next.series}
-                onOpenSeries={({ key }) => push({ pathname: KIDS_SERIES_PATH, params: { key } })}
-              />
-            </View>
+            <KidsPath
+              ref={path}
+              catalog={catalog}
+              pageWidth={box.width}
+              viewport={box.height}
+              isRead={isRead}
+              readCount={readCount}
+              current={next.series}
+              onOpenSeries={({ key }) => push({ pathname: KIDS_SERIES_PATH, params: { key } })}
+            />
           ) : (
-            <View className="flex-1 self-center w-full" style={{ maxWidth: PATH_MAX_WIDTH }}>
-              <KidsList catalog={catalog} initialSearch={params.search} inputRef={search} />
-            </View>
+            <KidsList
+              catalog={catalog}
+              pageWidth={box.width}
+              initialSearch={params.search}
+              inputRef={search}
+            />
           ))}
         {view === 'path' && (
           <Box

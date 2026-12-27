@@ -20,7 +20,9 @@ import {
 import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
 import { useTheme } from '~themes/ThemeProvider'
 import { FeatherIcon } from '~common/ui/Icon'
+import { PAGE_BAR_BUTTON } from '~common/PageBar/usePageBarRoom'
 import { isKidsPath, KIDS_READER_PATH } from '~features/kids/kidsConfig'
+import { cardShadow, KIDS } from '~features/kids/kidsTheme'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
 import { WorkspaceReader, WorkspaceReaderHost } from './WorkspaceReader'
@@ -418,7 +420,20 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                   <FeatherIcon name="sidebar" size={18} />
                 </Box>
               ) : (
-                <FeatherIcon name="sidebar" size={18} />
+                // Over the children's paintings it stands on paper, like the page's own buttons.
+                <Box
+                  className="items-center justify-center rounded-full"
+                  style={
+                    inKids && {
+                      width: PAGE_BAR_BUTTON,
+                      height: PAGE_BAR_BUTTON,
+                      backgroundColor: KIDS.paper,
+                      boxShadow: cardShadow,
+                    }
+                  }
+                >
+                  <FeatherIcon name="sidebar" size={18} color={inKids ? KIDS.ink : undefined} />
+                </Box>
               )}
             </TouchableBox>
           </Box>

@@ -15,6 +15,7 @@ import { scheduleOnRN } from 'react-native-worklets'
 
 import { trackAnalyticsEvent } from '~helpers/analytics'
 import { subscribeToHardwareBackPress } from '~helpers/hardwareBackPress'
+import { useWebKeys } from '~helpers/useWebKeys'
 
 import type { KidsPerson } from './kidsCatalog'
 import { KIDS } from './kidsTheme'
@@ -29,11 +30,14 @@ export type KidsSheetContent =
   | { type: 'reading'; sensitive: boolean }
 
 type KidsSheetApi = {
+  /** Whether one stands over the page. */
+  covered: boolean
   open: (content: KidsSheetContent) => void
   close: () => void
 }
 
 const KidsSheetContext = createContext<KidsSheetApi>({
+  covered: false,
   open: () => {},
   close: () => {},
 })
@@ -173,7 +177,9 @@ export const KidsSheetProvider = ({
       return true
     })
   }, [covered, bound, section])
+  useWebKeys({ Escape: () => bound?.close() }, covered && section.isFocused())
   const api: KidsSheetApi = {
+    covered,
     open: next => {
       if (next.type === 'person')
         void trackAnalyticsEvent('kids_person_opened', { person: next.person.slug })
