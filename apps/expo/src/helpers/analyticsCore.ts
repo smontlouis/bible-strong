@@ -9,7 +9,7 @@ type Params<T extends Record<string, Value | undefined>> = T
 
 /**
  * Where the paywall opened from: the `door` of the link (`assistant_limit`, `strobi_settings`…),
- * or its `from` (`verse-sheet`, `chapter-intro`), or `other`.
+ * or its `from` (`verse-sheet`, `chapter-intro`, `strobi-notice`), or `other`.
  */
 export type PaywallSource = string
 

@@ -11,7 +11,7 @@ import { selectUserLoginInfo } from '~redux/selectors/user'
 import { ExperienceCard, SeeAllExperiencesTile } from './ExperienceCard'
 import { HOME_EXPERIENCE_IDS } from './experiences'
 
-/** Same sizes as the Explorer cards: a row that scrolls on a phone, two by two from 520. */
+/** A row that scrolls on a phone, as wide as the Explorer cards, two by two from 520. */
 const PHONE_CARD_WIDTH = 168
 const PHONE_ART_HEIGHT = 124
 const WIDE_ART_HEIGHT = 150
@@ -19,7 +19,7 @@ const WIDE_ART_HEIGHT = 150
 export const STROBI_EXPERIENCES_PATH = '/strobi-experiences'
 
 /**
- * « Avec Strobi » on the home, after the reader's library: four experiences, then the way to all eight.
+ * « Avec Strobi » on the home, after Explorer: four experiences, then the way to all eight.
  * Shown to the readers who see Strobi (Remote Config `assistant_open`, like the rest of Strobi).
  */
 export default function HomeStrobiExperiences() {

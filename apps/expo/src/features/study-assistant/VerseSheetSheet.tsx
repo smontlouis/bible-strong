@@ -2,7 +2,7 @@ import { trackAnalyticsEvent } from '~helpers/analytics'
 import type { ChapterIntro } from '@bible-strong/ai-contract/chapter-intro'
 import type { VerseSheet, VerseSheetRange } from '@bible-strong/ai-contract/verse-sheet'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useAtomValue } from 'jotai'
+import { useAtom, useAtomValue } from 'jotai'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AccessibilityInfo, ActivityIndicator, Platform } from 'react-native'
@@ -37,6 +37,8 @@ import { linkifyBibleReferences, passageOsisFromLink } from './linkifyBibleRefer
 import { prepareMarkdown } from './markdown'
 import { passageContext } from './resourceContext'
 import StrobiAvatar from './StrobiAvatar'
+import StrobiNoticePanel from './StrobiNoticePanel'
+import { announcesStrobiNotice, strobiNoticeKind, strobiNoticeSeenAtom } from './strobiNotice'
 import { studyDocumentView } from './studyDocumentView'
 import {
   draftBatcher,
@@ -77,7 +79,8 @@ type Shown = VerseSheet | ChapterIntro
  * chapter (where it stands, its moments, what to look at, a reflection); then three ways into
  * Strobi about it. It opens at the reader's tap and asks what is stored: a stored one shows at
  * once, a missing one is written for Premium, its text showing as Strobi writes it, and where
- * Premium is sold the paywall opens over it for anyone else.
+ * Premium is sold the paywall opens over it for anyone else. The first time a reader without
+ * Premium opens one, the sheet first says who pays for it (`strobiNotice.ts`).
  */
 export default function VerseSheetSheet({
   request,
@@ -92,6 +95,15 @@ export default function VerseSheetSheet({
   const pushRoute = usePushRouteOnce()
   const premiumVisible = usePremiumVisible()
   const queryClient = useQueryClient()
+  const premium = useAtomValue(premiumStatusAtom).kind
+  // Decided when the sheet opens, so that the notice never comes over a text being read.
+  const [noticeSeen, setNoticeSeen] = useAtom(strobiNoticeSeenAtom)
+  const [opened, setOpened] = useState<VerseSheetRequest | null>(null)
+  const [announced, setAnnounced] = useState(false)
+  if (request !== opened) {
+    setOpened(request)
+    if (request) setAnnounced(announcesStrobiNotice({ seen: noticeSeen, premium, premiumVisible }))
+  }
   useEffect(() => {
     if (request) sheet.current?.present()
   }, [request])
@@ -193,8 +205,12 @@ export default function VerseSheetSheet({
   }
   // A page opens above the sheet, which is still there when the reader comes back (2026-11-29:
   // the Strong page, Strobi and the reader's verses, tried on iOS without the collision the
-  // sheet's dismissThen guards against).
-  const navigate = (route: Parameters<typeof pushRoute>[0]) => pushRoute(route)
+  // sheet's dismissThen guards against). On the web the sheet is a dialog over every page: it closes
+  // first, or it would hide the page it opens.
+  const navigate = (route: Parameters<typeof pushRoute>[0]) => {
+    if (Platform.OS === 'web') sheet.current?.dismiss()
+    pushRoute(route)
+  }
   // A key word opens its Strong page, a moment of the chapter its verses, and a passage the text
   // names opens in the reader's Bible.
   const openLink = (url: string) => {
@@ -250,13 +266,21 @@ export default function VerseSheetSheet({
 
   const result: StudyDocumentResult<Shown> | undefined = toWrite ? write.data : peek.data
   const view = studyDocumentView({ peek, write, premiumVisible })
+  // Premium taken from the notice, the text needs no announcement any more.
+  const announcing = announced && premium !== 'active'
+  const notice = announcing && document ? strobiNoticeKind(document.kind, view) : null
+  useEffect(() => {
+    if (!notice) return
+    setNoticeSeen(true)
+    void trackAnalyticsEvent('feature_tip_seen', { tip: `strobi-notice-${notice}` })
+  }, [notice, setNoticeSeen])
   // Not written for this reader, or Premium ended before the writing: where Premium is sold, the
   // paywall opens over the sheet, which says so when the reader comes back without it.
   const toPaywall = view.kind === 'not-yet' && view.paywall
   // Once for each sheet opened: a peek asked again does not open it a second time.
   const paywallShownFor = useRef<VerseSheetRequest | null>(null)
   useEffect(() => {
-    if (!toPaywall || paywallShownFor.current === request) return
+    if (!toPaywall || notice || paywallShownFor.current === request) return
     paywallShownFor.current = request
     navigate({
       pathname: '/premium',
@@ -268,7 +292,6 @@ export default function VerseSheetSheet({
   const retry = () =>
     void queryClient.resetQueries({ queryKey: toWrite ? writeKey : peekKey, exact: true })
   // Premium taken over a sheet it was missing for (its paywall, another page): asked again.
-  const premium = useAtomValue(premiumStatusAtom).kind
   useEffect(() => {
     if (request && premium === 'active' && view.kind === 'not-yet') retry()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -289,6 +312,21 @@ export default function VerseSheetSheet({
       ? [t('chapterIntro.followExplainQuestion'), t('chapterIntro.followContextQuestion')]
       : [t('verseSheet.followLightQuestion'), t('verseSheet.followContextQuestion')]
 
+  // The notice's ways out. The one of a missing text has offered Premium already: the paywall does
+  // not open by itself over the sheet the reader comes back to.
+  const closeNotice = () => {
+    paywallShownFor.current = request
+    setAnnounced(false)
+  }
+  const noticeToPremium = () => {
+    if (notice === 'missing') closeNotice()
+    navigate({ pathname: '/premium', params: { from: 'strobi-notice' } })
+  }
+  const noticeToStrobi = () => {
+    closeNotice()
+    askStrobi()
+  }
+
   const title = t(document?.kind === 'chapter' ? 'chapterIntro.title' : 'verseSheet.title')
 
   return (
@@ -298,34 +336,48 @@ export default function VerseSheetSheet({
       onDismiss={onClose}
       modalTitle={title}
       header={
-        // The assistant's own header: its title, then the beta mark right after it. On the web the
-        // modal's heading already names it, so only the mark and the passage stay.
-        <SheetHeader>
-          {Platform.OS === 'web' ? (
-            <HStack className="items-center gap-2 px-5 pb-2">
-              <BetaChip />
-              {request ? <Text className="text-grey text-[13px]">{request.reference}</Text> : null}
-            </HStack>
-          ) : (
-            <Box className="min-h-[54px] justify-center px-5 py-2">
-              <HStack className="items-center gap-2">
-                <Text
-                  accessibilityRole="header"
-                  className="shrink text-[16px] font-bold"
-                  numberOfLines={1}
-                >
-                  {title}
-                </Text>
+        // The notice stands alone, from the loading that comes before it.
+        notice || (announcing && view.kind === 'loading') ? undefined : (
+          // The assistant's own header: its title, then the beta mark right after it. On the web the
+          // modal's heading already names it, so only the mark and the passage stay.
+          <SheetHeader>
+            {Platform.OS === 'web' ? (
+              <HStack className="items-center gap-2 px-5 pb-2">
                 <BetaChip />
+                {request ? (
+                  <Text className="text-grey text-[13px]">{request.reference}</Text>
+                ) : null}
               </HStack>
-              {request ? <Text className="text-grey text-[13px]">{request.reference}</Text> : null}
-            </Box>
-          )}
-        </SheetHeader>
+            ) : (
+              <Box className="min-h-[54px] justify-center px-5 py-2">
+                <HStack className="items-center gap-2">
+                  <Text
+                    accessibilityRole="header"
+                    className="shrink text-[16px] font-bold"
+                    numberOfLines={1}
+                  >
+                    {title}
+                  </Text>
+                  <BetaChip />
+                </HStack>
+                {request ? (
+                  <Text className="text-grey text-[13px]">{request.reference}</Text>
+                ) : null}
+              </Box>
+            )}
+          </SheetHeader>
+        )
       }
     >
       <SheetScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 40 }}>
-        {view.kind === 'loading' ? (
+        {notice ? (
+          <StrobiNoticePanel
+            kind={notice}
+            onRead={closeNotice}
+            onPremium={noticeToPremium}
+            onAsk={noticeToStrobi}
+          />
+        ) : view.kind === 'loading' ? (
           <Box className="items-center pt-8">
             <ActivityIndicator />
           </Box>

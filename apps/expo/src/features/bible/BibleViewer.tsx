@@ -1109,8 +1109,7 @@ const BibleViewer = ({
   const focusStudyTranslations = focusStudy && {
     ...(sheetRange
       ? {
-          strobiSheet: t('verseSheet.button'),
-          strobiSheetLabel: t('verseSheet.accessibilityLabel'),
+          strobiSheet: t('verseSheet.offer', { count: studyVerses.length }),
         }
       : {}),
     title: t('bible.focusStudy.title', { reference: verseToReference([studyVerseKey]) }),

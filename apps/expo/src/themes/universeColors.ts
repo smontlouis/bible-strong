@@ -25,6 +25,9 @@ export const universeColors = {
   compare: 'tertiary',
   plan: 'tertiary',
   timeline: 'tertiary',
+  person: 'tertiary',
+  place: 'tertiary',
+  video: 'tertiary',
   search: 'tertiary',
   default: 'grey',
 } as const satisfies Record<string, keyof Theme['colors'] | `#${string}`>

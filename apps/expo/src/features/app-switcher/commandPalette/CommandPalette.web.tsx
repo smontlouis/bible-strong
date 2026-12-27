@@ -9,6 +9,8 @@ import { resolveUniverseColors } from '~themes/universeColors'
 import { parseBibleReferenceInput } from '~helpers/bcvParser'
 import { paletteScopes, isPassageScope, type PaletteScope } from './scopes'
 import CatalogSuggestions from './CatalogSuggestions.web'
+import { entityScopes } from '~features/search/discovery/catalogScopes'
+import type { CatalogRoute } from '~features/search/discovery/catalogSearch'
 import PassageSuggestions from './PassageSuggestions.web'
 import { getReferenceSearchItemsFromSegments } from '~features/search/shared/searchItems'
 import {
@@ -164,6 +166,10 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
     if (landing.kind === 'tab') return openTab(createLandingTab(landing))
     onDone?.()
     pushRouteOnce({ pathname: landing.pathname })
+  }
+  const openRoute = (route: CatalogRoute) => {
+    onDone?.()
+    pushRouteOnce(route)
   }
   const scopeLanding = getToolLanding(scope?.type)
   const openSearch = (source?: SearchItemType) =>
@@ -468,6 +474,15 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
                 ))}
               </Command.Group>
             )}
+            {showSuggestions && !scope && query.trim().length >= 2 && (
+              <CatalogSuggestions
+                key={`names:${query}`}
+                query={query}
+                types={entityScopes}
+                onSelect={openTab}
+                onOpenRoute={openRoute}
+              />
+            )}
             {showSuggestions && ((!scope && query.trim().length >= 2) || scope?.source) && (
               <ContentSuggestions
                 key={scope?.type || 'all'}
@@ -503,6 +518,7 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
                       : undefined
                   }
                   onSelect={openTab}
+                  onOpenRoute={openRoute}
                 />
               )}
             {!scope && query.trim() && (

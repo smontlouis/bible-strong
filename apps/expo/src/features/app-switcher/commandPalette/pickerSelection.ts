@@ -3,23 +3,27 @@ import { getTabForSearchResult } from './searchResultTab'
 import type { SearchItemType } from '~state/searchFilters'
 import type { SearchEntityResult } from '~features/search/shared/searchResultTypes'
 import type { TabItem, VersionCode } from '~state/tabs'
+import {
+  entityScopes,
+  isCatalogScope,
+  trailingCatalogScopes,
+} from '~features/search/discovery/catalogScopes'
 import generateUUID from '~helpers/generateUUID'
 
 export function getPickerAllowedSources(scope?: string): SearchItemType[] {
   const selected = paletteScopes.find(item => item.type === scope)
   if (selected?.source) return [selected.source]
   if (scope === 'bible' || scope === 'compare') return ['passages']
-  if (scope === 'commentary' || scope === 'plan' || scope === 'timeline') return [scope]
+  if (isCatalogScope(scope)) return [scope]
   return [
     'passages',
+    ...entityScopes,
     'notes',
     'studies',
     'strong',
     'dictionary',
     'nave',
-    'commentary',
-    'plan',
-    'timeline',
+    ...trailingCatalogScopes,
   ]
 }
 
@@ -29,6 +33,8 @@ export function getPickerResultTab(
   scope?: string
 ): TabItem | undefined {
   if (!getPickerAllowedSources(scope).includes(item.type)) return undefined
+  // A page without a tab of its own is pushed by the palette.
+  if (item.catalogResult?.route) return undefined
   if (item.catalogResult) return { ...item.catalogResult.tab, id: generateUUID() }
   if (item.referenceSegment)
     return createScopedPassageTab(scope === 'compare' ? 'compare' : 'bible', item, version)

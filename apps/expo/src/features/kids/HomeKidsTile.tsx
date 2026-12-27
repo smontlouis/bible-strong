@@ -105,7 +105,7 @@ const Tile = () => {
       onPress={() => push({ pathname: KIDS_PATH })}
       style={({ pressed }) => ({
         marginHorizontal: HOME_GUTTER,
-        marginTop: 26,
+        marginTop: 40,
         borderRadius: radii.sheet,
         borderCurve: 'continuous',
         boxShadow: '0px 3px 10px rgba(58, 35, 11, 0.16)',

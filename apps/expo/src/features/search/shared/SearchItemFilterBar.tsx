@@ -1,5 +1,4 @@
 import HorizontalControlScrollView from '~common/HorizontalControlScrollView'
-import { getUniverseColor } from '~themes/universeColors'
 import { twMerge } from '~common/ui/classNames'
 
 import { useEffect, useRef } from 'react'
@@ -7,24 +6,26 @@ import { useTranslation } from 'react-i18next'
 import { HStack, TouchableBox } from '~common/ui/Box'
 import Text from '~common/ui/Text'
 import type { SearchItemFilters, SearchItemType } from '~state/searchFilters'
+import { searchItemFilterConfig } from './searchItemFilterConfig'
 import SearchTypeIcon from './SearchTypeIcon'
+import { entityScopes, isCatalogScope, trailingCatalogScopes } from '../discovery/catalogScopes'
+
 export const searchItemFilterOrder: SearchItemType[] = [
   'passages',
   'meaning',
+  ...entityScopes,
   'notes',
   'links',
   'studies',
   'strong',
   'dictionary',
   'nave',
-  'commentary',
-  'plan',
-  'timeline',
+  ...trailingCatalogScopes,
 ]
 
 // A relation picks a verse: the passages found by meaning follow the Passages filter there.
 export const relationSearchItemFilterOrder = searchItemFilterOrder.filter(
-  type => !['commentary', 'plan', 'timeline', 'meaning'].includes(type)
+  type => !isCatalogScope(type) && type !== 'meaning'
 )
 
 export const allSearchItemFilters = searchItemFilterOrder.reduce(
@@ -34,26 +35,6 @@ export const allSearchItemFilters = searchItemFilterOrder.reduce(
   }),
   {} as SearchItemFilters
 )
-
-export const searchItemFilterConfig: Record<
-  SearchItemType,
-  {
-    labelKey: string
-    color: string
-  }
-> = {
-  commentary: { labelKey: 'tabs.commentary', color: getUniverseColor('commentary') },
-  plan: { labelKey: 'Plans', color: getUniverseColor('plan') },
-  timeline: { labelKey: 'tabs.timeline', color: getUniverseColor('timeline') },
-  passages: { labelKey: 'Passages', color: getUniverseColor('passages') },
-  meaning: { labelKey: 'Par le sens', color: getUniverseColor('meaning') },
-  notes: { labelKey: 'Notes', color: getUniverseColor('notes') },
-  links: { labelKey: 'Liens', color: getUniverseColor('links') },
-  studies: { labelKey: 'Études', color: getUniverseColor('studies') },
-  strong: { labelKey: 'Strong', color: getUniverseColor('strong') },
-  dictionary: { labelKey: 'Dictionnaire', color: getUniverseColor('dictionary') },
-  nave: { labelKey: 'Nave', color: getUniverseColor('nave') },
-}
 
 export const getNextSearchItemFilters = (
   currentFilters: SearchItemFilters,

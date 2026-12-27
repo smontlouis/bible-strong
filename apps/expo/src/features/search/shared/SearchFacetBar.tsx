@@ -6,7 +6,7 @@ import { HStack, TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import type { SearchFacet, SearchFacetId } from '../searchResultsModel'
-import { searchItemFilterConfig } from './SearchItemFilterBar'
+import { searchItemFilterConfig } from './searchItemFilterConfig'
 import SearchTypeIcon from './SearchTypeIcon'
 type Props = {
   facets: SearchFacet[]
