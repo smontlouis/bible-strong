@@ -11,6 +11,7 @@ import Text from '~common/ui/Text'
 import { mergeRanges, normalizeDisplayedText, normalizeSearchText } from './searchFuzzy'
 import type { MatchRange, SearchEntityResult } from './searchResultTypes'
 import { getPassageSearchExcerpt } from './searchPassageExcerpt'
+import SearchResultPicture, { SEARCH_PICTURE_GAP } from './SearchResultPicture'
 const getMatchForKey = (item: SearchEntityResult, key: string) =>
   item.matches?.find(match => match.key === key)
 
@@ -191,15 +192,25 @@ export const SearchEntityResultRow = ({
   actions?: React.ReactNode
 }) => {
   const stylingTheme = useStylingTheme()
+  const picture = item.catalogResult?.picture
   return (
     <HStack className="overflow-hidden border-continuous items-center">
       <TouchableOpacity
         accessibilityRole="button"
         onPress={onPress}
         activeOpacity={0.7}
-        style={{ flex: 1, minWidth: 0, paddingHorizontal: 20, paddingVertical: 12 }}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: SEARCH_PICTURE_GAP,
+          paddingHorizontal: 20,
+          paddingVertical: 12,
+        }}
       >
-        <VStack className="overflow-hidden border-continuous">
+        {picture ? <SearchResultPicture picture={picture} /> : null}
+        <VStack className="overflow-hidden border-continuous flex-1 min-w-0">
           <HStack className="overflow-hidden border-continuous items-center gap-[6px] mb-[2px]">
             <HighlightedText value={item.title} match={getMatchForKey(item, 'title')} bold />
             {item.chip ? <Chip>{item.chip}</Chip> : null}

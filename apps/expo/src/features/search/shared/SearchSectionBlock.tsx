@@ -6,6 +6,7 @@ import { ListSectionTitle } from '~common/ui/ListSection'
 import Text from '~common/ui/Text'
 import i18n from '~i18n'
 import SharedSearchEntityResultRow from './SearchEntityResultRow'
+import { getPictureInset } from './SearchResultPicture'
 import SearchTypeIcon from './SearchTypeIcon'
 import type { SearchEntityResult } from './searchResultTypes'
 import type { SearchItemType } from '~state/searchFilters'
@@ -13,7 +14,9 @@ export const SEARCH_SECTION_PREVIEW_LIMIT = 5
 export const SEARCH_SECTION_LOAD_MORE_COUNT = 10
 
 /** The hairline between two results, starting where their text starts. */
-export const SearchResultSeparator = () => <Border className="ml-[20px]" />
+export const SearchResultSeparator = ({ inset = 0 }: { inset?: number }) => (
+  <Border style={{ marginLeft: 20 + inset }} />
+)
 
 export type SearchResultSection<SectionId extends string = string> = {
   id: SectionId
@@ -55,6 +58,7 @@ const SearchSectionBlock = <SectionId extends string = string>({
   const rows = visibleItems
     .map(item => ({
       id: item.id,
+      inset: getPictureInset(item.catalogResult?.picture),
       row: renderItem ? (
         renderItem(item)
       ) : (
@@ -78,9 +82,9 @@ const SearchSectionBlock = <SectionId extends string = string>({
       </HStack>
       {statusMessage}
       {isLoading && !section.items.length ? <SearchSpinner /> : null}
-      {rows.map(({ id, row }, index) => (
+      {rows.map(({ id, row, inset }, index) => (
         <Fragment key={id}>
-          {index > 0 && <SearchResultSeparator />}
+          {index > 0 && <SearchResultSeparator inset={inset} />}
           {row}
         </Fragment>
       ))}

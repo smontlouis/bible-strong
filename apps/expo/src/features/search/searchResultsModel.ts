@@ -12,13 +12,18 @@ import {
   type NaveSearchItemRow,
 } from './shared/searchItems'
 import type { SearchEntityResult } from './shared/searchResultTypes'
+import {
+  entityScopes,
+  isCatalogScope,
+  trailingCatalogScopes,
+  type CatalogScope,
+} from './discovery/catalogScopes'
+import { searchItemFilterConfig } from './shared/searchItemFilterConfig'
 
 export const SEARCH_MIN_QUERY_LENGTH = 2
 
 export type SearchSectionId =
-  | 'commentary'
-  | 'plan'
-  | 'timeline'
+  | CatalogScope
   | 'reference'
   | 'notes'
   | 'links'
@@ -43,19 +48,19 @@ export type SearchFacet = {
 const searchFacetOrder: SearchItemType[] = [
   'passages',
   'meaning',
+  ...entityScopes,
   'notes',
   'links',
   'studies',
   'strong',
   'dictionary',
   'nave',
-  'commentary',
-  'plan',
-  'timeline',
+  ...trailingCatalogScopes,
 ]
 
 type SearchLoadingState = {
-  catalog?: boolean
+  /** The catalogs being read. */
+  catalog?: readonly CatalogScope[]
   meaning?: boolean
   passages: boolean
   notes: boolean
@@ -70,7 +75,8 @@ type SearchResultsModelInput = {
   catalogResults?: SearchEntityResult[]
   /** The Book introductions the query names (ADR-0121), listed before the Bible references. */
   bookIntroductionResults?: SearchEntityResult[]
-  catalogError?: boolean
+  /** The catalogs that could not be read. */
+  catalogErrors?: readonly CatalogScope[]
   query: string
   debouncedQuery: string
   browseItemType?: SearchItemType
@@ -149,7 +155,7 @@ export const getSectionsForFacet = (sections: SQLiteSearchResultSection[], facet
 export const getSearchResultsModel = ({
   catalogResults = [],
   bookIntroductionResults = [],
-  catalogError = false,
+  catalogErrors = [],
   query,
   debouncedQuery,
   browseItemType,
@@ -184,6 +190,26 @@ export const getSearchResultsModel = ({
     ? getPassageSearchItems(meaningResults, { idPrefix: 'meaning' })
     : []
 
+  const getCatalogSections = (types: readonly CatalogScope[]) =>
+    types.flatMap(type => {
+      const items = catalogResults.filter(item => item.type === type)
+      return itemFilters[type] &&
+        (items.length || loading.catalog?.includes(type) || catalogErrors.includes(type))
+        ? [
+            getSection({
+              id: type,
+              title: t(searchItemFilterConfig[type].labelKey),
+              items,
+              itemFilterType: type,
+            }),
+          ]
+        : []
+    })
+  // « Josué » asks for the man before the verses that name him: a whole name leads the results.
+  const namedEntityScopes = entityScopes.filter(type =>
+    catalogResults.some(item => item.type === type && item.catalogResult?.match === 'exact')
+  )
+
   const sections: SQLiteSearchResultSection[] = [
     ...(referenceItems.length
       ? [
@@ -195,6 +221,7 @@ export const getSearchResultsModel = ({
           }),
         ]
       : []),
+    ...getCatalogSections(namedEntityScopes),
     ...(passageItems.length || (itemFilters.passages && (loading.passages || searchError))
       ? [
           getSection({
@@ -217,6 +244,7 @@ export const getSearchResultsModel = ({
           }),
         ]
       : []),
+    ...getCatalogSections(entityScopes.filter(type => !namedEntityScopes.includes(type))),
     ...(noteItems.length
       ? [getSection({ id: 'notes', title: t('Notes'), items: noteItems, itemFilterType: 'notes' })]
       : []),
@@ -256,26 +284,13 @@ export const getSearchResultsModel = ({
     ...(naveItems.length
       ? [getSection({ id: 'nave', title: t('Nave'), items: naveItems, itemFilterType: 'nave' })]
       : []),
-    // Commentaries, plans and the timeline come last, as in the facets: the Bible and its
+    // Commentaries, plans, the timeline and the videos come last, as in the facets: the Bible and its
     // studies are what a search is for first.
-    ...(['commentary', 'plan', 'timeline'] as const).flatMap(type => {
-      const items = catalogResults.filter(item => item.type === type)
-      return itemFilters[type] && (items.length || loading.catalog || catalogError)
-        ? [
-            getSection({
-              id: type,
-              title: t(type === 'plan' ? 'Plans' : `tabs.${type}`),
-              items,
-              itemFilterType: type,
-            }),
-          ]
-        : []
-    }),
+    ...getCatalogSections(trailingCatalogScopes),
   ]
 
   const isBrowseLoading =
-    (['commentary', 'plan', 'timeline'].includes(browseItemType ?? '') &&
-      Boolean(loading.catalog)) ||
+    (isCatalogScope(browseItemType) && Boolean(loading.catalog?.includes(browseItemType))) ||
     (browseItemType === 'notes' && loading.notes) ||
     (browseItemType === 'links' && loading.links) ||
     (browseItemType === 'studies' && loading.studies) ||
@@ -288,7 +303,8 @@ export const getSearchResultsModel = ({
     query.trim() !== debouncedQuery.trim()
   const isLoading = browseItemType
     ? isBrowseLoading
-    : isWaitingForDebounce || Object.values(loading).some(Boolean)
+    : isWaitingForDebounce ||
+      Object.values(loading).some(value => (Array.isArray(value) ? value.length > 0 : value))
 
   const hasSearchQuery = Boolean(debouncedQuery)
   const showResultsList = shouldShowSearchResultsList({ query, debouncedQuery, browseItemType })

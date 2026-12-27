@@ -149,6 +149,24 @@ uses the shared discovery results in a search sheet; Web uses command-palette
 rows. See ADR-0045 for the distinct Passage/Comparison command modes and the
 new-tab launch behavior. Existing library/list tabs remain valid.
 
+### Personnages, lieux et vidéos
+
+`discovery/catalogScopes.ts` liste les catalogues cherchés sur l'appareil : personnages et lieux
+(`entityScopes`), puis commentaires, plans, chronologie et vidéos BibleProject
+(`trailingCatalogScopes`). Un résultat de catalogue ouvre un onglet (`tab`) ou, s'il n'en a pas,
+une page (`route`) : la fiche d'un personnage ou d'un lieu, le lecteur d'une vidéo.
+
+`discovery/entitySearch.ts` cherche dans la liste des entités du lexique Strong
+(`strongLexicon.listEntities`, la même que la section « Au hasard » de l'accueil, lue une fois par
+session, en ligne ou depuis la copie hors ligne). Les noms sont comparés sans accents ni tirets :
+nom entier, puis début du nom, puis mot du nom, et à égalité le plus cité d'abord. Les autres noms
+bibliques (Jacob pour Israël, Céphas pour Pierre) sont dans `discovery/entityAliases.ts`. La
+description n'est lue que si aucun nom ne correspond. Les peuples et les êtres spirituels sont
+rangés avec les personnages.
+
+Un nom tapé en entier place sa section avant Passages ; sinon elle suit « Par le sens ». Hors ligne
+sans copie, la section est absente sans message, sauf si elle est la seule source choisie.
+
 ## Recherche de passages et insertion dans les études
 
 `usePassageSearch` est commun à la recherche globale et à `SearchSelectionSheet`.
