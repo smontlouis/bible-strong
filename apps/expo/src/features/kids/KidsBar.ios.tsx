@@ -1,8 +1,14 @@
-import { StyleSheet, View } from 'react-native'
+import { Platform, StyleSheet, View } from 'react-native'
 import { type HeaderBarButtonItem, ScreenStack, ScreenStackItem } from 'react-native-screens'
 
 import KidsBarRow, { type KidsBarButton, type KidsBarProps } from './KidsBarRow'
 import { PAGE_TONES } from './kidsReading'
+
+/**
+ * From iOS 27 a translucent header shrinks as the page scrolls, and its buttons could go. One that
+ * is not keeps still, and the page runs under it all the same once its top inset is refused.
+ */
+const STILL = parseInt(String(Platform.Version), 10) >= 27
 
 const SYMBOLS = {
   back: 'chevron.backward',
@@ -43,12 +49,13 @@ const KidsBar = ({ children, tone = PAGE_TONES.cream, ...row }: KidsBarProps) =>
           activityState={2}
           gestureEnabled={false}
           style={StyleSheet.absoluteFill}
+          unstable_safeAreaEdges={{ top: false }}
           // Nothing blurs the page under the buttons.
           scrollEdgeEffects={{ top: 'hidden', bottom: 'hidden', left: 'hidden', right: 'hidden' }}
           headerConfig={{
             hidden: !shown,
             title: '',
-            translucent: true,
+            translucent: !STILL,
             backgroundColor: 'transparent',
             hideShadow: true,
             hideBackButton: true,
