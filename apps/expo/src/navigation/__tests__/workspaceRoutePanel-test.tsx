@@ -6,7 +6,10 @@ import { useWorkspaceRoutePanel } from '../useWorkspaceRoutePanel'
 let mockWidth = 1440
 let mockPlatform = 'web'
 let mockSegments = ['(explore)', 'note']
-let mockRoutes = [{ name: 'index' }, { name: '(explore)' }]
+let mockRoutes: { name: string; state?: { index: number; routes: { name: string }[] } }[] = [
+  { name: 'index' },
+  { name: '(explore)' },
+]
 jest.mock('~features/app-switcher/IncomingLinkGate', () => ({
   incomingLinkPendingAtom: jest.requireActual('jotai').atom(false),
 }))
@@ -122,6 +125,17 @@ it('names the page that stays under native sheets', () => {
   expect(readPanel()?.basePath).toBe('/home')
   mockRoutes = [{ name: 'index' }, { name: 'home' }]
   expect(readPanel()?.basePath).toBeUndefined()
+})
+it("names the children's story that stays under a native sheet", () => {
+  mockPlatform = 'ios'
+  const kids = (...pages: string[]) => ({
+    name: 'kids',
+    state: { index: pages.length - 1, routes: pages.map(name => ({ name })) },
+  })
+  mockRoutes = [{ name: 'index' }, kids('index', 'series', 'read'), { name: 'strong' }]
+  expect(readPanel()?.basePath).toBe('/kids/read')
+  mockRoutes = [{ name: 'index' }, kids('index'), { name: 'strong' }]
+  expect(readPanel()?.basePath).toBe('/kids')
 })
 // Without a base page, the tab leaves the screen and only the empty index shows, white, around the sheet.
 it('keeps the page under every native sheet, and under the pages opened over one', () => {
