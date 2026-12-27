@@ -61,7 +61,7 @@ const AtlasLoop = ({
         <Image
           source={{ uri: kidsMedia(`a/${name}.webp`) }}
           contentFit="fill"
-          transition={0}
+          transition={200}
           accessible={false}
           style={{ width: '100%', height: '100%' }}
         />
