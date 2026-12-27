@@ -59,7 +59,9 @@ jest.mock('../storage', () => ({
     set: jest.fn(),
   },
 }))
-jest.mock('../toast', () => ({ toast: Object.assign(jest.fn(), { success: jest.fn() }) }))
+jest.mock('../toast', () => ({
+  toast: Object.assign(jest.fn(), { success: jest.fn(), error: jest.fn() }),
+}))
 jest.mock('../TokenManager', () => ({ tokenManager: { reset: mockTokenReset } }))
 
 describe('WebFireAuth auth-state cleanup', () => {
@@ -99,5 +101,38 @@ describe('WebFireAuth auth-state cleanup', () => {
     expect(onLogout).toHaveBeenCalledTimes(1)
     expect(fireAuth.user).toBeNull()
     expect(fireAuth.profile).toBeNull()
+  })
+})
+
+describe('WebFireAuth verification mail', () => {
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const auth = require('firebase/auth') as Record<string, jest.Mock>
+  const { toast } = require('../toast') as { toast: { error: jest.Mock } }
+  const { WebFireAuth } = require('../FireAuth.web') as typeof import('../FireAuth.web')
+  /* eslint-enable @typescript-eslint/no-require-imports */
+
+  beforeEach(() => {
+    jest.clearAllMocks()
+    auth.getAuth.mockReturnValue({ currentUser: { uid: 'user-1' } })
+  })
+  afterEach(() => auth.getAuth.mockReturnValue({}))
+
+  it('says that the mail left', async () => {
+    auth.sendEmailVerification.mockResolvedValueOnce(undefined)
+    await expect(new WebFireAuth().sendEmailVerification()).resolves.toBe(true)
+    expect(toast.error).not.toHaveBeenCalled()
+  })
+
+  it('tells the reader when Firebase refuses to send another so soon', async () => {
+    auth.sendEmailVerification.mockRejectedValueOnce({ code: 'auth/too-many-requests' })
+    await expect(new WebFireAuth().sendEmailVerification()).resolves.toBe(false)
+    expect(toast.error).toHaveBeenCalledWith('Un mail a déjà été envoyé. Réessayez plus tard')
+  })
+
+  it('does not claim a mail was sent once the session is gone', async () => {
+    auth.getAuth.mockReturnValue({ currentUser: null })
+    await expect(new WebFireAuth().sendEmailVerification()).resolves.toBe(false)
+    expect(auth.sendEmailVerification).not.toHaveBeenCalled()
+    expect(toast.error).toHaveBeenCalledWith("Impossible d'envoyer l'email")
   })
 })

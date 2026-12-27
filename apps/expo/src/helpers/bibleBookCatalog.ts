@@ -6,6 +6,12 @@ export type { BibleCanonId }
 export type BibleBookCorpus = 'old' | 'deuterocanonical' | 'septuagint' | 'new'
 export type BibleTestament = 'old' | 'new'
 
+/** The label of the one Testament a version holds, as a translation key. */
+export const TESTAMENT_LABEL_KEYS: Record<BibleTestament, string> = {
+  old: 'versionSelector.testament.old',
+  new: 'versionSelector.testament.new',
+}
+
 const PROTESTANT_BOOK_ORDER = Array.from({ length: 66 }, (_, index) => index + 1)
 const GENESIS_TO_NEHEMIAH = Array.from({ length: 16 }, (_, index) => index + 1)
 const JOB_TO_SONG_OF_SONGS = Array.from({ length: 5 }, (_, index) => index + 18)

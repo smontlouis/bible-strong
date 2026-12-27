@@ -39,7 +39,7 @@ export type ContextualPanelProps = {
   width?: number
   onClose?: () => void
   onOpen?: () => void
-  /** Web adapter for existing imperative launchers. */
+  /** For a button elsewhere: a native header's, or an existing imperative launcher on the web. */
   controllerRef?: Ref<PanelController>
   anchorRef?: RefObject<HTMLElement | null>
   /** Web: side of the anchor the popover opens on (default bottom). */

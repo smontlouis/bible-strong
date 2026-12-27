@@ -186,7 +186,10 @@ export default function StrobiSettingsScreen() {
           </ListSection>
         )}
       </ScrollView>
-      <AssistantFeedbackSheet place="settings" />
+      <AssistantFeedbackSheet
+        place="settings"
+        onAskStrobi={() => returnToAssistant(router, from)}
+      />
     </Container>
   )
 }

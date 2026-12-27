@@ -79,15 +79,15 @@ const STRONG_LEXICON_RESOURCE_NAME_KEYS: Record<StrongLexiconModuleId, string> =
   entities: 'offlineSetup.resources.entities',
 }
 
-const getLocalizedBibleName = (versionId: string, lang: ResourceLanguage): string => {
+const getLocalizedBibleName = (versionId: string, lang: string): string => {
   const version = versions[versionId]
   if (!version) return versionId
-  return lang === 'en' ? (version.name_en ?? version.name) : version.name
+  return lang === 'fr' ? version.name : (version.name_en ?? version.name)
 }
 
 export const getOnboardingResourceDisplayName = (
   resource: OnboardingResourceSelection,
-  uiLanguage: ResourceLanguage,
+  uiLanguage: string,
   translate: TranslateResourceName
 ): string => {
   if (resource.kind === 'bible') {

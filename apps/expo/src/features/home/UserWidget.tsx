@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
 import { Carousel } from 'react-native-reanimated-carousel'
+import { configureCarouselPan } from '~helpers/configureCarouselPan'
 import { twMerge } from '~common/ui/classNames'
 
 import Box, { AnimatedBox } from '~common/ui/Box'
@@ -97,6 +98,8 @@ const UserWidget = () => {
               opacityStep: 0.4,
             }}
             data={visibleVerseOffsets}
+            // Only a sideways swipe changes the day: an upward or downward one scrolls the home.
+            onConfigurePanGesture={configureCarouselPan([-10, 10])}
             loop={false}
             style={{
               width: carouselWidth,

@@ -101,3 +101,10 @@ export const quotaLine = (quota: StudyQuota | null, lang: string): QuotaLine | n
 export const asksEmailVerification = (error: string, quota: StudyQuota | null) =>
   quota?.kind === 'verify_email' ||
   (error === 'assistant.verifyEmail' && quota?.kind !== 'daily' && quota?.kind !== 'unlimited')
+
+/**
+ * Whether the conversation offers its composer, as far as the quota says: a question handed to it
+ * while a card stands in the composer's place would vanish from the reader's sight.
+ */
+export const canCompose = (quota: StudyQuota | null) =>
+  !questionsSpent(quota) && !asksEmailVerification('', quota)

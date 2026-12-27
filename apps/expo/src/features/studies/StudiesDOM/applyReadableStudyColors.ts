@@ -70,34 +70,39 @@ export function applyReadableStudyColors(root: HTMLElement, ground: StudyColorGr
   })
 }
 
-/** The editor's color rules for a dark theme, scoped to the `study-dark` class. */
+/**
+ * The editor's color rules for a dark theme, scoped to the `study-dark` class. On screen only:
+ * paper is white, and takes the stored colors and the embeds' own.
+ */
 export const studyColorSchemeCss = `
-  #editor.study-dark .ql-editor [style*="${STUDY_TEXT_COLOR_PROPERTY}"] {
-    color: var(${STUDY_TEXT_COLOR_PROPERTY}) !important;
-  }
-  #editor.study-dark .ql-editor [style*="${STUDY_HIGHLIGHT_PROPERTY}"] {
-    background-color: var(${STUDY_HIGHLIGHT_PROPERTY}) !important;
-  }
-  #editor.study-dark :is(${BLOCK_EMBED_SELECTOR}) {
-    filter: invert(1) hue-rotate(180deg);
-  }
-  #editor.study-dark .ql-editor :is(${INLINE_EMBED_SELECTOR}) {
-    color: var(--study-link-color);
-  }
-  #editor.study-dark .ql-editor.ql-blank::before {
-    color: var(--study-muted-color);
-  }
-  #editor.study-dark .ql-editor a {
-    color: var(--study-link-color);
-  }
-  #editor.study-dark .ql-editor blockquote {
-    border-left-color: var(--study-border-color);
-  }
-  #editor.study-dark .ql-editor code,
-  #editor.study-dark .ql-editor pre {
-    background-color: var(--study-code-background);
-  }
-  #editor.study-dark .ql-editor hr {
-    color: var(--study-muted-color);
+  @media screen {
+    #editor.study-dark .ql-editor [style*="${STUDY_TEXT_COLOR_PROPERTY}"] {
+      color: var(${STUDY_TEXT_COLOR_PROPERTY}) !important;
+    }
+    #editor.study-dark .ql-editor [style*="${STUDY_HIGHLIGHT_PROPERTY}"] {
+      background-color: var(${STUDY_HIGHLIGHT_PROPERTY}) !important;
+    }
+    #editor.study-dark :is(${BLOCK_EMBED_SELECTOR}) {
+      filter: invert(1) hue-rotate(180deg);
+    }
+    #editor.study-dark .ql-editor :is(${INLINE_EMBED_SELECTOR}) {
+      color: var(--study-link-color);
+    }
+    #editor.study-dark .ql-editor.ql-blank::before {
+      color: var(--study-muted-color);
+    }
+    #editor.study-dark .ql-editor a {
+      color: var(--study-link-color);
+    }
+    #editor.study-dark .ql-editor blockquote {
+      border-left-color: var(--study-border-color);
+    }
+    #editor.study-dark .ql-editor code,
+    #editor.study-dark .ql-editor pre {
+      background-color: var(--study-code-background);
+    }
+    #editor.study-dark .ql-editor hr {
+      color: var(--study-muted-color);
+    }
   }
 `

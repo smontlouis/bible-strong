@@ -6,6 +6,7 @@ import { getSearchRateLimitNotice, searchRateLimitQueryOptions } from './searchR
 import { getTabForSearchResult } from '~features/app-switcher/commandPalette/searchResultTab'
 import PassageActionButtons from './discovery/PassageActionButtons'
 import { useCatalogSearch } from './discovery/useCatalogSearch'
+import { catalogScopes, isCatalogScope } from './discovery/catalogScopes'
 import { useSelectCatalogResult } from './discovery/useSelectCatalogResult'
 import {
   findBookIntroductions,
@@ -111,7 +112,10 @@ import {
   getSearchAnalyticsInputKind,
 } from './searchAnalyticsModel'
 import { createSearchExperienceController } from './searchExperience'
-import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
+import {
+  useHeaderRowPadding,
+  useWorkspaceHeaderInset,
+} from '~features/app-switcher/workspaceHeaderInset'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
 type Props = {
   searchValue: string
@@ -148,12 +152,14 @@ const SQLiteSearchScreen = ({
   onFiltersChange,
 }: Props) => {
   const workspaceHeaderInset = useWorkspaceHeaderInset()
+  const headerRowPadding = useHeaderRowPadding()
   const { t, i18n } = useTranslation()
   const theme = useTheme()
   const keyboardFooterBottom = useKeyboardFooterBottom(SEARCH_ALPHABET_FOOTER_HEIGHT)
   const bottomInset = usePageBottomInset()
   const openCatalogTab = useOpenInNewTab()
   const openStudyObject = useOpenStudyObject()
+  const pushRouteOnce = usePushRouteOnce()
   const resources = useResourceAccess()
   const isConnected = useConnection()
   const defaultBibleVersion = useDefaultBibleVersion()
@@ -505,15 +511,13 @@ const SQLiteSearchScreen = ({
     ...(shouldSearchNave ? [naveQuery] : []),
   ])
 
-  const catalogScopes = (['commentary', 'plan', 'timeline'] as const).filter(
-    type => itemFilters[type]
-  )
+  const activeCatalogScopes = catalogScopes.filter(type => itemFilters[type])
   const catalog = useCatalogSearch(
     searchValue,
     undefined,
-    catalogScopes.length > 0 &&
+    activeCatalogScopes.length > 0 &&
       (!!browseItemType || searchValue.trim().length >= MIN_SEARCH_LENGTH),
-    catalogScopes
+    activeCatalogScopes
   )
   const catalogSelection = useSelectCatalogResult(tab =>
     openCatalogTab(tab, { autoRedirect: true })
@@ -535,7 +539,7 @@ const SQLiteSearchScreen = ({
   const currentSearchModel = getSearchResultsModel({
     catalogResults,
     bookIntroductionResults,
-    catalogError: catalog.error,
+    catalogErrors: catalog.errors,
     query: searchValue,
     debouncedQuery: searchValue,
     browseItemType,
@@ -799,6 +803,10 @@ const SQLiteSearchScreen = ({
   const openSearchItem = (item: SearchEntityResult) => {
     dismissSearchInput()
     if (!isShowingPreviousResults) recordResultOpened(item)
+    if (item.catalogResult?.route) {
+      pushRouteOnce(item.catalogResult.route)
+      return
+    }
     if (item.catalogResult) {
       void catalogSelection.select({ ...item.catalogResult.tab, id: generateUUID() })
       return
@@ -981,6 +989,9 @@ const SQLiteSearchScreen = ({
       case 'commentary':
       case 'plan':
       case 'timeline':
+      case 'person':
+      case 'place':
+      case 'video':
         return <Text className="p-[20px] text-grey">{t('commandPalette.noResults')}</Text>
       case 'notes':
         return (
@@ -1118,8 +1129,8 @@ const SQLiteSearchScreen = ({
       }
 
       const isSectionLoading = (sectionId: SearchSectionId) =>
-        (['commentary', 'plan', 'timeline'].includes(sectionId) &&
-          (catalog.loading || catalogSelection.loading)) ||
+        (isCatalogScope(sectionId) &&
+          (catalog.loading.includes(sectionId) || catalogSelection.loading)) ||
         (sectionId === 'passages' && isSearching) ||
         (sectionId === 'meaning' && isSemanticSearching) ||
         (sectionId === 'strong' && isStrongSearching) ||
@@ -1306,7 +1317,7 @@ const SQLiteSearchScreen = ({
               onPressItem={openSearchItem}
               renderItem={renderSearchResult}
               statusMessage={
-                ['commentary', 'plan', 'timeline'].includes(section.id) && catalog.error ? (
+                isCatalogScope(section.id) && catalog.errors.includes(section.id) ? (
                   <TouchableBox
                     onPress={catalog.retry}
                     accessibilityRole="button"
@@ -1342,11 +1353,18 @@ const SQLiteSearchScreen = ({
       <Box
         testID="workspace-page-header"
         className="border-separator"
-        style={{ borderBottomWidth: StyleSheet.hairlineWidth, paddingLeft: workspaceHeaderInset }}
+        style={{
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          paddingLeft: headerRowPadding.paddingLeft,
+        }}
         dataSet={windowDragRegion(workspaceHeaderInset)}
       >
         <PageContent>
-          <HStack className="items-center gap-[4px] pl-[20px] pt-[6px] pb-[4px]">
+          <HStack
+            className="items-center gap-[4px] pl-[20px] pt-[6px] pb-[4px]"
+            // Only the field row sits beside the status bar; the facet chips run under it.
+            style={{ paddingRight: headerRowPadding.paddingRight }}
+          >
             <Box className="flex-1 pt-[5px]">
               <SearchQueryInput
                 inputRef={searchInputRef}

@@ -1,0 +1,88 @@
+diff --git a/build/serializer/chunking/Chunk.js b/build/serializer/chunking/Chunk.js
+index ee190cd629c830712dab00af8b8c11f220d51acd..7a53f3d14221ad74f1056ce8df1777364a65bb75 100644
+--- a/build/serializer/chunking/Chunk.js
++++ b/build/serializer/chunking/Chunk.js
+@@ -335,38 +335,53 @@ class Chunk {
+                 }
+                 return '';
+             });
++            const mapAsset = assets[1];
++            const bundlerSourceMap = mapAsset ? mapAsset.source : null;
+             // TODO: Generate hbc for each chunk
+-            const hermesBundleOutput = await getBuildHermesBundleAsync()({
+-                projectRoot: this.options.projectRoot,
+-                filename: this.name,
+-                code: adjustedSource,
+-                map: assets[1] ? assets[1].source : null,
+-                // TODO: Maybe allow prod + no minify.
+-                minify: true
+-            });
+-            if (hermesBundleOutput.hbc) {
+-                // TODO: Unclear if we should add multiple assets, link the assets, or mutate the first asset.
+-                // jsAsset.metadata.hbc = hermesBundleOutput.hbc;
+-                // @ts-expect-error: TODO
+-                jsAsset.source = hermesBundleOutput.hbc;
+-                jsAsset.filename = jsAsset.filename.replace(/\.js$/, '.hbc');
+-                // Replace mappings with hbc
+-                if (jsAsset.metadata.paths) {
+-                    jsAsset.metadata.paths = Object.fromEntries(Object.entries(jsAsset.metadata.paths).map(([key, value])=>[
+-                            key,
+-                            Object.fromEntries(Object.entries(value).map(([key, value])=>{
+-                                (0, _assert().default)(value == null || typeof value === 'string', 'Hermes async paths must remain scalar.');
+-                                return [
+-                                    key,
+-                                    value ? value.replace(/\.js$/, '.hbc') : value
+-                                ];
+-                            }))
+-                        ]));
+-                }
++            const compileBytecodeAsync = async (code)=>{
++                const hermesBundleOutput = await getBuildHermesBundleAsync()({
++                    projectRoot: this.options.projectRoot,
++                    filename: this.name,
++                    code,
++                    map: bundlerSourceMap,
++                    // TODO: Maybe allow prod + no minify.
++                    minify: true
++                });
++                return {
++                    source: hermesBundleOutput.hbc,
++                    sourceMap: hermesBundleOutput.sourcemap && debugId ? (0, _sourceMap.appendDebugIdToSourceMap)(hermesBundleOutput.sourcemap, debugId) : hermesBundleOutput.sourcemap
++                };
++            };
++            // TODO: Unclear if we should add multiple assets, link the assets, or mutate the first asset.
++            jsAsset.filename = jsAsset.filename.replace(/\.js$/, '.hbc');
++            // Replace mappings with hbc
++            if (jsAsset.metadata.paths) {
++                jsAsset.metadata.paths = Object.fromEntries(Object.entries(jsAsset.metadata.paths).map(([key, value])=>[
++                        key,
++                        Object.fromEntries(Object.entries(value).map(([key, value])=>{
++                            (0, _assert().default)(value == null || typeof value === 'string', 'Hermes async paths must remain scalar.');
++                            return [
++                                key,
++                                value ? value.replace(/\.js$/, '.hbc') : value
++                            ];
++                        }))
++                    ]));
+             }
+-            if (assets[1] && hermesBundleOutput.sourcemap) {
+-                assets[1].source = debugId ? (0, _sourceMap.appendDebugIdToSourceMap)(hermesBundleOutput.sourcemap, debugId) : hermesBundleOutput.sourcemap;
+-                assets[1].filename = assets[1].filename.replace(/\.js\.map$/, '.hbc.map');
++            if (mapAsset) {
++                mapAsset.filename = mapAsset.filename.replace(/\.js\.map$/, '.hbc.map');
++            }
++            if (jsAsset.metadata.expoDomComponentReferences.length > 0) {
++                // The export still has to rename the DOM pages this bundle opens. Hermes stores strings
++                // overlapping one another, so a rename in the bytecode can change an unrelated string:
++                // the asset stays JavaScript here, and `expo export` compiles it after the renames.
++                jsAsset.source = adjustedSource;
++                jsAsset.metadata.compileBytecodeAsync = compileBytecodeAsync;
++            } else {
++                const bytecode = await compileBytecodeAsync(adjustedSource);
++                jsAsset.source = bytecode.source;
++                if (mapAsset && bytecode.sourceMap) {
++                    mapAsset.source = bytecode.sourceMap;
++                }
+             }
+         }
+         return assets;

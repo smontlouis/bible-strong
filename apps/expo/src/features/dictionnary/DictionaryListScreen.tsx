@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import sectionListGetItemLayout from 'react-native-section-list-get-item-layout'
 import { PrimitiveAtom } from 'jotai/vanilla'
 import { useTranslation } from 'react-i18next'
-import { getLanguage } from '~i18n'
+import { getAppResourceLanguage } from '~i18n'
 import AlphabetList from '~common/AlphabetList'
 import Empty from '~common/Empty'
 import FiltersHeader from '~common/FiltersHeader'
@@ -101,7 +101,7 @@ const DictionaryListScreen = ({
   const isConnected = useConnection()
   const [dictionaryResourceLanguage, setDictionaryResourceLanguage] =
     useResourceLanguage('DICTIONNAIRE')
-  const appLanguage = getLanguage()
+  const appLanguage = getAppResourceLanguage()
   const [dictionaryTab, setDictionaryTab] = useAtom(dictionaryAtom)
   const resolveNewTabSelection = useResolveNewTabSelection(newTabId)
   const canGoBackInStack = useCanGoBackInStack()

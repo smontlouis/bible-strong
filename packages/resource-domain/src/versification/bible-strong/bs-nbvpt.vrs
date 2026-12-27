@@ -1,0 +1,16 @@
+# Versification "Bible Strong NBVPT": an overlay on bs-kjv, for the Nova Bíblia Viva.
+#
+# Written from eBible's `poronbv` by aligning its verses, chapter by chapter where its numbering
+# differs from bs-kjv, with those of the Bíblia Livre (a Bible of the same language whose numbering is
+# known), then scripts/api-bible-overlay.ts. A verse the text splits in two maps both halves to
+# the same verse; verses past a chapter's last verse go to that last verse.
+#
+JDG 5:32
+1SA 20:43
+3JN 1:15
+#
+JDG 5:32 = JDG 5:31
+1SA 20:42 = 1SA 20:42
+1SA 20:43 = 1SA 21:1
+3JN 1:14 = 3JN 1:14
+3JN 1:15 = 3JN 1:15

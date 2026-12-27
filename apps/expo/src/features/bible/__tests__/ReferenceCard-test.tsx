@@ -25,7 +25,11 @@ jest.mock('~themes/styleValues', () => ({
   resolveFontFamily: () => 'test',
   titleFontStyle: () => ({ fontFamily: 'test', fontWeight: '700' }),
 }))
-jest.mock('~helpers/useLanguage', () => ({ __esModule: true, default: () => 'en' }))
+jest.mock('~helpers/useLanguage', () => ({
+  __esModule: true,
+  default: () => 'en',
+  useAppResourceLanguage: () => 'en',
+}))
 jest.mock('~helpers/verseToReference', () => ({
   __esModule: true,
   default: (keys: string[]) => keys.join(','),

@@ -1,7 +1,8 @@
 import { compactWorkspaceDrawerAtom } from '../workspaceViewTracking'
+import { useNavigation } from 'expo-router'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { StyleSheet, useWindowDimensions } from 'react-native'
+import { Platform, StyleSheet, useWindowDimensions } from 'react-native'
 import { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import Box, { AnimatedBox } from '~common/ui/Box'
 import BottomTabBar from '~features/app-switcher/BottomTabBar/BottomTabBar'
@@ -13,6 +14,7 @@ import { runAfterInteractions } from '~helpers/runAfterInteractions'
 import { tabsCountAtom } from '../../../state/tabs'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from '../CachedTabScreens'
+import { WorkspaceReaderHost } from '../WorkspaceReader'
 import { TabContextProvider } from '../context/TabContext'
 import TabPreviewCarousel from '../TabPreviewCarousel/TabPreviewCarousel'
 import TabGroupPager from './TabGroupPager'
@@ -33,8 +35,15 @@ const AppSwitcherScreen = ({ openHome, openMenu }: AppSwitcherScreenFuncs) => (
   <TabContextProvider>
     <Box nativeID="compact-workspace" className="flex-1 bg-canvas overflow-hidden">
       <TabGroupPager />
-      <CachedTabScreens />
-      <SharedBibleDOM />
+      {/* Native mounts the reader once in WorkspaceLayout and shows it here (WorkspaceReader). */}
+      {Platform.OS === 'web' ? (
+        <>
+          <CachedTabScreens />
+          <SharedBibleDOM />
+        </>
+      ) : (
+        <WorkspaceReaderHost layout="compact" />
+      )}
       <TabPreviewCarousel />
       <TabBarNewsMessagePeek />
       <BottomTabBar openMenu={openMenu} openHome={openHome} />
@@ -43,6 +52,7 @@ const AppSwitcherScreen = ({ openHome, openMenu }: AppSwitcherScreenFuncs) => (
 )
 
 const AppSwitcherScreenWrapper = () => {
+  const navigation = useNavigation()
   const setDrawer = useSetAtom(compactWorkspaceDrawerAtom)
   const { width: screenWidth } = useWindowDimensions()
   const drawerWidth = Math.min(screenWidth * DRAWER_WIDTH_PERCENT, MAX_DRAWER_WIDTH)
@@ -109,6 +119,9 @@ const AppSwitcherScreenWrapper = () => {
   }, [tabsCount])
 
   const onHardwareBackPress = useEffectEvent(() => {
+    // A page opened from the home or the menu goes back first; the drawer waits under it.
+    if (!navigation.isFocused()) return false
+
     if (isMenuOpen.current) {
       closeMenu()
       return true

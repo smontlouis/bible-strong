@@ -1,4 +1,5 @@
 import SplitColumns from '~common/ui/SplitColumns'
+import { useTopBarArea } from '~helpers/useTopBarArea'
 import { SPLIT_SIDE_WIDTH, splitPageWidth } from '~common/ui/widePage'
 import WidePageFrame from '~common/ui/WidePageFrame'
 import { useWidePage } from '~common/ui/useWidePage'
@@ -197,6 +198,7 @@ const CommentariesTabScreen = ({
   }
 
   const insets = useSafeAreaInsets()
+  const topBar = useTopBarArea()
   const { bottomBarHeight } = useBottomBarHeightInTab()
   const sheetFooterInset = useSheetFooterInset()
   const scrollBottomInset = getCommentaryScrollBottomInset({
@@ -212,7 +214,7 @@ const CommentariesTabScreen = ({
   return (
     <WidePageFrame page={page} width={splitPageWidth(COMMENTARY_COLUMN_WIDTH)}>
       {hasHeader && (
-        <Box className="bg-canvas" style={{ paddingTop: insets.top }}>
+        <Box className="bg-canvas" style={{ paddingTop: topBar.top }}>
           <Header
             hasBackButton={hasBackButton}
             title={displayedContent.headerTitle}

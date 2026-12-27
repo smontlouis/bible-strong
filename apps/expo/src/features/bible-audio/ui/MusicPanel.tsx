@@ -1,9 +1,9 @@
 import { useAtomValue } from 'jotai/react'
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LayoutAnimationConfig } from 'react-native-reanimated'
 import ContextualPanel from '~common/ContextualPanel'
-import type { PanelPlacement } from '~common/ContextualPanel/types'
+import type { PanelController, PanelPlacement } from '~common/ContextualPanel/types'
 import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
 import { IonIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
@@ -143,7 +143,9 @@ const MusicPlayerContent = () => {
 }
 
 type MusicPanelProps = {
+  /** iOS and Android: none when a button elsewhere opens the panel, by its controller. */
   trigger: ReactNode
+  controllerRef?: Ref<PanelController>
   /** Where the web popover opens: the footer and the player sit low, so it opens above them. */
   placement?: PanelPlacement
 }
@@ -152,7 +154,7 @@ type MusicPanelProps = {
  * The background music, apart from the Bible audio (ADR-0117): HelloBible's disc, to play music
  * while reading, praying or listening. A sheet on a phone, a popover on the web.
  */
-const MusicPanel = ({ trigger, placement = 'top' }: MusicPanelProps) => {
+const MusicPanel = ({ trigger, controllerRef, placement = 'top' }: MusicPanelProps) => {
   const { t } = useTranslation()
   const pieces = useBackgroundMusicList()
   if (!pieces.length) return null
@@ -163,6 +165,7 @@ const MusicPanel = ({ trigger, placement = 'top' }: MusicPanelProps) => {
       width={320}
       placement={placement}
       trigger={trigger}
+      controllerRef={controllerRef}
       screens={{
         music: { title: t('bibleAudio.music.panelTitle'), content: () => <MusicPlayerContent /> },
       }}

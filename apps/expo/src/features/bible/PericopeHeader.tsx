@@ -10,7 +10,10 @@ import type { Theme as AppTheme } from '~themes'
 import Back from '~common/Back'
 import Box from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
+import {
+  useHeaderRowPadding,
+  useWorkspaceHeaderInset,
+} from '~features/app-switcher/workspaceHeaderInset'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
 
 const HeaderBox = (
@@ -57,11 +60,12 @@ interface PericopeHeaderProps {
 function PericopeHeader({ hasBackButton, title }: PericopeHeaderProps) {
   const stylingTheme = useStylingTheme()
   const workspaceHeaderInset = useWorkspaceHeaderInset()
+  const headerRowPadding = useHeaderRowPadding()
 
   return (
     <HeaderBox
       className="overflow-visible"
-      style={{ paddingLeft: workspaceHeaderInset }}
+      style={headerRowPadding}
       dataSet={windowDragRegion(workspaceHeaderInset)}
     >
       <PageContent className="flex-[1] items-center flex-row">

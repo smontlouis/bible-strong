@@ -4,7 +4,7 @@
 
 import type { MailLanguage } from './copy'
 
-const ENGLISH_BIBLES = new Set(['KJV', 'KJVS', 'NKJV', 'ESV', 'NIV', 'BSB', 'WEB', 'ASV', 'YLT', 'NASB', 'NLT', 'GNT', 'CEV'])
+const ENGLISH_BIBLES = new Set(['KJV', 'KJVS', 'NKJV', 'ESV', 'NIV', 'BSB', 'WEB', 'ASV', 'YLT', 'NASB', 'NLT', 'GNT', 'CEV', 'DRA', 'BBE', 'GNV', 'MSB', 'WEBU', 'WMB', 'LSV', 'ULB', 'FBV', 'T4T', 'OJB'])
 
 const ENGLISH_COUNTRIES = new Set([
   'US', 'GB', 'IE', 'AU', 'NZ', 'ZA', 'NG', 'GH', 'KE', 'UG', 'TZ', 'ZM', 'ZW', 'SG', 'PH', 'IN', 'JM', 'TT',
@@ -15,7 +15,9 @@ type UserDoc = { language?: unknown; bible?: { settings?: { defaultBibleVersion?
 export const languageFromAttribute = (value: unknown): MailLanguage | null => {
   if (typeof value !== 'string') return null
   const code = value.toLowerCase().slice(0, 2)
-  return code === 'fr' ? 'fr' : code === 'en' ? 'en' : null
+  // Mails are written in French and English: any other interface language (es, pt, de…) reads
+  // the English ones, like its study resources.
+  return code === 'fr' ? 'fr' : /^[a-z]{2}$/.test(code) ? 'en' : null
 }
 
 /** French or English from the versions a reader reads, or null when they say nothing. */

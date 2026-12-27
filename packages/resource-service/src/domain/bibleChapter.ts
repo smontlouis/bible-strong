@@ -26,6 +26,8 @@ export type ActiveBibleChapter = BibleChapterLocation & {
   revision: string
   textRevision: string
   textSha256?: string
+  /** The copyright notice of the publication; only a passage read by an outside site shows it. */
+  attribution?: string
   verses: readonly {
     number: number
     text: string

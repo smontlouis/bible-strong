@@ -24,17 +24,18 @@ const ToggleCompareVersesScreen = () => {
   )
 
   return (
-    <Container>
+    <Container className="bg-canvas">
       <VersionCatalogHeader
         title={t('Sélectionner les versions')}
         hasBackButton
         {...versionCatalog.headerProps}
+        query={versionCatalog.query}
+        onQueryChange={versionCatalog.setQuery}
       />
       <VersionCatalogList
         sections={versionCatalog.sections}
-        grouping={versionCatalog.grouping}
         query={versionCatalog.query}
-        openStyleInfo={versionCatalog.openStyleInfo}
+        onToggleSection={versionCatalog.toggleSection}
         bottomInset={bottomInset}
         scrollToTopKey={`${versionCatalog.focusKey}:${versionCatalog.filterKey}`}
         renderItem={({ item }) => (
@@ -50,7 +51,6 @@ const ToggleCompareVersesScreen = () => {
           />
         )}
       />
-      {versionCatalog.modals}
       <BibleOfflineDetailsSheet
         sheetRef={offlineDetails.sheetRef}
         version={offlineDetails.version}

@@ -1,4 +1,12 @@
 export const workspacePagePath = { home: '/home', settings: '/more' } as const
+
+/**
+ * Whether a route of the root stack changes at once, without sliding: beside the sidebar, Home and
+ * the settings stand next to the tabs, not above them. A slide would also hold back the next choice
+ * in the sidebar until it ends.
+ */
+export const isSidebarPage = (routeName: string, isWide: boolean) =>
+  isWide && (routeName === 'home' || routeName === 'more')
 const settingsPaths = new Set([
   '/more',
   '/theme',
@@ -24,3 +32,6 @@ export function getWorkspacePageForPath(path: string): 'home' | 'settings' | nul
   if (path === '/home') return 'home'
   return settingsPaths.has(path) ? 'settings' : null
 }
+
+/** A verse meditation or a book's day as stories (`DailyStoryScreen`). */
+export const DAILY_STORY_PATH = '/daily-story'

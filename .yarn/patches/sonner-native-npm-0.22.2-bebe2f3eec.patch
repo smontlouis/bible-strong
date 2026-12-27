@@ -1,0 +1,62 @@
+diff --git a/lib/commonjs/gestures.js b/lib/commonjs/gestures.js
+index 581796369046a65673c5707ccad81eec8561ecf1..60b9b38624e605a1983a2a6a72f9a2bfae1fd364 100644
+--- a/lib/commonjs/gestures.js
++++ b/lib/commonjs/gestures.js
+@@ -147,9 +147,10 @@ const ToastSwipeHandler = ({
+     }
+     return aStyle;
+   }, [direction, translate]);
+-  return /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNativeGestureHandler.GestureDetector, {
+-    gesture: _reactNativeGestureHandler.Gesture.Race(tap, pan),
+-    children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNativeReanimated.default.View, {
++  // bible-strong patch: on the web, react-native-gesture-handler captures the pointer on press, and WebKit
++  // (Safari, the macOS desktop app) then never fires `click`, so a toast's action button did nothing.
++  // The web keeps the toast without its swipe and tap gestures.
++  const content = /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNativeReanimated.default.View, {
+       style: [animatedStyle, unstyled ? undefined : {
+         justifyContent: 'center',
+         marginBottom: gap
+@@ -162,7 +163,11 @@ const ToastSwipeHandler = ({
+       "aria-live": important ? 'assertive' : 'polite' // https://reactnative.dev/docs/accessibility#aria-live-android
+       ,
+       children: children
+-    })
++    });
++  if (_reactNative.Platform.OS === 'web') return content;
++  return /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNativeGestureHandler.GestureDetector, {
++    gesture: _reactNativeGestureHandler.Gesture.Race(tap, pan),
++    children: content
+   });
+ };
+ 
+diff --git a/lib/module/gestures.js b/lib/module/gestures.js
+index b56d60ddf544062d5ff418f5742383af1b2b2138..9fedd0e37ebf19856782212b3ce05511d1cfe096 100644
+--- a/lib/module/gestures.js
++++ b/lib/module/gestures.js
+@@ -141,9 +141,10 @@ export const ToastSwipeHandler = ({
+     }
+     return aStyle;
+   }, [direction, translate]);
+-  return /*#__PURE__*/_jsx(GestureDetector, {
+-    gesture: Gesture.Race(tap, pan),
+-    children: /*#__PURE__*/_jsx(Animated.View, {
++  // bible-strong patch: on the web, react-native-gesture-handler captures the pointer on press, and WebKit
++  // (Safari, the macOS desktop app) then never fires `click`, so a toast's action button did nothing.
++  // The web keeps the toast without its swipe and tap gestures.
++  const content = /*#__PURE__*/_jsx(Animated.View, {
+       style: [animatedStyle, unstyled ? undefined : {
+         justifyContent: 'center',
+         marginBottom: gap
+@@ -156,7 +157,11 @@ export const ToastSwipeHandler = ({
+       "aria-live": important ? 'assertive' : 'polite' // https://reactnative.dev/docs/accessibility#aria-live-android
+       ,
+       children: children
+-    })
++    });
++  if (Platform.OS === 'web') return content;
++  return /*#__PURE__*/_jsx(GestureDetector, {
++    gesture: Gesture.Race(tap, pan),
++    children: content
+   });
+ };
+ 

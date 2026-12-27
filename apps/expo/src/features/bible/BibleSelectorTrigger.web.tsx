@@ -63,21 +63,13 @@ function VersionPanel({
           versions: {
             title: t('Version'),
             flush: true,
-            headerRight: (
-              <FiltersHeader
-                buttonOnly
-                title=""
-                {...catalog.headerProps}
-                filters={catalog.headerProps.filters.filter(filter => filter.key !== 'search')}
-              />
-            ),
+            headerRight: <FiltersHeader buttonOnly title="" {...catalog.headerProps} />,
             headerContent: <PanelSearch value={catalog.query} onChange={catalog.setQuery} />,
             content: nav => (
               <VersionCatalogList
                 sections={catalog.sections}
-                grouping={catalog.grouping}
                 query={catalog.query}
-                openStyleInfo={catalog.openStyleInfo}
+                onToggleSection={catalog.toggleSection}
                 bottomInset={0}
                 revealVersionId={data.selectedVersion}
                 revealKey={0}
@@ -110,7 +102,6 @@ function VersionPanel({
           },
         }}
       />
-      {catalog.modals}
       <BibleOfflineDetailsSheet sheetRef={detailsRef} version={details} />
     </>
   )

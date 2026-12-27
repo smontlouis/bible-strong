@@ -3,7 +3,7 @@ import { twMerge } from '~common/ui/classNames'
 import { Book } from '~assets/bible_versions/books-desc'
 import { TouchableBox } from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import { wp } from '~helpers/utils'
+import { useViewportPercent } from '~helpers/utils'
 interface BookShortItemProps {
   book: Book
   /** The book's name in the reading's language. */
@@ -13,6 +13,7 @@ interface BookShortItemProps {
 }
 
 export const BookShortItem = ({ book, bookName, isSelected, onChange }: BookShortItemProps) => {
+  const { wp } = useViewportPercent()
   const shortName = bookName.replace(/\s/g, '').substr(0, 3)
 
   return (

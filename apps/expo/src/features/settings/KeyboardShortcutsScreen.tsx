@@ -10,6 +10,7 @@ import { FeatherIcon } from '~common/ui/Icon'
 import ListSection, { ListRow } from '~common/ui/ListSection'
 import ScrollView from '~common/ui/ScrollView'
 import Text from '~common/ui/Text'
+import Keycap from '~features/keyboard-shortcuts/Keycap'
 import {
   SHORTCUT_SECTIONS,
   isMacPlatform,
@@ -19,14 +20,7 @@ import {
 import { replayWorkspaceOnboardingAtom } from '~features/onboarding/workspace/state'
 import { normalizeSearchText } from '~features/search/shared/searchFuzzy'
 
-/** One key as printed on the keyboard: a mark set in the card, so radius 4 on the page's ground. */
-const Keycap = ({ label }: { label: string }) => (
-  <Box className="min-w-[24px] h-[24px] px-[6px] rounded-[4px] bg-canvas items-center justify-center">
-    <Text className="text-[12px]" style={{ fontVariant: ['tabular-nums'] }}>
-      {label}
-    </Text>
-  </Box>
-)
+import GlobalShortcutSection from './GlobalShortcutSection'
 
 const ShortcutKeys = ({ row, mac }: { row: ShortcutRow; mac: boolean }) => (
   <HStack className="items-center gap-[4px] shrink-0">
@@ -75,6 +69,8 @@ const KeyboardShortcutsScreen = () => {
             {t('shortcutGuide.fieldsHint')}
           </Text>
         </Box>
+        {/* Desktop app only: the shortcut that brings it forward from any other app. */}
+        {!search && <GlobalShortcutSection />}
         {sections.map(section => (
           <ListSection
             key={section.title}

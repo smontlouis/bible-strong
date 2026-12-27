@@ -34,6 +34,7 @@
     "worker:types:check": "wrangler types --check --config wrangler.jsonc worker-configuration.d.ts",
     "worker:check": "yarn worker:types:check && tsc --project tsconfig.worker.json",
     "worker:deploy": "wrangler deploy --config wrangler.jsonc",
+    "embed:key": "node scripts/create-embed-api-key.mjs",
     "dev": "tsx src/runtime/dev.ts",
     "dev:local": "RESOURCE_SKIP_IMPORT=1 RESOURCE_API_PORT=8787 yarn dev",
     "topics:import": "tsx src/search/topicIngestionCli.ts",

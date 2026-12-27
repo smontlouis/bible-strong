@@ -9,7 +9,7 @@ import Loading from '~common/Loading'
 import Box from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
-import { wp } from '~helpers/utils'
+import { percentOf } from '~helpers/utils'
 import { toast } from '~helpers/toast'
 import { useTranslation } from 'react-i18next'
 interface ImageUrls {
@@ -33,7 +33,9 @@ const VerseImageModal = ({ modalRef, imageUrls, verseOfTheDay }: Props) => {
   const { t } = useTranslation()
   const { width } = useWindowDimensions()
   const imageSize =
-    Platform.OS === 'web' ? Math.max(0, Math.min(440, width - 88)) : wp(100, true) - 80
+    Platform.OS === 'web'
+      ? Math.max(0, Math.min(440, width - 88))
+      : percentOf(width, 100, true) - 80
 
   const shareImage = async () => {
     if (shareIsLoading || !imageUrls?.large) return

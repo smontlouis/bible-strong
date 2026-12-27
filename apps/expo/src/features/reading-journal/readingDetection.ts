@@ -25,6 +25,11 @@ export type ChapterVisit = {
   seconds: number
   /** Part of a visit that goes on: it adds its counts, not a visit. */
   checkpoint?: true
+  /**
+   * Reading mode: the reader turned through the chapter's pages and stayed on its last one long
+   * enough to read it. The chapter is read, whatever the counts.
+   */
+  finished?: true
 }
 
 /** The progress towards one chapter, kept between visits. */
@@ -74,7 +79,7 @@ const isFiniteCount = (value: unknown): value is number =>
 /** A visit as the bridge carried it, or undefined. */
 export const decodeChapterVisit = (value: unknown): ChapterVisit | undefined => {
   if (!value || typeof value !== 'object') return undefined
-  const { book, chapter, words, covered, seconds } = value as Record<string, unknown>
+  const { book, chapter, words, covered, seconds, finished } = value as Record<string, unknown>
   if (
     !Number.isInteger(book) ||
     !Number.isInteger(chapter) ||
@@ -96,6 +101,7 @@ export const decodeChapterVisit = (value: unknown): ChapterVisit | undefined => 
     words,
     covered: covered as [number, number][],
     seconds,
+    ...(finished === true && { finished: true as const }),
   }
 }
 
@@ -125,7 +131,8 @@ export const addChapterVisit = (
     seconds: (previous?.seconds ?? 0) + visit.seconds,
     visits: (previous?.visits ?? 0) + (visit.checkpoint ? 0 : 1),
   }
-  const measure = measureChapterProgress(next)
+  const counted = measureChapterProgress(next)
+  const measure = visit.finished ? { ...counted, isRead: true } : counted
   if (measure.isRead) delete fresh[key]
   else fresh[key] = next
   return { progress: fresh, measure }

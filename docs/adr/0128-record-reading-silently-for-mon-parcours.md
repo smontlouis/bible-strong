@@ -122,6 +122,13 @@ the chapter became read. No book, chapter, version or text. After
 two or three weeks, the distributions of coverage and seconds per word fix the thresholds before
 « Mon parcours » v1 shows anything.
 
+With the dev tools (a development build, or the accounts of `devToolsAccess.ts` in any build),
+« Debug lecture de chapitre » (Plus › Dev) draws these counts live over the
+Bible page, with the edges of the reading zone: the meter's counts added to the progress stored,
+judged by the application's own decision, and the last summary received with its result. The page
+gets the stored progress and that result as a prop; nothing more crosses the bridge from the page,
+and nothing is computed while it is off.
+
 ### What comes next
 
 1. This phase: the journal, silent, sent by OTA (no native module).

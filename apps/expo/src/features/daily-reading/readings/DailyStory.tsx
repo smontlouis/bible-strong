@@ -1,32 +1,32 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useStoryVisit } from './storyTracking'
 import { useTranslation } from 'react-i18next'
 import {
   PixelRatio,
   Platform,
   Pressable,
-  ScrollView,
   View,
   useWindowDimensions,
   type GestureResponderEvent,
 } from 'react-native'
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
+import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Transition from 'react-native-screen-transitions'
 import { useSelector } from 'react-redux'
 import Box from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import { transliterationTextStyle } from '~common/ui/textTypography'
-import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
+import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
 import {
   EntityPortraitTiltSensor,
   useEntityPortraitPointer,
@@ -55,6 +55,8 @@ import {
 import { useDailySceneUri } from './useDailyReadings'
 
 const INK = '#ffffff'
+/** Under the scene, while it comes. */
+export const STORY_NIGHT = '#1b1a22'
 const SOFT_INK = 'rgba(255,255,255,0.78)'
 const GLASS = 'rgba(255,255,255,0.16)'
 const GLASS_EDGE = 'rgba(255,255,255,0.3)'
@@ -82,12 +84,30 @@ const READING_FADE = {
 /** iOS and Android: what is not the web. */
 const native = Platform.OS !== 'web'
 
+/** The share of the page, on each side, where a tap turns the card. */
+const EDGE = 0.2
+/** How far, or how fast, a finger goes across the page to turn the card. */
+const SWIPE = 44
+const SWIPE_SPEED = 420
+
 type StoryCard = Exclude<DailyCard, { type: 'questions' }> | { type: 'end' }
+
+/** The cards of a day one after the other; its questions wait in the closing one. */
+export const storyCards = (entry: DailyEntry): StoryCard[] => [
+  ...entry.cards.flatMap(card => (card.type === 'questions' ? [] : [card])),
+  { type: 'end' },
+]
 
 export type DailyStoryProps = {
   entry: DailyEntry
-  /** The label above the cards: « Verset du jour », or the book's title. */
-  kicker: string
+  /** The card on show, for the bar's progress: the cards, and the closing one after them. */
+  index: number
+  onIndex: (index: number) => void
+  /** Whether the bar shows: a tap calls it, and sends it back. */
+  controls: boolean
+  onControls: (shown: boolean) => void
+  /** The bar never leaves (a mouse, a screen reader): a tap only goes from card to card. */
+  pinned: boolean
   /** The version of the verse a meditation quotes (LSG, BSB). */
   version?: string
   /** The closing words of the last card, before « Terminer ». */
@@ -95,13 +115,9 @@ export type DailyStoryProps = {
   /** The opening card split into its quotation and its reference (books). */
   splitOpening?: (text: string) => { quote: string; reference?: string }
   onClose: () => void
-  /** Opens the day as a page (books): its date picker, its settings, the assistant. */
-  onOpenPage?: () => void
   onChangeVerse?: () => void
   onShare?: () => void
   onOpenStrong?: (word: DailyStrongWord) => void
-  /** The music's button, at the top right. */
-  music?: ReactNode
   /**
    * Opens Strobi on one of the meditation's questions (2026-11-26); without it, the questions
    * stay text, for a reader to whom Strobi is not open.
@@ -117,29 +133,30 @@ export type DailyStoryProps = {
  */
 const DailyStory = ({
   entry,
-  kicker,
+  index,
+  onIndex,
+  controls,
+  onControls,
+  pinned,
   version,
   blessing,
   splitOpening,
   onClose,
-  onOpenPage,
   onChangeVerse,
   onShare,
   onOpenStrong,
-  music,
   onAskQuestion,
   kind = 'verse',
 }: DailyStoryProps) => {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
-  // On a wide workspace the sidebar button keeps the top left corner.
-  const workspaceInset = useWorkspaceHeaderInset()
+  // The room of the bar, the same whether it shows or not, so the text never moves with it.
+  const bar = usePageBarRoom()
   const { width, height } = useWindowDimensions()
   const fontFamily = resolveFontFamily(useSelector(selectFontFamily))
   const sceneWidth = Math.max(width, height) * Math.min(3, PixelRatio.get())
   const background = useDailySceneUri(entry.scene, 'bg', sceneWidth)
   const foreground = useDailySceneUri(entry.scene, 'fg', sceneWidth)
-  const [index, setIndex] = useState(0)
   const [deeper, setDeeper] = useState(false)
   const [prayerOpen, setPrayerOpen] = useState(false)
   // How long the texts of the card that arrives wait before they rise (storyArrival).
@@ -160,17 +177,13 @@ const DailyStory = ({
   const [round, setRound] = useState(0)
   if (shownEntry !== entry) {
     setShownEntry(entry)
-    setIndex(0)
     setDeeper(false)
     setPrayerOpen(false)
     setRound(round + 1)
     setArrival(TEXT_MOTION.arriveDelay)
   }
   const questions = entry.cards.find(card => card.type === 'questions')?.items ?? []
-  const cards: StoryCard[] = [
-    ...entry.cards.flatMap(card => (card.type === 'questions' ? [] : [card])),
-    { type: 'end' },
-  ]
+  const cards = storyCards(entry)
   const card = cards[Math.min(index, cards.length - 1)]!
   const visit = useStoryVisit(kind, index, cards.length)
 
@@ -221,9 +234,33 @@ const DailyStory = ({
     setPrayerOpen(false)
     // The eye travels to the new card; its text waits until it has arrived.
     setArrival(TEXT_MOTION.travelDelay)
-    setIndex(next)
+    onIndex(next)
+    onControls(false)
   }
-  const tap = (event: GestureResponderEvent) => go(event.nativeEvent.pageX < width * 0.35 ? -1 : 1)
+  // A tap at the edges still turns the card; anywhere else it calls the bar and sends it back.
+  const swiped = useRef(0)
+  const tap = (event: GestureResponderEvent) => {
+    // The end of a swipe is not a tap, though a browser says so.
+    if (Date.now() - swiped.current < 350) return
+    // The page ends where the window does; a sidebar may stand before it.
+    const pageWidth = area?.width ?? width
+    const at = (event.nativeEvent.pageX - (width - pageWidth)) / pageWidth
+    if (pinned) go(at < 0.35 ? -1 : 1)
+    else if (at < EDGE) go(-1)
+    else if (at > 1 - EDGE && !isEnd) go(1)
+    else onControls(!controls)
+  }
+  const swipe = Gesture.Pan()
+    .runOnJS(true)
+    .activeOffsetX([-14, 14])
+    .failOffsetY([-14, 14])
+    .onEnd(({ translationX, velocityX }, finished) => {
+      swiped.current = Date.now()
+      // The system took the finger (a call, the edge of the screen): the card stays.
+      if (!finished) return
+      if (Math.abs(translationX) < SWIPE && Math.abs(velocityX) < SWIPE_SPEED) return
+      go(translationX < 0 ? 1 : -1)
+    })
 
   useEffect(() => {
     if (Platform.OS !== 'web') return
@@ -554,291 +591,194 @@ const DailyStory = ({
   return (
     // How long the arriving texts wait: the eye travels to a new card, or stays.
     <StoryArrival value={arrival}>
-      <View
-        style={{ flex: 1, backgroundColor: '#1b1a22', alignItems: 'center' }}
-        // On a wide screen the pointer stands for the tilt of a phone.
-        {...(!native && !still ? pointer : {})}
-        onLayout={({ nativeEvent }) => {
-          const { width: areaWidth, height: areaHeight } = nativeEvent.layout
-          setArea(previous =>
-            previous?.width === areaWidth && previous.height === areaHeight
-              ? previous
-              : { width: areaWidth, height: areaHeight }
-          )
-        }}
-      >
-        {native && !still ? <EntityPortraitTiltSensor tilt={tilt} /> : null}
-        {wide && background ? (
-          <>
-            <Image
-              source={{ uri: background }}
-              contentFit="cover"
-              blurRadius={Platform.OS === 'web' ? 48 : 30}
-              transition={{ duration: 500, effect: 'cross-dissolve' }}
-              style={{ position: 'absolute', inset: 0, transform: [{ scale: 1.15 }] }}
-              accessibilityIgnoresInvertColors
-            />
-            <View
-              pointerEvents="none"
-              style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)' }}
-            />
-          </>
-        ) : null}
+      <GestureDetector gesture={swipe} touchAction="pan-y">
         <View
-          style={
-            native || !wide
-              ? { flex: 1, width: stageWidth ?? '100%', overflow: 'hidden' }
-              : // A narrow window fills its whole height like a phone (2026-11-26); a wide one
-                // keeps the square in the middle.
-                { height: '100%', aspectRatio: 1, maxWidth: '100%', overflow: 'hidden' }
-          }
+          style={{ flex: 1, backgroundColor: STORY_NIGHT, alignItems: 'center' }}
+          // On a wide screen the pointer stands for the tilt of a phone.
+          {...(!native && !still ? pointer : {})}
+          onLayout={({ nativeEvent }) => {
+            const { width: areaWidth, height: areaHeight } = nativeEvent.layout
+            setArea(previous =>
+              previous?.width === areaWidth && previous.height === areaHeight
+                ? previous
+                : { width: areaWidth, height: areaHeight }
+            )
+          }}
         >
-          {/* The far layer: sharp on the verse, blurred and darker behind the text. */}
-          {background ? (
-            <StorySceneLayer
-              uri={background}
-              depth={BACKGROUND_DEPTH}
-              focus={focus}
-              focused={!sharpScene}
-              camera={camera}
-              cameraAt={cameraAt}
-              stage={stage}
-              tilt={tilt}
-              still={still}
-            />
+          {native && !still ? <EntityPortraitTiltSensor tilt={tilt} /> : null}
+          {wide && background ? (
+            <>
+              <Image
+                source={{ uri: background }}
+                contentFit="cover"
+                blurRadius={Platform.OS === 'web' ? 48 : 30}
+                transition={{ duration: 500, effect: 'cross-dissolve' }}
+                style={{ position: 'absolute', inset: 0, transform: [{ scale: 1.15 }] }}
+                accessibilityIgnoresInvertColors
+              />
+              <View
+                pointerEvents="none"
+                style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)' }}
+              />
+            </>
           ) : null}
-          {/* Darker behind the reading cards, as the scene blurs. */}
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              {
-                position: 'absolute',
-                inset: 0,
-                backgroundColor: 'rgba(0,0,0,0.36)',
-                opacity: sharpScene ? 0 : 1,
-              },
-              READING_FADE,
-            ]}
-          />
-          <LinearGradient
-            pointerEvents="none"
-            colors={['rgba(0,0,0,0.34)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.3)']}
-            locations={[0, 0.22, 0.75, 1]}
-            style={{ position: 'absolute', inset: 0 }}
-          />
-
-          <Pressable onPress={tap} accessible={false} style={{ position: 'absolute', inset: 0 }} />
-
-          {/* The text floats a little with the tilt, between the far and the near layer. */}
-          <Animated.View
-            pointerEvents="box-none"
-            style={[
-              {
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                top: insets.top + 64,
-                // The area stays the same from card to card, down to the bottom edge, so a card
-                // that leaves never moves: each card keeps its own room at the bottom instead.
-                bottom: 0,
-                alignItems: 'center',
-              },
-              // The browser draws the text once on its own layer and slides that layer, as it
-              // does the scene's pictures: drawn again at each step, the lines snapped to the
-              // pixels one after the other and the text moved in small jumps (2026-11-26).
-              native ? null : ({ willChange: 'transform' } as object),
-              textTilt,
-            ]}
+          <View
+            style={
+              native || !wide
+                ? { flex: 1, width: stageWidth ?? '100%', overflow: 'hidden' }
+                : // A narrow window fills its whole height like a phone (2026-11-26); a wide one
+                  // keeps the square in the middle.
+                  { height: '100%', aspectRatio: 1, maxWidth: '100%', overflow: 'hidden' }
+            }
           >
-            {/* The focus: the text comes a little closer on the reading cards. */}
+            {/* The far layer: sharp on the verse, blurred and darker behind the text. */}
+            {background ? (
+              <StorySceneLayer
+                uri={background}
+                depth={BACKGROUND_DEPTH}
+                focus={focus}
+                focused={!sharpScene}
+                camera={camera}
+                cameraAt={cameraAt}
+                stage={stage}
+                tilt={tilt}
+                still={still}
+              />
+            ) : null}
+            {/* Darker behind the reading cards, as the scene blurs. */}
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                {
+                  position: 'absolute',
+                  inset: 0,
+                  backgroundColor: 'rgba(0,0,0,0.36)',
+                  opacity: sharpScene ? 0 : 1,
+                },
+                READING_FADE,
+              ]}
+            />
+            <LinearGradient
+              pointerEvents="none"
+              colors={['rgba(0,0,0,0.34)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.3)']}
+              locations={[0, 0.22, 0.75, 1]}
+              style={{ position: 'absolute', inset: 0 }}
+            />
+
+            <Pressable
+              onPress={tap}
+              accessible={false}
+              style={{ position: 'absolute', inset: 0 }}
+            />
+
+            {/* The text floats a little with the tilt, between the far and the near layer. */}
             <Animated.View
               pointerEvents="box-none"
-              style={[{ flex: 1, alignSelf: 'stretch', alignItems: 'center' }, textFocus]}
+              style={[
+                {
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  top: bar.bottom + 10,
+                  // The area stays the same from card to card, down to the bottom edge, so a card
+                  // that leaves never moves: each card keeps its own room at the bottom instead.
+                  bottom: 0,
+                  alignItems: 'center',
+                },
+                // The browser draws the text once on its own layer and slides that layer, as it
+                // does the scene's pictures: drawn again at each step, the lines snapped to the
+                // pixels one after the other and the text moved in small jumps (2026-11-26).
+                native ? null : ({ willChange: 'transform' } as object),
+                textTilt,
+              ]}
             >
-              {/* One card at a time: the one that leaves fades out, then the next one's texts rise. */}
-              <StoryPresence>
-                <StoryMotion
-                  key={`${round}:${index}:${deeper ? 'deeper' : ''}:${prayerOpen ? 'prayer' : ''}`}
-                  enter="none"
-                  leave
-                  // A click beside the text, on a wide screen, reaches the tap area under it.
-                  pointerEvents="box-none"
-                  style={{ position: 'absolute', inset: 0, alignItems: 'center' }}
-                >
-                  <ScrollView
-                    style={{ width: '100%', maxWidth: 560 }}
-                    contentContainerStyle={{
-                      flexGrow: 1,
-                      // The verse leaves room for « Changer de verset »; a reading card scrolls
-                      // behind the near layer, its last line stopping above it.
-                      paddingBottom: insets.bottom + (isOpening ? 132 : 96),
-                    }}
-                    showsVerticalScrollIndicator={false}
+              {/* The focus: the text comes a little closer on the reading cards. */}
+              <Animated.View
+                pointerEvents="box-none"
+                style={[{ flex: 1, alignSelf: 'stretch', alignItems: 'center' }, textFocus]}
+              >
+                {/* One card at a time: the one that leaves fades out, then the next one's texts rise. */}
+                <StoryPresence>
+                  <StoryMotion
+                    key={`${round}:${index}:${deeper ? 'deeper' : ''}:${prayerOpen ? 'prayer' : ''}`}
+                    enter="none"
+                    leave
+                    // A click beside the text, on a wide screen, reaches the tap area under it.
+                    pointerEvents="box-none"
+                    style={{ position: 'absolute', inset: 0, alignItems: 'center' }}
                   >
-                    {/* The whole height answers a tap, above and below a short text too. */}
-                    <Pressable
-                      onPress={tap}
-                      accessible={false}
-                      style={{
+                    <Transition.ScrollView
+                      style={{ width: '100%', maxWidth: 560 }}
+                      contentContainerStyle={{
                         flexGrow: 1,
-                        justifyContent: 'center',
-                        paddingHorizontal: 28,
-                        paddingVertical: 12,
+                        // The verse leaves room for « Changer de verset »; a reading card scrolls
+                        // behind the near layer, its last line stopping above it.
+                        paddingBottom: insets.bottom + (isOpening ? 132 : 96),
                       }}
+                      showsVerticalScrollIndicator={false}
                     >
-                      <View accessibilityLiveRegion="polite">{renderCard(card)}</View>
-                    </Pressable>
-                  </ScrollView>
-                </StoryMotion>
-              </StoryPresence>
+                      {/* The whole height answers a tap, above and below a short text too. */}
+                      <Pressable
+                        onPress={tap}
+                        accessible={false}
+                        style={{
+                          flexGrow: 1,
+                          justifyContent: 'center',
+                          paddingHorizontal: 28,
+                          paddingVertical: 12,
+                        }}
+                      >
+                        <View accessibilityLiveRegion="polite">{renderCard(card)}</View>
+                      </Pressable>
+                    </Transition.ScrollView>
+                  </StoryMotion>
+                </StoryPresence>
+              </Animated.View>
             </Animated.View>
-          </Animated.View>
 
-          {/* The near layer passes in front of the text. */}
-          {foreground ? (
-            <StorySceneLayer
-              uri={foreground}
-              depth={FOREGROUND_DEPTH}
-              focus={focus}
-              focused={!sharpScene}
-              camera={camera}
-              cameraAt={cameraAt}
-              stage={stage}
-              tilt={tilt}
-              still={still}
-              cutOut
-            />
-          ) : null}
+            {/* The near layer passes in front of the text. */}
+            {foreground ? (
+              <StorySceneLayer
+                uri={foreground}
+                depth={FOREGROUND_DEPTH}
+                focus={focus}
+                focused={!sharpScene}
+                camera={camera}
+                cameraAt={cameraAt}
+                stage={stage}
+                tilt={tilt}
+                still={still}
+                cutOut
+              />
+            ) : null}
 
-          <View
-            pointerEvents="box-none"
-            style={{
-              position: 'absolute',
-              // Centred in a wide area, the scene leaves the sidebar button its corner.
-              left: 16 + (wide ? 0 : workspaceInset),
-              right: 16,
-              top: insets.top + 10,
-            }}
-          >
+            {/* On the verse only, with the bar. */}
             <View
-              style={{ flexDirection: 'row', gap: 4 }}
-              // With a screen reader, the bars move from card to card (swipe up or down).
-              accessible
-              accessibilityRole="adjustable"
-              accessibilityLabel={t('dailyReading.cardPosition', {
-                index: index + 1,
-                count: cards.length,
-              })}
-              accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-              onAccessibilityAction={event =>
-                go(event.nativeEvent.actionName === 'increment' ? 1 : -1)
-              }
-            >
-              {cards.map((item, cardIndex) => (
-                <ProgressBar key={cardIndex} filled={cardIndex <= index} />
-              ))}
-            </View>
-            <View
+              pointerEvents="box-none"
               style={{
-                flexDirection: 'row',
+                position: 'absolute',
+                left: 24,
+                right: 24,
+                bottom: insets.bottom + 28,
                 alignItems: 'center',
-                justifyContent: 'space-between',
-                marginTop: 6,
               }}
             >
-              <Text
-                numberOfLines={1}
-                className="text-[12px] font-semibold uppercase tracking-[1px] shrink"
-                style={{ color: INK, ...SHADOW }}
-              >
-                {kicker}
-              </Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {music}
-                {onOpenPage ? (
-                  <Pressable
-                    onPress={onOpenPage}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('dailyReading.readAsPage')}
-                    hitSlop={8}
-                    style={{
-                      width: 44,
-                      height: 44,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <FeatherIcon name="file-text" size={19} color={INK} />
-                  </Pressable>
+              <StoryPresence>
+                {index === 0 && controls && onChangeVerse ? (
+                  <StoryMotion key="change-verse" enter="fade" leave>
+                    <StoryButton
+                      icon="refresh-cw"
+                      label={t('dailyReading.changeVerse')}
+                      onPress={onChangeVerse}
+                    />
+                  </StoryMotion>
                 ) : null}
-                <Pressable
-                  onPress={onClose}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('Fermer')}
-                  hitSlop={8}
-                  style={{
-                    width: 44,
-                    height: 44,
-                    alignItems: 'flex-end',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <FeatherIcon name="x" size={22} color={INK} />
-                </Pressable>
-              </View>
+              </StoryPresence>
             </View>
           </View>
-
-          {/* Shown on the verse only: it fades in with it and out as the reading starts. */}
-          <View
-            pointerEvents="box-none"
-            style={{
-              position: 'absolute',
-              left: 24,
-              right: 24,
-              bottom: insets.bottom + 28,
-              alignItems: 'center',
-            }}
-          >
-            <StoryPresence>
-              {index === 0 && onChangeVerse ? (
-                <StoryMotion key="change-verse" enter="fade" delay={TEXT_MOTION.buttonsDelay} leave>
-                  <StoryButton
-                    icon="refresh-cw"
-                    label={t('dailyReading.changeVerse')}
-                    onPress={onChangeVerse}
-                  />
-                </StoryMotion>
-              ) : null}
-            </StoryPresence>
-          </View>
         </View>
-      </View>
+      </GestureDetector>
     </StoryArrival>
-  )
-}
-
-/** One bar of the progress: it fills from the left when its card comes, and empties going back. */
-const ProgressBar = ({ filled }: { filled: boolean }) => {
-  const fill = useSharedValue(0)
-  useEffect(() => {
-    fill.set(
-      withTiming(filled ? 1 : 0, { duration: filled ? 420 : 200, easing: Easing.out(Easing.cubic) })
-    )
-  }, [filled, fill])
-  const fillStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: fill.get() }] }))
-  return (
-    <View
-      className="rounded-full overflow-hidden"
-      style={{ flex: 1, height: 3, backgroundColor: 'rgba(255,255,255,0.35)' }}
-    >
-      <Animated.View
-        style={[
-          { position: 'absolute', inset: 0, backgroundColor: INK, transformOrigin: 'left' },
-          fillStyle,
-        ]}
-      />
-    </View>
   )
 }
 

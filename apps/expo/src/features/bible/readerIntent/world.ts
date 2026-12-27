@@ -96,6 +96,10 @@ export type ReaderPresentation =
   | { kind: 'column-text-mode'; mode: 'strong' | 'interlinear'; column: number }
   | { kind: 'plan-day-step' }
   | { kind: 'strong-selection'; selection: StrongSelection }
+  /** The Strong sheet closes, if it is open. */
+  | { kind: 'strong-selection-closed' }
+  /** Reading mode's buttons over the page show, hide, or switch. */
+  | { kind: 'reading-controls'; show: 'toggle' | false }
   | { kind: 'verse-resource'; resource: BibleResource; verseKey: string; version: VersionCode }
   | { kind: 'canonical-note'; note: CanonicalBibleNote }
   | { kind: 'bookmark'; bookmark: Bookmark }

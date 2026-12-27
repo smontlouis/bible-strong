@@ -6,7 +6,7 @@ import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import Box, { HStack } from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import type { ResourceLanguage } from '~helpers/databaseTypes'
+import type { ActiveLanguage } from '~helpers/languageUtils'
 import type { OfflineSetupReviewFolderContext } from '../offlineSetupReview'
 import type { OfflineSetupPalette } from '../offlineSetupPalette'
 import formatResourceSize from '../formatResourceSize'
@@ -17,7 +17,7 @@ type OfflineSetupReviewHeaderProps = {
   folderContext?: OfflineSetupReviewFolderContext
   height: number
   installedBytes: number
-  lang: ResourceLanguage
+  lang: ActiveLanguage
   palette: OfflineSetupPalette
   onFolderBadgeLayout: () => void
 }
@@ -35,7 +35,7 @@ const OfflineSetupFolderReviewHeader = ({
   folderBadgeRef: RefObject<View | null>
   height: number
   installedBytes: number
-  lang: ResourceLanguage
+  lang: ActiveLanguage
   palette: OfflineSetupPalette
   onFolderBadgeLayout: () => void
 }) => {
@@ -95,7 +95,7 @@ const OfflineSetupGlobalReviewHeader = ({
   downloadBytes: number
   height: number
   installedBytes: number
-  lang: ResourceLanguage
+  lang: ActiveLanguage
   palette: OfflineSetupPalette
 }) => {
   const stylingTheme = useStylingTheme()

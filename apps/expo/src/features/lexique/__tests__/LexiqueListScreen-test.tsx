@@ -7,7 +7,7 @@ import LexiqueListScreen from '../LexiqueListScreen'
 jest.mock('~themes/ThemeProvider', () => ({ useTheme: () => ({ fontFamily: {} }) }))
 jest.mock('~themes/styleValues', () => ({ resolveFontFamily: () => '' }))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-jest.mock('~i18n', () => ({ getLanguage: () => 'fr' }))
+jest.mock('~i18n', () => ({ getLanguage: () => 'fr', getAppResourceLanguage: () => 'fr' }))
 jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({}) }))
 jest.mock('~state/resourcesLanguage', () => ({
   useResourceLanguage: () => jest.requireActual<typeof React>('react').useState('fr'),

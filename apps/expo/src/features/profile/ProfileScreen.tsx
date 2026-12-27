@@ -9,6 +9,7 @@ import useLogin from '~helpers/useLogin'
 import ProfileHeader from './components/ProfileHeader'
 import ProfileStats from './components/ProfileStats'
 import ProfileActions from './components/ProfileActions'
+import { ProfileJourneyRow } from '~features/journey/JourneyEntries'
 const ProfileScreen = () => {
   const { t } = useTranslation()
   const router = useRouter()
@@ -38,6 +39,7 @@ const ProfileScreen = () => {
             <ProfileHeader />
           </Box>
           <ProfileStats />
+          <ProfileJourneyRow />
           <ProfileActions />
         </Box>
       </ScrollView>

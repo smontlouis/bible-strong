@@ -1,4 +1,6 @@
 import '../global.css'
+// Before any canvas mounts: Skia's view ids must not repeat those of an earlier load.
+import '~helpers/skiaNativeIds'
 import { Platform } from 'react-native'
 
 export { default } from '~features/app/RootLayout'

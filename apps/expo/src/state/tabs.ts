@@ -13,7 +13,7 @@ import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import { storage } from '~helpers/storage'
 import { versions } from '~helpers/bibleVersions'
 import { getDefaultBibleVersion } from '~helpers/languageUtils'
-import i18n, { getLanguage } from '~i18n'
+import i18n, { getAppResourceLanguage, getLanguage } from '~i18n'
 import {
   clampTabIndex,
   keepLocalTabGroupsState,
@@ -906,7 +906,7 @@ export const useBibleTabActions = (tabAtom: PrimitiveAtom<BibleTab>) => {
       const interlinearLocale = getDefaultStore().get(tabAtom).data.interlinearLocale
       return routeNavigation.changeVersion(selectedVersion, {
         interlinear: true,
-        interlinearLocale: interlinearLocale ?? getLanguage(),
+        interlinearLocale: interlinearLocale ?? getAppResourceLanguage(),
       })
     }
     setBibleTab(

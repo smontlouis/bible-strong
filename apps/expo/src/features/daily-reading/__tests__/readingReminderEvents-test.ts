@@ -1,4 +1,8 @@
-import { createReadingReminderInbox, readReminderPress } from '../readingReminderEvents'
+import {
+  createReadingReminderInbox,
+  getReminderDestination,
+  readReminderPress,
+} from '../readingReminderEvents'
 
 const storage = () => {
   const data = new Map<string, string>()
@@ -96,5 +100,22 @@ describe('reading reminder presses', () => {
     disk.set('pending', 'broken-json')
     expect(createReadingReminderInbox(disk).consume('reader')).toBeUndefined()
     expect(disk.getString('pending')).toBeUndefined()
+  })
+})
+
+describe('the lamp’s notifications', () => {
+  it('open the series of « Mon parcours »', () => {
+    const press = readReminderPress('reading:lamp:2026-09-14', {
+      kind: 'journey',
+      owner: 'reader',
+      date: '2026-09-14',
+      scope: 'lamp',
+    })
+    expect(press).toBeDefined()
+    expect(getReminderDestination(press!, 'reader')).toEqual({
+      pathname: '/journey/streak',
+      params: {},
+    })
+    expect(getReminderDestination(press!, 'someone-else')).toBeUndefined()
   })
 })

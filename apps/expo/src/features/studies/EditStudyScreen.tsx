@@ -25,6 +25,7 @@ import { useOpenEntityRelations } from '~features/studyRelations/useOpenEntityRe
 import { createStudyEndpoint } from '~features/studyRelations/endpoints'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import { useRecordHistory } from '~features/history/useRecordHistory'
+import PrintOnly from '~features/print/PrintOnly'
 import { createStudyContentAutosave } from './studyContentAutosave'
 import { requestFeatureOnboarding } from '~features/feature-onboarding/featureOnboardingRequests'
 import { ONBOARDING_IDS } from '~features/feature-onboarding/onboardingConfig'
@@ -184,6 +185,9 @@ const EditStudyScreen = ({
         studyId={studyId}
       />
 
+      <PrintOnly>
+        <Text className="text-[26px] font-bold mb-[16px]">{currentStudy.title}</Text>
+      </PrintOnly>
       <StudiesDomWrapper
         tags={currentStudy.tags}
         relationCount={relationCount}

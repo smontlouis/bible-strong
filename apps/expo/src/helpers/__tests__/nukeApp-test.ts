@@ -23,7 +23,9 @@ jest.mock('../biblesDb', () => ({
 jest.mock('../storage', () => ({
   storage: { clearAll: jest.fn() },
 }))
+const mockUser = { id: '', email: '' }
 jest.mock('../../redux/store', () => ({
+  store: { getState: () => ({ user: mockUser }) },
   persistor: { flush: jest.fn(async () => {}), pause: jest.fn(), purge: jest.fn(async () => {}) },
 }))
 
@@ -72,5 +74,21 @@ describe('nukeApp', () => {
     await expect(nukeApp()).resolves.toBeUndefined()
 
     expect(mockReloadAsync).toHaveBeenCalledTimes(1)
+  })
+  it('outside development, resets only for an account with the dev tools', async () => {
+    Object.assign(globalThis, { __DEV__: false })
+    try {
+      Object.assign(mockUser, { id: 'a', email: 'reader@example.com' })
+      await nukeApp()
+      expect(mockAsyncStorageClear).not.toHaveBeenCalled()
+      expect(mockReloadAsync).not.toHaveBeenCalled()
+
+      Object.assign(mockUser, { email: 'test@test.com' })
+      await nukeApp()
+      expect(mockReloadAsync).toHaveBeenCalledTimes(1)
+    } finally {
+      Object.assign(globalThis, { __DEV__: true })
+      Object.assign(mockUser, { id: '', email: '' })
+    }
   })
 })

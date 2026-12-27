@@ -12,6 +12,7 @@ import Box, { VStack } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import FireAuth from '~helpers/FireAuth'
+import { toast } from '~helpers/toast'
 
 type EmailVerificationModalProps = {
   modalRef: React.RefObject<SheetRef | null>
@@ -41,7 +42,8 @@ const EmailVerificationModal = ({ modalRef }: EmailVerificationModalProps) => {
 
   const handleResend = async () => {
     setIsSending(true)
-    await FireAuth.sendEmailVerification().finally(() => setIsSending(false))
+    const sent = await FireAuth.sendEmailVerification().finally(() => setIsSending(false))
+    if (sent) toast.success(t('Email envoyé'))
   }
 
   return (

@@ -1,4 +1,10 @@
-import reducer, { receiveActivityYear, recordActivity } from '../activity'
+import reducer, {
+  clearActivityJournal,
+  receiveActivityYear,
+  recordActivity,
+  recordElsewhere,
+  recordFirstDate,
+} from '../activity'
 import { USER_LOGOUT } from '../user'
 
 // The user module pulls in the app's runtime: the same mocks as the plan's test.
@@ -107,5 +113,71 @@ describe('activity', () => {
     expect(reducer(initial, recordActivity({ date: '12/12/2026', kind: 'read' }))).toBe(initial)
     const state = reducer(initial, recordActivity({ date: '2026-12-12', kind: 'read' }))
     expect(reducer(state, { type: USER_LOGOUT }).journal).toEqual({})
+  })
+
+  it('empties on request', () => {
+    const state = reducer(initial, recordActivity({ date: '2026-12-12', kind: 'read' }))
+    expect(state.journal['2026'].days['2026-12-12']).toEqual({ read: true })
+    expect(reducer(state, clearActivityJournal()).journal).toEqual({})
+  })
+
+  it('takes the account year in its place once it was emptied on another device', () => {
+    const state = reducer(initial, recordActivity({ date: '2026-12-12', kind: 'read' }))
+    const emptied = reducer(
+      state,
+      receiveActivityYear({
+        year: '2026',
+        data: { days: {}, chapters: {}, plans: {}, clearedAt: '2026-12-13T10:00:00.000Z' },
+      })
+    )
+    expect(emptied.journal['2026'].days).toEqual({})
+    // The same time again changes nothing: what was read since is merged as usual.
+    const read = reducer(emptied, recordActivity({ date: '2026-12-14', kind: 'read' }))
+    const again = reducer(
+      read,
+      receiveActivityYear({
+        year: '2026',
+        data: { days: {}, chapters: {}, plans: {}, clearedAt: '2026-12-13T10:00:00.000Z' },
+      })
+    )
+    expect(again.journal['2026'].days).toEqual({ '2026-12-14': { read: true } })
+  })
+
+  it('keeps a level reached long ago in the year it names', () => {
+    const state = reducer(
+      initial,
+      recordFirstDate({ field: 'steps', key: 'keep:1', date: '2019-02-02', year: '2026' })
+    )
+    expect(state.journal['2026'].steps).toEqual({ 'keep:1': '2019-02-02' })
+    expect(state.journal['2019']).toBeUndefined()
+  })
+
+  it('marks chapters read elsewhere and takes them back', () => {
+    const change = (chapter: string, read: boolean) => ({
+      year: '2026',
+      chapter,
+      when: '2026-12-12',
+      read,
+    })
+    const state = reducer(
+      initial,
+      recordElsewhere({
+        changes: [change('43-3', true), change('43-4', true)],
+        at: '2026-12-12T10:00:00.000Z',
+      })
+    )
+    const back = reducer(
+      state,
+      recordElsewhere({ changes: [change('43-3', false)], at: '2026-12-12T11:00:00.000Z' })
+    )
+    expect(back.journal['2026']).toEqual({
+      days: {},
+      chapters: {},
+      plans: {},
+      elsewhere: {
+        '43-3': { '2026-12-12': { read: false, at: '2026-12-12T11:00:00.000Z' } },
+        '43-4': { '2026-12-12': { read: true, at: '2026-12-12T10:00:00.000Z' } },
+      },
+    })
   })
 })

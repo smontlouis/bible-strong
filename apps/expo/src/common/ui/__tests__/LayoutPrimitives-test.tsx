@@ -9,6 +9,7 @@ jest.mock('react-native', () => ({
   View: 'View',
   TouchableOpacity: 'TouchableOpacity',
   Platform: { OS: 'ios' },
+  useWindowDimensions: () => ({ width: 390, height: 844 }),
 }))
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,

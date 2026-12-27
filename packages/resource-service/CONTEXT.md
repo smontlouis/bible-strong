@@ -35,3 +35,7 @@ _Avoid_: Chunk, embedding
 **Library collection**:
 Documents the app does not publish, such as study articles, imported from a prepared file into the library index as one publication per language so the study assistant can find and quote them.
 _Avoid_: Corpus, dataset
+
+**Embed client**:
+An outside site allowed to read Bible passages through its own API key, to show them on its pages with a link that opens Bible Strong.
+_Avoid_: Partner, API user

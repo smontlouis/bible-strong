@@ -1,6 +1,10 @@
 import type { IncomingLinkTarget } from '~features/app-switcher/incomingLinks'
 import { getBook } from '~helpers/bibleBookCatalog'
-import { type BcvLanguage, parseBibleReferenceInput } from '~helpers/bcvParser'
+import {
+  type BcvLanguage,
+  getReferenceLanguagesToTry,
+  parseBibleReferenceInput,
+} from '~helpers/bcvParser'
 
 /**
  * The passage text selected in another app names, when it is only a reference (« Jean 3:16 »,
@@ -12,8 +16,7 @@ export const lookUpPassage = (
   version: string,
   appLanguage: BcvLanguage
 ): IncomingLinkTarget | undefined => {
-  const languages: BcvLanguage[] = appLanguage === 'en' ? ['en', 'fr'] : ['fr', 'en']
-  for (const language of languages) {
+  for (const language of getReferenceLanguagesToTry(appLanguage)) {
     const { isExact, segments } = parseBibleReferenceInput(text, language)
     const [segment] = segments
     const book = segment && getBook(segment.book)

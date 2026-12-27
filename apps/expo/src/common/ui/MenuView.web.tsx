@@ -19,6 +19,7 @@ export type AccessibleMenuComponentProps = MenuComponentProps & {
 }
 
 const icons: Record<string, React.ComponentProps<typeof Feather>['name']> = {
+  bell: 'bell',
   gearshape: 'settings',
   'slider.horizontal.3': 'sliders',
   'rectangle.split.2x1': 'columns',
@@ -45,6 +46,10 @@ const icons: Record<string, React.ComponentProps<typeof Feather>['name']> = {
   checkmark: 'check',
   xmark: 'x',
   'xmark.circle': 'x-circle',
+  'play.fill': 'play',
+  waveform: 'volume-2',
+  'bookmark.fill': 'bookmark',
+  'doc.plaintext': 'file-text',
   'arrow.triangle.2.circlepath': 'repeat',
   'arrow.triangle.merge': 'git-merge',
   'arrow.up.left.and.arrow.down.right': 'maximize-2',

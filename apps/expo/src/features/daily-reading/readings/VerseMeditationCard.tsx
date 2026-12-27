@@ -93,7 +93,8 @@ const VerseMeditationCard = (props: VerseCardProps) => {
     return (
       <>
         <DailySceneCard
-          href={{ pathname: '/daily-story', params: { collectionId, date } }}
+          collectionId={collectionId}
+          date={date}
           sceneId={entry.scene}
           label={label}
           text={verse.text}

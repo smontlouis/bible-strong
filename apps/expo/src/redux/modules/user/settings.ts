@@ -1,7 +1,7 @@
 import { createAction } from '@reduxjs/toolkit'
 import { PreferredColorScheme, PreferredDarkTheme, PreferredLightTheme } from '~common/types'
 import type { DefaultColorKey } from '~helpers/constants'
-import { HighlightType } from '../user'
+import { HighlightType, type ReadingModeSettings } from '../user'
 import type { StrongBibleVersionId } from '~helpers/strongBiblePublications'
 
 // Action type constants for backward compatibility
@@ -29,6 +29,7 @@ export const SET_DEFAULT_BIBLE_VERSION = 'user/SET_DEFAULT_BIBLE_VERSION'
 export const SET_DEFAULT_STRONG_BIBLE_VERSION = 'user/SET_DEFAULT_STRONG_BIBLE_VERSION'
 export const SET_SETTINGS_RED_WORDS_DISPLAY = 'user/SET_SETTINGS_RED_WORDS_DISPLAY'
 export const SET_SETTINGS_CARD_COLLECTION = 'user/SET_SETTINGS_CARD_COLLECTION'
+export const SET_READING_MODE_SETTINGS = 'user/SET_READING_MODE_SETTINGS'
 export const SET_SETTINGS_FOOTER_AUDIO = 'user/SET_SETTINGS_FOOTER_AUDIO'
 export const SET_SETTINGS_BOOK_INTRODUCTIONS = 'user/SET_SETTINGS_BOOK_INTRODUCTIONS'
 export const SET_SETTINGS_CONTEXTUAL_INFORMATION_DISPLAY =
@@ -175,6 +176,15 @@ export const setSettingsCardCollection = createAction(
   (payload: boolean) => ({ payload })
 )
 
+/**
+ * Reading mode's own page (font, size, spacing, margins, zen): what the reader changed there only.
+ * Merged into what is stored; the reader's other settings stay as they are.
+ */
+export const setReadingModeSettings = createAction(
+  SET_READING_MODE_SETTINGS,
+  (payload: Partial<ReadingModeSettings>) => ({ payload })
+)
+
 /** On unless the reader turned it off: a reader from before the setting collects cards. */
 export const isCardCollectionEnabled = (value?: boolean): boolean => value !== false
 
@@ -197,6 +207,19 @@ export const setSettingsBookIntroductions = createAction(
 
 /** On unless the reader turned it off. */
 export const isBookIntroductionsBetweenBooksEnabled = (value?: boolean): boolean => value !== false
+
+/** « Mes versions » in the version selector, in the order the reader added them. */
+export const setFavoriteBibleVersions = createAction<string[]>('user/SET_FAVORITE_BIBLE_VERSIONS')
+
+/** The languages taken out of the version selector. */
+export const setHiddenBibleVersionSections = createAction<string[]>(
+  'user/SET_HIDDEN_BIBLE_VERSION_SECTIONS'
+)
+
+/** The languages of the version selector left unfolded. */
+export const setExpandedBibleVersionSections = createAction<string[]>(
+  'user/SET_EXPANDED_BIBLE_VERSION_SECTIONS'
+)
 
 export const setSettingsInlineCommentaries = createAction<string[]>(
   'user/SET_SETTINGS_INLINE_COMMENTARIES'

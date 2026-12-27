@@ -20,7 +20,7 @@ import { useResourceAccess } from '~features/resources/resourceAccess'
 import { VersionCode } from '../../state/tabs'
 import { loadBibleVerseTexts } from '~features/resources/resourceQueries'
 import { resourceQueryKeys } from '~helpers/resourceQueryKeys'
-import useLanguage from '~helpers/useLanguage'
+import { useAppResourceLanguage } from '~helpers/useLanguage'
 import { useTranslation } from 'react-i18next'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
 import {
@@ -115,7 +115,7 @@ export const ReferenceCard = ({
   const theme = useTheme()
   const { t } = useTranslation()
   const resources = useResourceAccess()
-  const resourceLanguage = useLanguage()
+  const resourceLanguage = useAppResourceLanguage()
   const availabilityQuery = useQuery({
     queryKey: resourceQueryKeys.offlineDatabaseAvailability('TRESOR', resourceLanguage),
     queryFn: () =>

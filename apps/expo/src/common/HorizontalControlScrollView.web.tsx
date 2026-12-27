@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useImperativeHandle, type Ref } from 'react'
-import { ScrollView, type ScrollViewProps } from 'react-native'
+import { ScrollView, StyleSheet, type ScrollViewProps } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useTheme } from '~themes/ThemeProvider'
 import { FeatherIcon } from '~common/ui/Icon'
@@ -8,12 +8,15 @@ import { useHorizontalWheel } from './horizontalScroll/useHorizontalWheel.web'
 
 export default function HorizontalControlScrollView({
   ref,
+  style,
   ...props
 }: ScrollViewProps & { ref?: Ref<ScrollView> }) {
   const [element, setElement] = useState<HTMLElement | null>(null)
   const wheel = useHorizontalWheel(element)
   const theme = useTheme()
   const { t } = useTranslation()
+  // `overflow: visible` lets shadows out on phones; in a browser it stops the row from scrolling.
+  const { overflow: _overflow, ...scrolling } = StyleSheet.flatten(style) ?? {}
   const scrollRef = useRef<ScrollView>(null)
   useImperativeHandle(ref, () => scrollRef.current!, [])
   useEffect(() => {
@@ -22,7 +25,7 @@ export default function HorizontalControlScrollView({
   }, [])
   return (
     <div style={{ position: 'relative', minWidth: 0 }}>
-      <ScrollView {...props} ref={scrollRef} horizontal />
+      <ScrollView {...props} style={scrolling} ref={scrollRef} horizontal />
       {([-1, 1] as const).map(
         direction =>
           (direction === -1 ? wheel.left : wheel.right) && (

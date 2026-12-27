@@ -3,6 +3,7 @@ import { getDefaultStore, useAtom, useAtomValue, useSetAtom } from 'jotai'
 import type { ResourceLanguage } from '~helpers/databaseTypes'
 import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import { getLanguage } from '~i18n'
+import { getResourceLanguageForAppLanguage } from '~helpers/languageUtils'
 
 // Resources language state - each resource can have its own language
 export type ResourcesLanguageState = {
@@ -13,9 +14,9 @@ export type ResourcesLanguageState = {
   TIMELINE: ResourceLanguage
 }
 
-// Helper to get default resources language based on current UI language
+// Resources follow the interface language: French in French, English in every other language.
 const getDefaultResourcesLanguage = (): ResourcesLanguageState => {
-  const defaultLang: ResourceLanguage = getLanguage()
+  const defaultLang = getResourceLanguageForAppLanguage(getLanguage())
   return {
     STRONG: defaultLang,
     DICTIONNAIRE: defaultLang,

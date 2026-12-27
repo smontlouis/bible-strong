@@ -13,7 +13,13 @@ export const DESKTOP_MANIFEST_URL = `${RELEASE_FILES}desktop-latest/latest.json`
 export const DESKTOP_RELEASES_URL = `${REPOSITORY}/releases`
 
 /** The installers a reader can download, by the name their address gives them. */
-export const DESKTOP_FILES = ['mac', 'windows', 'linux-appimage', 'linux-deb'] as const
+export const DESKTOP_FILES = [
+  'mac',
+  'windows',
+  'windows-arm64',
+  'linux-appimage',
+  'linux-deb',
+] as const
 export type DesktopFile = (typeof DESKTOP_FILES)[number]
 
 export const isDesktopFile = (value: string): value is DesktopFile =>
@@ -72,6 +78,13 @@ export const readDesktopRelease = (manifest: unknown): DesktopRelease | undefine
     const installer = /^(.+)_x64-setup\.exe$/u.exec(windows)
     if (installer) files.mac = `${installer[1]}_universal.dmg`
   }
+  // The native build for Windows on ARM, in the versions that carry one.
+  const windowsArm = fileUnder(
+    platforms as ManifestPlatforms,
+    'windows-aarch64-nsis',
+    'windows-aarch64'
+  )
+  if (windowsArm?.endsWith('.exe')) files['windows-arm64'] = windowsArm
   const appImage = fileUnder(
     platforms as ManifestPlatforms,
     'linux-x86_64-appimage',

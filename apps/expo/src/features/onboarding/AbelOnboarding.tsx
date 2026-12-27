@@ -274,7 +274,9 @@ const AbelOnboarding = ({ completionMode = 'handoff', onComplete }: AbelOnboardi
   const { t } = useTranslation()
   const confirm = useConfirmDialog()
   const insets = useSafeAreaInsets()
-  const { width } = useWindowDimensions()
+  const { width: windowWidth } = useWindowDimensions()
+  // The width left between the side safe areas (a folded iPhone Duo's camera column).
+  const width = windowWidth - insets.left - insets.right
   const reduceMotion = useReducedMotion()
   const opening = useAssistantOpening()
   // Strobi's own scene shows while the assistant is open, and whenever the onboarding is forced
@@ -539,7 +541,8 @@ const AbelOnboarding = ({ completionMode = 'handoff', onComplete }: AbelOnboardi
       className="overflow-hidden border-continuous flex-[1] bg-light-grey"
       pointerEvents={isFinishing ? 'none' : 'auto'}
       style={[
-        { paddingTop: insets.top },
+        // An iPhone Duo folded keeps its camera in a column on the side, not at the top.
+        { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right },
         {
           opacity: isFinishing && completionMode === 'handoff' ? 0 : 1,
           transitionProperty: 'opacity',
@@ -562,7 +565,7 @@ const AbelOnboarding = ({ completionMode = 'handoff', onComplete }: AbelOnboardi
         style={[
           {
             position: 'absolute',
-            left: Math.max((width - contentWidth) / 2, 20),
+            left: insets.left + Math.max((width - contentWidth) / 2, 20),
             top: insets.top + 9,
             width: 44,
             height: 44,

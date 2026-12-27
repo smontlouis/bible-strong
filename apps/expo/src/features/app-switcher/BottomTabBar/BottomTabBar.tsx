@@ -4,6 +4,7 @@ import { GestureDetector } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { isFullScreenBibleAtom } from 'src/state/app'
+import { useBookPose } from '~helpers/useBookPose'
 import { AnimatedBox, TouchableBox } from '~common/ui/Box'
 import Text from '~common/ui/Text'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
@@ -31,7 +32,9 @@ const BottomTabBar = ({ openMenu, openHome }: BottomTabBarProps) => {
   // The small audio player is the bar's top row while a passage is loaded.
   const miniPlayerHeight = useBibleAudioMiniPlayerHeight()
   const bottomBarHeight = TAB_ICON_SIZE + miniPlayerHeight + insets.bottom
-  const isFullScreenBible = useAtomValue(isFullScreenBibleAtom)
+  // Reading mode shows the pages alone: the bar leaves as in full screen.
+  const readingMode = useBookPose()
+  const isFullScreenBible = useAtomValue(isFullScreenBibleAtom) || readingMode
 
   return (
     <AnimatedBox
@@ -57,7 +60,13 @@ const BottomTabBar = ({ openMenu, openHome }: BottomTabBarProps) => {
           className="overflow-hidden border-continuous flex-row items-center justify-around px-[20px] absolute left-[0px] right-[0px] bottom-[0px]"
           // The rows sit on the bar's foot at their own height, so it folds above them.
           style={[
-            { height: TAB_ICON_SIZE + insets.bottom, paddingBottom: insets.bottom },
+            {
+              height: TAB_ICON_SIZE + insets.bottom,
+              paddingBottom: insets.bottom,
+              // Clear of a side safe area (a folded iPhone Duo's camera column).
+              paddingLeft: 20 + insets.left,
+              paddingRight: 20 + insets.right,
+            },
             viewStyles,
           ]}
           accessibilityElementsHidden={!isViewMode}
@@ -74,7 +83,13 @@ const BottomTabBar = ({ openMenu, openHome }: BottomTabBarProps) => {
       <AnimatedBox
         className="overflow-hidden border-continuous flex-row items-center justify-around px-[20px] absolute left-[0px] right-[0px] bottom-[0px]"
         style={[
-          { height: TAB_ICON_SIZE + insets.bottom, paddingBottom: insets.bottom },
+          {
+            height: TAB_ICON_SIZE + insets.bottom,
+            paddingBottom: insets.bottom,
+            // Clear of a side safe area (a folded iPhone Duo's camera column).
+            paddingLeft: 20 + insets.left,
+            paddingRight: 20 + insets.right,
+          },
           listStyles,
         ]}
         accessibilityElementsHidden={isViewMode}

@@ -1,7 +1,7 @@
 import { versions } from '~helpers/bibleVersions'
 import { getDefaultBibleVersion } from '~helpers/languageUtils'
 import { resolveDefaultStrongBibleVersionId } from '~helpers/strongBiblePublications'
-import { assistantLanguagePreferences } from './languagePreferences'
+import { LEGACY_SERVICE_LANGUAGES, assistantLanguagePreferences } from './languagePreferences'
 import { getLanguage } from '~i18n'
 import { store } from '~redux/store'
 import { fetch as expoFetch } from 'expo/fetch'
@@ -93,7 +93,10 @@ export async function askAssistant(
   signal: AbortSignal,
   onEvent: (event: StudyEvent) => void
 ) {
-  const preferences = {
+  let preferences: Pick<
+    StudyRequest,
+    'appLanguage' | 'defaultBibleVersion' | 'defaultStrongBibleVersion' | 'readingBibleVersion'
+  > = {
     ...captureAssistantPreferences(input.readingBibleVersion || input.bibleVersion),
     ...(input.appLanguage ? { appLanguage: input.appLanguage } : {}),
     ...(input.defaultBibleVersion ? { defaultBibleVersion: input.defaultBibleVersion } : {}),
@@ -124,6 +127,17 @@ export async function askAssistant(
       signal,
     })
   let response = await post(input)
+  // A Worker older than the seven interface languages (ADR-0131, 2026-12-20) refuses Spanish,
+  // Portuguese, German, Italian and Dutch before it counts anything: the question goes again with
+  // English, and the reader's own prose still sets the language of the answer.
+  if (
+    response.status === 400 &&
+    preferences.appLanguage &&
+    !LEGACY_SERVICE_LANGUAGES.includes(preferences.appLanguage)
+  ) {
+    preferences = { ...preferences, appLanguage: 'en' }
+    response = await post(input)
+  }
   // A Worker older than Strobi's experiences (2026-11-30) refuses their kind of context before it
   // counts anything: the question goes again without it, its reading context saying the rest.
   if (response.status === 400 && input.activeContext?.kind === 'experience') {

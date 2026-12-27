@@ -87,3 +87,23 @@ describe('decodeChapterVisit', () => {
     expect(decodeChapterVisit(null)).toBeUndefined()
   })
 })
+
+describe('a chapter finished in reading mode', () => {
+  it('is read, whatever the counts of the visit', () => {
+    const { measure, progress } = addChapterVisit(
+      {},
+      '43-3',
+      { ...visit(verses.slice(0, 2), 10), finished: true },
+      0
+    )
+    expect(measure.isRead).toBe(true)
+    expect(progress).toEqual({})
+  })
+
+  it('keeps its mark through the bridge', () => {
+    expect(decodeChapterVisit({ ...visit([], 10), finished: true })).toMatchObject({
+      finished: true,
+    })
+    expect(decodeChapterVisit({ ...visit([], 10), finished: 'yes' })).not.toHaveProperty('finished')
+  })
+})

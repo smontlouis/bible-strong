@@ -1,18 +1,8 @@
-import { useAtomValue, useStore } from 'jotai/react'
+import { useAtomValue, useSetAtom } from 'jotai/react'
+import { useReaderBookPose } from '~helpers/useBookPose'
+import { bookCurlRequests, bookPageTurnAtom } from '../bookPageTurn'
 import { PrimitiveAtom } from 'jotai/vanilla'
 import { Book } from '~assets/bible_versions/books-desc'
-import {
-  bibleAudioFollowingTabIdAtom,
-  bibleAudioSourceTabIdAtom,
-  bibleAudioStateAtom,
-} from '~features/bible-audio/atoms'
-import { listenToPassage, openBibleAudioPlayer, play } from '~features/bible-audio/bibleAudioPlayer'
-import { isSamePassage } from '~features/bible-audio/samePassage'
-import {
-  bibleAudioCatalogAtom,
-  bibleAudioChoiceByVersionAtom,
-  resolveBibleAudio,
-} from '~features/bible-audio/audioCatalog'
 import {
   getNextAvailableChapterLocation,
   getPreviousAvailableChapterLocation,
@@ -24,6 +14,7 @@ import { isBookIntroduction } from '~state/bibleTabRecipes'
 import { BibleTab, useIsCurrentTab, VersionCode } from '~state/tabs'
 import { canGoToNextPlanChapter, canGoToPreviousPlanChapter } from '../planPassage'
 import BasicFooter from './BasicFooter'
+import { useListenToShownPassage } from './useListenToShownPassage'
 
 type BibleFooterProps = {
   book: Book
@@ -56,14 +47,18 @@ const BibleFooter = ({
   isInTab = true,
   bookIntroductions = false,
 }: BibleFooterProps) => {
-  const store = useStore()
   const bibleTab = useAtomValue(bibleAtom)
-  const { passage, source, status } = useAtomValue(bibleAudioStateAtom)
-  // Read so that the button follows a change of choice or of catalog.
-  useAtomValue(bibleAudioChoiceByVersionAtom)
-  useAtomValue(bibleAudioCatalogAtom)
+  const { onPlay, isPlaying, isLoading, hasError, heardWith } = useListenToShownPassage({
+    bibleAtom,
+    book,
+    chapter,
+    version,
+    isInTab,
+  })
   const getIsCurrentTab = useIsCurrentTab()
   const isCurrentTab = getIsCurrentTab(bibleAtom)
+  const bookPose = useReaderBookPose()
+  const setBookPageTurn = useSetAtom(bookPageTurnAtom)
 
   if (isInTab && !isCurrentTab) {
     return null
@@ -85,27 +80,13 @@ const BibleFooter = ({
     (canGoToNextPlanChapter(planPassage, location) &&
       !!getNextAvailableChapterLocation(book, chapter, coverage, canonId))
 
-  const shown = { version, book, chapter }
-  const isShownPassage = !!passage && isSamePassage(passage, shown)
-  const isPlaying = isShownPassage && status === 'playing'
-  const isLoading = isShownPassage && status === 'loading'
-  const tabId = isInTab ? bibleTab.id : undefined
-  // What the button plays: the voice heard for the passage shown, else the reader's choice for it.
-  const heardWith = isShownPassage ? source : resolveBibleAudio(shown).source
-
-  const onPlay = () => {
-    if (!isShownPassage) {
-      listenToPassage(shown, { tabId })
-      return
-    }
-    // The passage shown is the one heard: the button opens the player, which holds its controls,
-    // and ties the tab back to the audio; a paused passage plays again.
-    if (tabId) {
-      store.set(bibleAudioSourceTabIdAtom, tabId)
-      store.set(bibleAudioFollowingTabIdAtom, tabId)
-    }
-    if (!isPlaying && !isLoading) void play()
-    openBibleAudioPlayer()
+  // Held like a book, the arrows turn the page; the page moves on to the chapter past its last one.
+  const turnsPages =
+    bookPose && isInTab && !isIntroduction && !bibleTab.data.parallelVersions?.length
+  // The page curl plays the turn where it can (iOS); elsewhere the page changes without animation.
+  const turnPage = (direction: 'next' | 'previous') => {
+    if (bookCurlRequests.handle?.({ tabId: bibleTab.id, direction })) return
+    setBookPageTurn({ tabId: bibleTab.id, direction, id: Date.now() })
   }
 
   return (
@@ -113,13 +94,17 @@ const BibleFooter = ({
       isParallel={Boolean(bibleTab.data.parallelVersions?.length)}
       hidesAudio={isIntroduction}
       onPlay={onPlay}
-      onPrevChapter={hasPreviousChapter ? goToPrevChapter : undefined}
-      onNextChapter={hasNextChapter ? goToNextChapter : undefined}
+      onPrevChapter={
+        turnsPages ? () => turnPage('previous') : hasPreviousChapter ? goToPrevChapter : undefined
+      }
+      onNextChapter={
+        turnsPages ? () => turnPage('next') : hasNextChapter ? goToNextChapter : undefined
+      }
       // The button turns to its playing look, with a spinner, as soon as the chapter loads.
       isPlaying={isPlaying || isLoading}
       isDisabled={disabled}
       isLoading={isLoading}
-      hasError={isShownPassage && status === 'error'}
+      hasError={hasError}
       type={heardWith === 'recorded' ? 'url' : 'tts'}
     />
   )

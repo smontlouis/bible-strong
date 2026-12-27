@@ -191,6 +191,9 @@ export const makeKyselyBibleChapterRepository = (
           .select([
             'resource_publications.revision',
             revisionMetadata('resource_publications.metadata'),
+            sql<string | null>`resource_publications.provenance ->> 'attribution'`.as(
+              'attribution'
+            ),
             'bible_verses.verse',
             'bible_verses.text',
             'bible_verses.presentation',
@@ -219,6 +222,7 @@ export const makeKyselyBibleChapterRepository = (
         ...(bibleMetadata(rows[0]!.metadata).text_sha256
           ? { textSha256: bibleMetadata(rows[0]!.metadata).text_sha256 }
           : {}),
+        ...(rows[0]!.attribution ? { attribution: rows[0]!.attribution } : {}),
         verses: rows.map(row => ({
           number: row.verse!,
           text: row.text!,

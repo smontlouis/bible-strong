@@ -9,6 +9,7 @@ mod bootstrap;
 mod devtools;
 mod download;
 mod files;
+mod global_shortcut;
 mod inbox;
 mod kv;
 mod material;
@@ -18,6 +19,7 @@ mod reminders;
 mod services;
 mod sign_in;
 mod sqlite;
+mod update_log;
 
 use std::time::Duration;
 use tauri::{
@@ -165,9 +167,11 @@ pub fn run() {
             focus_main_window(app)
         }))
         .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_window_state::Builder::default().build());
+        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(global_shortcut::plugin());
     #[cfg(feature = "updater")]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
 
@@ -192,6 +196,9 @@ pub fn run() {
             files::fs_read_dir,
             files::fs_disk_space,
             files::fs_sha256,
+            global_shortcut::global_shortcut_get,
+            global_shortcut::global_shortcut_set,
+            update_log::update_log,
             inbox::inbox_take,
             kv::kv_apply,
             menu::menu_update,
@@ -269,6 +276,8 @@ pub fn run() {
             services::register(&handle);
             // Reading reminders: the delegate that receives a click (macOS), the clock (Linux).
             reminders::start(&handle);
+            // The reader's shortcut that brings the app forward from any other, when they set one.
+            global_shortcut::start(&handle);
 
             create_main_window(&handle)?;
             Ok(())

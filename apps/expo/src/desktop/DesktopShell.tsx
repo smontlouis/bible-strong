@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router'
 import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DEFAULT_LANGUAGE, isActiveLanguage } from '~helpers/languageUtils'
 
 import { useOpenTargetInTab } from '~features/app-switcher/utils/useOpenTargetInTab'
 import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
@@ -112,7 +113,11 @@ const DesktopShell = () => {
   // the reader's version, anything else in a search of its own.
   const lookUp = (text: string) => {
     const { language, version: readerVersion } = actions.current
-    const passage = lookUpPassage(text, readerVersion, language === 'en' ? 'en' : 'fr')
+    const passage = lookUpPassage(
+      text,
+      readerVersion,
+      isActiveLanguage(language) ? language : DEFAULT_LANGUAGE
+    )
     if (passage) {
       actions.current.openInTab(passage)
       return

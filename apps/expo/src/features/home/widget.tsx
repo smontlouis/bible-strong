@@ -5,10 +5,11 @@ import { useTheme } from '~themes/ThemeProvider'
 import Loading from '~common/Loading'
 import Box, { BoxProps } from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import { wp } from '~helpers/utils'
+import { useViewportPercent } from '~helpers/utils'
 import { Theme } from '~themes'
 import { useTranslation } from 'react-i18next'
-export const itemWidth = wp(50) > 300 ? 300 : wp(50)
+/** A widget card's width: half the window, at most 300. */
+export const useWidgetItemWidth = () => useViewportPercent().wp(50, 600)
 export const itemHeight = 120
 
 export const WidgetWidthContext = createContext<number | '100%' | undefined>(undefined)
@@ -18,6 +19,7 @@ export const WidgetLoadingHeightContext = createContext<number | undefined>(unde
 
 export const WidgetContainer = (props: BoxProps) => {
   const width = useContext(WidgetWidthContext)
+  const itemWidth = useWidgetItemWidth()
   return (
     <Box
       {...props}

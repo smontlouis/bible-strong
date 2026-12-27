@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSetAtom } from 'jotai/react'
 import React, { useEffect, useRef, useState } from 'react'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 
 import type { Verse } from '~common/types'
@@ -12,6 +12,8 @@ import { staticResourceQueryOptions } from '~helpers/queryOptions'
 import verseToReference from '~helpers/verseToReference'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { selectDefaultStrongBibleVersionId } from '~redux/selectors/user'
+import { getJournalDate } from '~features/reading-journal/journalModel'
+import { recordFirstDate } from '~redux/modules/activity'
 import { historyAtom } from '~state/app'
 import { resolveStrongBibleVersionId } from './resolveStrongBibleVersionId'
 import StrongDetailMainPage, { STRONG_WIDE_PAGE_WIDTH } from './StrongDetailMainPage'
@@ -59,6 +61,7 @@ const StrongMainScreen = ({
     lemmaSelection.navigationKey === navigationKey ? lemmaSelection.lemmaId : undefined
   const routeNavigation = useStrongRouteNavigation(activeContext)
   const addHistory = useSetAtom(historyAtom)
+  const dispatch = useDispatch()
   const { t } = useTranslation()
   const page = useWidePage()
   const recordedHistoryReferenceRef = useRef<string | undefined>(undefined)
@@ -182,6 +185,11 @@ const StrongMainScreen = ({
       date: Date.now(),
       type: 'strong',
     })
+    // « Approfondir » in « Mon parcours »: the first day this entry was opened (ADR-0128).
+    dispatch(
+      recordFirstDate({ field: 'words', key: entry.stepCode, date: getJournalDate(new Date()) })
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [addHistory, entry])
 
   useEffect(() => {

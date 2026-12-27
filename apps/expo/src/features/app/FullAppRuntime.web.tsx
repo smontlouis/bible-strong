@@ -1,4 +1,6 @@
 import AssistantLauncher from '~features/study-assistant/AssistantLauncher.web'
+import JourneyStepToast from '~features/journey/JourneyStepToast'
+import JourneyStepWatcher from '~features/journey/JourneyStepWatcher'
 import StrobiTrialHandoff from '~features/onboarding/StrobiTrialHandoff'
 import WorkspaceOnboarding from '~features/onboarding/workspace/WorkspaceOnboarding.web'
 import { trackAnalyticsScreen } from '~helpers/analytics'
@@ -12,8 +14,6 @@ import WorkspaceLayout from '~features/app-switcher/WorkspaceLayout'
 import IncomingLinkTab from '~features/app-switcher/IncomingLinkTab'
 import * as Sentry from '@sentry/react-native'
 import {
-  DarkTheme,
-  DefaultTheme,
   Stack,
   ThemeProvider as NavigationThemeProvider,
   useLocalSearchParams,
@@ -35,9 +35,8 @@ import { BookSelectorSheetProvider } from '~features/bible/BookSelectorSheet/Boo
 import { StrongAudioProvider } from '~features/bible/StrongAudioProvider'
 import BibleAudioPlayerSheet from '~features/bible-audio/ui/BibleAudioPlayerSheet'
 import { appLogger } from '~helpers/agentObservability'
-import useCurrentThemeSelector from '~helpers/useCurrentThemeSelector'
 import { createFormSheetOptions } from '~navigation/formSheetOptions'
-import { isDarkThemeName } from '~themes/darkThemes'
+import { useNavigationTheme } from './useNavigationTheme'
 import type { Theme } from '~themes/index'
 
 const NavigationTracking = () => {
@@ -61,28 +60,6 @@ const NavigationTracking = () => {
   }, [params, pathname, segments])
 
   return null
-}
-
-/**
- * Every screen of the stack stands on the navigation theme's ground, which shows until the screen
- * draws: the app's own, not the light grey React Navigation picks when it is given none.
- */
-const useNavigationTheme = (theme: Theme) => {
-  const { theme: themeName } = useCurrentThemeSelector()
-  const dark = isDarkThemeName(themeName)
-  const base = dark ? DarkTheme : DefaultTheme
-  return {
-    ...base,
-    dark,
-    colors: {
-      ...base.colors,
-      primary: theme.colors.primary,
-      background: theme.colors.reverse,
-      card: theme.colors.reverse,
-      text: theme.colors.default,
-      border: theme.colors.border,
-    },
-  }
 }
 
 /** `children` mount inside the workspace providers: the desktop app adds its shell there. */
@@ -142,6 +119,9 @@ const FullAppRuntime = ({ theme, children }: { theme: Theme; children?: ReactNod
               <ConfirmDialogHost />
               <PrintPreparation />
               <ThemedToaster />
+              {/* A step of « Mon parcours » reached, above the toasts and the sheets. */}
+              <JourneyStepToast />
+              <JourneyStepWatcher />
               <NewsRuntime />
               <UnifiedTagsModal />
               <ReferencePreviewHost />

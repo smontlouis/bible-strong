@@ -281,14 +281,20 @@ export class WebFireAuth {
     }
   }
 
-  sendEmailVerification = async () => {
+  /** Says whether the mail left; a failure is told to the reader here, a success by the caller. */
+  sendEmailVerification = async (): Promise<boolean> => {
     const user = getAuth(firebaseApp).currentUser
-    if (!user) return
     try {
+      if (!user) throw new Error('No signed-in user')
       await sendEmailVerification(user)
-      toast.success(i18n.t('Email envoyé'))
+      return true
     } catch (error) {
-      this.onError?.(error)
+      if (getErrorCode(error) === 'auth/too-many-requests') {
+        toast.error(i18n.t('Un mail a déjà été envoyé. Réessayez plus tard'))
+      } else {
+        toast.error(i18n.t("Impossible d'envoyer l'email"))
+      }
+      return false
     }
   }
 

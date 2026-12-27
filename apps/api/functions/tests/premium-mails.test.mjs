@@ -132,6 +132,9 @@ test('the language comes from the app, then the Bibles, then the country', () =>
   // The language the app writes in the account comes first.
   assert.equal(resolveLanguage('fr', { language: 'en', bible: { settings: { defaultBibleVersion: 'LSG' } } }, 'FR'), 'en')
   assert.equal(resolveLanguage(undefined, undefined, 'CI'), 'fr')
+  // Another interface language gets the English mails, whatever Bible it reads.
+  assert.equal(resolveLanguage(undefined, { language: 'es', bible: { settings: { defaultBibleVersion: 'RV1909' } } }, 'ES'), 'en')
+  assert.equal(resolveLanguage('pt-BR', undefined, 'BR'), 'en')
 })
 
 // --- the webhook -------------------------------------------------------------------------------

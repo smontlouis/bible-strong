@@ -17,8 +17,11 @@ export type SearchItemType =
   | 'commentary'
   | 'plan'
   | 'timeline'
+  | 'person'
+  | 'place'
+  | 'video'
 
-export type CatalogSearchItemType = 'commentary' | 'plan' | 'timeline'
+type CatalogSearchItemType = 'commentary' | 'plan' | 'timeline' | 'person' | 'place' | 'video'
 /** Sources added after filters were first saved: a missing value follows the older source. */
 type LaterSearchItemType = CatalogSearchItemType | 'meaning'
 export type SearchItemFilters = Record<Exclude<SearchItemType, LaterSearchItemType>, boolean> &
@@ -45,6 +48,9 @@ const defaultSearchFilters: SearchFilters = {
     commentary: true,
     plan: true,
     timeline: true,
+    person: true,
+    place: true,
+    video: true,
     passages: true,
     meaning: true,
     notes: true,
@@ -91,6 +97,9 @@ export function normalizeSearchItemFilters(
     commentary: filters.commentary ?? allLegacy,
     plan: filters.plan ?? allLegacy,
     timeline: filters.timeline ?? allLegacy,
+    person: filters.person ?? allLegacy,
+    place: filters.place ?? allLegacy,
+    video: filters.video ?? allLegacy,
   }
   if (legacyScope) {
     const selected = legacyScope === 'passage' ? 'passages' : legacyScope

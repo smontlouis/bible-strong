@@ -14,7 +14,7 @@ import Container from '~common/ui/Container'
 import Box, { HStack, VStack, usePageBottomInset } from '~common/ui/Box'
 import Card from '~common/ui/Card'
 import IconTile, { ICON_TILE_SIZE } from '~common/ui/IconTile'
-import { ListSectionTitle, ListSeparator } from '~common/ui/ListSection'
+import ListSection, { ListRow, ListSectionTitle, ListSeparator } from '~common/ui/ListSection'
 import Text from '~common/ui/Text'
 import ScrollView from '~common/ui/ScrollView'
 import { FeatherIcon } from '~common/ui/Icon'
@@ -31,7 +31,17 @@ import {
   type ResourcesLanguageState,
 } from 'src/state/resourcesLanguage'
 import type { ResourceLanguage } from '~helpers/databaseTypes'
-import { getDefaultBibleVersion } from '~helpers/languageUtils'
+import {
+  ACTIVE_LANGUAGES,
+  getDefaultBibleVersion,
+  getResourceLanguageForAppLanguage,
+  LANGUAGE_NAMES,
+  type ActiveLanguage,
+} from '~helpers/languageUtils'
+import LanguageFlag from '~features/bible/LanguageFlag'
+import { getVersionLanguageLabel } from '~features/bible/versionPreferences'
+
+const LANGUAGE_FLAG_SIZE = 28
 // Each resource shows in its universe colours, as in the More screen.
 type ResourceConfig = {
   id: keyof ResourcesLanguageState
@@ -90,23 +100,17 @@ const ResourceUniverseIcon = ({ universe }: { universe: ResourceConfig['universe
 // The row's text starts after its padding, the icon tile and the gap.
 const RESOURCE_TEXT_INSET = 14 + ICON_TILE_SIZE + 12
 
-// Segmented Toggle Component with CSS transitions
+// FR/EN toggle of a resource (resources exist in these two languages), with CSS transitions
 interface SegmentedLanguageToggleProps {
   value: ResourceLanguage
   onChange: (lang: ResourceLanguage) => void
-  size?: 'compact' | 'large'
 }
 
-const SegmentedLanguageToggle = ({
-  value,
-  onChange,
-  size = 'compact',
-}: SegmentedLanguageToggleProps) => {
+const SegmentedLanguageToggle = ({ value, onChange }: SegmentedLanguageToggleProps) => {
   const theme = useTheme()
-  const isLarge = size === 'large'
 
-  const containerWidth = isLarge ? 200 : 100
-  const height = isLarge ? 44 : 36
+  const containerWidth = 100
+  const height = 36
   const indicatorWidth = containerWidth / 2 - 4
   const indicatorStyle: AnimatedStyle<ViewStyle> = {
     position: 'absolute',
@@ -121,14 +125,14 @@ const SegmentedLanguageToggle = ({
     transitionTimingFunction: 'ease-out',
   }
   const frenchTextStyle: AnimatedStyle<TextStyle> = {
-    fontSize: isLarge ? 16 : 13,
+    fontSize: 13,
     fontWeight: '600',
     color: value === 'fr' ? '#FFFFFF' : theme.colors.grey,
     transitionProperty: 'color',
     transitionDuration: 200,
   }
   const englishTextStyle: AnimatedStyle<TextStyle> = {
-    fontSize: isLarge ? 16 : 13,
+    fontSize: 13,
     fontWeight: '600',
     color: value === 'en' ? '#FFFFFF' : theme.colors.grey,
     transitionProperty: 'color',
@@ -152,7 +156,7 @@ const SegmentedLanguageToggle = ({
         onPress={() => onChange('fr')}
         style={{ flex: 1, justifyContent: 'center', alignItems: 'center', zIndex: 1 }}
       >
-        <Animated.Text style={frenchTextStyle}>{isLarge ? 'Français' : 'FR'}</Animated.Text>
+        <Animated.Text style={frenchTextStyle}>FR</Animated.Text>
       </Pressable>
 
       {/* EN Button */}
@@ -163,38 +167,51 @@ const SegmentedLanguageToggle = ({
         onPress={() => onChange('en')}
         style={{ flex: 1, justifyContent: 'center', alignItems: 'center', zIndex: 1 }}
       >
-        <Animated.Text style={englishTextStyle}>{isLarge ? 'English' : 'EN'}</Animated.Text>
+        <Animated.Text style={englishTextStyle}>EN</Animated.Text>
       </Pressable>
     </Box>
   )
 }
 
-// Hero Section for App Language
+// The interface languages, each named in its own language, the current one ticked.
 interface AppLanguageSectionProps {
-  currentLang: ResourceLanguage
-  onLanguageChange: (lang: ResourceLanguage) => void
+  currentLang: string
+  onLanguageChange: (lang: ActiveLanguage) => void
 }
 
 const AppLanguageSection = ({ currentLang, onLanguageChange }: AppLanguageSectionProps) => {
   const { t } = useTranslation()
 
   return (
-    <Box className="mx-[20px] mb-[22px]">
-      <Card className="p-[24px] items-center justify-center">
-        <IconTile tint="primary" size={44} className="mb-[14px]">
-          <FeatherIcon name="globe" size={22} color="primary" />
-        </IconTile>
-
-        <Text className="font-bold text-[18px] mb-[6px]">{t('language.appLanguage')}</Text>
-
-        <Text className="text-[14px] text-grey text-center mb-[20px] px-[12px]">
-          {t('language.appLanguageDesc')}
-        </Text>
-
-        {/* Large segmented control */}
-        <SegmentedLanguageToggle value={currentLang} onChange={onLanguageChange} size="large" />
-      </Card>
-    </Box>
+    <ListSection
+      title={t('language.appLanguage')}
+      footer={t('language.appLanguageDesc')}
+      separatorInset={14 + LANGUAGE_FLAG_SIZE + 12}
+    >
+      {ACTIVE_LANGUAGES.map(language => {
+        const selected = language === currentLang
+        const translatedName = getVersionLanguageLabel(t, language, currentLang)
+        return (
+          <ListRow
+            key={language}
+            label={LANGUAGE_NAMES[language]}
+            description={
+              translatedName.toLocaleLowerCase() === LANGUAGE_NAMES[language].toLocaleLowerCase()
+                ? undefined
+                : translatedName
+            }
+            icon={<LanguageFlag language={language} size={LANGUAGE_FLAG_SIZE} />}
+            iconBg="transparent"
+            iconSize={LANGUAGE_FLAG_SIZE}
+            labelClassName={selected ? 'font-bold' : undefined}
+            trailing={selected ? <FeatherIcon name="check" size={20} color="primary" /> : undefined}
+            hasChevron={false}
+            accessibilityState={{ checked: selected }}
+            onPress={() => onLanguageChange(language)}
+          />
+        )
+      })}
+    </ListSection>
   )
 }
 
@@ -233,7 +250,7 @@ const ResourceRow = ({
       </VStack>
 
       {/* Compact toggle */}
-      <SegmentedLanguageToggle value={currentLang} onChange={onLanguageChange} size="compact" />
+      <SegmentedLanguageToggle value={currentLang} onChange={onLanguageChange} />
     </HStack>
   )
 }
@@ -244,7 +261,7 @@ const ResourceLanguageScreen = () => {
   const bottomInset = usePageBottomInset()
 
   const [resourcesLanguages, setResourcesLanguages] = useAtom(resourcesLanguageAtom)
-  const currentAppLang = i18n.language as ResourceLanguage
+  const currentAppLang = i18n.language
 
   const handleLanguageChange = (
     resourceId: keyof ResourcesLanguageState,
@@ -253,11 +270,12 @@ const ResourceLanguageScreen = () => {
     setResourcesLanguages(prev => ({ ...prev, [resourceId]: lang }))
   }
 
-  const applyAppLanguageChange = (lang: ResourceLanguage) => {
+  const applyAppLanguageChange = (lang: ActiveLanguage) => {
     const defaultVersion = getDefaultBibleVersion(lang)
 
     i18n.changeLanguage(lang)
-    resetAllResourcesLanguage(lang)
+    // Resources exist in French and English: other interface languages read them in English.
+    resetAllResourcesLanguage(getResourceLanguageForAppLanguage(lang))
 
     dispatch(setDefaultBibleVersion(defaultVersion))
     // The Strong default follows the language too, or English readers keep French concordances.
@@ -265,7 +283,7 @@ const ResourceLanguageScreen = () => {
     dispatch(resetCompareVersion())
   }
 
-  const handleAppLanguageChange = (lang: ResourceLanguage) => {
+  const handleAppLanguageChange = (lang: ActiveLanguage) => {
     if (lang === currentAppLang) return
     applyAppLanguageChange(lang)
   }
@@ -302,7 +320,7 @@ const ResourceLanguageScreen = () => {
             ))}
           </Card>
           <Text className="text-[13px] text-grey mt-[8px] mx-[4px]">
-            {t('resourceLanguage.description')}
+            {t('resourceLanguage.availability')} {t('resourceLanguage.description')}
           </Text>
         </Box>
 

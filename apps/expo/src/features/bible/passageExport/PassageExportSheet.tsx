@@ -1,5 +1,3 @@
-import * as FileSystem from 'expo-file-system/legacy'
-import * as Sharing from 'expo-sharing'
 import { forwardRef, useContext, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
@@ -35,6 +33,8 @@ import {
   type PassageExportResult,
   type PassageExportScope,
 } from './createPassageExport'
+import type { PassageExportFormat } from './passageExportFormats'
+import { SharingUnavailableError, canExportPdf, savePassageExport } from './savePassageExport'
 type PassageExportSource =
   | {
       sourceType: 'selection'
@@ -54,8 +54,8 @@ type PassageExportSheetProps = PassageExportSource & {
   version: VersionCode
 }
 
-const ALL_EXPORT_SCOPES = ['selection', 'chapter', 'book'] as const
-const CHAPTER_EXPORT_SCOPES = ['chapter', 'book'] as const
+const ALL_EXPORT_SCOPES = ['selection', 'chapter', 'book', 'bible'] as const
+const CHAPTER_EXPORT_SCOPES = ['chapter', 'book', 'bible'] as const
 const PREPARE_DEBOUNCE_MS = 150
 const PREPARE_TIMEOUT_MS = 15_000
 const PREVIEW_MAX_CHARACTERS = 1600
@@ -101,10 +101,11 @@ const safeFilename = (reference: string) =>
 
 const PassageExportSheet = forwardRef<SheetRef, PassageExportSheetProps>(
   ({ selectedVerses, bookNumber, chapterNumber, sourceType, version, inline = false }, ref) => {
-    const [inlineView, setInlineView] = useState<'scope' | 'content' | null>(null)
+    const [inlineView, setInlineView] = useState<'scope' | 'content' | 'format' | null>(null)
     const sheetRef = useRef<SheetRef>(null)
     const scopeSheetRef = useRef<SheetRef>(null)
     const contentSheetRef = useRef<SheetRef>(null)
+    const formatSheetRef = useRef<SheetRef>(null)
     const generationQueueRef = useRef<Promise<void>>(Promise.resolve())
     const { t } = useTranslation()
     const resources = useResourceAccess()
@@ -131,6 +132,7 @@ const PassageExportSheet = forwardRef<SheetRef, PassageExportSheetProps>(
       relations: true,
       tags: true,
     })
+    const [format, setFormat] = useState<PassageExportFormat>('text')
     const [result, setResult] = useState<PassageExportResult | null>(null)
     const [isPresented, setIsPresented] = useState(inline)
     const [isPreparing, setIsPreparing] = useState(false)
@@ -142,8 +144,17 @@ const PassageExportSheet = forwardRef<SheetRef, PassageExportSheetProps>(
       selection: t('passageExport.scope.selection'),
       chapter: t('passageExport.scope.chapter'),
       book: t('passageExport.scope.book'),
+      bible: t('passageExport.scope.bible'),
     }
     const scopeOptions = availableScopes.map(value => ({ value, label: scopeLabels[value] }))
+    const formatLabels: Record<PassageExportFormat, string> = {
+      text: t('passageExport.format.text'),
+      csv: t('passageExport.format.csv'),
+      pdf: t('passageExport.format.pdf'),
+    }
+    const formatOptions = (['text', 'csv', 'pdf'] as const)
+      .filter(value => value !== 'pdf' || canExportPdf())
+      .map(value => ({ value, label: formatLabels[value] }))
     const contentOptions: { key: keyof PassageExportOptions; label: string }[] = [
       { key: 'bibleText', label: t('passageExport.content.bibleText') },
       { key: 'notes', label: t('Notes') },
@@ -303,33 +314,20 @@ const PassageExportSheet = forwardRef<SheetRef, PassageExportSheetProps>(
     const exportFile = async () => {
       if (!result || !hasContent) return
       setIsExporting(true)
-      let fileUri: string | undefined
-
       try {
-        if (!(await Sharing.isAvailableAsync())) {
-          toast.error(t('passageExport.sharingUnavailable'))
-          return
-        }
-        const filename = `${safeFilename(result.reference) || 'bible-strong-export'}.txt`
-        fileUri = `${FileSystem.cacheDirectory}${filename}`
-        await FileSystem.writeAsStringAsync(fileUri, result.text, {
-          encoding: FileSystem.EncodingType.UTF8,
-        })
-        await Sharing.shareAsync(fileUri, {
-          dialogTitle: t('passageExport.title'),
-          mimeType: 'text/plain',
-          UTI: 'public.plain-text',
-        })
-      } catch {
-        toast.error(t('passageExport.exportError'))
+        await savePassageExport(
+          result,
+          format,
+          safeFilename(result.reference) || 'bible-strong-export',
+          t('passageExport.title')
+        )
+      } catch (error) {
+        toast.error(
+          error instanceof SharingUnavailableError
+            ? t('passageExport.sharingUnavailable')
+            : t('passageExport.exportError')
+        )
       } finally {
-        if (fileUri) {
-          try {
-            await FileSystem.deleteAsync(fileUri, { idempotent: true })
-          } catch {
-            // Cache cleanup must not turn a successful share into an export error.
-          }
-        }
         setIsExporting(false)
       }
     }
@@ -359,38 +357,54 @@ const PassageExportSheet = forwardRef<SheetRef, PassageExportSheetProps>(
           <TouchableBox className="p-3 flex-row items-center" onPress={() => setInlineView(null)}>
             <Text>{t('Retour')}</Text>
           </TouchableBox>
-          {inlineView === 'scope'
-            ? scopeOptions.map(option => (
+          {inlineView === 'format'
+            ? formatOptions.map(option => (
                 <TouchableBox
                   key={option.value}
                   className="p-3 flex-row items-center"
                   onPress={() => {
-                    setResult(null)
-                    setIsPreparing(true)
-                    setScope(option.value)
+                    setFormat(option.value)
                     setInlineView(null)
                   }}
                 >
                   <Text>
-                    {scope === option.value ? '✓ ' : ''}
+                    {format === option.value ? '✓ ' : ''}
                     {option.label}
                   </Text>
                 </TouchableBox>
               ))
-            : contentOptions.map(option => (
-                <TouchableBox
-                  key={option.key}
-                  className="p-3 flex-row items-center"
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: options[option.key] }}
-                  onPress={() => toggleOption(option.key)}
-                >
-                  <Text>
-                    {options[option.key] ? '☑ ' : '☐ '}
-                    {option.label}
-                  </Text>
-                </TouchableBox>
-              ))}
+            : inlineView === 'scope'
+              ? scopeOptions.map(option => (
+                  <TouchableBox
+                    key={option.value}
+                    className="p-3 flex-row items-center"
+                    onPress={() => {
+                      setResult(null)
+                      setIsPreparing(true)
+                      setScope(option.value)
+                      setInlineView(null)
+                    }}
+                  >
+                    <Text>
+                      {scope === option.value ? '✓ ' : ''}
+                      {option.label}
+                    </Text>
+                  </TouchableBox>
+                ))
+              : contentOptions.map(option => (
+                  <TouchableBox
+                    key={option.key}
+                    className="p-3 flex-row items-center"
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: options[option.key] }}
+                    onPress={() => toggleOption(option.key)}
+                  >
+                    <Text>
+                      {options[option.key] ? '☑ ' : '☐ '}
+                      {option.label}
+                    </Text>
+                  </TouchableBox>
+                ))}
         </Box>
       )
     const Container = inline ? InlineExportContainer : Sheet
@@ -403,6 +417,7 @@ const PassageExportSheet = forwardRef<SheetRef, PassageExportSheetProps>(
           footer={footer}
           onPresent={() => {
             setScope(initialScope)
+            if (!formatOptions.some(option => option.value === format)) setFormat('text')
             setIsPresented(true)
           }}
           onDismiss={() => {
@@ -456,6 +471,31 @@ const PassageExportSheet = forwardRef<SheetRef, PassageExportSheetProps>(
                   value={contentSummary}
                   onPress={() =>
                     inline ? setInlineView('content') : contentSheetRef.current?.present()
+                  }
+                />
+              </Box>
+              <Box className="overflow-hidden border-continuous flex-row gap-[10px] mt-[10px]">
+                <ExportFilterButton
+                  label={t('passageExport.format')}
+                  screen={{
+                    title: t('passageExport.format'),
+                    content: navigation => (
+                      <FilterChoices
+                        options={formatOptions.map(option => ({
+                          key: option.value,
+                          label: option.label,
+                          selected: format === option.value,
+                          onSelect: () => {
+                            setFormat(option.value)
+                            navigation.back()
+                          },
+                        }))}
+                      />
+                    ),
+                  }}
+                  value={formatLabels[format]}
+                  onPress={() =>
+                    inline ? setInlineView('format') : formatSheetRef.current?.present()
                   }
                 />
               </Box>
@@ -527,6 +567,17 @@ const PassageExportSheet = forwardRef<SheetRef, PassageExportSheetProps>(
             if (isPresented) setIsPreparing(true)
             setScope(nextScope)
             scopeSheetRef.current?.dismiss()
+          }}
+        />
+
+        <ChoiceFilterModal
+          ref={formatSheetRef}
+          title={t('passageExport.format')}
+          selectedValue={format}
+          options={formatOptions}
+          onSelect={nextFormat => {
+            setFormat(nextFormat)
+            formatSheetRef.current?.dismiss()
           }}
         />
 

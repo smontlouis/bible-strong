@@ -19,7 +19,7 @@ import {
 } from '~features/resources/resourceModel'
 import { getResourceFailurePresentation } from '~features/resources/resourceFailure'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
-import { WidgetContainer, itemHeight, itemWidth } from './widget'
+import { WidgetContainer, itemHeight, useWidgetItemWidth } from './widget'
 type Props = {
   identity: OfflineCopyIdentity
   title: string
@@ -28,6 +28,7 @@ type Props = {
 }
 
 const ResourceDownloadWidget = ({ identity, title, fileSize, onRetry }: Props) => {
+  const itemWidth = useWidgetItemWidth()
   const stylingTheme = useStylingTheme()
 
   const { t } = useTranslation()

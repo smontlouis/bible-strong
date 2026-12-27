@@ -11,7 +11,11 @@ jest.mock('~helpers/firebaseAuthRuntime', () => ({
 jest.mock('../assistantAuthHeaders', () => ({
   assistantAuthHeaders: async () => ({ Authorization: 'Bearer token' }),
 }))
-jest.mock('../languagePreferences', () => ({ assistantLanguagePreferences: () => ({}) }))
+let mockPreferences: Record<string, string> = {}
+jest.mock('../languagePreferences', () => ({
+  assistantLanguagePreferences: () => mockPreferences,
+  LEGACY_SERVICE_LANGUAGES: ['fr', 'en'],
+}))
 jest.mock('~redux/store', () => ({
   store: { getState: () => ({ user: { bible: { settings: {} } } }) },
 }))
@@ -47,6 +51,7 @@ const ask = (emit: (event: unknown) => void = () => {}) =>
 
 beforeEach(() => {
   process.env.EXPO_PUBLIC_AI_API_URL = 'https://ai.test'
+  mockPreferences = {}
   mockFetch.mockReset()
   getDefaultStore().set(assistantQuotaAtom, null)
 })
@@ -162,5 +167,34 @@ it('asks again without an experience an older service refuses, and only then', a
       () => {}
     )
   ).rejects.toThrow('AI_UNAVAILABLE')
+  expect(mockFetch).toHaveBeenCalledTimes(1)
+})
+
+it('asks again in English when an older service refuses one of the new interface languages', async () => {
+  const done = { type: 'done', requestId: 'r', model: 'm', modelCalls: 1, toolCalls: 0 }
+  const sent = (call: number) => JSON.parse(mockFetch.mock.calls[call][1].body)
+  mockPreferences = { appLanguage: 'de', defaultBibleVersion: 'LUTH1912' }
+  mockFetch
+    .mockResolvedValueOnce(json(400, { code: 'INVALID_REQUEST', requestId: 'r' }))
+    .mockResolvedValueOnce(stream([done]))
+  await ask()
+  expect(mockFetch).toHaveBeenCalledTimes(2)
+  expect(sent(0).appLanguage).toBe('de')
+  expect(sent(1).appLanguage).toBe('en')
+  // The rest of the preferences go as they were.
+  expect(sent(1).defaultBibleVersion).toBe('LUTH1912')
+
+  // A service that knows the seven languages answers the first time.
+  mockFetch.mockReset()
+  mockFetch.mockResolvedValueOnce(stream([done]))
+  await ask()
+  expect(mockFetch).toHaveBeenCalledTimes(1)
+  expect(sent(0).appLanguage).toBe('de')
+
+  // A French question refused stays refused: nothing to fall back on.
+  mockPreferences = { appLanguage: 'fr' }
+  mockFetch.mockReset()
+  mockFetch.mockResolvedValueOnce(json(400, { code: 'INVALID_REQUEST', requestId: 'r' }))
+  await expect(ask()).rejects.toThrow('AI_UNAVAILABLE')
   expect(mockFetch).toHaveBeenCalledTimes(1)
 })

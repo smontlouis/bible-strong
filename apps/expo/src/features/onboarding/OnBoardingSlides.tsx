@@ -6,7 +6,7 @@ import { Carousel, type CarouselRef } from 'react-native-reanimated-carousel'
 import { configureCarouselPan } from '~helpers/configureCarouselPan'
 import { useMediaQueriesArray } from '~helpers/useMediaQueries'
 import { useLayoutSize } from '~helpers/useLayoutSize'
-import { wp } from '~helpers/utils'
+import { useViewportPercent } from '~helpers/utils'
 import Box, { SafeAreaBox, TouchableBox } from '~common/ui/Box'
 import Button from '~common/ui/Button'
 import Paragraph from '~common/ui/Paragraph'
@@ -14,15 +14,11 @@ import Text from '~common/ui/Text'
 import { useTranslation } from 'react-i18next'
 import { VStack } from '~common/ui/Stack'
 import { getSlides, Slide } from './slides'
-const slideWidth = wp(100)
-const sliderWidth = wp(100)
-
-const itemWidth = slideWidth
-
 const Item = ({ item }: { item: Slide; index: number }) => {
   const stylingTheme = useStylingTheme()
 
   const r = useMediaQueriesArray()
+  const { wp } = useViewportPercent()
   return (
     <VStack className="px-[20px] justify-center bg-reverse overflow-visible flex-[1]" spacing={2}>
       {item.image && (
@@ -53,6 +49,9 @@ const OnBoardingSlides = ({
   const carousel = React.useRef<CarouselRef>(null)
   const { t } = useTranslation()
   const slides = getSlides(t)
+  const { wp } = useViewportPercent()
+  // The window's width, followed as it changes (an iPhone Duo folding, iPad Split View).
+  const itemWidth = wp(100)
   const {
     ref: carouselContainerRef,
     size: carouselContainerSize,
@@ -80,7 +79,7 @@ const OnBoardingSlides = ({
           onConfigurePanGesture={configureCarouselPan([-3, 3])}
           renderItem={props => <Item {...props} />}
           style={{
-            width: sliderWidth,
+            width: itemWidth,
             height: carouselContainerSize.height,
             alignItems: 'center',
             justifyContent: 'center',

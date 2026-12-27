@@ -1,0 +1,11 @@
+# Versification "Bible Strong PDPT": an overlay on bs-nrsv, for the Palabra de Dios para ti.
+#
+# Written from eBible's `spapddpt`: a row the text gives several verses (`\v 12-14`) maps to all of
+# them, stored on its first number; the numbers that follow have no row. Where such a row ends
+# its chapter, the chapter ends there too. Verses the text leaves out keep their number.
+#
+MRK 16:9
+#
+MRK 16:9 = MRK 16:9-20
+LUK 22:43 = LUK 22:43-44
+JHN 8:1 = JHN 8:1-11

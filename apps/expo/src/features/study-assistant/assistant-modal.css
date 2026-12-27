@@ -542,6 +542,17 @@
   line-height: 1.5;
   color: var(--as-muted);
 }
+.bs-assistant-verify p + p {
+  margin-top: 6px;
+}
+.bs-assistant-verify .bs-assistant-verify-title + p {
+  margin-top: 0;
+}
+.bs-assistant-verify-address strong {
+  color: var(--as-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
 .bs-assistant-verify .bs-assistant-verify-title {
   margin-bottom: 4px;
   font-size: 15px;

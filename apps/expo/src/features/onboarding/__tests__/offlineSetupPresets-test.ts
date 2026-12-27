@@ -52,6 +52,7 @@ jest.mock('~helpers/databases', () => ({
 
 jest.mock('~helpers/languageUtils', () => ({
   getDefaultBibleVersion: jest.fn((lang: string) => (lang === 'fr' ? 'LSG' : 'KJV')),
+  getResourceLanguageForAppLanguage: (lang: string) => (lang === 'fr' ? 'fr' : 'en'),
 }))
 
 jest.mock('~features/resources/dictionaryAccess', () => ({

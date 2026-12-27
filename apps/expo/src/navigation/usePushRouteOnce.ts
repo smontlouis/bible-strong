@@ -6,7 +6,7 @@ import type { HrefObject } from 'expo-router'
 import { getCurrentRouteInfo } from './currentRouteInfo'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import { normalizePublicRoute } from './publicRouteNormalization'
-import { getLanguage } from '~i18n'
+import { getAppResourceLanguage } from '~i18n'
 import { useResourcesLanguageValue } from '~state/resourcesLanguage'
 
 type RouteParams = Record<
@@ -50,7 +50,7 @@ export const usePushRouteOnce = () => {
     const normalizedRoute = normalizePublicRoute(
       route,
       defaultBibleVersion,
-      getLanguage(),
+      getAppResourceLanguage(),
       timelineLanguage
     ) as PushRoute
     const routeInfo = getCurrentRouteInfo()

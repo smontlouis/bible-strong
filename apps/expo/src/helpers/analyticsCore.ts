@@ -9,7 +9,7 @@ type Params<T extends Record<string, Value | undefined>> = T
 
 /**
  * Where the paywall opened from: the `door` of the link (`assistant_limit`, `strobi_settings`…),
- * or its `from` (`verse-sheet`, `chapter-intro`), or `other`.
+ * or its `from` (`verse-sheet`, `chapter-intro`, `strobi-notice`), or `other`.
  */
 export type PaywallSource = string
 
@@ -128,6 +128,24 @@ export type AnalyticsEvents = {
     deeper?: boolean
     seconds: number
   }>
+  /** A story of « Bible Strong Kids » opened: its id and its series', never a title. */
+  kids_story_opened: Params<{ story: string; series: string; again: boolean }>
+  /** Where the reader stopped; `completed` once the page of the question is reached. */
+  kids_story_closed: Params<{
+    story: string
+    series: string
+    seen: number
+    total: number
+    completed: boolean
+    again: boolean
+    /** Read lying open like a book, in landscape, when it closed. */
+    book: boolean
+    seconds: number
+  }>
+  /** Someone met in a story, and their card opened. */
+  kids_person_opened: Params<{ person: string }>
+  /** Pictures asked for offline: a series, or `all`. */
+  kids_pictures_kept: Params<{ series: string }>
   reading_reminder_changed: Params<{ enabled: boolean; allowed?: boolean }>
   reading_reminder_opened: Params<Record<string, never>>
 

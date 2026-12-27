@@ -45,7 +45,7 @@ const TRESOR = 'cross-references:TRESOR'
 const versionName = (versionId: string) => {
   const version = bibleVersions[versionId]
   if (!version) return versionId
-  const name = getLanguage() === 'en' ? (version.name_en ?? version.name) : version.name
+  const name = getLanguage() === 'fr' ? version.name : (version.name_en ?? version.name)
   return `${name} (${versionId})`
 }
 
@@ -124,7 +124,7 @@ export const useFocusVerseStudy = ({
   const otherVersions = (
     comparedVersions.length
       ? comparedVersions
-      : MAIN_BIBLE_VERSIONS[getLanguage() === 'en' ? 'en' : 'fr'].filter(isOtherVersion)
+      : MAIN_BIBLE_VERSIONS[getLanguage() === 'fr' ? 'fr' : 'en'].filter(isOtherVersion)
   )
     .flatMap(versionId => {
       const key = bibleVerseKeyInBible(verseKey, version, versionId)

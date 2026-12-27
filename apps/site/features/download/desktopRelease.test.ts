@@ -50,6 +50,20 @@ describe('Installers of the latest desktop version', () => {
     })
   })
 
+  it('offers the native Windows ARM64 installer of a version that has one', () => {
+    const release = readDesktopRelease({
+      ...manifest,
+      platforms: {
+        ...manifest.platforms,
+        'windows-aarch64': { url: `${FILES}/Bible.Strong_28.0.3_arm64-setup.exe` },
+        'windows-aarch64-nsis': { url: `${FILES}/Bible.Strong_28.0.3_arm64-setup.exe` },
+      },
+    })
+    expect(release?.files['windows-arm64']).toBe(`${FILES}/Bible.Strong_28.0.3_arm64-setup.exe`)
+    expect(release?.files.windows).toBe(`${FILES}/Bible.Strong_28.0.3_x64-setup.exe`)
+    expect(release?.files.mac).toBe(`${FILES}/Bible.Strong_28.0.3_universal.dmg`)
+  })
+
   it('never leads out of the repository’s releases', () => {
     const release = readDesktopRelease({
       version: '28.0.3',

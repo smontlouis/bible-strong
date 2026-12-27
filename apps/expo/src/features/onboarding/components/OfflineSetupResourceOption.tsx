@@ -6,7 +6,8 @@ import { Pressable } from 'react-native'
 import { FadeIn, FadeOut } from 'react-native-reanimated'
 import Box, { AnimatedBox, FadingBox, HStack } from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import type { ResourceLanguage } from '~helpers/databaseTypes'
+import type { ActiveLanguage } from '~helpers/languageUtils'
+import { getVersionLanguageLabel } from '~features/bible/versionPreferences'
 import {
   getOfflineResourceSizeEntry,
   type OfflineResourceSizeManifest,
@@ -17,7 +18,7 @@ import { OFFLINE_SETUP_MOTION } from '../offlineSetupMotion'
 import type { OfflineSetupOption } from '../offlineSetupPresets'
 import type { OfflineSetupPalette } from '../offlineSetupPalette'
 type OfflineSetupResourceOptionProps = {
-  lang: ResourceLanguage
+  lang: ActiveLanguage
   locked: boolean
   onPress: () => void
   option: OfflineSetupOption
@@ -59,7 +60,7 @@ const OfflineSetupResourceOption = ({
   if (option.labelKey) {
     label = t(option.labelKey, {
       name: option.label,
-      language: option.language ? t(`offlineSetup.language.${option.language}`) : undefined,
+      language: option.language ? getVersionLanguageLabel(t, option.language, lang) : undefined,
     })
   }
 

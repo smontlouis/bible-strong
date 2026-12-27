@@ -180,6 +180,14 @@ export function DownloadPage({ release }: { release: DesktopReleaseSummary | nul
             <PlatformCard target="windows" device={device} detail={t.details.windows}>
               <div className="download-card__actions">
                 {desktopAction('windows', 'windows', `${t.downloadFor} ${t.files.windows.label}`)}
+                {release?.windowsArm64 && (
+                  <div className="download-card__file">
+                    {desktopAction('windows-arm64', 'windows', t.files['windows-arm64'].label)}
+                    <span className="resource-muted text-sm">
+                      {t.files['windows-arm64'].detail}
+                    </span>
+                  </div>
+                )}
               </div>
               <InstallSteps steps={t.steps.windows} note={t.windowsWarning} />
             </PlatformCard>

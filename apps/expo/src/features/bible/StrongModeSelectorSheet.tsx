@@ -18,7 +18,7 @@ import {
   type StrongBibleVersionId,
   type StrongMode,
 } from '~helpers/strongBiblePublications'
-import useLanguage from '~helpers/useLanguage'
+import { useAppResourceLanguage } from '~helpers/useLanguage'
 import { useBibleTabActions, type BibleTab } from '~state/tabs'
 import { getBibleColumnTextModes, type BibleTextModeColumn } from '~helpers/bibleColumnTextModes'
 import BibleDisplayModeCard from './BibleDisplayModeCard'
@@ -51,7 +51,7 @@ const StrongModeSelectorSheet = ({
   column = 0,
 }: Props) => {
   const { t } = useTranslation()
-  const appLanguage = useLanguage()
+  const appLanguage = useAppResourceLanguage()
   const bible = useAtomValue(bibleAtom)
   const actions = useBibleTabActions(bibleAtom)
   const resources = useResourceAccess()

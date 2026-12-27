@@ -4,6 +4,7 @@ import PassageContextButton, { PlanPassageBanner } from '../PassageContextButton
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('react-native', () => ({ StyleSheet: { hairlineWidth: 0.5 } }))
+jest.mock('~helpers/useTopBarArea', () => ({ useTopBarArea: () => ({ top: 30, trailing: 0 }) }))
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 30, bottom: 20 }),
 }))

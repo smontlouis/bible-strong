@@ -37,6 +37,10 @@ export type BookIntroductionLabels = {
   /** « environ {years} ans plus tard », with `{years}` to fill. */
   yearsLater: string
   themes: string
+  transmission: string
+  transmissionEarliest: string
+  transmissionCanon: string
+  transmissionStatus: Record<'received' | 'disputed' | 'absent' | 'read', string>
   reflection: string
   askStrobi: string
   start: string

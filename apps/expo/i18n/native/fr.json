@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSMicrophoneUsageDescription": "Bible Strong utilise le micro quand vous dictez un message à Strobi."
+  }
+}

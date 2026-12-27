@@ -40,7 +40,7 @@ two versifications are converted through `org` (ADR-0120).
 
 **Reading plan** — An ordered program of Bible readings, meditations, media, or teaching units.
 
-**Custom plan** — A Reading plan the reader builds in the plan creator; its participation keeps the recipe it is rebuilt from on every device, and may read only on some weekdays (ADR-0126).
+**Custom plan** — A Reading plan the reader builds in the plan creator, from whole books or passage by passage; its participation keeps the recipe it is rebuilt from on every device, and may read only on some weekdays (ADR-0126).
 
 **Plan participation** — A reader's progress through a Reading plan, with a chosen start date and a fixed calendar when scheduled.
 
@@ -96,7 +96,7 @@ two versifications are converted through `org` (ADR-0120).
 
 **History** — A device-local list of the entities that open in a Tab and that the reader has had on screen: Bible chapters, Strong, dictionary and Nave entries, commentaries, timeline events, Studies, Notes, Reading plans and meditations. It keeps one entry per entity (per chapter whatever its version) and a separate bound per kind; deleted Studies and Notes drop out of it. It is independent from Tab persistence and from the Expo Router back stack, and is cleared when the current account session ends. The home shows its latest entries.
 
-**Reading journal** — The dated record of what the reader did with the Word, by civil day: chapters read (detected from coverage and time on the page, or 80 % heard), meditations completed, plan days completed. It grows only, is synced per year for an account, and is the ground of « Mon parcours »: Ma Bible, the Série and its lamp are computed from it, never stored (ADR-0128). Distinct from **History**, which lists what was on screen.
+**Reading journal** — The dated record of what the reader did with the Word, by civil day: chapters read (detected from coverage and time on the page, or 80 % heard), meditations completed, plan days completed. It grows only, is synced per year for an account, and is the ground of « Mon parcours »: Ma Bible, the Série and its lamp are computed from it, never stored (ADR-0128). It also holds the chapters the reader marks as read outside the application (« J'ai lu ailleurs »), the only part that can be taken back (ADR-0132). Distinct from **History**, which lists what was on screen.
 
 **Guest session** — A period without an authenticated account in which locally created study data belongs to the device user.
 

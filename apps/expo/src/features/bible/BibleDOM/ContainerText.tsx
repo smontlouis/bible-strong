@@ -47,15 +47,20 @@ export const resolveHighlightInfo = (
 }
 
 // Generate styles based on highlight type
-const getHighlightStyles = (hex: string, type: HighlightType, theme: string) => {
+/**
+ * `faded` (« Texte seul »): the highlights stay, at 30% of their strength, and the text keeps the
+ * page's own colour over them, so that it comes first.
+ */
+const getHighlightStyles = (hex: string, type: HighlightType, theme: string, faded = false) => {
+  const strength = faded ? 0.3 : 1
   switch (type) {
     case 'background': {
       const textColor = getContrastTextColor(hex, isDarkTheme(theme))
 
       return {
-        background: convertHex(hex, HIGHLIGHT_BACKGROUND_OPACITY),
+        background: convertHex(hex, HIGHLIGHT_BACKGROUND_OPACITY * strength),
         borderRadius: '4px',
-        color: textColor,
+        color: faded ? undefined : textColor,
       }
     }
     case 'textColor':
@@ -67,7 +72,7 @@ const getHighlightStyles = (hex: string, type: HighlightType, theme: string) => 
     case 'underline':
       // Partial background at bottom - like a real highlighter marker
       return {
-        background: `linear-gradient(to top, ${convertHex(hex, 60)} 12%, transparent 12%)`,
+        background: `linear-gradient(to top, ${convertHex(hex, 60 * strength)} 12%, transparent 12%)`,
         borderRadius: '0px',
         color: undefined,
       }
@@ -94,7 +99,7 @@ export const ContainerText = styled('span')<
   isSelected,
   highlightedColor,
   isVerseToScroll,
-  settings: { theme, colors, fontFamily, customHighlightColors, defaultColorTypes },
+  settings: { theme, colors, fontFamily, customHighlightColors, defaultColorTypes, readingPage },
 }) => {
   let highlightStyles = {
     background: 'transparent',
@@ -110,7 +115,7 @@ export const ContainerText = styled('span')<
       defaultColorTypes || {}
     )
     if (hex !== 'transparent') {
-      highlightStyles = getHighlightStyles(hex, type, theme)
+      highlightStyles = getHighlightStyles(hex, type, theme, Boolean(readingPage?.zen))
     }
   }
   // A selected verse takes the background of selected words, laid over its highlight. Being an

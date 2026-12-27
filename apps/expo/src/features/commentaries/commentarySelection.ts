@@ -1,7 +1,7 @@
 import { COMMENTARY_CATALOG_BY_ID } from '@bible-strong/resource-catalog/commentaries'
 
 import type { ResourceLanguage } from '~helpers/databaseTypes'
-import { getLanguage } from '~i18n'
+import { getAppResourceLanguage } from '~i18n'
 
 export const MAX_SELECTED_COMMENTARIES = 10
 export const LEGACY_COMMENTARY_SELECTION_STORAGE_KEY = 'commentarySelection.v1'
@@ -37,7 +37,7 @@ export const parseCommentaryProjectionId = (
 }
 
 export const getDefaultCommentarySelection = (
-  language: ResourceLanguage = getLanguage()
+  language: ResourceLanguage = getAppResourceLanguage()
 ): CommentarySelectionState => [...DEFAULT_COMMENTARY_SELECTIONS[language]]
 
 export const normalizeCommentarySelection = (value: unknown): CommentarySelectionState => {
@@ -61,7 +61,7 @@ export const migrateCommentarySelectionState = (value: unknown): CommentarySelec
   // v1 stored one independent list per language. Preserve the list matching the
   // current interface language when collapsing it into the single mixed list.
   const legacy = value && typeof value === 'object' ? (value as Record<string, unknown>) : null
-  const language = getLanguage()
+  const language = getAppResourceLanguage()
   const legacySelection = legacy?.[language]
   if (!Array.isArray(legacySelection)) return getDefaultCommentarySelection(language)
   return normalizeCommentarySelection(

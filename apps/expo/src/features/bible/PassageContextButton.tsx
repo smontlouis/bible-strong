@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
+import { useTopBarArea } from '~helpers/useTopBarArea'
 import { useTranslation } from 'react-i18next'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Box, { AnimatedBox, TouchableBox } from '~common/ui/Box'
 import { useAtomValue } from 'jotai/react'
 import { isFullScreenBibleAtom } from '~state/app'
@@ -25,7 +25,7 @@ const PassageSubheader = ({
   isFormSheet?: boolean
   children: ReactNode
 }) => {
-  const insets = useSafeAreaInsets()
+  const topBar = useTopBarArea()
   const isFullScreen = useAtomValue(isFullScreenBibleAtom)
   const collapsed = !isFormSheet && isFullScreen
   return (
@@ -35,7 +35,7 @@ const PassageSubheader = ({
       accessibilityElementsHidden={collapsed}
       importantForAccessibility={collapsed ? 'no-hide-descendants' : 'auto'}
       style={{
-        top: isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT + insets.top,
+        top: isFormSheet ? BIBLE_FORM_SHEET_HEADER_HEIGHT : HEADER_HEIGHT + topBar.top,
         height: PASSAGE_CONTEXT_HEADER_HEIGHT,
         zIndex: 1,
         opacity: collapsed ? 0 : 1,

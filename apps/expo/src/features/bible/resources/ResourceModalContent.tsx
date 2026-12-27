@@ -39,7 +39,7 @@ import { ReferenceCard } from '../ReferenceCard'
 import CompareCard from './CompareCard'
 import ResourcesModalFooter from './ResourcesModalFooter'
 import { StrongBibleSourceButton, StrongBibleSourceSheet } from './StrongBibleSourceSelector'
-import { getLanguage } from '~i18n'
+import { getAppResourceLanguage } from '~i18n'
 import type { ResourceLanguage } from '~helpers/databaseTypes'
 import Header from '~common/Header'
 type ResourceVerse = {
@@ -330,7 +330,7 @@ const ResourcesModal = ({
               isSelectionMode={isSelectionMode}
               selectedVersion={effectiveSelectedVersion}
               preferredStrongVersionId={strongBibleSourceVersionId}
-              preferredInterlinearLocale={bible.data.interlinearLocale ?? getLanguage()}
+              preferredInterlinearLocale={bible.data.interlinearLocale ?? getAppResourceLanguage()}
               onStrongBibleProvenanceChange={setResolvedStrongProvenance}
               onOpenStrongBibleSourceSheet={() => strongBibleSourceSheetRef.current?.present()}
               selectedVerses={selectedVerses}

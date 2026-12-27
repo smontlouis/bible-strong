@@ -12,7 +12,7 @@
 
 **Follow-up question** — A question the reader may ask next, suggested after a finished answer. Sent only to clients that declare the follow-up capability; the client offers it to the reader and sends nothing on its own.
 
-**Application language** — The interface language used as the assistant's default response language, independent of the Bible edition being studied.
+**Application language** — The interface language used as the assistant's default response language, independent of the Bible edition being studied: one of fr, en, es, pt, de, it, nl (2026-12-20). The resources the assistant reads stay French (for fr) or English (for every other).
 
 **Default reading Bible** — The configured edition for new Bible readings and text searches without an explicit edition.
 

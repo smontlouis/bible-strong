@@ -4,7 +4,7 @@ import { useTheme } from '~themes/ThemeProvider'
 import { Image } from 'expo-image'
 import Box, { HStack } from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import { hp } from '~helpers/utils'
+import { useViewportPercent } from '~helpers/utils'
 type Props = {
   isOnline: boolean
   onExamplePress: (value: string) => void
@@ -19,6 +19,7 @@ const ExampleChip = ({ label, onPress }: { label: string; onPress: () => void })
 )
 
 const SearchEmptyState = ({ isOnline, onExamplePress }: Props) => {
+  const { hp } = useViewportPercent()
   const { t } = useTranslation()
   const theme = useTheme()
   const examples = [

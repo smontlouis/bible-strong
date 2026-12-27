@@ -31,6 +31,23 @@ export const VERSIFICATION_ID_LIST = [
   'clementine-vulgate',
   'theotex-septuagint',
   'bible-strong-catholic-extended-esther-daniel',
+  'bs-ncl',
+  'bs-dra',
+  'bs-rv1909',
+  'bs-gnv',
+  'bs-tkw1906',
+  'bs-elbbk',
+  'bs-dio1885',
+  'bs-opw',
+  'bs-opv',
+  'bs-nbg51',
+  'bs-ojb',
+  'bs-nbvpt',
+  'bs-ulb',
+  'bs-nbves',
+  'bs-pdpt',
+  'bs-t4t',
+  'bs-v1602p',
 ] as const
 
 export type VersificationId = (typeof VERSIFICATION_ID_LIST)[number]

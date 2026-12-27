@@ -11,12 +11,15 @@ Below that threshold, both native and Web use the existing mobile bottom bar,
 tab grid, preview carousel and Home/Settings drawers. There is no horizontal Web
 tab strip. Tablet split-screen windows may use the compact layout.
 
-The wide layout owns cached study surfaces and keeps the sidebar visible around
-Expo Router pages. Home and Settings are ordinary routes, not persisted tabs.
-Selecting a content tab returns to the root route. Only a focused, empty wide root
+The wide layout keeps the sidebar visible around Expo Router pages. On Web it also
+owns the cached study surfaces, beside the stack, for the route panel below. On
+native they show inside the root route, as in the compact layout (2026-12-27): the
+pages and sheets of the stack open over them, with nothing to hide or lift. Home and Settings are ordinary routes, not persisted tabs.
+Selecting a content tab returns to the root route: native dismisses to it,
+Web pushes it onto the browser history. Only a focused, empty wide root
 route redirects to Home; opening a direct URL must not be overridden at startup.
 The compact root route owns its study surfaces and drawers. Crossing the breakpoint
-remounts those surfaces, while tab identities and study data remain in shared state.
+remounts those surfaces on Web and moves them on native, while tab identities and study data remain in shared state.
 The router itself stays mounted across resizing.
 
 Platform adapters still own platform behavior: browser URLs and history remain

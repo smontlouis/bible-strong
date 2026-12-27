@@ -213,7 +213,10 @@ export default function StudyAssistantScreen() {
             </Box>
           </ModalRouteFrame>
           <SourceExcerptSheet source={sheet.source} onClose={() => sheet.showSource(null)} />
-          <AssistantFeedbackSheet place="conversation" />
+          <AssistantFeedbackSheet
+            place="conversation"
+            onAskStrobi={() => sheet.setHistoryOpen(false)}
+          />
         </ComposerInsetContext.Provider>
       </AssistantSheetContext.Provider>
     </AssistantRuntimeProvider>

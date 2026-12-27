@@ -1210,6 +1210,61 @@ describe('strongLexiconAccess', () => {
     expect(entitiesDatabase.getAllAsync.mock.calls[0][1]).toEqual(['fr'])
   })
 
+  it('lists every entity with its localized name, family and chapter count', async () => {
+    const entitiesDatabase = {
+      getAllAsync: jest.fn().mockResolvedValueOnce([
+        {
+          uniqueName: 'Peter@Matt.4.18',
+          displayName: 'Peter',
+          localizedDisplayName: 'Pierre',
+          category: 'person',
+          type: 'Male',
+          brief: 'Apostle',
+          localizedBrief: 'Apôtre',
+          chapterCount: 120,
+        },
+        {
+          uniqueName: 'Moriah_Mount@Gen.22.2-2Ch',
+          displayName: 'Moriah_Mount',
+          localizedDisplayName: null,
+          category: 'place',
+          type: 'Mountain',
+          brief: 'Mountain',
+          localizedBrief: null,
+          chapterCount: 2,
+        },
+      ]),
+    }
+    mockGetStrongLexiconModuleAvailability.mockResolvedValue({
+      status: 'available',
+      moduleId: 'entities',
+      schemaVersion: 1,
+    })
+    mockWithOptionalStrongLexiconDatabase.mockImplementation(async (_moduleId, operation) =>
+      operation(entitiesDatabase as unknown as SQLiteDatabase)
+    )
+
+    await expect(localStrongLexiconAccess.listEntities('fr')).resolves.toEqual([
+      {
+        uniqueName: 'Peter@Matt.4.18',
+        name: 'Pierre',
+        category: 'person',
+        type: 'Male',
+        brief: 'Apôtre',
+        chapterCount: 120,
+      },
+      {
+        uniqueName: 'Moriah_Mount@Gen.22.2-2Ch',
+        name: 'Moriah Mount',
+        category: 'place',
+        type: 'Mountain',
+        brief: 'Mountain',
+        chapterCount: 2,
+      },
+    ])
+    expect(entitiesDatabase.getAllAsync.mock.calls[0][1]).toEqual(['fr'])
+  })
+
   it('does not query chapter entities when the module or book is unavailable', async () => {
     await expect(localStrongLexiconAccess.loadChapterEntities(1, 1, 'fr')).resolves.toEqual([])
     await expect(localStrongLexiconAccess.loadChapterEntities(67, 1, 'fr')).resolves.toEqual([])
@@ -1262,6 +1317,7 @@ const createHybridStub = (
   loadEntity: jest.fn(async () => undefined),
   loadChapterEntities: jest.fn(async () => []),
   loadPlaces: jest.fn(async () => []),
+  listEntities: jest.fn(async () => []),
   listEntries: jest.fn(async () => ({ entries: [{ gloss: label }] as never })),
   search: jest.fn(async () => [{ gloss: label }] as never),
   browseByGlossPrefix: jest.fn(async () => [{ gloss: label }] as never),

@@ -43,9 +43,14 @@ type BibleAudioMiniPlayerProps = {
   variant: 'bar' | 'card'
   /** Classes of the card's frame, such as its margins. */
   className?: string
+  /** Shows the Bible audio only: the page has a button of its own for the background music. */
+  hideMusic?: boolean
 }
 
-const MiniPlayerContent = ({ variant, className }: BibleAudioMiniPlayerProps) => {
+const MiniPlayerContent = ({
+  variant,
+  className,
+}: Omit<BibleAudioMiniPlayerProps, 'hideMusic'>) => {
   const { t } = useTranslation()
   const { passage, status } = useAtomValue(bibleAudioStateAtom)
   const musicState = useAtomValue(backgroundMusicStateAtom)
@@ -157,10 +162,10 @@ const MiniPlayerContent = ({ variant, className }: BibleAudioMiniPlayerProps) =>
  * The player while it is small: what plays, play and pause, and a way out. Opens the large one.
  * It fades in and out as it comes and goes, while the tab bar folds and unfolds around it.
  */
-const BibleAudioMiniPlayer = (props: BibleAudioMiniPlayerProps) => {
+const BibleAudioMiniPlayer = ({ hideMusic = false, ...props }: BibleAudioMiniPlayerProps) => {
   const passage = useAtomValue(bibleAudioPassageAtom)
   const musicState = useAtomValue(backgroundMusicStateAtom)
-  const mode = passage ? 'passage' : musicState !== 'off' ? 'music' : null
+  const mode = passage ? 'passage' : musicState !== 'off' && !hideMusic ? 'music' : null
   if (!mode) return null
   return (
     <AnimatedBox

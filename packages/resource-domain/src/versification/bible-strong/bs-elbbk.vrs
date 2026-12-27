@@ -1,0 +1,11 @@
+# Versification "Bible Strong ELBBK": an overlay on org, for the Elberfelder Übersetzung (bibelkommentare.de).
+#
+# Written from eBible's `deuelbbk` by aligning its verses, chapter by chapter where its numbering
+# differs from org, with those of the Elberfelder 1905 (a Bible of the same language whose numbering is
+# known), then scripts/api-bible-overlay.ts. A verse the text splits in two maps both halves to
+# the same verse; verses past a chapter's last verse go to that last verse.
+#
+NUM 25:18
+#
+NUM 26:1 = NUM 25:19
+NUM 26:1 = NUM 26:1

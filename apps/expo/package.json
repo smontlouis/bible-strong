@@ -1,6 +1,6 @@
 {
   "name": "@bible-strong/expo",
-  "version": "28.3.19",
+  "version": "28.5.4",
   "main": "index",
   "scripts": {
     "eas-build-pre-install": "corepack enable",
@@ -99,7 +99,7 @@
     "@internationalized/date": "^3.12.4",
     "@invertase/react-native-apple-authentication": "^2.3.0",
     "@legendapp/list": "^2.0.19",
-    "@lodev09/react-native-true-sheet": "patch:@lodev09/react-native-true-sheet@npm%3A3.11.18#~/.yarn/patches/@lodev09-react-native-true-sheet-npm-3.11.18-251c699709.patch",
+    "@lodev09/react-native-true-sheet": "4.2.1",
     "@lottiefiles/dotlottie-react": "^0.13.5",
     "@native-html/render": "^1.0.3",
     "@notifee/react-native": "^7.8.2",
@@ -124,9 +124,10 @@
     "@revenuecat/purchases-js": "1.73.1",
     "@sentry/react-native": "~8.28.0",
     "@shopify/flash-list": "2.3.2",
-    "@shopify/react-native-skia": "2.14.0",
+    "@shopify/react-native-skia": "patch:@shopify/react-native-skia@npm%3A2.14.0#~/.yarn/patches/@shopify-react-native-skia-npm-2.14.0-a7851b04a6.patch",
     "@tanstack/react-query": "^5.101.4",
     "@tauri-apps/api": "2.12.4",
+    "@tauri-apps/plugin-dialog": "^2",
     "@tauri-apps/plugin-opener": "^2",
     "@tauri-apps/plugin-process": "^2",
     "@tauri-apps/plugin-updater": "^2",
@@ -145,7 +146,7 @@
     "expo": "patch:expo@npm%3A58.0.14#~/.yarn/patches/expo-npm-58.0.14-6039ef82aa.patch",
     "expo-application": "~58.1.2",
     "expo-asset": "~58.0.16",
-    "expo-audio": "~58.0.9",
+    "expo-audio": "patch:expo-audio@npm%3A58.0.9#~/.yarn/patches/expo-audio-npm-58.0.9-5c313f7a3f.patch",
     "expo-build-properties": "~58.0.11",
     "expo-constants": "~58.0.12",
     "expo-dev-client": "~58.0.14",
@@ -154,10 +155,12 @@
     "expo-file-system": "~58.0.13",
     "expo-font": "~58.0.11",
     "expo-haptics": "~58.0.7",
+    "expo-hinge": "~58.0.2",
     "expo-image": "~58.0.18",
     "expo-keep-awake": "~58.0.3",
     "expo-linear-gradient": "~58.0.3",
     "expo-linking": "~58.0.13",
+    "expo-print": "~58.0.9",
     "expo-router": "~58.0.23",
     "expo-sharing": "~58.0.19",
     "expo-speech": "~58.0.3",
@@ -210,6 +213,7 @@
     "react-native-reanimated-dnd": "patch:react-native-reanimated-dnd@npm%3A2.0.0#~/.yarn/patches/react-native-reanimated-dnd-npm-2.0.0-b5a7ddfd0c.patch",
     "react-native-root-siblings": "5.0.1",
     "react-native-safe-area-context": "~5.10.1",
+    "react-native-screen-transitions": "patch:react-native-screen-transitions@npm%3A4.2.0#~/.yarn/patches/react-native-screen-transitions-npm-4.2.0-ff47ebbac4.patch",
     "react-native-screens": "patch:react-native-screens@npm%3A4.30.0#~/.yarn/patches/react-native-screens-npm-4.30.0-e2241f2fe4.patch",
     "react-native-section-list-get-item-layout": "^2.2.3",
     "react-native-streamdown": "0.3.0",
@@ -234,7 +238,7 @@
     "rn-fetch-blob": "patch:rn-fetch-blob@npm%3A0.12.0#~/.yarn/patches/rn-fetch-blob-npm-0.12.0-cf02e3c544.patch",
     "shaka-player": "^4.7.9",
     "slugify": "^1.4.0",
-    "sonner-native": "^0.22.2",
+    "sonner-native": "patch:sonner-native@npm%3A0.22.2#~/.yarn/patches/sonner-native-npm-0.22.2-bebe2f3eec.patch",
     "streamdown": "2.6.0",
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4.3.3",
@@ -293,7 +297,9 @@
     "moduleNameMapper": {
       "^@sentry/react-native$": "<rootDir>/test/jestSentryMock.js",
       "^expo/virtual/env$": "<rootDir>/test/jestExpoEnvMock.js",
+      "^expo-hinge$": "<rootDir>/test/jestExpoHingeMock.js",
       "/modules/bible-strong-archive$": "<rootDir>/test/jestBibleStrongArchiveMock.js",
+      "/modules/bible-strong-status-bar$": "<rootDir>/test/jestBibleStrongStatusBarMock.js",
       "(^\\.|/helpers)/analytics$": "<rootDir>/test/jestAnalyticsMock.js"
     },
     "transformIgnorePatterns": [
@@ -322,6 +328,13 @@
           "expo-modules-jsi",
           "redux-devtools-expo-dev-plugin",
           "rn-fetch-blob"
+        ]
+      }
+    },
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-audio"
         ]
       }
     }

@@ -1,0 +1,14 @@
+# Versification "Bible Strong ULB": an overlay on bs-eng, for the Unlocked Literal Bible.
+#
+# Written from eBible's `engULB`: a row the text gives several verses (`\v 12-14`) maps to all of
+# them, stored on its first number; the numbers that follow have no row. Where such a row ends
+# its chapter, the chapter ends there too. Verses the text leaves out keep their number.
+#
+#
+1CH 4:17 = 1CH 4:17-18
+1CH 8:17 = 1CH 8:17-18
+1CH 8:19 = 1CH 8:19-21
+1CH 8:22 = 1CH 8:22-25
+1CH 8:26 = 1CH 8:26-27
+PSA 68:12 = PSA 68:13-14
+DAN 4:28 = DAN 4:25-26

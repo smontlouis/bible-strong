@@ -61,6 +61,18 @@ describe('printing the active tab', () => {
     expect(document.querySelectorAll(`[${PRINT_ROOT}]`)).toHaveLength(1)
   })
 
+  it('skips a larger tab kept mounted behind the active one', () => {
+    const byId = workspace()
+    sized(byId('hidden-tab'), 900, 840)
+    byId('hidden-tab').style.opacity = '0'
+    expect(findPrintRoot(document)).toBe(byId('chapter'))
+    byId('hidden-tab').style.opacity = ''
+    byId('hidden-tab').innerHTML = '<div id="behind" style="overflow-y: auto"></div>'
+    byId('hidden-tab').style.visibility = 'hidden'
+    sized(byId('behind'), 900, 840)
+    expect(findPrintRoot(document)).toBe(byId('chapter'))
+  })
+
   it('prints a dark theme dark on white', () => {
     workspace('rgb(14, 21, 33)')
     markForPrint(document)

@@ -5,10 +5,12 @@ import * as Updates from 'expo-updates'
 
 import { closeBiblesDb } from '~helpers/biblesDb'
 import { flushStorage, storage } from '~helpers/storage'
-import { persistor } from '~redux/store'
+import { persistor, store } from '~redux/store'
+
+import { selectDevToolsEnabled } from './devToolsAccess'
 
 /**
- * DEV-ONLY: Completely resets the app to a pristine state.
+ * Tool of development (`devToolsAccess.ts`): completely resets the app to a pristine state.
  * - Signs out the user from Firebase
  * - Closes all SQLite connections
  * - Clears MMKV storage
@@ -18,8 +20,8 @@ import { persistor } from '~redux/store'
  * - Reloads the app
  */
 export const nukeApp = async (): Promise<void> => {
-  if (!__DEV__) {
-    console.warn('[Nuke] Refused to nuke: not in dev mode')
+  if (!selectDevToolsEnabled(store.getState())) {
+    console.warn('[Nuke] Refused to nuke: no access to the tools of development')
     return
   }
 

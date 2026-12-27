@@ -1,9 +1,7 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Dimensions } from 'react-native'
 
 import useDimensions, { MAX_WIDTH } from './useDimensions'
-
-const screen = Dimensions.get('screen')
 
 export interface Orientation {
   portrait: boolean
@@ -23,26 +21,24 @@ const isOrientationLandscape = ({ width, height }: ScreenDimensions): boolean =>
 const useDeviceOrientation = (): Orientation => {
   const dimensions = useDimensions()
 
-  const [orientation, setOrientation] = useState({
-    portrait: isOrientationPortrait(screen),
-    landscape: isOrientationLandscape(screen),
+  const [orientation, setOrientation] = useState(() => ({
+    portrait: isOrientationPortrait(dimensions.screen),
+    landscape: isOrientationLandscape(dimensions.screen),
     tablet:
       Math.round((dimensions.screen.width / dimensions.screen.height) * 100) / 100 === 1.33 &&
-      isOrientationLandscape(screen),
+      isOrientationLandscape(dimensions.screen),
     maxWidth: MAX_WIDTH,
-  })
-
-  const readScreenDimensions = useEffectEvent(() => dimensions.screen)
+  }))
 
   useEffect(() => {
-    // Read when the listener is set up, not when it fires
-    const subscribedScreen = readScreenDimensions()
+    // The screen itself can change: an iPhone Duo moves the app between its outer and inner
+    // displays as it folds and unfolds.
     const onChange = ({ screen }: { screen: ScreenDimensions }): void => {
       setOrientation({
         portrait: isOrientationPortrait(screen),
         landscape: isOrientationLandscape(screen),
         tablet:
-          Math.round((subscribedScreen.width / subscribedScreen.height) * 100) / 100 === 1.33 &&
+          Math.round((screen.width / screen.height) * 100) / 100 === 1.33 &&
           isOrientationLandscape(screen),
         maxWidth: MAX_WIDTH,
       })
@@ -53,7 +49,7 @@ const useDeviceOrientation = (): Orientation => {
     return () => {
       event.remove()
     }
-  }, [orientation.portrait, orientation.landscape])
+  }, [])
 
   return orientation
 }

@@ -7,6 +7,7 @@ import { useStore } from 'react-redux'
 import { getIncomingLinkAtLoad } from '~features/app-switcher/IncomingLinkGate'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { getWorkspacePageForPath } from '~features/app-switcher/workspaceRoutes'
+import { isKidsPath } from '~features/kids/kidsConfig'
 import AbelOnboarding from '~features/onboarding/AbelOnboarding'
 import {
   isOnboardingCompletedAtom,
@@ -94,14 +95,13 @@ export default function WorkspaceOnboarding() {
       </div>
     )
 
-  // The tour leaves the settings pages alone: the sign-in page, above all, right after the story.
-  const onSettingsPage = getWorkspacePageForPath(pathname) === 'settings'
+  // The tour leaves the settings pages alone (the sign-in page, above all, right after the story),
+  // and the children's stories, where it would lie on an open book.
+  const quiet = getWorkspacePageForPath(pathname) === 'settings' || isKidsPath(pathname)
 
   return (
     <AnimatePresence>
-      {view === 'tour' && wide && !onSettingsPage && (
-        <WorkspaceTourCard key="tour" onDone={endTour} />
-      )}
+      {view === 'tour' && wide && !quiet && <WorkspaceTourCard key="tour" onDone={endTour} />}
       {view === 'invite' && (
         <WorkspaceInviteCard
           key="invite"

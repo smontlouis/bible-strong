@@ -1,7 +1,7 @@
 import * as FileSystem from 'expo-file-system/legacy'
 import { to } from 'await-to-js'
 
-import i18n, { getLanguage } from '~i18n'
+import i18n, { getAppResourceLanguage } from '~i18n'
 import {
   ResourceLanguage,
   DatabaseId,
@@ -107,7 +107,7 @@ const sqliteDirPath = `${FileSystem.documentDirectory}SQLite`
 
 export const getIfDatabaseNeedsUpdate = async (dbId: IdDatabase) => {
   const { path } = databases()[dbId]
-  const lang = getLanguage()
+  const lang = getAppResourceLanguage()
   if (dbId === 'MHY' && lang !== 'fr') return false
 
   const [errF, file] = await to(FileSystem.getInfoAsync(path))
@@ -165,7 +165,7 @@ export const getIfDatabaseNeedsDownloadForLang = async (
 // Database configuration with language-aware paths
 export const databases = (lang?: ResourceLanguage) => {
   // Default to current UI language if not specified
-  const effectiveLang = lang || getLanguage()
+  const effectiveLang = lang || getAppResourceLanguage()
 
   return {
     DICTIONNAIRE: {

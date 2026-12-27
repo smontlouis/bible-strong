@@ -17,6 +17,7 @@ import type {
   StrongLexiconRelation,
   StrongLexiconResource,
   StrongLexiconSearchResult,
+  StrongLexiconListedEntity,
   StrongLexiconPlace,
 } from '@bible-strong/resource-domain/strong-lexicon'
 import * as Schema from 'effect/Schema'
@@ -37,6 +38,7 @@ import {
   decodeStrongLexiconPageCursor,
   encodeStrongLexiconPageCursor,
   StrongLexiconChapterEntitiesResponseDto,
+  StrongLexiconEntitiesResponseDto,
   StrongLexiconEntryDto,
   StrongLexiconEntryCardsDto,
   StrongLexiconEntityResponseDto,
@@ -558,6 +560,17 @@ const TIPNR_BOOK_CODES = [
 
 export const getTipnrBookCode = (book: number): string | undefined => TIPNR_BOOK_CODES[book - 1]
 
+type ListedEntityRow = {
+  uniqueName: string
+  displayName: string
+  localizedDisplayName: string | null
+  category: string
+  type: string
+  brief: string
+  localizedBrief: string | null
+  chapterCount: number
+}
+
 type PlaceRow = {
   uniqueName: string
   displayName: string
@@ -899,6 +912,8 @@ export type StrongLexiconAccess = {
   ) => Promise<StrongLexiconChapterEntity[]>
   /** Every place the entity publication locates, for the map of the places of the Bible. */
   loadPlaces: (language: ResourceLanguage) => Promise<StrongLexiconPlace[]>
+  /** Every entity of the publication in a few fields, as the atlas lists them. */
+  listEntities: (language: ResourceLanguage) => Promise<StrongLexiconListedEntity[]>
   listEntries: (request: StrongLexiconListRequest) => Promise<StrongLexiconPage>
   search: (
     query: string,
@@ -1076,6 +1091,38 @@ export const createLocalStrongLexiconAccess = (
           })
         )
       }).then(places => places ?? [])
+    },
+
+    async listEntities(language) {
+      const availability = await getRegisteredStrongLexiconAvailability('entities')
+      if (!isStrongLexiconModuleReadable(availability)) return []
+      return withOptionalStrongLexiconDatabase('entities', async database => {
+        const rows = await database.getAllAsync<ListedEntityRow>(
+          `SELECT e.uniqueName, e.displayName, tr.displayName AS localizedDisplayName,
+                e.category, e.type, e.brief, tr.brief AS localizedBrief,
+                COALESCE(refs.chapterCount, 0) AS chapterCount
+           FROM Entities e
+           LEFT JOIN EntityTranslations tr ON tr.entityId=e.id AND tr.language=?
+           LEFT JOIN (
+             SELECT entityId, COUNT(DISTINCT book || '.' || chapter) AS chapterCount
+               FROM EntityRefs GROUP BY entityId
+           ) refs ON refs.entityId=e.id
+          ORDER BY e.id`,
+          [language]
+        )
+        return rows.map(
+          (row): StrongLexiconListedEntity => ({
+            uniqueName: row.uniqueName,
+            name: formatStrongEntityDisplayName(
+              chooseLocalized(language, row.localizedDisplayName, row.displayName)
+            ),
+            category: normalizeStrongEntityCategory(row.category, row.type),
+            type: row.type,
+            brief: chooseLocalized(language, row.localizedBrief, row.brief),
+            chapterCount: row.chapterCount,
+          })
+        )
+      }).then(entities => entities ?? [])
     },
 
     async loadEntry(identity, language, options) {
@@ -1494,6 +1541,13 @@ export const createHttpStrongLexiconAccess = ({
       )
       return [...response.places]
     },
+    async listEntities(language) {
+      const response = await get(
+        `/v1/strong-lexicon/entities?${languageQuery(language)}`,
+        StrongLexiconEntitiesResponseDto
+      )
+      return [...response.entities]
+    },
     listEntries({ signal, language, lexicalLanguage, search, prefix, limit = 100, cursor }) {
       const query = new URLSearchParams({ language, limit: String(limit) })
       if (lexicalLanguage) query.set('lexicalLanguage', lexicalLanguage)
@@ -1717,6 +1771,12 @@ export const createHybridStrongLexiconAccess = ({
         'entities',
         () => offline.loadPlaces(language),
         () => online.loadPlaces(language)
+      ),
+    listEntities: language =>
+      select(
+        'entities',
+        () => offline.listEntities(language),
+        () => online.listEntities(language)
       ),
     listEntries: request =>
       searchFirstOnline(

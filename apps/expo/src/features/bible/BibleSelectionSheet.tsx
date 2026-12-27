@@ -1,4 +1,5 @@
 import { useRef, type RefObject } from 'react'
+import { Platform } from 'react-native'
 import Animated, { FadeIn } from 'react-native-reanimated'
 import type { SheetRef } from '~common/sheet'
 import type { AnnotationToolbarProps } from './AnnotationControls'
@@ -18,8 +19,11 @@ export type BibleSelectionSheetProps = {
   annotation: Omit<AnnotationToolbarProps, 'ref'>
 }
 
-// The content that comes in fades over the one it replaces, while the sheet takes its height
-const CONTENT_ENTERING = FadeIn.duration(200)
+// The content that comes in fades over the one it replaces, while the sheet takes its height.
+// Not on Android: Reanimated 4.7.0 hides an entering view, then loses its opacity when the first
+// frames are dropped before the view is mounted, which left readers with an empty sheet (Reanimated
+// PR 10811, in 4.7.2). This content is only mounted as the sheet opens, so it is exposed to it.
+const CONTENT_ENTERING = Platform.OS === 'android' ? undefined : FadeIn.duration(200)
 
 /**
  * What the reader selected in the Bible and what can be done with it: one sheet whose content

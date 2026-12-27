@@ -2,9 +2,8 @@ import { Image } from 'expo-image'
 import { useTranslation } from 'react-i18next'
 import Link from '~common/Link'
 import Box from '~common/ui/Box'
-import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
-import useLanguage from '~helpers/useLanguage'
+import { useAppResourceLanguage } from '~helpers/useLanguage'
 import { experienceKeys, type StrobiExperienceId } from './experiences'
 import { EXPERIENCE_PAINTINGS, PAINTING_POSITION } from './experiencePaintings'
 import { launchStrobiExperience } from './launchExperience'
@@ -27,7 +26,7 @@ export function ExperienceCard({
   width?: number
 }) {
   const { t } = useTranslation()
-  const language = useLanguage()
+  const language = useAppResourceLanguage()
   const title = t(experienceKeys(id).title)
   return (
     <Link
@@ -50,34 +49,6 @@ export function ExperienceCard({
           {title}
         </Text>
       </Box>
-    </Link>
-  )
-}
-
-/** The tile that ends the home's row: the way to every experience. */
-export function SeeAllExperiencesTile({
-  artHeight,
-  width,
-  onPress,
-}: {
-  artHeight: number
-  width: number
-  onPress: () => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <Link
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={t('strobiExperiences.seeAll')}
-      accessibilityHint={t('strobiExperiences.seeAllHint')}
-      className="rounded-[16px] bg-surface items-center justify-center gap-[10px]"
-      style={{ width, height: artHeight + TITLE_HEIGHT }}
-    >
-      <Box className="w-[44px] h-[44px] rounded-full bg-light-grey items-center justify-center">
-        <FeatherIcon name="chevron-right" size={22} color="primary" />
-      </Box>
-      <Text className="text-link text-[15px] font-bold">{t('strobiExperiences.seeAll')}</Text>
     </Link>
   )
 }

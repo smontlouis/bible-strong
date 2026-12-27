@@ -205,7 +205,10 @@ the form of a thumb down (a sheet on native, a form in the answer's flow on the 
 `convertRatedMessage` gives each message the thumb this device remembers, so the buttons show it.
 Strobi's settings page and the conversation's menu take an opinion on the assistant as a whole, in
 a sheet as tall as what it holds (on the web the conversation's window closes first: one dialog
-at a time). Opinions are documents of
+at a time). Readers also write their questions there, where nobody answers: under the field, « Posez-la
+à Strobi » closes the sheet and puts what they wrote in the conversation's composer, unsent
+(`handedQuestion.ts`), after the draft already there if any. The line is left out while a card stands in the
+composer's place (address to verify, questions spent). Opinions are documents of
 `users/{uid}/assistantFeedback` (the answer's message id, so a new thumb replaces the old one): the
 account's own folder, which the rules already open to its owner and which deleting the account
 erases. Read them across accounts as the collection group `assistantFeedback`. An opinion on an
@@ -219,8 +222,9 @@ The app only shows what it is told. `useAssistantQuotaSync` reads the quota rout
 assistant opens, after a failed answer and when the day's questions come back; a question then
 declares the `quota` capability and its stream begins with the quota; a refusal carries it in its
 body. The line above the composer counts what is left for an account without Premium, the limit
-card names the daily number, and a verification card resends the link and opens the questions once
-the address is verified (`assistantAuthHeaders` refreshes a token issued before the verification).
+card names the daily number, and a verification card names the address the link went to, mentions
+the spam folder, resends the link (`useVerificationEmail`) and opens the questions once the address
+is verified (`assistantAuthHeaders` refreshes a token issued before the verification).
 The capability is declared only after the service has shown it counts questions, because an older
 Worker refuses it as unknown. Sending stays open at zero: the Worker checks Premium again before it
 refuses.
@@ -339,7 +343,7 @@ Reading widgets resolve public editorial content through `useReadingContent` wit
 
 ### Widget playground (development, web)
 
-Open `/ai-widgets` or choose **Catalogue des widgets IA** from `/playground`. The gallery is organized like a compact Storybook: eleven UI component entries own sixteen selectable states. `PassageWidget` groups Passages and Traductions, while `VerseAnalysisWidget` owns Mots du verset. `EntityWidget`, `SourceGroupWidget` and `ReadingWidget` also group their variants. Provider tool names such as `present_passages` and `compare_translations` appear only inside **Ce que le modèle reçoit**, never as component names in the catalog. The `widget` and `state` query parameters make every state directly addressable; legacy example/tool-group URLs still resolve to their UI component without unsafe navigation rewriting. The gallery mounts one actual `StudyWidget` at a time and uses the existing Resource access adapters. Commentary/dictionary examples resolve published content before constructing their source descriptors. No model request is sent and no assistant quota is consumed. The theme override is local to the gallery; reset clears the current widget state's temporary controls. Descriptions, example requests, interaction checklists and the public descriptor follow the selected state. The route redirects outside development and on native platforms.
+Open `/ai-widgets` or choose **Catalogue des widgets IA** from `/playground`. The gallery is organized like a compact Storybook: eleven UI component entries own sixteen selectable states. `PassageWidget` groups Passages and Traductions, while `VerseAnalysisWidget` owns Mots du verset. `EntityWidget`, `SourceGroupWidget` and `ReadingWidget` also group their variants. Provider tool names such as `present_passages` and `compare_translations` appear only inside **Ce que le modèle reçoit**, never as component names in the catalog. The `widget` and `state` query parameters make every state directly addressable; legacy example/tool-group URLs still resolve to their UI component without unsafe navigation rewriting. The gallery mounts one actual `StudyWidget` at a time and uses the existing Resource access adapters. Commentary/dictionary examples resolve published content before constructing their source descriptors. No model request is sent and no assistant quota is consumed. The theme override is local to the gallery; reset clears the current widget state's temporary controls. Descriptions, example requests, interaction checklists and the public descriptor follow the selected state. The route redirects without the dev tools (`src/helpers/devToolsAccess.ts`).
 
 Verified: all sixteen states render real resource content; search, copy, reset, wide/compact controls, scoped light/dark theme and 390px layout. Expo typecheck, targeted lint and web export pass. React Doctor only reports the already-known legacy StudyAssistantScreen/compiler diagnostics outside the playground.
 

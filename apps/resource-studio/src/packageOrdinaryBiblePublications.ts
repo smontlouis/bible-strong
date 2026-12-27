@@ -116,7 +116,7 @@ const ordinaryBibleCanon = (versionId: string) => {
       orderedBooks: CATHOLIC_BOOKS
     };
   }
-  if (versionId === "BCC1923") {
+  if (versionId === "BCC1923" || versionId === "NCL" || versionId === "DRA") {
     return {
       id: "catholic-73",
       orderedBooks: CATHOLIC_BOOKS
@@ -205,7 +205,7 @@ export async function buildOrdinaryBiblePublications(options: {
       "utf8"
     )
   ) as PublicationConfig;
-  if (config.bibles.length !== 50) {
+  if (config.bibles.length !== 88) {
     throw new Error("ordinary-bible-publications-config-invalid");
   }
   const requestedVersionIds = options.versionIds?.map((id) => id.toUpperCase());

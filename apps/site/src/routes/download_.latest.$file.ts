@@ -6,7 +6,7 @@ import {
 } from '@/features/download/desktopRelease'
 
 // `/download/latest/<file>` leads to the installer of the latest published desktop version:
-// `mac`, `windows`, `linux-appimage` or `linux-deb`. The pages link to it, never to a version,
+// `mac`, `windows`, `windows-arm64`, `linux-appimage` or `linux-deb`. The pages link to it, never to a version,
 // so they never need to change when one is published.
 export const Route = createFileRoute('/download_/latest/$file')({
   server: {

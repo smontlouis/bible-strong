@@ -106,8 +106,12 @@ import {
   setSettingsPress,
   setSettingsRedWordsDisplay,
   setSettingsCardCollection,
+  setReadingModeSettings,
   setSettingsBookIntroductions,
   setSettingsFooterAudio,
+  setFavoriteBibleVersions,
+  setExpandedBibleVersionSections,
+  setHiddenBibleVersionSections,
   setSettingsRelationsDisplay,
   setSettingsTagsDisplay,
   setSettingsTextDisplay,
@@ -492,6 +496,8 @@ export interface FireStoreUserData {
   plan: OngoingPlan[]
   /** The collectible cards collected (ADR-0090): card identity → when. */
   cards?: Record<string, number>
+  /** The children's stories read to their end: story id → when. */
+  kidsStories?: Record<string, number>
 }
 
 export interface ImportDataPayload {
@@ -500,6 +506,26 @@ export interface ImportDataPayload {
   tabGroups?: TabGroup[]
   plan?: OngoingPlan[]
   cards?: Record<string, number>
+}
+
+/** Margins around the text of reading mode's pages. */
+export type ReadingModeMargins = 'narrow' | 'normal' | 'wide'
+
+/**
+ * Reading mode's own page: its text reads apart from the reader's other settings (the theme stays
+ * shared). An absent field reads like the reader outside reading mode.
+ */
+export type ReadingModeSettings = {
+  fontFamily?: string
+  fontSizeScale?: number
+  lineHeight?: 'normal' | 'small' | 'large'
+  alignContent?: 'left' | 'justify'
+  /** No longer read: the pages take Books' margins (bookPages.ts). Kept for stored settings. */
+  margins?: ReadingModeMargins
+  /** Only the text: no Strong codes, notes, pictures, characters or cards. */
+  zen?: boolean
+  /** In zen, the verse numbers still show. */
+  zenVerseNumbers?: boolean
 }
 
 export interface UserState {
@@ -546,6 +572,12 @@ export interface UserState {
       dailyMeditationId?: string | null
       defaultBibleVersion?: string
       defaultStrongBibleVersionId?: StrongBibleVersionId
+      /** « Mes versions » of the version selector; absent until the reader picks one. */
+      favoriteBibleVersions?: string[]
+      /** Unfolded sections of the version selector; absent means the defaults. */
+      expandedBibleVersionSections?: string[]
+      /** Languages taken out of the version selector. */
+      hiddenBibleVersionSections?: string[]
       alignContent: 'left' | 'justify'
       lineHeight: 'normal' | 'small' | 'large'
       fontSizeScale: number
@@ -570,6 +602,8 @@ export interface UserState {
       /** Moving from one book to the next goes through its introduction (ADR-0121); absent means on. */
       bookIntroductions?: boolean
       redWordsDisplay: boolean
+      /** Reading mode's own page; absent fields read like the rest of the reader. */
+      readingMode?: ReadingModeSettings
       shareVerses: {
         hasVerseNumbers: boolean
         hasInlineVerses: boolean
@@ -660,9 +694,9 @@ const getInitialState = (): UserState => ({
       commentsDisplay: false,
       inlineCommentaries: [],
       commentarySelection:
-        getLanguage() === 'en'
-          ? ['barnes:en', 'acbc:en', 'mhcc:en']
-          : ['barnes:fr', 'acbc:fr', 'mhy-fr:fr'],
+        getLanguage() === 'fr'
+          ? ['barnes:fr', 'acbc:fr', 'mhy-fr:fr']
+          : ['barnes:en', 'acbc:en', 'mhcc:en'],
       contextualInformationDisplay: true,
       cardCollection: true,
       footerAudio: true,
@@ -1354,6 +1388,12 @@ const userSlice = createSlice({
     builder.addCase(setSettingsContextualInformationDisplay, (state, action) => {
       state.bible.settings.contextualInformationDisplay = action.payload
     })
+    builder.addCase(setReadingModeSettings, (state, action) => {
+      state.bible.settings.readingMode = {
+        ...state.bible.settings.readingMode,
+        ...action.payload,
+      }
+    })
     builder.addCase(setSettingsCardCollection, (state, action) => {
       state.bible.settings.cardCollection = action.payload
     })
@@ -1362,6 +1402,15 @@ const userSlice = createSlice({
     })
     builder.addCase(setSettingsFooterAudio, (state, action) => {
       state.bible.settings.footerAudio = action.payload
+    })
+    builder.addCase(setFavoriteBibleVersions, (state, action) => {
+      state.bible.settings.favoriteBibleVersions = action.payload
+    })
+    builder.addCase(setExpandedBibleVersionSections, (state, action) => {
+      state.bible.settings.expandedBibleVersionSections = action.payload
+    })
+    builder.addCase(setHiddenBibleVersionSections, (state, action) => {
+      state.bible.settings.hiddenBibleVersionSections = action.payload
     })
     builder.addCase(setSettingsRedWordsDisplay, (state, action) => {
       state.bible.settings.redWordsDisplay = action.payload

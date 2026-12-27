@@ -8,6 +8,7 @@ import { createAudioReadingTracker } from './audioReading'
 import { type ActivityKind, getChapterKey, getJournalDate } from './journalModel'
 import {
   addChapterVisit,
+  type ChapterMeasure,
   type ChapterVisit,
   READING_PROGRESS_STORAGE_KEY,
   type ReadingProgress,
@@ -39,18 +40,23 @@ export const recordJournalEntry = (
   kind: ActivityKind,
   details: { chapter?: string; completedPlanId?: string } = {}
 ) => {
+  // What it changes in the lamp is announced at the top of the screen (`journeyStepsMiddleware`).
   store.dispatch(recordActivity({ date: getJournalDate(new Date()), kind, ...details }))
 }
 
+/** The progress kept towards a chapter not read yet. */
+export const readChapterProgress = (book: number, chapter: number) =>
+  readProgress()[getChapterKey(book, chapter)]
+
 /** A visit of a chapter on the Bible page: added to its progress, journaled once read. */
-export const recordChapterVisit = (visit: ChapterVisit) => {
+export const recordChapterVisit = (visit: ChapterVisit): ChapterMeasure => {
   const key = getChapterKey(visit.book, visit.chapter)
   const now = Date.now()
   const { progress, measure } = addChapterVisit(readProgress(), key, visit, now)
   writeProgress(progress)
   if (measure.isRead) recordJournalEntry('read', { chapter: key })
   // A checkpoint of a visit that goes on is measured with the visit, unless it made the chapter read.
-  if (visit.checkpoint && !measure.isRead) return
+  if (visit.checkpoint && !measure.isRead) return measure
   // The measures that will fix the thresholds: no book, chapter, version or text (ADR-0123).
   void trackAnalyticsEvent('chapter_reading_measured', {
     words: measure.words,
@@ -60,6 +66,7 @@ export const recordChapterVisit = (visit: ChapterVisit) => {
     visits: measure.visits,
     read: measure.isRead,
   })
+  return measure
 }
 
 let watchingAudio = false

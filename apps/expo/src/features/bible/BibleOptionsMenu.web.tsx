@@ -22,18 +22,24 @@ import BibleParamsModal from './BibleParamsModal'
 import BibleFontList from './BibleFontList'
 import PassageExportSheet from './passageExport/PassageExportSheet'
 import type { VersionCode } from '~state/tabs'
+import { useSetAtom } from 'jotai/react'
+import { useReadingModeAvailable } from '~helpers/useBookPose'
+import { readingModeAtom } from '~state/readingMode'
 type Props = ComponentProps<typeof MenuView> & {
   bookNumber: number
   chapter: number
   version: string
   /** The inline commentaries apply to a chapter: a Book introduction does not offer them. */
   withInlineCommentaries?: boolean
+  /** The tab's reader offers reading mode, where the window lets it (not a sheet's). */
+  withReadingMode?: boolean
 }
 export default function BibleOptionsMenu({
   bookNumber,
   chapter,
   version,
   withInlineCommentaries = true,
+  withReadingMode = false,
   actions: suppliedActions,
   onPressAction,
   children,
@@ -43,6 +49,14 @@ export default function BibleOptionsMenu({
   const inlineAction = useInlineCommentaryMenuAction()
   const actions = [...suppliedActions]
   if (withInlineCommentaries) actions.splice(1, 0, inlineAction)
+  // The web has no route for reading mode: the workspace's reader fills the window (WorkspaceLayout).
+  const readingModeAvailable = useReadingModeAvailable()
+  const setReadingMode = useSetAtom(readingModeAtom)
+  if (withReadingMode && readingModeAvailable)
+    actions.splice(withInlineCommentaries ? 2 : 1, 0, {
+      id: 'reading-mode',
+      title: t('bible.readingMode.enter'),
+    })
   const [commentaryDetails, setCommentaryDetails] = useState<CommentaryProjection>()
   const bookmarkPanel = useBibleBookmarkScreens(bookNumber, chapter, version)
   const icons = {
@@ -54,6 +68,7 @@ export default function BibleOptionsMenu({
     export: 'share',
     'share-link': 'link',
     'open-tab': 'external-link',
+    'reading-mode': 'book-open',
   } as const
   return (
     <ContextualPanel
@@ -65,6 +80,7 @@ export default function BibleOptionsMenu({
             nav.open('bookmark')
           } else if (id === 'params' || id === 'export' || id === 'inline-commentaries')
             nav.open(id)
+          else if (id === 'reading-mode') setReadingMode(true)
           else onPressAction?.({ nativeEvent: { event: id } })
         },
       }}
@@ -102,7 +118,10 @@ export default function BibleOptionsMenu({
                         action.id === 'inline-commentaries'
                       )
                         nav.open(action.id)
-                      else {
+                      else if (action.id === 'reading-mode') {
+                        nav.close()
+                        setReadingMode(true)
+                      } else {
                         nav.close()
                         onPressAction?.({ nativeEvent: { event: action.id } } as Parameters<
                           NonNullable<Props['onPressAction']>

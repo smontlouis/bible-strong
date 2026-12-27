@@ -1,3 +1,4 @@
+import { useBookPose } from '~helpers/useBookPose'
 import { trackAnalyticsEvent } from '~helpers/analytics'
 import { markAccountEntryOrigin } from '~helpers/accountEntryOrigin'
 import type { DebugEntry, DebugSession } from './debug/trace'
@@ -6,6 +7,8 @@ import { createPortal } from 'react-dom'
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
 import { useSelector } from 'react-redux'
 import { useAtomValue, useSetAtom } from 'jotai'
+import { isKidsPath } from '~features/kids/kidsConfig'
+import { JOURNEY_ELSEWHERE_PATH } from '~features/journey/journeyRoutes'
 import { workspaceStoryOpenAtom } from '~features/onboarding/workspace/state'
 import { useTranslation } from 'react-i18next'
 import { usePathname, useRouter } from 'expo-router'
@@ -46,18 +49,20 @@ import { useStrobiBubbleDrag } from './useStrobiBubbleDrag.web'
 import { MenuView } from '~common/ui/MenuView'
 import { contextCaption } from './contextDisplay'
 import ContextMarkIcon from './ContextMarkIcon.web'
-import FireAuth from '~helpers/FireAuth'
 import {
   useAssistantQuota,
   useAssistantQuotaSync,
   useEmailVerificationWatch,
 } from './useAssistantQuota'
 import { useAssistantSession } from './useAssistantSession'
+import { useVerificationEmail } from './useVerificationEmail'
+import { useHandedQuestion, withHandedQuestion } from './handedQuestion'
 import { MAX_CONVERSATIONS } from './conversations'
 import { useReadingContext } from './useReadingContext.web'
 import './assistant-modal.css'
 import { OPEN_ASSISTANT_EVENT } from './returnToAssistant'
 import { LiveDictationAdapter } from './dictationAdapter'
+import { useDevToolsEnabled } from '~helpers/devToolsAccess'
 import { scriptedAnswersAtom, scriptedRequest } from './playground/scriptedAnswers'
 import { captureDictationAudio, dictationSupported } from './dictationAudio.web'
 import { convertRatedMessage, useAssistantFeedback } from './useAssistantFeedback'
@@ -248,6 +253,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
     router.push({ pathname: '/premium', params: { from: 'assistant', door: 'assistant_launcher' } })
   }
   const loginRef = useRef<HTMLButtonElement | null>(null)
+  const devTools = useDevToolsEnabled()
   const scripted = useAtomValue(scriptedAnswersAtom)
   const session = useAssistantSession({
     account,
@@ -255,7 +261,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
     liveContext,
     reduceMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     createRequest: ({ isCurrent }) => {
-      if (__DEV__ && scripted) return scriptedRequest(scripted)
+      if (devTools && scripted) return scriptedRequest(scripted)
       const debug = __DEV__ && debugOpen ? debugSession : null
       if (!debug) return undefined
       return (input, signal, emit) => {
@@ -349,6 +355,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
   }, [launch, ready, pathname])
   // Put away on this device, the bubble shows only while its window is open.
   const bubble = useStrobiBubble()
+  const readingMode = useBookPose()
   const bubbleHidden = bubble.hidden
   // In the wide workspace the reader can drag the bubble away from what it covers.
   const bubbleDrag = useStrobiBubbleDrag({ enabled: isWide && !(bubbleHidden && !open) })
@@ -383,7 +390,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
   // Nothing can be asked: the card that says why stands in the composer's place.
   const docked = spent || verification
   useEmailVerificationWatch(open && verification)
-  const [sendingVerification, setSendingVerification] = useState(false)
+  const verificationEmail = useVerificationEmail()
   // Opening a conversation shows its last question at the top, not the end of its last
   // answer (2026-11-08); reopening one already read here comes back where the reader left it
   // (2026-11-12). A question asked here rises on its own (`turnAnchor` below).
@@ -482,6 +489,11 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
     // Only the last answer is written again: see `regenerate`.
     ...(session.regenerate ? { onReload: async () => session.regenerate?.() } : {}),
   })
+  useHandedQuestion(open, question => {
+    const { composer } = runtime.thread
+    composer.setText(withHandedQuestion(composer.getState().text, question))
+    inputRef.current?.focus()
+  })
   const vars = {
     // The panel is portaled outside ScopedTheme: shared components drawn in it (`text-default`,
     // `border-b-separator`) need the app's palette here, or they take the root's.
@@ -527,12 +539,16 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
       >
         {ready &&
           // Strobi stays out of the Premium page, the onboarding's story, the full-screen player and
-          // the reading-plan wizard, whose next button sits in the bubble's corner.
-          // Put away, the bubble stays mounted to shrink away and grow back (its class).
+          // the reading-plan wizard and « J'ai lu ailleurs », whose button sits in the bubble's
+          // corner, and reading mode, which shows the pages alone. Put away, the bubble stays
+          // mounted to shrink away and grow back (its class).
           (open ||
-            (pathname !== '/premium' &&
+            (!readingMode &&
+              pathname !== '/premium' &&
               pathname !== '/daily-story' &&
               pathname !== '/plan-create' &&
+              pathname !== JOURNEY_ELSEWHERE_PATH &&
+              !isKidsPath(pathname) &&
               !storyOpen &&
               !audioScreenOpen)) &&
           createPortal(
@@ -908,17 +924,23 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
                           ? t('assistant.verifyCard.detail', { count: quota.limit })
                           : t('assistant.verifyEmail')}
                       </p>
+                      {!!verificationEmail.address && (
+                        <p className="bs-assistant-verify-address">
+                          {t('assistant.verifyCard.sentTo')}{' '}
+                          <strong>{verificationEmail.address}</strong>
+                        </p>
+                      )}
+                      <p>{t('assistant.verifyCard.spam')}</p>
                       <button
                         type="button"
-                        disabled={sendingVerification}
-                        onClick={() => {
-                          setSendingVerification(true)
-                          void FireAuth.sendEmailVerification().finally(() =>
-                            setSendingVerification(false)
-                          )
-                        }}
+                        disabled={verificationEmail.state !== 'idle'}
+                        onClick={() => void verificationEmail.resend()}
                       >
-                        {t('assistant.verifyCard.resend')}
+                        {t(
+                          verificationEmail.state === 'sent'
+                            ? 'assistant.verifyCard.sent'
+                            : 'assistant.verifyCard.resend'
+                        )}
                       </button>
                     </div>
                   ) : spent ? (
@@ -1186,7 +1208,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
         </Modal.Content>
       </Modal.Root>
       {/* An opinion on Strobi as a whole, asked from the conversation's menu. */}
-      <AssistantFeedbackSheet place="conversation" />
+      <AssistantFeedbackSheet place="conversation" onAskStrobi={() => changeOpen(true)} />
     </AssistantRuntimeProvider>
   )
 }

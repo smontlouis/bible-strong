@@ -1,0 +1,22 @@
+diff --git a/android/src/main/java/com/reactnative/skia/ViewScreenshotService.java b/android/src/main/java/com/reactnative/skia/ViewScreenshotService.java
+index f82ceac6b8002b57ddaa2dff893c27e5c8f136db..aef14873ac81925b9d6251ba9458fe1a06c8804e 100644
+--- a/android/src/main/java/com/reactnative/skia/ViewScreenshotService.java
++++ b/android/src/main/java/com/reactnative/skia/ViewScreenshotService.java
+@@ -14,6 +14,7 @@ import android.view.SurfaceView;
+ import android.view.TextureView;
+ import android.view.View;
+ import android.view.ViewGroup;
++import android.webkit.WebView;
+ import android.widget.HorizontalScrollView;
+ import android.widget.ScrollView;
+ import androidx.annotation.NonNull;
+@@ -98,7 +99,8 @@ public class ViewScreenshotService {
+             canvas.clipRect(clipLeft, clipTop, clipRight, clipBottom);
+         }
+ 
+-        if (view instanceof ViewGroup && !isSvgView(view)) {
++        // A WebView is a ViewGroup, but it draws its page itself rather than through children.
++        if (view instanceof ViewGroup && !isSvgView(view) && !(view instanceof WebView)) {
+             ViewGroup group = (ViewGroup) view;
+             drawBackgroundIfPresent(canvas, view, combinedOpacity);
+             drawChildren(canvas, group, paint, combinedOpacity);

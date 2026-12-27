@@ -114,6 +114,41 @@ const runSqlite = (databasePath: string, sql: string) =>
   });
 
 /**
+ * The transmission of each book (its oldest copy, its reception by the early
+ * Church), written apart from the documents in
+ * `../transmission/book-transmissions.<language>.jsonl`, next to the
+ * documents' folder: one line per book, `{ book, language, transmission }`.
+ * Without the file, the documents are published without it.
+ */
+const readBookTransmissions = async (
+  dataDir: string,
+  language: BookIntroductionLanguage
+): Promise<Map<number, unknown> | undefined> => {
+  const file = path.join(
+    dataDir,
+    "..",
+    "transmission",
+    `book-transmissions.${language}.jsonl`
+  );
+  if (!existsSync(file)) return undefined;
+  const transmissions = new Map<number, unknown>();
+  for (const line of (await readFile(file, "utf8")).split("\n")) {
+    if (!line.trim()) continue;
+    const entry = JSON.parse(line) as {
+      book: number;
+      language: string;
+      transmission: unknown;
+    };
+    if (entry.language !== language || transmissions.has(entry.book))
+      throw new Error(
+        `book-introductions-transmission-invalid:${language}:${entry.book}`
+      );
+    transmissions.set(entry.book, entry.transmission);
+  }
+  return transmissions;
+};
+
+/**
  * Reads the documents of one language (`book-introductions.<language>.jsonl`, one
  * BookIntroductionDocument per line) and refuses any that the domain refuses.
  */
@@ -129,8 +164,17 @@ export const readBookIntroductionDocuments = async (
   )
     .split("\n")
     .filter((line) => line.trim());
+  const transmissions = await readBookTransmissions(dataDir, language);
   return lines.map((line, index) => {
-    const document = decodeBookIntroductionDocument(JSON.parse(line));
+    const parsed = JSON.parse(line) as { book?: unknown };
+    const transmission = transmissions?.get(Number(parsed.book));
+    if (transmissions && !transmission)
+      throw new Error(
+        `book-introductions-transmission-missing:${language}:${String(parsed.book)}`
+      );
+    const document = decodeBookIntroductionDocument(
+      transmission ? { ...parsed, transmission } : parsed
+    );
     const problem = bookIntroductionProblem(document, document.book, language);
     if (problem)
       throw new Error(

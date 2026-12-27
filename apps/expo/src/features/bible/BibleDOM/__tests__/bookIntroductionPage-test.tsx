@@ -42,18 +42,33 @@ jest.mock('../domScroll', () => ({
 }))
 import { ReaderIntentProvider } from '../useReaderIntent'
 
-// The introductions the resource publishes, in French and in English (ADR-0121).
-const readDocuments = (language: 'fr' | 'en') =>
-  readFileSync(
-    path.join(
-      __dirname,
-      `../../../../../../resource-studio/workflows/book-introductions/documents/book-introductions.${language}.jsonl`
-    ),
-    'utf8'
-  )
+// The introductions the resource publishes, in French and in English (ADR-0121), with the
+// transmission of each book joined to them as the publication joins it.
+const workflow = path.join(
+  __dirname,
+  '../../../../../../resource-studio/workflows/book-introductions'
+)
+const readLines = (file: string) =>
+  readFileSync(path.join(workflow, file), 'utf8')
     .split('\n')
     .filter(Boolean)
-    .map(line => JSON.parse(line) as BookIntroductionDocument)
+    .map(line => JSON.parse(line))
+const readDocuments = (language: 'fr' | 'en') => {
+  const transmissions = new Map(
+    readLines(`transmission/book-transmissions.${language}.jsonl`).map(
+      (entry: { book: number; transmission: BookIntroductionDocument['transmission'] }) => [
+        entry.book,
+        entry.transmission,
+      ]
+    )
+  )
+  return readLines(`documents/book-introductions.${language}.jsonl`).map(
+    (document: BookIntroductionDocument) => ({
+      ...document,
+      transmission: transmissions.get(document.book),
+    })
+  )
+}
 const documents = readDocuments('fr')
 const englishDocuments = readDocuments('en')
 
@@ -75,7 +90,12 @@ const settings = {
 } as never
 
 const labels = new Proxy({} as BookIntroductionView['labels'], {
-  get: (_target, key) => (key === 'yearsLater' ? '{years} ans plus tard' : `label:${String(key)}`),
+  get: (_target, key) =>
+    key === 'yearsLater'
+      ? '{years} ans plus tard'
+      : key === 'transmissionStatus'
+        ? { received: 'reçu', disputed: 'discuté', absent: 'absent', read: 'à lire' }
+        : `label:${String(key)}`,
 })
 
 const viewOf = (document: BookIntroductionDocument, chapters: number): BookIntroductionView => ({
@@ -164,6 +184,17 @@ describe('the page of a Book introduction', () => {
     expect(page).toContain(john.outline[0]!.title)
     expect(page).toContain('label:timeline')
     expect(page).toContain(john.events[0]!.title)
+  })
+
+  it('tells how the book came down to us: its oldest copy and its early witnesses', () => {
+    const thirdJohn = documents.find(document => document.book === 64)!
+    render(viewOf(thirdJohn, 1))
+    const page = text()
+    expect(page).toContain('label:transmission')
+    expect(page).toContain('Codex Sinaiticus et Vaticanus')
+    expect(page).toContain('Eusèbe de Césarée')
+    expect(page).toContain('discuté')
+    expect(documents.every(document => document.transmission)).toBe(true)
   })
 
   it('opens a chapter of its outline in the reading sheet and leads on to the first chapter', async () => {

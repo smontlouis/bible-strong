@@ -51,6 +51,7 @@ const accountSyncedSettingKeys = [
   'commentsDisplay',
   'contextualInformationDisplay',
   'cardCollection',
+  'readingMode',
   'bookIntroductions',
   'shareVerses',
   'colors',

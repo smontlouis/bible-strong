@@ -1,4 +1,5 @@
 import { trackAnalyticsEvent } from '~helpers/analytics'
+import { useBookPose } from '~helpers/useBookPose'
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
 import { Platform, StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -22,7 +23,11 @@ import { assistantLaunchAtom, launchOutcome, type AssistantLaunch } from './assi
 import { experienceOf } from '~features/strobi-experiences/experienceContext'
 import { useExperienceAnswer } from '~features/strobi-experiences/useExperienceAnswer'
 import { useAssistantAccessible } from './assistantConfig'
+import { isKidsPath } from '~features/kids/kidsConfig'
+import { JOURNEY_ELSEWHERE_PATH } from '~features/journey/journeyRoutes'
 import { nextQuotaReset } from './assistantQuota'
+import { requestComposerFocus } from './composerFocus'
+import { useHandedQuestion, withHandedQuestion } from './handedQuestion'
 import AssistantLauncherButton from './AssistantLauncherButton'
 import {
   ASSISTANT_PATH,
@@ -32,6 +37,7 @@ import {
 } from './assistantSheetContext'
 import { connectAssistantDictation } from './client'
 import { LiveDictationAdapter } from './dictationAdapter'
+import { useDevToolsEnabled } from '~helpers/devToolsAccess'
 import { scriptedAnswersAtom, scriptedRequest } from './playground/scriptedAnswers'
 import { captureDictationAudio } from './dictationAudio'
 import { convertRatedMessage, useAssistantFeedback } from './useAssistantFeedback'
@@ -41,6 +47,7 @@ import { useAssistantSession } from './useAssistantSession'
 import { useReadingContext } from './useReadingContext'
 import { onboardingOnScreenAtom } from '~features/onboarding/atom'
 import { useStrobiBubble } from './strobiBubble'
+import { useStrobiCheer } from './strobiCheer'
 import { useStrobiTrial } from './useStrobiTrial'
 
 const PREMIUM_PATH = '/premium'
@@ -57,17 +64,22 @@ export default function AssistantLauncher() {
 
 /**
  * Where the bubble steps aside: the Premium page has its own Strobi, the daily meditation and the
- * large audio player cover the place it rests on, and on iOS its layer is above the onboarding's
- * full-screen modal.
+ * large audio player cover the place it rests on, « J'ai lu ailleurs » has its days and its button
+ * there, the children's stories are a world of their own, and on iOS its layer is above the onboarding's full-screen modal.
  */
 function useLauncherCovered() {
   const pathname = usePathname()
   const isAudioPlayerOpen = useAtomValue(bibleAudioPlayerOpenAtom)
   const onboardingOnScreen = useAtomValue(onboardingOnScreenAtom)
+  // Reading mode shows the pages alone.
+  const readingMode = useBookPose()
   return (
+    readingMode ||
     onboardingOnScreen ||
     pathname === PREMIUM_PATH ||
     pathname === DAILY_STORY_PATH ||
+    pathname === JOURNEY_ELSEWHERE_PATH ||
+    isKidsPath(pathname) ||
     isAudioPlayerOpen
   )
 }
@@ -140,6 +152,8 @@ function AccountAssistant({ account }: { account: string }) {
   // Strobi falls asleep when its button is left alone, and wakes up when it is touched.
   const [avatarSleeping, setAvatarSleeping] = useState(false)
   const [avatarDragged, setAvatarDragged] = useState(false)
+  // A step of « Mon parcours » announced: the bubble hops and Strobi celebrates.
+  const strobiCheer = useStrobiCheer()
   const [dictationState, setDictationState] = useState<DictationState>('idle')
   const [dictation] = useState(
     () =>
@@ -163,6 +177,7 @@ function AccountAssistant({ account }: { account: string }) {
   useEffect(() => {
     if (!open || historyOpen) dictation.cancel()
   }, [open, historyOpen, dictation])
+  const devTools = useDevToolsEnabled()
   const scripted = useAtomValue(scriptedAnswersAtom)
   const reduceMotion = useReducedMotion()
   const session = useAssistantSession({
@@ -170,7 +185,7 @@ function AccountAssistant({ account }: { account: string }) {
     signedIn: true,
     liveContext,
     reduceMotion,
-    createRequest: () => (__DEV__ && scripted ? scriptedRequest(scripted) : undefined),
+    createRequest: () => (devTools && scripted ? scriptedRequest(scripted) : undefined),
     onAction: action => {
       const tab = createTabForAssistantAction(action)
       if (!tab) {
@@ -247,13 +262,20 @@ function AccountAssistant({ account }: { account: string }) {
     // Only the last answer is written again: see `regenerate`.
     ...(session.regenerate ? { onReload: async () => session.regenerate?.() } : {}),
   })
+  useHandedQuestion(open, question => {
+    const { composer } = runtime.thread
+    composer.setText(withHandedQuestion(composer.getState().text, question))
+    requestComposerFocus()
+  })
   const avatarAnimation: StrobiAnimation = busy
     ? 'thinking'
     : avatarDragged
       ? 'excited'
-      : avatarSleeping || resting
-        ? 'sleeping'
-        : 'idle'
+      : strobiCheer.cheering
+        ? 'celebrate'
+        : avatarSleeping || resting
+          ? 'sleeping'
+          : 'idle'
   const sheet: AssistantSheet = {
     session,
     liveContext,
@@ -283,6 +305,7 @@ function AccountAssistant({ account }: { account: string }) {
       <AssistantLauncherButton
         animation={avatarAnimation}
         accessibilityLabel={t('assistant.modal.open')}
+        cheer={strobiCheer.cheer}
         hidden={open || covered}
         onPress={() => {
           if (open) return

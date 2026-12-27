@@ -9,7 +9,8 @@ import Checkbox from '~common/ui/Checkbox'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import type { SearchItemFilters, SearchItemType } from '~state/searchFilters'
-import { searchItemFilterConfig, searchItemFilterOrder } from './shared/SearchItemFilterBar'
+import { searchItemFilterOrder } from './shared/SearchItemFilterBar'
+import { searchItemFilterConfig } from './shared/searchItemFilterConfig'
 import SearchTypeIcon from './shared/SearchTypeIcon'
 export type SearchSourceFiltersProps = {
   itemFilters: SearchItemFilters

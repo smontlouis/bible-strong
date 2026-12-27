@@ -1,7 +1,7 @@
 /* eslint-disable import/first */
 
 jest.mock('~helpers/atomWithAsyncStorage', () => jest.fn(() => ({})))
-jest.mock('~i18n', () => ({ getLanguage: () => 'fr' }))
+jest.mock('~i18n', () => ({ getLanguage: () => 'fr', getAppResourceLanguage: () => 'fr' }))
 
 import {
   DEFAULT_COMMENTARY_SELECTIONS,

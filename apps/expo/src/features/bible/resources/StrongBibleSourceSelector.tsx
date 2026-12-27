@@ -34,7 +34,7 @@ import type { StrongBibleSidecarAvailability } from '~helpers/strongBibleSidecar
 import { useDownloadItemStatus, useDownloadQueue } from '~helpers/useDownloadQueue'
 import { getDownloadItemProgress, type DownloadItemState } from '~state/downloadQueue'
 import type { BibleTab } from '~state/tabs'
-import { getLanguage } from '~i18n'
+import { getAppResourceLanguage } from '~i18n'
 import { createOfflineCopyId } from '~helpers/offlineCopyId'
 import { useResourceAccess } from '~features/resources/resourceAccess'
 import useConnection from '~helpers/useConnection'
@@ -408,7 +408,7 @@ export const StrongBibleSourceSheet = ({
   const [pendingSelectionVersionId, setPendingSelectionVersionId] = useState<StrongBibleVersionId>()
   const strongBibleSourceVersionId = bible.data.strongBibleSourceVersionId
   const isBhgBible = bible.data.selectedVersion === 'BHG'
-  const preferredInterlinearLocale = bible.data.interlinearLocale ?? getLanguage()
+  const preferredInterlinearLocale = bible.data.interlinearLocale ?? getAppResourceLanguage()
   const isEnglishBible = versions[bible.data.selectedVersion]?.language === 'en'
   const sourceGroups = isEnglishBible ? ENGLISH_FIRST_SOURCE_GROUPS : FRENCH_FIRST_SOURCE_GROUPS
   const [expandedLanguages, setExpandedLanguages] = useState<

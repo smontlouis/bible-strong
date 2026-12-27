@@ -13,6 +13,7 @@ import {
 // Import action creators from user.ts
 import {
   importData,
+  receiveLiveUpdates,
   setDailyMeditation,
   onUserLogout,
   resetCompareVersion,
@@ -75,8 +76,12 @@ import {
   setSettingsPress,
   setSettingsRedWordsDisplay,
   setSettingsCardCollection,
+  setReadingModeSettings,
   setSettingsBookIntroductions,
   setSettingsFooterAudio,
+  setFavoriteBibleVersions,
+  setExpandedBibleVersionSections,
+  setHiddenBibleVersionSections,
   setSettingsRelationsDisplay,
   setSettingsTagsDisplay,
   setSettingsTextDisplay,
@@ -127,8 +132,20 @@ import {
   setPlanReminder,
 } from './modules/plan'
 import { collectCard, parseCollectedCards, resetCards } from './modules/cards'
-import { recordActivity } from './modules/activity'
-import { getActivityEntryWrite, getJournalYear } from '~features/reading-journal/journalModel'
+import { getMissingKidsStories, readKidsStory } from './modules/kids'
+import {
+  clearActivityJournal,
+  recordActivity,
+  recordElsewhere,
+  recordFirstDate,
+} from './modules/activity'
+import {
+  getActivityEntryWrite,
+  getElsewhereWrites,
+  getFirstDateWrite,
+  getJournalDate,
+  getJournalYear,
+} from '~features/reading-journal/journalModel'
 import { canonicalizeImportedDataForFirestore } from './firestoreImportDataCanonicalization'
 import { buildCompareSettingsWrite } from './compareSelectionSync'
 import { createStudySyncIntent } from './studySyncIntent'
@@ -552,8 +569,12 @@ const isSettingsAction = isAnyOf(
   setDefaultStrongBibleVersion,
   setSettingsRedWordsDisplay,
   setSettingsCardCollection,
+  setReadingModeSettings,
   setSettingsBookIntroductions,
-  setSettingsFooterAudio
+  setSettingsFooterAudio,
+  setFavoriteBibleVersions,
+  setExpandedBibleVersionSections,
+  setHiddenBibleVersionSections
 )
 
 const isCustomColorAction = isAnyOf(addCustomColor, updateCustomColor, deleteCustomColor)
@@ -717,6 +738,26 @@ const firestoreMiddleware: Middleware = store => next => async action => {
     return result
   }
 
+  // ========== CHILDREN'S STORIES SYNC ==========
+  // A story read, or those the account does not know when its document comes (read before signing
+  // in). Merged into the `kidsStories` map: two installs keep each other's.
+  const readStories = readKidsStory.match(action)
+    ? getMissingKidsStories(state.kids.read, oldState.kids.read)
+    : receiveLiveUpdates.match(action) && action.payload.remoteUserData.id === userId
+      ? getMissingKidsStories(state.kids.read, action.payload.remoteUserData.kidsStories)
+      : undefined
+  if (readStories) {
+    const data = { kidsStories: readStories }
+    const intent: FirestoreSyncIntent = {
+      kind: 'document-set',
+      path: ['users', userId],
+      data,
+      merge: true,
+    }
+    await syncIntents('kids_sync', [intent], () => setDoc(userDocRef, data, { merge: true }))
+    return result
+  }
+
   // ========== READING JOURNAL SYNC (ADR-0128) ==========
   // The flags a new entry adds, merged into the document of its year: two devices, or a write
   // replayed by the queue, never take anything away.
@@ -728,6 +769,65 @@ const firestoreMiddleware: Middleware = store => next => async action => {
     const intent: FirestoreSyncIntent = { kind: 'document-set', path, data, merge: true }
     await syncIntents('activity_sync', [intent], () =>
       setDoc(doc(firebaseDb, path.join('/')), data, { merge: true })
+    )
+    return result
+  }
+
+  // A first date (« Approfondir », a level reached) goes to the same document, as a merge too.
+  if (recordFirstDate.match(action)) {
+    const { field, key, date } = action.payload
+    const yearId = action.payload.year ?? getJournalYear(date)
+    const data = getFirstDateWrite(oldState.activity.journal[yearId], field, key, date)
+    if (!data || state.activity.journal === oldState.activity.journal) return result
+    const path = ['users', userId, 'activity', yearId]
+    const intent: FirestoreSyncIntent = { kind: 'document-set', path, data, merge: true }
+    await syncIntents('activity_sync', [intent], () =>
+      setDoc(doc(firebaseDb, path.join('/')), data, { merge: true })
+    )
+    return result
+  }
+
+  // Chapters read outside the app: each mark goes to the document of its year, as a merge.
+  if (recordElsewhere.match(action)) {
+    const { changes, at } = action.payload
+    const writes = Object.entries(getElsewhereWrites(oldState.activity.journal, changes, at)).map(
+      ([yearId, data]) => ({ path: ['users', userId, 'activity', yearId], data })
+    )
+    if (!writes.length) return result
+    const intents: FirestoreSyncIntent[] = writes.map(({ path, data }) => ({
+      kind: 'document-set',
+      path,
+      data,
+      merge: true,
+    }))
+    await syncIntents('activity_sync', intents, () =>
+      Promise.all(
+        writes.map(({ path, data }) =>
+          setDoc(doc(firebaseDb, path.join('/')), data, { merge: true })
+        )
+      )
+    )
+    return result
+  }
+
+  // Emptying the journal replaces the document of every year the device knew, and of this year,
+  // by the time it was emptied: the reader's other devices then drop their copy instead of
+  // writing it back.
+  if (clearActivityJournal.match(action)) {
+    const years = new Set([
+      ...Object.keys(oldState.activity.journal),
+      getJournalYear(getJournalDate(new Date())),
+    ])
+    const data = { clearedAt: new Date().toISOString() }
+    const paths = [...years].map(yearId => ['users', userId, 'activity', yearId])
+    const intents: FirestoreSyncIntent[] = paths.map(path => ({
+      kind: 'document-set',
+      path,
+      data,
+      merge: false,
+    }))
+    await syncIntents('activity_clear', intents, () =>
+      Promise.all(paths.map(path => setDoc(doc(firebaseDb, path.join('/')), data)))
     )
     return result
   }
@@ -753,7 +853,19 @@ const firestoreMiddleware: Middleware = store => next => async action => {
           inlineCommentaries: state.user.bible.settings.inlineCommentaries ?? [],
           inlineCommentariesEnabled: state.user.bible.settings.inlineCommentariesEnabled,
         }
-      : diffState?.user?.bible?.settings
+      : setFavoriteBibleVersions.match(action)
+        ? { favoriteBibleVersions: state.user.bible.settings.favoriteBibleVersions ?? [] }
+        : setExpandedBibleVersionSections.match(action)
+          ? {
+              expandedBibleVersionSections:
+                state.user.bible.settings.expandedBibleVersionSections ?? [],
+            }
+          : setHiddenBibleVersionSections.match(action)
+            ? {
+                hiddenBibleVersionSections:
+                  state.user.bible.settings.hiddenBibleVersionSections ?? [],
+              }
+            : diffState?.user?.bible?.settings
     // Empty compare maps are intentional clears, not missing values to strip.
     // Null is an intentional return to the standalone verse, not an empty value to discard.
     const cleanedSettings = setDailyMeditation.match(action)

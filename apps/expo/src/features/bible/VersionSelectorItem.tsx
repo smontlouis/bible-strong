@@ -3,7 +3,7 @@ import { twMerge } from '~common/ui/classNames'
 import { colorWithOpacity, resolveThemeColor } from '~themes/colorValues'
 import { useTheme as useStylingTheme } from '~themes/ThemeProvider'
 import React, { useEffectEvent } from 'react'
-import { Linking, Platform, TouchableOpacity } from 'react-native'
+import { Platform, TouchableOpacity } from 'react-native'
 import { useQuery } from '@tanstack/react-query'
 import { getDefaultStore } from 'jotai/vanilla'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +14,8 @@ import { ListSeparator } from '~common/ui/ListSection'
 import Progress from '~common/ui/Progress'
 import { HStack } from '~common/ui/Stack'
 import Text from '~common/ui/Text'
-import { Version } from '~helpers/bibleVersions'
+import { getVersionCreditLine } from '~helpers/bibleVersionRights'
+import type { Version } from '~helpers/bibleVersions'
 import { bibleDataRefreshSignalAtom } from '~state/app'
 import { downloadManager } from '~helpers/downloadManager'
 import { useDownloadItemStatus } from '~helpers/useDownloadQueue'
@@ -30,8 +31,7 @@ import {
   isStrongCapableBibleVersion,
 } from '~helpers/strongBiblePublications'
 import type { StrongBibleSidecarAvailability } from '~helpers/strongBibleSidecar'
-import StrongMark from './StrongMark'
-import VersionAudioMark from '~features/bible-audio/ui/VersionAudioMark'
+import VersionTags, { useVersionTags } from './VersionTags'
 import { isInterlinearCapableBibleVersion } from '~helpers/interlinearBiblePublications'
 import InterlinearShortcut from './InterlinearShortcut'
 import { getDownloadItemProgress } from '~state/downloadQueue'
@@ -45,7 +45,7 @@ import {
 import useConnection from '~helpers/useConnection'
 import { useResourceAccess } from '~features/resources/resourceAccess'
 import { localQueryOptions } from '~helpers/queryOptions'
-const ROW_PADDING_LEFT = 20
+const ROW_PADDING_LEFT = 14
 const CHECKBOX_SLOT = 48
 // A web button cannot hold another one: on the desktop app the interlinear shortcut sits under
 // the row instead of inside it.
@@ -134,12 +134,7 @@ const VersionIdentity = ({
   color,
   showPublicationDetails = false,
   showCapabilities = false,
-  copyrightColor,
-  copyrightOpacity,
-  copyrightStyle,
-  onCopyrightPress,
   showStrongCapability,
-  highlightStrong,
   strongAttribution,
   showInterlinearCapability,
   interlinearAttribution,
@@ -149,13 +144,7 @@ const VersionIdentity = ({
   color: string
   showPublicationDetails?: boolean
   showCapabilities?: boolean
-  copyrightColor?: string
-  copyrightOpacity?: number
-  copyrightStyle?: { textDecorationLine: 'underline' }
-  onCopyrightPress?: () => void
   showStrongCapability?: boolean
-  /** The S follows the selected row's colour; it says nothing of an Offline copy. */
-  highlightStrong?: boolean
   strongAttribution?: string
   showInterlinearCapability?: boolean
   interlinearAttribution?: string
@@ -164,33 +153,30 @@ const VersionIdentity = ({
 }) => {
   const { t } = useTranslation()
   const stylingTheme = useStylingTheme()
+  const tags = useVersionTags(version, {
+    strong: showStrongCapability,
+    interlinear: showInterlinearCapability,
+  })
   return (
     // Visible overflow: the interlinear button's shadow goes past the column
     <Box className="overflow-visible border-continuous flex-[1]">
-      <Text
-        className="text-[12px] opacity-[0.5] font-bold"
-        style={{ color: resolveThemeColor(stylingTheme, color) || stylingTheme.colors.default }}
-      >
-        {version.id}
-      </Text>
-      <HStack className="items-center">
+      <HStack className="items-center flex-wrap gap-x-[5px] gap-y-[3px] mb-[2px]">
         <Text
-          className="text-[16px]"
+          className="text-[12px] opacity-[0.5] font-bold mr-[1px]"
           style={{ color: resolveThemeColor(stylingTheme, color) || stylingTheme.colors.default }}
         >
-          {version.displayName || version.name}
+          {version.id}
         </Text>
-        {showCapabilities && (
-          <Box className="overflow-hidden border-continuous ml-[4px]">
-            <VersionAudioMark version={version.id} />
-          </Box>
-        )}
-        {showCapabilities && showStrongCapability && (
-          <Box className="overflow-hidden border-continuous ml-[5px]">
-            <StrongMark highlighted={highlightStrong} passive />
-          </Box>
-        )}
+        <VersionTags
+          tags={showCapabilities ? tags : tags.filter(({ key }) => key === 'testament')}
+        />
       </HStack>
+      <Text
+        className="text-[16px]"
+        style={{ color: resolveThemeColor(stylingTheme, color) || stylingTheme.colors.default }}
+      >
+        {version.displayName || version.name}
+      </Text>
       {showCapabilities && showInterlinearCapability && (
         <Text className="text-[13px] leading-[18px] text-tertiary mt-[2px]">
           {t('versionSelector.interlinearDescription')}
@@ -199,16 +185,12 @@ const VersionIdentity = ({
       {showPublicationDetails && (
         <Text
           className="text-[10px]"
-          onPress={onCopyrightPress}
-          style={[
-            {
-              color: resolveThemeColor(stylingTheme, copyrightColor) || stylingTheme.colors.default,
-              opacity: copyrightOpacity,
-            },
-            copyrightStyle,
-          ]}
+          style={{
+            color: resolveThemeColor(stylingTheme, color) || stylingTheme.colors.default,
+            opacity: 0.5,
+          }}
         >
-          {version.c}
+          {getVersionCreditLine(version, t)}
         </Text>
       )}
       {showPublicationDetails && strongAttribution && (
@@ -329,11 +311,11 @@ const VersionSelectorItem = ({
   const downloadProgress = activeQueueState ? getDownloadItemProgress(activeQueueState) : 0
   const showStrongCapability = (showStrongIndex || requiresStrong) && Boolean(strongVersionId)
   const showInterlinearCapability = showStrongIndex && isInterlinearCapableBibleVersion(version.id)
-  const openSourceUrl = () => {
-    if (version.sourceUrl) {
-      Linking.openURL(version.sourceUrl)
-    }
-  }
+
+  const tags = useVersionTags(version, {
+    strong: showStrongCapability,
+    interlinear: showInterlinearCapability,
+  })
 
   const openOfflineDetails = () => {
     if (!onOpenOfflineDetails) return
@@ -341,11 +323,6 @@ const VersionSelectorItem = ({
   }
 
   const versionColor = isSelected ? 'primary' : 'default'
-  const copyrightColor = version.sourceUrl ? 'primary' : versionColor
-  const copyrightOpacity = version.sourceUrl ? 0.75 : 0.5
-  const copyrightStyle = version.sourceUrl
-    ? { textDecorationLine: 'underline' as const }
-    : undefined
 
   const startDownload = async () => {
     if (!isConnected) return
@@ -460,7 +437,10 @@ const VersionSelectorItem = ({
             disabled={isUnavailableOffline}
             onPress={() => onChange?.(version.id)}
             accessibilityRole={showSelectionCheckbox ? 'checkbox' : 'button'}
-            accessibilityLabel={`${t('Sélectionner les versions')}: ${version.displayName || version.name}`}
+            accessibilityLabel={[
+              `${t('Sélectionner les versions')}: ${version.displayName || version.name}`,
+              ...tags.map(tag => tag.spokenLabel ?? tag.label),
+            ].join(', ')}
             accessibilityState={
               showSelectionCheckbox
                 ? { checked: Boolean(isSelected), disabled: isUnavailableOffline }
@@ -488,9 +468,7 @@ const VersionSelectorItem = ({
                 color={versionColor}
                 showPublicationDetails
                 showCapabilities
-                copyrightOpacity={copyrightOpacity}
                 showStrongCapability={showStrongCapability}
-                highlightStrong={isSelected}
                 showInterlinearCapability={showInterlinearCapability}
                 interlinearShortcut={SHORTCUT_IN_ROW ? interlinearShortcut : undefined}
               />
@@ -558,10 +536,6 @@ const VersionSelectorItem = ({
               color="default"
               showPublicationDetails
               showCapabilities
-              copyrightColor={copyrightColor}
-              copyrightOpacity={copyrightOpacity}
-              copyrightStyle={copyrightStyle}
-              onCopyrightPress={version.sourceUrl ? openSourceUrl : undefined}
               showStrongCapability={showStrongCapability}
               strongAttribution={
                 strongVersionId ? t(getStrongBibleAttributionKey(strongVersionId)) : undefined
@@ -659,10 +633,6 @@ const VersionSelectorItem = ({
           color={versionColor}
           showPublicationDetails
           showCapabilities
-          copyrightColor={copyrightColor}
-          copyrightOpacity={copyrightOpacity}
-          copyrightStyle={copyrightStyle}
-          onCopyrightPress={version.sourceUrl ? openSourceUrl : undefined}
           showStrongCapability={showStrongCapability}
           strongAttribution={
             strongVersionId ? t(getStrongBibleAttributionKey(strongVersionId)) : undefined

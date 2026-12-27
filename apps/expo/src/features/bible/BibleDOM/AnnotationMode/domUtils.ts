@@ -38,12 +38,27 @@ export function getCaretInfoFromPoint(clientX: number, clientY: number): CaretIn
     }
   }
 
-  if (!verseContainer) {
-    return null
-  }
-
   const documentWithCaretRange = document as Document & {
     caretRangeFromPoint?: (x: number, y: number) => Range | null
+  }
+
+  if (!verseContainer) {
+    // In reading mode's pages (CSS columns), WebKit leaves the verse out of elementsFromPoint, but
+    // its caret range still lands in it.
+    const range = documentWithCaretRange.caretRangeFromPoint?.(clientX, viewportY)
+    const rangeElement = range?.startContainer.parentElement ?? null
+    if (!range || !findVerseContainer(rangeElement) || isIgnoredVerseTouchTarget(rangeElement)) {
+      return null
+    }
+    // Off the text (a margin, a blank page), the caret falls on another line or another spread
+    const rangeRect = range.getBoundingClientRect()
+    if (Math.abs(rangeRect.top - viewportY) >= 50 || Math.abs(rangeRect.left - clientX) >= 50) {
+      return null
+    }
+    return {
+      charOffset: toGlobalCharOffset(range.startContainer, range.startOffset),
+      targetElement: rangeElement,
+    }
   }
 
   // Try caretRangeFromPoint but VALIDATE its result

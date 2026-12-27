@@ -99,7 +99,7 @@ jest.mock('../widget', () => {
   const ReactModule = jest.requireActual<typeof React>('react')
   return {
     itemHeight: 120,
-    itemWidth: 180,
+    useWidgetItemWidth: () => 180,
     WidgetContainer: ({ children }: React.PropsWithChildren) =>
       ReactModule.createElement('WidgetContainer', null, children),
     WidgetLoading: () => ReactModule.createElement('WidgetLoading'),
@@ -208,7 +208,11 @@ jest.mock('~state/resourcesLanguage', () => ({
   resourcesLanguageAtom: {},
 }))
 
-jest.mock('~helpers/useLanguage', () => ({ __esModule: true, default: () => 'fr' }))
+jest.mock('~helpers/useLanguage', () => ({
+  __esModule: true,
+  default: () => 'fr',
+  useAppResourceLanguage: () => 'fr',
+}))
 jest.mock('~helpers/useConnection', () => ({
   __esModule: true,
   default: () => mockIsConnected,

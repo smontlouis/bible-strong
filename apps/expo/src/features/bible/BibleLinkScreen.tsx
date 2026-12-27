@@ -9,12 +9,12 @@ import type { ComponentPropsWithRef as UIComponentProps } from 'react'
 import React, { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
-  Dimensions,
   Image,
   Linking,
   ScrollView,
   StyleSheet,
   TextInput,
+  useWindowDimensions,
 } from 'react-native'
 import {
   KeyboardAvoidingView,
@@ -266,7 +266,7 @@ const BibleLinkScreen = () => {
     ? getLinkIcon(currentLink)
     : { icon: 'link', color: theme.colors.grey, textIcon: undefined }
   const linkIconName = linkIcon.icon as React.ComponentProps<typeof FeatherIcon>['name']
-  const screenWidth = Dimensions.get('window').width
+  const { width: screenWidth } = useWindowDimensions()
   const playerWidth = Math.min(screenWidth - 40, 600)
   const playerHeight = (playerWidth * 9) / 16
 

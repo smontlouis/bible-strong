@@ -166,4 +166,54 @@ describe('Sentry event filter', () => {
       undefined
     )
   })
+
+  it('groups the failures of an OTA update by their code, whatever asset address they name', () => {
+    const filter = createSentryEventFilter({ random: () => 0 })
+    const otaFailure = (hash: string) =>
+      errorEvent({
+        area: 'startup',
+        event: 'automatic_update.failed',
+        errorCode: 'OTA_DOWNLOAD_TIMEOUT',
+        value: `Call to function 'ExpoUpdates.fetchUpdateAsync' has been rejected.\n→ Caused by: Failed to download asset from URL https://updates.bible-strong.app/assets/${hash} (index.android)`,
+      })
+
+    expect(filter(otaFailure('a1b2c3'), {})?.fingerprint).toEqual([
+      'expo-updates',
+      'automatic_update.failed',
+      'OTA_DOWNLOAD_TIMEOUT',
+    ])
+  })
+
+  it('groups the closures Android caused by their reason, whatever their description says', () => {
+    const filter = createSentryEventFilter({ random: () => 0 })
+    const exit = (description: string) =>
+      errorEvent({
+        area: 'startup',
+        event: 'android_exit.unreported',
+        errorCode: 'ANDROID_EXIT_LOW_MEMORY',
+        value: `ANDROID_EXIT_LOW_MEMORY: ${description}`,
+      })
+
+    expect(filter(exit('lmk adj 0'), {})?.fingerprint).toEqual([
+      'android-exit',
+      'ANDROID_EXIT_LOW_MEMORY',
+    ])
+  })
+
+  it('sends every closure Android caused, even two with the same reason', () => {
+    const filter = createSentryEventFilter({ random: () => 0 })
+    const exit = (exitedAt: string) => ({
+      ...errorEvent({
+        area: 'startup',
+        event: 'android_exit.unreported',
+        errorCode: 'ANDROID_EXIT_LOW_MEMORY',
+        value: 'ANDROID_EXIT_LOW_MEMORY: lmk',
+      }),
+      contexts: { android_exit: { exitedAt } },
+    })
+
+    expect(filter(exit('2026-12-27T05:00:00.000Z'), {})).not.toBeNull()
+    expect(filter(exit('2026-12-27T05:10:00.000Z'), {})).not.toBeNull()
+    expect(filter(exit('2026-12-27T05:10:00.000Z'), {})).toBeNull()
+  })
 })

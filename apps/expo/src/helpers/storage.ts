@@ -177,10 +177,10 @@ export const useMigrateToLanguageFolders = () => {
         try {
           // Import dynamically to avoid circular dependencies
           const { migrateToLanguageFolders } = await import('~helpers/databaseMigration')
-          const { getLanguage } = await import('~i18n')
+          const { getAppResourceLanguage } = await import('~i18n')
 
-          // Use current UI language as the target for migration
-          const currentLang = getLanguage()
+          // Use the resource language of the current UI language as the target for migration
+          const currentLang = getAppResourceLanguage()
           await migrateToLanguageFolders(currentLang)
 
           storage.set('hasMigratedToLanguageFolders', true)
@@ -218,8 +218,8 @@ interface LegacyStoragePreparationDependencies {
 
 const migrateLanguageFoldersForStartup = async (): Promise<void> => {
   const { migrateToLanguageFolders } = await import('~helpers/databaseMigration')
-  const { getLanguage } = await import('~i18n')
-  await migrateToLanguageFolders(getLanguage())
+  const { getAppResourceLanguage } = await import('~i18n')
+  await migrateToLanguageFolders(getAppResourceLanguage())
 }
 
 export const prepareLegacyStorageForLocalMigrations = async ({

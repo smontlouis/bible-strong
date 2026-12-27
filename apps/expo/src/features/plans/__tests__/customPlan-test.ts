@@ -19,6 +19,7 @@ import {
   presetOf,
   presetsFor,
   recipeDraft,
+  startOwnBooks,
 } from '../customPlan/customPlanDraft'
 import {
   generatePlan,
@@ -28,6 +29,7 @@ import {
   readingRuns,
   type GeneratorRecipe,
 } from '../customPlan/generator'
+import { CHRONOLOGICAL_PERIODS } from '../customPlan/chronology'
 import { getPlanDayDate, getScheduledPlanDay, isPlanReadingDay } from '../readingCalendar'
 
 const PROTESTANT = Array.from({ length: 66 }, (_, index) => index + 1)
@@ -54,6 +56,7 @@ const CATHOLIC = [
 
 const data = getGeneratorData()
 const recipe = (overrides: Partial<GeneratorRecipe> = {}): GeneratorRecipe => ({
+  generator: CUSTOM_PLAN_GENERATOR,
   books: PROTESTANT,
   order: 'canonical',
   split: 'length',
@@ -78,6 +81,76 @@ const versesOf = (books: number[]) =>
     0
   )
 
+/** The rank of a chapter in the chronological order of a generator version. */
+const rankIn = (generator: number) => {
+  const runs = readingRuns(PROTESTANT, 'chronological', data.words, generator)
+  return (book: number, chapter: number) =>
+    runs.findIndex(run => run.book === book && run.chapter === chapter)
+}
+
+describe('the chronological order', () => {
+  const rank = rankIn(CUSTOM_PLAN_GENERATOR)
+  const [KINGS, PSALMS, JEREMIAH, EZEKIEL, DANIEL] = [12, 19, 24, 26, 27]
+
+  it('names every chapter itself, with no leftover at the end', () => {
+    const named = CHRONOLOGICAL_PERIODS.flatMap(({ entries }) => entries).flatMap(entry => {
+      if (typeof entry === 'number') return data.words[entry].map((_, i) => `${entry}.${i + 1}`)
+      if (typeof entry === 'string') return []
+      const [book, first, last] = entry
+      return Array.from({ length: last - first + 1 }, (_, i) => `${book}.${first + i}`)
+    })
+    expect(new Set(named).size).toBe(named.length)
+    expect(named).toHaveLength(CATHOLIC.reduce((sum, book) => sum + data.words[book].length, 0))
+  })
+
+  it('reads Jeremiah by king, up to the fall of Jerusalem', () => {
+    // Jehoiakim: 25 and 36; Zedekiah: 27–29, then 39; the fall is told in 2 Kings 25.
+    const order = [6, 7, 25, 36, 24, 27, 29, 21, 34, 39].map(chapter => rank(JEREMIAH, chapter))
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(rank(JEREMIAH, 39)).toBeLessThan(rank(KINGS, 25))
+    expect(rank(KINGS, 25)).toBeLessThan(rank(JEREMIAH, 40))
+  })
+
+  it('reads the first exiles before the fall', () => {
+    expect(rank(DANIEL, 1)).toBeLessThan(rank(KINGS, 24))
+    expect(rank(EZEKIEL, 24)).toBeLessThan(rank(JEREMIAH, 39))
+    expect(rank(EZEKIEL, 33)).toBeGreaterThan(rank(KINGS, 25))
+    expect(rank(DANIEL, 7)).toBeLessThan(rank(DANIEL, 5))
+  })
+
+  it('never reads more than sixteen psalms in a row', () => {
+    const runs = readingRuns(PROTESTANT, 'chronological', data.words, CUSTOM_PLAN_GENERATOR)
+    let row = 0
+    const longest = runs.reduce((most, run) => {
+      row = run.book === PSALMS ? row + 1 : 0
+      return Math.max(most, row)
+    }, 0)
+    expect(longest).toBeLessThanOrEqual(16)
+    // Psalm 60 names the war of 2 Samuel 8.
+    expect(rank(PSALMS, 60) - rank(10, 8)).toBeLessThan(10)
+  })
+
+  it('keeps the order of the plans made before', () => {
+    const before = rankIn(1)
+    expect(before(JEREMIAH, 39)).toBeLessThan(before(EZEKIEL, 1))
+    expect(before(DANIEL, 1)).toBeGreaterThan(before(EZEKIEL, 48))
+    const old = generatePlan(recipe({ generator: 1, order: 'chronological' }), data)
+    expect(old.days[225].passages[0]).toMatchObject({ book: JEREMIAH })
+    // The days a plan of generator 1 gave when it was the current one.
+    expect(hashOf(old)).toBe(-759158743)
+  })
+})
+
+/** A short print of a plan's days, to tell when they change. */
+const hashOf = (plan: ReturnType<typeof generatePlan>) => {
+  const text = plan.days
+    .map(day => day.passages.map(p => `${p.book}.${p.chapter}:${p.from}-${p.to}`).join(','))
+    .join(';')
+  let hash = 0
+  for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) | 0
+  return hash
+}
+
 describe('custom plan generator', () => {
   it('holds every book of the Protestant and Catholic canons', () => {
     expect(CATHOLIC.every(book => data.words[book]?.length)).toBe(true)
@@ -85,14 +158,14 @@ describe('custom plan generator', () => {
     expect(data.words[19][118]).toHaveLength(176)
   })
 
-  it('places each chapter once in the chronological order', () => {
+  it.each([1, CUSTOM_PLAN_GENERATOR])('places each chapter once in order %i', generator => {
     for (const books of [PROTESTANT, CATHOLIC]) {
-      const runs = readingRuns(books, 'chronological', data.words)
+      const runs = readingRuns(books, 'chronological', data.words, generator)
       const keys = runs.map(run => `${run.book}.${run.chapter}`)
       expect(new Set(keys).size).toBe(keys.length)
       expect(keys.length).toBe(books.reduce((total, book) => total + data.words[book].length, 0))
     }
-    const runs = readingRuns(PROTESTANT, 'chronological', data.words)
+    const runs = readingRuns(PROTESTANT, 'chronological', data.words, generator)
     expect(runs[0]).toMatchObject({ book: 1, chapter: 1 })
     // Job comes after Genesis 11.
     expect(runs[11]).toMatchObject({ book: 18, chapter: 1 })
@@ -202,7 +275,6 @@ describe('custom plan content', () => {
 
   it('builds the same plan from the same recipe', () => {
     const stored: CustomPlanRecipe = {
-      generator: CUSTOM_PLAN_GENERATOR,
       title: 'Le Nouveau Testament en 90 jours',
       lang: 'fr',
       ...recipe({ books: PROTESTANT.slice(39), days: 90, dailyPsalm: true }),
@@ -333,6 +405,21 @@ describe('the Bible of a custom plan', () => {
     const deutero = presetBooks('deutero', CATHOLIC)
     expect(booksInVersion(deutero, CATHOLIC, PROTESTANT)).toEqual(presetBooks('all', PROTESTANT))
     expect(booksInVersion([43, 67, 44], CATHOLIC, PROTESTANT)).toEqual([43, 44])
+  })
+
+  it('starts the reader on no book when they leave a ready-made set for their own', () => {
+    expect(startOwnBooks(lsg)).toEqual({ books: [], ownBooks: true })
+    // Back on their own books, they find them, even the four that make « Les Évangiles ».
+    const own = { books: [40, 41, 42, 43], ownBooks: true }
+    expect(startOwnBooks(own)).toEqual(own)
+  })
+
+  it('never fills in books the reader did not pick when they change the Bible', () => {
+    expect(booksInVersion([43, 67, 44], CATHOLIC, PROTESTANT, true)).toEqual([43, 44])
+    expect(booksInVersion([67], CATHOLIC, PROTESTANT, true)).toEqual([])
+    expect(booksInVersion([], CATHOLIC, PROTESTANT, true)).toEqual([])
+    // Every book picked by hand is not « Toute la Bible »: the deuterocanon is not added.
+    expect(booksInVersion(PROTESTANT, PROTESTANT, CATHOLIC, true)).toHaveLength(66)
   })
 
   // Parole vivante holds the New Testament only.

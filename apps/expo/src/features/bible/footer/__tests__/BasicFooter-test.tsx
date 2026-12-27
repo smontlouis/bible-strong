@@ -1,6 +1,10 @@
 import React from 'react'
 import { act, create } from 'react-test-renderer'
 import BasicFooter from '../BasicFooter'
+jest.mock('~helpers/useBookPose', () => ({
+  useBookPose: () => false,
+  useReaderBookPose: () => false,
+}))
 jest.mock('~features/bible-audio/ui/MusicButton', () => ({
   __esModule: true,
   default: () => null,

@@ -72,10 +72,12 @@ jest.mock('~helpers/firebase', () => ({
 
 jest.mock('~i18n', () => ({
   getLanguage: jest.fn(() => 'fr'),
+  getAppResourceLanguage: jest.fn(() => 'fr'),
 }))
 
 jest.mock('~helpers/languageUtils', () => ({
   getDefaultBibleVersion: jest.fn(() => 'LSG'),
+  getResourceLanguageForAppLanguage: (lang: string) => (lang === 'fr' ? 'fr' : 'en'),
 }))
 
 // Mock theme imports

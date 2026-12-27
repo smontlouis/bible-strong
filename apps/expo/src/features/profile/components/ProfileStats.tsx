@@ -104,6 +104,21 @@ const SyncingNotice = () => {
   )
 }
 
+/** On the home, the sync says itself by a spinner alone, at the right of the section's title. */
+export const HomeSyncingSpinner = () => {
+  const { t } = useTranslation()
+  const theme = useTheme()
+  const isSyncing = useSelector((state: RootState) => Boolean(state.user.sync?.isLoading))
+  if (!isSyncing) return null
+  return (
+    <ActivityIndicator
+      size="small"
+      color={theme.colors.primary}
+      accessibilityLabel={t('profileStats.syncingData')}
+    />
+  )
+}
+
 const useStatColor = (content: PersonalContent) =>
   resolveUniverseColors(useTheme().colors, content).foreground
 
@@ -132,7 +147,6 @@ const ProfileStats = ({ home = false }: { home?: boolean }) => {
     const rows = [stats.slice(0, 3), stats.slice(3)]
     return (
       <VStack className="px-[20px] gap-[10px]">
-        {isSyncing && <SyncingNotice />}
         <Card>
           {rows.map((row, index) => (
             <Box key={row[0].content}>

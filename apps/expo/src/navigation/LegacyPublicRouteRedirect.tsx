@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Redirect, type Href, useLocalSearchParams } from 'expo-router'
 
-import { getLanguage } from '~i18n'
+import { getAppResourceLanguage } from '~i18n'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import { useResourcesLanguageValue } from '~state/resourcesLanguage'
 import { normalizePublicRoute } from './publicRouteNormalization'
@@ -19,7 +19,7 @@ export const LegacyPublicRouteRedirect = ({
   const normalized = normalizePublicRoute(
     { pathname, params },
     defaultBibleVersion,
-    getLanguage(),
+    getAppResourceLanguage(),
     timelineLanguage
   )
 

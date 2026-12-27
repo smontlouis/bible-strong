@@ -35,7 +35,9 @@ jest.mock('~helpers/databaseTypes', () => ({
   getSharedSqliteDirPath: () => '/documents/SQLite/shared',
 }))
 jest.mock('~helpers/databases', () => ({ databaseBiblesName: 'bibles.sqlite' }))
-jest.mock('~helpers/bibleVersions', () => ({ versions: {} }))
+jest.mock('~helpers/bibleVersions', () => ({
+  versions: { LSG: { language: 'fr' }, LXX: { language: 'grc' } },
+}))
 jest.mock('~helpers/agentObservability', () => ({
   appLogger: { warn: (...args: unknown[]) => mockWarn(...args) },
 }))
@@ -131,5 +133,39 @@ describe('Bible SQLite writes', () => {
 
     await expect(getInstalledVersions()).resolves.toEqual([])
     expect(mockOpenDatabaseAsync).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the search index of an older installation', () => {
+  it('normalizes only Hebrew and Greek verses not done yet, then rebuilds the index', async () => {
+    jest.resetModules()
+    jest.clearAllMocks()
+    mockDatabase.getFirstAsync.mockImplementation(async sql =>
+      sql.includes('FROM verses LIMIT 1') ? { 1: 1 } : null
+    )
+    mockDatabase.getAllAsync.mockImplementation(async (sql, params) =>
+      sql.includes('normalized_text') && (params as unknown[])[0] === 0
+        ? [
+            { id: 1, version: 'LXX', text: 'Ἐν ἀρχῇ', normalized_text: 'εν αρχη' },
+            { id: 2, version: 'LXX', text: 'ὁ λόγος', normalized_text: null },
+          ]
+        : []
+    )
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { openBiblesDb } = require('../biblesDb') as typeof import('../biblesDb')
+
+    await openBiblesDb()
+
+    const [clear, update] = mockDatabase.runAsync.mock.calls
+    expect(clear).toEqual([
+      expect.stringMatching(/SET normalized_text = ''\s+WHERE normalized_text <> ''/),
+      ['LXX'],
+    ])
+    expect(update).toEqual([expect.stringContaining('CASE id'), [2, 'ο λογοσ', 2]])
+    expect(mockDatabase.runAsync).toHaveBeenLastCalledWith(
+      expect.stringContaining('INSERT INTO database_meta'),
+      ['bible_search_schema_version', '5']
+    )
+    expect(sqlOf(mockTransaction.execAsync).join()).toContain("VALUES('rebuild')")
   })
 })

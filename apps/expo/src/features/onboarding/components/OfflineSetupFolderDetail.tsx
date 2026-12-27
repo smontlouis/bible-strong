@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Box, { AnimatedBox, HStack, VStack } from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import type { ResourceLanguage } from '~helpers/databaseTypes'
+import type { ActiveLanguage } from '~helpers/languageUtils'
 import type { OfflineResourceSizeManifest } from '~helpers/offlineResourceSizeManifest'
 import type {
   OfflineSetupOption,
@@ -21,7 +21,7 @@ import OfflineSetupResourceOption from './OfflineSetupResourceOption'
 type OfflineSetupFolderDetailProps = {
   contentVisible: boolean
   folderId: OfflineSetupFolderId
-  lang: ResourceLanguage
+  lang: ActiveLanguage
   lockedOptionIds: ReadonlySet<string>
   onToggleOption: (option: OfflineSetupOption) => void
   palette: OfflineSetupPalette

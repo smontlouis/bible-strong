@@ -162,7 +162,7 @@ jest.mock('~helpers/useLayoutSize', () => ({
 }))
 
 jest.mock('~helpers/utils', () => ({
-  wp: (value: number) => value,
+  useViewportPercent: () => ({ wp: (value: number) => value }),
 }))
 
 jest.mock('~helpers/strongBiblePublications', () => ({

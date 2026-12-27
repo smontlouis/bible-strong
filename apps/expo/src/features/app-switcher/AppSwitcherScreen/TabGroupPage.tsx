@@ -25,7 +25,7 @@ import StaticTabPreview from './StaticTabPreview'
 import TabPreview from './TabPreview'
 import useAppSwitcher from './useAppSwitcher'
 import { useAutoFontSize } from '~helpers/useAutoFontSize'
-import { wp } from '~helpers/utils'
+import { useViewportPercent } from '~helpers/utils'
 interface TabGroupPageProps {
   group: TabGroup
   index: number
@@ -46,6 +46,7 @@ const GroupHeader = ({
 }) => {
   const stylingTheme = useStylingTheme()
 
+  const { wp } = useViewportPercent()
   const insets = useSafeAreaInsets()
   const { SCREEN_MARGIN } = useTabConstants()
   const { colorScheme } = useCurrentThemeSelector()
@@ -156,7 +157,8 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
 
   const contentContainerStyle: ViewStyle = {
     paddingTop: group.isDefault ? SCREEN_MARGIN + insets.top : 0,
-    paddingHorizontal: PADDING_HORIZONTAL,
+    paddingLeft: PADDING_HORIZONTAL + insets.left,
+    paddingRight: PADDING_HORIZONTAL + insets.right,
     // The tab bar holds the small audio player while a passage is loaded.
     paddingBottom: TAB_ICON_SIZE + miniPlayerHeight + 60,
   }

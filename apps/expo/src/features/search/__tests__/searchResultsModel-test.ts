@@ -396,8 +396,52 @@ it('keeps catalog loading and failures inside the selected result section', () =
     debouncedQuery: '',
     browseItemType: 'plan',
     itemFilters: { ...allFilters, plan: true },
-    loading: { ...emptyLoading, catalog: true },
+    loading: { ...emptyLoading, catalog: ['plan'] },
   })
   expect(model.isBrowseLoading).toBe(true)
   expect(model.sections[0]).toMatchObject({ id: 'plan', count: 0, items: [] })
+})
+
+const named = (
+  type: 'person' | 'place',
+  title: string,
+  match: 'exact' | 'name' | 'description'
+): SearchEntityResult => ({
+  id: `entity:${title}`,
+  title,
+  type,
+  iconType: type,
+  catalogResult: {
+    id: title,
+    title,
+    type,
+    match,
+    route: { pathname: '/strong/entity', params: {} },
+  },
+})
+
+it('leads with the person a query names in full, before the verses that name them', () => {
+  const model = getSearchResultsModel({
+    ...baseInput,
+    itemFilters: { ...allFilters, person: true, place: true },
+    catalogResults: [named('person', 'Josué', 'exact'), named('place', 'Josué-ville', 'name')],
+    passageResults: [passage],
+    totalPassageCount: 1,
+    noteResults: [noteResult],
+  })
+  expect(model.sections.map(section => section.id)).toEqual([
+    'person',
+    'passages',
+    'place',
+    'notes',
+  ])
+})
+
+it('says only of the catalog that failed that it could not be read', () => {
+  const model = getSearchResultsModel({
+    ...baseInput,
+    itemFilters: { ...allFilters, person: true, place: true, plan: true, timeline: true },
+    catalogErrors: ['timeline'],
+  })
+  expect(model.sections.map(section => section.id)).toEqual(['timeline'])
 })

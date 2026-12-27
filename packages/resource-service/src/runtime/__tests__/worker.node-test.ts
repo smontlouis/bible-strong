@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, it, mock } from 'node:test'
 
 import { makeHyperdriveDatabase } from '../../database/hyperdriveDatabase'
@@ -496,7 +497,7 @@ describe('Resource Worker binding', () => {
     assert.equal((await read('/v1/verse-studies/fr/43-3-16?commentaries=MHY')).status, 200)
     await new Promise(resolve => setTimeout(resolve, 0))
     // A parameter no route reads gets the answer already kept.
-    const again = await read('/v1/verse-studies/fr/43-3-16?commentaries=MHY&version=S21')
+    const again = await read('/v1/verse-studies/fr/43-3-16?commentaries=MHY&translation=S21')
     assert.equal(again.headers.get('x-resource-cache'), 'HIT')
     assert.equal(loads, 1)
     assert.equal(keys.length, 1)
@@ -928,7 +929,11 @@ describe('Resource Worker request path', () => {
     Reflect.deleteProperty(globalThis, 'caches')
   })
 
-  const harness = (rejected: readonly string[] = [], workerVersion = 'worker-version-1') => {
+  const harness = (
+    rejected: readonly string[] = [],
+    workerVersion = 'worker-version-1',
+    secrets: Record<string, string> = {}
+  ) => {
     const counted: string[] = []
     const backgroundWrites: Promise<unknown>[] = []
     let originLoads = 0
@@ -976,6 +981,7 @@ describe('Resource Worker request path', () => {
       ARTIFACT_RATE_LIMITER: limiter('artifact'),
       ENCRYPTED_ARCHIVE_RATE_LIMITER: limiter('encrypted-artifact'),
       HYPERDRIVE: { connectionString: 'postgresql://unused' },
+      ...secrets,
     } as unknown as Env
     const send = async (url: string, init: RequestInit = {}) => {
       const headers = new Headers(init.headers)
@@ -1207,5 +1213,85 @@ describe('Resource Worker request path', () => {
     const [first, second] = logs.map(log => log.isolateRequest as number)
     assert.equal(Number.isInteger(first), true)
     assert.equal(second, first + 1)
+  })
+
+  describe('passages read by an outside site', () => {
+    const passageUrl = 'https://api.bible-strong.app/v1/embed/passage?ref=Jean%203%3A16&version=LSG'
+    const outside = 'https://ainsi-parle.example'
+    const keyed = () =>
+      harness([], 'worker-version-1', {
+        EMBED_API_KEYS: JSON.stringify([
+          {
+            client: 'ainsi-parle',
+            keySha256: createHash('sha256').update('bs_valid').digest('hex'),
+          },
+        ]),
+      })
+
+    it('refuses a request without a known key before the cache and the application', async () => {
+      const { send, origin } = keyed()
+
+      const missing = await send(passageUrl, { headers: { origin: outside } })
+      const unknown = await send(passageUrl, {
+        headers: { origin: outside, 'x-api-key': 'bs_other' },
+      })
+
+      assert.equal(missing.status, 401)
+      assert.equal((await missing.json()).code, 'API_KEY_MISSING')
+      // The page reads the refusal: it is answered for any page.
+      assert.equal(missing.headers.get('access-control-allow-origin'), '*')
+      assert.equal(unknown.status, 401)
+      assert.equal(cacheReads, 0)
+      assert.deepEqual(origin(), { loads: 0, reads: 0 })
+    })
+
+    it('refuses every key while the Worker has none', async () => {
+      const { send } = harness()
+      const response = await send(passageUrl, { headers: { 'x-api-key': 'bs_valid' } })
+      assert.equal(response.status, 401)
+      assert.equal((await response.json()).code, 'API_KEY_INVALID')
+    })
+
+    it('answers the preflight of any page, which carries no key', async () => {
+      const { send } = keyed()
+      const preflight = await send(passageUrl, {
+        method: 'OPTIONS',
+        headers: { origin: outside, 'access-control-request-headers': 'x-api-key' },
+      })
+      assert.equal(preflight.status, 204)
+      assert.equal(preflight.headers.get('access-control-allow-origin'), '*')
+      assert.match(preflight.headers.get('access-control-allow-headers') ?? '', /x-api-key/u)
+    })
+
+    it('answers a known key from any page, and keeps one answer for every key', async () => {
+      const { send, origin, counted } = keyed()
+
+      const first = await send(passageUrl, {
+        headers: { origin: outside, 'x-api-key': 'bs_valid' },
+      })
+      const second = await send(`${passageUrl}&key=bs_valid`, { headers: { origin: outside } })
+
+      assert.equal(first.status, 200)
+      assert.equal(first.headers.get('access-control-allow-origin'), '*')
+      assert.equal(second.headers.get('x-resource-cache'), 'HIT')
+      assert.deepEqual(origin(), { loads: 1, reads: 1 })
+      assert.deepEqual(counted, [
+        'reading:address:203.0.113.7',
+        'origin-reading:address:203.0.113.7',
+        'reading:address:203.0.113.7',
+      ])
+      assert.deepEqual(
+        logs.filter(log => log.message === 'embed request').map(log => log.client),
+        ['ainsi-parle', 'ainsi-parle']
+      )
+    })
+
+    it('leaves the other routes to the pages of Bible Strong', async () => {
+      const { send } = keyed()
+      const response = await send(chapterUrl, {
+        headers: { origin: outside, 'x-api-key': 'bs_valid' },
+      })
+      assert.equal(response.headers.get('access-control-allow-origin'), null)
+    })
   })
 })
