@@ -16,6 +16,7 @@ const CATALOG = 'kids/catalog.json'
 const TYPES: Record<string, string> = {
   '.avif': 'image/avif',
   '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
   '.json': 'application/json; charset=utf-8',
 }
 

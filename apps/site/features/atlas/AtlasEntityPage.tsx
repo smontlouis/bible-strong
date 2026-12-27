@@ -1,5 +1,6 @@
 import SiteLink from '@/components/SiteLink'
 import { useState } from 'react'
+import { KidsPersonLink } from '../kids/KidsLinks'
 import ResourceShell from '../resources/ResourceShell'
 import StudyLinks from '../studyLinks/StudyLinks'
 import type { AtlasEntityPageData } from './atlas.functions'
@@ -278,6 +279,7 @@ export default function AtlasEntityPage({ page }: { page: AtlasEntityPageData })
             </div>
           </section>
         )}
+        {page.kids && <KidsPersonLink person={page.kids} language={language} />}
         <div className="atlas-entity__section">
           <StudyLinks language={language} links={page.studyLinks} />
         </div>

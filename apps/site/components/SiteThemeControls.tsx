@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 export type ThemePreference = 'auto' | 'light' | 'dark'
@@ -25,6 +25,21 @@ export const applyStoredThemeScript = (attribute: 'theme' | 'landingTheme') =>
 
 export const persistThemePreference = (theme: ThemePreference) => {
   document.cookie = `${themeCookieName}=${encodeURIComponent(theme)}; Path=/; Max-Age=31536000; SameSite=Lax`
+}
+
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
+/** The theme of a page kept for everyone: read in the browser once it is there, then kept. */
+export const useThemePreference = () => {
+  const [theme, setTheme] = useState<ThemePreference>('auto')
+  useIsomorphicLayoutEffect(() => {
+    setTheme(readThemePreference())
+  }, [])
+  const changeTheme = (nextTheme: ThemePreference) => {
+    setTheme(nextTheme)
+    persistThemePreference(nextTheme)
+  }
+  return [theme, changeTheme] as const
 }
 
 type NativeViewTransition = {
