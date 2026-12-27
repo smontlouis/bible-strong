@@ -30,6 +30,7 @@ import HomeResumeSection from './HomeResumeSection'
 import HomeSectionTitle from './HomeSectionTitle'
 import HomeSubsectionTitle from './HomeSubsectionTitle'
 import HomeToday from './HomeToday'
+import PlanHome from './PlanHome'
 import SessionExpiredNotice from './SessionExpiredNotice'
 import { HOME_MAX_WIDTH, HomeLayout } from './homeLayout'
 import './homeStyles'
@@ -55,13 +56,13 @@ type HomeProps = {
 }
 
 /**
- * One home for every size: the sections a phone stacks are the ones a wide window shows, in the
- * same order, each laying out its rows from the measured column width (see homeLayout.tsx).
+ * One home for every size: the sections a phone stacks are the ones a wide window shows, each
+ * laying out its rows from the measured column width (see homeLayout.tsx).
  * A Web window with room for two columns sets the reader's own part (greeting, the day, the
  * library) on the left, where it stays in place, and scrolls the rest on the right.
- * Under the header and the day, which needs no title, four groups with large titles: my work in
- * progress, my library, what the app offers, and partners. Parts inside a group get small titles
- * so they read as belonging to it.
+ * Under the header and the day, which needs no title, the groups carry large titles: my work in
+ * progress, the reading plans, my library, what the app offers, Strobi's experiences, and partners.
+ * Parts inside a group get small titles so they read as belonging to it.
  */
 export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
   const { t } = useTranslation()
@@ -86,6 +87,12 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
     return () => task.cancel()
   }, [])
 
+  const resume = (
+    <>
+      <HomeResumeSection />
+      <PlanHome />
+    </>
+  )
   const side = (
     <>
       <HomeHeader />
@@ -96,6 +103,8 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
       {/* The day needs no title: the date of the header already says it. */}
       <Box className="h-[12px]" />
       <HomeToday />
+      {/* On a phone what the reader has under way comes first, before their library. */}
+      {!split && resume}
       <HomeSectionTitle title={t('home.myLibrary')} action={<HomeSyncingSpinner />} />
       <ProfileStats home />
       {journeyEnabled ? (
@@ -111,16 +120,15 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
   )
   const flow = (
     <>
-      <HomeResumeSection />
-      {/* Strobi's experiences, after the reader's library and beside Explorer, for the readers
-          who see Strobi. In a wide window they sit in the scrolling column. */}
-      <HomeStrobiExperiences />
+      {split && resume}
       {showBelow && (
         <>
           <HomeSectionTitle title={t('home.explore')} />
           <HomeExploreGrid />
           <HomeSubsectionTitle title={t('home.discovery.random')} className="pt-[16px] pb-[4px]" />
           <HomeDiscovery />
+          {/* For the readers who see Strobi, whose bubble stays on screen all the way down. */}
+          <HomeStrobiExperiences />
           <HomeSectionTitle title={t('Aller plus loin')} />
           <HomeGoFurther />
           <HomeFooter />
