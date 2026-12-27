@@ -32,6 +32,7 @@ import {
   encodePassages,
   type PassageRange,
 } from '../customPlan/passages'
+import { changedSelection, selectedRange, selectionOf } from '../customPlan/passageSelection'
 
 // The part of a book needs no palette.
 jest.mock('~themes/index', () => ({ __esModule: true, default: {}, themeNames: [] }))
@@ -210,6 +211,19 @@ describe('the list a reader composes', () => {
     const moved = moveLine(ready, genesis.id, { group: 4 })
     const john = moved.lines.findIndex(line => line.book === JOHN)
     expect(moved.lines[john + 1]).toEqual({ ...genesis, group: 4 })
+  })
+})
+
+describe('a passage opened in the picker', () => {
+  it.each([
+    ['verses of two chapters', range(JOHN, 3, 16, 4, 9)],
+    ['verses of one chapter', range(JOHN, 3, 1, 3, 21)],
+    ['whole chapters', chapterRange(words, JOHN, 3, 4)],
+  ])('stays as it is until a tap changes it: %s', (_, passage) => {
+    const opened = selectionOf(words, passage)
+    expect(selectedRange(words, opened)).toEqual(passage)
+    const changed = changedSelection(opened, { chapters: { first: 5 }, inVerses: false })
+    expect(selectedRange(words, changed)).toEqual(chapterRange(words, JOHN, 5))
   })
 })
 

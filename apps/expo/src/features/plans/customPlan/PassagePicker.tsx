@@ -13,61 +13,17 @@ import { useTheme } from '~themes/ThemeProvider'
 import { ChipRow } from './CreatePlanControls'
 import type { WordTable } from './generator'
 import { passageLabel } from './passageLabel'
+import { bookRange, chaptersIn, versesIn, type PassageRange } from './passages'
 import {
-  bookRange,
-  chapterRange,
-  chaptersIn,
-  isWholeChapters,
-  versesIn,
-  type PassageRange,
-} from './passages'
-
-/** Two ends of a selection, tapped one after the other; the second is missing at first. */
-type Ends = { first?: number; last?: number }
-
-type Selection = {
-  book?: number
-  chapters: Ends
-  /** The verses of the one chapter chosen are on screen, instead of the chapters. */
-  inVerses: boolean
-  verses: Ends
-}
-
-const EMPTY: Selection = { chapters: {}, inVerses: false, verses: {} }
-
-const ordered = ({ first, last = first }: Ends) =>
-  first === undefined || last === undefined
-    ? undefined
-    : { from: Math.min(first, last), to: Math.max(first, last) }
-
-/** The first tap starts a selection, the second ends it, the next one starts afresh. */
-const tapped = ({ first, last }: Ends, number: number): Ends =>
-  first === undefined || last !== undefined
-    ? { first: number }
-    : first === number
-      ? {}
-      : { first, last: number }
-
-const selectionOf = (words: WordTable, range: PassageRange): Selection => {
-  const { book, startChapter, startVerse, endChapter, endVerse } = range
-  const oneChapter = startChapter === endChapter
-  const inVerses = oneChapter && !isWholeChapters(words, range)
-  return {
-    book,
-    chapters: oneChapter ? { first: startChapter } : { first: startChapter, last: endChapter },
-    inVerses,
-    verses: inVerses ? { first: startVerse, last: endVerse } : {},
-  }
-}
-
-const selectedRange = (words: WordTable, selection: Selection): PassageRange | undefined => {
-  const { book } = selection
-  const chapters = ordered(selection.chapters)
-  if (!book || !chapters) return undefined
-  const range = chapterRange(words, book, chapters.from, chapters.to)
-  const verses = selection.inVerses ? ordered(selection.verses) : undefined
-  return verses ? { ...range, startVerse: verses.from, endVerse: verses.to } : range
-}
+  EMPTY_SELECTION,
+  changedSelection,
+  ordered,
+  selectedRange,
+  selectionOf,
+  tapped,
+  type Ends,
+  type Selection,
+} from './passageSelection'
 
 const CELL_SIZE = 48
 const CELL_GAP = 8
@@ -181,16 +137,17 @@ export const PassagePicker = ({
   const theme = useTheme()
   const { replace } = target
   const [opened, setOpened] = useState(target)
-  const [selection, setSelection] = useState<Selection>(EMPTY)
+  const [selection, setSelection] = useState<Selection>(EMPTY_SELECTION)
   const [added, setAdded] = useState(0)
   // Each opening is a new target, and starts from it.
   if (opened !== target) {
     setOpened(target)
-    setSelection(replace ? selectionOf(words, replace) : EMPTY)
+    setSelection(replace ? selectionOf(words, replace) : EMPTY_SELECTION)
     setAdded(0)
   }
   const { book, chapters, inVerses, verses } = selection
-  const change = (next: Partial<Selection>) => setSelection(current => ({ ...current, ...next }))
+  const change = (next: Partial<Selection>) =>
+    setSelection(current => changedSelection(current, next))
   const range = selectedRange(words, selection)
   const span = ordered(chapters)
   const count = book ? chaptersIn(words, book) : 0
@@ -204,7 +161,7 @@ export const PassagePicker = ({
   const close = () => sheetRef.current?.dismiss()
   const openBook = (number: number) =>
     setSelection({
-      ...EMPTY,
+      ...EMPTY_SELECTION,
       book: number,
       chapters: chaptersIn(words, number) === 1 ? { first: 1 } : {},
     })
@@ -233,7 +190,7 @@ export const PassagePicker = ({
               : undefined
           }
           hasBackButton={!!book}
-          onBackPress={() => setSelection(EMPTY)}
+          onBackPress={() => setSelection(EMPTY_SELECTION)}
           rightComponent={
             <Link
               onPress={close}
