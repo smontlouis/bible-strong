@@ -5,23 +5,10 @@ import { useTranslation } from 'react-i18next'
 import type { SearchItemType } from '~state/searchFilters'
 import { useSearchPreview } from '~features/search/useSearchPreview'
 import type { SearchEntityResult } from '~features/search/shared/searchResultTypes'
+import { searchItemFilterConfig } from '~features/search/shared/searchItemFilterConfig'
 import SearchTypeIcon, { searchTypeIconConfig } from '~features/search/shared/SearchTypeIcon'
 import { useTheme } from '~themes/ThemeProvider'
 import { colorWithOpacity, resolveThemeColor } from '~themes/colorValues'
-
-const sourceLabels: Record<SearchItemType, string> = {
-  commentary: 'tabs.commentary',
-  plan: 'Plans',
-  timeline: 'tabs.timeline',
-  notes: 'Notes',
-  studies: 'Études',
-  links: 'Liens',
-  strong: 'Strong',
-  dictionary: 'Dictionnaire',
-  nave: 'Nave',
-  passages: 'Passages',
-  meaning: 'Par le sens',
-}
 
 export default function ContentSuggestions({
   query,
@@ -75,7 +62,10 @@ export default function ContentSuggestions({
         </div>
       )}
       {rankedSections.map(section => (
-        <Command.Group key={section.source} heading={t(sourceLabels[section.source])}>
+        <Command.Group
+          key={section.source}
+          heading={t(searchItemFilterConfig[section.source].labelKey)}
+        >
           {section.items.map(item => (
             <Command.Item
               key={item.id}
@@ -128,7 +118,11 @@ export default function ContentSuggestions({
               value={`all:${section.source}`}
               onSelect={() => onSeeAll(section.source)}
             >
-              <span>{t('commandPalette.seeAll', { source: t(sourceLabels[section.source]) })}</span>
+              <span>
+                {t('commandPalette.seeAll', {
+                  source: t(searchItemFilterConfig[section.source].labelKey),
+                })}
+              </span>
               <small>↗</small>
             </Command.Item>
           )}

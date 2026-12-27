@@ -10,7 +10,8 @@ import { HStack, TouchableBox } from '~common/ui/Box'
 import Checkbox from '~common/ui/Checkbox'
 import Text from '~common/ui/Text'
 import type { SearchFiltersTriggerProps } from './SearchFiltersTrigger'
-import { searchItemFilterConfig, searchItemFilterOrder } from './shared/SearchItemFilterBar'
+import { searchItemFilterOrder } from './shared/SearchItemFilterBar'
+import { searchItemFilterConfig } from './shared/searchItemFilterConfig'
 import SearchTypeIcon from './shared/SearchTypeIcon'
 
 export default function SearchFiltersTrigger({

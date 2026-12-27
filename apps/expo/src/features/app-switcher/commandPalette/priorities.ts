@@ -1,5 +1,5 @@
 import type { TabItem } from '~state/tabs'
-import type { CatalogResult } from '~features/search/discovery/catalogSearch'
+import type { CatalogTab } from '~features/search/discovery/catalogSearch'
 import type { SearchEntityResult } from '~features/search/shared/searchResultTypes'
 import type { SearchItemType } from '~state/searchFilters'
 
@@ -14,7 +14,7 @@ export const contentPriority: SearchItemType[] = [
   'meaning',
 ]
 const strongKey = (value: string) => value.toUpperCase().replace(/^([GH])0+(\d)/, '$1$2')
-export function tabContentKey(tab: TabItem | CatalogResult['tab']): string | undefined {
+export function tabContentKey(tab: TabItem | CatalogTab): string | undefined {
   switch (tab.type) {
     case 'notes':
       return tab.data.noteId ? `note:${tab.data.noteId}` : undefined

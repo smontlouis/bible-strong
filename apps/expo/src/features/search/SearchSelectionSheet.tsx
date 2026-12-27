@@ -19,6 +19,13 @@ import { FilterHeaderButtonContent } from '~common/FilterHeaderButton'
 import HeaderAction from '~common/ContextualPanel/HeaderAction'
 import { useCatalogSearch } from './discovery/useCatalogSearch'
 import {
+  catalogFailureTakesOver,
+  catalogScopes,
+  entityScopes,
+  trailingCatalogScopes,
+  type CatalogScope,
+} from './discovery/catalogScopes'
+import {
   findBookIntroductions,
   getBookIntroductionSearchItem,
 } from '~features/bookIntroduction/bookIntroductionSearch'
@@ -58,7 +65,6 @@ import SharedSearchEntityResultRow from '~features/search/shared/SearchEntityRes
 import {
   relationSearchItemFilterOrder,
   searchItemFilterOrder,
-  searchItemFilterConfig,
 } from '~features/search/shared/SearchItemFilterBar'
 import SearchSectionBlock, {
   SEARCH_SECTION_LOAD_MORE_COUNT,
@@ -87,6 +93,7 @@ import {
   type RelationTargetResult,
 } from '~features/studyRelations/targetSearch'
 import type { StrongLexiconSearchResult } from '~features/resources/strongLexiconAccess'
+import { searchItemFilterConfig } from './shared/searchItemFilterConfig'
 import { resourcesLanguageAtom } from '~state/resourcesLanguage'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
 import { ResourceAccessError } from '~features/resources/resourceAccessError'
@@ -101,9 +108,7 @@ type NaveRow = NaveTopicSummary
 type DictionaryRow = DictionarySummary
 type MatchedRelationTargetResult = RelationTargetResult
 type RelationTargetSectionId =
-  | 'commentary'
-  | 'plan'
-  | 'timeline'
+  | CatalogScope
   | 'passages'
   | 'meaning'
   | 'annotations'
@@ -164,6 +169,9 @@ const searchItemTypeToBrowseMode: Record<SearchItemType, BrowseMode | null> = {
   commentary: null,
   plan: null,
   timeline: null,
+  person: null,
+  place: null,
+  video: null,
   passages: null,
   meaning: null,
   notes: 'note',
@@ -676,7 +684,7 @@ const SearchSelectionSheet = ({
       }))
     : []
   const naveItems = itemFilters.nave ? naveResults.map(getNaveTargetResult) : []
-  const catalogSources = (['commentary', 'plan', 'timeline'] as const).filter(
+  const catalogSources = catalogScopes.filter(
     type => enabledItemTypes.includes(type) && itemFilters[type]
   )
   const catalog = useCatalogSearch(
@@ -685,7 +693,38 @@ const SearchSelectionSheet = ({
     active && catalogSources.length > 0,
     catalogSources
   )
+  const getCatalogSections = (types: readonly CatalogScope[]): RelationTargetSection[] =>
+    types.flatMap(type => {
+      const items = catalog.items
+        .filter(item => item.type === type)
+        .map(item => ({
+          id: item.id,
+          title: item.title,
+          subtitle: item.subtitle,
+          type: item.type,
+          iconType: item.type,
+          catalogResult: item,
+        }))
+      return items.length
+        ? [
+            {
+              id: type,
+              title: t(searchItemFilterConfig[type].labelKey),
+              count: items.length,
+              items,
+            },
+          ]
+        : []
+    })
+  const enabledEntityScopes = entityScopes.filter(type => catalogSources.includes(type))
+  // A whole name leads the results, unless it also names a book of the Bible (« Josué »).
+  const leadingEntityScopes = referenceItems.length
+    ? []
+    : enabledEntityScopes.filter(type =>
+        catalog.items.some(item => item.type === type && item.match === 'exact')
+      )
   const searchSections: RelationTargetSection[] = [
+    ...getCatalogSections(leadingEntityScopes),
     ...(passageItems.length
       ? [
           {
@@ -699,6 +738,7 @@ const SearchSelectionSheet = ({
           },
         ]
       : []),
+    ...getCatalogSections(enabledEntityScopes.filter(type => !leadingEntityScopes.includes(type))),
     ...(meaningItems.length
       ? [
           {
@@ -758,34 +798,13 @@ const SearchSelectionSheet = ({
     ...(naveItems.length
       ? [{ id: 'nave' as const, title: t('Nave'), count: naveItems.length, items: naveItems }]
       : []),
-    // Commentaries, plans and the timeline come last, as in the search results.
-    ...catalogSources.flatMap(type => {
-      const items = catalog.items
-        .filter(item => item.type === type)
-        .map(item => ({
-          id: item.id,
-          title: item.title,
-          subtitle: item.subtitle,
-          type: item.type,
-          iconType: item.type,
-          catalogResult: item,
-        }))
-      return items.length
-        ? [
-            {
-              id: type,
-              title: t(type === 'plan' ? 'Plans' : `tabs.${type}`),
-              count: items.length,
-              items,
-            },
-          ]
-        : []
-    }),
+    // Commentaries, plans, the timeline and the videos come last, as in the search results.
+    ...getCatalogSections(trailingCatalogScopes.filter(type => catalogSources.includes(type))),
   ]
   const isListLoading =
     passageSearch.isSearching ||
     passageSearch.isSemanticSearching ||
-    catalog.loading ||
+    catalog.loading.length > 0 ||
     isLocalSearchPending ||
     isStrongPending ||
     isNavePending ||
@@ -793,6 +812,11 @@ const SearchSelectionSheet = ({
     (shouldLoadStrongTargets && strongQuery.isFetching) ||
     (shouldLoadNaveTargets && naveQuery.isFetching) ||
     (shouldLoadDictionaryTargets && dictionaryQuery.isFetching)
+
+  const catalogFailed = catalogFailureTakesOver(catalog.errors, {
+    isLoading: Boolean(isListLoading),
+    hasResults: searchSections.length > 0,
+  })
 
   const resourceFailures: (RelationResourceFailure | undefined)[] = [
     shouldLoadStrongTargets && strongQuery.isError
@@ -1016,7 +1040,7 @@ const SearchSelectionSheet = ({
           </>
         )}
         <SearchResultsContainer>
-          {!showPassageBrowser && catalog.error ? (
+          {!showPassageBrowser && catalogFailed ? (
             <Box className="p-[20px]">
               <Text onPress={catalog.retry}>{t('Réessayer')}</Text>
             </Box>

@@ -15,6 +15,9 @@ export const searchTypeIconConfig: Record<
   commentary: { name: 'message-square', color: getUniverseColor('commentary') },
   plan: { name: 'calendar', color: getUniverseColor('plan') },
   timeline: { name: 'clock', color: getUniverseColor('timeline') },
+  person: { name: 'user', color: getUniverseColor('person') },
+  place: { name: 'map-pin', color: getUniverseColor('place') },
+  video: { name: 'play-circle', color: getUniverseColor('video') },
   passages: { name: 'book-open', color: getUniverseColor('passages') },
   meaning: { name: 'compass', color: getUniverseColor('meaning') },
   notes: { name: 'file-text', color: getUniverseColor('notes') },
@@ -40,6 +43,9 @@ const SearchTypeIcon = ({
     case 'commentary':
     case 'plan':
     case 'timeline':
+    case 'person':
+    case 'place':
+    case 'video':
     case 'passages':
     case 'meaning':
     case 'notes':

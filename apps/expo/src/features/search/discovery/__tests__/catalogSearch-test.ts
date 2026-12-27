@@ -1,4 +1,5 @@
-import { searchCommentaries, searchTimeline } from '../catalogSearch'
+import { searchCommentaries, searchTimeline, searchVideos } from '../catalogSearch'
+import type { PassageMediaVideo } from '~features/bible/passageMedia'
 import type { TimelineSection } from '~features/timeline/types'
 
 jest.mock('@bible-strong/resource-catalog/commentaries', () => ({
@@ -65,4 +66,22 @@ it('lists periods on empty search, and distinguishes events from periods', () =>
     tab: { type: 'timeline', data: { sectionIndex: 0, eventSlug: 'moses' } },
   })
   expect(searchTimeline(sections, 'birth', 'en')[0].title).toBe('Birth of Moses')
+})
+
+it('searches the titles of the BibleProject videos, which open their player', () => {
+  const video = {
+    workId: 'joshua',
+    title: 'Le livre de Josué',
+    durationSeconds: 60,
+    thumbnailUrl: 'https://example.test/joshua.jpg',
+    blurHash: 'hash',
+  } as PassageMediaVideo
+  expect(searchVideos([video], 'josue', () => '1:00')).toMatchObject([
+    {
+      type: 'video',
+      subtitle: 'BibleProject · 1:00',
+      route: { params: { workId: 'joshua' } },
+    },
+  ])
+  expect(searchVideos([video], 'ruth', () => '1:00')).toEqual([])
 })
