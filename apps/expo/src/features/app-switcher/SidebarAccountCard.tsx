@@ -59,8 +59,8 @@ export default function SidebarAccountCard({
     : t('workspace.guest')
 
   const openAccount = () => {
-    push({ pathname: isLogged ? '/profile' : '/login' })
     onNavigate?.()
+    push({ pathname: isLogged ? '/profile' : '/login' })
   }
   const signOut = async () => {
     const confirmed = await confirm({
@@ -97,8 +97,8 @@ export default function SidebarAccountCard({
                     return
                   }
                   navigation.closeThen(() => {
-                    push({ pathname: routeMapping[resource.route] })
                     onNavigate?.()
+                    push({ pathname: routeMapping[resource.route] })
                   })
                 }}
               >
@@ -139,8 +139,8 @@ export default function SidebarAccountCard({
             icon="star"
             onPress={() =>
               navigation.closeThen(() => {
-                push({ pathname: '/news' })
                 onNavigate?.()
+                push({ pathname: '/news' })
               })
             }
           />

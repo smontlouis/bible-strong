@@ -201,17 +201,19 @@ it('leaves a page grown from a card before opening the home', () => {
   const steps: string[] = []
   mockRouterDismissTo.mockImplementation((path: string) => steps.push(`dismissTo ${path}`))
   mockRouterPush.mockImplementation((path: string) => steps.push(`push ${path}`))
-  const openHomeFrom = (path: string, overGrowingPage: boolean) => {
+  const stepsFrom = (path: string, overGrowingPage: boolean, action = 'openHome') => {
     mockPath = path
     mockOverGrowingPage = overGrowingPage
     steps.length = 0
     const { view, cleanup } = renderLayout()
-    act(() => view.root.findByType(WorkspaceSidebar).props.openHome())
+    act(() => view.root.findByType(WorkspaceSidebar).props[action]())
     cleanup()
     return [...steps]
   }
-  expect(openHomeFrom('/kids', true)).toEqual(['dismissTo /', 'push /home'])
-  expect(openHomeFrom('/more', false)).toEqual(['push /home'])
+  expect(stepsFrom('/kids', true)).toEqual(['dismissTo /', 'push /home'])
+  expect(stepsFrom('/more', false)).toEqual(['push /home'])
+  // The pages of the account menu, which the sidebar pushes itself.
+  expect(stepsFrom('/kids', true, 'onNavigate')).toEqual(['dismissTo /'])
   mockRouterDismissTo.mockReset()
   mockRouterPush.mockReset()
 })

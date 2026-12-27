@@ -262,13 +262,18 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // A meditation fills the page and has its own music button: no small player over it, and its
   // music does not show in the sidebar either.
   const showsStory = basePath === DAILY_STORY_PATH || storyFillsWindow
-  const visitPage = (page: 'home' | 'settings') => {
+  // The sidebar is about to open a page, which stands on its own.
+  const leaveForPage = () => {
     setOverlayOpen(false)
-    if (pathname === workspacePagePath[page]) return
-    navigateWithPageTransition(workspacePagePath[page], () => {
-      if (panel.overGrowingPage) router.dismissTo('/')
-      router.push(workspacePagePath[page])
-    })
+    if (panel.overGrowingPage) router.dismissTo('/')
+  }
+  const visitPage = (page: 'home' | 'settings') => {
+    if (pathname === workspacePagePath[page]) {
+      setOverlayOpen(false)
+      return
+    }
+    leaveForPage()
+    navigateWithPageTransition(workspacePagePath[page], () => router.push(workspacePagePath[page]))
   }
 
   const toggleSidebar = () => {
@@ -335,7 +340,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                 if (Platform.OS === 'web') router.push('/')
                 else router.dismissTo('/')
               }}
-              onNavigate={() => setOverlayOpen(false)}
+              onNavigate={leaveForPage}
             />
           </SidebarMotionBox>
         </SidebarMotionBox>

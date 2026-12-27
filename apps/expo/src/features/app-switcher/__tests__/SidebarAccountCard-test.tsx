@@ -139,3 +139,20 @@ it('keeps guest resources available while protecting studies and offering login'
   act(() => login.props.onPress())
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/login' })
 })
+
+// Leaving the children's section first, on iOS: a page opened over it would be a sheet.
+it('tells the layout before it opens a page', () => {
+  const steps: string[] = []
+  mockPush.mockImplementation(({ pathname }: { pathname: string }) => steps.push(pathname))
+  act(() => {
+    renderer = create(
+      <SidebarAccountCard openSettings={jest.fn()} onNavigate={() => steps.push('leave')} />
+    )
+  })
+  const profile = renderer.root
+    .findAllByType('a')
+    .find(action => action.props.label === 'workspace.profile')!
+  act(() => profile.props.onPress())
+  expect(steps).toEqual(['leave', '/profile'])
+  mockPush.mockReset()
+})
