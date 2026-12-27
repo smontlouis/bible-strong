@@ -1,11 +1,11 @@
 import { useFonts } from 'expo-font'
-import { Redirect, useNavigation, usePathname } from 'expo-router'
+import { useNavigation, usePathname } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { Platform, useWindowDimensions, View } from 'react-native'
 import { BlankStack } from 'react-native-screen-transitions/expo-router'
 import { useConnectionStatus } from '~helpers/useConnection'
 
-import { isKidsEnabled, KIDS_PATH } from './kidsConfig'
+import { KIDS_PATH } from './kidsConfig'
 import { networkReturned } from './kidsFiles'
 import { useFormerKidsProgress } from './kidsProgress'
 import { KidsSheetProvider } from './KidsSheet'
@@ -13,7 +13,7 @@ import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
 import { growOptions, pullToClose } from './kidsTransition'
 import KidsWaiting from './KidsWaiting'
 
-const KidsPages = () => {
+const KidsLayout = () => {
   const [ready, error] = useFonts(KIDS_FONT_FILES)
   const { width, height } = useWindowDimensions()
   const navigation = useNavigation()
@@ -66,7 +66,5 @@ const KidsPages = () => {
     </KidsSheetProvider>
   )
 }
-
-const KidsLayout = () => (isKidsEnabled ? <KidsPages /> : <Redirect href="/" />)
 
 export default KidsLayout

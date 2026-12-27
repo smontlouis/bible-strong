@@ -1,11 +1,10 @@
 /**
- * « Bible Strong Kids »: the children's stories, a section still in development. It shows only
- * where `EXPO_PUBLIC_KIDS_MEDIA_URL` names the folder that serves its texts and pictures
- * (`https://media.bible-strong.app/kids`), so no published version has it.
+ * The folder that serves the texts and pictures of « Bible Strong Kids », the children's stories
+ * (ADR-0133). `EXPO_PUBLIC_KIDS_MEDIA_URL` names another one, to try a build of theirs locally.
  */
-const MEDIA_URL = (process.env.EXPO_PUBLIC_KIDS_MEDIA_URL ?? '').replace(/\/$/, '')
-
-export const isKidsEnabled = MEDIA_URL !== ''
+const MEDIA_URL = (
+  process.env.EXPO_PUBLIC_KIDS_MEDIA_URL || 'https://media.bible-strong.app/kids'
+).replace(/\/$/, '')
 
 export const KIDS_PATH = '/kids'
 export const KIDS_READER_PATH = '/kids/read'

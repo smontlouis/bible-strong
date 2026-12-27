@@ -3,7 +3,6 @@ import { getLanguage } from '~i18n'
 import { localQueryOptions } from '~helpers/queryOptions'
 import useLanguage from '~helpers/useLanguage'
 import { buildCatalog, type KidsStory } from './kidsCatalog'
-import { isKidsEnabled } from './kidsConfig'
 import { loadKidsCatalog, loadKidsWords, prefetchPath } from './kidsLibrary'
 
 // The copies of this device are read whatever the network, which the queries never wait for.
@@ -26,8 +25,7 @@ const wordsQuery = (language: string) => ({
 })
 
 /** All the stories, in the reader's language. */
-export const useKidsCatalog = () =>
-  useQuery({ ...catalogQuery(useLanguage()), enabled: isKidsEnabled })
+export const useKidsCatalog = () => useQuery(catalogQuery(useLanguage()))
 
 /** Has the section ready before the reader opens it, from the tile that leads to it. */
 export const warmKids = async (client: QueryClient) => {
@@ -68,7 +66,6 @@ export function useKidsStoryText(story: KidsStory | undefined) {
 export const useKidsPerson = (slug: string) =>
   useQuery({
     ...wordsQuery(useLanguage()),
-    enabled: isKidsEnabled,
     select: words => {
       const person = words.people[slug]
       return person && { text: person.t, fact: person.q }

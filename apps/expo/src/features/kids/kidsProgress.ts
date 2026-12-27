@@ -22,7 +22,7 @@ export function useKidsProgress() {
 
 /**
  * Before the account held them, the test versions kept the stories read in a list of their own,
- * by id. To remove before the section opens to everyone.
+ * by id. To remove once the test phones have opened a version that has this.
  */
 const FORMER_LIST = 'kidsReadStories'
 
