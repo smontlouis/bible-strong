@@ -19,6 +19,7 @@ import { FilterHeaderButtonContent } from '~common/FilterHeaderButton'
 import HeaderAction from '~common/ContextualPanel/HeaderAction'
 import { useCatalogSearch } from './discovery/useCatalogSearch'
 import {
+  catalogFailureTakesOver,
   catalogScopes,
   entityScopes,
   trailingCatalogScopes,
@@ -692,10 +693,6 @@ const SearchSelectionSheet = ({
     active && catalogSources.length > 0,
     catalogSources
   )
-  // A person or place list that cannot be read never hides what the other sources found.
-  const catalogFailed = catalog.errors.some(
-    type => catalogSources.length === 1 || (type !== 'person' && type !== 'place')
-  )
   const getCatalogSections = (types: readonly CatalogScope[]): RelationTargetSection[] =>
     types.flatMap(type => {
       const items = catalog.items
@@ -815,6 +812,11 @@ const SearchSelectionSheet = ({
     (shouldLoadStrongTargets && strongQuery.isFetching) ||
     (shouldLoadNaveTargets && naveQuery.isFetching) ||
     (shouldLoadDictionaryTargets && dictionaryQuery.isFetching)
+
+  const catalogFailed = catalogFailureTakesOver(catalog.errors, {
+    isLoading: Boolean(isListLoading),
+    hasResults: searchSections.length > 0,
+  })
 
   const resourceFailures: (RelationResourceFailure | undefined)[] = [
     shouldLoadStrongTargets && strongQuery.isError
