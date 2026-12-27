@@ -30459,7 +30459,7 @@ multer@emadalam/multer:
 
 "react-native-screen-transitions@patch:react-native-screen-transitions@npm%3A4.2.0#~/.yarn/patches/react-native-screen-transitions-npm-4.2.0-ff47ebbac4.patch":
   version: 4.2.0
-  resolution: "react-native-screen-transitions@patch:react-native-screen-transitions@npm%3A4.2.0#~/.yarn/patches/react-native-screen-transitions-npm-4.2.0-ff47ebbac4.patch::version=4.2.0&hash=55fe51"
+  resolution: "react-native-screen-transitions@patch:react-native-screen-transitions@npm%3A4.2.0#~/.yarn/patches/react-native-screen-transitions-npm-4.2.0-ff47ebbac4.patch::version=4.2.0&hash=782943"
   dependencies:
     standard-navigation: "npm:^0.0.8"
   peerDependencies:
@@ -30478,7 +30478,7 @@ multer@emadalam/multer:
       optional: true
     react-native-teleport:
       optional: true
-  checksum: 10c0/72935ba6a799f2ac599d815f57e0f8895f4e842ce06976e917b4f1c7c34561f746c850ea38ddbfed4e67ea70e571ba1dc695da48c96f24a5dcbc900b94522eb9
+  checksum: 10c0/ee943a859318cefbd06007c8eb052c9dd1ed1c8288245da373a467746a4348bab28d40587b0b00dcc5fd114bb13384743637766f9bf23554cace6180d0898134
   languageName: node
   linkType: hard
 

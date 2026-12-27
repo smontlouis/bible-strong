@@ -254,8 +254,10 @@ const DailyStory = ({
     .runOnJS(true)
     .activeOffsetX([-14, 14])
     .failOffsetY([-14, 14])
-    .onEnd(({ translationX, velocityX }) => {
+    .onEnd(({ translationX, velocityX }, finished) => {
       swiped.current = Date.now()
+      // The system took the finger (a call, the edge of the screen): the card stays.
+      if (!finished) return
       if (Math.abs(translationX) < SWIPE && Math.abs(velocityX) < SWIPE_SPEED) return
       go(translationX < 0 ? 1 : -1)
     })

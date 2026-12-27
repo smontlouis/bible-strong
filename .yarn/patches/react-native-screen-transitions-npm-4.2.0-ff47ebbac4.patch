@@ -193,3 +193,143 @@ index 4260f42896b2ed11947a61072451007f40d97c72..e22f073b8db2b4c4b3ba84315cc83e89
  		if (snapshotValue !== undefined) {
  			snapshot.push(snapshotValue);
  		}
+diff --git a/lib/module/providers/motion/gestures/scroll-coordination/use-scroll-gesture-coordination.js b/lib/module/providers/motion/gestures/scroll-coordination/use-scroll-gesture-coordination.js
+index 8716052369d4e8cac6964575e633438d69ef712f..ccda7621b0b978de3bad372c887103ad9f3e0d5e 100644
+--- a/lib/module/providers/motion/gestures/scroll-coordination/use-scroll-gesture-coordination.js
++++ b/lib/module/providers/motion/gestures/scroll-coordination/use-scroll-gesture-coordination.js
+@@ -2,7 +2,7 @@
+ 
+ import { useLayoutEffect, useMemo, useState } from "react";
+ import { Gesture } from "react-native-gesture-handler";
+-import { useAnimatedScrollHandler, useDerivedValue } from "react-native-reanimated";
++import { useAnimatedScrollHandler, useDerivedValue, useSharedValue } from "react-native-reanimated";
+ import { useSharedValueState } from "../../../../hooks/reanimated/use-shared-value-state";
+ import useStableCallback from "../../../../hooks/use-stable-callback";
+ import { ScrollStore } from "../../../../stores/scroll.store";
+@@ -19,6 +19,19 @@ const modifyScrollGestureAxisState = (scrollState, axis, patch) => {
+     return updateScrollGestureAxisState(state, axis, patch);
+   });
+ };
++const moveScrollOffset = (scrollState, axis, ownOffset, shown) => {
++  scrollState.modify(state => {
++    "worklet";
++
++    const own = ownOffset.get();
++    if (own === 0) return state;
++    if (shown) return updateScrollGestureAxisState(state, axis, {
++      offset: own
++    });
++    if (state?.[axis].offset === own) state[axis].offset = 0;
++    return state;
++  });
++};
+ const modifyScrollMetadataAxisState = (scrollState, axis, patch) => {
+   "worklet";
+ 
+@@ -57,6 +70,7 @@ export const useScrollGestureCoordination = props => {
+     pinchGestures,
+     ownerRouteKeys
+   } = useGestureScrollCoordination(routeKey, scrollDirection);
++  const ownOffset = useSharedValue(0);
+   const metadataOwnerContext = useOptionalScrollMetadataOwnerStore();
+   const metadataOwnerProviderValue = useScrollMetadataOwnerProviderValue(scrollDirection);
+   const isFirstMetadataWriterInTree = !metadataOwnerContext?.[scrollDirection];
+@@ -80,6 +94,18 @@ export const useScrollGestureCoordination = props => {
+       clearScrollMetadataAxis(metadataState, scrollDirection);
+     };
+   }, [routeKey, scrollDirection, isFirstMetadataWriterInTree, metadataState, metadataWriterId]);
++  // The screen keeps one offset for all its scroll views. One that goes takes its own away, or the
++  // next, at its top, could not be pulled down; one that comes back (a hidden page) brings it back.
++  useLayoutEffect(() => {
++    for (const scrollState of scrollStates) {
++      moveScrollOffset(scrollState, scrollDirection, ownOffset, true);
++    }
++    return () => {
++      for (const scrollState of scrollStates) {
++        moveScrollOffset(scrollState, scrollDirection, ownOffset, false);
++      }
++    };
++  }, [scrollStates, scrollDirection, ownOffset]);
+   const ownerMotions = useMotionStore(ownerRouteKeys);
+   const ownerClosingValues = useMemo(() => ownerMotions.flatMap(motion => motion ? [motion.state.closing] : []), [ownerMotions]);
+   const scrollEventsEnabled = useSharedValueState(useDerivedValue(() => {
+@@ -146,6 +172,7 @@ export const useScrollGestureCoordination = props => {
+   const scrollHandler = useAnimatedScrollHandler({
+     onScroll: event => {
+       const offset = scrollDirection === "horizontal" ? event.contentOffset.x : event.contentOffset.y;
++      ownOffset.set(offset);
+       for (const scrollState of scrollStates) {
+         modifyScrollGestureAxisState(scrollState, scrollDirection, {
+           offset,
+diff --git a/src/providers/motion/gestures/scroll-coordination/use-scroll-gesture-coordination.ts b/src/providers/motion/gestures/scroll-coordination/use-scroll-gesture-coordination.ts
+index f45c5bc66296e3bfbc686c6e76437a0d5443d387..1d92f9a025c1df52bae830e6acb3075f91576b72 100644
+--- a/src/providers/motion/gestures/scroll-coordination/use-scroll-gesture-coordination.ts
++++ b/src/providers/motion/gestures/scroll-coordination/use-scroll-gesture-coordination.ts
+@@ -5,6 +5,7 @@ import {
+ 	type SharedValue,
+ 	useAnimatedScrollHandler,
+ 	useDerivedValue,
++	useSharedValue,
+ } from "react-native-reanimated";
+ import { useSharedValueState } from "../../../../hooks/reanimated/use-shared-value-state";
+ import useStableCallback from "../../../../hooks/use-stable-callback";
+@@ -50,6 +51,22 @@ const modifyScrollGestureAxisState = (
+ 	});
+ };
+ 
++const moveScrollOffset = (
++	scrollState: SharedValue<ScrollGestureState | null>,
++	axis: ScrollGestureAxis,
++	ownOffset: SharedValue<number>,
++	shown: boolean,
++) => {
++	scrollState.modify(<T extends ScrollGestureState | null>(state: T): T => {
++		"worklet";
++		const own = ownOffset.get();
++		if (own === 0) return state;
++		if (shown) return updateScrollGestureAxisState(state, axis, { offset: own }) as T;
++		if (state?.[axis].offset === own) state[axis].offset = 0;
++		return state;
++	});
++};
++
+ const modifyScrollMetadataAxisState = (
+ 	scrollState: SharedValue<ScrollMetadataState | null>,
+ 	axis: ScrollGestureAxis,
+@@ -93,6 +110,7 @@ export const useScrollGestureCoordination = (
+ 	const { scrollStates, panGestures, pinchGestures, ownerRouteKeys } =
+ 		useGestureScrollCoordination(routeKey, scrollDirection);
+ 
++	const ownOffset = useSharedValue(0);
+ 	const metadataOwnerContext = useOptionalScrollMetadataOwnerStore();
+ 	const metadataOwnerProviderValue =
+ 		useScrollMetadataOwnerProviderValue(scrollDirection);
+@@ -144,6 +162,20 @@ export const useScrollGestureCoordination = (
+ 		metadataWriterId,
+ 	]);
+ 
++	// The screen keeps one offset for all its scroll views. One that goes takes its own away, or the
++	// next, at its top, could not be pulled down; one that comes back (a hidden page) brings it back.
++	useLayoutEffect(() => {
++		for (const scrollState of scrollStates) {
++			moveScrollOffset(scrollState, scrollDirection, ownOffset, true);
++		}
++
++		return () => {
++			for (const scrollState of scrollStates) {
++				moveScrollOffset(scrollState, scrollDirection, ownOffset, false);
++			}
++		};
++	}, [scrollStates, scrollDirection, ownOffset]);
++
+ 	const ownerMotions = useMotionStore(ownerRouteKeys);
+ 	const ownerClosingValues = useMemo(
+ 		() =>
+@@ -239,6 +271,7 @@ export const useScrollGestureCoordination = (
+ 				scrollDirection === "horizontal"
+ 					? event.contentOffset.x
+ 					: event.contentOffset.y;
++			ownOffset.set(offset);
+ 
+ 			for (const scrollState of scrollStates) {
+ 				modifyScrollGestureAxisState(scrollState, scrollDirection, {

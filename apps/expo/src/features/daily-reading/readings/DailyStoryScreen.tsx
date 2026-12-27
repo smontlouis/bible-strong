@@ -9,6 +9,7 @@ import type { PageBarButton } from '~common/PageBar/PageBarRow'
 import { useFullScreenBars } from '~common/PageBar/useFullScreenBars'
 import Text from '~common/ui/Text'
 import { DAILY_STORY_PATH } from '~features/app-switcher/workspaceRoutes'
+import { useBackgroundMusicList } from '~features/bible-audio/audioCatalog'
 import MusicPanel from '~features/bible-audio/ui/MusicPanel'
 import { isCivilDate } from '~features/plans/readingCalendar'
 import { resolveMeditationOpening } from '../meditationPassage'
@@ -96,6 +97,7 @@ const DailyStoryScreen = () => {
   const here = usePathname() === DAILY_STORY_PATH
   useFullScreenBars(here && reading && !controls)
   const music = useRef<PanelController>(null)
+  const hasMusic = useBackgroundMusicList().length > 0
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'))
   const verse = entry?.cards.find(
@@ -160,11 +162,15 @@ const DailyStoryScreen = () => {
     if (entry) setPlace({ entry, index: Math.max(0, Math.min(count - 1, index + by)) })
   }
   const right: PageBarButton<StoryBarIcon>[] = [
-    {
-      icon: 'music',
-      label: t('bibleAudio.music.panelTitle'),
-      onPress: () => music.current?.present(),
-    },
+    ...(hasMusic
+      ? [
+          {
+            icon: 'music' as const,
+            label: t('bibleAudio.music.panelTitle'),
+            onPress: () => music.current?.present(),
+          },
+        ]
+      : []),
     // A verse is shared from any card; a book's day opens as a page instead.
     ...(isVerse
       ? share
