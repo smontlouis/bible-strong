@@ -1,6 +1,7 @@
 import SiteLink from '@/components/SiteLink'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useI18n } from '@/locales'
+import { KidsStoriesOfChapter } from '../kids/KidsLinks'
 import ResourceShell from '../resources/ResourceShell'
 import StrongPreviewPopover from '../strong/StrongPreviewPopover'
 import type { BibleChapterRef, BibleInterlinearWord, BiblePageData } from './bible.functions'
@@ -325,6 +326,10 @@ export default function BiblePage({ page }: { page: BiblePageData }) {
               ))}
             </ol>
           </section>
+        )}
+
+        {page.kidsStories && (
+          <KidsStoriesOfChapter stories={page.kidsStories} language={language} />
         )}
 
         {page.commentaries.length > 0 && (

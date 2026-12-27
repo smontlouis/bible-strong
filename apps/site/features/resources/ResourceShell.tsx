@@ -1,21 +1,17 @@
 import SiteLink from '@/components/SiteLink'
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import {
   applyStoredThemeScript,
   LanguageMark,
-  persistThemePreference,
-  readThemePreference,
   ThemeToggle,
-  type ThemePreference,
+  useThemePreference,
 } from '@/components/SiteThemeControls'
 import { useCurrentLocale, useI18n } from '@/locales'
 import { DOWNLOAD_PATHS } from '../download/downloadMessages'
 import AppInvitation from './AppInvitation'
 import ExploreMenu from './ExploreMenu'
 import type { Breadcrumb } from './resourceHead'
-import { RESOURCE_SECTIONS, type ResourceSectionKey } from './sections'
-
-const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+import { RESOURCE_SECTIONS, type InvitedSectionKey } from './sections'
 
 // Pages are cached for everyone, so the stored theme is applied in the browser, before the
 // first paint.
@@ -40,7 +36,7 @@ export default function ResourceShell({
   /** The same resource in the study workspace. */
   appUrl: string
   /** The section the page belongs to: marked in the menu, and invited to in the app. */
-  section?: ResourceSectionKey
+  section?: InvitedSectionKey
   /** The path leading to the page; the last step is the page itself. */
   breadcrumbs?: Breadcrumb[]
   /** Controls specific to the resource, kept under the main bar while scrolling. */
@@ -60,16 +56,7 @@ export default function ResourceShell({
   const t = useI18n()
   const locale = useCurrentLocale()
   const homePath = locale === 'fr' ? '/fr' : '/'
-  const [theme, setTheme] = useState<ThemePreference>('auto')
-
-  useIsomorphicLayoutEffect(() => {
-    setTheme(readThemePreference())
-  }, [])
-
-  const changeTheme = (nextTheme: ThemePreference) => {
-    setTheme(nextTheme)
-    persistThemePreference(nextTheme)
-  }
+  const [theme, changeTheme] = useThemePreference()
 
   return (
     <div className="resource-shell" data-theme={theme} suppressHydrationWarning>

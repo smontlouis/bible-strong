@@ -1194,11 +1194,11 @@ a.strong-letters__letter:hover,
   box-shadow: 0 24px 60px rgb(8 14 28 / 22%);
 }
 
-/* Eight equal cells: seven sections and World. */
+/* Nine equal cells: eight sections and World. */
 .resource-menu__grid {
   display: grid;
   gap: 4px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   list-style: none;
 }
 
@@ -1253,6 +1253,11 @@ a.strong-letters__letter:hover,
 @media (max-width: 560px) {
   .resource-menu__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The ninth cell takes the last row alone. */
+  .resource-menu__grid > :last-child {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1310,6 +1315,29 @@ a.strong-letters__letter:hover,
 
 .resource-card--link:hover {
   border-color: var(--resource-accent);
+}
+
+/* The children's stories, as the other sections lead to them. */
+.kids-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+
+.kids-link {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+}
+
+.kids-link img {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border-radius: 12px;
+  object-fit: cover;
 }
 
 .resource-chip--action {

@@ -1,27 +1,39 @@
-import { useRouterState } from '@tanstack/react-router'
+import { useRouterState, type RouterState } from '@tanstack/react-router'
 import {
   bibleIntroductionGloss,
   parseBibleIntroductionRoute,
   parseBibleRoute,
 } from '../features/bible/bibleRoutes'
 import { bibleVersionPageLanguage, findBibleVersion } from '../features/bible/bibleVersions'
+import { kidsPathLanguage, type KidsLanguage } from '../features/kids/kidsLanguages'
 import en from './en'
 import fr from './fr'
 
 export type Locale = 'en' | 'fr'
 type MessageKey = keyof typeof en
 
+/** The page on screen: while the next one loads, the reader still reads this one. */
+const shownPathname = (state: RouterState): string => {
+  const shown = state.matches[state.matches.length - 1]?.pathname ?? state.location.pathname
+  return shown.replace(/\/$/, '')
+}
+
+/** The language a page is written in: the children's stories exist in more than the interface. */
+export function usePageLanguage(): Locale | KidsLanguage {
+  const kids = useRouterState({ select: state => kidsPathLanguage(shownPathname(state)) })
+  const locale = useCurrentLocale()
+  return kids ?? locale
+}
+
 export function useCurrentLocale(): Locale {
   return useRouterState({ select: (state) => {
-    // The page on screen: while the next one loads, the reader still reads this one.
-    const shown = state.matches[state.matches.length - 1]?.pathname ?? state.location.pathname
-    const pathname = shown.replace(/\/$/, '')
+    const pathname = shownPathname(state)
     // Preserve the language of existing legal URLs, including legacy aliases.
     if (pathname === '/politique-de-confidentialite' || pathname === '/eula') return 'fr'
     if (pathname === '/fr/privacy-policy' || pathname === '/fr/eula-en') return 'en'
     // Resource pages carry the resource language right after the family (ADR-0054).
     const resourceLanguage =
-      /^\/(?:strong|dictionary|nave|commentary|timeline|atlas)\/(fr|en)(?:\/|$)/u.exec(pathname)?.[1]
+      /^\/(?:strong|dictionary|nave|commentary|timeline|atlas|kids)\/(fr|en)(?:\/|$)/u.exec(pathname)?.[1]
     if (resourceLanguage) return resourceLanguage as Locale
     if (pathname.startsWith('/bible/')) {
       const path = pathname.slice('/bible/'.length)

@@ -1,6 +1,6 @@
 import SiteLink from '@/components/SiteLink'
 import type { ResourceLanguage } from './publicSite'
-import type { ResourceSectionKey } from './sections'
+import type { InvitedSectionKey } from './sections'
 
 const ACTIONS: Record<ResourceLanguage, { open: string; download: string }> = {
   fr: { open: 'Ouvrir dans l’app', download: 'Télécharger l’app' },
@@ -9,7 +9,7 @@ const ACTIONS: Record<ResourceLanguage, { open: string; download: string }> = {
 
 // What the study workspace adds to the page being read, section by section.
 const INVITATIONS: Record<
-  ResourceSectionKey,
+  InvitedSectionKey,
   Record<ResourceLanguage, { title: string; body: string }>
 > = {
   bible: {
@@ -94,7 +94,7 @@ export default function AppInvitation({
   appUrl,
   downloadPath,
 }: {
-  section: ResourceSectionKey
+  section: InvitedSectionKey
   language: ResourceLanguage
   /** The same resource in the study workspace. */
   appUrl: string

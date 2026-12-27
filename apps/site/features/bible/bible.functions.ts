@@ -11,6 +11,7 @@ import { readCommentarySections } from '../commentary/commentaryChapter'
 import { commentaryExcerpt, renderCommentaryHtml } from '../commentary/commentaryHtml'
 import { listCommentaryLinks, type CommentaryLink } from '../commentary/commentaryLinks'
 import { buildCommentarySectionPath } from '../commentary/commentaryRoutes'
+import { readKidsStoriesOfChapter, type KidsStoryCard } from '../kids/kids.functions'
 import { keptLikeAPage } from '../resources/keptLikeAPage'
 import { truncateText } from '../resources/editorialHtml'
 import { parseOsisReference } from '../resources/editorialLinks'
@@ -105,6 +106,8 @@ export type BiblePageData = {
   inlineCommentaries: { id: string; title: string }[]
   /** The comments read before the first verse of an aligned reading. */
   commentsBeforeHtml?: string
+  /** The stories told to children from this chapter. */
+  kidsStories?: KidsStoryCard[]
   /** What a single verse read as text is studied with. */
   study?: BibleVerseStudy
   /**
@@ -340,6 +343,7 @@ export const loadBiblePage = createServerFn({ method: 'GET' })
       originalText,
       versionIds,
       commentaries,
+      kidsStories,
       ...commentarySections
     ] = await Promise.all([
       textRead,
@@ -357,6 +361,10 @@ export const loadBiblePage = createServerFn({ method: 'GET' })
         : undefined,
       versionsCarrying,
       commentaryLinks,
+      // A chapter leads to the stories told to children from it; a passage stays on its own.
+      passage
+        ? undefined
+        : reads.optional(() => readKidsStoriesOfChapter(language, { book, chapter })),
       // A commentary that says nothing here, or cannot be read, leaves the text as it is.
       ...inlineCommentaries.map(commentary =>
         readCommentarySections(commentary, language, { book, chapter }).catch(() => {
@@ -566,6 +574,7 @@ export const loadBiblePage = createServerFn({ method: 'GET' })
       commentaries,
       commentaryChoice,
       inlineCommentaries: inlineCommentaries.map(({ id, title }) => ({ id, title })),
+      ...(kidsStories?.length ? { kidsStories } : {}),
       study,
       incomplete: reads.incomplete || undefined,
       previous: index > 0 ? all[index - 1] : undefined,

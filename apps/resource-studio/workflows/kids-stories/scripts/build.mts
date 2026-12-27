@@ -27,6 +27,8 @@ const OUT = new URL('../../../outputs/kids-stories/', import.meta.url).pathname
 const ENCODED = path.join(OUT, 'encoded')
 const BUILD = path.join(OUT, 'build')
 const AT_ONCE = 6
+/** What the share pictures of the public site are made at: their renderer reads no AVIF. */
+const SHARE = { size: 640, quality: 80 }
 
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T
 const catalog = json<SourceCatalog>(path.join(MEDIA, 'catalogue.json'))
@@ -81,6 +83,11 @@ const preview = (name: string) => {
   return previews.p[file.slice(0, cut)]?.[Number(file.slice(cut + 1)) - 1]
 }
 
+/** Story → the page whose painting is its cover. */
+const covers = catalog.series.flatMap(({ k, h }) =>
+  h.map(({ e, c }) => ({ story: `${k}-${e}`, page: `p/${k}-${e}-${c}` }))
+)
+
 rmSync(BUILD, { recursive: true, force: true })
 const write = (key: string, bytes: Buffer | string) => {
   const file = path.join(BUILD, key)
@@ -116,6 +123,26 @@ await Promise.all(
     }
   })
 )
+
+// The cover of each story as a JPEG, for the share pictures of the public site (ADR-0134). Its address
+// holds the hash of the painted page it is made from, which the index already gives: the
+// application's files do not change.
+const sources = new Map(pictures.map(({ name, source }) => [name, source]))
+const shares = covers.filter(({ page }) => files[page])
+const sharesToMake = [...shares]
+await Promise.all(
+  Array.from({ length: AT_ONCE }, async () => {
+    for (let cover = sharesToMake.shift(); cover; cover = sharesToMake.shift()) {
+      const { story, page } = cover
+      const bytes: Buffer = await sharp(sources.get(page))
+        .resize(SHARE.size, SHARE.size, { kernel: 'lanczos3' })
+        .jpeg({ quality: SHARE.quality, mozjpeg: true })
+        .toBuffer()
+      write(`kids/share/${story}.${files[page]![0]}.jpg`, bytes)
+    }
+  })
+)
+console.log(`${shares.length} share pictures`)
 
 /** An immutable file of words or numbers, named by its hash. */
 const publish = (folder: string, value: unknown) => {

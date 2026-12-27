@@ -17,7 +17,7 @@ The indexable, server-rendered page of one editorial resource entry, such as a S
 _Avoid_: App page, landing page
 
 **Public section**:
-A resource family offered on the site (Bible, lexicon, dictionary, topics, commentaries, timeline) with its entry page, its lists and its public resource pages.
+A resource family offered on the site (Bible, lexicon, dictionary, topics, commentaries, timeline, atlas, children's stories) with its entry page, its lists and its public resource pages.
 _Avoid_: Tab, module
 
 **Strong sense**:
@@ -39,6 +39,14 @@ _Avoid_: Dictionary hub, merged article
 **Inline comment**:
 The beginning of a commentary section shown between the verses of a Bible page at the reader's request, which opens the whole section over the passage.
 _Avoid_: Annotation, footnote
+
+**Children's story page**:
+The public resource page of one story of « Bible Strong Kids », read in full with its pictures, in one of the seven languages of the stories.
+_Avoid_: Tale, episode page
+
+**Indexed language**:
+A language of the children's stories offered to search engines, once someone who speaks it has read it; the pages of the others exist and ask not to be indexed.
+_Avoid_: Supported language
 
 **App invitation**:
 What the study workspace adds to a public resource page, offered after its content and never in the way of reading.

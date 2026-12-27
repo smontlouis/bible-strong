@@ -44,10 +44,19 @@ l’application (`apps/expo/i18n/locales/<langue>/translation_book.json`).
 | `kids/titles/<langue>/<hash>.json` | un an, immuable | titres, références, avertissements, noms des personnages |
 | `kids/stories/<langue>/<hash>.json` | un an, immuable | pages, questions, fiches des personnages |
 | `kids/files/<nom>.<hash>.{avif,webp}` | un an, immuable | une image |
+| `kids/share/<histoire>.<hash>.jpg` | un an, immuable | la couverture en JPEG, pour les images de partage du site |
 
 Les pages (900 px, qualité 50), couvertures (420 px), portraits et décors sont en AVIF : à l’œil, rien
 ne les distingue du WebP qui pesait le double. Le chemin (`b/`) et ses boucles (`a/`), dessinés
 pendant le défilement, restent en WebP, plus rapide à décoder.
+
+Le site public (`apps/site`, ADR-0134) lit les mêmes fichiers. Ses images de partage ne savent pas lire
+l’AVIF : `build` fait donc aussi la couverture de chaque histoire en JPEG (640 px, qualité 80), sous
+l’empreinte de la page peinte dont elle vient. L’index et l’application n’en savent rien.
+
+Une nouvelle histoire, série ou personne demande une adresse sur le site : après la mise en ligne,
+lancer `node scripts/kids-addresses.mjs` dans `apps/site`, qui ajoute les nouvelles sans toucher aux
+anciennes.
 
 Corriger un texte ou une image ne change que son fichier, l’index et le catalogue : un appareil qui
 garde les histoires hors ligne ne télécharge que ce qui a changé.
