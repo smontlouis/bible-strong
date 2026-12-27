@@ -2875,6 +2875,7 @@ __metadata:
     react-native-reanimated-dnd: "patch:react-native-reanimated-dnd@npm%3A2.0.0#~/.yarn/patches/react-native-reanimated-dnd-npm-2.0.0-b5a7ddfd0c.patch"
     react-native-root-siblings: "npm:5.0.1"
     react-native-safe-area-context: "npm:~5.10.1"
+    react-native-screen-transitions: "patch:react-native-screen-transitions@npm%3A4.2.0#~/.yarn/patches/react-native-screen-transitions-npm-4.2.0-ff47ebbac4.patch"
     react-native-screens: "patch:react-native-screens@npm%3A4.30.0#~/.yarn/patches/react-native-screens-npm-4.30.0-e2241f2fe4.patch"
     react-native-section-list-get-item-layout: "npm:^2.2.3"
     react-native-streamdown: "npm:0.3.0"
@@ -30448,6 +30449,56 @@ multer@emadalam/multer:
   languageName: node
   linkType: hard
 
+"react-native-screen-transitions@npm:4.2.0":
+  version: 4.2.0
+  resolution: "react-native-screen-transitions@npm:4.2.0"
+  dependencies:
+    standard-navigation: "npm:^0.0.8"
+  peerDependencies:
+    "@react-navigation/native": ">=7.3.0"
+    "@types/react": "*"
+    expo-router: ">=56.0.0"
+    react: ">=19.2.0"
+    react-native: "*"
+    react-native-gesture-handler: ">=2.16.1"
+    react-native-reanimated: ">=4.0.0"
+    react-native-safe-area-context: "*"
+    react-native-teleport: ">=1.2.0"
+    react-native-worklets: ">=0.8.0"
+  peerDependenciesMeta:
+    expo-router:
+      optional: true
+    react-native-teleport:
+      optional: true
+  checksum: 10c0/03dd6a8faaf9f9fe43e6d722e651a9d2a285b86b1db07c87eb8f5752b5c2315a2ddabdb30ac070b9e390d812c13840a16aed4e6629f676c2e767be91790442e9
+  languageName: node
+  linkType: hard
+
+"react-native-screen-transitions@patch:react-native-screen-transitions@npm%3A4.2.0#~/.yarn/patches/react-native-screen-transitions-npm-4.2.0-ff47ebbac4.patch":
+  version: 4.2.0
+  resolution: "react-native-screen-transitions@patch:react-native-screen-transitions@npm%3A4.2.0#~/.yarn/patches/react-native-screen-transitions-npm-4.2.0-ff47ebbac4.patch::version=4.2.0&hash=782943"
+  dependencies:
+    standard-navigation: "npm:^0.0.8"
+  peerDependencies:
+    "@react-navigation/native": ">=7.3.0"
+    "@types/react": "*"
+    expo-router: ">=56.0.0"
+    react: ">=19.2.0"
+    react-native: "*"
+    react-native-gesture-handler: ">=2.16.1"
+    react-native-reanimated: ">=4.0.0"
+    react-native-safe-area-context: "*"
+    react-native-teleport: ">=1.2.0"
+    react-native-worklets: ">=0.8.0"
+  peerDependenciesMeta:
+    expo-router:
+      optional: true
+    react-native-teleport:
+      optional: true
+  checksum: 10c0/ee943a859318cefbd06007c8eb052c9dd1ed1c8288245da373a467746a4348bab28d40587b0b00dcc5fd114bb13384743637766f9bf23554cace6180d0898134
+  languageName: node
+  linkType: hard
+
 "react-native-screens@npm:4.30.0":
   version: 4.30.0
   resolution: "react-native-screens@npm:4.30.0"
@@ -32975,6 +33026,15 @@ multer@emadalam/multer:
   version: 0.0.5
   resolution: "standard-navigation@npm:0.0.5"
   checksum: 10c0/b8904d9d53077493db71bcdebc6d0e1a0df94f61e128060d9cf101b50d62f89ee5fff62b1ba9fc48aa3bbcf11bf556138022d650417a46cb269c0e10d7426428
+  languageName: node
+  linkType: hard
+
+"standard-navigation@npm:^0.0.8":
+  version: 0.0.8
+  resolution: "standard-navigation@npm:0.0.8"
+  peerDependencies:
+    react: "*"
+  checksum: 10c0/46cdde7d565a612d85a8f479b18467fcd1a0d599c047d70fa50b2355967cc29903c20e1f9f7ed77eea56f55fbaf144ff2d2820389dd6e0ee0e15b162116e69fe
   languageName: node
   linkType: hard
 

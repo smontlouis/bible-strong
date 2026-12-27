@@ -186,3 +186,25 @@ describe('hitBibleMap', () => {
     expect(hitBibleMap(map, 100, map.sections[1].titleTop + 2)).toBeUndefined()
   })
 })
+
+describe('a chapter read elsewhere', () => {
+  const marked = layoutBibleMap({
+    sections: [
+      {
+        key: 'new',
+        books: [{ id: 65, read: [true, false], elsewhere: [false, true], ringed: [true, false] }],
+      },
+    ],
+    width: WIDTH,
+    openBook: 65,
+    hairline: HAIRLINE,
+  })
+
+  it('is told apart in the opened book, and the marked ones are ringed', () => {
+    const [line] = marked.sections[0].lines
+    expect(line.tiles?.map(({ read, elsewhere, ringed }) => [read, elsewhere, ringed])).toEqual([
+      [true, undefined, true],
+      [false, true, undefined],
+    ])
+  })
+})

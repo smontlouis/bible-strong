@@ -377,44 +377,58 @@ const SEARCH_INDEX_SCHEMA_VERSION = '5'
 const SEARCH_INDEX_SCHEMA_KEY = 'bible_search_schema_version'
 const NORMALIZED_TEXT_MIGRATION_BATCH_SIZE = 500
 
-const getOfflineNormalizedSearchText = (version: string, text: string) => {
+/** Hebrew and Greek alone are searched through `normalized_text`: it stays empty elsewhere. */
+const needsNormalizedSearchText = (version: string) => {
   const language = versions[version]?.language
   return language === 'he' || language === 'grc' || language === 'he-grc'
-    ? normalizeBibleSearchText(text)
-    : ''
 }
 
-async function populateOfflineNormalizedVerseText(
-  database: SQLite.SQLiteDatabase
-): Promise<boolean> {
-  let changed = false
-  let lastId = 0
+const getOfflineNormalizedSearchText = (version: string, text: string) =>
+  needsNormalizedSearchText(version) ? normalizeBibleSearchText(text) : ''
 
+/**
+ * Brings `normalized_text` up to date and touches only the rows that are not. The app waits for
+ * it at startup: with 37 Bibles installed, rewriting every verse took more than two and a half
+ * minutes on a phone, and began again whenever the reader closed the app meanwhile (2026-12-26).
+ */
+async function refreshNormalizedVerseText(database: SQLite.SQLiteDatabase): Promise<void> {
+  const normalizedVersions = Object.keys(versions).filter(needsNormalizedSearchText)
+  const placeholders = normalizedVersions.map(() => '?').join(', ')
+  await database.runAsync(
+    `UPDATE verses SET normalized_text = ''
+     WHERE normalized_text <> '' AND version NOT IN (${placeholders})`,
+    normalizedVersions
+  )
+
+  let lastId = 0
   while (true) {
-    const rows = await database.getAllAsync<{ id: number; version: string; text: string }>(
-      `SELECT id, version, text
+    const rows = await database.getAllAsync<{
+      id: number
+      version: string
+      text: string
+      normalized_text: string | null
+    }>(
+      `SELECT id, version, text, normalized_text
        FROM verses
-       WHERE id > ?
+       WHERE id > ? AND version IN (${placeholders})
        ORDER BY id
        LIMIT ?`,
-      [lastId, NORMALIZED_TEXT_MIGRATION_BATCH_SIZE]
+      [lastId, ...normalizedVersions, NORMALIZED_TEXT_MIGRATION_BATCH_SIZE]
     )
-    if (rows.length === 0) return changed
+    if (rows.length === 0) return
+    lastId = rows.at(-1)?.id ?? lastId
 
-    const normalizedAssignments = rows.map(() => 'WHEN ? THEN ?').join(' ')
-    const ids = rows.map(() => '?').join(', ')
-    const params: (string | number)[] = []
-    rows.forEach(row => params.push(row.id, getOfflineNormalizedSearchText(row.version, row.text)))
-    rows.forEach(row => params.push(row.id))
+    const outdated = rows
+      .map(row => ({ ...row, normalized: getOfflineNormalizedSearchText(row.version, row.text) }))
+      .filter(row => row.normalized !== row.normalized_text)
+    if (outdated.length === 0) continue
 
     await database.runAsync(
       `UPDATE verses
-       SET normalized_text = CASE id ${normalizedAssignments} ELSE normalized_text END
-       WHERE id IN (${ids})`,
-      params
+       SET normalized_text = CASE id ${outdated.map(() => 'WHEN ? THEN ?').join(' ')} END
+       WHERE id IN (${outdated.map(() => '?').join(', ')})`,
+      [...outdated.flatMap(row => [row.id, row.normalized]), ...outdated.map(row => row.id)]
     )
-    changed = true
-    lastId = rows.at(-1)?.id ?? lastId
   }
 }
 
@@ -425,12 +439,11 @@ async function ensureBibleSearchIndex(database: SQLite.SQLiteDatabase): Promise<
     ]),
     database.getAllAsync<{ name: string }>('PRAGMA table_info(verses_fts)'),
   ])
-  const normalizedTextChanged =
-    migration?.value === SEARCH_INDEX_SCHEMA_VERSION
-      ? false
-      : await populateOfflineNormalizedVerseText(database)
+  const isOutdated = migration?.value !== SEARCH_INDEX_SCHEMA_VERSION
+  if (isOutdated) await refreshNormalizedVerseText(database)
   const requiresRebuild =
-    normalizedTextChanged ||
+    // Whatever the refresh changed: a launch cut short may have changed it before this one.
+    (isOutdated && Boolean(await database.getFirstAsync('SELECT 1 FROM verses LIMIT 1'))) ||
     !ftsColumns.some(column => column.name === 'text') ||
     !ftsColumns.some(column => column.name === 'normalized_text') ||
     ftsColumns.some(column => column.name === 'stemmed_text')

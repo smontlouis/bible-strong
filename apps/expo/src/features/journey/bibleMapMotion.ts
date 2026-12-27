@@ -2,7 +2,7 @@
 // tile, the books under it are pushed, and the short name becomes the full one. Pure: the plan is
 // made from two layouts, the drawing (BibleMapGrid) only follows it.
 
-import { type BibleMapLayout, type BookLine, type Box } from './bibleMapLayout'
+import { type BibleMapLayout, type BookLine, type Box, type ChapterReading } from './bibleMapLayout'
 
 export const lerp = (from: number, to: number, progress: number) => {
   'worklet'
@@ -101,7 +101,12 @@ export const morphName = (short: Letter[], full: Letter[]): NameMorph => {
 }
 
 /** A chapter on its way: its small square in the closed layout, its tile in the opened one. */
-export type CellMotion = { closed: Box; open: Box; read: boolean; chapter: number }
+export type CellMotion = ChapterReading & {
+  closed: Box
+  open: Box
+  chapter: number
+  ringed?: boolean
+}
 
 /** A book opening or closing between two layouts. */
 export type BookMotion = {
@@ -144,6 +149,8 @@ const bookMotion = (
       },
       open: { x: tile.x, y: tile.y, width: tile.width, height: tile.height },
       read: tile.read,
+      ...(tile.elsewhere && { elsewhere: true }),
+      ...(tile.ringed && { ringed: true }),
       chapter: tile.chapter,
     })),
     rules: open.rules.map(rule => ({

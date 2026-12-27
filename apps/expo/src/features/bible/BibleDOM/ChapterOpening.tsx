@@ -3,7 +3,7 @@ import { styled } from 'goober'
 import type { RootStyles } from './BibleDOMWrapper'
 import { INTERFACE_FONT } from './interfaceFont'
 import { scaleFontSize } from './scaleFontSize'
-import StrobiPill from './StrobiPill'
+import { StrobiLink } from './StrobiDoors'
 import { useTranslations } from './TranslationsContext'
 import { useReaderIntent } from './useReaderIntent'
 
@@ -68,22 +68,19 @@ const Rule = styled('div')<RootStyles & { $spaceAfter?: boolean }>(
   })
 )
 
-// Strobi's introduction of the chapter, under the opening: on the page's white, the light grey.
+// Strobi's introduction of the chapter, under the opening: a link, so that the text stays first.
 function Introduction({ settings: { colors, theme }, label }: RootStyles & { label: string }) {
   const send = useReaderIntent()
   const { chapterOpening } = useTranslations()
   return (
-    <div style={{ marginTop: 18 }}>
-      <StrobiPill
-        label={label}
+    <div style={{ marginTop: 12 }}>
+      <StrobiLink
         accessibilityLabel={chapterOpening.introductionLabel}
-        face="neutral"
-        // It looks up to the left, at the chapter it introduces
-        lookAt={[-0.9, 0.8]}
-        background={colors[theme].lightGrey}
-        color={colors[theme].default}
+        color={colors[theme].link}
         onClick={() => void send({ kind: 'open-chapter-intro' })}
-      />
+      >
+        {label}
+      </StrobiLink>
     </div>
   )
 }

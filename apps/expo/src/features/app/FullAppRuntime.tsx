@@ -1,19 +1,30 @@
 import ReadingReminders from '~features/daily-reading/ReadingReminders'
+import { kidsOptions } from '~features/kids/kidsTransition'
+import { dailyStoryOptions } from '~features/daily-reading/readings/dailyStoryTransition'
 import AssistantLauncher from '~features/study-assistant/AssistantLauncher'
 import JourneyStepToast from '~features/journey/JourneyStepToast'
 import JourneyStepWatcher from '~features/journey/JourneyStepWatcher'
 import WorkspaceLayout from '~features/app-switcher/WorkspaceLayout'
+import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
+import { isSidebarPage } from '~features/app-switcher/workspaceRoutes'
 import { SheetProvider } from '~common/sheet'
 import { trackAnalyticsScreen } from '~helpers/analytics'
 import { useAppOpenedTracking } from '~helpers/useAppOpenedTracking'
 import * as Sentry from '@sentry/react-native'
 
-import { Stack, useLocalSearchParams, usePathname, useSegments } from 'expo-router'
+import {
+  Stack,
+  ThemeProvider as NavigationThemeProvider,
+  useLocalSearchParams,
+  usePathname,
+  useSegments,
+} from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { runAfterInteractions } from '~helpers/runAfterInteractions'
 import { RootSiblingParent } from 'react-native-root-siblings'
 import { useKeepAwake } from 'expo-keep-awake'
+import { withScreenTransitions } from 'react-native-screen-transitions'
 import { PortalProvider } from 'react-native-teleport'
 
 import NewsRuntime from '~features/news/NewsRuntime'
@@ -32,6 +43,7 @@ import OnBoardingModal from '~features/onboarding/OnBoarding'
 import StrobiTrialHandoff from '~features/onboarding/StrobiTrialHandoff'
 import LocalMigrationGate from '~features/migrations/LocalMigrationGate'
 import { appLogger } from '~helpers/agentObservability'
+import { useNavigationTheme } from './useNavigationTheme'
 import { createFormSheetOptions } from '~navigation/formSheetOptions'
 import { isPageOverSheet } from '~navigation/sheetPresentation'
 import { Theme } from '~themes/index'
@@ -41,6 +53,11 @@ import { useAutomaticUpdates } from '~helpers/useAutomaticUpdates'
 import { offlineResourceRegistry } from '~features/resources/resourceAvailability'
 import DeferredVerseOfTheDayPrefetch from '~features/home/DeferredVerseOfTheDayPrefetch'
 import AgentTools from '~devtools/AgentTools'
+
+/** The pages that grow out of a card of the home. */
+const growingPages = { 'daily-story': dailyStoryOptions, kids: kidsOptions }
+// The native stack, whose pages may also grow out of what was tapped (`enableTransitions`).
+const RootStack = withScreenTransitions({ Navigator: Stack }).Navigator as typeof Stack
 
 const PostMigrationStartup = ({ children }: { children: ReactNode }) => {
   const [resourcesReady, setResourcesReady] = useState(false)
@@ -145,6 +162,8 @@ const AutomaticUpdates = () => {
 const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
   // On Android the activity can be gone when the root unmounts; releasing the lock then rejects.
   useKeepAwake(undefined, { suppressDeactivateWarnings: true })
+  const navigationTheme = useNavigationTheme(theme)
+  const isWide = useResponsiveWorkspace()
 
   return (
     <LocalMigrationGate>
@@ -159,78 +178,100 @@ const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
                     {__DEV__ && <AgentTools />}
                     <NavigationTracking />
                     <WorkspaceLayout>
-                      <Stack
-                        // A page opened over a sheet becomes a sheet (iOS cannot slip it under
-                        // one): Strobi's settings from its conversation, the timeline from an
-                        // event, a plan from an answer… From anywhere else, a page.
-                        screenOptions={({ route, navigation }) => {
-                          const { routes } = navigation.getState()
-                          const index = routes.findIndex(
-                            (candidate: { key: string }) => candidate.key === route.key
-                          )
-                          return isPageOverSheet(routes, index)
-                            ? {
-                                headerShown: false,
-                                ...createFormSheetOptions(theme, {
-                                  contentStyle: { bottom: 0 },
-                                  sheetAllowedDetents: [1],
-                                }),
-                              }
-                            : { headerShown: false }
-                        }}
-                      >
-                        <Stack.Screen name="index" />
-                        <Stack.Screen
-                          name="(timeline-search)"
-                          options={createFormSheetOptions(theme, {
-                            contentStyle: { bottom: 0 },
-                            sheetAllowedDetents: [1],
-                            sheetExpandsWhenScrolledToEdge: true,
-                          })}
-                        />
-                        <Stack.Screen
-                          name="(explore)"
-                          options={createFormSheetOptions(theme, {
-                            contentStyle: { bottom: 0 },
-                            // Full height only, as a trial of life without the half-height sheet (2026-11-08).
-                            sheetAllowedDetents: [1],
-                            sheetLargestUndimmedDetentIndex: 0,
-                          })}
-                        />
-                        <Stack.Screen
-                          name="(commentary)"
-                          options={createFormSheetOptions(theme, {
-                            contentStyle: { bottom: 0 },
-                            sheetAllowedDetents: [1],
-                            sheetLargestUndimmedDetentIndex: 0,
-                          })}
-                        />
-                        <Stack.Screen name="(library)" options={{ contentStyle: { bottom: 0 } }} />
-                        <Stack.Screen
-                          name="study-assistant"
-                          // A full-height form sheet on iOS; Android gets a page (createFormSheetOptions).
-                          options={createFormSheetOptions(theme, {
-                            contentStyle: { bottom: 0 },
-                            sheetAllowedDetents: [1],
-                          })}
-                        />
-                        <Stack.Screen
-                          name="premium"
-                          // Like the assistant: a full-height form sheet on iOS, a page on Android.
-                          options={createFormSheetOptions(theme, {
-                            contentStyle: { bottom: 0 },
-                            sheetAllowedDetents: [1],
-                          })}
-                        />
-                        <Stack.Screen
-                          name="strong"
-                          options={createFormSheetOptions(theme, {
-                            contentStyle: { bottom: 0 },
-                            sheetAllowedDetents: [1],
-                            sheetExpandsWhenScrolledToEdge: true,
-                          })}
-                        />
-                      </Stack>
+                      <NavigationThemeProvider value={navigationTheme}>
+                        <RootStack
+                          // A page opened over a sheet becomes a sheet (iOS cannot slip it under
+                          // one): Strobi's settings from its conversation, the timeline from an
+                          // event, a plan from an answer… From anywhere else, a page.
+                          screenOptions={({ route, navigation }) => {
+                            const { routes } = navigation.getState()
+                            const index = routes.findIndex(
+                              (candidate: { key: string }) => candidate.key === route.key
+                            )
+                            return isPageOverSheet(routes, index)
+                              ? {
+                                  headerShown: false,
+                                  ...createFormSheetOptions(theme, {
+                                    contentStyle: { bottom: 0 },
+                                    sheetAllowedDetents: [1],
+                                  }),
+                                }
+                              : {
+                                  headerShown: false,
+                                  animation: isSidebarPage(route.name, isWide) ? 'none' : 'default',
+                                }
+                          }}
+                        >
+                          <Stack.Screen name="index" />
+                          {Object.entries(growingPages).map(([name, options]) => (
+                            <Stack.Screen
+                              key={name}
+                              name={name}
+                              // Over a sheet it stays the sheet of `screenOptions`.
+                              options={({ route, navigation }) => {
+                                const { routes } = navigation.getState()
+                                const index = routes.findIndex(
+                                  ({ key }: { key: string }) => key === route.key
+                                )
+                                return isPageOverSheet(routes, index) ? {} : options
+                              }}
+                            />
+                          ))}
+                          <Stack.Screen
+                            name="(timeline-search)"
+                            options={createFormSheetOptions(theme, {
+                              contentStyle: { bottom: 0 },
+                              sheetAllowedDetents: [1],
+                              sheetExpandsWhenScrolledToEdge: true,
+                            })}
+                          />
+                          <Stack.Screen
+                            name="(explore)"
+                            options={createFormSheetOptions(theme, {
+                              contentStyle: { bottom: 0 },
+                              // Full height only, as a trial of life without the half-height sheet (2026-11-08).
+                              sheetAllowedDetents: [1],
+                              sheetLargestUndimmedDetentIndex: 0,
+                            })}
+                          />
+                          <Stack.Screen
+                            name="(commentary)"
+                            options={createFormSheetOptions(theme, {
+                              contentStyle: { bottom: 0 },
+                              sheetAllowedDetents: [1],
+                              sheetLargestUndimmedDetentIndex: 0,
+                            })}
+                          />
+                          <Stack.Screen
+                            name="(library)"
+                            options={{ contentStyle: { bottom: 0 } }}
+                          />
+                          <Stack.Screen
+                            name="study-assistant"
+                            // A full-height form sheet on iOS; Android gets a page (createFormSheetOptions).
+                            options={createFormSheetOptions(theme, {
+                              contentStyle: { bottom: 0 },
+                              sheetAllowedDetents: [1],
+                            })}
+                          />
+                          <Stack.Screen
+                            name="premium"
+                            // Like the assistant: a full-height form sheet on iOS, a page on Android.
+                            options={createFormSheetOptions(theme, {
+                              contentStyle: { bottom: 0 },
+                              sheetAllowedDetents: [1],
+                            })}
+                          />
+                          <Stack.Screen
+                            name="strong"
+                            options={createFormSheetOptions(theme, {
+                              contentStyle: { bottom: 0 },
+                              sheetAllowedDetents: [1],
+                              sheetExpandsWhenScrolledToEdge: true,
+                            })}
+                          />
+                        </RootStack>
+                      </NavigationThemeProvider>
                     </WorkspaceLayout>
                     <AssistantLauncher />
                     {/* Above the assistant's button, under the toasts. */}

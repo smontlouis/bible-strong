@@ -4,8 +4,7 @@ import { twMerge } from '~common/ui/classNames'
 import { ListSectionTitle } from '~common/ui/ListSection'
 
 /**
- * Title of a part inside a home group (« Reprendre » and « Mes plans » under « Ma
- * bibliothèque »): the app's one section title, set on the canvas above its card. The row keeps
+ * Title of a part inside a home group (« Au hasard » under « Explorer »): the app's one section title, set on the canvas above its card. The row keeps
  * the height of an action link, so parts line up with or without one.
  */
 const HomeSubsectionTitle = ({

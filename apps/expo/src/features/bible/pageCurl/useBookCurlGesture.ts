@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Platform } from 'react-native'
 import { Gesture } from 'react-native-gesture-handler'
 
 import { bookCurlInput } from '../bookPageTurn'
@@ -30,6 +31,9 @@ const makeGesture = (
   on: { current: boolean }
 ) =>
   Gesture.Pan()
+    // The web has no page curl. Merely enabled, the gesture sets `touch-action: none` on the reader's
+    // scroller there, and no finger scrolls the text any more (2026-12-24).
+    .enabled(Platform.OS !== 'web')
     .runOnJS(true)
     .manualActivation(true)
     .onTouchesDown((event, manager) => {

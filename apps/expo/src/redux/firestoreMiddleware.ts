@@ -13,6 +13,7 @@ import {
 // Import action creators from user.ts
 import {
   importData,
+  receiveLiveUpdates,
   setDailyMeditation,
   onUserLogout,
   resetCompareVersion,
@@ -131,9 +132,16 @@ import {
   setPlanReminder,
 } from './modules/plan'
 import { collectCard, parseCollectedCards, resetCards } from './modules/cards'
-import { clearActivityJournal, recordActivity, recordFirstDate } from './modules/activity'
+import { getMissingKidsStories, readKidsStory } from './modules/kids'
+import {
+  clearActivityJournal,
+  recordActivity,
+  recordElsewhere,
+  recordFirstDate,
+} from './modules/activity'
 import {
   getActivityEntryWrite,
+  getElsewhereWrites,
   getFirstDateWrite,
   getJournalDate,
   getJournalYear,
@@ -730,6 +738,26 @@ const firestoreMiddleware: Middleware = store => next => async action => {
     return result
   }
 
+  // ========== CHILDREN'S STORIES SYNC ==========
+  // A story read, or those the account does not know when its document comes (read before signing
+  // in). Merged into the `kidsStories` map: two installs keep each other's.
+  const readStories = readKidsStory.match(action)
+    ? getMissingKidsStories(state.kids.read, oldState.kids.read)
+    : receiveLiveUpdates.match(action) && action.payload.remoteUserData.id === userId
+      ? getMissingKidsStories(state.kids.read, action.payload.remoteUserData.kidsStories)
+      : undefined
+  if (readStories) {
+    const data = { kidsStories: readStories }
+    const intent: FirestoreSyncIntent = {
+      kind: 'document-set',
+      path: ['users', userId],
+      data,
+      merge: true,
+    }
+    await syncIntents('kids_sync', [intent], () => setDoc(userDocRef, data, { merge: true }))
+    return result
+  }
+
   // ========== READING JOURNAL SYNC (ADR-0128) ==========
   // The flags a new entry adds, merged into the document of its year: two devices, or a write
   // replayed by the queue, never take anything away.
@@ -755,6 +783,29 @@ const firestoreMiddleware: Middleware = store => next => async action => {
     const intent: FirestoreSyncIntent = { kind: 'document-set', path, data, merge: true }
     await syncIntents('activity_sync', [intent], () =>
       setDoc(doc(firebaseDb, path.join('/')), data, { merge: true })
+    )
+    return result
+  }
+
+  // Chapters read outside the app: each mark goes to the document of its year, as a merge.
+  if (recordElsewhere.match(action)) {
+    const { changes, at } = action.payload
+    const writes = Object.entries(getElsewhereWrites(oldState.activity.journal, changes, at)).map(
+      ([yearId, data]) => ({ path: ['users', userId, 'activity', yearId], data })
+    )
+    if (!writes.length) return result
+    const intents: FirestoreSyncIntent[] = writes.map(({ path, data }) => ({
+      kind: 'document-set',
+      path,
+      data,
+      merge: true,
+    }))
+    await syncIntents('activity_sync', intents, () =>
+      Promise.all(
+        writes.map(({ path, data }) =>
+          setDoc(doc(firebaseDb, path.join('/')), data, { merge: true })
+        )
+      )
     )
     return result
   }

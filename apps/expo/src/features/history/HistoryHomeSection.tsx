@@ -1,11 +1,11 @@
 import { useAtomValue } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
-import HorizontalControlScrollView from '~common/HorizontalControlScrollView'
 import Link from '~common/Link'
 import Box, { HStack, VStack } from '~common/ui/Box'
 import Card from '~common/ui/Card'
 import { ListSectionTitle } from '~common/ui/ListSection'
 import Text from '~common/ui/Text'
+import HomeRow from '~features/home/HomeRow'
 import { historyAtom } from '~state/app'
 import {
   HistoryEntryIcon,
@@ -103,15 +103,11 @@ const HistoryHomeSection = ({
           <SeeAll />
         </HStack>
       )}
-      <HorizontalControlScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: headerless ? 0 : 8, gap: 8 }}
-      >
+      <HomeRow gap={8} paddingTop={headerless ? 0 : 8}>
         {history.slice(0, PILL_ITEMS).map(item => (
           <Pill key={item.id} item={item} />
         ))}
-      </HorizontalControlScrollView>
+      </HomeRow>
     </Box>
   )
 }

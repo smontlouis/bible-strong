@@ -1,14 +1,20 @@
 import React from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { SHEET_ROUTES } from '../sheetPresentation'
 import { useWorkspaceRoutePanel } from '../useWorkspaceRoutePanel'
 
 let mockWidth = 1440
 let mockPlatform = 'web'
 let mockSegments = ['(explore)', 'note']
-let mockRoutes = [{ name: 'index' }, { name: '(explore)' }]
+let mockRoutes: { name: string; state?: { index: number; routes: { name: string }[] } }[] = [
+  { name: 'index' },
+  { name: '(explore)' },
+]
 jest.mock('~features/app-switcher/IncomingLinkGate', () => ({
   incomingLinkPendingAtom: jest.requireActual('jotai').atom(false),
 }))
+jest.mock('expo-router/build/react-navigation/core/NavigationContext', () => ({}))
+jest.mock('expo-router/build/react-navigation/core/NavigationProvider', () => ({}))
 jest.mock('react-native', () => ({
   Platform: {
     get OS() {
@@ -78,6 +84,16 @@ it('does not change native presentations', () => {
   mockPlatform = 'ios'
   expect(readPanel()?.enabled).toBe(false)
 })
+it('tells when iOS would make a sheet of the next page, over a page grown from a card', () => {
+  mockRoutes = [{ name: 'index' }, { name: 'home' }, { name: 'kids' }, { name: 'person' }]
+  mockPlatform = 'ios'
+  expect(readPanel()?.overGrowingPage).toBe(true)
+  mockPlatform = 'android'
+  expect(readPanel()?.overGrowingPage).toBe(false)
+  mockPlatform = 'ios'
+  mockRoutes = [{ name: 'index' }, { name: 'home' }]
+  expect(readPanel()?.overGrowingPage).toBe(false)
+})
 it('does not reserve a panel for normal navigation', () => {
   mockSegments = ['more']
   expect(readPanel()?.open).toBe(false)
@@ -118,6 +134,34 @@ it('names the page that stays under native sheets', () => {
   mockRoutes = [{ name: 'index' }, { name: 'home' }, { name: 'strong' }]
   expect(readPanel()?.basePath).toBe('/home')
   mockRoutes = [{ name: 'index' }, { name: 'home' }]
+  expect(readPanel()?.basePath).toBeUndefined()
+})
+it("names the children's story that stays under a native sheet", () => {
+  mockPlatform = 'ios'
+  const kids = (...pages: string[]) => ({
+    name: 'kids',
+    state: { index: pages.length - 1, routes: pages.map(name => ({ name })) },
+  })
+  mockRoutes = [{ name: 'index' }, kids('index', 'series', 'read'), { name: 'strong' }]
+  expect(readPanel()?.basePath).toBe('/kids/read')
+  mockRoutes = [{ name: 'index' }, kids('index'), { name: 'strong' }]
+  expect(readPanel()?.basePath).toBe('/kids')
+})
+// Without a base page, the tab leaves the screen and only the empty index shows, white, around the sheet.
+it('keeps the page under every native sheet, and under the pages opened over one', () => {
+  mockPlatform = 'ios'
+  for (const sheet of SHEET_ROUTES) {
+    mockRoutes = [{ name: 'index' }, { name: sheet }]
+    expect(readPanel()?.basePath).toBe('/')
+    mockRoutes = [{ name: 'index' }, { name: sheet }, { name: 'strobi' }]
+    expect(readPanel()?.basePath).toBe('/')
+    mockRoutes = [{ name: 'index' }, { name: 'home' }, { name: sheet }, { name: 'login' }]
+    expect(readPanel()?.basePath).toBe('/home')
+  }
+})
+it('leaves the assistant a page of its own on Android', () => {
+  mockPlatform = 'android'
+  mockRoutes = [{ name: 'index' }, { name: 'study-assistant' }]
   expect(readPanel()?.basePath).toBeUndefined()
 })
 it('floats the native sidebar over the page when the page would be too narrow beside it', () => {

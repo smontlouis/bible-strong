@@ -9,10 +9,18 @@ const mockPlatform = Platform as { OS: string }
 let mockPath = '/note'
 let mockShowsStudy = true
 let mockBasePath: string | undefined
+let mockSidebarDocked = true
+let mockOverGrowingPage = false
 const mockRouterPush = jest.fn()
+const mockRouterDismissTo = jest.fn()
 jest.mock('expo-router', () => ({
   usePathname: () => mockPath,
-  useRouter: () => ({ push: mockRouterPush, back: jest.fn(), canGoBack: () => false }),
+  useRouter: () => ({
+    push: mockRouterPush,
+    dismissTo: mockRouterDismissTo,
+    back: jest.fn(),
+    canGoBack: () => false,
+  }),
 }))
 jest.mock('react-native', () => ({
   Platform: { OS: 'web' },
@@ -45,7 +53,7 @@ jest.mock('react-native-safe-area-context', () => ({
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('~navigation/pageTransition', () => ({
   finishPageTransition: jest.fn(),
-  navigateWithPageTransition: jest.fn(),
+  navigateWithPageTransition: (_path: string, navigate: () => void) => navigate(),
 }))
 jest.mock('~navigation/useWorkspaceRoutePanel', () => ({
   useWorkspaceRoutePanel: () => ({
@@ -53,7 +61,8 @@ jest.mock('~navigation/useWorkspaceRoutePanel', () => ({
     basePath: mockBasePath,
     showsStudy: mockShowsStudy,
     reservedWidth: 500,
-    sidebarDocked: true,
+    sidebarDocked: mockSidebarDocked,
+    overGrowingPage: mockOverGrowingPage,
   }),
   workspaceSidebarDockedAtom: {},
   workspaceSidebarHiddenAtom: {},
@@ -65,11 +74,9 @@ jest.mock('~common/ui/Box', () => ({
   TouchableBox: 'TouchableBox',
 }))
 jest.mock('~common/ui/Icon', () => ({ FeatherIcon: 'Icon' }))
-jest.mock('~themes/ThemeProvider', () => ({
-  useTheme: () => ({ colors: { reverse: '#fff' } }),
-}))
 jest.mock('~features/bible/SharedBibleDOM', () => 'SharedBibleDOM')
 jest.mock('~features/news/NewsMessagePeek', () => 'NewsMessagePeek')
+jest.mock('~features/kids/kidsTheme', () => ({ KIDS: {}, cardShadow: '' }))
 jest.mock('../CachedTabScreens', () => 'CachedTabScreens')
 jest.mock('../WorkspaceSidebar', () => 'WorkspaceSidebar')
 jest.mock('~features/bible-audio/ui/BibleAudioMiniPlayer', () => 'BibleAudioMiniPlayer')
@@ -85,7 +92,7 @@ jest.mock('../WorkspaceReader', () => {
       ReactModule.useEffect(() => mockReaderMounts(), [])
       return ReactModule.createElement('WorkspaceReader', props)
     },
-    WorkspaceReaderHost: 'WorkspaceReaderHost',
+    ReaderRelayoutProvider: 'ReaderRelayoutProvider',
   }
 })
 jest.mock('../utils/useResponsiveWorkspace', () => ({
@@ -128,16 +135,11 @@ function sidebarIsActive() {
   return active
 }
 
-function readerZIndex() {
-  const { view, cleanup } = renderLayout()
-  const zIndex = view.root.findByProps({ testID: 'workspace-reader-motion' }).props.style.zIndex
-  cleanup()
-  return zIndex
-}
-
 afterEach(() => {
   mockPlatform.OS = 'web'
   mockBasePath = undefined
+  mockSidebarDocked = true
+  mockOverGrowingPage = false
   mockIsWide = true
   mockBookPose = false
   mockSidebarHidden = false
@@ -154,21 +156,66 @@ it('does not highlight a tab when the panel belongs to a standalone page', () =>
   expect(sidebarIsActive()).toBe(false)
 })
 
-// A route of the (explore) group pushed over the reader: UIKit presents it as a sheet above
-// both, Android pushes it as a page inside the stack.
-it('lifts the reader over the stack under an iPad form sheet', () => {
-  mockPlatform.OS = 'ios'
-  mockPath = '/note'
-  mockBasePath = '/'
-  mockShowsStudy = false
-  expect(readerZIndex()).toBe(1)
+// The reader is in the tabs' route: hidden there or drawn beside it, a sheet or a page opened over it
+// would show an empty screen around itself.
+it('leaves the native reader to the stack, which stays on screen over the tabs', () => {
+  for (const os of ['ios', 'android']) {
+    for (const path of ['/', '/note', '/home']) {
+      mockPlatform.OS = os
+      mockPath = path
+      mockBasePath = path === '/note' ? '/' : undefined
+      mockShowsStudy = false
+      const { view, cleanup } = renderLayout()
+      expect(view.root.findAllByProps({ testID: 'workspace-reader-motion' })).toHaveLength(0)
+      const stack = view.root.findByType('ReaderRelayoutProvider' as never).parent
+      expect(stack?.props.style.display).toBe('flex')
+      cleanup()
+    }
+  }
 })
-it('leaves an Android page pushed over the reader on top of it', () => {
-  mockPlatform.OS = 'android'
-  mockPath = '/note'
-  mockBasePath = '/'
+
+// Pushed again, the tabs' route would hold a second reader over the first.
+it('goes back to the tabs from the native sidebar, and pushes them on the web', () => {
+  mockPath = '/home'
   mockShowsStudy = false
-  expect(readerZIndex()).toBeUndefined()
+  const selectTab = (os: string) => {
+    mockPlatform.OS = os
+    mockRouterPush.mockClear()
+    mockRouterDismissTo.mockClear()
+    const { view, cleanup } = renderLayout()
+    act(() => view.root.findByType(WorkspaceSidebar).props.onSelectContent())
+    cleanup()
+  }
+  selectTab('ios')
+  expect(mockRouterDismissTo).toHaveBeenCalledWith('/')
+  expect(mockRouterPush).not.toHaveBeenCalled()
+  selectTab('web')
+  expect(mockRouterPush).toHaveBeenCalledWith('/')
+  expect(mockRouterDismissTo).not.toHaveBeenCalled()
+})
+
+// iOS would show the home as a sheet over the children's section, over the sidebar too.
+it('leaves a page grown from a card before opening the home', () => {
+  mockPlatform.OS = 'ios'
+  mockShowsStudy = false
+  const steps: string[] = []
+  mockRouterDismissTo.mockImplementation((path: string) => steps.push(`dismissTo ${path}`))
+  mockRouterPush.mockImplementation((path: string) => steps.push(`push ${path}`))
+  const stepsFrom = (path: string, overGrowingPage: boolean, action = 'openHome') => {
+    mockPath = path
+    mockOverGrowingPage = overGrowingPage
+    steps.length = 0
+    const { view, cleanup } = renderLayout()
+    act(() => view.root.findByType(WorkspaceSidebar).props[action]())
+    cleanup()
+    return [...steps]
+  }
+  expect(stepsFrom('/kids', true)).toEqual(['dismissTo /', 'push /home'])
+  expect(stepsFrom('/more', false)).toEqual(['push /home'])
+  // The pages of the account menu, which the sidebar pushes itself.
+  expect(stepsFrom('/kids', true, 'onNavigate')).toEqual(['dismissTo /'])
+  mockRouterDismissTo.mockReset()
+  mockRouterPush.mockReset()
 })
 
 // An iPhone Duo folding or unfolding crosses the wide layout's width: the reader must be moved
@@ -180,7 +227,6 @@ it('keeps one native reader mounted when the layout switches between wide and co
   mockReaderMounts.mockClear()
   const { view, cleanup } = renderLayout()
   expect(view.root.findByType('WorkspaceReader' as never).props.layout).toBe('wide')
-  expect(view.root.findAllByType('WorkspaceReaderHost' as never)).toHaveLength(1)
   expect(view.root.findAllByType('SharedBibleDOM' as never)).toHaveLength(1)
 
   mockIsWide = false
@@ -194,7 +240,6 @@ it('keeps one native reader mounted when the layout switches between wide and co
   expect(view.root.findByType('WorkspaceReader' as never).props.layout).toBe('compact')
   // Mounted once: React kept it across the switch.
   expect(mockReaderMounts).toHaveBeenCalledTimes(1)
-  expect(view.root.findAllByType('WorkspaceReaderHost' as never)).toHaveLength(0)
   // The parked Bible page stays out of the moved reader, under every page of both layouts.
   expect(view.root.findAllByType('SharedBibleDOM' as never)).toHaveLength(1)
   cleanup()
@@ -250,4 +295,16 @@ it('shows no small player over a meditation, and leaves its music out of the sid
   mockPath = '/strong'
   mockBasePath = '/daily-story'
   expect(players()).toEqual({ floating: 0, hideMusic: true })
+})
+
+// TouchableOpacity drops the `pointerEvents` prop, and Android gives touches to an invisible view: the
+// backdrop blocked every tablet held upright (28.5.2).
+it('lets the touches through the backdrop of a closed sidebar', () => {
+  mockPlatform.OS = 'android'
+  mockPath = '/'
+  mockSidebarDocked = false
+  const { view, cleanup } = renderLayout()
+  const backdrop = view.root.findByProps({ testID: 'workspace-sidebar-backdrop' })
+  expect(backdrop.props.style).toMatchObject({ opacity: 0, pointerEvents: 'none' })
+  cleanup()
 })

@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Pressable, useWindowDimensions } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { getDefaultStore } from 'jotai/vanilla'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import Svg, { Path } from 'react-native-svg'
+import { useHoverPointer } from '~helpers/useHoverPointer'
 import { useTheme } from '~themes/ThemeProvider'
 import { readingControlsShownAtom, readingModeAtom } from '~state/readingMode'
 import { getBookGeometry, pagesFor } from './BibleDOM/bookPages'
@@ -37,20 +38,6 @@ const activeTabId = () => {
 const turn = (direction: 'next' | 'previous') => {
   const tabId = activeTabId()
   if (tabId) getDefaultStore().set(bookPageTurnAtom, { tabId, direction, id: Date.now() })
-}
-
-/** A pointer that hovers: a mouse or a trackpad, not a finger. */
-const useHoverPointer = () => {
-  const [hover, setHover] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches
-  )
-  useEffect(() => {
-    const query = window.matchMedia('(hover: hover)')
-    const update = () => setHover(query.matches)
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-  return hover
 }
 
 /**

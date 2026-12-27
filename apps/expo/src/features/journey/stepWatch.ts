@@ -52,6 +52,7 @@ type StoreAction = { type: string; payload?: unknown }
 
 // The actions by their type, so that this file stays apart from the store's modules.
 const RECORD_ACTIVITY = 'activity/recordActivity'
+const RECORD_ELSEWHERE = 'activity/recordElsewhere'
 const RECORD_FIRST_DATE = 'activity/recordFirstDate'
 const CLEAR_JOURNAL = 'activity/clearActivityJournal'
 const COLLECT_CARD = 'cards/collectCard'
@@ -73,6 +74,8 @@ export const familiesRaisedBy = (action: StoreAction): StepFamilyId[] | 'reset' 
         : payload?.kind === 'meditation'
           ? ['meditate', 'persevere']
           : ['persevere']
+    case RECORD_ELSEWHERE:
+      return ['read', 'persevere']
     case RECORD_FIRST_DATE:
       // A Strong entry opened; a level the journal keeps raises nothing.
       return payload?.field === 'words' ? ['deepen'] : undefined

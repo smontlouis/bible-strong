@@ -1,0 +1,523 @@
+/*
+ * The home page: what the site offers to explore (`components/LandingExplore.tsx`), and the end
+ * of the page, where the app stands among its readers.
+ */
+
+/* ---------- Explore: every section of the site on a tile ---------- */
+
+.landing-shell .explore-section {
+  padding: 56px 0 120px;
+  scroll-margin-top: 72px;
+}
+
+/* A title never leaves one word alone on its last line. */
+.landing-shell h2 {
+  text-wrap: balance;
+}
+
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+  margin: 52px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.explore-tile {
+  --tile-ink: #101b35;
+  position: relative;
+  display: flex;
+  height: 420px;
+  grid-column: span 4;
+  flex-direction: column;
+  padding: 30px 32px 0;
+  overflow: hidden;
+  border-radius: 28px;
+  color: var(--tile-ink);
+  isolation: isolate;
+}
+
+.explore-tile h3 {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.1vw, 2rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.explore-tile h3 span {
+  display: inline-block;
+  transition: transform 180ms ease-out;
+}
+
+.explore-tile p {
+  max-width: 44ch;
+  margin: 10px 0 0;
+  text-wrap: pretty;
+  color: color-mix(in srgb, var(--tile-ink) 82%, transparent);
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+/* The link covers the tile. */
+.explore-tile__link::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  content: '';
+}
+
+.landing-shell .explore-tile__link:focus-visible {
+  outline: none;
+}
+
+.explore-tile:has(.explore-tile__link:focus-visible) {
+  outline: 3px solid var(--landing-accent);
+  outline-offset: 4px;
+}
+
+.explore-tile__picture {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.explore-tile__picture img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .explore-tile:hover h3 span {
+    transform: translateX(4px);
+  }
+
+  .explore-tile:not(.explore-tile--atlas, .explore-tile--timeline):hover .explore-tile__picture img {
+    transform: scale(1.025);
+  }
+}
+
+/* The grounds are those of the illustrations: the same in both themes. */
+.explore-tile--strong {
+  background: #dfe8ff;
+}
+.explore-tile--bible {
+  background: #e9dffc;
+}
+.explore-tile--dictionary {
+  background: #fff0c8;
+}
+.explore-tile--nave {
+  background: #dceefd;
+}
+.explore-tile--commentary {
+  background: #d9f1eb;
+}
+.explore-tile--kids {
+  background: #fdeccb;
+}
+.explore-tile--world {
+  background: #cfeffb;
+}
+
+.explore-tile--atlas,
+.explore-tile--timeline {
+  --tile-ink: #f3f6ff;
+  height: 480px;
+  background: radial-gradient(circle at 50% 78%, #3d5d93, #1b2b4b 72%);
+}
+
+.explore-tile--atlas,
+.explore-tile--kids {
+  grid-column: span 7;
+}
+.explore-tile--timeline,
+.explore-tile--world {
+  grid-column: span 5;
+}
+
+/* The Bible and the lexicon: the picture beside the text. */
+.explore-tile--bible,
+.explore-tile--strong {
+  display: grid;
+  height: 300px;
+  grid-column: span 6;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 16px;
+  padding-right: 20px;
+}
+.explore-tile--bible .explore-tile__picture,
+.explore-tile--strong .explore-tile__picture {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  margin: 0 0 22px;
+  align-items: center;
+}
+.explore-tile--strong .explore-tile__picture {
+  margin-top: -8px;
+}
+
+.explore-tile--dictionary .explore-tile__picture,
+.explore-tile--nave .explore-tile__picture,
+.explore-tile--commentary .explore-tile__picture {
+  padding-bottom: 24px;
+}
+
+/*
+ * The figures stand side by side, the middle ones in front, sunk below the edge of the tile: a
+ * portrait is cut at the bust and at its sides, and neither cut must show.
+ */
+.explore-tile--atlas .explore-tile__picture {
+  margin-inline: -32px;
+}
+.explore-tile--atlas .explore-tile__picture img {
+  width: 34%;
+  height: auto;
+  flex: none;
+  margin: 0 -7.2%;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  transform: translateY(9%);
+}
+.explore-tile--atlas img:nth-child(3) {
+  z-index: 3;
+  transform: translateY(5%) scale(1.1);
+  transform-origin: bottom center;
+}
+.explore-tile--atlas img:nth-child(2),
+.explore-tile--atlas img:nth-child(4) {
+  z-index: 2;
+}
+
+/* Four paintings, in the order of the story; the one under the pointer opens. */
+.explore-tile--timeline .explore-tile__picture {
+  gap: 6px;
+  margin-inline: -32px;
+}
+.explore-tile--timeline .explore-tile__picture img {
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  flex: 1 1 0;
+  object-fit: cover;
+  object-position: center;
+  transition: flex-grow 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.explore-tile--timeline .explore-tile__picture img:nth-child(3) {
+  object-position: 42% center;
+}
+
+/* The scenes run to the edges of their tile, and fade into its ground under the text. */
+.explore-tile--kids .explore-tile__picture,
+.explore-tile--world .explore-tile__picture {
+  margin: 8px -32px 0;
+}
+.explore-tile--kids .explore-tile__picture img,
+.explore-tile--world .explore-tile__picture img {
+  width: 100%;
+  max-width: none;
+  object-fit: cover;
+  mask-image: linear-gradient(transparent, #000 26%);
+}
+.explore-tile--world .explore-tile__picture img {
+  object-position: center;
+}
+
+/* ---------- The end of the page ---------- */
+
+.landing-shell .download-section {
+  display: grid;
+  min-height: 640px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 72px 0 72px 72px;
+}
+
+.landing-shell .download-copy {
+  max-width: none;
+}
+
+/* Two sentences, one line each. */
+.landing-shell .download-copy h2 {
+  font-size: clamp(2.7rem, 4.5vw, 3.75rem);
+}
+
+.landing-shell .download-copy > p {
+  max-width: 54ch;
+}
+
+.landing-shell .store-links {
+  max-width: 420px;
+}
+
+.landing-shell .download-platforms {
+  max-width: 560px;
+}
+
+.download-scene {
+  position: relative;
+  align-self: stretch;
+  margin-block: -72px;
+  isolation: isolate;
+}
+
+.download-scene::before {
+  position: absolute;
+  bottom: -34%;
+  left: 50%;
+  z-index: -1;
+  width: 118%;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: #dfe8ff;
+  content: '';
+  transform: translateX(-50%);
+}
+
+.download-scene__phone {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  width: 290px;
+  overflow: hidden;
+  border: 8px solid #0c1322;
+  border-radius: 46px;
+  background: #f4f7ff;
+  transform: translateX(-50%) rotate(2deg);
+}
+
+.download-scene__phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The readers are drawn cut at the bust: they rest on the edge of the section. */
+.download-scene__reader {
+  position: absolute;
+  bottom: 0;
+  z-index: 1;
+  height: auto;
+}
+.download-scene__reader--left {
+  left: -5%;
+  width: 52%;
+}
+.download-scene__reader--right {
+  right: 1%;
+  width: 37%;
+}
+
+/* The name and its line on the left, then the links on one row: no column of white between them. */
+@media (min-width: 901px) {
+  .landing-shell .landing-footer {
+    grid-template-columns: auto 1fr;
+    gap: 26px 28px;
+  }
+  .landing-shell .landing-footer p {
+    text-align: left;
+  }
+  .landing-shell .landing-footer > div {
+    grid-column: 1 / -1;
+    justify-self: start;
+    gap: 10px 24px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .explore-tile {
+    height: 390px;
+    padding-inline: 26px;
+  }
+  .explore-tile--atlas,
+  .explore-tile--timeline {
+    height: 420px;
+  }
+  .explore-tile--bible,
+  .explore-tile--strong {
+    height: 320px;
+  }
+}
+
+@media (max-width: 900px) {
+  .explore-tile,
+  .explore-tile--bible,
+  .explore-tile--strong {
+    grid-column: span 6;
+  }
+  .explore-tile--atlas,
+  .explore-tile--timeline,
+  .explore-tile--commentary,
+  .explore-tile--kids,
+  .explore-tile--world {
+    grid-column: 1 / -1;
+  }
+  .explore-tile--bible,
+  .explore-tile--strong {
+    display: flex;
+    height: 390px;
+  }
+  .explore-tile--bible .explore-tile__picture,
+  .explore-tile--strong .explore-tile__picture {
+    margin: 22px 0 0;
+    padding-bottom: 24px;
+  }
+
+  .landing-shell .download-section {
+    display: block;
+    padding: 58px 38px 0;
+  }
+  .download-scene {
+    height: 520px;
+    margin: 36px -38px 0;
+  }
+  .download-scene::before {
+    bottom: -46%;
+    width: min(118%, 620px);
+  }
+  /* The readers stand on either side of the phone, and leave the name on it to be read. */
+  .download-scene__reader--left {
+    left: calc(50% - min(50%, 385px));
+    width: 300px;
+  }
+  .download-scene__reader--right {
+    right: calc(50% - min(50%, 330px));
+    width: 205px;
+  }
+}
+
+@media (max-width: 600px) {
+  .landing-shell .explore-section {
+    padding: 24px 0 72px;
+  }
+  .explore-grid {
+    gap: 14px;
+    margin-top: 32px;
+  }
+  .explore-tile,
+  .explore-tile--bible,
+  .explore-tile--strong,
+  .explore-tile--dictionary,
+  .explore-tile--nave,
+  .explore-tile--commentary {
+    height: 350px;
+    grid-column: 1 / -1;
+    padding: 26px 24px 0;
+    border-radius: 24px;
+  }
+  .explore-tile--atlas .explore-tile__picture,
+  .explore-tile--timeline .explore-tile__picture,
+  .explore-tile--kids .explore-tile__picture,
+  .explore-tile--world .explore-tile__picture {
+    margin-inline: -24px;
+  }
+
+  /* The five study tools are rows: the page stays short, the pictures stay. */
+  .explore-tile--bible,
+  .explore-tile--strong,
+  .explore-tile--dictionary,
+  .explore-tile--nave,
+  .explore-tile--commentary {
+    display: grid;
+    height: auto;
+    min-height: 168px;
+    grid-template-columns: minmax(0, 1fr) 116px;
+    grid-template-rows: auto 1fr;
+    column-gap: 14px;
+    padding: 22px 18px 22px 24px;
+  }
+  .explore-tile--bible .explore-tile__picture,
+  .explore-tile--strong .explore-tile__picture,
+  .explore-tile--dictionary .explore-tile__picture,
+  .explore-tile--nave .explore-tile__picture,
+  .explore-tile--commentary .explore-tile__picture {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+  }
+  .explore-tile--bible img,
+  .explore-tile--strong img,
+  .explore-tile--dictionary img,
+  .explore-tile--nave img,
+  .explore-tile--commentary img {
+    height: 124px;
+  }
+  .explore-tile h3 {
+    font-size: 1.5rem;
+    white-space: nowrap;
+  }
+  .explore-tile p {
+    font-size: 0.98rem;
+  }
+
+  .landing-shell .download-section {
+    padding: 44px 26px 0;
+  }
+  .download-scene {
+    height: 500px;
+    margin: 32px -26px 0;
+  }
+  .download-scene__reader--left {
+    left: -9%;
+    width: 50%;
+  }
+  .download-scene__reader--right {
+    right: -4%;
+    width: 36%;
+  }
+  .download-scene__phone {
+    top: 30px;
+    width: 240px;
+    border-width: 6px;
+    border-radius: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-tile h3 span,
+  .explore-tile__picture img,
+  .explore-tile--timeline .explore-tile__picture img {
+    transition: none;
+  }
+}
+
+/* ---------- The journey, held by the scroll: it fits in the window it holds ---------- */
+
+@media (min-width: 901px) {
+  /* The title stands alone in its row: it takes one line. */
+  .landing-shell .journey-intro {
+    grid-template-columns: 1fr;
+  }
+  .landing-shell .relations-copy h2 {
+    font-size: clamp(2.8rem, 4.2vw, 3.9rem);
+  }
+}
+
+@media (min-width: 901px) and (max-height: 799px) {
+  .landing-shell .journey-section {
+    min-height: 600px;
+    padding-block: 36px;
+  }
+  .landing-shell .journey-intro h2 {
+    font-size: clamp(2.6rem, 4vw, 3.4rem);
+  }
+  .landing-shell .journey-layout {
+    margin-top: 40px;
+  }
+  .landing-shell .journey-verse {
+    padding: 36px 48px;
+  }
+}

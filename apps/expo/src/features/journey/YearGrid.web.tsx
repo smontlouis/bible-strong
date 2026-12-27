@@ -2,14 +2,13 @@ import { View } from 'react-native'
 
 import Text from '~common/ui/Text'
 
-import { MarkShapes } from './MarkShapes'
 import type { YearGridProps } from './YearGrid'
 import { MONTH_LABEL, MONTH_LABEL_SIZE } from './yearGridLayout'
 
 /** The year of « Série » on the Web, where Skia is not loaded: the same boxes, as views. */
 const YearGrid = ({
   layout,
-  colors,
+  looks,
   labels,
   labelColor,
   radius,
@@ -20,20 +19,25 @@ const YearGrid = ({
     style={{ width: layout.width, height: layout.height }}
     accessibilityLabel={accessibilityLabel}
   >
-    <MarkShapes
-      width={layout.width}
-      height={layout.height}
-      marks={layout.months.flatMap((month, row) =>
-        month.days.map((day, index) => ({
-          x: day.x,
-          y: day.y,
-          width: layout.cell,
-          height: layout.cell,
-          radius,
-          color: colors[row]?.[index] ?? labelColor,
-        }))
-      )}
-    />
+    {layout.months.map((month, row) =>
+      month.days.map((day, index) => {
+        const { color = labelColor, outlined } = looks[row]?.[index] ?? {}
+        return (
+          <View
+            key={day.date}
+            style={{
+              position: 'absolute',
+              left: day.x,
+              top: day.y,
+              width: layout.cell,
+              height: layout.cell,
+              borderRadius: radius,
+              ...(outlined ? { borderWidth: 1, borderColor: color } : { backgroundColor: color }),
+            }}
+          />
+        )
+      })
+    )}
     {layout.months.map((month, row) => (
       <Text
         key={month.month}

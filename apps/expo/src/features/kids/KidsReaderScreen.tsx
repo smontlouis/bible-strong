@@ -1,0 +1,384 @@
+// surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
+import { LinearGradient } from 'expo-linear-gradient'
+import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Transition from 'react-native-screen-transitions'
+
+import Box from '~common/ui/Box'
+import { useHoverPointer } from '~helpers/useHoverPointer'
+import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
+import { useWebKeys } from '~helpers/useWebKeys'
+import { goBackOrHome } from '~navigation/goBackOrHome'
+
+import KidsBar from './KidsBar'
+import KidsBook from './KidsBook'
+import type { KidsCatalog, KidsStory } from './kidsCatalog'
+import { coverPicture, KIDS_PATH, KIDS_READER_PATH, pagePicture } from './kidsConfig'
+import KidsPageScroll from './KidsPageScroll'
+import KidsPageText from './KidsPageText'
+import { useKidsProgress } from './kidsProgress'
+import { useKidsStoryVisit } from './kidsStats'
+import { Waiting } from './KidsWaiting'
+import KidsWarning from './KidsWarning'
+import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
+import { useKidsSheet } from './KidsSheet'
+import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
+import StoryProgress from './StoryProgress'
+import { useFullScreenBars } from '~common/PageBar/useFullScreenBars'
+import { KidsPicture, PageArrows, StoryHeading } from './KidsUi'
+import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
+import { usePageKeys } from './usePageKeys'
+import { usePageTop } from './usePageTop'
+
+type StoryText = NonNullable<ReturnType<typeof useKidsStoryText>['data']>
+
+const TEXT_MAX_WIDTH = 720
+const words = 'w-full px-[22px]'
+
+/** After the last words: the question to talk about, and where to go on. */
+const EndPage = ({
+  story,
+  question,
+  shown,
+  width,
+  height,
+  onTap,
+  ...links
+}: {
+  story: KidsStory
+  question: string
+  shown: boolean
+  width: number
+  height: number
+  onTap: () => void
+} & StoryEndLinks) => {
+  const insets = useSafeAreaInsets()
+  const { isRead } = useKidsProgress()
+  const { scale } = useKidsReading()
+  const scroll = usePageTop(shown)
+  const large = width > 600
+  const content = {
+    flexGrow: 1,
+    alignItems: 'center',
+    paddingBottom: insets.bottom + 40,
+  } as const
+  return (
+    <Transition.ScrollView
+      ref={scroll}
+      style={{ width, height }}
+      showsVerticalScrollIndicator={false}
+      contentInsetAdjustmentBehavior="never"
+      contentContainerStyle={{ flexGrow: 1 }}
+    >
+      <Pressable accessible={false} onPress={onTap} style={content}>
+        <KidsPicture
+          name={coverPicture(story.id)}
+          style={{ width, height: Math.min(width, height * 0.5) }}
+        />
+        <Box className={`gap-[30px] ${words}`} style={{ marginTop: -64, maxWidth: TEXT_MAX_WIDTH }}>
+          <TalkCard
+            story={story}
+            question={question}
+            read={isRead(story)}
+            size={(large ? 32 : 26) * Math.min(1.3, scale)}
+          />
+          <StoryEndLinksView story={story} swipes={!large} {...links} />
+        </Box>
+      </Pressable>
+    </Transition.ScrollView>
+  )
+}
+
+/** A story page by page on a phone held upright: the picture, and its words scrolling under it. */
+const Pages = ({
+  story,
+  text,
+  page,
+  onTap,
+  onPage,
+  ...links
+}: {
+  story: KidsStory
+  text: StoryText
+  page: number
+  onTap: () => void
+  onPage: (page: number) => void
+} & StoryEndLinks) => {
+  const insets = useSafeAreaInsets()
+  const { scale, line, tone } = useKidsReading()
+  // `start`: the page a new width opens on. It never follows the swipe: iOS would jump to it
+  // under the finger, and stop between two pages.
+  const [box, setBox] = useState({ width: 0, height: 0, start: page })
+  const scroll = useRef<ScrollView>(null)
+  const { width, height, start } = box
+  // The browser takes no first place for a list: back from the book, it goes to the page read.
+  useLayoutEffect(() => {
+    if (width > 0) scroll.current?.scrollTo({ x: start * width, animated: false })
+  }, [width, start])
+  const large = width > 600
+  const turn = (step: number) => () =>
+    scroll.current?.scrollTo({ x: (page + step) * width, animated: true })
+  const previous = page > 0 ? turn(-1) : undefined
+  const next = page < text.pages.length ? turn(1) : undefined
+  usePageKeys(previous, next)
+  const mouse = useHoverPointer()
+  return (
+    <View
+      style={{ flex: 1, backgroundColor: tone.paper }}
+      onLayout={({ nativeEvent: { layout } }) =>
+        setBox(before => ({
+          width: layout.width,
+          height: layout.height,
+          start: layout.width === before.width ? before.start : page,
+        }))
+      }
+    >
+      {width > 0 && (
+        <ScrollView
+          // A new width places the pages again.
+          key={width}
+          ref={scroll}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          contentOffset={{ x: start * width, y: 0 }}
+          scrollEventThrottle={32}
+          onScroll={({ nativeEvent }) => {
+            const next = Math.round(nativeEvent.contentOffset.x / width)
+            if (next !== page) onPage(next)
+          }}
+        >
+          {text.pages.map((pageText, index) => (
+            <View key={index} style={{ width, height, backgroundColor: tone.paper }}>
+              <Pressable accessible={false} onPress={onTap}>
+                <KidsPicture
+                  name={pagePicture(story.id, index + 1)}
+                  // The picture tapped holds the first page's place until its own has come.
+                  placeholder={
+                    index === 0 || index + 1 === story.cover ? coverPicture(story.id) : undefined
+                  }
+                  priority={Math.abs(index - page) < 2 ? 'high' : 'low'}
+                  style={{ width, height: pictureHeight(width, height) }}
+                />
+              </Pressable>
+              <View className="flex-1">
+                <KidsPageScroll
+                  shown={index === page}
+                  onPress={onTap}
+                  style={{ alignItems: 'center', paddingBottom: insets.bottom + 34 }}
+                >
+                  <Box className={`pt-[22px] ${words}`} style={{ maxWidth: TEXT_MAX_WIDTH }}>
+                    {index === 0 && <StoryHeading story={story} size={large ? 36 : 28} />}
+                    <KidsPageText
+                      text={pageText}
+                      names={text.names}
+                      size={(large ? 28 : 23) * scale}
+                      line={line}
+                    />
+                  </Box>
+                </KidsPageScroll>
+                <LinearGradient
+                  pointerEvents="none"
+                  colors={tone.shade}
+                  style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 14 }}
+                />
+              </View>
+            </View>
+          ))}
+          <EndPage
+            story={story}
+            question={text.question}
+            shown={page >= text.pages.length}
+            width={width}
+            height={height}
+            onTap={onTap}
+            {...links}
+          />
+        </ScrollView>
+      )}
+      {mouse && <PageArrows previous={previous} next={next} />}
+    </View>
+  )
+}
+
+const Reader = ({
+  story,
+  catalog,
+  text,
+  page,
+  onPage,
+  controls,
+  onControls,
+  opened,
+}: {
+  story: KidsStory
+  catalog: KidsCatalog
+  text: StoryText
+  page: number
+  onPage: (page: number) => void
+  /** Whether the buttons show: a tap on the story calls them, and sends them back. */
+  controls: boolean
+  onControls: (shown: boolean) => void
+  /** The story the reader first tapped. */
+  opened: string
+}) => {
+  const router = useRouter()
+  const window = useWindowDimensions()
+  const { isRead, markRead } = useKidsProgress()
+  const { tone } = useKidsReading()
+  const [box, setBox] = useState({ width: 0, height: 0 })
+
+  const goToPage = (next: number) => {
+    onPage(next)
+    onControls(false)
+    if (next >= story.pages) markRead(story)
+  }
+  // Held upright, the picture then its words; in landscape, a book lying open.
+  const book = window.width > window.height
+  useKidsStoryVisit({ story, page, again: isRead(story), book })
+  const toggle = () => onControls(!controls)
+  const before = story.index > 0 ? catalog.stories[story.index - 1] : undefined
+  const after = catalog.stories[story.index + 1]
+  const toPath = () => router.dismissTo(KIDS_PATH)
+  // The same page goes on with the other story, and still closes into the picture it came from.
+  const toStory = (other: KidsStory) => router.setParams({ from: opened, id: other.id })
+
+  const shared = {
+    story,
+    page,
+    onPage: goToPage,
+    onTap: toggle,
+    before,
+    after,
+    onStory: toStory,
+    onPath: toPath,
+  }
+
+  return (
+    <PageToneContext value={tone}>
+      <View
+        style={{ flex: 1, backgroundColor: tone.paper, overflow: 'hidden' }}
+        onLayout={({ nativeEvent: { layout } }) =>
+          setBox({ width: layout.width, height: layout.height })
+        }
+      >
+        {!book ? (
+          <Pages {...shared} text={text} />
+        ) : (
+          box.width > box.height && (
+            <KidsBook
+              {...shared}
+              key={`${box.width}x${box.height}`}
+              page={Math.min(page, story.pages)}
+              pages={text.pages}
+              names={text.names}
+              question={text.question}
+              width={box.width}
+              height={box.height}
+            />
+          )
+        )}
+      </View>
+    </PageToneContext>
+  )
+}
+
+/** The story's picture where its first page will be, so the page has grown before its words come. */
+const Opening = ({ story }: { story: KidsStory }) => {
+  const { width, height } = useWindowDimensions()
+  const { tone } = useKidsReading()
+  return (
+    <View style={{ flex: 1, backgroundColor: tone.paper }}>
+      <KidsPicture
+        name={coverPicture(story.id)}
+        transition={0}
+        style={
+          width > height
+            ? { width: '50%', height: '100%' }
+            : { width: '100%', height: pictureHeight(width, height) }
+        }
+      />
+    </View>
+  )
+}
+
+const KidsReaderScreen = () => {
+  const router = useRouter()
+  const { id, from } = useLocalSearchParams<{ id?: string; from?: string }>()
+  const catalog = useKidsCatalog()
+  const story =
+    catalog.data?.stories.find(candidate => candidate.id === id) ?? catalog.data?.stories[0]
+  const text = useKidsStoryText(story)
+  // The hard story an adult was told about, and chose to read.
+  const [warned, setWarned] = useState<string>()
+  const warning = !!story?.warning && warned !== story.id
+  const [called, setCalled] = useState(false)
+  const sheet = useKidsSheet()
+  const close = () => goBackOrHome(router)
+  const { t } = useTranslation()
+  const { tone } = useKidsReading()
+  // How far each story is read: another one starts at its first page.
+  const [place, setPlace] = useState({ id: '', page: 0 })
+  // A screen reader keeps the buttons: it finds none it cannot see. (A browser never tells.) So
+  // does a mouse, which has none to tap for on a page it cannot swipe.
+  const screenReader = useScreenReaderEnabled() && Platform.OS !== 'web'
+  const mouse = useHoverPointer()
+  const controls = called || screenReader || mouse
+  // The story alone, without the status bar, which comes back as soon as the page starts to close.
+  const here = usePathname() === KIDS_READER_PATH
+  useFullScreenBars(here && !!story && !text.isError && (warning || !controls))
+  useWebKeys({ Escape: close }, here && !sheet.covered)
+  const waiting = !story || text.isError
+  const read = story?.id === place.id ? place.page : 0
+  const content = () => {
+    if (waiting)
+      return (
+        <Waiting
+          failed={catalog.isError || text.isError}
+          onRetry={() => (catalog.isError ? catalog.refetch() : text.refetch())}
+        />
+      )
+    if (!catalog.data || !text.data) return <Opening story={story} />
+    if (warning)
+      return <KidsWarning story={story} onRead={() => setWarned(story.id)} onClose={close} />
+    return (
+      <Reader
+        key={story.id}
+        page={read}
+        onPage={page => setPlace({ id: story.id, page })}
+        controls={controls}
+        onControls={setCalled}
+        story={story}
+        catalog={catalog.data}
+        text={text.data}
+        opened={from ?? story.id}
+      />
+    )
+  }
+  const reading = !waiting && !warning && !!text.data
+  return (
+    // Around every state of the page: moved in or out of it, a story would start again.
+    <KidsBar
+      shown={here && (waiting || (reading && controls))}
+      tone={waiting ? undefined : tone}
+      left={{ icon: 'close', label: t('kids.close'), onPress: close }}
+      right={
+        reading
+          ? {
+              icon: 'letters',
+              label: t('kids.reading.title'),
+              onPress: () => sheet.open({ type: 'reading', sensitive: !!story.warning }),
+            }
+          : undefined
+      }
+      center={reading && <StoryProgress page={read} pages={story.pages} />}
+    >
+      {content()}
+    </KidsBar>
+  )
+}
+
+export default KidsReaderScreen

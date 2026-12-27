@@ -196,8 +196,8 @@
   font-family: var(--font-sans);
   font-size: clamp(2.4rem, 4.6vw, 4.4rem);
   font-weight: 650;
-  letter-spacing: -0.05em;
-  line-height: 0.98;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
 }
 .strobi-page .strobi-journey h2.strobi-panel__headline {
   font-family: var(--font-serif);

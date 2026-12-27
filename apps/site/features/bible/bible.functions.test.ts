@@ -4,6 +4,7 @@ import { loadBiblePage } from './bible.functions'
 
 vi.mock('../resources/resourceApi', () => ({ readResource: vi.fn() }))
 vi.mock('../resources/keptLikeAPage', () => ({ keptLikeAPage: {} }))
+vi.mock('../kids/kids.functions', () => ({ readKidsStoriesOfChapter: vi.fn(async () => []) }))
 // A server function is its handler here: the tests call it as the route does.
 vi.mock('@tanstack/react-start', () => ({
   createServerFn: () => {

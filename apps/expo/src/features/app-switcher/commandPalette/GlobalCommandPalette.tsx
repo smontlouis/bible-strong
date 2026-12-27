@@ -82,6 +82,12 @@ export default function GlobalCommandPalette() {
         ) : undefined
       }
       onSelectItem={async (item, version) => {
+        const route = item.catalogResult?.route
+        if (route) {
+          close()
+          pushRouteOnce(route)
+          return
+        }
         const tab = getPickerResultTab(item, version, scope)
         if (tab) await selection.select(tab)
       }}

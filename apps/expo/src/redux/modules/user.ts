@@ -496,6 +496,8 @@ export interface FireStoreUserData {
   plan: OngoingPlan[]
   /** The collectible cards collected (ADR-0090): card identity → when. */
   cards?: Record<string, number>
+  /** The children's stories read to their end: story id → when. */
+  kidsStories?: Record<string, number>
 }
 
 export interface ImportDataPayload {

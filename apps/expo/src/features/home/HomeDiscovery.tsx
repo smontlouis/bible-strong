@@ -1,6 +1,5 @@
 import { useFonts } from 'expo-font'
 import { useTranslation } from 'react-i18next'
-import HorizontalControlScrollView from '~common/HorizontalControlScrollView'
 import ResourceIcon from '~common/icons/ResourceIcon'
 import Card from '~common/ui/Card'
 import EntityDiscovery from './EntityDiscovery'
@@ -11,6 +10,7 @@ import TimelineEventDiscovery from './TimelineEventDiscovery'
 import VideoDiscovery from './VideoDiscovery'
 import WordOfTheDay from './WordOfTheDay'
 import { HomeGrid, useHomeLayout } from './homeLayout'
+import HomeRow from './HomeRow'
 import { WidgetLoadingHeightContext, WidgetWidthContext } from './widget'
 
 /** Height of the content of a compact card: the card's 76 points less its padding. */
@@ -72,15 +72,7 @@ const HomeDiscovery = () => {
         {wide ? (
           <HomeGrid columns={2}>{items}</HomeGrid>
         ) : (
-          <HorizontalControlScrollView
-            horizontal
-            accessibilityLabel={t('home.discovery.subtitle')}
-            showsHorizontalScrollIndicator={false}
-            style={{ overflow: 'visible' }}
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
-          >
-            {items}
-          </HorizontalControlScrollView>
+          <HomeRow label={t('home.discovery.subtitle')}>{items}</HomeRow>
         )}
       </WidgetLoadingHeightContext.Provider>
     </WidgetWidthContext.Provider>

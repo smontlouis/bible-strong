@@ -1,10 +1,4 @@
-import {
-  makeImageFromView,
-  Skia,
-  SkiaPictureView,
-  type SkJSIInstance,
-  type SkPicture,
-} from '@shopify/react-native-skia'
+import { makeImageFromView, SkiaPictureView, type SkPicture } from '@shopify/react-native-skia'
 import * as Haptics from 'expo-haptics'
 import { useAtomValue, useStore } from 'jotai/react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
@@ -26,7 +20,7 @@ import {
 } from './bookPageTurn'
 import { pagesFor } from './BibleDOM/bookPages'
 import { CurlBook, type CurlBookHost, type TurnOutcome } from './pageCurl/curlBook'
-import { drawCurlMesh, drawFlatPage, drawTouch, type ReaderCapture } from './pageCurl/drawCurl'
+import { emptyPicture, recordScene, type ReaderCapture } from './pageCurl/drawCurl'
 import type { Rgba } from './pageCurl/vendor/geometry/mesh'
 
 type Frame = { x: number; y: number; width: number; height: number }
@@ -97,16 +91,6 @@ const toRgba = (color: string): Rgba => {
   if (typeof n !== 'number') return [1, 1, 1, 1]
   const argb = n >>> 0
   return [((argb >>> 16) & 255) / 255, ((argb >>> 8) & 255) / 255, (argb & 255) / 255, 1]
-}
-
-let emptyPicture: SkPicture | null = null
-const empty = () => {
-  if (!emptyPicture) {
-    const recorder = Skia.PictureRecorder()
-    recorder.beginRecording(Skia.XYWHRect(0, 0, 1, 1))
-    emptyPicture = recorder.finishRecordingAsPicture()
-  }
-  return emptyPicture
 }
 
 /**
@@ -217,21 +201,7 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
           cleared = requestAnimationFrame(() => setPicture(null))
           return
         }
-        const { x, y, width, height } = reader.current
-        const recorder = Skia.PictureRecorder()
-        const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, x + width * 2, y + height * 2))
-        canvas.translate(x, y)
-        const made: SkJSIInstance<string>[] = []
-        for (const { page, x: at } of scene.flat) {
-          made.push(...drawFlatPage(canvas, page, at, height, paper.current))
-        }
-        scene.layers((mesh, layer) => {
-          made.push(...drawCurlMesh(canvas, mesh, layer.page, layer, paper.current))
-        })
-        if (scene.touch) made.push(...drawTouch(canvas, scene.touch, ink.current, paper.current))
-        const next = recorder.finishRecordingAsPicture()
-        for (const m of made) m.dispose()
-        setPicture(next)
+        setPicture(recordScene(scene, reader.current, ink.current, paper.current))
       },
     }
     const curl = new CurlBook(host)
@@ -291,7 +261,7 @@ export default function BookPageCurl({ enabled }: { enabled: boolean }) {
         setSize({ width, height })
       }}
     >
-      <SkiaPictureView picture={picture ?? empty()} style={StyleSheet.absoluteFill} />
+      <SkiaPictureView picture={picture ?? emptyPicture()} style={StyleSheet.absoluteFill} />
     </View>
   )
 }

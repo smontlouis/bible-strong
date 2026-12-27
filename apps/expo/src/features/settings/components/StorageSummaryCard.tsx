@@ -14,14 +14,14 @@ const formatBytes = (
   bytes: number,
   t: (key: string, opts?: Record<string, unknown>) => string
 ): string => {
-  if (bytes >= 1_073_741_824)
-    return t('downloads.size.gb', { value: (bytes / 1_073_741_824).toFixed(1) })
-  if (bytes >= 1_048_576) return t('downloads.size.mb', { value: (bytes / 1_048_576).toFixed(0) })
-  if (bytes >= 1_024) return t('downloads.size.kb', { value: (bytes / 1_024).toFixed(0) })
+  if (bytes >= 1_000_000_000)
+    return t('downloads.size.gb', { value: (bytes / 1_000_000_000).toFixed(1) })
+  if (bytes >= 1_000_000) return t('downloads.size.mb', { value: (bytes / 1_000_000).toFixed(0) })
+  if (bytes >= 1_000) return t('downloads.size.kb', { value: (bytes / 1_000).toFixed(0) })
   return t('downloads.size.b', { value: bytes })
 }
 
-const StorageSummaryCard = () => {
+const StorageSummaryCard = ({ pictureBytes }: { pictureBytes: number }) => {
   const { t } = useTranslation()
   const registry = useOfflineResourceRegistry()
   const usedBytes = [...registry.resources.values()].reduce((total, entry) => {
@@ -32,9 +32,9 @@ const StorageSummaryCard = () => {
       (MOBILE_RESOURCE_CATALOG.resources[getOfflineCopyCatalogId(entry.resource)]?.installedBytes ??
         0)
     )
-  }, 0)
+  }, pictureBytes)
   const { data: deviceStorage = { freeBytes: 0, totalBytes: 0 } } = useQuery({
-    queryKey: ['device-storage-space', registry.revision],
+    queryKey: ['device-storage-space', registry.revision, pictureBytes > 0],
     queryFn: async () => {
       const [freeBytes, totalBytes] = await Promise.all([
         FileSystem.getFreeDiskStorageAsync(),

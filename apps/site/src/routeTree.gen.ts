@@ -39,6 +39,8 @@ import { Route as FrHowToDeleteDataRouteImport } from './routes/fr.how-to-delete
 import { Route as FrPolitiqueDeConfidentialiteRouteImport } from './routes/fr.politique-de-confidentialite'
 import { Route as FrPrivacyPolicyRouteImport } from './routes/fr.privacy-policy'
 import { Route as FrStrobiRouteImport } from './routes/fr.strobi'
+import { Route as KidsIndexRouteImport } from './routes/kids.index'
+import { Route as KidsLanguageRouteImport } from './routes/kids.$language'
 import { Route as NaveLanguageRouteImport } from './routes/nave.$language'
 import { Route as PremiumFeedbackRouteImport } from './routes/premium.feedback'
 import { Route as ShareCardSplatRouteImport } from './routes/share-card.$'
@@ -53,6 +55,7 @@ import { Route as DictionaryLanguageWorkRouteImport } from './routes/dictionary.
 import { Route as DownloadLatestFileRouteImport } from './routes/download_.latest.$file'
 import { Route as FrPremiumFeedbackRouteImport } from './routes/fr.premium.feedback'
 import { Route as FrStudiesIdRouteImport } from './routes/fr.studies.$id'
+import { Route as KidsLanguageSlugRouteImport } from './routes/kids.$language_.$slug'
 import { Route as NaveLanguageTopicRouteImport } from './routes/nave.$language_.$topic'
 import { Route as StrongLanguageCodeRouteImport } from './routes/strong.$language.$code'
 import { Route as TimelineLanguageSlugRouteImport } from './routes/timeline.$language_.$slug'
@@ -61,6 +64,9 @@ import { Route as AtlasLanguageCardsCardRouteImport } from './routes/atlas.$lang
 import { Route as AtlasLanguageCardsStandRouteImport } from './routes/atlas.$language_.cards_.stand'
 import { Route as DictionaryLanguageWorkLetterRouteImport } from './routes/dictionary.$language_.$work_.$letter'
 import { Route as DictionaryLanguageTermSlugRouteImport } from './routes/dictionary.$language_.term.$slug'
+import { Route as KidsLanguageAgesSlugRouteImport } from './routes/kids.$language_.ages.$slug'
+import { Route as KidsLanguagePeopleSlugRouteImport } from './routes/kids.$language_.people.$slug'
+import { Route as KidsLanguageSeriesSlugRouteImport } from './routes/kids.$language_.series.$slug'
 import { Route as NaveLanguageIndexLetterRouteImport } from './routes/nave.$language_.index.$letter'
 import { Route as StrongLanguageCodeConcordanceRouteImport } from './routes/strong.$language.$code_.concordance'
 import { Route as StrongLanguageLexiconLetterRouteImport } from './routes/strong.$language.$lexicon.$letter'
@@ -224,6 +230,16 @@ const FrStrobiRoute = FrStrobiRouteImport.update({
   path: '/fr/strobi',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KidsIndexRoute = KidsIndexRouteImport.update({
+  id: '/kids/',
+  path: '/kids/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KidsLanguageRoute = KidsLanguageRouteImport.update({
+  id: '/kids/$language',
+  path: '/kids/$language',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NaveLanguageRoute = NaveLanguageRouteImport.update({
   id: '/nave/$language',
   path: '/nave/$language',
@@ -295,6 +311,11 @@ const FrStudiesIdRoute = FrStudiesIdRouteImport.update({
   path: '/fr/studies/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KidsLanguageSlugRoute = KidsLanguageSlugRouteImport.update({
+  id: '/kids/$language_/$slug',
+  path: '/kids/$language/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NaveLanguageTopicRoute = NaveLanguageTopicRouteImport.update({
   id: '/nave/$language_/$topic',
   path: '/nave/$language/$topic',
@@ -337,6 +358,21 @@ const DictionaryLanguageTermSlugRoute =
     path: '/dictionary/$language/term/$slug',
     getParentRoute: () => rootRouteImport,
   } as any)
+const KidsLanguageAgesSlugRoute = KidsLanguageAgesSlugRouteImport.update({
+  id: '/kids/$language_/ages/$slug',
+  path: '/kids/$language/ages/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KidsLanguagePeopleSlugRoute = KidsLanguagePeopleSlugRouteImport.update({
+  id: '/kids/$language_/people/$slug',
+  path: '/kids/$language/people/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KidsLanguageSeriesSlugRoute = KidsLanguageSeriesSlugRouteImport.update({
+  id: '/kids/$language_/series/$slug',
+  path: '/kids/$language/series/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NaveLanguageIndexLetterRoute = NaveLanguageIndexLetterRouteImport.update({
   id: '/nave/$language_/index/$letter',
   path: '/nave/$language/index/$letter',
@@ -414,6 +450,7 @@ export interface FileRoutesByFullPath {
   '/fr/politique-de-confidentialite': typeof FrPolitiqueDeConfidentialiteRoute
   '/fr/privacy-policy': typeof FrPrivacyPolicyRoute
   '/fr/strobi': typeof FrStrobiRoute
+  '/kids/$language': typeof KidsLanguageRoute
   '/nave/$language': typeof NaveLanguageRoute
   '/premium/feedback': typeof PremiumFeedbackRoute
   '/share-card/$': typeof ShareCardSplatRoute
@@ -423,6 +460,7 @@ export interface FileRoutesByFullPath {
   '/timeline/$language': typeof TimelineLanguageRoute
   '/bible/': typeof BibleIndexRoute
   '/fr/': typeof FrIndexRoute
+  '/kids/': typeof KidsIndexRoute
   '/atlas/$language/$name': typeof AtlasLanguageNameRoute
   '/atlas/$language/cards': typeof AtlasLanguageCardsRouteWithChildren
   '/commentary/$language/$resource': typeof CommentaryLanguageResourceRoute
@@ -430,6 +468,7 @@ export interface FileRoutesByFullPath {
   '/download/latest/$file': typeof DownloadLatestFileRoute
   '/fr/premium/feedback': typeof FrPremiumFeedbackRoute
   '/fr/studies/$id': typeof FrStudiesIdRoute
+  '/kids/$language/$slug': typeof KidsLanguageSlugRoute
   '/nave/$language/$topic': typeof NaveLanguageTopicRoute
   '/strong/$language/$code': typeof StrongLanguageCodeRoute
   '/timeline/$language/$slug': typeof TimelineLanguageSlugRoute
@@ -437,6 +476,9 @@ export interface FileRoutesByFullPath {
   '/atlas/$language/cards/stand': typeof AtlasLanguageCardsStandRoute
   '/dictionary/$language/$work/$letter': typeof DictionaryLanguageWorkLetterRoute
   '/dictionary/$language/term/$slug': typeof DictionaryLanguageTermSlugRoute
+  '/kids/$language/ages/$slug': typeof KidsLanguageAgesSlugRoute
+  '/kids/$language/people/$slug': typeof KidsLanguagePeopleSlugRoute
+  '/kids/$language/series/$slug': typeof KidsLanguageSeriesSlugRoute
   '/strong/$language/$code/concordance': typeof StrongLanguageCodeConcordanceRoute
   '/strong/$language/$lexicon/$letter': typeof StrongLanguageLexiconLetterRoute
   '/atlas/$language/cards/': typeof AtlasLanguageCardsIndexRoute
@@ -476,6 +518,7 @@ export interface FileRoutesByTo {
   '/fr/politique-de-confidentialite': typeof FrPolitiqueDeConfidentialiteRoute
   '/fr/privacy-policy': typeof FrPrivacyPolicyRoute
   '/fr/strobi': typeof FrStrobiRoute
+  '/kids/$language': typeof KidsLanguageRoute
   '/nave/$language': typeof NaveLanguageRoute
   '/premium/feedback': typeof PremiumFeedbackRoute
   '/share-card/$': typeof ShareCardSplatRoute
@@ -485,12 +528,14 @@ export interface FileRoutesByTo {
   '/timeline/$language': typeof TimelineLanguageRoute
   '/bible': typeof BibleIndexRoute
   '/fr': typeof FrIndexRoute
+  '/kids': typeof KidsIndexRoute
   '/atlas/$language/$name': typeof AtlasLanguageNameRoute
   '/commentary/$language/$resource': typeof CommentaryLanguageResourceRoute
   '/dictionary/$language/$work': typeof DictionaryLanguageWorkRoute
   '/download/latest/$file': typeof DownloadLatestFileRoute
   '/fr/premium/feedback': typeof FrPremiumFeedbackRoute
   '/fr/studies/$id': typeof FrStudiesIdRoute
+  '/kids/$language/$slug': typeof KidsLanguageSlugRoute
   '/nave/$language/$topic': typeof NaveLanguageTopicRoute
   '/strong/$language/$code': typeof StrongLanguageCodeRoute
   '/timeline/$language/$slug': typeof TimelineLanguageSlugRoute
@@ -498,6 +543,9 @@ export interface FileRoutesByTo {
   '/atlas/$language/cards/stand': typeof AtlasLanguageCardsStandRoute
   '/dictionary/$language/$work/$letter': typeof DictionaryLanguageWorkLetterRoute
   '/dictionary/$language/term/$slug': typeof DictionaryLanguageTermSlugRoute
+  '/kids/$language/ages/$slug': typeof KidsLanguageAgesSlugRoute
+  '/kids/$language/people/$slug': typeof KidsLanguagePeopleSlugRoute
+  '/kids/$language/series/$slug': typeof KidsLanguageSeriesSlugRoute
   '/strong/$language/$code/concordance': typeof StrongLanguageCodeConcordanceRoute
   '/strong/$language/$lexicon/$letter': typeof StrongLanguageLexiconLetterRoute
   '/atlas/$language/cards': typeof AtlasLanguageCardsIndexRoute
@@ -538,6 +586,7 @@ export interface FileRoutesById {
   '/fr/politique-de-confidentialite': typeof FrPolitiqueDeConfidentialiteRoute
   '/fr/privacy-policy': typeof FrPrivacyPolicyRoute
   '/fr/strobi': typeof FrStrobiRoute
+  '/kids/$language': typeof KidsLanguageRoute
   '/nave/$language': typeof NaveLanguageRoute
   '/premium/feedback': typeof PremiumFeedbackRoute
   '/share-card/$': typeof ShareCardSplatRoute
@@ -547,6 +596,7 @@ export interface FileRoutesById {
   '/timeline/$language': typeof TimelineLanguageRoute
   '/bible/': typeof BibleIndexRoute
   '/fr/': typeof FrIndexRoute
+  '/kids/': typeof KidsIndexRoute
   '/atlas/$language_/$name': typeof AtlasLanguageNameRoute
   '/atlas/$language_/cards': typeof AtlasLanguageCardsRouteWithChildren
   '/commentary/$language_/$resource': typeof CommentaryLanguageResourceRoute
@@ -554,6 +604,7 @@ export interface FileRoutesById {
   '/download_/latest/$file': typeof DownloadLatestFileRoute
   '/fr/premium/feedback': typeof FrPremiumFeedbackRoute
   '/fr/studies/$id': typeof FrStudiesIdRoute
+  '/kids/$language_/$slug': typeof KidsLanguageSlugRoute
   '/nave/$language_/$topic': typeof NaveLanguageTopicRoute
   '/strong/$language/$code': typeof StrongLanguageCodeRoute
   '/timeline/$language_/$slug': typeof TimelineLanguageSlugRoute
@@ -561,6 +612,9 @@ export interface FileRoutesById {
   '/atlas/$language_/cards_/stand': typeof AtlasLanguageCardsStandRoute
   '/dictionary/$language_/$work_/$letter': typeof DictionaryLanguageWorkLetterRoute
   '/dictionary/$language_/term/$slug': typeof DictionaryLanguageTermSlugRoute
+  '/kids/$language_/ages/$slug': typeof KidsLanguageAgesSlugRoute
+  '/kids/$language_/people/$slug': typeof KidsLanguagePeopleSlugRoute
+  '/kids/$language_/series/$slug': typeof KidsLanguageSeriesSlugRoute
   '/strong/$language/$code_/concordance': typeof StrongLanguageCodeConcordanceRoute
   '/strong/$language/$lexicon/$letter': typeof StrongLanguageLexiconLetterRoute
   '/atlas/$language_/cards/': typeof AtlasLanguageCardsIndexRoute
@@ -602,6 +656,7 @@ export interface FileRouteTypes {
     | '/fr/politique-de-confidentialite'
     | '/fr/privacy-policy'
     | '/fr/strobi'
+    | '/kids/$language'
     | '/nave/$language'
     | '/premium/feedback'
     | '/share-card/$'
@@ -611,6 +666,7 @@ export interface FileRouteTypes {
     | '/timeline/$language'
     | '/bible/'
     | '/fr/'
+    | '/kids/'
     | '/atlas/$language/$name'
     | '/atlas/$language/cards'
     | '/commentary/$language/$resource'
@@ -618,6 +674,7 @@ export interface FileRouteTypes {
     | '/download/latest/$file'
     | '/fr/premium/feedback'
     | '/fr/studies/$id'
+    | '/kids/$language/$slug'
     | '/nave/$language/$topic'
     | '/strong/$language/$code'
     | '/timeline/$language/$slug'
@@ -625,6 +682,9 @@ export interface FileRouteTypes {
     | '/atlas/$language/cards/stand'
     | '/dictionary/$language/$work/$letter'
     | '/dictionary/$language/term/$slug'
+    | '/kids/$language/ages/$slug'
+    | '/kids/$language/people/$slug'
+    | '/kids/$language/series/$slug'
     | '/strong/$language/$code/concordance'
     | '/strong/$language/$lexicon/$letter'
     | '/atlas/$language/cards/'
@@ -664,6 +724,7 @@ export interface FileRouteTypes {
     | '/fr/politique-de-confidentialite'
     | '/fr/privacy-policy'
     | '/fr/strobi'
+    | '/kids/$language'
     | '/nave/$language'
     | '/premium/feedback'
     | '/share-card/$'
@@ -673,12 +734,14 @@ export interface FileRouteTypes {
     | '/timeline/$language'
     | '/bible'
     | '/fr'
+    | '/kids'
     | '/atlas/$language/$name'
     | '/commentary/$language/$resource'
     | '/dictionary/$language/$work'
     | '/download/latest/$file'
     | '/fr/premium/feedback'
     | '/fr/studies/$id'
+    | '/kids/$language/$slug'
     | '/nave/$language/$topic'
     | '/strong/$language/$code'
     | '/timeline/$language/$slug'
@@ -686,6 +749,9 @@ export interface FileRouteTypes {
     | '/atlas/$language/cards/stand'
     | '/dictionary/$language/$work/$letter'
     | '/dictionary/$language/term/$slug'
+    | '/kids/$language/ages/$slug'
+    | '/kids/$language/people/$slug'
+    | '/kids/$language/series/$slug'
     | '/strong/$language/$code/concordance'
     | '/strong/$language/$lexicon/$letter'
     | '/atlas/$language/cards'
@@ -725,6 +791,7 @@ export interface FileRouteTypes {
     | '/fr/politique-de-confidentialite'
     | '/fr/privacy-policy'
     | '/fr/strobi'
+    | '/kids/$language'
     | '/nave/$language'
     | '/premium/feedback'
     | '/share-card/$'
@@ -734,6 +801,7 @@ export interface FileRouteTypes {
     | '/timeline/$language'
     | '/bible/'
     | '/fr/'
+    | '/kids/'
     | '/atlas/$language_/$name'
     | '/atlas/$language_/cards'
     | '/commentary/$language_/$resource'
@@ -741,6 +809,7 @@ export interface FileRouteTypes {
     | '/download_/latest/$file'
     | '/fr/premium/feedback'
     | '/fr/studies/$id'
+    | '/kids/$language_/$slug'
     | '/nave/$language_/$topic'
     | '/strong/$language/$code'
     | '/timeline/$language_/$slug'
@@ -748,6 +817,9 @@ export interface FileRouteTypes {
     | '/atlas/$language_/cards_/stand'
     | '/dictionary/$language_/$work_/$letter'
     | '/dictionary/$language_/term/$slug'
+    | '/kids/$language_/ages/$slug'
+    | '/kids/$language_/people/$slug'
+    | '/kids/$language_/series/$slug'
     | '/strong/$language/$code_/concordance'
     | '/strong/$language/$lexicon/$letter'
     | '/atlas/$language_/cards/'
@@ -788,6 +860,7 @@ export interface RootRouteChildren {
   FrPolitiqueDeConfidentialiteRoute: typeof FrPolitiqueDeConfidentialiteRoute
   FrPrivacyPolicyRoute: typeof FrPrivacyPolicyRoute
   FrStrobiRoute: typeof FrStrobiRoute
+  KidsLanguageRoute: typeof KidsLanguageRoute
   NaveLanguageRoute: typeof NaveLanguageRoute
   PremiumFeedbackRoute: typeof PremiumFeedbackRoute
   ShareCardSplatRoute: typeof ShareCardSplatRoute
@@ -797,6 +870,7 @@ export interface RootRouteChildren {
   TimelineLanguageRoute: typeof TimelineLanguageRoute
   BibleIndexRoute: typeof BibleIndexRoute
   FrIndexRoute: typeof FrIndexRoute
+  KidsIndexRoute: typeof KidsIndexRoute
   AtlasLanguageNameRoute: typeof AtlasLanguageNameRoute
   AtlasLanguageCardsRoute: typeof AtlasLanguageCardsRouteWithChildren
   CommentaryLanguageResourceRoute: typeof CommentaryLanguageResourceRoute
@@ -804,12 +878,16 @@ export interface RootRouteChildren {
   DownloadLatestFileRoute: typeof DownloadLatestFileRoute
   FrPremiumFeedbackRoute: typeof FrPremiumFeedbackRoute
   FrStudiesIdRoute: typeof FrStudiesIdRoute
+  KidsLanguageSlugRoute: typeof KidsLanguageSlugRoute
   NaveLanguageTopicRoute: typeof NaveLanguageTopicRoute
   StrongLanguageCodeRoute: typeof StrongLanguageCodeRoute
   TimelineLanguageSlugRoute: typeof TimelineLanguageSlugRoute
   AtlasLanguageCardsStandRoute: typeof AtlasLanguageCardsStandRoute
   DictionaryLanguageWorkLetterRoute: typeof DictionaryLanguageWorkLetterRoute
   DictionaryLanguageTermSlugRoute: typeof DictionaryLanguageTermSlugRoute
+  KidsLanguageAgesSlugRoute: typeof KidsLanguageAgesSlugRoute
+  KidsLanguagePeopleSlugRoute: typeof KidsLanguagePeopleSlugRoute
+  KidsLanguageSeriesSlugRoute: typeof KidsLanguageSeriesSlugRoute
   StrongLanguageCodeConcordanceRoute: typeof StrongLanguageCodeConcordanceRoute
   StrongLanguageLexiconLetterRoute: typeof StrongLanguageLexiconLetterRoute
   NaveLanguageIndexLetterRoute: typeof NaveLanguageIndexLetterRoute
@@ -1032,6 +1110,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FrStrobiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kids/': {
+      id: '/kids/'
+      path: '/kids'
+      fullPath: '/kids/'
+      preLoaderRoute: typeof KidsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kids/$language': {
+      id: '/kids/$language'
+      path: '/kids/$language'
+      fullPath: '/kids/$language'
+      preLoaderRoute: typeof KidsLanguageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/nave/$language': {
       id: '/nave/$language'
       path: '/nave/$language'
@@ -1130,6 +1222,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FrStudiesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kids/$language_/$slug': {
+      id: '/kids/$language_/$slug'
+      path: '/kids/$language/$slug'
+      fullPath: '/kids/$language/$slug'
+      preLoaderRoute: typeof KidsLanguageSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/nave/$language_/$topic': {
       id: '/nave/$language_/$topic'
       path: '/nave/$language/$topic'
@@ -1184,6 +1283,27 @@ declare module '@tanstack/react-router' {
       path: '/dictionary/$language/term/$slug'
       fullPath: '/dictionary/$language/term/$slug'
       preLoaderRoute: typeof DictionaryLanguageTermSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kids/$language_/ages/$slug': {
+      id: '/kids/$language_/ages/$slug'
+      path: '/kids/$language/ages/$slug'
+      fullPath: '/kids/$language/ages/$slug'
+      preLoaderRoute: typeof KidsLanguageAgesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kids/$language_/people/$slug': {
+      id: '/kids/$language_/people/$slug'
+      path: '/kids/$language/people/$slug'
+      fullPath: '/kids/$language/people/$slug'
+      preLoaderRoute: typeof KidsLanguagePeopleSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kids/$language_/series/$slug': {
+      id: '/kids/$language_/series/$slug'
+      path: '/kids/$language/series/$slug'
+      fullPath: '/kids/$language/series/$slug'
+      preLoaderRoute: typeof KidsLanguageSeriesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nave/$language_/index/$letter': {
@@ -1288,6 +1408,7 @@ const rootRouteChildren: RootRouteChildren = {
   FrPolitiqueDeConfidentialiteRoute: FrPolitiqueDeConfidentialiteRoute,
   FrPrivacyPolicyRoute: FrPrivacyPolicyRoute,
   FrStrobiRoute: FrStrobiRoute,
+  KidsLanguageRoute: KidsLanguageRoute,
   NaveLanguageRoute: NaveLanguageRoute,
   PremiumFeedbackRoute: PremiumFeedbackRoute,
   ShareCardSplatRoute: ShareCardSplatRoute,
@@ -1297,6 +1418,7 @@ const rootRouteChildren: RootRouteChildren = {
   TimelineLanguageRoute: TimelineLanguageRoute,
   BibleIndexRoute: BibleIndexRoute,
   FrIndexRoute: FrIndexRoute,
+  KidsIndexRoute: KidsIndexRoute,
   AtlasLanguageNameRoute: AtlasLanguageNameRoute,
   AtlasLanguageCardsRoute: AtlasLanguageCardsRouteWithChildren,
   CommentaryLanguageResourceRoute: CommentaryLanguageResourceRoute,
@@ -1304,12 +1426,16 @@ const rootRouteChildren: RootRouteChildren = {
   DownloadLatestFileRoute: DownloadLatestFileRoute,
   FrPremiumFeedbackRoute: FrPremiumFeedbackRoute,
   FrStudiesIdRoute: FrStudiesIdRoute,
+  KidsLanguageSlugRoute: KidsLanguageSlugRoute,
   NaveLanguageTopicRoute: NaveLanguageTopicRoute,
   StrongLanguageCodeRoute: StrongLanguageCodeRoute,
   TimelineLanguageSlugRoute: TimelineLanguageSlugRoute,
   AtlasLanguageCardsStandRoute: AtlasLanguageCardsStandRoute,
   DictionaryLanguageWorkLetterRoute: DictionaryLanguageWorkLetterRoute,
   DictionaryLanguageTermSlugRoute: DictionaryLanguageTermSlugRoute,
+  KidsLanguageAgesSlugRoute: KidsLanguageAgesSlugRoute,
+  KidsLanguagePeopleSlugRoute: KidsLanguagePeopleSlugRoute,
+  KidsLanguageSeriesSlugRoute: KidsLanguageSeriesSlugRoute,
   StrongLanguageCodeConcordanceRoute: StrongLanguageCodeConcordanceRoute,
   StrongLanguageLexiconLetterRoute: StrongLanguageLexiconLetterRoute,
   NaveLanguageIndexLetterRoute: NaveLanguageIndexLetterRoute,

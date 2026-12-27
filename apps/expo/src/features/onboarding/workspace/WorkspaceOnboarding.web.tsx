@@ -7,6 +7,7 @@ import { useStore } from 'react-redux'
 import { getIncomingLinkAtLoad } from '~features/app-switcher/IncomingLinkGate'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { getWorkspacePageForPath } from '~features/app-switcher/workspaceRoutes'
+import { isKidsPath } from '~features/kids/kidsConfig'
 import AbelOnboarding from '~features/onboarding/AbelOnboarding'
 import {
   isOnboardingCompletedAtom,
@@ -30,8 +31,8 @@ const TOUR_DELAY_MS = 1200
 /**
  * The onboarding of the Web and the desktop app: the story over the whole window on a first
  * visit (the mobile story in a narrow window), then the tour card in the real workspace. A
- * device used before only gets the tour; a first visit opened on a shared link gets an
- * invitation card, and the story waits for the next visit.
+ * device used before only gets the tour; a first visit opened on a shared link or on the
+ * children's stories gets an invitation card, and the story waits for the next visit.
  */
 export default function WorkspaceOnboarding() {
   const [view, setView] = useAtom(workspaceOnboardingViewAtom)
@@ -50,7 +51,8 @@ export default function WorkspaceOnboarding() {
       : decideWorkspaceOnboarding({
           completed,
           existingUser: isExistingUser(store.getState()),
-          incomingLink: getIncomingLinkAtLoad() !== undefined,
+          // The public site leads here to a children's story, which nothing should stand before.
+          incomingLink: getIncomingLinkAtLoad() !== undefined || isKidsPath(pathname),
           wide,
           tourStatus,
         })
@@ -94,15 +96,15 @@ export default function WorkspaceOnboarding() {
       </div>
     )
 
-  // The tour leaves the settings pages alone: the sign-in page, above all, right after the story.
-  const onSettingsPage = getWorkspacePageForPath(pathname) === 'settings'
+  // The tour leaves the settings pages alone (the sign-in page, above all, right after the story),
+  // and the children's stories, where it would lie on an open book. So does the invitation.
+  const reading = isKidsPath(pathname)
+  const quiet = getWorkspacePageForPath(pathname) === 'settings' || reading
 
   return (
     <AnimatePresence>
-      {view === 'tour' && wide && !onSettingsPage && (
-        <WorkspaceTourCard key="tour" onDone={endTour} />
-      )}
-      {view === 'invite' && (
+      {view === 'tour' && wide && !quiet && <WorkspaceTourCard key="tour" onDone={endTour} />}
+      {view === 'invite' && !reading && (
         <WorkspaceInviteCard
           key="invite"
           onStart={() => {

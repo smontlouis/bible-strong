@@ -115,6 +115,10 @@ describe('familiesRaisedBy', () => {
     expect(
       familiesRaisedBy({ type: 'activity/recordActivity', payload: { kind: 'plan' } })
     ).toEqual(['persevere'])
+    expect(familiesRaisedBy({ type: 'activity/recordElsewhere', payload: {} })).toEqual([
+      'read',
+      'persevere',
+    ])
     expect(familiesRaisedBy({ type: 'user/ADD_HIGHLIGHT', payload: {} })).toEqual(['keep'])
     // A study is created by its first update, which carries its creation date; later ones raise nothing.
     expect(

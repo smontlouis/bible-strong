@@ -14,6 +14,7 @@ import {
 import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { bibleBookName } from '../bible/bibleBooks'
+import { readKidsPersonOfEntity, type KidsPersonCard } from '../kids/kids.functions'
 import { keptLikeAPage } from '../resources/keptLikeAPage'
 import { buildBibleReferencePath } from '../resources/editorialLinks'
 import { createPageReads } from '../resources/pageReads'
@@ -162,6 +163,8 @@ export type AtlasEntityPageData = {
   /** What the timeline holds on it; its other study links stay in `studyLinks`. */
   chronology?: AtlasChronology
   studyLinks: StudyLinkItem[]
+  /** Their page among the children's stories. */
+  kids?: KidsPersonCard & { storyCount: number }
   incomplete: boolean
 }
 
@@ -476,23 +479,25 @@ export const loadAtlasEntityPage = createServerFn({ method: 'GET' })
     if (!isResourceLanguage(data.language)) throw notFound()
     const { language, uniqueName } = data
     const reads = createPageReads()
-    const [response, passages, entities, catalog, cardCatalog, studyLinks] = await Promise.all([
-      reads.queue(() =>
-        readResource<StrongLexiconEntityResponseDto>(
-          `/v1/strong-lexicon/entities/${encodeURIComponent(uniqueName)}`,
-          { language }
-        )
-      ),
-      reads.optional(() =>
-        readResource<StrongLexiconEntityPassagesResponseDto>(
-          `/v1/strong-lexicon/entities/${encodeURIComponent(uniqueName)}/passages`
-        )
-      ),
-      reads.optional(() => listAtlasEntities(language)),
-      reads.optional(readAtlasPortraitCatalog),
-      reads.optional(readAtlasCardCatalog),
-      reads.queue(() => readStudyLinksOf('entity', uniqueName, language)),
-    ])
+    const [response, passages, entities, catalog, cardCatalog, studyLinks, kids] =
+      await Promise.all([
+        reads.queue(() =>
+          readResource<StrongLexiconEntityResponseDto>(
+            `/v1/strong-lexicon/entities/${encodeURIComponent(uniqueName)}`,
+            { language }
+          )
+        ),
+        reads.optional(() =>
+          readResource<StrongLexiconEntityPassagesResponseDto>(
+            `/v1/strong-lexicon/entities/${encodeURIComponent(uniqueName)}/passages`
+          )
+        ),
+        reads.optional(() => listAtlasEntities(language)),
+        reads.optional(readAtlasPortraitCatalog),
+        reads.optional(readAtlasCardCatalog),
+        reads.queue(() => readStudyLinksOf('entity', uniqueName, language)),
+        reads.optional(() => readKidsPersonOfEntity(language, uniqueName)),
+      ])
     const entity = response?.entity
     if (!entity) throw notFound()
     const portraits = catalog ?? EMPTY_CATALOG
@@ -654,6 +659,7 @@ export const loadAtlasEntityPage = createServerFn({ method: 'GET' })
       neighbours,
       ...(chronology ? { chronology } : {}),
       studyLinks: studyLinks.filter(link => link.kind !== 'timeline'),
+      ...(kids ? { kids } : {}),
       incomplete: reads.incomplete,
     }
   })

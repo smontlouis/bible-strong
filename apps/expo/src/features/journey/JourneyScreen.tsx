@@ -30,6 +30,7 @@ import { JOURNEY_SCENARIOS } from './fakeJourney'
 import {
   isJourneyTab,
   isStepFamilyId,
+  JOURNEY_ELSEWHERE_PATH,
   JOURNEY_TABS,
   journeyStepPath,
   journeyTabPath,
@@ -79,6 +80,7 @@ export const JourneyLayout = () => {
       <Stack.Screen name="index" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="steps/[family]" />
+      <Stack.Screen name="elsewhere" />
     </Stack>
   )
 }
@@ -379,11 +381,21 @@ const TabPage = ({ children }: { children: ReactNode }) => (
 )
 
 export const JourneyBibleTab = () => {
-  const { journey } = useJourney()
+  const { journey, source } = useJourney()
   const { openChapter } = useJourneyNavigation()
+  const pushRouteOnce = usePushRouteOnce()
   return (
     <TabPage>
-      <BibleMapTab journey={journey} onOpenChapter={openChapter} />
+      <BibleMapTab
+        journey={journey}
+        onOpenChapter={openChapter}
+        // A scenario of the prototype is not the reader's journal: nothing to mark in it.
+        onMark={
+          source === 'real'
+            ? () => pushRouteOnce({ pathname: JOURNEY_ELSEWHERE_PATH as never })
+            : undefined
+        }
+      />
     </TabPage>
   )
 }

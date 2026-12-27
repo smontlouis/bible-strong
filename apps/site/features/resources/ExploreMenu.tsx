@@ -1,5 +1,6 @@
 import SiteLink from '@/components/SiteLink'
 import {
+  Baby,
   BookMarked,
   BookOpen,
   Compass,
@@ -24,10 +25,11 @@ const SECTION_ICONS: Record<ResourceSectionKey, LucideIcon> = {
   commentary: MessageSquareText,
   timeline: History,
   atlas: Map,
+  kids: Baby,
 }
 
-/** Bible Strong World is a site of its own, not a section of this one: only the menu leads to it. */
-const WORLD = {
+/** Bible Strong World is a site of its own, not a section of this one: the menu and the home page lead to it. */
+export const WORLD = {
   href: 'https://world.bible-strong.app',
   label: { fr: 'World', en: 'World' },
   short: { fr: 'Le monde à explorer', en: 'A world to explore' },
@@ -67,7 +69,7 @@ function MenuEntry({
 
 /**
  * The sections of the site and Bible Strong World, in the header of every public page, the landing
- * page included: a grid of eight equal cells. It opens on a click, closes outside it and with
+ * page included: a grid of nine equal cells. It opens on a click, closes outside it and with
  * Escape, and works without the script.
  */
 export default function ExploreMenu({ section }: { section?: ResourceSectionKey }) {

@@ -19,7 +19,7 @@ export const STROBI_JOURNEY_MEDIA = '(min-width: 901px) and (prefers-reduced-mot
 const HOLDS = [1, 1.7, 1, 1.5, 1.2, 0.8]
 const MOVE = 0.55
 /** One unit of the shares above, in window heights. */
-const UNIT_OF_HEIGHT = 0.5
+const UNIT_OF_HEIGHT = 0.38
 
 /** The slide from one scene to the next eases in and out (power2.inOut), with no GSAP call at
  * load: the module is also read by the server. */
@@ -94,8 +94,9 @@ export function pinStrobiJourney(root: HTMLElement, { top = 0 }: { top?: number 
       start: `top ${top}px`,
       end: () => `+=${Math.round(total * UNIT_OF_HEIGHT * window.innerHeight)}`,
       pin: true,
-      scrub: 0.6,
-      anticipatePin: 1,
+      // The page's own smoothing (Lenis) already eases the scroll: a delay of the track on top of
+      // it reads as lag, and anticipating the pin made the section jump as it took.
+      scrub: true,
       invalidateOnRefresh: true,
       onRefresh: () => {
         measure()

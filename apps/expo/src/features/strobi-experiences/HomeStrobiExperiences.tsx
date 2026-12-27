@@ -1,17 +1,18 @@
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-import HorizontalControlScrollView from '~common/HorizontalControlScrollView'
 import Link from '~common/Link'
 import Text from '~common/ui/Text'
 import HomeSectionTitle from '~features/home/HomeSectionTitle'
-import { HOME_GUTTER, HomeGrid, useHomeLayout } from '~features/home/homeLayout'
+import HomeSeeAllTile from '~features/home/HomeSeeAllTile'
+import { HomeGrid, useHomeLayout } from '~features/home/homeLayout'
+import HomeRow from '~features/home/HomeRow'
 import { useAssistantAccessible } from '~features/study-assistant/assistantConfig'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { selectUserLoginInfo } from '~redux/selectors/user'
-import { ExperienceCard, SeeAllExperiencesTile } from './ExperienceCard'
+import { ExperienceCard } from './ExperienceCard'
 import { HOME_EXPERIENCE_IDS } from './experiences'
 
-/** Same sizes as the Explorer cards: a row that scrolls on a phone, two by two from 520. */
+/** A row that scrolls on a phone, as wide as the Explorer cards, two by two from 520. */
 const PHONE_CARD_WIDTH = 168
 const PHONE_ART_HEIGHT = 124
 const WIDE_ART_HEIGHT = 150
@@ -19,7 +20,7 @@ const WIDE_ART_HEIGHT = 150
 export const STROBI_EXPERIENCES_PATH = '/strobi-experiences'
 
 /**
- * « Avec Strobi » on the home, after the reader's library: four experiences, then the way to all eight.
+ * « Avec Strobi » on the home, after Explorer: four experiences, then the way to all eight.
  * Shown to the readers who see Strobi (Remote Config `assistant_open`, like the rest of Strobi).
  */
 export default function HomeStrobiExperiences() {
@@ -53,13 +54,7 @@ export default function HomeStrobiExperiences() {
           ))}
         </HomeGrid>
       ) : (
-        <HorizontalControlScrollView
-          horizontal
-          accessibilityLabel={t('strobiExperiences.title')}
-          showsHorizontalScrollIndicator={false}
-          style={{ overflow: 'visible' }}
-          contentContainerStyle={{ paddingHorizontal: HOME_GUTTER, gap: 12 }}
-        >
+        <HomeRow label={t('strobiExperiences.title')}>
           {HOME_EXPERIENCE_IDS.map(experience => (
             <ExperienceCard
               key={experience}
@@ -68,12 +63,12 @@ export default function HomeStrobiExperiences() {
               width={PHONE_CARD_WIDTH}
             />
           ))}
-          <SeeAllExperiencesTile
-            artHeight={PHONE_ART_HEIGHT}
+          <HomeSeeAllTile
+            hint={t('strobiExperiences.seeAllHint')}
             width={PHONE_CARD_WIDTH * 0.75}
             onPress={seeAll}
           />
-        </HorizontalControlScrollView>
+        </HomeRow>
       )}
     </>
   )

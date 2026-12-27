@@ -39,6 +39,17 @@ chapitres, par récits), psaume ou proverbe du jour, vitesse de lecture. Le rés
 1, les jours à venir, le temps par jour et un verdict de rythme ; au-delà de 3 heures un jour, le
 plan n'est pas créé et l'assistant propose la plus courte durée tenable.
 
+« Composer passage par passage », à l'étape des livres, remplace l'ordre, la durée et le découpage
+par deux étapes. `PassagesStep` tient une liste ordonnée (`composition.ts`) : on écrit
+« ps 2-4, jean 3.1-21 » (`passageInput.ts`), on choisit dans la Bible (`PassagePicker`), ou on part
+de l'ordre chronologique ou canonique, rangé par périodes ; les lignes se glissent par leur poignée
+(`PassageRows`) ou se déplacent avec « Déplacer ailleurs ». `SpreadStep` répartit la liste : un
+passage par jour, sur une durée, ou des jours coupés à la main.
+
+L'ordre chronologique est une table maison (`chronology.ts`). On ne modifie jamais une table
+publiée : un nouvel ordre est une nouvelle version du générateur, et les plans existants gardent
+la leur.
+
 Le plan n'est pas stocké : sa recette (`OngoingPlan.custom`) suit le compte et `fetchPlan`
 reconstruit le plan des ids `custom-…` à l'identique (ADR-0126). La recette garde la version
 (`custom.version`) : les passages du plan s'ouvrent dans cette Bible, et le temps de lecture de la
