@@ -896,6 +896,12 @@ html:has(.kids-shell[data-theme='dark']) {
   }
 }
 
+@media (max-width: 380px) {
+  .kids-header .resource-menu__trigger svg {
+    display: none;
+  }
+}
+
 @media (max-width: 480px) {
   .kids-header {
     gap: 8px;
@@ -905,6 +911,10 @@ html:has(.kids-shell[data-theme='dark']) {
   /* Beside the menu of the sections, the mark of the site has no room left. */
   .kids-header__brand:has(.resource-menu) > a:first-child {
     display: none;
+  }
+
+  .kids-header .resource-cta {
+    padding-inline: 12px;
   }
 
   .kids-ages {

@@ -144,6 +144,8 @@ export type KidsStoryPageData = KidsPageBasis &
 export type KidsPersonPageData = KidsPageBasis &
   KidsPersonCard & {
     paragraphs: string[]
+    /** Someone else is called the same. */
+    namesake?: true
     /** Something surprising about them. */
     curiosity?: string
     stories: KidsStoryCard[]
@@ -468,6 +470,12 @@ export const loadKidsPersonPage = createServerFn({ method: 'GET' })
     const person = basis.catalog.people.find(candidate => candidate.key === key)
     if (!person) throw notFound()
     const words = (await readKidsWords(language)).people[key]
+    const namesake = basis.catalog.people.some(
+      other => other !== person && other.name === person.name
+    )
+    // The first story that names them shows them; the first they are met in may not.
+    const shown =
+      person.stories.find(({ title }) => title.includes(person.name)) ?? person.stories[0]
     return {
       ...personCard(basis, language, person),
       language,
@@ -477,9 +485,8 @@ export const loadKidsPersonPage = createServerFn({ method: 'GET' })
       paragraphs: words?.t ?? [],
       ...(words?.q ? { curiosity: words.q } : {}),
       stories: person.stories.map(story => storyCard(basis, language, story)),
-      ...(person.stories[0]
-        ? { sharePicture: sharePictureUrl(basis.files, person.stories[0]) }
-        : {}),
+      ...(namesake ? { namesake } : {}),
+      ...(shown ? { sharePicture: sharePictureUrl(basis.files, shown) } : {}),
       ...(person.entity && (language === 'fr' || language === 'en')
         ? { atlasPath: buildAtlasEntityPath(language, person.entity) }
         : {}),
