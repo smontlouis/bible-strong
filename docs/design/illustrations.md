@@ -69,7 +69,7 @@ Thumbnails link directly to repository files. Their alpha channels have been ver
 | <img src="../../apps/site/public/images/landing/themes-universe-v2.webp" width="280" alt="A blue reader gathers thematic medallions above a book." />                      | **Themes, compact framing:** symbolic objects support one subject.                                                                             |
 | <img src="../../apps/site/public/images/landing/themes-universe.webp" width="280" alt="A blue reader holds a garland of symbols above an open book." />                    | **Themes, spacious framing:** an extended gesture and negative space. Reduce the gesture span for small placements.                            |
 
-This gallery is the requested style corpus, not an inventory of images currently displayed. For example, the site's worlds section uses `commentaries-universe-v3.webp` at the time of writing, while the supplied style reference here is v2. No asset replacement is implied.
+This gallery is the requested style corpus, not an inventory of images currently displayed. The tiles of the home page's « Explorer » section (`apps/site/components/LandingExplore.tsx`) show the images in use on the site.
 
 ## Composition and Integration
 
