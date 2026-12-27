@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useImperativeHandle, useRef } from 'react'
 import { Sheet, SheetHeader, SheetScrollView, type SheetRef } from '~common/sheet'
 import { TouchableBox } from '~common/ui/Box'
 import type { ContextualPanelProps } from './types'
@@ -16,29 +16,37 @@ export default function ContextualPanel(props: ContextualPanelProps) {
       if (!sheet) action()
     },
   }
+  useImperativeHandle(props.controllerRef, () => ({
+    present: () => (panel.isOpen ? panel.navigation.close() : panel.present()),
+    dismiss: panel.navigation.close,
+    open: panel.present,
+  }))
   useEffect(() => {
     if (panel.isOpen) ref.current?.present()
     else ref.current?.dismiss()
   }, [panel.isOpen])
   return (
     <>
-      <TouchableBox
-        accessibilityRole="button"
-        accessibilityLabel={props.accessibilityLabel}
-        onPress={panel.present}
-        style={
-          props.triggerSize
-            ? {
-                width: props.triggerSize,
-                height: props.triggerSize,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }
-            : undefined
-        }
-      >
-        {props.trigger}
-      </TouchableBox>
+      {/* No trigger: a button elsewhere opens the panel, by its controller. */}
+      {!(props.controllerRef && props.trigger == null) && (
+        <TouchableBox
+          accessibilityRole="button"
+          accessibilityLabel={props.accessibilityLabel}
+          onPress={panel.present}
+          style={
+            props.triggerSize
+              ? {
+                  width: props.triggerSize,
+                  height: props.triggerSize,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }
+              : undefined
+          }
+        >
+          {props.trigger}
+        </TouchableBox>
+      )}
       <Sheet
         ref={ref}
         onDismiss={panel.navigation.close}

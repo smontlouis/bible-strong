@@ -42,7 +42,7 @@ import { KIDS } from './kidsTheme'
 import { seriesBoundary } from './kidsTransition'
 import { KidsPicture, KidsText, WoodenSign } from './KidsUi'
 import { useKidsClock } from './useKidsClock'
-import { useKidsHeader } from './useKidsHeader'
+import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
 
 /** How far past the screen the scenery stands ready, and how often that is looked at. */
 const MARGIN = 700
@@ -631,7 +631,7 @@ const KidsPath = ({
   onOpenSeries: (series: KidsSeries) => void
 }) => {
   const { t } = useTranslation()
-  const header = useKidsHeader()
+  const header = usePageBarRoom()
   const layout: KidsPathLayout = layoutPath(catalog, width)
   const { scale, medallion: size } = layout
   const scrollRef = useAnimatedRef<Animated.ScrollView>()

@@ -24,7 +24,7 @@ import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
 import { useKidsSheet } from './KidsSheet'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import StoryProgress from './StoryProgress'
-import { useStoryBars } from './useStoryBars'
+import { useFullScreenBars } from '~common/PageBar/useFullScreenBars'
 import { KidsPicture, StoryHeading } from './KidsUi'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
 import { usePageTop } from './usePageTop'
@@ -317,7 +317,7 @@ const KidsReaderScreen = () => {
   const controls = called || screenReader
   // The story alone, without the status bar, which comes back as soon as the page starts to close.
   const here = usePathname() === KIDS_READER_PATH
-  useStoryBars(here && !!story && !text.isError && (warning || !controls))
+  useFullScreenBars(here && !!story && !text.isError && (warning || !controls))
   const waiting = !story || text.isError
   const read = story?.id === place.id ? place.page : 0
   const content = () => {

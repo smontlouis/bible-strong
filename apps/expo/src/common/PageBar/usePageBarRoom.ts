@@ -12,7 +12,7 @@ const SIDE = 14
 const RAISED_SIDE = 20
 
 /** Its buttons are about as tall as the Bible header's, so the row keeps air above and below. */
-export const HEADER_BUTTON = 34
+export const PAGE_BAR_BUTTON = 34
 
 type Room = {
   top: number
@@ -26,7 +26,7 @@ type Room = {
 const rooms = new Map<string, Room>()
 
 /**
- * The room the status bar and the camera take. A story hides the status bar (useStoryBars), and an
+ * The room the status bar and the camera take. A page read full screen hides it (useFullScreenBars), and an
  * iPhone Duo's safe area then loses its room on every side: the one remembered stands, so that no
  * page moves when the bar goes or comes back.
  */
@@ -78,11 +78,11 @@ export const useBareInsets = () => {
 }
 
 /**
- * The row of round buttons at the top of a page of the section, where the Bible's header stands:
+ * The row of round buttons at the top of a page read full screen, where the Bible's header stands:
  * against the safe area, beside the status bar of an open iPhone Duo, clear of the sidebar button
  * and of a camera on the side. The pictures run under it.
  */
-export function useKidsHeader() {
+export function usePageBarRoom() {
   const { top, left, right, rowLeft, rowRight } = useRoom()
   const raised = rowRight > 0
   return {

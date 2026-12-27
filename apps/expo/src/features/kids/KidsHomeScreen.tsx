@@ -17,7 +17,7 @@ import KidsList from './KidsList'
 import KidsPath, { type KidsPathHandle } from './KidsPath'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsSheet } from './KidsSheet'
-import { HEADER_BUTTON } from './useKidsHeader'
+import { PAGE_BAR_BUTTON } from '~common/PageBar/usePageBarRoom'
 import KidsWaiting from './KidsWaiting'
 import { cardShadow, KIDS } from './kidsTheme'
 import { storyBoundary } from './kidsTransition'
@@ -34,7 +34,7 @@ const ViewSwitch = ({ view, onChange }: { view: KidsView; onChange: (view: KidsV
   return (
     <Box
       className="flex-row rounded-full p-[3px]"
-      style={{ height: HEADER_BUTTON, backgroundColor: KIDS.paper, boxShadow: cardShadow }}
+      style={{ height: PAGE_BAR_BUTTON, backgroundColor: KIDS.paper, boxShadow: cardShadow }}
     >
       {(['path', 'list'] as const).map(name => {
         const selected = name === view

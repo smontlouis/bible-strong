@@ -25,7 +25,7 @@ import {
   WoodenSign,
 } from './KidsUi'
 import KidsWaiting from './KidsWaiting'
-import { useKidsHeader } from './useKidsHeader'
+import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
 
 /** The stories' column: past that the card of the next one would grow too large. */
@@ -52,7 +52,7 @@ const Series = ({ series }: { series: KidsSeries }) => {
   const { t } = useTranslation()
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const header = useKidsHeader()
+  const header = usePageBarRoom()
   const { isRead, readCount } = useKidsProgress()
   const duration = useDuration()
   const push = usePushRouteOnce()

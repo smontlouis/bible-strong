@@ -20,7 +20,7 @@ import { useKidsReading } from './kidsReading'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import { KIDS } from './kidsTheme'
 import { KidsPicture, KidsText, StoryHeading } from './KidsUi'
-import { useBareInsets } from './useKidsHeader'
+import { useBareInsets } from '~common/PageBar/usePageBarRoom'
 
 /** A colour of kidsTheme, `#rrggbb`, as the curl takes it. */
 const rgba = (hex: string) =>

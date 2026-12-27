@@ -11,7 +11,7 @@ import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
 import { matchesSearch, type KidsCatalog, type KidsSeries, type KidsStory } from './kidsCatalog'
 import { KIDS_READER_PATH, KIDS_SERIES_PATH } from './kidsConfig'
-import { useKidsHeader } from './useKidsHeader'
+import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
 import { useKidsProgress } from './kidsProgress'
 import { AGE_COLORS, KIDS, KIDS_FONTS } from './kidsTheme'
 import { seriesBoundary } from './kidsTransition'
@@ -55,7 +55,7 @@ const KidsList = ({
 }) => {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
-  const header = useKidsHeader()
+  const header = usePageBarRoom()
   const push = usePushRouteOnce()
   const { isRead } = useKidsProgress()
   const [filter, setFilter] = useState<Filter>('all')
