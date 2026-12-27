@@ -375,10 +375,7 @@ const StrongEntityPortraitHeader = ({
       className="overflow-hidden border-continuous gap-[14px]"
     >
       <Box className={beside ? 'flex-row items-center gap-[24px]' : FRAME}>
-        <Box
-          className={beside ? FRAME : ''}
-          style={beside ? BESIDE_FRAME : undefined}
-        >
+        <Box className={beside ? FRAME : ''} style={beside ? BESIDE_FRAME : undefined}>
           {picture}
         </Box>
         {beside ? (
