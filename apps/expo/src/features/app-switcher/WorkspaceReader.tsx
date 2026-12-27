@@ -23,6 +23,13 @@ const mountedReaderHostsAtom = atom<readonly MountedReaderHost[]>([])
 const fill = StyleSheet.flatten([StyleSheet.absoluteFill, { pointerEvents: 'box-none' as const }])
 const parked = StyleSheet.flatten([fill, { opacity: 0, pointerEvents: 'none' as const }])
 
+/**
+ * On iOS the portal's own view offers its reader every touch, also outside its bounds unless it
+ * clips. With a page over the tabs' route the reader is out of the window, its place on screen is
+ * unknown, and it took the touches of the sidebar beside it.
+ */
+const clipped = { overflow: 'hidden' as const }
+
 /** How long the reader's web page takes to lay itself out again in reading mode's host, or back. */
 const READING_RELAYOUT_MS = 150
 /** Its fade back in, once laid out. */
@@ -73,7 +80,7 @@ export function WorkspaceReader({ layout }: { layout: WorkspaceReaderLayout }) {
   }, [fadingIn])
 
   return (
-    <Portal hostName={host?.name} style={hasHost ? fill : parked}>
+    <Portal hostName={host?.name} style={[hasHost ? fill : parked, clipped]}>
       {(relayingOut || fadingIn) && (
         <View style={[fill, { backgroundColor: theme.colors.reverse, pointerEvents: 'none' }]} />
       )}

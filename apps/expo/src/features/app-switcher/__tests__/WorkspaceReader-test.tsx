@@ -32,11 +32,16 @@ it('keeps the reader in the last tabs route on the stack, and out of sight witho
   const portal = () => view.root.findByType('Portal' as never).props
   const hosts = () => view.root.findAllByType('PortalHost' as never).map(host => host.props.name)
   expect(portal().hostName).toBeUndefined()
-  expect(portal().style).toMatchObject([{}, { opacity: 0, pointerEvents: 'none' }])
+  expect(Object.assign({}, ...portal().style.flat())).toMatchObject({
+    opacity: 0,
+    pointerEvents: 'none',
+  })
 
   act(() => view.update(screen(['first'])))
   const [first] = hosts()
   expect(portal().hostName).toBe(first)
+  // Without it, the iOS sidebar loses its touches while a page covers the tabs' route.
+  expect(Object.assign({}, ...portal().style.flat())).toMatchObject({ overflow: 'hidden' })
 
   act(() => view.update(screen(['first', 'second'])))
   expect(hosts()).toHaveLength(2)
