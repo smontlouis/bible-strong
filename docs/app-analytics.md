@@ -115,12 +115,12 @@ sonore; `dby-bpc` for BPC).
 | `note_created` | Notes created | `count` |
 | `plan_started`, `plan_reading_completed` | A plan started, a day completed | |
 | `study_tab_view`, `workspace_drawer_view` | Web workspace views | `tab_type`, `screen_name` |
-| `feature_tip_seen` | A gesture explanation closed | `tip` |
+| `feature_tip_seen` | A gesture explanation closed, or the notice before the first text of Strobi shown (`strobi-notice-chapter`, `-verse`, `-missing`) | `tip` |
 | `app_rating_answered` | The rating prompt answered | `answer` |
 
 The person carries `premium` (true or false). Paywall doors: `assistant_limit`,
 `assistant_composer`, `assistant_launcher` (web), `strobi_settings`, `verse-sheet`,
-`chapter-intro`, `other`.
+`chapter-intro`, `strobi-notice`, `other`.
 
 ## Validation
 

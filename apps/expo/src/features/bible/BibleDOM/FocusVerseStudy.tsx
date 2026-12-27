@@ -3,7 +3,7 @@ import { styled } from 'goober'
 import type { CSSProperties, ReactNode } from 'react'
 
 import ResourceIconDOM from '~common/icons/ResourceIconDOM'
-import StrobiPill from './StrobiPill'
+import { StrobiBubble } from './StrobiDoors'
 import { radii } from '~common/ui/surfaces'
 import {
   getEntityAvatarRadius,
@@ -282,15 +282,13 @@ const FocusVerseStudy = ({
       {/* Strobi's explanation of the whole focus: nothing is written before the reader asks. */}
       {translations.strobiSheet && (
         <div>
-          <StrobiPill
-            label={translations.strobiSheet}
-            accessibilityLabel={translations.strobiSheetLabel}
-            face="inspecting"
-            lookAt={[0.3, -0.7]}
+          <StrobiBubble
             background={colors.surface}
             color={colors.default}
             onClick={() => send({ kind: 'open-verse-sheet' })}
-          />
+          >
+            {translations.strobiSheet}
+          </StrobiBubble>
         </div>
       )}
 
