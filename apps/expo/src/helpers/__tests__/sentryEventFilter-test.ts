@@ -183,4 +183,37 @@ describe('Sentry event filter', () => {
       'OTA_DOWNLOAD_TIMEOUT',
     ])
   })
+
+  it('groups the closures Android caused by their reason, whatever their description says', () => {
+    const filter = createSentryEventFilter({ random: () => 0 })
+    const exit = (description: string) =>
+      errorEvent({
+        area: 'startup',
+        event: 'android_exit.unreported',
+        errorCode: 'ANDROID_EXIT_LOW_MEMORY',
+        value: `ANDROID_EXIT_LOW_MEMORY: ${description}`,
+      })
+
+    expect(filter(exit('lmk adj 0'), {})?.fingerprint).toEqual([
+      'android-exit',
+      'ANDROID_EXIT_LOW_MEMORY',
+    ])
+  })
+
+  it('sends every closure Android caused, even two with the same reason', () => {
+    const filter = createSentryEventFilter({ random: () => 0 })
+    const exit = (exitedAt: string) => ({
+      ...errorEvent({
+        area: 'startup',
+        event: 'android_exit.unreported',
+        errorCode: 'ANDROID_EXIT_LOW_MEMORY',
+        value: 'ANDROID_EXIT_LOW_MEMORY: lmk',
+      }),
+      contexts: { android_exit: { exitedAt } },
+    })
+
+    expect(filter(exit('2026-12-27T05:00:00.000Z'), {})).not.toBeNull()
+    expect(filter(exit('2026-12-27T05:10:00.000Z'), {})).not.toBeNull()
+    expect(filter(exit('2026-12-27T05:10:00.000Z'), {})).toBeNull()
+  })
 })
