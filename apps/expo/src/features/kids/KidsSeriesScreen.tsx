@@ -28,7 +28,8 @@ import KidsWaiting from './KidsWaiting'
 import { useKidsHeader } from './useKidsHeader'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
 
-const MAX_WIDTH = 640
+/** The stories' column: past that the card of the next one would grow too large. */
+const MAX_WIDTH = 460
 
 /** In landscape: the share of the page the painted land keeps on its left. */
 const LAND_SHARE = 0.45
