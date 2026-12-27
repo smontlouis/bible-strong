@@ -56,8 +56,10 @@ const TITLE_FONT = 'Literata Book'
 const BESIDE_MIN_WIDTH = 480
 /** The white card around the picture. */
 const FRAME = 'overflow-hidden border-continuous bg-surface rounded-[24px] p-[10px]'
-/** The picture's frame when it stands beside the name: a share of the width, up to a limit. */
-const BESIDE_FRAME = { width: '42%', maxWidth: 260 } as const
+/** What the name keeps beside the picture, the gap included: « Nabuchodonosor » on one line. */
+const BESIDE_TEXT_ROOM = 300
+/** The picture's frame beside the name never grows past this. */
+const BESIDE_PICTURE_MAX = 320
 
 /**
  * The width this header gets, which a sheet or a side panel makes narrower than the window. A
@@ -253,6 +255,7 @@ const StrongEntityPortraitHeader = ({
 
   const { ref: ownRef, width, setWidth } = useOwnWidth()
   const beside = width >= BESIDE_MIN_WIDTH
+  const pictureWidth = Math.min(BESIDE_PICTURE_MAX, width - BESIDE_TEXT_ROOM)
   const picture = (
     <Box
       className="overflow-hidden border-continuous rounded-[16px]"
@@ -292,15 +295,48 @@ const StrongEntityPortraitHeader = ({
       )}
     </Box>
   )
+  const kind = (
+    <Text
+      className="text-[12px] font-semibold text-grey"
+      style={{ letterSpacing: 1.6, textTransform: 'uppercase' }}
+    >
+      {getEntityLabel(entity.category, entity.type, t)}
+    </Text>
+  )
+  // The card of the portrait shown: grey until collected, then gold; it opens large. Beside the
+  // picture it stands above the name, which needs the whole line.
+  const cardSlot = shownCard && (
+    <Pressable
+      ref={slotRef}
+      collapsable={false}
+      disabled={!shownCollected}
+      accessibilityRole={shownCollected ? 'button' : 'image'}
+      accessibilityLabel={t(shownCollected ? 'entityCards.open' : 'entityCards.notFound', {
+        name: shownCard.name,
+      })}
+      onPress={() => setViewing(true)}
+      hitSlop={12}
+      style={({ pressed }) => ({
+        width: CARD_ICON_WIDTH,
+        height: CARD_ICON_HEIGHT,
+        ...(beside ? undefined : { marginTop: 6, marginRight: 4 }),
+        transform: [{ scale: pressed ? 0.9 : 1 }],
+      })}
+    >
+      <CardIcon collected={shownCollected} />
+    </Pressable>
+  )
   const heading = (
     <HStack className={`items-center gap-[12px] ${beside ? '' : 'px-[8px] pt-[14px] pb-[6px]'}`}>
       <VStack className="overflow-hidden border-continuous flex-[1] gap-[3px]">
-        <Text
-          className="text-[12px] font-semibold text-grey"
-          style={{ letterSpacing: 1.6, textTransform: 'uppercase' }}
-        >
-          {getEntityLabel(entity.category, entity.type, t)}
-        </Text>
+        {beside ? (
+          <HStack className="items-center justify-between gap-[12px]">
+            {kind}
+            {cardSlot}
+          </HStack>
+        ) : (
+          kind
+        )}
         <Text
           className="text-default"
           style={{ fontFamily: TITLE_FONT, fontSize: 32, lineHeight: 38 }}
@@ -316,29 +352,7 @@ const StrongEntityPortraitHeader = ({
           </Text>
         )}
       </VStack>
-      {/* The card of the portrait shown: grey until collected, then gold; it opens large. */}
-      {shownCard && (
-        <Pressable
-          ref={slotRef}
-          collapsable={false}
-          disabled={!shownCollected}
-          accessibilityRole={shownCollected ? 'button' : 'image'}
-          accessibilityLabel={t(shownCollected ? 'entityCards.open' : 'entityCards.notFound', {
-            name: shownCard.name,
-          })}
-          onPress={() => setViewing(true)}
-          hitSlop={12}
-          style={({ pressed }) => ({
-            width: CARD_ICON_WIDTH,
-            height: CARD_ICON_HEIGHT,
-            marginTop: 6,
-            marginRight: 4,
-            transform: [{ scale: pressed ? 0.9 : 1 }],
-          })}
-        >
-          <CardIcon collected={shownCollected} />
-        </Pressable>
-      )}
+      {!beside && cardSlot}
     </HStack>
   )
   const tags = (roles.length > 0 || entity.strongCodes.length > 0) && (
@@ -375,7 +389,7 @@ const StrongEntityPortraitHeader = ({
       className="overflow-hidden border-continuous gap-[14px]"
     >
       <Box className={beside ? 'flex-row items-center gap-[24px]' : FRAME}>
-        <Box className={beside ? FRAME : ''} style={beside ? BESIDE_FRAME : undefined}>
+        <Box className={beside ? FRAME : ''} style={beside ? { width: pictureWidth } : undefined}>
           {picture}
         </Box>
         {beside ? (
