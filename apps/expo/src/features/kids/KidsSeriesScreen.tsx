@@ -193,7 +193,6 @@ const Series = ({ series }: { series: KidsSeries }) => {
                   <Chip icon="book">{t('kids.stories', { count: total })}</Chip>
                   <Chip icon="time">{duration(series.minutes)}</Chip>
                 </Box>
-                <SeriesDownload seriesKey={series.key} />
                 <Box className="flex-row items-center gap-[12px] mt-[18px] mb-[6px]">
                   <Box
                     className="flex-1 h-[16px] rounded-[8px] overflow-hidden"
@@ -207,7 +206,13 @@ const Series = ({ series }: { series: KidsSeries }) => {
                   <KidsText face="title">{t('kids.readOf', { count: done, total })}</KidsText>
                 </Box>
               </Box>
-              {arrived && <Stories series={series} />}
+              {arrived && (
+                <>
+                  <Stories series={series} />
+                  {/* Last, for the parent who prepares a trip: the page is first the child's. */}
+                  <SeriesDownload seriesKey={series.key} />
+                </>
+              )}
             </Box>
           </Box>
         </Transition.ScrollView>

@@ -53,7 +53,7 @@ const SeriesDownload = ({ seriesKey }: { seriesKey: string }) => {
       disabled={away}
       onPress={() => void press()}
       hitSlop={8}
-      className="self-center flex-row items-center gap-[7px] h-[34px] rounded-full overflow-hidden mt-[12px] pl-[11px] pr-[15px]"
+      className="self-center flex-row items-center gap-[7px] h-[34px] rounded-full overflow-hidden mt-[24px] pl-[11px] pr-[15px]"
       style={({ pressed }) => ({
         backgroundColor: KIDS.white,
         borderWidth: 1.5,
