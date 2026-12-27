@@ -1,0 +1,136 @@
+import {
+  documentKey,
+  parseKids,
+  wordsLanguage,
+  type KidsDocument,
+  type KidsIndex,
+  type KidsPointer,
+  type KidsTitles,
+  type KidsWords,
+} from './kidsFormat'
+import { kidsMedia, slicePicture } from './kidsConfig'
+import { openKidsFiles, prefetchKids } from './kidsFiles'
+import { SLICE_COUNT } from './kidsPathLayout'
+import { keepOnly, readKept, writeKept } from './kidsStorage'
+
+/**
+ * The stories without their pictures: a pointer to the current files, the index, the titles and
+ * the words of one language. Once read they stay on the device, so the section opens without a
+ * network. A correction is fetched behind the page and shown at the next launch.
+ */
+const POINTER = 'catalog.json'
+const FETCH_TIMEOUT = 15_000
+
+const fetchText = async (key: string) => {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT)
+  try {
+    const response = await fetch(kidsMedia(key), { signal: controller.signal })
+    if (!response.ok) throw new Error(`KIDS_FETCH_${response.status}: ${key}`)
+    return await response.text()
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
+const fetchPointer = async () => {
+  const pointer = parseKids<KidsPointer>(await fetchText(POINTER))
+  if (!pointer) throw new Error('KIDS_FORMAT')
+  return pointer
+}
+
+/** The current file: the copy kept here, or the network's, which is then kept. */
+const loadDocument = async <T>(folder: string, document: KidsDocument): Promise<T> => {
+  const key = documentKey(folder, document)
+  const kept = await readKept(key)
+  const here = kept && parseKids<T>(kept)
+  if (here) return here
+  const text = await fetchText(key)
+  const value = parseKids<T>(text)
+  if (!value) throw new Error(`KIDS_FORMAT: ${key}`)
+  // A device out of room still reads what it has just fetched.
+  await writeKept(key, text).catch(() => undefined)
+  return value
+}
+
+const documentsOf = (pointer: KidsPointer, language: string) => {
+  const words = wordsLanguage(pointer, language)
+  return [
+    ['index', pointer.index],
+    [`titles/${words}`, pointer.texts[words].titles],
+    [`stories/${words}`, pointer.texts[words].stories],
+  ] as const
+}
+
+const keptPointer = async () => {
+  const text = await readKept(POINTER)
+  return text ? parseKids<KidsPointer>(text) : undefined
+}
+
+let pointer: Promise<KidsPointer> | undefined
+let refreshed = false
+
+/** Brings the newer files, whole, before the pointer names them: the next launch opens on them. */
+const refresh = async (current: KidsPointer, language: string) => {
+  if (refreshed) return
+  refreshed = true
+  try {
+    const newest = await fetchPointer()
+    if (JSON.stringify(newest) === JSON.stringify(current)) return
+    const documents = documentsOf(newest, language)
+    for (const [folder, document] of documents) await loadDocument(folder, document)
+    await writeKept(POINTER, JSON.stringify(newest))
+    for (const [folder, document] of documents) await keepOnly(documentKey(folder, document))
+  } catch {
+    // No network: the copies of this device are read again at the next launch.
+  }
+}
+
+const currentPointer = (language: string) => {
+  pointer ??= (async () => {
+    const kept = await keptPointer()
+    if (kept) {
+      setTimeout(() => void refresh(kept, language), 3000)
+      return kept
+    }
+    refreshed = true
+    const fresh = await fetchPointer()
+    await writeKept(POINTER, JSON.stringify(fresh)).catch(() => undefined)
+    return fresh
+  })()
+  // A failure is not kept: the next try asks again.
+  pointer.catch(() => (pointer = undefined))
+  return pointer
+}
+
+let index: Promise<KidsIndex> | undefined
+const loadIndex = (document: KidsDocument) => {
+  index ??= loadDocument<KidsIndex>('index', document).then(async loaded => {
+    await openKidsFiles(loaded.files)
+    return loaded
+  })
+  index.catch(() => (index = undefined))
+  return index
+}
+
+/** What the path and the lists read. */
+export const loadKidsCatalog = async (language: string) => {
+  const current = await currentPointer(language)
+  const words = wordsLanguage(current, language)
+  const [loaded, titles] = await Promise.all([
+    loadIndex(current.index),
+    loadDocument<KidsTitles>(`titles/${words}`, current.texts[words].titles),
+  ])
+  return { index: loaded, titles }
+}
+
+/** What the stories and the people's cards read: one file for all of them, about 800 KB. */
+export const loadKidsWords = async (language: string) => {
+  const current = await currentPointer(language)
+  const words = wordsLanguage(current, language)
+  return loadDocument<KidsWords>(`stories/${words}`, current.texts[words].stories)
+}
+
+/** The small version of the path, 160 kB in all, so it is painted as soon as it opens. */
+export const prefetchPath = () =>
+  prefetchKids(Array.from({ length: SLICE_COUNT }, (_, slice) => slicePicture(slice, true)))

@@ -77,8 +77,8 @@ const LeftFace = ({
     // No button role: a page holds buttons of its own, and one cannot hold another.
     <Pressable accessibilityLabel={tap.label} onPress={tap.onPress} style={{ flex: 1 }}>
       <KidsPicture
-        uri={over ? coverPicture(story.id) : pagePicture(story.id, opening + 1)}
-        placeholder={opening + 1 === story.cover ? { uri: coverPicture(story.id) } : undefined}
+        name={over ? coverPicture(story.id) : pagePicture(story.id, opening + 1)}
+        placeholder={opening + 1 === story.cover ? coverPicture(story.id) : undefined}
         transition={0}
         // A mouse takes the page, not the picture on it.
         draggable={false}

@@ -1,3 +1,5 @@
+import type { FontSource } from 'expo-font'
+
 /**
  * The section has its own painted world, the same by day and by night: warm paper, wood and gold,
  * with rounded letters for the titles and Andika, drawn for children who learn to read.
@@ -33,11 +35,12 @@ export const KIDS_FONTS = {
   bold: 'Kids-TextBold',
 } as const
 
-export const KIDS_FONT_FILES: Record<string, string> = {
-  [KIDS_FONTS.title]: 'f/Grandstander-Bold.ttf',
-  [KIDS_FONTS.heavy]: 'f/Grandstander-ExtraBold.ttf',
-  [KIDS_FONTS.text]: 'f/Andika-Regular.ttf',
-  [KIDS_FONTS.bold]: 'f/Andika-Bold.ttf',
+/** With the app, so the section keeps its letters without a network. */
+export const KIDS_FONT_FILES: Record<string, FontSource> = {
+  [KIDS_FONTS.title]: require('~assets/fonts/kids/Grandstander-Bold.ttf'),
+  [KIDS_FONTS.heavy]: require('~assets/fonts/kids/Grandstander-ExtraBold.ttf'),
+  [KIDS_FONTS.text]: require('~assets/fonts/kids/Andika-Regular.ttf'),
+  [KIDS_FONTS.bold]: require('~assets/fonts/kids/Andika-Bold.ttf'),
 }
 
 export const cardShadow = '0px 2px 8px rgba(58, 35, 11, 0.2)'

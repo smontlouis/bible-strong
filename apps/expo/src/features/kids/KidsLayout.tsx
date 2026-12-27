@@ -1,20 +1,19 @@
 import { useFonts } from 'expo-font'
 import { Redirect, useNavigation, usePathname } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Platform, useWindowDimensions, View } from 'react-native'
 import { BlankStack } from 'react-native-screen-transitions/expo-router'
-import { isKidsEnabled, KIDS_PATH, kidsMedia } from './kidsConfig'
+import { useConnectionStatus } from '~helpers/useConnection'
+
+import { isKidsEnabled, KIDS_PATH } from './kidsConfig'
+import { networkReturned } from './kidsFiles'
 import { KidsSheetProvider } from './KidsSheet'
 import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
 import { growOptions, pullToClose } from './kidsTransition'
 import KidsWaiting from './KidsWaiting'
 
-const fonts = Object.fromEntries(
-  Object.entries(KIDS_FONT_FILES).map(([name, file]) => [name, { uri: kidsMedia(file) }])
-)
-
 const KidsPages = () => {
-  const [ready, error] = useFonts(fonts)
+  const [ready, error] = useFonts(KIDS_FONT_FILES)
   const { width, height } = useWindowDimensions()
   const navigation = useNavigation()
   const home = usePathname() === KIDS_PATH
@@ -24,6 +23,16 @@ const KidsPages = () => {
   useEffect(() => {
     navigation.setOptions({ gestureEnabled: home && !covered })
   }, [navigation, home, covered])
+  // The pictures that could not come are asked again, and the downloads go on.
+  const connection = useConnectionStatus()
+  const wasOffline = useRef(false)
+  useEffect(() => {
+    if (connection === 'offline') wasOffline.current = true
+    else if (connection === 'internet' && wasOffline.current) {
+      wasOffline.current = false
+      networkReturned()
+    }
+  }, [connection])
   // Without its letters the section still reads, in the phone's own.
   if (!ready && !error) return <KidsWaiting failed={false} onRetry={() => {}} />
   return (

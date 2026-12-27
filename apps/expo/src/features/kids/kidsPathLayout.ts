@@ -109,7 +109,7 @@ export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout 
   const signs: KidsPathLayout['signs'] = []
   const stops: PathStop[] = []
   let y = heroHeight + 20 * z
-  catalog.raw.periods.forEach((period, index) => {
+  catalog.scenery.periods.forEach((period, index) => {
     y += 60 * z
     signs.push({ index, x: (index === 0 ? 0.375 : 0.5) * width, y })
     y += (index === 0 ? 160 : SIGN_ABOVE) * z
@@ -164,7 +164,7 @@ export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout 
     }
     segments.push(segment)
     const middle = (stop.y + to.y) / 2
-    catalog.raw.objects[stop.series.key]?.forEach((thing, order) => {
+    catalog.scenery.objects[stop.series.key]?.forEach((thing, order) => {
       things.push({
         ...thing,
         key: `${stop.series.key}-${order}`,

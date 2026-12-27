@@ -1,0 +1,111 @@
+import type { KidsFiles } from '../kidsFormat'
+
+const mockDisk = new Set<string>()
+let mockNetwork = true
+jest.mock('../kidsConfig', () => ({
+  ...jest.requireActual('../kidsConfig'),
+  kidsMedia: (key: string) => `https://media.test/kids/${key}`,
+}))
+jest.mock('../kidsStorage', () => ({
+  keepsFiles: true,
+  localUri: (key: string) => `file:///kids/${key}`,
+  listKept: async () =>
+    [...mockDisk].map(key => {
+      const [, name, hash] = /^files\/(.+)\.(\w{12})\.\w+$/.exec(key)!
+      return [name, hash]
+    }),
+  downloadFile: async (key: string) => {
+    if (!mockNetwork) throw new Error('offline')
+    mockDisk.add(key)
+  },
+  removeFile: async (key: string) => void mockDisk.delete(key),
+  removeAllFiles: async () => mockDisk.clear(),
+}))
+jest.mock('~helpers/runtimeConfig', () => ({ isOfflineModeForced: false }))
+jest.mock('~helpers/storage', () => {
+  const values = new Map<string, string>()
+  return {
+    storage: {
+      getString: (key: string) => values.get(key),
+      set: (key: string, value: string) => void values.set(key, value),
+      remove: (key: string) => void values.delete(key),
+      clearAll: () => values.clear(),
+    },
+  }
+})
+jest.mock('expo-image', () => ({ Image: { prefetch: jest.fn() } }))
+jest.mock('@react-native-community/netinfo', () => ({
+  __esModule: true,
+  default: { fetch: async () => ({ type: 'cellular' }) },
+}))
+
+const HASH = 'aaaaaaaaaaaa'
+const files: KidsFiles = {
+  't/noel-1': [HASH, 10],
+  'p/noel-1-1': [HASH, 20],
+  'p/noel-1-2': [HASH, 30],
+  'p/ruth-1-1': [HASH, 40],
+}
+type Module = typeof import('../kidsFiles')
+let store: Module
+
+beforeEach(async () => {
+  mockDisk.clear()
+  mockNetwork = true
+  jest.resetModules()
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- a new launch for each test
+  store = require('../kidsFiles')
+  await store.removeAllSeries()
+})
+
+const kept = () => [...mockDisk].map(key => key.split('.')[0].slice(6)).sort()
+
+describe('the pictures kept on the device', () => {
+  it('keeps a series with the path and the covers, and nothing unasked on a mobile plan', async () => {
+    await store.openKidsFiles(files)
+    await store.syncKidsFiles()
+    expect(kept()).toEqual([])
+    await store.keepSeries('noel')
+    expect(kept()).toEqual(['p/noel-1-1', 'p/noel-1-2', 't/noel-1'])
+    expect(store.kidsUri('p/noel-1-1')).toBe(`file:///kids/files/p/noel-1-1.${HASH}.avif`)
+    expect(store.kidsUri('p/ruth-1-1')).toMatch(/^https:/)
+  })
+
+  it('leaves a picture where the reader saw it, unless it failed there', async () => {
+    await store.openKidsFiles(files)
+    expect(store.kidsUri('p/noel-1-1')).toMatch(/^https:/)
+    await store.keepSeries('noel')
+    expect(store.kidsUri('p/noel-1-1')).toMatch(/^https:/)
+    store.pictureFailed('p/noel-1-1')
+    expect(store.kidsUri('p/noel-1-1')).toMatch(/^file:/)
+  })
+
+  it('goes on with a download when the network comes back', async () => {
+    await store.openKidsFiles(files)
+    mockNetwork = false
+    await store.keepAllSeries()
+    expect(kept()).toEqual([])
+    mockNetwork = true
+    store.networkReturned()
+    await store.syncKidsFiles()
+    expect(kept()).toHaveLength(4)
+  })
+
+  it('gives back one series, and keeps the others that were asked with it', async () => {
+    await store.openKidsFiles(files)
+    await store.keepAllSeries()
+    await store.removeSeries('noel')
+    await store.syncKidsFiles()
+    expect(kept()).toEqual(['p/ruth-1-1', 't/noel-1'])
+    expect(store.kidsUri('p/noel-1-1')).toMatch(/^https:/)
+  })
+
+  it('finds at launch what is here, and drops a picture painted again', async () => {
+    mockDisk.add(`files/p/noel-1-1.${HASH}.avif`)
+    mockDisk.add('files/p/noel-1-2.bbbbbbbbbbbb.avif')
+    await store.openKidsFiles(files)
+    expect(kept()).toEqual(['p/noel-1-1'])
+    expect(store.kidsUri('p/noel-1-1')).toMatch(/^file:/)
+    expect(store.kidsUri('p/noel-1-2')).toMatch(/^https:/)
+  })
+})

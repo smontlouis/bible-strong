@@ -1,6 +1,7 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
+import { useQueryClient } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, type TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -22,7 +23,7 @@ import KidsWaiting from './KidsWaiting'
 import { cardShadow, KIDS } from './kidsTheme'
 import { storyBoundary } from './kidsTransition'
 import { KidsPicture, KidsText, RoundButton } from './KidsUi'
-import { useKidsCatalog } from './useKidsCatalog'
+import { useKidsCatalog, warmKidsWords } from './useKidsCatalog'
 
 type KidsView = 'path' | 'list'
 
@@ -71,6 +72,12 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
   const path = useRef<KidsPathHandle>(null)
   const search = useRef<TextInput>(null)
   const next = nextStory(catalog)
+  const client = useQueryClient()
+  // Once the page has opened, every story's words, so they are here when the network is not.
+  useEffect(() => {
+    const timer = setTimeout(() => void warmKidsWords(client), 1200)
+    return () => clearTimeout(timer)
+  }, [client])
 
   return (
     <KidsBar
@@ -134,7 +141,7 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
                 style={{ borderRadius: 18 }}
               >
                 <KidsPicture
-                  uri={coverPicture(next.id)}
+                  name={coverPicture(next.id)}
                   style={{ width: 46, height: 46, borderRadius: 18 }}
                 />
               </Transition.Boundary>

@@ -34,7 +34,7 @@ const PeriodsSheet = ({ onSelect }: { onSelect: (index: number) => void }) => {
           className="flex-row items-center gap-[14px] px-[20px] py-[8px]"
         >
           <KidsPicture
-            uri={coverPicture(period.series[0].stories[0].id)}
+            name={coverPicture(period.series[0].stories[0].id)}
             style={{ width: 58, height: 58, borderRadius: 29 }}
           />
           <Box className="flex-1">

@@ -1,24 +1,4 @@
-/** The catalogue of the children's stories as its folder serves it, and as the screens read it. */
-export type Localized = [fr: string, en: string]
-
-type RawStory = {
-  /** Episode in its series, from 1. */
-  e: number
-  t: Localized
-  r: Localized
-  /** Age from which it is told. */
-  a: number
-  /** Minutes to read it aloud. */
-  m: number
-  /** Number of pages. */
-  n: number
-  /** The page whose picture is the cover, from 1. */
-  c: number
-  /** The people met in it, as positions in `people`. */
-  g: number[]
-  /** What to know before reading, for the few stories that need it. */
-  w?: Localized
-}
+import type { KidsIndex, KidsTitles } from './kidsFormat'
 
 /**
  * [width, height, frames, columns, frames per second] of a sheet of drawings; for an animal that
@@ -30,20 +10,8 @@ export type StripLoop = [string, 0 | 1, number, number, number, number]
 /** A thing that lives beside the path after a series: `x` and `w` in % of the width. */
 export type PathObject = { n: string; x: number; w: number; m: string; dy: number }
 
-export type RawCatalog = {
-  series: { k: string; t: Localized; h: RawStory[] }[]
-  people: { s: string; n: Localized; d: Localized }[]
-  periods: {
-    t: Localized
-    d: Localized
-    bg: { f: string; c: string; s: string[]; water?: boolean }[]
-  }[]
-  objects: Record<string, PathObject[]>
-  atlas: Record<string, Atlas>
-  loops: StripLoop[]
-}
-
-export type KidsPerson = { slug: string; name: string; subtitle: string }
+/** `entity` is the same person in the app's own Bible dictionary. */
+export type KidsPerson = { slug: string; name: string; subtitle: string; entity?: string }
 
 export type KidsStory = {
   id: string
@@ -77,19 +45,12 @@ export type KidsSeries = {
 export type KidsPeriod = { title: string; subtitle: string; series: KidsSeries[] }
 
 export type KidsCatalog = {
-  language: 0 | 1
   series: KidsSeries[]
   stories: KidsStory[]
   people: KidsPerson[]
   periods: KidsPeriod[]
-  raw: RawCatalog
-}
-
-export type KidsStoryText = {
-  p: Localized[]
-  q: Localized
-  /** The words of the text that name someone: [person, French words, English words]. */
-  x: [number, string[], string[]][]
+  /** The painted path: its backgrounds, what lives beside it, its loops. */
+  scenery: Pick<KidsIndex, 'periods' | 'objects' | 'atlas' | 'loops'>
 }
 
 const FIRST_OF_NEW_TESTAMENT = 'noel'
@@ -101,20 +62,22 @@ export const searchable = (text: string) =>
     .replace(/’/g, "'")
     .toLowerCase()
 
-export function buildCatalog(raw: RawCatalog, language: 0 | 1): KidsCatalog {
-  const people = raw.people.map(person => ({
-    slug: person.s,
-    name: person.n[language],
-    subtitle: person.d[language],
+/** The catalogue as the screens read it, from what no language changes and one language's titles. */
+export function buildCatalog(index: KidsIndex, titles: KidsTitles): KidsCatalog {
+  const people = index.people.map(({ s: slug, u: entity }) => ({
+    slug,
+    name: titles.people[slug].n,
+    subtitle: titles.people[slug].d,
+    entity,
   }))
-  const backgrounds = raw.periods.flatMap(period => period.bg)
-  const firstNew = raw.series.findIndex(entry => entry.k === FIRST_OF_NEW_TESTAMENT)
+  const backgrounds = index.periods.flatMap(period => period.bg)
+  const firstNew = index.series.findIndex(entry => entry.k === FIRST_OF_NEW_TESTAMENT)
   const stories: KidsStory[] = []
-  const series = raw.series.map((entry, position) => {
+  const series = index.series.map((entry, position) => {
     const background = backgrounds.find(candidate => candidate.s.includes(entry.k))
     const result: KidsSeries = {
       key: entry.k,
-      title: entry.t[language],
+      title: titles.series[entry.k],
       stories: [],
       minutes: entry.h.reduce((total, story) => total + story.m, 0),
       newTestament: position >= firstNew,
@@ -122,24 +85,24 @@ export function buildCatalog(raw: RawCatalog, language: 0 | 1): KidsCatalog {
       color: background?.c ?? '#cfe3a6',
     }
     for (const story of entry.h) {
-      const met = story.g.map(index => people[index])
+      const id = `${entry.k}-${story.e}`
+      const { t: title, r: reference, w: warning } = titles.stories[id]
+      const met = story.g.map(at => people[at])
       const item: KidsStory = {
-        id: `${entry.k}-${story.e}`,
+        id,
         index: stories.length,
         episode: story.e,
-        title: story.t[language],
-        reference: story.r[language],
+        title,
+        reference,
         age: story.a,
         minutes: story.m,
         pages: story.n,
         cover: story.c,
         people: met,
-        warning: story.w?.[language],
+        warning,
         series: result,
         haystack: searchable(
-          [story.t[language], story.r[language], result.title, ...met.map(({ name }) => name)].join(
-            ' '
-          )
+          [title, reference, result.title, ...met.map(({ name }) => name)].join(' ')
         ),
       }
       result.stories.push(item)
@@ -147,19 +110,19 @@ export function buildCatalog(raw: RawCatalog, language: 0 | 1): KidsCatalog {
     }
     return result
   })
+  const { periods, objects, atlas, loops } = index
   return {
-    language,
     series,
     stories,
     people,
-    periods: raw.periods.map(period => ({
-      title: period.t[language],
-      subtitle: period.d[language],
+    periods: periods.map((period, at) => ({
+      title: titles.periods[at].t,
+      subtitle: titles.periods[at].d,
       series: period.bg.flatMap(entry =>
         entry.s.flatMap(key => series.filter(candidate => candidate.key === key))
       ),
     })),
-    raw,
+    scenery: { periods, objects, atlas, loops },
   }
 }
 

@@ -1,5 +1,4 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
-import { Image } from 'expo-image'
 import { createContext, use, useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View, type ViewStyle } from 'react-native'
@@ -36,6 +35,8 @@ import {
   type PathStop,
   type PathThing,
 } from './kidsPathLayout'
+import { prefetchKids, syncKidsFiles } from './kidsFiles'
+import KidsImage from './KidsImage'
 import KidsLogo from './KidsLogo'
 import KidsPathLoader from './KidsPathLoader'
 import { KIDS } from './kidsTheme'
@@ -99,8 +100,8 @@ const Slice = ({
   height: number
   low?: boolean
 }) => (
-  <Image
-    source={{ uri: slicePicture(index, low) }}
+  <KidsImage
+    name={slicePicture(index, low)}
     contentFit="fill"
     priority={low ? 'high' : 'normal'}
     transition={low ? 0 : 120}
@@ -299,7 +300,7 @@ const StopMedallion = ({
             )}
           </Svg>
           <KidsPicture
-            uri={coverPicture(stop.series.stories[0].id)}
+            name={coverPicture(stop.series.stories[0].id)}
             style={{
               position: 'absolute',
               left: size * 0.09,
@@ -399,8 +400,8 @@ const Drawing = ({
       />
     )
   return (
-    <Image
-      source={{ uri: decorPicture(name) }}
+    <KidsImage
+      name={decorPicture(name)}
       contentFit="contain"
       contentPosition="bottom"
       transition={200}
@@ -593,8 +594,8 @@ const Cloud = ({
         style,
       ]}
     >
-      <Image
-        source={{ uri: decorPicture(`nuage-${index % 2 ? 'a' : 'b'}`) }}
+      <KidsImage
+        name={decorPicture(`nuage-${index % 2 ? 'a' : 'b'}`)}
         contentFit="contain"
         contentPosition="top"
         accessible={false}
@@ -742,14 +743,13 @@ const KidsPath = ({
   // so scrolling and opening one only read it.
   useEffect(() => {
     const timer = setTimeout(() => {
-      void Image.prefetch(
-        [
-          ...Array.from({ length: SLICE_COUNT }, (_, index) => slicePicture(index)),
-          ...catalog.series.map(({ stories }) => coverPicture(stories[0].id)),
-          ...new Set(catalog.series.map(({ background }) => decorPicture(background))),
-        ],
-        'disk'
-      )
+      prefetchKids([
+        ...Array.from({ length: SLICE_COUNT }, (_, index) => slicePicture(index)),
+        ...catalog.series.map(({ stories }) => coverPicture(stories[0].id)),
+        ...new Set(catalog.series.map(({ background }) => decorPicture(background))),
+      ])
+      // Then what this device keeps: the path and the covers, and the series asked for.
+      void syncKidsFiles()
     }, 1200)
     return () => clearTimeout(timer)
   }, [catalog])
@@ -781,12 +781,12 @@ const KidsPath = ({
               .map(slice => (
                 <Slice key={slice.index} {...slice} />
               ))}
-            {catalog.raw.loops.map(([name, mirrored, x, y, w, h], index) =>
+            {catalog.scenery.loops.map(([name, mirrored, x, y, w, h], index) =>
               near(y * scale, (y + h) * scale) ? (
                 <FadeIn key={`${name}-${index}`} style={{ left: x * scale, top: y * scale }}>
                   <AtlasLoop
                     name={name}
-                    atlas={catalog.raw.atlas[name]}
+                    atlas={catalog.scenery.atlas[name]}
                     width={w * scale}
                     height={h * scale}
                     clock={clock}
@@ -827,7 +827,7 @@ const KidsPath = ({
                   thing={thing}
                   width={width}
                   scale={scale}
-                  atlases={catalog.raw.atlas}
+                  atlases={catalog.scenery.atlas}
                   clock={clock}
                 />
               ) : null

@@ -59,13 +59,13 @@ const PersonSheet = ({ person, wide }: { person: KidsPerson; wide: boolean }) =>
               push({ pathname: KIDS_PATH, params: { view: 'list', search: person.name } })
             }}
           />
-          {!!data?.entity && (
+          {!!person.entity && (
             <BigButton
               light
               label={t('kids.knowMore')}
               // The app's page opens over this sheet, which is still there once it closes.
               onPress={() =>
-                push({ pathname: '/strong/entity', params: { entityKey: data.entity } })
+                push({ pathname: '/strong/entity', params: { entityKey: person.entity } })
               }
             />
           )}

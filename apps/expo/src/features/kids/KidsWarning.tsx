@@ -42,7 +42,7 @@ const KidsWarning = ({
   return (
     <PageToneContext value={tone}>
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: tone.paper }}>
-        {beside && <KidsPicture uri={coverPicture(story.id)} transition={0} style={picture} />}
+        {beside && <KidsPicture name={coverPicture(story.id)} transition={0} style={picture} />}
         <Transition.ScrollView
           ref={scroll}
           style={{ flex: 1 }}
@@ -56,7 +56,7 @@ const KidsWarning = ({
             paddingBottom: insets.bottom + 28,
           }}
         >
-          {!beside && <KidsPicture uri={coverPicture(story.id)} transition={0} style={picture} />}
+          {!beside && <KidsPicture name={coverPicture(story.id)} transition={0} style={picture} />}
           <Box
             className="w-full px-[22px] gap-[24px]"
             style={{ maxWidth: 560, marginTop: beside ? 0 : cardTop - picture.height }}

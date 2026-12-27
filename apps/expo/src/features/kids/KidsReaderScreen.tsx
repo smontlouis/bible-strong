@@ -71,7 +71,7 @@ const EndPage = ({
     >
       <Pressable accessible={false} onPress={onTap} style={content}>
         <KidsPicture
-          uri={coverPicture(story.id)}
+          name={coverPicture(story.id)}
           style={{ width, height: Math.min(width, height * 0.5) }}
         />
         <Box className={`gap-[30px] ${words}`} style={{ marginTop: -64, maxWidth: TEXT_MAX_WIDTH }}>
@@ -145,12 +145,10 @@ const Pages = ({
             <View key={index} style={{ width, height, backgroundColor: tone.paper }}>
               <Pressable accessible={false} onPress={onTap}>
                 <KidsPicture
-                  uri={pagePicture(story.id, index + 1)}
+                  name={pagePicture(story.id, index + 1)}
                   // The picture tapped holds the first page's place until its own has come.
                   placeholder={
-                    index === 0 || index + 1 === story.cover
-                      ? { uri: coverPicture(story.id) }
-                      : undefined
+                    index === 0 || index + 1 === story.cover ? coverPicture(story.id) : undefined
                   }
                   priority={Math.abs(index - page) < 2 ? 'high' : 'low'}
                   style={{ width, height: pictureHeight(width, height) }}
@@ -283,7 +281,7 @@ const Opening = ({ story }: { story: KidsStory }) => {
   return (
     <View style={{ flex: 1, backgroundColor: tone.paper }}>
       <KidsPicture
-        uri={coverPicture(story.id)}
+        name={coverPicture(story.id)}
         transition={0}
         style={
           width > height

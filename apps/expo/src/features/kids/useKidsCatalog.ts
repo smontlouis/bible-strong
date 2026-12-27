@@ -1,91 +1,82 @@
-import { useQuery } from '@tanstack/react-query'
-import { getAppResourceLanguage } from '~i18n'
-import {
-  buildCatalog,
-  type KidsStory,
-  type KidsStoryText,
-  type Localized,
-  type RawCatalog,
-} from './kidsCatalog'
-import { isKidsEnabled, kidsMedia } from './kidsConfig'
-import { setPreviews, type KidsPreviews } from './kidsPreviews'
+import { useQuery, type QueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { getLanguage } from '~i18n'
+import { localQueryOptions } from '~helpers/queryOptions'
+import { buildCatalog, type KidsStory } from './kidsCatalog'
+import { isKidsEnabled } from './kidsConfig'
+import { loadKidsCatalog, loadKidsWords, prefetchPath } from './kidsLibrary'
 
-const read = async <T>(path: string): Promise<T> => {
-  const response = await fetch(kidsMedia(path))
-  if (!response.ok) throw new Error(`kids media ${path}: ${response.status}`)
-  return response.json() as Promise<T>
+/** The app's language, followed when the reader changes it. */
+const useLanguage = () => {
+  useTranslation()
+  return getLanguage()
 }
 
-const languageIndex = () => (getAppResourceLanguage() === 'fr' ? 0 : 1)
+// The copies of this device are read whatever the network, which the queries never wait for.
+const options = { ...localQueryOptions, staleTime: Infinity, gcTime: Infinity, retry: 1 }
 
-/** All the stories, in the reader's language: French, or English for everyone else. */
-export function useKidsCatalog() {
-  const language = languageIndex()
-  return useQuery({
-    queryKey: ['kids', 'catalog'],
-    queryFn: async () => {
-      const [raw, previews] = await Promise.all([
-        read<RawCatalog>('catalogue.json'),
-        // Without them the pictures still come, on a plain ground.
-        read<KidsPreviews>('previews.json').catch(() => undefined),
-      ])
-      setPreviews(previews)
-      return raw
-    },
-    staleTime: Infinity,
-    gcTime: Infinity,
-    enabled: isKidsEnabled,
-    select: raw => cachedCatalog(raw, language),
-  })
+const catalogQuery = (language: string) => ({
+  queryKey: ['kids', 'catalog', language],
+  // Built once for every screen that reads it.
+  queryFn: async () => {
+    const { index, titles } = await loadKidsCatalog(language)
+    return buildCatalog(index, titles)
+  },
+  ...options,
+})
+
+const wordsQuery = (language: string) => ({
+  queryKey: ['kids', 'words', language],
+  queryFn: () => loadKidsWords(language),
+  ...options,
+})
+
+/** All the stories, in the reader's language. */
+export const useKidsCatalog = () =>
+  useQuery({ ...catalogQuery(useLanguage()), enabled: isKidsEnabled })
+
+/** Has the section ready before the reader opens it, from the tile that leads to it. */
+export const warmKids = async (client: QueryClient) => {
+  try {
+    await client.ensureQueryData(catalogQuery(getLanguage()))
+    prefetchPath()
+  } catch {
+    // The section says it itself when it opens.
+  }
 }
 
-// `select` runs again in every screen that reads the catalogue: one object for all of them.
-let built: { raw: RawCatalog; catalog: ReturnType<typeof buildCatalog> } | undefined
-function cachedCatalog(raw: RawCatalog, language: 0 | 1) {
-  if (built?.raw !== raw || built.catalog.language !== language)
-    built = { raw, catalog: buildCatalog(raw, language) }
-  return built.catalog
-}
+/** The words of every story come once, behind the path, so any of them opens at once. */
+export const warmKidsWords = (client: QueryClient) =>
+  client.prefetchQuery(wordsQuery(getLanguage()))
 
 /** The pages of a story, its question and the words that name someone. */
 export function useKidsStoryText(story: KidsStory | undefined) {
   const { data: catalog } = useKidsCatalog()
-  const key = story?.series.key
   return useQuery({
-    queryKey: ['kids', 'series', key],
-    queryFn: () => read<Record<string, KidsStoryText>>(`stories/${key}.json`),
-    staleTime: Infinity,
+    ...wordsQuery(useLanguage()),
     enabled: !!story && !!catalog,
-    select: texts => {
-      if (!story || !catalog) return undefined
-      const text = texts[story.episode]
-      const { language } = catalog
+    select: words => {
+      const text = story && words.stories[story.id]
+      if (!text || !catalog) return undefined
       return {
-        pages: text.p.map(page => page[language]),
-        question: text.q[language],
-        names: text.x.map(([index, ...words]) => ({
-          person: catalog.people[index],
-          words: words[language],
-        })),
+        pages: text.p,
+        question: text.q,
+        names: text.x.flatMap(([slug, ...named]) => {
+          const person = catalog.people.find(candidate => candidate.slug === slug)
+          return person ? [{ person, words: named }] : []
+        }),
       }
     },
   })
 }
 
-/** `u` is the same person in the app's own Bible dictionary. */
-type RawPerson = { t: [string[], string[]]; q: Localized | null; u?: string | null }
-
 /** A person's card: who they are, in a few sentences, and something to know. */
-export function useKidsPerson(slug: string) {
-  const language = languageIndex()
-  return useQuery({
-    queryKey: ['kids', 'people'],
-    queryFn: () => read<Record<string, RawPerson>>('people.json'),
-    staleTime: Infinity,
+export const useKidsPerson = (slug: string) =>
+  useQuery({
+    ...wordsQuery(useLanguage()),
     enabled: isKidsEnabled,
-    select: people => {
-      const person = people[slug]
-      return person && { text: person.t[language], fact: person.q?.[language], entity: person.u }
+    select: words => {
+      const person = words.people[slug]
+      return person && { text: person.t, fact: person.q }
     },
   })
-}

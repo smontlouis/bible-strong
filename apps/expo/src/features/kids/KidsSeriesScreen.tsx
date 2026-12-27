@@ -25,6 +25,7 @@ import {
   useDuration,
   WoodenSign,
 } from './KidsUi'
+import SeriesDownload from './KidsSeriesDownload'
 import KidsWaiting from './KidsWaiting'
 import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
 import { useArrived } from './useArrived'
@@ -39,7 +40,7 @@ const LAND_SHARE = 0.45
 /** The painted land of a series, with its name on a wooden sign. */
 const Land = ({ series }: { series: KidsSeries }) => (
   <KidsPicture
-    uri={decorPicture(series.background)}
+    name={decorPicture(series.background)}
     contentPosition={{ top: '40%', left: '50%' }}
     style={{ position: 'absolute', inset: 0, backgroundColor: 'transparent' }}
   />
@@ -192,6 +193,7 @@ const Series = ({ series }: { series: KidsSeries }) => {
                   <Chip icon="book">{t('kids.stories', { count: total })}</Chip>
                   <Chip icon="time">{duration(series.minutes)}</Chip>
                 </Box>
+                <SeriesDownload seriesKey={series.key} />
                 <Box className="flex-row items-center gap-[12px] mt-[18px] mb-[6px]">
                   <Box
                     className="flex-1 h-[16px] rounded-[8px] overflow-hidden"

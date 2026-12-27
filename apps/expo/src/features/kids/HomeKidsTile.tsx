@@ -1,4 +1,5 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
+import { useQueryClient } from '@tanstack/react-query'
 import { Image } from 'expo-image'
 import { usePathname } from 'expo-router'
 import { useAtomValue } from 'jotai/react'
@@ -15,19 +16,14 @@ import { HOME_GUTTER, useHomeLayout } from '~features/home/homeLayout'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
 import AtlasLoop from './AtlasLoop'
-import type { Atlas } from './kidsCatalog'
-import { SLICE_COUNT } from './kidsPathLayout'
-import { isKidsEnabled, KIDS_PATH, kidsMedia, slicePicture } from './kidsConfig'
+import { BANNER, DOVE, DOVE_ATLAS } from './kidsBundled'
+import { isKidsEnabled, KIDS_PATH } from './kidsConfig'
 import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
 import { KIDS_BOUNDARY } from './kidsTransition'
 import KidsLogo from './KidsLogo'
-import { KidsIcon, KidsPicture, KidsText } from './KidsUi'
-import { useKidsCatalog } from './useKidsCatalog'
+import { KidsIcon, KidsText } from './KidsUi'
+import { warmKids } from './useKidsCatalog'
 import { useKidsClock } from './useKidsClock'
-
-const fonts = Object.fromEntries(
-  Object.entries(KIDS_FONT_FILES).map(([name, file]) => [name, { uri: kidsMedia(file) }])
-)
 
 /** Width for height: of the tile, whatever the screen, and of the painted scene in it. */
 const TILE_RATIO = 1.9
@@ -35,20 +31,18 @@ const SCENE_RATIO = 1.5
 /** The width the tile is drawn for: its title, its buttons and the dove scale from it. */
 const TILE_UNIT = 330
 const FRAME = 4
-/** The banner's own preview: the tile shows before the file that holds the others. */
-const BANNER_PREVIEW = 'qSkOFYJVh3d/iHeaeIiZhg1X6JCk'
+/** Said without reading the catalogue: the tile is whole before it, and without a network. */
+const STORY_COUNT = 386
 
 /** On a phone the section grows out of the tile. The root stack of the web has no such opening. */
 const Frame = Platform.OS === 'web' ? View : Transition.Boundary
 
 /** Noah's dove, back towards the ark's far shore with its olive branch, over and over. */
 const Dove = ({
-  atlas,
   size,
   width,
   clock,
 }: {
-  atlas: Atlas
   size: number
   width: number
   clock: SharedValue<number>
@@ -68,7 +62,14 @@ const Dove = ({
       pointerEvents="none"
       style={[{ position: 'absolute', left: 0, top: width * 0.17 }, style]}
     >
-      <AtlasLoop name="colombe" atlas={atlas} width={size} height={size} clock={clock} />
+      <AtlasLoop
+        name="colombe"
+        source={DOVE}
+        atlas={DOVE_ATLAS}
+        width={size}
+        height={size}
+        clock={clock}
+      />
     </Animated.View>
   )
 }
@@ -77,27 +78,24 @@ const Tile = () => {
   const { t } = useTranslation()
   const { content } = useHomeLayout()
   const push = usePushRouteOnce()
-  const { data: catalog } = useKidsCatalog()
+  const client = useQueryClient()
   // On a phone the home is a drawer of the tabs' own page, still mounted once it is closed.
   const drawer = useAtomValue(compactWorkspaceDrawerAtom)
   const drawerClosed = usePathname() === '/' && drawer !== 'home'
   const clock = useKidsClock(!drawerClosed)
   // Never measured in other letters: iOS keeps the first width, and cuts what comes after.
-  const [loaded, failed] = useFonts(fonts)
+  const [loaded, failed] = useFonts(KIDS_FONT_FILES)
   const lettered = loaded || !!failed
-  // The small version of the path, 160 kB in all, so it is painted as soon as it opens.
+  // Once the home is drawn, what the path needs to be painted as soon as it opens.
   useEffect(() => {
-    void Image.prefetch(
-      Array.from({ length: SLICE_COUNT }, (_, index) => slicePicture(index, true)),
-      'disk'
-    )
-  }, [])
+    const timer = setTimeout(() => void warmKids(client), 1500)
+    return () => clearTimeout(timer)
+  }, [client])
   const width = content - 2 * FRAME
   const height = content / TILE_RATIO - 2 * FRAME
   const z = content / TILE_UNIT
   const sceneHeight = width / SCENE_RATIO
-  const count = catalog?.stories.length ?? 386
-  const dove = catalog?.raw.atlas.colombe
+  const count = STORY_COUNT
   return (
     <Pressable
       accessibilityRole="button"
@@ -130,9 +128,11 @@ const Tile = () => {
             backgroundColor: '#fee2b9',
           }}
         >
-          <KidsPicture
-            uri={kidsMedia('d/banniere.jpg')}
-            placeholder={{ thumbhash: BANNER_PREVIEW }}
+          <Image
+            source={BANNER}
+            contentFit="cover"
+            contentPosition="top"
+            accessible={false}
             style={{
               position: 'absolute',
               left: 0,
@@ -140,10 +140,9 @@ const Tile = () => {
               top: Math.min(0, (height - sceneHeight) * 0.4),
               width,
               height: Math.max(height, sceneHeight),
-              backgroundColor: 'transparent',
             }}
           />
-          {dove && <Dove atlas={dove} size={46 * z} width={width} clock={clock} />}
+          <Dove size={46 * z} width={width} clock={clock} />
           <View className="items-center" style={{ paddingTop: 7 * z }}>
             {lettered && <KidsLogo size={23 * z} />}
           </View>

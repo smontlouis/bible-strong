@@ -1,46 +1,51 @@
-import { buildCatalog, matchesSearch, splitNames, splitPage, type RawCatalog } from '../kidsCatalog'
-import { coverPicture, pagePicture } from '../kidsConfig'
+import { buildCatalog, matchesSearch, splitNames, splitPage } from '../kidsCatalog'
+import {
+  BASE_PACK,
+  fileKey,
+  packsOf,
+  parseKids,
+  readFileName,
+  type KidsFiles,
+  type KidsIndex,
+  type KidsTitles,
+} from '../kidsFormat'
 import { layoutPath, SLICE_COUNT, walkTable } from '../kidsPathLayout'
-import { previewOf, setPreviews } from '../kidsPreviews'
 
-const story = (e: number, title: string, people: number[]) => ({
-  e,
-  t: [title, `${title} (en)`] as [string, string],
-  r: [`Genèse ${e}`, `Genesis ${e}`] as [string, string],
-  a: 4,
-  m: 3,
-  n: 8,
-  c: 1,
-  g: people,
-})
+const story = (e: number, people: number[]) => ({ e, a: 4, m: 3, n: 8, c: 1, g: people })
 
-const raw: RawCatalog = {
+const index: KidsIndex = {
   series: [
-    {
-      k: 'commencements',
-      t: ['Les commencements', 'In the beginning'],
-      h: [story(1, 'Ève', [0]), story(2, 'Noé', [1])],
-    },
-    {
-      k: 'noel',
-      t: ['Noël', 'Christmas'],
-      h: [1, 2, 3, 4].map(e => story(e, `Jésus ${e}`, e === 1 ? [0, 2] : [2])),
-    },
+    { k: 'commencements', h: [story(1, [0]), story(2, [1])] },
+    { k: 'noel', h: [1, 2, 3, 4].map(e => story(e, e === 1 ? [0, 2] : [2])) },
   ],
-  people: [
-    { s: 'eve', n: ['Ève', 'Eve'], d: ['', ''] },
-    { s: 'noe', n: ['Noé', 'Noah'], d: ['', ''] },
-    { s: 'jesus', n: ['Jésus', 'Jesus'], d: ['', ''] },
-  ],
+  people: [{ s: 'eve', u: 'Eve@Gen.3.20' }, { s: 'noe' }, { s: 'jesus' }],
   periods: [
-    { t: ['Début', 'Start'], d: ['', ''], bg: [{ f: '01', c: '#111111', s: ['commencements'] }] },
-    { t: ['Étoile', 'Star'], d: ['', ''], bg: [{ f: '13', c: '#222222', s: ['noel'] }] },
+    { bg: [{ f: '01', c: '#111111', s: ['commencements'] }] },
+    { bg: [{ f: '13', c: '#222222', s: ['noel'] }] },
   ],
   objects: { commencements: [{ n: 'ane', x: 0, w: 20, m: 'va', dy: 0 }] },
   atlas: {},
   loops: [],
+  files: {},
 }
-const catalog = buildCatalog(raw, 0)
+const titles: KidsTitles = {
+  periods: [
+    { t: 'Début', d: '' },
+    { t: 'Étoile', d: '' },
+  ],
+  series: { commencements: 'Les commencements', noel: 'Noël' },
+  stories: {
+    'commencements-1': { t: 'Ève', r: 'Genèse 1' },
+    'commencements-2': { t: 'Noé', r: 'Genèse 2', w: 'Beaucoup d’eau.' },
+    ...Object.fromEntries([1, 2, 3, 4].map(e => [`noel-${e}`, { t: `Jésus ${e}`, r: `Luc ${e}` }])),
+  },
+  people: {
+    eve: { n: 'Ève', d: '' },
+    noe: { n: 'Noé', d: '' },
+    jesus: { n: 'Jésus', d: '' },
+  },
+}
+const catalog = buildCatalog(index, titles)
 
 describe('the catalogue of the children’s stories', () => {
   it('numbers the stories through all the series and reads them in one language', () => {
@@ -49,7 +54,8 @@ describe('the catalogue of the children’s stories', () => {
       '1 commencements-2',
       '2 noel-1',
     ])
-    expect(buildCatalog(raw, 1).stories[1].title).toBe('Noé (en)')
+    expect(catalog.stories[1]).toMatchObject({ title: 'Noé', warning: 'Beaucoup d’eau.' })
+    expect(catalog.people[0].entity).toBe('Eve@Gen.3.20')
     expect(catalog.series.map(({ newTestament }) => newTestament)).toEqual([false, true])
   })
 
@@ -146,15 +152,32 @@ describe('the path', () => {
   })
 })
 
-describe('the previews', () => {
-  afterEach(() => setPreviews(undefined))
+describe('the files', () => {
+  const files: KidsFiles = {
+    'a/ane': ['aaaaaaaaaaaa', 5],
+    't/noel-3': ['bbbbbbbbbbbb', 10, 'AA=='],
+    'p/noel-3-2': ['cccccccccccc', 20],
+    'p/moise-desert-12-1': ['dddddddddddd', 30],
+  }
 
-  it('finds the preview of a picture by its address', () => {
-    expect(previewOf(coverPicture('noel-3'))).toBeUndefined()
-    setPreviews({ t: { 'noel-3': 'AA==' }, v: {}, d: {}, p: { 'noel-3': ['BB==', 'CC=='] } })
-    expect(previewOf(coverPicture('noel-3'))).toEqual({ thumbhash: 'AA==' })
-    expect(previewOf(pagePicture('noel-3', 2))).toEqual({ thumbhash: 'CC==' })
-    expect(previewOf(pagePicture('noel-3', 9))).toBeUndefined()
-    expect(previewOf('https://example.com/t/noel-3.webp')).toBeUndefined()
+  it('groups the pages by series and the rest together', () => {
+    const packs = packsOf(files)
+    expect(Object.keys(packs).sort()).toEqual([BASE_PACK, 'moise-desert', 'noel'])
+    expect(packs[BASE_PACK]).toEqual({ names: ['a/ane', 't/noel-3'], bytes: 15 })
+  })
+
+  it('names a file by its hash, and reads the name back', () => {
+    for (const [name, [hash]] of Object.entries(files)) {
+      const key = fileKey(name, hash)
+      const file = key.slice(key.lastIndexOf('/') + 1)
+      expect(readFileName(name.slice(0, name.lastIndexOf('/')), file)).toEqual({ name, hash })
+    }
+    expect(readFileName('p', 'noel-3-2.cccccccccccc.avif.partial')).toBeUndefined()
+  })
+
+  it('opens only the files of its own format and version', () => {
+    expect(parseKids('{"format":"bible-strong-kids","version":1}')).toBeTruthy()
+    expect(parseKids('{"format":"bible-strong-kids","version":2}')).toBeUndefined()
+    expect(parseKids('<html>')).toBeUndefined()
   })
 })

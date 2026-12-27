@@ -1,7 +1,7 @@
 /**
  * « Bible Strong Kids »: the children's stories, a section still in development. It shows only
- * where `EXPO_PUBLIC_KIDS_MEDIA_URL` names the folder that serves its texts and pictures, so no
- * published version has it. Nothing of that folder is in the bundle: 2,073 painted pages.
+ * where `EXPO_PUBLIC_KIDS_MEDIA_URL` names the folder that serves its texts and pictures
+ * (`https://media.bible-strong.app/kids`), so no published version has it.
  */
 const MEDIA_URL = (process.env.EXPO_PUBLIC_KIDS_MEDIA_URL ?? '').replace(/\/$/, '')
 
@@ -15,12 +15,15 @@ export const KIDS_SERIES_PATH = '/kids/series'
 export const isKidsPath = (pathname: string) =>
   pathname === KIDS_PATH || pathname.startsWith(`${KIDS_PATH}/`)
 
-export const kidsMedia = (path: string) => `${MEDIA_URL}/${path}`
+export const kidsMedia = (key: string) => `${MEDIA_URL}/${key}`
 
-export const pagePicture = (storyId: string, page: number) => kidsMedia(`p/${storyId}-${page}.webp`)
-export const coverPicture = (storyId: string) => kidsMedia(`t/${storyId}.webp`)
-export const portraitPicture = (slug: string) => kidsMedia(`v/${slug}.webp`)
+// The pictures by their names: `kidsFiles.ts` knows where each one is, here or on the media host.
+export const pagePicture = (storyId: string, page: number) => `p/${storyId}-${page}`
+export const coverPicture = (storyId: string) => `t/${storyId}`
+export const portraitPicture = (slug: string) => `v/${slug}`
 /** A slice of the painted path; `low` is the same at a quarter of its size, a few kilobytes. */
 export const slicePicture = (index: number, low = false) =>
-  kidsMedia(`b/${low ? 'low/' : ''}${String(index).padStart(2, '0')}.webp`)
-export const decorPicture = (name: string) => kidsMedia(`d/${name}.webp`)
+  `b/${low ? 'low/' : ''}${String(index).padStart(2, '0')}`
+export const decorPicture = (name: string) => `d/${name}`
+/** The sheet of a drawn loop. */
+export const loopPicture = (name: string) => `a/${name}`

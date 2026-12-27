@@ -14,6 +14,7 @@ import { ListSeparator } from '~common/ui/ListSection'
 import Container from '~common/ui/Container'
 import SectionList from '~common/ui/SectionList'
 import DownloadableItem from './components/DownloadableItem'
+import KidsPackCard from './components/KidsPackCard'
 import StorageSummaryCard from './components/StorageSummaryCard'
 import type { StatusFilter, LangFilter } from './components/FilterChipRow'
 import DownloadSectionHeader from './components/DownloadSectionHeader'
@@ -835,6 +836,7 @@ const DownloadsScreen = () => {
               <StorageSummaryCard />
               {/* The desktop app shows portraits through the webview's cache, as the browser does (ADR-0089). */}
               {!IS_DESKTOP && <EntityPortraitPackCard downloadsDisabled={!isConnected} />}
+              {!IS_DESKTOP && <KidsPackCard downloadsDisabled={!isConnected} />}
               <AvailableUpdatesWidget
                 count={itemsToUpdate.length}
                 onPress={() => updatesRef.current?.present()}

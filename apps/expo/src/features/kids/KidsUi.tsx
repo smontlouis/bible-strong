@@ -1,5 +1,5 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
-import { Image, type ImageProps } from 'expo-image'
+import type { ImageProps } from 'expo-image'
 import { use, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
@@ -13,7 +13,8 @@ import type { KidsPerson, KidsStory } from './kidsCatalog'
 import { coverPicture, portraitPicture } from './kidsConfig'
 import { PageToneContext } from './kidsReading'
 import { AGE_COLORS, cardShadow, KIDS, KIDS_FONTS } from './kidsTheme'
-import { previewOf } from './kidsPreviews'
+import { previewOf, useKidsUri } from './kidsFiles'
+import KidsImage from './KidsImage'
 import { storyBoundary } from './kidsTransition'
 
 const ICONS = {
@@ -27,6 +28,8 @@ const ICONS = {
   age: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9 10v.01M15 10v.01M8.5 14.5q3.5 3 7 0',
   time: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7.5V12l3 2',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  download: 'M12 4v11m-5-4.5 5 5 5-5M5 20h14',
+  cloud: 'M7.5 19a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.6 1.5A3.8 3.8 0 0 1 17.8 19z',
   letters: 'M2.5 18.5 8 5.5l5.5 13M4.5 14h7M21.5 11.5v7M21.5 15a3 3.2 0 1 0-6 0 3 3.2 0 0 0 6 0',
   warning: 'M12 4 2.5 20h19L12 4m0 6v4m0 3v.01',
 } as const
@@ -291,26 +294,32 @@ const ReadTick = () => {
 
 /** A picture of the section over its blurred preview, which is there before it. */
 export const KidsPicture = ({
-  uri,
+  name,
   style,
   placeholder,
   ...props
-}: Omit<ImageProps, 'source'> & { uri: string }) => (
-  <Image
-    source={{ uri }}
-    recyclingKey={uri}
-    cachePolicy="memory-disk"
-    contentFit="cover"
-    // Cut from below: a face is never lost.
-    contentPosition="top"
-    transition={150}
-    accessible={false}
-    placeholder={placeholder ?? previewOf(uri)}
-    placeholderContentFit="cover"
-    {...props}
-    style={[{ backgroundColor: KIDS.cream }, style]}
-  />
-)
+}: Omit<ImageProps, 'source' | 'placeholder'> & {
+  name: string
+  /** Another picture of the section, already seen, to hold its place. */
+  placeholder?: string
+}) => {
+  const held = useKidsUri(placeholder)
+  return (
+    <KidsImage
+      name={name}
+      cachePolicy="memory-disk"
+      contentFit="cover"
+      // Cut from below: a face is never lost.
+      contentPosition="top"
+      transition={150}
+      accessible={false}
+      placeholder={held ? { uri: held } : previewOf(name)}
+      placeholderContentFit="cover"
+      {...props}
+      style={[{ backgroundColor: KIDS.cream }, style]}
+    />
+  )
+}
 
 /** A story's picture with its number, and a tick once it is read. */
 export const StoryPicture = ({
@@ -324,7 +333,7 @@ export const StoryPicture = ({
 }) => (
   <Box style={{ width: size, height: size }}>
     <KidsPicture
-      uri={coverPicture(story.id)}
+      name={coverPicture(story.id)}
       style={{ width: size, height: size, borderRadius: 26 }}
     />
     <EpisodeBadge story={story} read={read} style={{ top: -9, left: -9 }} />
@@ -334,7 +343,7 @@ export const StoryPicture = ({
 
 export const Portrait = ({ slug, size }: { slug: string; size: number }) => (
   <KidsPicture
-    uri={portraitPicture(slug)}
+    name={portraitPicture(slug)}
     style={{ width: size, height: size, borderRadius: size / 2 }}
   />
 )
@@ -446,7 +455,7 @@ export const NextStoryCard = ({ story, onPress }: { story: KidsStory; onPress: (
         style={{ width: 112, minHeight: 144, borderRadius: 24 }}
       >
         <KidsPicture
-          uri={coverPicture(story.id)}
+          name={coverPicture(story.id)}
           contentPosition="center"
           style={{ position: 'absolute', inset: 0, borderRadius: 24 }}
         />

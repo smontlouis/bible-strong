@@ -3,7 +3,8 @@ import { PixelRatio, View } from 'react-native'
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated'
 
 import type { Atlas } from './kidsCatalog'
-import { kidsMedia } from './kidsConfig'
+import { loopPicture } from './kidsConfig'
+import KidsImage from './KidsImage'
 
 /**
  * A short drawn loop, played by sliding its sheet behind a window one frame wide. The clock is
@@ -11,6 +12,7 @@ import { kidsMedia } from './kidsConfig'
  */
 const AtlasLoop = ({
   name,
+  source,
   atlas,
   width,
   height,
@@ -19,6 +21,8 @@ const AtlasLoop = ({
   mirrored = false,
 }: {
   name: string
+  /** The sheet, when it comes with the app. */
+  source?: number
   atlas: Atlas
   width: number
   height: number
@@ -58,13 +62,17 @@ const AtlasLoop = ({
           sheet,
         ]}
       >
-        <Image
-          source={{ uri: kidsMedia(`a/${name}.webp`) }}
-          contentFit="fill"
-          transition={200}
-          accessible={false}
-          style={{ width: '100%', height: '100%' }}
-        />
+        {source ? (
+          <Image source={source} contentFit="fill" accessible={false} style={{ flex: 1 }} />
+        ) : (
+          <KidsImage
+            name={loopPicture(name)}
+            contentFit="fill"
+            transition={200}
+            accessible={false}
+            style={{ flex: 1 }}
+          />
+        )}
       </Animated.View>
     </View>
   )
