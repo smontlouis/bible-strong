@@ -7,7 +7,7 @@ import {
   workspaceSidebarVariant,
 } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { incomingLinkPendingAtom } from '~features/app-switcher/IncomingLinkGate'
-import { SHEET_ROUTES } from './sheetPresentation'
+import { GROWING_ROUTES, SHEET_ROUTES } from './sheetPresentation'
 import { resolveWorkspaceLayout } from './workspaceLayoutPolicy'
 export { WORKSPACE_ROUTE_PANEL_WIDTH } from './workspaceLayoutPolicy'
 
@@ -64,6 +64,8 @@ export function useWorkspaceRoutePanel() {
   const basePath = baseRoute && baseIndex < routes.length - 1 ? pathOf(baseRoute) : undefined
   return {
     basePath,
+    // A page pushed now would be a sheet on iOS (`GROWING_ROUTES`).
+    overGrowingPage: Platform.OS === 'ios' && routes.some(route => GROWING_ROUTES.has(route.name)),
     // Too narrow to keep it beside the page, the sidebar floats over it (web, open iPhone Duo).
     sidebarDocked,
     closeTarget,

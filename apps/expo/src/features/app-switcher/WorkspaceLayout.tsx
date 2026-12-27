@@ -264,10 +264,11 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const showsStory = basePath === DAILY_STORY_PATH || storyFillsWindow
   const visitPage = (page: 'home' | 'settings') => {
     setOverlayOpen(false)
-    if (pathname !== workspacePagePath[page])
-      navigateWithPageTransition(workspacePagePath[page], () =>
-        router.push(workspacePagePath[page])
-      )
+    if (pathname === workspacePagePath[page]) return
+    navigateWithPageTransition(workspacePagePath[page], () => {
+      if (panel.overGrowingPage) router.dismissTo('/')
+      router.push(workspacePagePath[page])
+    })
   }
 
   const toggleSidebar = () => {

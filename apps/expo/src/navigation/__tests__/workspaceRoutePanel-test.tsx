@@ -84,6 +84,16 @@ it('does not change native presentations', () => {
   mockPlatform = 'ios'
   expect(readPanel()?.enabled).toBe(false)
 })
+it('tells when iOS would make a sheet of the next page, over a page grown from a card', () => {
+  mockRoutes = [{ name: 'index' }, { name: 'home' }, { name: 'kids' }, { name: 'person' }]
+  mockPlatform = 'ios'
+  expect(readPanel()?.overGrowingPage).toBe(true)
+  mockPlatform = 'android'
+  expect(readPanel()?.overGrowingPage).toBe(false)
+  mockPlatform = 'ios'
+  mockRoutes = [{ name: 'index' }, { name: 'home' }]
+  expect(readPanel()?.overGrowingPage).toBe(false)
+})
 it('does not reserve a panel for normal navigation', () => {
   mockSegments = ['more']
   expect(readPanel()?.open).toBe(false)

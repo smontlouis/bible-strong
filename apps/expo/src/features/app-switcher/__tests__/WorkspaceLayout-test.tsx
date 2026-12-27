@@ -10,6 +10,7 @@ let mockPath = '/note'
 let mockShowsStudy = true
 let mockBasePath: string | undefined
 let mockSidebarDocked = true
+let mockOverGrowingPage = false
 const mockRouterPush = jest.fn()
 const mockRouterDismissTo = jest.fn()
 jest.mock('expo-router', () => ({
@@ -52,7 +53,7 @@ jest.mock('react-native-safe-area-context', () => ({
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('~navigation/pageTransition', () => ({
   finishPageTransition: jest.fn(),
-  navigateWithPageTransition: jest.fn(),
+  navigateWithPageTransition: (_path: string, navigate: () => void) => navigate(),
 }))
 jest.mock('~navigation/useWorkspaceRoutePanel', () => ({
   useWorkspaceRoutePanel: () => ({
@@ -61,6 +62,7 @@ jest.mock('~navigation/useWorkspaceRoutePanel', () => ({
     showsStudy: mockShowsStudy,
     reservedWidth: 500,
     sidebarDocked: mockSidebarDocked,
+    overGrowingPage: mockOverGrowingPage,
   }),
   workspaceSidebarDockedAtom: {},
   workspaceSidebarHiddenAtom: {},
@@ -137,6 +139,7 @@ afterEach(() => {
   mockPlatform.OS = 'web'
   mockBasePath = undefined
   mockSidebarDocked = true
+  mockOverGrowingPage = false
   mockIsWide = true
   mockBookPose = false
   mockSidebarHidden = false
@@ -189,6 +192,28 @@ it('goes back to the tabs from the native sidebar, and pushes them on the web', 
   selectTab('web')
   expect(mockRouterPush).toHaveBeenCalledWith('/')
   expect(mockRouterDismissTo).not.toHaveBeenCalled()
+})
+
+// iOS would show the home as a sheet over the children's section, over the sidebar too.
+it('leaves a page grown from a card before opening the home', () => {
+  mockPlatform.OS = 'ios'
+  mockShowsStudy = false
+  const steps: string[] = []
+  mockRouterDismissTo.mockImplementation((path: string) => steps.push(`dismissTo ${path}`))
+  mockRouterPush.mockImplementation((path: string) => steps.push(`push ${path}`))
+  const openHomeFrom = (path: string, overGrowingPage: boolean) => {
+    mockPath = path
+    mockOverGrowingPage = overGrowingPage
+    steps.length = 0
+    const { view, cleanup } = renderLayout()
+    act(() => view.root.findByType(WorkspaceSidebar).props.openHome())
+    cleanup()
+    return [...steps]
+  }
+  expect(openHomeFrom('/kids', true)).toEqual(['dismissTo /', 'push /home'])
+  expect(openHomeFrom('/more', false)).toEqual(['push /home'])
+  mockRouterDismissTo.mockReset()
+  mockRouterPush.mockReset()
 })
 
 // An iPhone Duo folding or unfolding crosses the wide layout's width: the reader must be moved

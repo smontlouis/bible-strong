@@ -16,6 +16,13 @@ export const SHEET_ROUTES = new Set([
   'strong',
 ])
 
+/**
+ * The routes of the root stack that grow out of a card (`growingPages` in `FullAppRuntime.tsx`).
+ * Their transitions make them transparent modals: iOS shows a page pushed over one as a sheet,
+ * over the sidebar. Leave them before opening a page that stands on its own.
+ */
+export const GROWING_ROUTES = new Set(['daily-story', 'kids'])
+
 type StackRoute = { key: string; name: string }
 
 /**
