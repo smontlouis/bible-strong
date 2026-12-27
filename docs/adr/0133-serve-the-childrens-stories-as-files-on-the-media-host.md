@@ -42,7 +42,7 @@ any network.
 ## Consequences
 
 - Correcting a sentence costs a reader one file of 800 KB; repainting a page, that page alone.
-- The files are public: whoever knows an address can read it, before the section itself is open.
+- The files are public: whoever knows an address can read it.
 - The workshop is `apps/resource-studio/workflows/kids-stories`; its texts and paintings live outside
   the repository. The five translations were made by machine and were not read by native speakers.
 - The application's bundle grows by about 500 KB: four fonts, the banner and the dove.

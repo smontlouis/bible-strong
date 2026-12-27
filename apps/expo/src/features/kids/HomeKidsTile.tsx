@@ -17,7 +17,7 @@ import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
 import AtlasLoop from './AtlasLoop'
 import { BANNER, DOVE, DOVE_ATLAS } from './kidsBundled'
-import { isKidsEnabled, KIDS_PATH } from './kidsConfig'
+import { KIDS_PATH } from './kidsConfig'
 import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
 import { KIDS_BOUNDARY } from './kidsTransition'
 import KidsLogo from './KidsLogo'
@@ -74,7 +74,8 @@ const Dove = ({
   )
 }
 
-const Tile = () => {
+/** The way into the children's stories, on the home page. */
+const HomeKidsTile = () => {
   const { t } = useTranslation()
   const { content } = useHomeLayout()
   const push = usePushRouteOnce()
@@ -182,8 +183,5 @@ const Tile = () => {
     </Pressable>
   )
 }
-
-/** The way into the children's stories, on the home page. */
-const HomeKidsTile = () => (isKidsEnabled ? <Tile /> : null)
 
 export default HomeKidsTile
