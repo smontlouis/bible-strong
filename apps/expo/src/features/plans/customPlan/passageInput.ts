@@ -91,11 +91,11 @@ export const parseTypedPassages = (
     if (first === undefined)
       return match[1] ? [{ text, range: bookRange(words, book) }] : [{ text }]
 
-    // « Jean 3:16,18 », or « Jude 5 »: the numbers are verses.
+    // « Jean 3:16,18 », or « Jude 1-5 »: the numbers are verses.
     const verseChapter =
       firstVerse !== undefined || lastVerse !== undefined
         ? undefined
-        : (versesOf ?? (chaptersIn(words, book) === 1 && first > 1 ? 1 : undefined))
+        : (versesOf ?? (chaptersIn(words, book) === 1 && (last ?? first) > 1 ? 1 : undefined))
     const range = boundedRange(
       words,
       verseChapter !== undefined
