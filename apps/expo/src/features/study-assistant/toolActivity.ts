@@ -117,7 +117,8 @@ export function toolActivityChip(tool: ToolActivity, t: Translate): string {
   if (item) return item
   const count = tool.summary?.count
   if (count) return t(countKey(toolActivityKind(tool)), { count })
-  return target
+  // The reader's notes are never shown by the service (ADR-0114): no name of a tool instead.
+  return toolActivityKind(tool) === 'notes' ? '' : target
 }
 
 /**
