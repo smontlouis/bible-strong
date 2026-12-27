@@ -58,6 +58,12 @@ beforeEach(async () => {
   await store.removeAllSeries()
 })
 
+// Forgets the retry a failed picture has planned.
+afterEach(() => {
+  store.networkReturned()
+  return store.syncKidsFiles()
+})
+
 const kept = () => [...mockDisk].map(key => key.split('.')[0].slice(6)).sort()
 
 describe('the pictures kept on the device', () => {
@@ -78,6 +84,22 @@ describe('the pictures kept on the device', () => {
     expect(store.kidsUri('p/noel-1-1')).toMatch(/^https:/)
     store.pictureFailed('p/noel-1-1')
     expect(store.kidsUri('p/noel-1-1')).toMatch(/^file:/)
+  })
+
+  it('asks again for a picture that failed, though the network never said it was back', async () => {
+    jest.useFakeTimers()
+    await store.openKidsFiles(files)
+    store.pictureFailed('p/noel-1-1')
+    store.pictureFailed('p/noel-1-2')
+    expect(jest.getTimerCount()).toBe(1)
+    jest.advanceTimersByTime(8_000)
+    expect(jest.getTimerCount()).toBe(0)
+    store.pictureFailed('p/noel-1-1')
+    jest.advanceTimersByTime(8_000)
+    expect(jest.getTimerCount()).toBe(1)
+    store.networkReturned()
+    expect(jest.getTimerCount()).toBe(0)
+    jest.useRealTimers()
   })
 
   it('goes on with a download when the network comes back', async () => {

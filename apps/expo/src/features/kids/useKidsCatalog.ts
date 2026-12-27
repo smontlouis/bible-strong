@@ -1,16 +1,10 @@
 import { useQuery, type QueryClient } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
 import { getLanguage } from '~i18n'
 import { localQueryOptions } from '~helpers/queryOptions'
+import useLanguage from '~helpers/useLanguage'
 import { buildCatalog, type KidsStory } from './kidsCatalog'
 import { isKidsEnabled } from './kidsConfig'
 import { loadKidsCatalog, loadKidsWords, prefetchPath } from './kidsLibrary'
-
-/** The app's language, followed when the reader changes it. */
-const useLanguage = () => {
-  useTranslation()
-  return getLanguage()
-}
 
 // The copies of this device are read whatever the network, which the queries never wait for.
 const options = { ...localQueryOptions, staleTime: Infinity, gcTime: Infinity, retry: 1 }

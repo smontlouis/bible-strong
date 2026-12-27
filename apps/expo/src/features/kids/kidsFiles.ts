@@ -96,10 +96,26 @@ export const kidsUri = (name: string | undefined) => {
   return kidsMedia(key)
 }
 
-/** A picture that could not come from the media host may have its copy here by now. */
+const FIRST_RETRY = 8_000
+const LAST_RETRY = 120_000
+let retry: ReturnType<typeof setTimeout> | undefined
+let retryAfter = FIRST_RETRY
+
+/**
+ * A picture that could not come from the media host may have its copy here by now. Else it is
+ * asked again, less and less often: a phone can take a dead network for a live one, and then
+ * never says that it came back.
+ */
 export const pictureFailed = (name: string) => {
   shownFromAfar.delete(name)
   tell()
+  if (retry) return
+  retry = setTimeout(() => {
+    retry = undefined
+    returns += 1
+    tell()
+  }, retryAfter)
+  retryAfter = Math.min(retryAfter * 2, LAST_RETRY)
 }
 
 export const useKidsUri = (name: string | undefined) =>
@@ -266,6 +282,9 @@ export const removeAllSeries = async () => {
 
 /** The network is back: the pictures that failed are asked again, and a download goes on. */
 export const networkReturned = () => {
+  clearTimeout(retry)
+  retry = undefined
+  retryAfter = FIRST_RETRY
   returns += 1
   tell()
   void syncKidsFiles()
