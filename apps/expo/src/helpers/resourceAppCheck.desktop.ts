@@ -1,5 +1,3 @@
-import type { AppCheck } from 'firebase/app-check'
-
 import { createResourceAppCheckFetch } from './resourceAppCheckRequest'
 
 /**
@@ -17,8 +15,6 @@ export class ResourceAppCheckError extends Error {
     this.name = 'ResourceAppCheckError'
   }
 }
-
-export const initializeResourceAppCheck = async (): Promise<AppCheck> => undefined as never
 
 export const getResourceAppCheckToken = async (_forceRefresh = false): Promise<string> => {
   const cause = new Error('RESOURCE_APP_CHECK_UNAVAILABLE_ON_DESKTOP')
