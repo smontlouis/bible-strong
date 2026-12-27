@@ -6,6 +6,7 @@ import { storage } from '~helpers/storage'
 import { createKeyedPersistStorage } from '~redux/keyedPersistStorage'
 import activity from './activity'
 import cards from './cards'
+import kids from './kids'
 import plan from './plan'
 import user from './user'
 
@@ -29,6 +30,7 @@ const rootReducer = combineReducers({
   plan: persistReducer(planPersistConfig, plan),
   cards,
   activity,
+  kids,
 })
 
 export default rootReducer

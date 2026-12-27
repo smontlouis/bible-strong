@@ -24,6 +24,7 @@ jest.mock('../kidsStorage', () => ({
   removeFile: async (key: string) => void mockDisk.delete(key),
   removeAllFiles: async () => mockDisk.clear(),
 }))
+jest.mock('~helpers/analytics', () => ({ trackAnalyticsEvent: jest.fn() }))
 jest.mock('~helpers/runtimeConfig', () => ({ isOfflineModeForced: false }))
 jest.mock('~helpers/storage', () => {
   const values = new Map<string, string>()

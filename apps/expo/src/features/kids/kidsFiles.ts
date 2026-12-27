@@ -3,6 +3,7 @@ import { Image } from 'expo-image'
 import { getDefaultStore, useAtomValue } from 'jotai'
 import { useSyncExternalStore } from 'react'
 
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import { isOfflineModeForced } from '~helpers/runtimeConfig'
 
@@ -229,7 +230,14 @@ export const openKidsFiles = async (index: KidsFiles) => {
 const setDownloads = (change: (current: KidsDownloads) => KidsDownloads) =>
   getDefaultStore().set(downloadsAtom, change)
 
+/** What the reader asks for: a download that goes on is not asked again. */
+const countKept = (series: string) => {
+  const { all, series: asked } = getDefaultStore().get(downloadsAtom)
+  if (!all && !asked.includes(series)) void trackAnalyticsEvent('kids_pictures_kept', { series })
+}
+
 export const keepSeries = (key: string) => {
+  countKept(key)
   setDownloads(current => ({
     ...current,
     base: true,
@@ -239,6 +247,7 @@ export const keepSeries = (key: string) => {
 }
 
 export const keepAllSeries = () => {
+  countKept('all')
   setDownloads(current => ({ ...current, base: true, all: true }))
   return syncKidsFiles()
 }

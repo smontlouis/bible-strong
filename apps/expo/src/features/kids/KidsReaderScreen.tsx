@@ -18,6 +18,7 @@ import { coverPicture, KIDS_PATH, KIDS_READER_PATH, pagePicture } from './kidsCo
 import KidsPageScroll from './KidsPageScroll'
 import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
+import { useKidsStoryVisit } from './kidsStats'
 import { Waiting } from './KidsWaiting'
 import KidsWarning from './KidsWarning'
 import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
@@ -216,7 +217,7 @@ const Reader = ({
 }) => {
   const router = useRouter()
   const window = useWindowDimensions()
-  const { markRead } = useKidsProgress()
+  const { isRead, markRead } = useKidsProgress()
   const { tone } = useKidsReading()
   const [box, setBox] = useState({ width: 0, height: 0 })
 
@@ -227,6 +228,7 @@ const Reader = ({
   }
   // Held upright, the picture then its words; in landscape, a book lying open.
   const book = window.width > window.height
+  useKidsStoryVisit({ story, page, again: isRead(story), book })
   const toggle = () => onControls(!controls)
   const before = story.index > 0 ? catalog.stories[story.index - 1] : undefined
   const after = catalog.stories[story.index + 1]

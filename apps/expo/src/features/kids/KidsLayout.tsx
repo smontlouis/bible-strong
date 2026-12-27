@@ -7,6 +7,7 @@ import { useConnectionStatus } from '~helpers/useConnection'
 
 import { isKidsEnabled, KIDS_PATH } from './kidsConfig'
 import { networkReturned } from './kidsFiles'
+import { useFormerKidsProgress } from './kidsProgress'
 import { KidsSheetProvider } from './KidsSheet'
 import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
 import { growOptions, pullToClose } from './kidsTransition'
@@ -23,6 +24,7 @@ const KidsPages = () => {
   useEffect(() => {
     navigation.setOptions({ gestureEnabled: home && !covered })
   }, [navigation, home, covered])
+  useFormerKidsProgress()
   // The pictures that could not come are asked again, and the downloads go on.
   const connection = useConnectionStatus()
   const wasOffline = useRef(false)

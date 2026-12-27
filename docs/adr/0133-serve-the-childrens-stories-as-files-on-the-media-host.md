@@ -34,6 +34,10 @@ any network.
 - **Nothing kept and no network**: a page whose picture and letters come with the application says
   that the first opening needs a connection, and goes on by itself when it returns.
 - The Web keeps no pack: the browser's cache stands in for it.
+- **The stories read follow the account** (2026-12-27): the `kids` slice, synced as the
+  `kidsStories` map of the user document, story id → when. It only grows. What was read before
+  signing in goes to the account when its document comes, as the reading journal does (ADR-0128);
+  signing out empties the device's copy. Downloads and reading settings stay on the device.
 
 ## Consequences
 

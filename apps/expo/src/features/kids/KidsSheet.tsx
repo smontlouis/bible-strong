@@ -13,6 +13,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
 
+import { trackAnalyticsEvent } from '~helpers/analytics'
 import { subscribeToHardwareBackPress } from '~helpers/hardwareBackPress'
 
 import type { KidsPerson } from './kidsCatalog'
@@ -174,6 +175,8 @@ export const KidsSheetProvider = ({
   }, [covered, bound, section])
   const api: KidsSheetApi = {
     open: next => {
+      if (next.type === 'person')
+        void trackAnalyticsEvent('kids_person_opened', { person: next.person.slug })
       setBound(null)
       setContent(next)
     },

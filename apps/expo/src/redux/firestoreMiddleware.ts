@@ -13,6 +13,7 @@ import {
 // Import action creators from user.ts
 import {
   importData,
+  receiveLiveUpdates,
   setDailyMeditation,
   onUserLogout,
   resetCompareVersion,
@@ -131,6 +132,7 @@ import {
   setPlanReminder,
 } from './modules/plan'
 import { collectCard, parseCollectedCards, resetCards } from './modules/cards'
+import { getMissingKidsStories, readKidsStory } from './modules/kids'
 import {
   clearActivityJournal,
   recordActivity,
@@ -733,6 +735,26 @@ const firestoreMiddleware: Middleware = store => next => async action => {
     await syncIntents('cards_reset', [intent], () =>
       setDoc(userDocRef, data, { mergeFields: ['cards'] })
     )
+    return result
+  }
+
+  // ========== CHILDREN'S STORIES SYNC ==========
+  // A story read, or those the account does not know when its document comes (read before signing
+  // in). Merged into the `kidsStories` map: two installs keep each other's.
+  const readStories = readKidsStory.match(action)
+    ? getMissingKidsStories(state.kids.read, oldState.kids.read)
+    : receiveLiveUpdates.match(action) && action.payload.remoteUserData.id === userId
+      ? getMissingKidsStories(state.kids.read, action.payload.remoteUserData.kidsStories)
+      : undefined
+  if (readStories) {
+    const data = { kidsStories: readStories }
+    const intent: FirestoreSyncIntent = {
+      kind: 'document-set',
+      path: ['users', userId],
+      data,
+      merge: true,
+    }
+    await syncIntents('kids_sync', [intent], () => setDoc(userDocRef, data, { merge: true }))
     return result
   }
 

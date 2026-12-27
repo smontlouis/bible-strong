@@ -9,6 +9,7 @@ const mockBack: { handlers: (() => boolean)[] } = { handlers: [] }
 jest.mock('expo-router', () => ({
   useNavigation: () => ({ isFocused: () => mockFocused }),
 }))
+jest.mock('~helpers/analytics', () => ({ trackAnalyticsEvent: jest.fn() }))
 jest.mock('~helpers/hardwareBackPress', () => ({
   subscribeToHardwareBackPress: (handler: () => boolean) => {
     mockBack.handlers.push(handler)
