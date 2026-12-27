@@ -4,16 +4,24 @@ import { SystemBars } from 'react-native-edge-to-edge'
 
 import { setStatusBarHidden } from '../../../modules/bible-strong-status-bar'
 
+/** Long enough for what comes with the bar to be on screen. */
+const SETTLE = 60
+
 /**
  * Takes the status bar away while a story shows alone, as reading mode does (WorkspaceLayout). On
- * iOS through the app's root view controller: an app built on UIScene ignores SystemBars.
+ * iOS through the app's root view controller: an app built on UIScene ignores SystemBars. There the
+ * change is animated, and a view laid out meanwhile would stretch into its place: the page goes
+ * first.
  */
 export const useStoryBars = (hidden: boolean) => {
   useEffect(() => {
     if (!hidden || Platform.OS === 'web') return
     if (Platform.OS === 'ios') {
-      setStatusBarHidden(true)
-      return () => setStatusBarHidden(false)
+      const hiding = setTimeout(() => setStatusBarHidden(true), SETTLE)
+      return () => {
+        clearTimeout(hiding)
+        setTimeout(() => setStatusBarHidden(false), SETTLE)
+      }
     }
     const bars = SystemBars.pushStackEntry({ hidden: { statusBar: true } })
     return () => SystemBars.popStackEntry(bars)

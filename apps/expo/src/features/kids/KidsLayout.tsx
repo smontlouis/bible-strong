@@ -43,10 +43,11 @@ const KidsPages = () => {
             name="read"
             options={{
               ...growOptions,
-              // Across the page a finger turns it: only the edge closes the story, and nothing
-              // does over the open book.
-              gestureEnabled: width <= height,
-              gestureDirection: [{ gesture: 'horizontal', area: 'edge' }],
+              gestureEnabled: true,
+              // Pulled down the story closes, as a series does. Across the page a finger turns
+              // it: only the edge closes it that way, and not over the open book.
+              gestureDirection:
+                width > height ? 'vertical' : ['vertical', { gesture: 'horizontal', area: 'edge' }],
             }}
           />
         </BlankStack>

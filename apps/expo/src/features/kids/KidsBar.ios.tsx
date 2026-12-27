@@ -109,11 +109,10 @@ const KidsBar = ({ children, tone = PAGE_TONES.cream, ...row }: KidsBarProps) =>
         </ScreenStackItem>
       </ScreenStack>
       {/* Over the native header, which would keep the taps meant for it. */}
-      {(raised ? shown : center) && (
+      {(center || raised) && (
         <KidsBarRow
           {...row}
-          // Glass drawn under a fading view can stay blank: this row comes and goes at once.
-          shown={raised || shown}
+          fades={!raised}
           buttonSize={GLASS_BUTTON}
           renderButton={button => raised && <GlassButton {...button} tone={tone} />}
         />

@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Transition from 'react-native-screen-transitions'
 
 import Box from '~common/ui/Box'
 import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
@@ -26,6 +27,7 @@ import StoryProgress from './StoryProgress'
 import { useStoryBars } from './useStoryBars'
 import { KidsPicture, StoryHeading } from './KidsUi'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
+import { usePageTop } from './usePageTop'
 
 type StoryText = NonNullable<ReturnType<typeof useKidsStoryText>['data']>
 
@@ -53,6 +55,7 @@ const Pages = ({
   // under the finger, and stop between two pages.
   const [box, setBox] = useState({ width: 0, height: 0, start: page })
   const scroll = useRef<ScrollView>(null)
+  const end = usePageTop(page >= text.pages.length)
   const { width, height, start } = box
   // The browser takes no first place for a list: back from the book, it goes to the page read.
   useLayoutEffect(() => {
@@ -130,7 +133,8 @@ const Pages = ({
               </View>
             </View>
           ))}
-          <ScrollView
+          <Transition.ScrollView
+            ref={end}
             style={{ width, height }}
             showsVerticalScrollIndicator={false}
             contentInsetAdjustmentBehavior="never"
@@ -154,7 +158,7 @@ const Pages = ({
                 <StoryEndLinksView story={story} {...links} />
               </Box>
             </Pressable>
-          </ScrollView>
+          </Transition.ScrollView>
         </ScrollView>
       )}
     </View>

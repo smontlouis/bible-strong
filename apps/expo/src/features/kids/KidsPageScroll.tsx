@@ -1,20 +1,16 @@
 import { LinearGradient } from 'expo-linear-gradient'
-import { use, useEffect, useRef, type ReactNode } from 'react'
-import {
-  Pressable,
-  ScrollView,
-  View,
-  type GestureResponderEvent,
-  type ViewStyle,
-} from 'react-native'
+import { use, type ReactNode } from 'react'
+import { Pressable, View, type GestureResponderEvent, type ViewStyle } from 'react-native'
+import Transition from 'react-native-screen-transitions'
 
 import { PageToneContext } from './kidsReading'
+import { usePageTop } from './usePageTop'
 
 const FADE = 34
 
 /**
  * The words of a page, which scroll under a picture or beside it that stays. They fade out at the
- * bottom, where more may come.
+ * bottom, where more may come. At their top, a finger pulling down closes the story.
  */
 const KidsPageScroll = ({
   shown,
@@ -31,13 +27,10 @@ const KidsPageScroll = ({
   children: ReactNode
 }) => {
   const { paper } = use(PageToneContext)
-  const scroll = useRef<ScrollView>(null)
-  useEffect(() => {
-    if (!shown) scroll.current?.scrollTo({ y: 0, animated: false })
-  }, [shown])
+  const scroll = usePageTop(shown)
   return (
     <View style={{ flex: 1, backgroundColor: paper }}>
-      <ScrollView
+      <Transition.ScrollView
         ref={scroll}
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
@@ -53,7 +46,7 @@ const KidsPageScroll = ({
         >
           {children}
         </Pressable>
-      </ScrollView>
+      </Transition.ScrollView>
       <LinearGradient
         pointerEvents="none"
         colors={[`${paper}00`, paper]}

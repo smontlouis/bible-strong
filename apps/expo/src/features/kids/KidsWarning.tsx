@@ -1,7 +1,8 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { useTranslation } from 'react-i18next'
-import { ScrollView, useWindowDimensions, View } from 'react-native'
+import { useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Transition from 'react-native-screen-transitions'
 
 import Box from '~common/ui/Box'
 
@@ -11,6 +12,7 @@ import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
 import { PillButton, PinnedCard } from './KidsStoryEnd'
 import { KIDS } from './kidsTheme'
 import { BigButton, KidsPicture, KidsText, StoryChips } from './KidsUi'
+import { usePageTop } from './usePageTop'
 
 /**
  * What an adult should know before reading one of the few hard stories aloud: laid out as the
@@ -29,6 +31,7 @@ const KidsWarning = ({
   const insets = useSafeAreaInsets()
   const { width, height } = useWindowDimensions()
   const { tone } = useKidsReading()
+  const scroll = usePageTop(true)
   const beside = width > height
   const size = Math.min(width, height) > 600 ? 34 : 27
   // The size it opened at, so it does not move when this page comes.
@@ -40,7 +43,8 @@ const KidsWarning = ({
     <PageToneContext value={tone}>
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: tone.paper }}>
         {beside && <KidsPicture uri={coverPicture(story.id)} transition={0} style={picture} />}
-        <ScrollView
+        <Transition.ScrollView
+          ref={scroll}
           style={{ flex: 1 }}
           showsVerticalScrollIndicator={false}
           contentInsetAdjustmentBehavior="never"
@@ -84,7 +88,7 @@ const KidsWarning = ({
               <PillButton icon="back" label={t('kids.back')} onPress={onClose} />
             </Box>
           </Box>
-        </ScrollView>
+        </Transition.ScrollView>
       </View>
     </PageToneContext>
   )

@@ -25,6 +25,9 @@ export type KidsBarProps = {
   children: ReactNode
 }
 
+/** Far enough above the screen for the row and its shadow. */
+const AWAY = 300
+
 /** The row at the top of a page: its buttons, and the section's own piece between them. */
 const KidsBarRow = ({
   shown = true,
@@ -33,9 +36,12 @@ const KidsBarRow = ({
   center,
   renderButton = button => <RoundButton size={HEADER_BUTTON} {...button} />,
   buttonSize = HEADER_BUTTON,
+  fades = true,
 }: Omit<KidsBarProps, 'children' | 'tone'> & {
   renderButton?: (button: KidsBarButton) => ReactNode
   buttonSize?: number
+  /** Otherwise the row waits above the screen: glass drawn under a faded view can stay blank. */
+  fades?: boolean
 }) => {
   const header = useKidsHeader()
   // A side with no button keeps its room, so the middle stays in the middle.
@@ -47,10 +53,14 @@ const KidsBarRow = ({
   return (
     <AnimatedBox
       pointerEvents={shown ? 'box-none' : 'none'}
+      accessibilityElementsHidden={!shown}
       className="justify-between"
       style={[
         header.style,
-        { gap: 12, opacity: shown ? 1 : 0, transitionProperty: 'opacity', transitionDuration: 200 },
+        { gap: 12 },
+        fades
+          ? { opacity: shown ? 1 : 0, transitionProperty: 'opacity', transitionDuration: 200 }
+          : { transform: [{ translateY: shown ? 0 : -AWAY }] },
       ]}
     >
       {side(left)}
