@@ -1,5 +1,5 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
-import { createContext, use, useState, type ReactNode } from 'react'
+import { createContext, use, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 import { Gesture, GestureDetector, ScrollView } from 'react-native-gesture-handler'
@@ -144,11 +144,20 @@ const SheetPanel = ({
   )
 }
 
-export const KidsSheetProvider = ({ children }: { children: ReactNode }) => {
+export const KidsSheetProvider = ({
+  children,
+  onCover,
+}: {
+  children: ReactNode
+  /** Whether a sheet stands over the pages. */
+  onCover: (covered: boolean) => void
+}) => {
   const [content, setContent] = useState<KidsSheetContent | null>(null)
   // How the sheet on screen closes itself, once it is laid out.
   const [bound, setBound] = useState<{ close: () => void } | null>(null)
   const [box, setBox] = useState({ width: 0, height: 0 })
+  const covered = !!content
+  useEffect(() => onCover(covered), [onCover, covered])
   const api: KidsSheetApi = {
     open: next => {
       setBound(null)
