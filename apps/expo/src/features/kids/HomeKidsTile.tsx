@@ -26,7 +26,7 @@ import { warmKids } from './useKidsCatalog'
 import { useKidsClock } from './useKidsClock'
 
 /** Width for height: of the tile, whatever the screen, and of the painted scene in it. */
-const TILE_RATIO = 1.9
+const TILE_RATIO = 2.25
 const SCENE_RATIO = 1.5
 /** The width the tile is drawn for: its title, its buttons and the dove scale from it. */
 const TILE_UNIT = 330
@@ -95,16 +95,18 @@ const HomeKidsTile = () => {
   const width = content - 2 * FRAME
   const height = content / TILE_RATIO - 2 * FRAME
   const z = content / TILE_UNIT
+  // On a wide tile the sticker would reach the cards above.
+  const tag = Math.min(z, 1.25)
   const sceneHeight = width / SCENE_RATIO
   const count = STORY_COUNT
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Bible Strong Kids, ${t('kids.tileSubtitle', { count })}`}
+      accessibilityLabel={`Bible Strong Kids, ${t('news.new')}, ${t('kids.tileSubtitle', { count })}`}
       onPress={() => push({ pathname: KIDS_PATH })}
       style={({ pressed }) => ({
         marginHorizontal: HOME_GUTTER,
-        marginTop: 40,
+        marginTop: 18,
         borderRadius: radii.sheet,
         borderCurve: 'continuous',
         boxShadow: '0px 3px 10px rgba(58, 35, 11, 0.16)',
@@ -180,6 +182,26 @@ const HomeKidsTile = () => {
           </View>
         </View>
       </Frame>
+      {/* A sticker across the edge, clear of the name; it stays on the home when the page opens. */}
+      {lettered && (
+        <View
+          className="absolute rounded-full"
+          style={{
+            top: -10 * tag,
+            right: 6 * tag,
+            backgroundColor: KIDS.orange,
+            borderWidth: 2,
+            borderColor: KIDS.paper,
+            paddingHorizontal: 9 * tag,
+            paddingVertical: 2 * tag,
+            transform: [{ rotate: '4deg' }],
+          }}
+        >
+          <KidsText face="bold" size={12 * tag} line={1.3} color={KIDS.white}>
+            {t('news.new')}
+          </KidsText>
+        </View>
+      )}
     </Pressable>
   )
 }

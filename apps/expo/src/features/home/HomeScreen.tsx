@@ -126,9 +126,9 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
       {split && resume}
       {showBelow && (
         <>
-          <HomeKidsTile />
           <HomeSectionTitle title={t('home.explore')} />
           <HomeExploreGrid />
+          <HomeKidsTile />
           <HomeSubsectionTitle title={t('home.discovery.random')} className="pt-[16px] pb-[4px]" />
           <HomeDiscovery />
           {/* For the readers who see Strobi, whose bubble stays on screen all the way down. */}

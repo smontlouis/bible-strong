@@ -50,7 +50,8 @@ surface below.
    (`ProfileStats home`), then « Mon parcours » or, where it is closed, the card album
    (`HomeCardCollection`, ADR-0090), then the sign-in prompt. The profile keeps the six cards.
 6. **Explorer**, what the app offers: the three painted cards (`HomeExploreGrid`), their
-   title alone on screen and their hint read aloud; then the **Au hasard** part with random
+   title alone on screen and their hint read aloud; the « Bible Strong Kids » tile under them
+   (`HomeKidsTile`, ADR-0133); then the **Au hasard** part with random
    characters, places, events, videos and lexicon entries (`HomeDiscovery`). The home carries no
    shortcut per tab type: the new tab and the search already open each scoped search
    (ADR-0045).
