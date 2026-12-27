@@ -109,6 +109,8 @@ const failureKey = (event: ErrorEvent) => {
     // The message can carry request ids or delays; the code alone names the failure.
     errorCode ??
       `${exception?.type ?? ''}:${exception?.value ?? event.message ?? ''}`.slice(0, 200),
+    // Each process Android ended is its own report, even when several share a reason.
+    String(event.contexts?.android_exit?.exitedAt ?? ''),
   ].join('|')
 }
 
