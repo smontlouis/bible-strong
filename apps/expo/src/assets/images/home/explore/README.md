@@ -8,5 +8,6 @@ Generated with `codex-imagegen edit` (the flat style reference first, the former
 - `timeline.webp`: ochre; a grandfather and his granddaughter following a long scroll of Bible history (La Chronologie biblique).
 - `bible-project.webp`: cyan; three study books, a mug and glasses on a table, no logo (Plan BibleProject).
 - `meditations.webp`: lavender; an elderly man on a rock above a misty lake at sunrise, a small booklet in his hands (Recueils de méditations).
+- `confessions.webp`: coral; four adults of different ages and origins around one table, each with an open Bible, one pointing at a passage while the others listen (Une foi, des traditions: what the Christian traditions believe). Masters in `output/imagegen/confessions-explore-2026-12-13/`.
 
 All are decorative (empty alt).

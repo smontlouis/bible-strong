@@ -49,6 +49,18 @@ const HomeExploreGrid = () => {
       image: require('~assets/images/home/explore/timeline.webp'),
       link: { route: 'TimelineHome' },
     },
+    // In development only until its content is reviewed (ADR-0130).
+    ...(__DEV__
+      ? [
+          {
+            id: 'confessions',
+            title: t('confessions.title'),
+            hint: t('confessions.lead'),
+            image: require('~assets/images/home/explore/confessions.webp'),
+            link: { onPress: () => pushRoute({ pathname: '/confessions' }) },
+          },
+        ]
+      : []),
     {
       id: 'meditations',
       title: t('home.meditations.collections'),
