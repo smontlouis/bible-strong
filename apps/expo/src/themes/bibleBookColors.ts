@@ -15,6 +15,17 @@ export type BiblePart =
   | 'letters'
   | 'revelation'
 
+/** The parts in the order of the Bible. */
+export const BIBLE_PARTS: readonly BiblePart[] = [
+  'pentateuch',
+  'history',
+  'poetry',
+  'prophets',
+  'gospels',
+  'letters',
+  'revelation',
+]
+
 export type BiblePartColors = {
   /** The ground of the cover. */
   ground: string

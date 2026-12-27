@@ -21,12 +21,14 @@ import { addCustomPlan } from '~redux/modules/plan'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import { buildCustomPlan } from './customPlan'
 import {
-  booksInVersion,
-  extrasFor,
   defaultDraft,
+  draftInVersion,
+  draftOverDays,
   draftRecipe,
   draftTitle,
   estimateDraft,
+  extrasFor,
+  hasReading,
   planTitle,
   shortestPossibleDays,
   type CustomPlanDraft,
@@ -48,29 +50,40 @@ import {
   type StepProps,
 } from './CreatePlanSteps'
 import { CreatePlanSummary } from './CreatePlanSummary'
+import { PassagesStep } from './PassagesStep'
+import { SpreadStep } from './SpreadStep'
 
 type StepId =
   | 'version'
   | 'books'
+  | 'passages'
   | 'order'
   | 'duration'
+  | 'spread'
   | 'weekdays'
   | 'split'
   | 'extras'
   | 'speed'
   | 'name'
 
-const ALL_STEPS: { id: StepId; Content: (props: StepProps) => React.ReactNode }[] = [
+/** « Que lirez-vous ? » has its own page, with its own scroll: it is not among the contents. */
+const ALL_STEPS: { id: StepId; Content?: (props: StepProps) => React.ReactNode }[] = [
   { id: 'version', Content: VersionStep },
   { id: 'books', Content: BooksStep },
+  { id: 'passages' },
   { id: 'order', Content: OrderStep },
   { id: 'duration', Content: DurationStep },
+  { id: 'spread', Content: SpreadStep },
   { id: 'weekdays', Content: WeekdaysStep },
   { id: 'split', Content: SplitStep },
   { id: 'extras', Content: ExtrasStep },
   { id: 'speed', Content: SpeedStep },
   { id: 'name', Content: NameStep },
 ]
+/** The steps of a composed plan only, and those it does without: its list is its order. */
+const COMPOSED_STEPS: StepId[] = ['passages', 'spread']
+const WHOLE_BOOKS_STEPS: StepId[] = ['order', 'duration', 'split']
+
 /** The moment « Nous préparons votre plan » stays on screen. */
 const PREPARING_MS = 1300
 /** From this width, on the Web, the steps stay listed beside the question. */
@@ -96,8 +109,13 @@ const CreatePlanScreen = () => {
     defaultDraft(defaultVersion, canonOf(defaultVersion), today)
   )
   const canon = canonOf(draft.version)
-  // A Bible with nothing to add to each day (Parole vivante) has no Extras step.
-  const STEPS = extrasFor(canon).length ? ALL_STEPS : ALL_STEPS.filter(item => item.id !== 'extras')
+  const skipped = draft.composing ? WHOLE_BOOKS_STEPS : COMPOSED_STEPS
+  const STEPS = ALL_STEPS.filter(
+    ({ id }) =>
+      !skipped.includes(id) &&
+      // A Bible with nothing to add to each day (Parole vivante) has no Extras step.
+      (id !== 'extras' || extrasFor(canon).length > 0)
+  )
   const SUMMARY = STEPS.length
   const TOTAL = STEPS.length + 1
   const [step, setStep] = useState(0)
@@ -129,21 +147,15 @@ const CreatePlanScreen = () => {
 
   const update = (change: Partial<CustomPlanDraft>) =>
     setDraft(current => {
-      const next = { ...current, ...change }
-      return change.version && change.version !== current.version
-        ? {
-            ...next,
-            books: booksInVersion(
-              current.books,
-              canonOf(current.version),
-              canonOf(change.version),
-              current.ownBooks
-            ),
-            // The daily psalm and proverb are read in the plan's Bible: gone if it lacks them.
-            dailyPsalm: current.dailyPsalm && canonOf(change.version).includes(19),
-            dailyProverb: current.dailyProverb && canonOf(change.version).includes(20),
-          }
-        : next
+      const { version } = change
+      return version && version !== current.version
+        ? draftInVersion(
+            { ...current, ...change },
+            version,
+            canonOf(current.version),
+            canonOf(version)
+          )
+        : { ...current, ...change }
     })
 
   const goTo = (next: number) => {
@@ -157,7 +169,8 @@ const CreatePlanScreen = () => {
   // The first step still without an answer: nothing past it opens, by the arrow or the list.
   const unanswered = STEPS.findIndex(
     ({ id }) =>
-      (id === 'books' && !draft.books.length) || (id === 'weekdays' && !draft.weekdays.length)
+      (id === (draft.composing ? 'passages' : 'books') && !hasReading(draft)) ||
+      (id === 'weekdays' && !draft.weekdays.length)
   )
   const canContinue = step !== unanswered
 
@@ -245,67 +258,81 @@ const CreatePlanScreen = () => {
     </Link>
   )
 
-  const Step = STEPS[step]?.Content
-  const stage = (
-    <ScrollView
-      ref={scroll}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{
-        width: '100%',
-        maxWidth: MAX_CONTENT_WIDTH,
-        alignSelf: 'center',
-        paddingHorizontal: 20,
-        paddingTop: 24,
-        paddingBottom: 40,
-        // A step stands a third of the way down the page; a longer one scrolls from the top.
-        flexGrow: 1,
-      }}
-    >
-      {Step ? (
-        <>
-          <Box className="flex-1 max-h-[120px]" />
-          <Rise key={step} step>
-            <StepHeading eyebrow={eyebrow} title={t(`customPlan.questions.${STEPS[step].id}`)} />
-            <Step
-              draft={draft}
-              update={update}
-              canon={canon}
-              today={today}
-              openVersions={() => versionsSheet.current?.present()}
-              generatedTitle={generatedTitle}
-              estimate={estimate}
-              next={() => goTo(step + 1)}
-            />
+  const current = STEPS[step]
+  const Step = current?.Content
+  const stage =
+    current?.id === 'passages' ? (
+      <PassagesStep
+        draft={draft}
+        update={update}
+        canon={canon}
+        eyebrow={eyebrow}
+        maxWidth={MAX_CONTENT_WIDTH}
+      />
+    ) : (
+      <ScrollView
+        ref={scroll}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          width: '100%',
+          maxWidth: MAX_CONTENT_WIDTH,
+          alignSelf: 'center',
+          paddingHorizontal: 20,
+          paddingTop: 24,
+          paddingBottom: 40,
+          // A step stands a third of the way down the page; a longer one scrolls from the top.
+          flexGrow: 1,
+        }}
+      >
+        {Step ? (
+          <>
+            <Box className="flex-1 max-h-[120px]" />
+            <Rise key={step} step>
+              <StepHeading eyebrow={eyebrow} title={t(`customPlan.questions.${STEPS[step].id}`)} />
+              <Step
+                draft={draft}
+                update={update}
+                canon={canon}
+                today={today}
+                openVersions={() => versionsSheet.current?.present()}
+                generatedTitle={generatedTitle}
+                estimate={estimate}
+                next={() => goTo(step + 1)}
+              />
+            </Rise>
+            <Box className="flex-[2]" />
+          </>
+        ) : preparing || !estimate ? (
+          <Rise key="preparing" step className="items-center gap-[16px] pt-[80px]">
+            <ActivityIndicator size="large" />
+            <Text className="text-default font-bold text-[22px] text-center">
+              {t('customPlan.preparing')}
+            </Text>
+            <Text className="text-grey text-[15px] text-center">
+              {estimate
+                ? t('customPlan.preparingDetail', { count: estimate.plan.days.length })
+                : t(draft.composing ? 'customPlan.compose.none' : 'customPlan.noBooks')}
+            </Text>
           </Rise>
-          <Box className="flex-[2]" />
-        </>
-      ) : preparing || !estimate ? (
-        <Rise key="preparing" step className="items-center gap-[16px] pt-[80px]">
-          <ActivityIndicator size="large" />
-          <Text className="text-default font-bold text-[22px] text-center">
-            {t('customPlan.preparing')}
-          </Text>
-          <Text className="text-grey text-[15px] text-center">
-            {estimate
-              ? t('customPlan.preparingDetail', { count: estimate.plan.days.length })
-              : t('customPlan.noBooks')}
-          </Text>
-        </Rise>
-      ) : (
-        <CreatePlanSummary
-          draft={draft}
-          estimate={estimate}
-          lang={lang}
-          title={title}
-          shortest={shortest}
-          onUseDays={days => update({ days })}
-          onEditStep={id => goTo(STEPS.findIndex(item => item.id === id))}
-          eyebrow={eyebrow}
-          versionLabel={versionName(draft.version, lang)}
-        />
-      )}
-    </ScrollView>
-  )
+        ) : (
+          <CreatePlanSummary
+            draft={draft}
+            estimate={estimate}
+            lang={lang}
+            title={title}
+            shortest={shortest}
+            onUseDays={days => update(draftOverDays(draft, days))}
+            onEditStep={id => {
+              // A composed plan sets its days with « Comment répartir ? ».
+              const wanted = id === 'duration' && draft.composing ? 'spread' : id
+              goTo(STEPS.findIndex(item => item.id === wanted))
+            }}
+            eyebrow={eyebrow}
+            versionLabel={versionName(draft.version, lang)}
+          />
+        )}
+      </ScrollView>
+    )
 
   return (
     <Container className="bg-canvas" reserveBottom>

@@ -17,8 +17,11 @@ import {
 
 export { READING_SPEEDS, type ReadingSpeed }
 
-/** Bumped whenever the same recipe would give other days: the word table, the order, the cuts. */
-export const CUSTOM_PLAN_GENERATOR = 1
+/**
+ * Bumped whenever the same recipe would give other days: the word table, the order, the cuts.
+ * 2: another chronological order, and the reader's own passages.
+ */
+export const CUSTOM_PLAN_GENERATOR = 2
 
 export type { CustomPlanRecipe }
 

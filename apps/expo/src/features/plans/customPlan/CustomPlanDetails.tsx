@@ -23,6 +23,17 @@ const ROWS = [
   'speed',
 ] as const
 
+/** A plan composed passage by passage has its list and its days instead of books and an order. */
+const COMPOSED_ROWS = [
+  'version',
+  'passages',
+  'spread',
+  'duration',
+  'weekdays',
+  'extras',
+  'speed',
+] as const
+
 /** Monday first, as the wizard shows the week. */
 const WEEK = [1, 2, 3, 4, 5, 6, 0]
 
@@ -64,7 +75,8 @@ export const CustomPlanDetails = ({
   const readingWeekdays = draft.weekdays.length === EVERY_DAY.length ? undefined : draft.weekdays
   const lastDay = estimate?.plan.days.length ?? draft.days
   const end = getPlanDayDate(draft.startDate, lastDay, readingWeekdays) ?? draft.startDate
-  const values: Record<(typeof ROWS)[number], string> = {
+  const rows = draft.composing ? COMPOSED_ROWS : ROWS
+  const values: Record<(typeof ROWS | typeof COMPOSED_ROWS)[number], string> = {
     ...answers,
     weekdays:
       answers.weekdays === t('customPlan.weekdays.some')
@@ -86,13 +98,13 @@ export const CustomPlanDetails = ({
         />
       )}
       <Box className="rounded-[16px] bg-surface px-[16px]">
-        {ROWS.map((row, index) => (
+        {rows.map((row, index) => (
           <Box
             key={row}
             accessible
             accessibilityLabel={`${t(`customPlan.steps.${row}`)}, ${values[row]}`}
             className={
-              index < ROWS.length - 1
+              index < rows.length - 1
                 ? 'flex-row items-baseline justify-between gap-[16px] py-[12px] border-b border-border'
                 : 'flex-row items-baseline justify-between gap-[16px] py-[12px]'
             }

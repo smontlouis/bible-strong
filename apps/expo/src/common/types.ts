@@ -16,7 +16,7 @@ export interface CustomPlanRecipe {
   generator: number
   title: string
   lang: 'fr' | 'en'
-  /** The chosen books, in the order of the reader's Bible. */
+  /** The chosen books, in the order of the reader's Bible; with `passages`, those it reads. */
   books: number[]
   order: 'canonical' | 'chronological'
   /** Length: as many words each day; chapters: as many chapters; sections: cut at pericopes. */
@@ -25,6 +25,13 @@ export interface CustomPlanRecipe {
   days: number
   /** The Old and the New Testament side by side, a passage of each every day. */
   parallel?: boolean
+  /**
+   * The reader's own passages, in their order, read instead of `books` in `order`:
+   * "19.2-4,43.3:1-21" (`customPlan/passages.ts`). Since generator 2.
+   */
+  passages?: string
+  /** `passages` holds the days themselves, separated by ";"; else it is spread over `days`. */
+  ownDays?: boolean
   dailyPsalm?: boolean
   dailyProverb?: boolean
   /** The Bible the plan is read in; without it, the reader's default Bible. */

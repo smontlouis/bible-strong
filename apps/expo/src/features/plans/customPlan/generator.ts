@@ -4,14 +4,15 @@
  * the same plan, which is how a plan is rebuilt on another device from its recipe alone.
  */
 import type { CustomPlanRecipe } from '~common/types'
-import { CHRONOLOGICAL_ORDER, PSALMS_OF_DAVID } from './chronology'
+import { chronologicalOrder, PSALMS_OF_DAVID } from './chronology'
+import { decodePassages, rangeRuns } from './passages'
 
 const PSALMS = 19
 const PROVERBS = 20
 /** The longest plan: about thirteen years of daily reading. */
 export const MAX_PLAN_DAYS = 5000
 
-export type GeneratorRecipe = Omit<CustomPlanRecipe, 'generator' | 'title' | 'lang' | 'speed'>
+export type GeneratorRecipe = Omit<CustomPlanRecipe, 'title' | 'lang' | 'speed'>
 export type CustomPlanOrder = CustomPlanRecipe['order']
 export type CustomPlanSplit = CustomPlanRecipe['split']
 
@@ -74,7 +75,9 @@ const isNewTestament = (book: number) => book >= 40 && book <= 66
 export const readingRuns = (
   books: readonly number[],
   order: CustomPlanOrder,
-  words: WordTable
+  words: WordTable,
+  /** The recipe's generator version, which decides the chronological order. */
+  generator: number
 ): Run[] => {
   const whole = (book: number): Run[] =>
     (words[book] ?? []).map((verses, index) => ({
@@ -96,12 +99,11 @@ export const readingRuns = (
       runs.push({ book, chapter, from: 1, to: chapterVerses(words, book, chapter).length })
     }
   }
+  const chronology = chronologicalOrder(generator)
   const placedPsalms = new Set(
-    CHRONOLOGICAL_ORDER.flatMap(entry =>
-      Array.isArray(entry) && entry[0] === PSALMS ? [entry[1]] : []
-    )
+    chronology.flatMap(entry => (Array.isArray(entry) && entry[0] === PSALMS ? [entry[1]] : []))
   )
-  for (const entry of CHRONOLOGICAL_ORDER) {
+  for (const entry of chronology) {
     if (entry === PSALMS_OF_DAVID) {
       const count = words[PSALMS]?.length ?? 0
       for (let chapter = 1; chapter <= count; chapter += 1)
@@ -120,7 +122,8 @@ const verseUnits = (runs: Run[], data: GeneratorData, withSections: boolean): Un
     const verses = chapterVerses(data.words, run.book, run.chapter)
     const heads = withSections ? data.sections[run.book] : undefined
     for (let verse = run.from; verse <= run.to; verse += 1) {
-      let level = verse === 1 ? 2 : 1
+      // A passage the reader starts inside a chapter stops a reading as a chapter does.
+      let level = verse === run.from ? 2 : 1
       if (heads?.has(`${run.chapter}.${verse}`)) level = 3
       units.push({
         book: run.book,
@@ -267,23 +270,41 @@ const psalmCycle = (words: WordTable): Passage[] =>
 const proverbCycle = (words: WordTable): Passage[] =>
   (words[PROVERBS] ?? []).map((verses, index) => wholeChapter(PROVERBS, index + 1, verses))
 
-export const generatePlan = (recipe: GeneratorRecipe, data: GeneratorData): GeneratedPlan => {
+/** The days of the main reading, by track (the two Testaments side by side are two). */
+const mainTracks = (recipe: GeneratorRecipe, data: GeneratorData, days: number): Unit[][][] => {
+  const withSections = recipe.split === 'sections'
+  if (recipe.passages !== undefined) {
+    const own = decodePassages(data.words, recipe.passages).map(day =>
+      verseUnits(
+        day.flatMap(range => rangeRuns(data.words, range)),
+        data,
+        withSections
+      )
+    )
+    return [
+      recipe.ownDays ? own.slice(0, MAX_PLAN_DAYS) : splitTrack(own.flat(), days, recipe.split),
+    ]
+  }
   const books = recipe.books.filter(
     book =>
       Boolean(data.words[book]) &&
       !(recipe.dailyPsalm && book === PSALMS) &&
       !(recipe.dailyProverb && book === PROVERBS)
   )
-  const days = Math.min(MAX_PLAN_DAYS, Math.max(1, Math.floor(recipe.days) || 1))
   const tracks = recipe.parallel
     ? [books.filter(book => !isNewTestament(book)), books.filter(isNewTestament)]
     : [books]
-  const split = tracks
+  return tracks
     .map(track =>
-      verseUnits(readingRuns(track, recipe.order, data.words), data, recipe.split === 'sections')
+      verseUnits(readingRuns(track, recipe.order, data.words, recipe.generator), data, withSections)
     )
     .filter(units => units.length)
     .map(units => splitTrack(units, days, recipe.split))
+}
+
+export const generatePlan = (recipe: GeneratorRecipe, data: GeneratorData): GeneratedPlan => {
+  const days = Math.min(MAX_PLAN_DAYS, Math.max(1, Math.floor(recipe.days) || 1))
+  const split = mainTracks(recipe, data, days)
   const count = Math.max(0, ...split.map(parts => parts.length))
   const psalms = recipe.dailyPsalm ? psalmCycle(data.words) : []
   const proverbs = recipe.dailyProverb ? proverbCycle(data.words) : []

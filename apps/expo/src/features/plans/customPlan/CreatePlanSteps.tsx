@@ -1,9 +1,8 @@
 import { resolveThemeColor } from '~themes/colorValues'
 import { NumberFlow } from 'number-flow-react-native'
 import type { TFunction } from 'i18next'
-import type { ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Platform, Pressable, ScrollView } from 'react-native'
+import { Platform, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import Animated, { useReducedMotion } from 'react-native-reanimated'
 import Link from '~common/Link'
@@ -18,7 +17,12 @@ import { BibleCover } from '~features/bible/BibleCover'
 import { getVersionDisplayName } from '~features/bible/versionCatalog'
 import { getBook } from '~helpers/bibleBookCatalog'
 import { versions } from '~helpers/bibleVersions'
-import { getBiblePart, getBiblePartColors, type BiblePart } from '~themes/bibleBookColors'
+import {
+  BIBLE_PARTS,
+  getBiblePart,
+  getBiblePartColors,
+  type BiblePart,
+} from '~themes/bibleBookColors'
 import { useTheme } from '~themes/ThemeProvider'
 import { formatPlanDate } from '../PlanScreen/PlanDayStrip'
 import { getPlanDayDate, toCivilDate } from '../readingCalendar'
@@ -43,7 +47,8 @@ import {
   type CustomPlanDraft,
   type DraftEstimate,
 } from './customPlanDraft'
-import { ChipRow, ChoiceChip, Rise } from './CreatePlanControls'
+import { ChipLine, ChipRow, ChoiceChip, OptionRow, Rise } from './CreatePlanControls'
+import { rangeWords } from './passages'
 import { SpeedSlider } from './SpeedSlider'
 import { formatMinutes } from './CreatePlanSummary'
 import { FeatherIcon } from '~common/ui/Icon'
@@ -96,16 +101,6 @@ export const VersionStep = ({ draft, openVersions }: StepProps) => {
   )
 }
 
-const PARTS: BiblePart[] = [
-  'pentateuch',
-  'history',
-  'poetry',
-  'prophets',
-  'gospels',
-  'letters',
-  'revelation',
-]
-
 /** The order of the tiles: the Old Testament before the New, as in the Bible. */
 const TILE_ORDER: BookPreset[] = ['all', 'old', 'new', 'gospels', 'deutero']
 
@@ -115,7 +110,7 @@ const readingTime = (minutes: number) =>
 
 /** The parts of the Bible a set of books holds, each with its share of the books. */
 const partShares = (books: readonly number[]) =>
-  PARTS.map(part => ({
+  BIBLE_PARTS.map(part => ({
     part,
     count: books.filter(book => getBiblePart(book) === part).length,
   })).filter(share => share.count > 0)
@@ -175,11 +170,12 @@ const PresetTile = ({
   )
 }
 
-export const BooksStep = ({ draft, update, canon }: StepProps) => {
+export const BooksStep = ({ draft, update, canon, next }: StepProps) => {
   const { t, i18n } = useTranslation()
   const theme = useTheme()
   const lang = i18n.language.startsWith('fr') ? 'fr' : 'en'
-  const preset = draft.ownBooks ? undefined : presetOf(draft.books, canon)
+  const preset = draft.ownBooks || draft.composing ? undefined : presetOf(draft.books, canon)
+  const ownBooks = !draft.composing && !preset
   const booksSheet = useRef<SheetRef>(null)
   const books = choosableBooks(canon)
   const toggle = (book: number) => {
@@ -189,7 +185,7 @@ export const BooksStep = ({ draft, update, canon }: StepProps) => {
     update({ books: books.filter(item => chosen.has(item)) })
   }
   const pickOwnBooks = () => {
-    update(startOwnBooks(draft))
+    update({ ...startOwnBooks(draft), composing: false })
     booksSheet.current?.present()
   }
   const available = presetsFor(canon)
@@ -226,47 +222,50 @@ export const BooksStep = ({ draft, update, canon }: StepProps) => {
               books={presetBooks(item, canon)}
               selected={preset === item}
               index={rowIndex * 2 + column}
-              onPress={() => update({ books: presetBooks(item, canon), ownBooks: false })}
+              onPress={() =>
+                update({ books: presetBooks(item, canon), ownBooks: false, composing: false })
+              }
             />
           ))}
         </Box>
       ))}
       <Rise index={presets.length}>
-        <Link
+        <OptionRow
+          icon="align-left"
+          title={t('customPlan.myBooks')}
+          detail={
+            !ownBooks
+              ? t('customPlan.myBooksHint')
+              : draft.books.length
+                ? booksLabel(draft.books, canon, t)
+                : t('customPlan.noBooks')
+          }
+          hint={t('customPlan.byBookDescription')}
+          selected={ownBooks}
+          checked={ownBooks && draft.books.length > 0}
           onPress={pickOwnBooks}
-          accessibilityRole="button"
-          accessibilityState={{ selected: !preset }}
-          accessibilityLabel={t('customPlan.myBooks')}
-          accessibilityHint={t('customPlan.byBookDescription')}
-          className={twMerge(
-            'flex-row items-center gap-[12px] rounded-[18px] border-continuous p-[16px] border-[1.5px] border-dashed border-border',
-            !preset && 'border-2 border-solid border-primary bg-surface'
-          )}
-        >
-          <IconTile tint="primary" size={40}>
-            <FeatherIcon name="align-left" size={20} color="primary" />
-          </IconTile>
-          <Box className="flex-1 gap-[2px]">
-            <Text className="text-default font-bold text-[16px]">{t('customPlan.myBooks')}</Text>
-            <Text className="text-grey text-[13px]" numberOfLines={1}>
-              {preset
-                ? t('customPlan.myBooksHint')
-                : draft.books.length
-                  ? booksLabel(draft.books, canon, t)
-                  : t('customPlan.noBooks')}
-            </Text>
-          </Box>
-          {/* The same check as the tiles once the reader has books of their own. */}
-          {!preset && draft.books.length > 0 ? (
-            <Box className="w-[22px] h-[22px] rounded-full bg-primary items-center justify-center">
-              <FeatherIcon name="check" size={14} color="white" />
-            </Box>
-          ) : (
-            <FeatherIcon name="chevron-right" size={20} color="default" />
-          )}
-        </Link>
+        />
       </Rise>
-      <FlowText text={chosen} size={14} tone="grey" className="justify-center px-[2px]" />
+      <Rise index={presets.length + 1}>
+        <OptionRow
+          icon="edit-3"
+          title={t('customPlan.compose.entry')}
+          detail={
+            draft.composition.lines.length
+              ? compositionSummary(draft, lang, t)
+              : t('customPlan.compose.entryHint')
+          }
+          selected={draft.composing}
+          checked={draft.composing && draft.composition.lines.length > 0}
+          onPress={() => {
+            update({ composing: true })
+            next()
+          }}
+        />
+      </Rise>
+      {!draft.composing && (
+        <FlowText text={chosen} size={14} tone="grey" className="justify-center px-[2px]" />
+      )}
       <Sheet
         ref={booksSheet}
         modalTitle={t('customPlan.myBooks')}
@@ -286,7 +285,7 @@ export const BooksStep = ({ draft, update, canon }: StepProps) => {
         )}
       >
         <SheetScrollView contentContainerStyle={{ padding: 20, gap: 18 }}>
-          {PARTS.map(part => {
+          {BIBLE_PARTS.map(part => {
             const inPart = books.filter(book => getBiblePart(book) === part)
             if (!inPart.length) return null
             const colors = getBiblePartColors(part, theme)
@@ -435,6 +434,17 @@ const durationLabel = (days: number, t: (key: string, options?: object) => strin
 
 const END_DATE = { day: 'numeric', month: 'short', year: 'numeric' } as const
 
+/** « 12 passages · 1 h 05 de lecture ». */
+export const compositionSummary = (draft: CustomPlanDraft, lang: 'fr' | 'en', t: TFunction) => {
+  const { lines } = draft.composition
+  const { words } = getGeneratorData()
+  const total = lines.reduce((sum, line) => sum + rangeWords(words, line), 0)
+  return t('customPlan.compose.total', {
+    passages: t('customPlan.compose.count', { count: lines.length }),
+    time: formatMinutes(minutesOf(total, draft.speed, lang)),
+  })
+}
+
 /**
  * Each choice of a plan in a few words, by step: the wizard lists them beside its steps, and a
  * plan's details under its sentence.
@@ -446,7 +456,9 @@ export const draftAnswers = (
   t: TFunction
 ) => ({
   version: versionName(draft.version, lang),
-  books: booksLabel(draft.books, canon, t),
+  books: draft.composing ? t('customPlan.compose.title') : booksLabel(draft.books, canon, t),
+  passages: t('customPlan.compose.count', { count: draft.composition.lines.length }),
+  spread: t(`customPlan.spread.${draft.composition.spread}`),
   order: t(`customPlan.order.${draft.order}`),
   duration: durationLabel(draft.days, t),
   weekdays: weekdaysLabel(draft.weekdays, t),
@@ -497,73 +509,89 @@ const DayStepper = ({
   )
 }
 
-export const DurationStep = ({ draft, update, estimate }: StepProps) => {
-  const { t, i18n } = useTranslation()
+/** The number of reading days, large between two round buttons; tapped, it is typed. */
+export const DaysField = ({
+  value,
+  onChange,
+}: {
+  value: number
+  onChange: (days: number) => void
+}) => {
+  const { t } = useTranslation()
   const bigNumber = useFlowStyle({ size: 88, bold: true })
   const theme = useTheme()
   const [editing, setEditing] = useState(false)
-  const [text, setText] = useState(String(draft.days))
+  const [text, setText] = useState(String(value))
   // The held buttons step from the latest number, not the one of the render that started them.
-  const days = useRef(draft.days)
-  days.current = draft.days
-  const setDays = (value: number) => update({ days: Math.max(1, Math.min(MAX_PLAN_DAYS, value)) })
+  const days = useRef(value)
+  days.current = value
+  const setDays = (next: number) => onChange(Math.max(1, Math.min(MAX_PLAN_DAYS, next)))
+  // A ready-made duration picked meanwhile closes the field.
+  if (editing && text && Number(text) !== value) setEditing(false)
+  return (
+    <Rise index={0} className="flex-row items-center justify-between">
+      <DayStepper
+        direction="less"
+        label={t('customPlan.fewerDays')}
+        onStep={() => setDays(days.current - 1)}
+      />
+      <Box className="flex-1 items-center">
+        {editing ? (
+          <TextInput
+            value={text}
+            autoFocus
+            // Empty on opening, the current number shown in its place: typing starts afresh.
+            placeholder={String(value)}
+            placeholderTextColor={theme.colors.grey}
+            keyboardType="number-pad"
+            returnKeyType="done"
+            maxLength={4}
+            onChangeText={typed => {
+              const digits = typed.replace(/\D/g, '').slice(0, 4)
+              setText(digits)
+              if (Number(digits) >= 1) setDays(Number(digits))
+            }}
+            onBlur={() => setEditing(false)}
+            onSubmitEditing={() => setEditing(false)}
+            accessibilityLabel={t('customPlan.readingDays')}
+            className="text-default font-bold text-[88px] leading-[96px] text-center w-[200px] border-b-2 border-primary"
+          />
+        ) : (
+          <Pressable
+            onPress={() => {
+              setText('')
+              setEditing(true)
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`${value} ${t('customPlan.readingDays')}`}
+            accessibilityHint={t('customPlan.typeDays')}
+          >
+            <NumberFlow
+              value={value}
+              format={{ useGrouping: false }}
+              style={{ ...bigNumber, letterSpacing: -2, lineHeight: 96 }}
+            />
+          </Pressable>
+        )}
+        <Text className="text-grey font-medium text-[17px]">{t('customPlan.readingDays')}</Text>
+      </Box>
+      <DayStepper
+        direction="more"
+        label={t('customPlan.moreDays')}
+        onStep={() => setDays(days.current + 1)}
+      />
+    </Rise>
+  )
+}
+
+export const DurationStep = ({ draft, update, estimate }: StepProps) => {
+  const { t, i18n } = useTranslation()
   const end = estimate
     ? getPlanDayDate(draft.startDate, estimate.plan.days.length, draft.weekdays)
     : undefined
   return (
     <Box className="gap-[28px] pt-[12px]">
-      <Rise index={0} className="flex-row items-center justify-between">
-        <DayStepper
-          direction="less"
-          label={t('customPlan.fewerDays')}
-          onStep={() => setDays(days.current - 1)}
-        />
-        <Box className="flex-1 items-center">
-          {editing ? (
-            <TextInput
-              value={text}
-              autoFocus
-              // Empty on opening, the current number shown in its place: typing starts afresh.
-              placeholder={String(draft.days)}
-              placeholderTextColor={theme.colors.grey}
-              keyboardType="number-pad"
-              returnKeyType="done"
-              maxLength={4}
-              onChangeText={value => {
-                const digits = value.replace(/\D/g, '').slice(0, 4)
-                setText(digits)
-                if (Number(digits) >= 1) setDays(Number(digits))
-              }}
-              onBlur={() => setEditing(false)}
-              onSubmitEditing={() => setEditing(false)}
-              accessibilityLabel={t('customPlan.readingDays')}
-              className="text-default font-bold text-[88px] leading-[96px] text-center w-[200px] border-b-2 border-primary"
-            />
-          ) : (
-            <Pressable
-              onPress={() => {
-                setText('')
-                setEditing(true)
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={`${draft.days} ${t('customPlan.readingDays')}`}
-              accessibilityHint={t('customPlan.typeDays')}
-            >
-              <NumberFlow
-                value={draft.days}
-                format={{ useGrouping: false }}
-                style={{ ...bigNumber, letterSpacing: -2, lineHeight: 96 }}
-              />
-            </Pressable>
-          )}
-          <Text className="text-grey font-medium text-[17px]">{t('customPlan.readingDays')}</Text>
-        </Box>
-        <DayStepper
-          direction="more"
-          label={t('customPlan.moreDays')}
-          onStep={() => setDays(days.current + 1)}
-        />
-      </Rise>
+      <DaysField value={draft.days} onChange={days => update({ days })} />
       {!!estimate && (
         <FlowText
           text={
@@ -585,10 +613,7 @@ export const DurationStep = ({ draft, update, estimate }: StepProps) => {
           return (
             <Link
               key={preset}
-              onPress={() => {
-                setEditing(false)
-                setDays(preset)
-              }}
+              onPress={() => update({ days: preset })}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
               className={twMerge(
@@ -635,18 +660,6 @@ const weekdaysLabel = (weekdays: readonly number[], t: (key: string) => string) 
   if (same(NOT_SUNDAY)) return t('customPlan.weekdays.notSunday')
   return t('customPlan.weekdays.some')
 }
-
-/** Chips on one line that scrolls sideways, past the edges of the page. */
-const ChipLine = ({ children }: { children: ReactNode }) => (
-  <ScrollView
-    horizontal
-    showsHorizontalScrollIndicator={false}
-    className="-mx-[20px] grow-0"
-    contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
-  >
-    {children}
-  </ScrollView>
-)
 
 export const WeekdaysStep = ({ draft, update, today }: StepProps) => {
   const { t, i18n } = useTranslation()
