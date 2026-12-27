@@ -87,7 +87,7 @@ export function KidsPersonLink({
   const words = WORDS[language]
   return (
     <section className="atlas-entity__section">
-      <h2>{words.person}</h2>
+      <h2 className="atlas-heading">{words.person}</h2>
       <div className="kids-links">
         <KidsLink
           href={person.path}

@@ -1,4 +1,5 @@
 import { absoluteSiteUrl } from '../resources/publicSite'
+import { truncateText } from '../resources/editorialHtml'
 import { buildResourceHead, type Breadcrumb } from '../resources/resourceHead'
 import { shareCardExcerpt } from '../share/shareCardText'
 import type {
@@ -23,6 +24,7 @@ import { countKidsStories, fillKids, KIDS_MESSAGES } from './messages'
 type ShareCard = NonNullable<Parameters<typeof buildResourceHead>[0]['shareCard']>
 
 const DESCRIPTION_TITLES = 4
+const DESCRIPTION_LENGTH = 155
 
 const PUBLISHER = {
   '@type': 'Organization',
@@ -59,6 +61,7 @@ const kidsHead = ({
   const indexed = indexable && isKidsLanguageIndexed(language)
   const head = buildResourceHead({
     ...page,
+    description: truncateText(page.description, DESCRIPTION_LENGTH),
     language: language === 'fr' ? 'fr' : 'en',
     ogLocale: KIDS_OG_LOCALES[language],
     // A page kept out of the search engines is nobody's alternate.
@@ -153,7 +156,7 @@ export const buildKidsSeriesHead = (page: KidsSeriesPageData) => {
     breadcrumbs: kidsBreadcrumbs(language, { label: title }),
     ogType: 'website',
     shareCard: {
-      kind: 'title',
+      kind: 'entity',
       kicker: KIDS_NAME,
       chip: count,
       title,
@@ -230,7 +233,7 @@ export const buildKidsStoryHead = (page: KidsStoryPageData) => {
       { label: title }
     ),
     shareCard: {
-      kind: 'title',
+      kind: 'entity',
       kicker: KIDS_NAME,
       chip: fillKids(messages.fromAge, { age }),
       title,
@@ -281,12 +284,15 @@ export const buildKidsPersonHead = (page: KidsPersonPageData) => {
     .trim()
   return kidsHead({
     ...page,
-    title: fillKids(messages.personHeadTitle, { name }),
+    // Two people of one name are told apart by what is said of them.
+    title: fillKids(messages.personHeadTitle, {
+      name: page.namesake ? `${name} (${page.subtitle})` : name,
+    }),
     description,
     indexable: isKidsPersonIndexed(page),
     breadcrumbs: kidsBreadcrumbs(language, { label: name }),
     shareCard: {
-      kind: 'title',
+      kind: 'entity',
       kicker: KIDS_NAME,
       chip: countKidsStories(language, stories.length),
       title: name,

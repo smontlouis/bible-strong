@@ -4,7 +4,7 @@ import {
   type ShareCardContent,
 } from '@bible-strong/share-card-service/content'
 import type { CSSProperties, ReactNode } from 'react'
-import { fitShareCardText } from './shareCardFit'
+import { fitEntityTitle, fitShareCardText } from './shareCardFit'
 import { SANS, SERIF } from './shareCardFonts'
 import { SHARE_MAP_SIZE, shareMapPixel, shareMapWindow } from './shareCardMap'
 import { SHARE_CARD_COLORS as COLORS } from './shareCardTokens'
@@ -261,14 +261,6 @@ const mapName: CSSProperties = {
 
 type EntityContent = Extract<ShareCardContent, { kind: 'entity' }>
 
-// A name on one line when it can be, its longest word always: a sans letter is about 0.6 of
-// its size wide at this weight.
-const entityTitleSize = (title: string, beside: boolean) => {
-  const width = beside ? TILE.left - PADDING.x - 40 : 900
-  const longest = Math.max(...title.split(/\s+/u).map(word => word.length))
-  const fit = (length: number) => Math.floor(width / (length * 0.62))
-  return Math.max(56, Math.min(112, Math.max(fit(title.length), Math.min(fit(longest), 72))))
-}
 
 const EntityPicture = ({ content, map }: { content: EntityContent; map?: string }) => {
   if (content.map && map) {
@@ -379,7 +371,12 @@ export const ShareCard = ({ content, map }: { content: ShareCardContent; map?: s
             maxWidth: beside ? TILE.left - PADDING.x - 40 : 900,
           }}
         >
-          <Title size={entityTitleSize(content.title, beside)}>
+          <Title
+            size={fitEntityTitle(content.title, {
+              width: beside ? TILE.left - PADDING.x - 40 : 900,
+              height: content.excerpt ? 180 : 290,
+            })}
+          >
             {content.title}
           </Title>
           {content.facts && <Facts text={content.facts} />}

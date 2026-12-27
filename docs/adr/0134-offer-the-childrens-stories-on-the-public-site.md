@@ -22,6 +22,7 @@ The stories are a public section of `apps/site`, server-rendered and kept by the
 
 | Route | Page |
 | --- | --- |
+| `/kids` | sends the reader to the entry in the language of their browser, English otherwise |
 | `/kids/:language` | the entry: the best-known stories, the ages, every series by period, the people |
 | `/kids/:language/:slug` | one story, read in full with its pictures |
 | `/kids/:language/series/:slug` | the stories of a series |

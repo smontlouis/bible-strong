@@ -39,6 +39,7 @@ import { Route as FrHowToDeleteDataRouteImport } from './routes/fr.how-to-delete
 import { Route as FrPolitiqueDeConfidentialiteRouteImport } from './routes/fr.politique-de-confidentialite'
 import { Route as FrPrivacyPolicyRouteImport } from './routes/fr.privacy-policy'
 import { Route as FrStrobiRouteImport } from './routes/fr.strobi'
+import { Route as KidsIndexRouteImport } from './routes/kids.index'
 import { Route as KidsLanguageRouteImport } from './routes/kids.$language'
 import { Route as NaveLanguageRouteImport } from './routes/nave.$language'
 import { Route as PremiumFeedbackRouteImport } from './routes/premium.feedback'
@@ -227,6 +228,11 @@ const FrPrivacyPolicyRoute = FrPrivacyPolicyRouteImport.update({
 const FrStrobiRoute = FrStrobiRouteImport.update({
   id: '/fr/strobi',
   path: '/fr/strobi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KidsIndexRoute = KidsIndexRouteImport.update({
+  id: '/kids/',
+  path: '/kids/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KidsLanguageRoute = KidsLanguageRouteImport.update({
@@ -454,6 +460,7 @@ export interface FileRoutesByFullPath {
   '/timeline/$language': typeof TimelineLanguageRoute
   '/bible/': typeof BibleIndexRoute
   '/fr/': typeof FrIndexRoute
+  '/kids/': typeof KidsIndexRoute
   '/atlas/$language/$name': typeof AtlasLanguageNameRoute
   '/atlas/$language/cards': typeof AtlasLanguageCardsRouteWithChildren
   '/commentary/$language/$resource': typeof CommentaryLanguageResourceRoute
@@ -521,6 +528,7 @@ export interface FileRoutesByTo {
   '/timeline/$language': typeof TimelineLanguageRoute
   '/bible': typeof BibleIndexRoute
   '/fr': typeof FrIndexRoute
+  '/kids': typeof KidsIndexRoute
   '/atlas/$language/$name': typeof AtlasLanguageNameRoute
   '/commentary/$language/$resource': typeof CommentaryLanguageResourceRoute
   '/dictionary/$language/$work': typeof DictionaryLanguageWorkRoute
@@ -588,6 +596,7 @@ export interface FileRoutesById {
   '/timeline/$language': typeof TimelineLanguageRoute
   '/bible/': typeof BibleIndexRoute
   '/fr/': typeof FrIndexRoute
+  '/kids/': typeof KidsIndexRoute
   '/atlas/$language_/$name': typeof AtlasLanguageNameRoute
   '/atlas/$language_/cards': typeof AtlasLanguageCardsRouteWithChildren
   '/commentary/$language_/$resource': typeof CommentaryLanguageResourceRoute
@@ -657,6 +666,7 @@ export interface FileRouteTypes {
     | '/timeline/$language'
     | '/bible/'
     | '/fr/'
+    | '/kids/'
     | '/atlas/$language/$name'
     | '/atlas/$language/cards'
     | '/commentary/$language/$resource'
@@ -724,6 +734,7 @@ export interface FileRouteTypes {
     | '/timeline/$language'
     | '/bible'
     | '/fr'
+    | '/kids'
     | '/atlas/$language/$name'
     | '/commentary/$language/$resource'
     | '/dictionary/$language/$work'
@@ -790,6 +801,7 @@ export interface FileRouteTypes {
     | '/timeline/$language'
     | '/bible/'
     | '/fr/'
+    | '/kids/'
     | '/atlas/$language_/$name'
     | '/atlas/$language_/cards'
     | '/commentary/$language_/$resource'
@@ -858,6 +870,7 @@ export interface RootRouteChildren {
   TimelineLanguageRoute: typeof TimelineLanguageRoute
   BibleIndexRoute: typeof BibleIndexRoute
   FrIndexRoute: typeof FrIndexRoute
+  KidsIndexRoute: typeof KidsIndexRoute
   AtlasLanguageNameRoute: typeof AtlasLanguageNameRoute
   AtlasLanguageCardsRoute: typeof AtlasLanguageCardsRouteWithChildren
   CommentaryLanguageResourceRoute: typeof CommentaryLanguageResourceRoute
@@ -1095,6 +1108,13 @@ declare module '@tanstack/react-router' {
       path: '/fr/strobi'
       fullPath: '/fr/strobi'
       preLoaderRoute: typeof FrStrobiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kids/': {
+      id: '/kids/'
+      path: '/kids'
+      fullPath: '/kids/'
+      preLoaderRoute: typeof KidsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kids/$language': {
@@ -1398,6 +1418,7 @@ const rootRouteChildren: RootRouteChildren = {
   TimelineLanguageRoute: TimelineLanguageRoute,
   BibleIndexRoute: BibleIndexRoute,
   FrIndexRoute: FrIndexRoute,
+  KidsIndexRoute: KidsIndexRoute,
   AtlasLanguageNameRoute: AtlasLanguageNameRoute,
   AtlasLanguageCardsRoute: AtlasLanguageCardsRouteWithChildren,
   CommentaryLanguageResourceRoute: CommentaryLanguageResourceRoute,
