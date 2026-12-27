@@ -290,6 +290,11 @@ export const networkReturned = () => {
   void syncKidsFiles()
 }
 
+/** A picture asked again came: the next failure is asked again soon. */
+export const pictureCame = () => {
+  retryAfter = FIRST_RETRY
+}
+
 const useStatus = () =>
   useSyncExternalStore(
     subscribe,

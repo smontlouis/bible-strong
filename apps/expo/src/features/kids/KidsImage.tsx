@@ -1,12 +1,13 @@
 import { Image, type ImageProps } from 'expo-image'
 import { useState } from 'react'
 
-import { pictureFailed, useKidsUri, useNetworkReturns } from './kidsFiles'
+import { pictureCame, pictureFailed, useKidsUri, useNetworkReturns } from './kidsFiles'
 
 /** A picture of the section by its name: from this device once it is kept, else from the network. */
 const KidsImage = ({
   name,
   onError,
+  onLoad,
   ...props
 }: Omit<ImageProps, 'source' | 'recyclingKey'> & { name: string }) => {
   const uri = useKidsUri(name)
@@ -20,6 +21,10 @@ const KidsImage = ({
       {...props}
       source={uri ? { uri } : undefined}
       recyclingKey={name}
+      onLoad={event => {
+        if (attempt) pictureCame()
+        onLoad?.(event)
+      }}
       onError={event => {
         setFailedAt(returns)
         pictureFailed(name)

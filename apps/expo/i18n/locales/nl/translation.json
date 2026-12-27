@@ -4027,6 +4027,7 @@
   "kids.download.stop": "Stopt de download",
   "kids.download.removeTitle": "Deze tekeningen van het apparaat verwijderen?",
   "kids.download.removeMessage": "Dit maakt {{size}} vrij. Met internet komen ze terug zodra je de verhalen opent.",
+  "downloads.section.pictures": "Illustraties",
   "downloads.kidsPack.title": "Verhalen voor kinderen",
   "downloads.kidsPack.offer": "Alle tekeningen, om offline te lezen · {{size}}",
   "downloads.kidsPack.partial": "{{done}} op dit apparaat · {{total}} in totaal",

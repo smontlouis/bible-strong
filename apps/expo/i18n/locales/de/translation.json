@@ -4027,6 +4027,7 @@
   "kids.download.stop": "Bricht den Download ab",
   "kids.download.removeTitle": "Diese Bilder vom Gerät entfernen?",
   "kids.download.removeMessage": "Das gibt {{size}} frei. Mit Internet kommen sie wieder, wenn du die Geschichten öffnest.",
+  "downloads.section.pictures": "Illustrationen",
   "downloads.kidsPack.title": "Geschichten für Kinder",
   "downloads.kidsPack.offer": "Alle Bilder, zum Lesen ohne Verbindung · {{size}}",
   "downloads.kidsPack.partial": "{{done}} auf diesem Gerät · {{total}} insgesamt",

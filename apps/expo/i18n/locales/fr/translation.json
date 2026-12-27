@@ -4020,6 +4020,7 @@
   "kids.download.stop": "Arrête le téléchargement",
   "kids.download.removeTitle": "Retirer ces dessins de l’appareil ?",
   "kids.download.removeMessage": "Vous libérez {{size}}. Ils reviendront avec Internet, quand vous ouvrirez les histoires.",
+  "downloads.section.pictures": "Illustrations",
   "downloads.kidsPack.title": "Histoires pour enfants",
   "downloads.kidsPack.offer": "Tous les dessins, pour lire sans connexion · {{size}}",
   "downloads.kidsPack.partial": "{{done}} sur cet appareil · {{total}} en tout",

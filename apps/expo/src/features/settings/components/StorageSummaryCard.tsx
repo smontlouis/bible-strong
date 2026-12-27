@@ -8,7 +8,6 @@ import Text from '~common/ui/Text'
 import { FeatherIcon } from '~common/ui/Icon'
 import { localQueryOptions } from '~helpers/queryOptions'
 import { MOBILE_RESOURCE_CATALOG } from '~helpers/mobileResourceCatalog'
-import { useAllDownloads } from '~features/kids/kidsFiles'
 import { useOfflineResourceRegistry } from '~features/resources/useOfflineResourceRegistry'
 import { getOfflineCopyCatalogId } from '~helpers/offlineCopyId'
 const formatBytes = (
@@ -22,10 +21,9 @@ const formatBytes = (
   return t('downloads.size.b', { value: bytes })
 }
 
-const StorageSummaryCard = () => {
+const StorageSummaryCard = ({ pictureBytes }: { pictureBytes: number }) => {
   const { t } = useTranslation()
   const registry = useOfflineResourceRegistry()
-  const { keptBytes: kidsBytes } = useAllDownloads()
   const usedBytes = [...registry.resources.values()].reduce((total, entry) => {
     const { status } = entry.availability
     if (status !== 'available' && status !== 'corrupt' && status !== 'outdated') return total
@@ -34,9 +32,9 @@ const StorageSummaryCard = () => {
       (MOBILE_RESOURCE_CATALOG.resources[getOfflineCopyCatalogId(entry.resource)]?.installedBytes ??
         0)
     )
-  }, kidsBytes)
+  }, pictureBytes)
   const { data: deviceStorage = { freeBytes: 0, totalBytes: 0 } } = useQuery({
-    queryKey: ['device-storage-space', registry.revision, kidsBytes > 0],
+    queryKey: ['device-storage-space', registry.revision, pictureBytes > 0],
     queryFn: async () => {
       const [freeBytes, totalBytes] = await Promise.all([
         FileSystem.getFreeDiskStorageAsync(),

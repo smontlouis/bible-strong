@@ -4027,6 +4027,7 @@
   "kids.download.stop": "Interrompe o download",
   "kids.download.removeTitle": "Remover estes desenhos do aparelho?",
   "kids.download.removeMessage": "Você libera {{size}}. Eles voltam com a internet quando você abrir as histórias.",
+  "downloads.section.pictures": "Ilustrações",
   "downloads.kidsPack.title": "Histórias para crianças",
   "downloads.kidsPack.offer": "Todos os desenhos, para ler offline · {{size}}",
   "downloads.kidsPack.partial": "{{done}} neste aparelho · {{total}} no total",

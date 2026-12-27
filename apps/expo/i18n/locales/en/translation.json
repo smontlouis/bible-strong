@@ -3992,6 +3992,7 @@
   "kids.download.stop": "Stops the download",
   "kids.download.removeTitle": "Remove these pictures from the device?",
   "kids.download.removeMessage": "This frees {{size}}. They come back with the Internet when you open the stories.",
+  "downloads.section.pictures": "Illustrations",
   "downloads.kidsPack.title": "Children’s stories",
   "downloads.kidsPack.offer": "All the pictures, to read offline · {{size}}",
   "downloads.kidsPack.partial": "{{done}} on this device · {{total}} in all",
