@@ -3918,7 +3918,6 @@
   "journey.prototype.marker": "DEV · {{scenario}}",
   "journey.prototype.markerCases": "DEV · {{scenario}} · {{count}} case chosen",
   "journey.prototype.markerCases_plural": "DEV · {{scenario}} · {{count}} cases chosen",
-  "kids.pathIntro": "Every lantern is a story. It lights up once you have read it.",
   "kids.pathEnd": "And the story goes on",
   "kids.tileSubtitle": "{{count}} Bible stories to tell",
   "kids.view.path": "Path",

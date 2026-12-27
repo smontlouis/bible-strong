@@ -35,6 +35,7 @@ import {
   type PathStop,
   type PathThing,
 } from './kidsPath'
+import KidsLogo from './KidsLogo'
 import { KIDS } from './kidsTheme'
 import { seriesBoundary } from './kidsTransition'
 import { KidsPicture, KidsText, WoodenSign } from './KidsUi'
@@ -701,12 +702,9 @@ const KidsPath = ({
             }}
             pointerEvents="none"
           >
-            <KidsText accessibilityRole="header" face="heavy" size={39} className="text-center">
-              Bible Strong Kids
-            </KidsText>
-            <KidsText size={17} line={1.35} className="text-center mt-[6px]">
-              {t('kids.pathIntro')}
-            </KidsText>
+            <View accessible accessibilityRole="header" accessibilityLabel="Bible Strong Kids">
+              <KidsLogo stacked size={36} />
+            </View>
           </Box>
           {layout.things.map(thing => {
             const Thing = thing.m === 'va' ? Walker : Beside

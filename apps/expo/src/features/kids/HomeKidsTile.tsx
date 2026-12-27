@@ -20,6 +20,7 @@ import { SLICE_COUNT } from './kidsPath'
 import { isKidsEnabled, KIDS_PATH, kidsMedia, slicePicture } from './kidsConfig'
 import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
 import { KIDS_BOUNDARY } from './kidsTransition'
+import KidsLogo from './KidsLogo'
 import { KidsIcon, KidsPicture, KidsText } from './KidsUi'
 import { useKidsCatalog } from './useKidsCatalog'
 import { useKidsClock } from './useKidsClock'
@@ -28,13 +29,6 @@ const fonts = Object.fromEntries(
   Object.entries(KIDS_FONT_FILES).map(([name, file]) => [name, { uri: kidsMedia(file) }])
 )
 
-/** The four letters that dance after the name of the app, each with its colour, tilt and lift. */
-const KIDS_LETTERS = [
-  { letter: 'K', color: KIDS.orange, tilt: '-7deg', lift: 0 },
-  { letter: 'i', color: KIDS.blue, tilt: '4deg', lift: -3 },
-  { letter: 'd', color: '#5a7f22', tilt: '-4deg', lift: 1 },
-  { letter: 's', color: '#7d4a86', tilt: '8deg', lift: -2 },
-]
 /** Width for height: of the tile, whatever the screen, and of the painted scene in it. */
 const TILE_RATIO = 1.9
 const SCENE_RATIO = 1.5
@@ -46,25 +40,6 @@ const BANNER_PREVIEW = 'qSkOFYJVh3d/iHeaeIiZhg1X6JCk'
 
 /** On a phone the section grows out of the tile. The root stack of the web has no such opening. */
 const Frame = Platform.OS === 'web' ? View : Transition.Boundary
-
-const Logo = ({ size }: { size: number }) => (
-  <View className="flex-row items-center">
-    <KidsText face="heavy" size={size} style={{ marginRight: size * 0.34 }}>
-      Bible Strong
-    </KidsText>
-    {KIDS_LETTERS.map(({ letter, color, tilt, lift }) => (
-      <KidsText
-        key={letter}
-        face="heavy"
-        size={size * 1.45}
-        color={color}
-        style={{ transform: [{ translateY: lift }, { rotate: tilt }] }}
-      >
-        {letter}
-      </KidsText>
-    ))}
-  </View>
-)
 
 /** Noah's dove, back towards the ark's far shore with its olive branch, over and over. */
 const Dove = ({
@@ -170,7 +145,7 @@ const Tile = () => {
           />
           {dove && <Dove atlas={dove} size={46 * z} width={width} clock={clock} />}
           <View className="items-center" style={{ paddingTop: 7 * z }}>
-            {lettered && <Logo size={23 * z} />}
+            {lettered && <KidsLogo size={23 * z} />}
           </View>
           <View
             className="absolute flex-row items-center justify-between"
