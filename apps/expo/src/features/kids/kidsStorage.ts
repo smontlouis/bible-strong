@@ -37,11 +37,11 @@ export const writeKept = async (key: string, text: string) => {
   await FileSystem.moveAsync({ from: partial, to: ROOT + key })
 }
 
-/** Removes the other files of a folder of texts, once the current one is kept. */
+/** Removes the other files of a folder of texts; the current one may still be coming. */
 export const keepOnly = async (key: string) => {
   const folder = folderOf(key)
   for (const file of await FileSystem.readDirectoryAsync(folder)) {
-    if (folder + file !== ROOT + key)
+    if (!`${folder}${file}`.startsWith(ROOT + key))
       await FileSystem.deleteAsync(folder + file, { idempotent: true })
   }
 }

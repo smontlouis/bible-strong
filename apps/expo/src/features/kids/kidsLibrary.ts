@@ -74,13 +74,15 @@ let refreshed = false
 const refresh = async (current: KidsPointer, language: string) => {
   if (refreshed) return
   refreshed = true
+  // What an earlier launch read. This one goes on with its own files until it ends.
+  for (const [folder, document] of documentsOf(current, language))
+    await keepOnly(documentKey(folder, document)).catch(() => undefined)
   try {
     const newest = await fetchPointer()
     if (JSON.stringify(newest) === JSON.stringify(current)) return
-    const documents = documentsOf(newest, language)
-    for (const [folder, document] of documents) await loadDocument(folder, document)
+    for (const [folder, document] of documentsOf(newest, language))
+      await loadDocument(folder, document)
     await writeKept(POINTER, JSON.stringify(newest))
-    for (const [folder, document] of documents) await keepOnly(documentKey(folder, document))
   } catch {
     // No network: the copies of this device are read again at the next launch.
   }

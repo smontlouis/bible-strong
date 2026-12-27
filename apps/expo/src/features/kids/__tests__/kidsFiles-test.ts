@@ -2,6 +2,8 @@ import type { KidsFiles } from '../kidsFormat'
 
 const mockDisk = new Set<string>()
 let mockNetwork = true
+/** Holds a download on its way, until the test lets it land. */
+let mockHeld: Promise<void> | undefined
 jest.mock('../kidsConfig', () => ({
   ...jest.requireActual('../kidsConfig'),
   kidsMedia: (key: string) => `https://media.test/kids/${key}`,
@@ -16,6 +18,7 @@ jest.mock('../kidsStorage', () => ({
     }),
   downloadFile: async (key: string) => {
     if (!mockNetwork) throw new Error('offline')
+    await mockHeld
     mockDisk.add(key)
   },
   removeFile: async (key: string) => void mockDisk.delete(key),
@@ -52,6 +55,7 @@ let store: Module
 beforeEach(async () => {
   mockDisk.clear()
   mockNetwork = true
+  mockHeld = undefined
   jest.resetModules()
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- a new launch for each test
   store = require('../kidsFiles')
@@ -120,6 +124,20 @@ describe('the pictures kept on the device', () => {
     await store.syncKidsFiles()
     expect(kept()).toEqual(['p/ruth-1-1', 't/noel-1'])
     expect(store.kidsUri('p/noel-1-1')).toMatch(/^https:/)
+  })
+
+  it('leaves nothing of a series removed while its pictures come', async () => {
+    mockDisk.add(`files/t/noel-1.${HASH}.avif`)
+    await store.openKidsFiles(files)
+    let land = () => {}
+    mockHeld = new Promise(resolve => (land = resolve))
+    void store.keepSeries('ruth')
+    await new Promise(resolve => setTimeout(resolve, 0))
+    const removed = store.removeSeries('ruth')
+    land()
+    await removed
+    await store.syncKidsFiles()
+    expect(kept()).not.toContain('p/ruth-1-1')
   })
 
   it('finds at launch what is here, and drops a picture painted again', async () => {

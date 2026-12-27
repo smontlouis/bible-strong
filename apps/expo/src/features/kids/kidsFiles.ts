@@ -243,8 +243,7 @@ export const keepAllSeries = () => {
   return syncKidsFiles()
 }
 
-const forget = async (names: string[]) => {
-  const gone = names.filter(name => kept.has(name))
+const forget = (names: string[]) => {
   // The pages show the pictures of the media host again before the files go.
   kept = new Set([...kept].filter(name => !names.includes(name)))
   tell({
@@ -252,7 +251,13 @@ const forget = async (names: string[]) => {
     failed: false,
     packs: Object.fromEntries(Object.entries(packs).map(([key, pack]) => [key, statusOf(pack)])),
   })
-  return gone
+}
+
+/** Removes files once the downloads under way have stopped, and before the next ones start. */
+const removeAfterRun = (remove: () => Promise<unknown>) => {
+  const removal = running.then(remove).then(() => undefined)
+  running = removal.catch(() => undefined)
+  return removal
 }
 
 /** Stops the download of a series, or removes it from the device. */
@@ -266,18 +271,20 @@ export const removeSeries = async (key: string) => {
     ),
     all: false,
   }))
-  const gone = await forget(packs[key]?.names ?? [])
-  await running
-  await Promise.all(gone.map(name => removeFile(fileKey(name, files[name][0]))))
+  const names = packs[key]?.names ?? []
+  forget(names)
+  // All of them: one that was on its way has come since, and nothing says it is here.
+  await removeAfterRun(() =>
+    Promise.all(names.map(name => removeFile(fileKey(name, files[name][0]))))
+  )
   void syncKidsFiles()
 }
 
 export const removeAllSeries = async () => {
   generation += 1
   setDownloads(() => ({ series: [], all: false, base: false }))
-  await forget(Object.keys(files))
-  await running
-  await removeAllFiles()
+  forget(Object.keys(files))
+  await removeAfterRun(removeAllFiles)
 }
 
 /** The network is back: the pictures that failed are asked again, and a download goes on. */
