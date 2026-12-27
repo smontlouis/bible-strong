@@ -6,7 +6,10 @@ export type WorkspaceOnboardingSituation = {
   completed: boolean
   /** The device was used before the onboarding existed: an account, a highlight, a changelog seen. */
   existingUser: boolean
-  /** The page was opened on an Incoming link: a verse someone shared, a search result. */
+  /**
+   * The page was opened to read something precise: an Incoming link (a verse someone shared, a
+   * search result) or a children's story.
+   */
   incomingLink: boolean
   /** The workspace shows its sidebar: a keyboard is likely, and the tour has room. */
   wide: boolean

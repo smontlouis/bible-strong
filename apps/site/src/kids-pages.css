@@ -2,14 +2,27 @@
  * The children's stories (ADR-0134): warm paper, painted pictures and rounded letters, as the
  * section has in the application (`apps/expo/src/features/kids/kidsTheme.ts`).
  */
+/*
+ * A reader coming from a search engine is on their first page: the words take their letters as
+ * soon as they arrive, and Arial, set to the same width until then, keeps the lines in place.
+ */
 @font-face {
-  font-display: optional;
+  font-display: swap;
   font-family: 'Kids Title';
   src: url('/fonts/kids/Grandstander-ExtraBold.woff2') format('woff2');
   font-weight: 400 900;
 }
 @font-face {
-  font-display: optional;
+  ascent-override: 72%;
+  descent-override: 27%;
+  font-family: 'Kids Title Fallback';
+  font-weight: 400 900;
+  line-gap-override: 0%;
+  size-adjust: 101.4%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+}
+@font-face {
+  font-display: swap;
   font-family: 'Kids Text';
   src: url('/fonts/kids/Andika-Regular.woff2') format('woff2');
   font-weight: 400;
@@ -19,6 +32,18 @@
   font-family: 'Kids Text';
   src: url('/fonts/kids/Andika-Bold.woff2') format('woff2');
   font-weight: 600 700;
+}
+@font-face {
+  font-family: 'Kids Text Fallback';
+  font-weight: 400;
+  size-adjust: 104.4%;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+}
+@font-face {
+  font-family: 'Kids Text Fallback';
+  font-weight: 600 700;
+  size-adjust: 102.6%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
 }
 
 .resource-shell.kids-shell {
@@ -37,7 +62,7 @@
   --kids-blue: #2f6f7e;
   --kids-green: #55781f;
   --kids-plum: #7d4a86;
-  font-family: 'Kids Text', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
+  font-family: 'Kids Text', 'Kids Text Fallback', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -91,7 +116,8 @@ html:has(.kids-shell[data-theme='dark']) {
 }
 
 .kids-shell :is(h1, h2, h3, dt) {
-  font-family: 'Kids Title', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
+  font-family:
+    'Kids Title', 'Kids Title Fallback', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
   font-weight: 800;
   line-height: 1.12;
   text-wrap: balance;
@@ -141,7 +167,8 @@ html:has(.kids-shell[data-theme='dark']) {
   display: inline-flex;
   align-items: center;
   gap: 0.34em;
-  font-family: 'Kids Title', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
+  font-family:
+    'Kids Title', 'Kids Title Fallback', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
   font-size: 1.05rem;
   font-weight: 800;
   line-height: 1;
@@ -472,7 +499,8 @@ html:has(.kids-shell[data-theme='dark']) {
 }
 
 .kids-age-card > :first-child {
-  font-family: 'Kids Title', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
+  font-family:
+    'Kids Title', 'Kids Title Fallback', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
   font-size: clamp(1.2rem, 3.4vw, 1.7rem);
   font-weight: 800;
   line-height: 1.15;
@@ -537,7 +565,8 @@ html:has(.kids-shell[data-theme='dark']) {
 .kids-story__title {
   display: block;
   margin-top: 12px;
-  font-family: 'Kids Title', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
+  font-family:
+    'Kids Title', 'Kids Title Fallback', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
   font-size: 1.15rem;
   font-weight: 800;
   line-height: 1.2;
@@ -591,7 +620,8 @@ html:has(.kids-shell[data-theme='dark']) {
 }
 
 .kids-series__title {
-  font-family: 'Kids Title', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
+  font-family:
+    'Kids Title', 'Kids Title Fallback', ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
   font-size: 1.08rem;
   font-weight: 800;
   line-height: 1.2;
