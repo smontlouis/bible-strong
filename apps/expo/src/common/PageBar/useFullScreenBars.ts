@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Platform } from 'react-native'
 import { SystemBars } from 'react-native-edge-to-edge'
 
-import { setStatusBarHidden } from '../../../modules/bible-strong-status-bar'
+import { hasStatusBarModule, setStatusBarHidden } from '../../../modules/bible-strong-status-bar'
 
 /** Long enough for what comes with the bar to be on screen. */
 const SETTLE = 60
@@ -16,7 +16,8 @@ const SETTLE = 60
 export const useFullScreenBars = (hidden: boolean) => {
   useEffect(() => {
     if (!hidden || Platform.OS === 'web') return
-    if (Platform.OS === 'ios') {
+    // Binaries of runtime 28.3 have no status bar module: SystemBars there too.
+    if (Platform.OS === 'ios' && hasStatusBarModule) {
       const hiding = setTimeout(() => setStatusBarHidden(true), SETTLE)
       return () => {
         clearTimeout(hiding)
