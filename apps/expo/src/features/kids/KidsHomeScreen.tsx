@@ -10,13 +10,14 @@ import Box from '~common/ui/Box'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
+import KidsBar from './KidsBar'
 import type { KidsCatalog } from './kidsCatalog'
 import { coverPicture, KIDS_READER_PATH, KIDS_SERIES_PATH } from './kidsConfig'
 import KidsList from './KidsList'
 import KidsPath, { type KidsPathHandle } from './KidsPath'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsSheet } from './KidsSheet'
-import { HEADER_BUTTON, useKidsHeader } from './useKidsHeader'
+import { HEADER_BUTTON } from './useKidsHeader'
 import KidsWaiting from './KidsWaiting'
 import { cardShadow, KIDS } from './kidsTheme'
 import { storyBoundary } from './kidsTransition'
@@ -62,7 +63,6 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
   const router = useRouter()
   const push = usePushRouteOnce()
   const insets = useSafeAreaInsets()
-  const header = useKidsHeader()
   const params = useLocalSearchParams<{ view?: string; search?: string }>()
   const [view, setView] = useState<KidsView>(params.view === 'list' ? 'list' : 'path')
   const [box, setBox] = useState({ width: 0, height: 0 })
@@ -73,98 +73,93 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
   const next = nextStory(catalog)
 
   return (
-    <View
-      style={{ flex: 1, backgroundColor: view === 'path' ? catalog.series[0].color : KIDS.paper }}
-      onLayout={({ nativeEvent: { layout } }) =>
-        setBox({ width: layout.width, height: layout.height })
-      }
+    <KidsBar
+      left={{ icon: 'back', label: t('kids.back'), onPress: () => goBackOrHome(router) }}
+      center={<ViewSwitch view={view} onChange={setView} />}
+      right={{
+        icon: 'search',
+        label: t('kids.search'),
+        onPress: () => {
+          setView('list')
+          setTimeout(() => search.current?.focus(), 80)
+        },
+      }}
     >
-      {box.width > 0 &&
-        (view === 'path' ? (
-          <View
-            className="flex-1 self-center"
-            style={{ width: Math.min(box.width, PATH_MAX_WIDTH) }}
-          >
-            <KidsPath
-              ref={path}
-              catalog={catalog}
-              width={Math.min(box.width, PATH_MAX_WIDTH)}
-              viewport={box.height}
-              isRead={isRead}
-              readCount={readCount}
-              current={next.series}
-              onOpenSeries={({ key }) => push({ pathname: KIDS_SERIES_PATH, params: { key } })}
-            />
-          </View>
-        ) : (
-          <View className="flex-1 self-center w-full" style={{ maxWidth: PATH_MAX_WIDTH }}>
-            <KidsList catalog={catalog} initialSearch={params.search} inputRef={search} />
-          </View>
-        ))}
-      <Box pointerEvents="box-none" className="justify-between" style={header.style}>
-        <RoundButton
-          icon="back"
-          size={HEADER_BUTTON}
-          label={t('kids.back')}
-          onPress={() => goBackOrHome(router)}
-        />
-        <ViewSwitch view={view} onChange={setView} />
-        <RoundButton
-          icon="search"
-          size={HEADER_BUTTON}
-          label={t('kids.search')}
-          onPress={() => {
-            setView('list')
-            setTimeout(() => search.current?.focus(), 80)
-          }}
-        />
-      </Box>
-      {view === 'path' && (
-        <Box
-          pointerEvents="box-none"
-          className="absolute left-[14px] right-[14px] flex-row items-center gap-[10px] self-center"
-          style={{ bottom: insets.bottom + 10, maxWidth: 520, marginHorizontal: 'auto' }}
-        >
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => push({ pathname: KIDS_READER_PATH, params: { id: next.id } })}
-            className="flex-1 flex-row items-center gap-[12px] rounded-[24px] p-[7px] pr-[14px]"
-            style={{
-              backgroundColor: KIDS.paper,
-              boxShadow: '0px 4px 16px rgba(58, 35, 11, 0.27)',
-            }}
-          >
-            <Transition.Boundary
-              key={next.id}
-              id={storyBoundary(next)}
-              style={{ borderRadius: 18 }}
+      <View
+        style={{ flex: 1, backgroundColor: view === 'path' ? catalog.series[0].color : KIDS.paper }}
+        onLayout={({ nativeEvent: { layout } }) =>
+          setBox({ width: layout.width, height: layout.height })
+        }
+      >
+        {box.width > 0 &&
+          (view === 'path' ? (
+            <View
+              className="flex-1 self-center"
+              style={{ width: Math.min(box.width, PATH_MAX_WIDTH) }}
             >
-              <KidsPicture
-                uri={coverPicture(next.id)}
-                style={{ width: 46, height: 46, borderRadius: 18 }}
+              <KidsPath
+                ref={path}
+                catalog={catalog}
+                width={Math.min(box.width, PATH_MAX_WIDTH)}
+                viewport={box.height}
+                isRead={isRead}
+                readCount={readCount}
+                current={next.series}
+                onOpenSeries={({ key }) => push({ pathname: KIDS_SERIES_PATH, params: { key } })}
               />
-            </Transition.Boundary>
-            <Box className="flex-1">
-              <KidsText size={13} line={1.25} color={KIDS.soft} numberOfLines={1}>
-                {t('kids.continueWith', { series: next.series.title })}
-              </KidsText>
-              <KidsText face="title" numberOfLines={1}>
-                {next.title}
-              </KidsText>
-            </Box>
-          </Pressable>
-          <RoundButton
-            icon="map"
-            size={60}
-            label={t('kids.goToPeriod')}
-            style={{ borderRadius: 24 }}
-            onPress={() =>
-              sheet.open({ type: 'periods', onSelect: index => path.current?.goToPeriod(index) })
-            }
-          />
-        </Box>
-      )}
-    </View>
+            </View>
+          ) : (
+            <View className="flex-1 self-center w-full" style={{ maxWidth: PATH_MAX_WIDTH }}>
+              <KidsList catalog={catalog} initialSearch={params.search} inputRef={search} />
+            </View>
+          ))}
+        {view === 'path' && (
+          <Box
+            pointerEvents="box-none"
+            className="absolute left-[14px] right-[14px] flex-row items-center gap-[10px] self-center"
+            style={{ bottom: insets.bottom + 10, maxWidth: 520, marginHorizontal: 'auto' }}
+          >
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => push({ pathname: KIDS_READER_PATH, params: { id: next.id } })}
+              className="flex-1 flex-row items-center gap-[12px] rounded-[24px] p-[7px] pr-[14px]"
+              style={{
+                backgroundColor: KIDS.paper,
+                boxShadow: '0px 4px 16px rgba(58, 35, 11, 0.27)',
+              }}
+            >
+              <Transition.Boundary
+                key={next.id}
+                id={storyBoundary(next)}
+                style={{ borderRadius: 18 }}
+              >
+                <KidsPicture
+                  uri={coverPicture(next.id)}
+                  style={{ width: 46, height: 46, borderRadius: 18 }}
+                />
+              </Transition.Boundary>
+              <Box className="flex-1">
+                <KidsText size={13} line={1.25} color={KIDS.soft} numberOfLines={1}>
+                  {t('kids.continueWith', { series: next.series.title })}
+                </KidsText>
+                <KidsText face="title" numberOfLines={1}>
+                  {next.title}
+                </KidsText>
+              </Box>
+            </Pressable>
+            <RoundButton
+              icon="map"
+              size={60}
+              label={t('kids.goToPeriod')}
+              style={{ borderRadius: 24 }}
+              onPress={() =>
+                sheet.open({ type: 'periods', onSelect: index => path.current?.goToPeriod(index) })
+              }
+            />
+          </Box>
+        )}
+      </View>
+    </KidsBar>
   )
 }
 

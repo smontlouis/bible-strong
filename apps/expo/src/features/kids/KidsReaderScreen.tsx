@@ -2,6 +2,7 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -9,19 +10,19 @@ import Box from '~common/ui/Box'
 import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 
+import KidsBar from './KidsBar'
 import KidsBook from './KidsBook'
 import type { KidsCatalog, KidsStory } from './kidsCatalog'
 import { coverPicture, KIDS_PATH, KIDS_READER_PATH, pagePicture } from './kidsConfig'
-import KidsNativeBar from './KidsNativeBar'
 import KidsPageScroll from './KidsPageScroll'
 import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
-import KidsWaiting from './KidsWaiting'
+import { Waiting } from './KidsWaiting'
 import KidsWarning from './KidsWarning'
 import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
 import { useKidsSheet } from './KidsSheet'
-import KidsStoryBar from './KidsStoryBar'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
+import StoryProgress from './StoryProgress'
 import { useStoryBars } from './useStoryBars'
 import { KidsPicture, StoryHeading } from './KidsUi'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
@@ -164,20 +165,20 @@ const Reader = ({
   story,
   catalog,
   text,
+  page,
+  onPage,
   controls,
   onControls,
-  onClose,
-  onReading,
   opened,
 }: {
   story: KidsStory
   catalog: KidsCatalog
   text: StoryText
+  page: number
+  onPage: (page: number) => void
   /** Whether the buttons show: a tap on the story calls them, and sends them back. */
   controls: boolean
   onControls: (shown: boolean) => void
-  onClose: () => void
-  onReading: () => void
   /** The story the reader first tapped. */
   opened: string
 }) => {
@@ -185,11 +186,10 @@ const Reader = ({
   const window = useWindowDimensions()
   const { markRead } = useKidsProgress()
   const { tone } = useKidsReading()
-  const [page, setPage] = useState(0)
   const [box, setBox] = useState({ width: 0, height: 0 })
 
   const goToPage = (next: number) => {
-    setPage(next)
+    onPage(next)
     onControls(false)
     if (next >= story.pages) markRead(story)
   }
@@ -237,13 +237,6 @@ const Reader = ({
             />
           )
         )}
-        <KidsStoryBar
-          shown={controls}
-          page={page}
-          pages={story.pages}
-          onClose={onClose}
-          onReading={onReading}
-        />
       </View>
     </PageToneContext>
   )
@@ -281,31 +274,36 @@ const KidsReaderScreen = () => {
   const [called, setCalled] = useState(false)
   const sheet = useKidsSheet()
   const close = () => goBackOrHome(router)
-  const openReading = () => sheet.open({ type: 'reading', sensitive: !!story?.warning })
+  const { t } = useTranslation()
+  const { tone } = useKidsReading()
+  // How far each story is read: another one starts at its first page.
+  const [place, setPlace] = useState({ id: '', page: 0 })
   // A screen reader keeps the buttons: it finds none it cannot see. (A browser never tells.)
   const screenReader = useScreenReaderEnabled() && Platform.OS !== 'web'
   const controls = called || screenReader
   // The story alone, without the status bar, which comes back as soon as the page starts to close.
   const here = usePathname() === KIDS_READER_PATH
   useStoryBars(here && !!story && !text.isError && (warning || !controls))
+  const waiting = !story || text.isError
+  const read = story?.id === place.id ? place.page : 0
   const content = () => {
-    if (story && !text.data && !text.isError) return <Opening story={story} />
-    if (!catalog.data || !story || !text.data)
+    if (waiting)
       return (
-        <KidsWaiting
+        <Waiting
           failed={catalog.isError || text.isError}
           onRetry={() => (catalog.isError ? catalog.refetch() : text.refetch())}
         />
       )
+    if (!catalog.data || !text.data) return <Opening story={story} />
     if (warning)
       return <KidsWarning story={story} onRead={() => setWarned(story.id)} onClose={close} />
     return (
       <Reader
         key={story.id}
+        page={read}
+        onPage={page => setPlace({ id: story.id, page })}
         controls={controls}
         onControls={setCalled}
-        onClose={close}
-        onReading={openReading}
         story={story}
         catalog={catalog.data}
         text={text.data}
@@ -313,15 +311,26 @@ const KidsReaderScreen = () => {
       />
     )
   }
+  const reading = !waiting && !warning && !!text.data
   return (
     // Around every state of the page: moved in or out of it, a story would start again.
-    <KidsNativeBar
-      shown={here && controls && !!text.data && !warning}
-      onClose={close}
-      onReading={openReading}
+    <KidsBar
+      shown={here && (waiting || (reading && controls))}
+      tone={waiting ? undefined : tone}
+      left={{ icon: 'close', label: t('kids.close'), onPress: close }}
+      right={
+        reading
+          ? {
+              icon: 'letters',
+              label: t('kids.reading.title'),
+              onPress: () => sheet.open({ type: 'reading', sensitive: !!story.warning }),
+            }
+          : undefined
+      }
+      center={reading && <StoryProgress page={read} pages={story.pages} />}
     >
       {content()}
-    </KidsNativeBar>
+    </KidsBar>
   )
 }
 
