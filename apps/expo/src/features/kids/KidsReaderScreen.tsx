@@ -12,12 +12,14 @@ import { goBackOrHome } from '~navigation/goBackOrHome'
 import KidsBook from './KidsBook'
 import type { KidsCatalog, KidsStory } from './kidsCatalog'
 import { coverPicture, KIDS_PATH, KIDS_READER_PATH, pagePicture } from './kidsConfig'
+import KidsNativeBar from './KidsNativeBar'
 import KidsPageScroll from './KidsPageScroll'
 import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
 import KidsWaiting from './KidsWaiting'
 import KidsWarning from './KidsWarning'
 import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
+import { useKidsSheet } from './KidsSheet'
 import KidsStoryBar from './KidsStoryBar'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import { useStoryBars } from './useStoryBars'
@@ -164,6 +166,8 @@ const Reader = ({
   text,
   controls,
   onControls,
+  onClose,
+  onReading,
   opened,
 }: {
   story: KidsStory
@@ -172,6 +176,8 @@ const Reader = ({
   /** Whether the buttons show: a tap on the story calls them, and sends them back. */
   controls: boolean
   onControls: (shown: boolean) => void
+  onClose: () => void
+  onReading: () => void
   /** The story the reader first tapped. */
   opened: string
 }) => {
@@ -189,7 +195,6 @@ const Reader = ({
   }
   // Held upright, the picture then its words; in landscape, a book lying open.
   const book = window.width > window.height
-  const close = () => goBackOrHome(router)
   const toggle = () => onControls(!controls)
   const before = story.index > 0 ? catalog.stories[story.index - 1] : undefined
   const after = catalog.stories[story.index + 1]
@@ -233,11 +238,11 @@ const Reader = ({
           )
         )}
         <KidsStoryBar
-          sensitive={!!story.warning}
           shown={controls}
           page={page}
           pages={story.pages}
-          onClose={close}
+          onClose={onClose}
+          onReading={onReading}
         />
       </View>
     </PageToneContext>
@@ -274,38 +279,49 @@ const KidsReaderScreen = () => {
   const [warned, setWarned] = useState<string>()
   const warning = !!story?.warning && warned !== story.id
   const [called, setCalled] = useState(false)
+  const sheet = useKidsSheet()
+  const close = () => goBackOrHome(router)
+  const openReading = () => sheet.open({ type: 'reading', sensitive: !!story?.warning })
   // A screen reader keeps the buttons: it finds none it cannot see. (A browser never tells.)
   const screenReader = useScreenReaderEnabled() && Platform.OS !== 'web'
   const controls = called || screenReader
   // The story alone, without the status bar, which comes back as soon as the page starts to close.
   const here = usePathname() === KIDS_READER_PATH
   useStoryBars(here && !!story && !text.isError && (warning || !controls))
-  if (story && !text.data && !text.isError) return <Opening story={story} />
-  if (!catalog.data || !story || !text.data)
+  const content = () => {
+    if (story && !text.data && !text.isError) return <Opening story={story} />
+    if (!catalog.data || !story || !text.data)
+      return (
+        <KidsWaiting
+          failed={catalog.isError || text.isError}
+          onRetry={() => (catalog.isError ? catalog.refetch() : text.refetch())}
+        />
+      )
+    if (warning)
+      return <KidsWarning story={story} onRead={() => setWarned(story.id)} onClose={close} />
     return (
-      <KidsWaiting
-        failed={catalog.isError || text.isError}
-        onRetry={() => (catalog.isError ? catalog.refetch() : text.refetch())}
-      />
-    )
-  if (warning)
-    return (
-      <KidsWarning
+      <Reader
+        key={story.id}
+        controls={controls}
+        onControls={setCalled}
+        onClose={close}
+        onReading={openReading}
         story={story}
-        onRead={() => setWarned(story.id)}
-        onClose={() => goBackOrHome(router)}
+        catalog={catalog.data}
+        text={text.data}
+        opened={from ?? story.id}
       />
     )
+  }
   return (
-    <Reader
-      key={story.id}
-      controls={controls}
-      onControls={setCalled}
-      story={story}
-      catalog={catalog.data}
-      text={text.data}
-      opened={from ?? story.id}
-    />
+    // Around every state of the page: moved in or out of it, a story would start again.
+    <KidsNativeBar
+      shown={here && controls && !!text.data && !warning}
+      onClose={close}
+      onReading={openReading}
+    >
+      {content()}
+    </KidsNativeBar>
   )
 }
 

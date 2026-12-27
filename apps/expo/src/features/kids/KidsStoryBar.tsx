@@ -3,29 +3,30 @@ import { useTranslation } from 'react-i18next'
 
 import Box, { AnimatedBox } from '~common/ui/Box'
 
-import { useKidsSheet } from './KidsSheet'
+import { HAS_NATIVE_BAR } from './KidsNativeBar'
 import { KIDS } from './kidsTheme'
 import { RoundButton } from './KidsUi'
 import { HEADER_BUTTON, useKidsHeader } from './useKidsHeader'
+
+/** The room of a button of iOS's own, on each side of the progress. */
+const NATIVE_BUTTON = 48
 
 /** What a tap calls over a story: the way out, how far the reader is, and how the pages read. */
 const KidsStoryBar = ({
   shown,
   page,
   pages,
-  sensitive,
   onClose,
+  onReading,
 }: {
   shown: boolean
   page: number
   pages: number
-  /** The story holds hard sentences, which its reading options can leave out. */
-  sensitive: boolean
   onClose: () => void
+  onReading: () => void
 }) => {
   const { t } = useTranslation()
   const header = useKidsHeader()
-  const sheet = useKidsSheet()
   return (
     <AnimatedBox
       pointerEvents={shown ? 'box-none' : 'none'}
@@ -34,7 +35,11 @@ const KidsStoryBar = ({
         { gap: 12, opacity: shown ? 1 : 0, transitionProperty: 'opacity', transitionDuration: 200 },
       ]}
     >
-      <RoundButton icon="close" size={HEADER_BUTTON} label={t('kids.close')} onPress={onClose} />
+      {HAS_NATIVE_BAR ? (
+        <Box style={{ width: NATIVE_BUTTON }} />
+      ) : (
+        <RoundButton icon="close" size={HEADER_BUTTON} label={t('kids.close')} onPress={onClose} />
+      )}
       <Box
         accessible
         accessibilityLabel={t('kids.pageOf', { page: Math.min(page + 1, pages), total: pages })}
@@ -49,12 +54,16 @@ const KidsStoryBar = ({
           />
         ))}
       </Box>
-      <RoundButton
-        icon="letters"
-        size={HEADER_BUTTON}
-        label={t('kids.reading.title')}
-        onPress={() => sheet.open({ type: 'reading', sensitive })}
-      />
+      {HAS_NATIVE_BAR ? (
+        <Box style={{ width: NATIVE_BUTTON }} />
+      ) : (
+        <RoundButton
+          icon="letters"
+          size={HEADER_BUTTON}
+          label={t('kids.reading.title')}
+          onPress={onReading}
+        />
+      )}
     </AnimatedBox>
   )
 }
