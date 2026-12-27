@@ -18,7 +18,6 @@ const QUOTE_PAIRS: Readonly<Record<string, string>> = {
   '«': '»',
 }
 
-const collapseWhitespace = (value: string) => value.replace(/\s+/gu, ' ').trim()
 const LETTER_OR_NUMBER_REGEX = /[\p{L}\p{N}]/u
 type FoldedSearchText = {
   value: string
@@ -66,9 +65,19 @@ const foldBibleSearchText = (value: string): FoldedSearchText => {
  * - removes Latin and Greek diacritics;
  * - removes Hebrew niqqud and cantillation marks;
  * - treats the two lowercase Greek sigma forms as equivalent.
+ *
+ * `foldBibleSearchText` gives the same text with its offsets, character by character: too slow for
+ * the hundreds of thousands of verses an installation or a refresh of the index goes through.
  */
 export const normalizeBibleSearchText = (value: string): string =>
-  collapseWhitespace(foldBibleSearchText(value.replace(APOSTROPHE_REGEX, ' ')).value)
+  value
+    .replace(APOSTROPHE_REGEX, ' ')
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/\p{M}+/gu, '')
+    .replace(/ς/gu, 'σ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
 
 export const parseStrongReference = (value: string): StrongReference | null => {
   const match = value.trim().match(/^([gh])\s*0*(\d+)$/iu)

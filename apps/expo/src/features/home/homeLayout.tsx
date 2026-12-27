@@ -28,12 +28,14 @@ export const HOME_GUTTER = 20
 const HOME_WIDE_CONTENT = 520
 
 const HomeWidthContext = createContext<number | undefined>(undefined)
+/** Room kept clear on the right of the column, which the scrolling rows still run across. */
+const HomeBleedContext = createContext(0)
 
 /**
  * Measures the home column so each section picks its columns from the space it actually gets
  * (sidebar and panels on Web, split view on iPad) rather than from the window.
  */
-export const HomeLayout = ({ children }: PropsWithChildren) => {
+export const HomeLayout = ({ bleed = 0, children }: PropsWithChildren<{ bleed?: number }>) => {
   const window = useWindowDimensions()
   const ref = useRef<View>(null)
   const [width, setWidth] = useState(() => Math.min(window.width, HOME_MAX_WIDTH))
@@ -49,17 +51,20 @@ export const HomeLayout = ({ children }: PropsWithChildren) => {
   }, [])
   return (
     <Box ref={ref} onLayout={({ nativeEvent }) => update(nativeEvent.layout.width)}>
-      <HomeWidthContext.Provider value={width}>{children}</HomeWidthContext.Provider>
+      <HomeWidthContext.Provider value={width}>
+        <HomeBleedContext.Provider value={bleed}>{children}</HomeBleedContext.Provider>
+      </HomeWidthContext.Provider>
     </Box>
   )
 }
 
-/** Width between the two gutters, and whether phone rows should lay out flat. */
+/** Width between the two gutters, whether phone rows should lay out flat, and how far they run on. */
 export const useHomeLayout = () => {
   const window = useWindowDimensions()
   const width = useContext(HomeWidthContext) ?? Math.min(window.width, HOME_MAX_WIDTH)
+  const bleed = useContext(HomeBleedContext)
   const content = width - 2 * HOME_GUTTER
-  return { content, wide: content >= HOME_WIDE_CONTENT }
+  return { content, wide: content >= HOME_WIDE_CONTENT, bleed }
 }
 
 /**

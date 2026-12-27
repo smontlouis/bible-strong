@@ -9,7 +9,7 @@ import {
 } from '@shopify/react-native-skia'
 import { PixelRatio, View } from 'react-native'
 
-import { useScreenReaderEnabled } from './BibleMapParts'
+import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
 import { baselineAt, useJourneyTypefaces } from './journeyFont'
 import { MONTH_LABEL_SIZE, type YearGridLayout } from './yearGridLayout'
 import { useSkiaRedrawKey } from './useSkiaRedrawKey'

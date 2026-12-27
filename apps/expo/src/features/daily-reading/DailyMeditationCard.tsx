@@ -95,7 +95,8 @@ const DailyMeditationCard = ({
     return (
       <>
         <DailySceneCard
-          href={{ pathname: '/daily-story', params: { collectionId, date } }}
+          collectionId={collectionId}
+          date={date}
           sceneId={story.entry.scene}
           label={
             addDay === 0

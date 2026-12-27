@@ -73,11 +73,26 @@ const StrongEntityPage = ({
   const studyLanguage = language ?? (i18n.language === 'fr' ? 'fr' : 'en')
   const strobi = (
     <AskStrobiPill
-      className={portrait ? 'mt-[14px]' : 'mb-[14px]'}
+      className={portrait ? undefined : 'mb-[14px]'}
       context={entityContext(entity, studyLanguage)}
       subject={entity.name}
     />
   )
+  const head =
+    catalog && portrait ? (
+      <StrongEntityPortraitHeader
+        entity={entity}
+        entry={portrait}
+        catalog={catalog}
+        language={language ?? i18n.language}
+        newCard={newCard}
+        card={card}
+        action={strobi}
+        onOpenStrong={onOpenStrong}
+      />
+    ) : (
+      strobi
+    )
 
   return (
     <ScrollView
@@ -102,18 +117,7 @@ const StrongEntityPage = ({
           endMaxWidth={STUDY_COLUMN_MAX_WIDTH}
           start={
             <>
-              {catalog && portrait && (
-                <StrongEntityPortraitHeader
-                  entity={entity}
-                  entry={portrait}
-                  catalog={catalog}
-                  language={language ?? i18n.language}
-                  newCard={newCard}
-                  card={card}
-                  onOpenStrong={onOpenStrong}
-                />
-              )}
-              {strobi}
+              {head}
               {portrait ? (
                 <StudySection title={t('strongDetail.entity.presentation')}>
                   <StrongEntitySummaryCard
@@ -187,18 +191,7 @@ const StrongEntityPage = ({
         />
       ) : (
         <>
-          {catalog && portrait && (
-            <StrongEntityPortraitHeader
-              entity={entity}
-              entry={portrait}
-              catalog={catalog}
-              language={language ?? i18n.language}
-              newCard={newCard}
-              card={card}
-              onOpenStrong={onOpenStrong}
-            />
-          )}
-          {strobi}
+          {head}
           {portrait ? (
             <StudySection title={t('strongDetail.entity.presentation')}>
               <StrongEntitySummaryCard

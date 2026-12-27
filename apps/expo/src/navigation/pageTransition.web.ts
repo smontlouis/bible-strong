@@ -26,6 +26,9 @@ const isPanel = (path: string) =>
   /\/\((explore|commentary|timeline-search)\)/.test(path) ||
   panelPaths.has(path.split('?')[0].split('/').filter(Boolean)[0] ?? '')
 
+// Pages that grow out of the picture tapped, and back into it, on their own.
+const growingPaths = new Set(['/kids/series', '/kids/read'])
+
 let finish: (() => void) | undefined
 let active: ReturnType<Document['startViewTransition']> | undefined
 
@@ -36,12 +39,15 @@ export function navigateWithPageTransition(
   navigate: () => void,
   direction: 'forward' | 'back' = 'forward'
 ) {
-  const fromPanel = isPanel(getCurrentRouteInfo().pathname)
+  const current = getCurrentRouteInfo().pathname
+  const fromPanel = isPanel(current)
   const toPanel = isPanel(pathname)
   if (
     !document.startViewTransition ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-    fromPanel !== toPanel
+    fromPanel !== toPanel ||
+    growingPaths.has(current) ||
+    growingPaths.has(pathname)
   ) {
     navigate()
     return

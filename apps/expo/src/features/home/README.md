@@ -39,10 +39,11 @@ surface below.
    - the followed plans, as rows of one card. A row ends in a round filled button with a chevron
      (`PlanContinueButton`), which reads « Continuer » or « Rattraper » aloud and opens the next
      reading; the row's detail already says how many days are behind.
-   - covers of plans to start (`HomePlanRow`), a row that scrolls on a phone, one line of three
-     from 520 points. They are a choice (`homePlanCovers.ts`), read one by one, kept on the device
-     and read again once a day: the whole catalogue with its pictures is only read by its page.
-     A plan leaves the row once it is started.
+   - covers of plans to start (`HomePlanRow`), a row that scrolls on a phone and ends in a
+     « Tout voir » tile, one line of three from 520 points. They are a choice
+     (`homePlanCovers.ts`), read one by one, kept on the device and read again once a day: the
+     whole catalogue with its pictures is only read by its page. A plan leaves the row once it is
+     started.
    - « Créer mon plan », at the head of the covers, only until the reader's first plan of their own
      (`useOffersPlanCreation`). After that the plans' page has it.
 5. **Ma bibliothèque**, what belongs to the reader: the six counts in one card
@@ -81,6 +82,10 @@ own `HomeLayout`, so sections still choose their rows from the width they get.
 the gutters of 20 points. Sections choose their columns from that width, so the sidebar, a
 route panel, an iPad split view or a rotation are all handled the same way. On Web the column
 is read before the first paint, so grids never flash at the wrong count.
+
+Rows that scroll sideways use `HomeRow.tsx`: the page keeps the right safe area clear by a padding of its
+content (the clock and camera of a folded iPhone Duo, a landscape iPhone), and the rows run across it
+to the edge of the screen.
 
 The column is capped at 640 points (`HOME_MAX_WIDTH`), narrower than the other pages of the
 workspace. At 830 every section changed shape (the verse set larger, the history beside the

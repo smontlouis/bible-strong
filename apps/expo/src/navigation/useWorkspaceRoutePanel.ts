@@ -7,7 +7,7 @@ import {
   workspaceSidebarVariant,
 } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { incomingLinkPendingAtom } from '~features/app-switcher/IncomingLinkGate'
-import { SHEET_ROUTES } from './sheetPresentation'
+import { GROWING_ROUTES, SHEET_ROUTES } from './sheetPresentation'
 import { resolveWorkspaceLayout } from './workspaceLayoutPolicy'
 export { WORKSPACE_ROUTE_PANEL_WIDTH } from './workspaceLayoutPolicy'
 
@@ -16,6 +16,15 @@ export const workspaceSidebarDockedAtom = atom(true)
 export const workspacePanelClosingAtom = atom(false)
 export const workspaceSidebarHiddenAtom = atom(false)
 const panelRoutes = new Set(['(timeline-search)', '(explore)', '(commentary)', 'strong'])
+
+type StackRoute = { name: string; state?: { index?: number; routes: { name: string }[] } }
+
+/** The path of a page of the root stack. The children's stories are a stack of their own in it. */
+const pathOf = ({ name, state }: StackRoute) => {
+  if (name === 'index') return '/'
+  const page = name === 'kids' ? state?.routes[state.index ?? 0]?.name : undefined
+  return page && page !== 'index' ? `/${name}/${page}` : `/${name}`
+}
 
 export function useWorkspaceRoutePanel() {
   const { width } = useWindowDimensions()
@@ -52,14 +61,11 @@ export function useWorkspaceRoutePanel() {
       ? { key: workspaceState.key, count: routes.length - 1 - baseIndex }
       : undefined
   // Under a sheet the page that stays on screen is the base route, not the sheet's own path.
-  const basePath =
-    baseRoute && baseIndex < routes.length - 1
-      ? baseRoute.name === 'index'
-        ? '/'
-        : `/${baseRoute.name}`
-      : undefined
+  const basePath = baseRoute && baseIndex < routes.length - 1 ? pathOf(baseRoute) : undefined
   return {
     basePath,
+    // A page pushed now would be a sheet on iOS (`GROWING_ROUTES`).
+    overGrowingPage: Platform.OS === 'ios' && routes.some(route => GROWING_ROUTES.has(route.name)),
     // Too narrow to keep it beside the page, the sidebar floats over it (web, open iPhone Duo).
     sidebarDocked,
     closeTarget,

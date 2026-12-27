@@ -56,7 +56,7 @@ const sidebarFrameClassName = {
 }[workspaceSidebarVariant]
 interface WorkspaceSidebarProps {
   onSelectContent?: () => void
-  /** Runs when the sidebar opens a page of its own, such as one from the account menu. */
+  /** Runs before the sidebar opens a page of its own, such as one from the account menu. */
   onNavigate?: () => void
   activePage?: 'home' | 'settings' | null
   isContentActive?: boolean

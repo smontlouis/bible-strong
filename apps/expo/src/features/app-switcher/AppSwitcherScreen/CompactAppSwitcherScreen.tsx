@@ -1,4 +1,5 @@
 import { compactWorkspaceDrawerAtom } from '../workspaceViewTracking'
+import { useNavigation } from 'expo-router'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Platform, StyleSheet, useWindowDimensions } from 'react-native'
@@ -51,6 +52,7 @@ const AppSwitcherScreen = ({ openHome, openMenu }: AppSwitcherScreenFuncs) => (
 )
 
 const AppSwitcherScreenWrapper = () => {
+  const navigation = useNavigation()
   const setDrawer = useSetAtom(compactWorkspaceDrawerAtom)
   const { width: screenWidth } = useWindowDimensions()
   const drawerWidth = Math.min(screenWidth * DRAWER_WIDTH_PERCENT, MAX_DRAWER_WIDTH)
@@ -117,6 +119,9 @@ const AppSwitcherScreenWrapper = () => {
   }, [tabsCount])
 
   const onHardwareBackPress = useEffectEvent(() => {
+    // A page opened from the home or the menu goes back first; the drawer waits under it.
+    if (!navigation.isFocused()) return false
+
     if (isMenuOpen.current) {
       closeMenu()
       return true

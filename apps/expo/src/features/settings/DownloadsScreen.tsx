@@ -14,13 +14,12 @@ import { ListSeparator } from '~common/ui/ListSection'
 import Container from '~common/ui/Container'
 import SectionList from '~common/ui/SectionList'
 import DownloadableItem from './components/DownloadableItem'
+import PicturePacksSection from './components/PicturePacksSection'
 import StorageSummaryCard from './components/StorageSummaryCard'
 import type { StatusFilter, LangFilter } from './components/FilterChipRow'
 import DownloadSectionHeader from './components/DownloadSectionHeader'
 import DownloadSubsectionHeader from './components/DownloadSubsectionHeader'
 import DownloadManagementFooter from './components/DownloadManagementFooter'
-import EntityPortraitPackCard from './components/EntityPortraitPackCard'
-import { IS_DESKTOP } from '~desktop/isDesktop'
 import { DOWNLOAD_LIST_LAYOUT } from './components/downloadListLayout'
 import { AvailableUpdatesSheet, AvailableUpdatesWidget } from './components/AvailableUpdatesWidget'
 import { versions, type Version } from '~helpers/bibleVersions'
@@ -63,6 +62,7 @@ import { useResourceAccess } from '~features/resources/resourceAccess'
 import { resourceIdentityFromOfflineCopy } from '~features/resources/resourceModel'
 import useConnection from '~helpers/useConnection'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
+import { usePicturePacks } from './usePicturePacks'
 import { buildBibleItems, type UnifiedDownloadItem } from './downloadBibleItems'
 import { getCommentaryCatalogForLanguage } from '@bible-strong/resource-catalog/commentaries'
 import type { DictionaryWork } from '~features/resources/dictionaryAccess'
@@ -425,6 +425,7 @@ const DownloadsScreen = () => {
     isAvailabilityError,
     refreshDownloadedItems,
   } = useDownloadedItems()
+  const picturePacks = usePicturePacks(!isConnected)
   const allSections = buildAllSections(lang, t, dictionaryCatalogQuery.data ?? [])
   const allSectionKeys = allSections.map(section => section.key).join(',')
   const collapseSourceKey = `${lang}:${allSectionKeys}`
@@ -503,6 +504,14 @@ const DownloadsScreen = () => {
       }
     })
     .filter(section => section.data.length > 0)
+
+  // The pictures belong to no language: choosing one leaves them out.
+  const filteredPacks = picturePacks.filter(
+    pack =>
+      langFilter.size === 0 &&
+      pack.title.toLowerCase().includes(searchQuery.toLowerCase()) &&
+      (statusFilter.size !== 1 || statusFilter.has('downloaded') === pack.isDownloaded)
+  )
 
   // Build display sections: collapse items when section is collapsed (and no active filters)
   const displaySections = filteredSections.map(section => ({
@@ -589,25 +598,30 @@ const DownloadsScreen = () => {
     }
   }
 
+  const selectedPacks = picturePacks.filter(pack => selectedItems.has(pack.id))
+  const selectedResourceIds = Array.from(selectedItems).filter(
+    id => !picturePacks.some(pack => pack.id === id)
+  )
+
   const handleBatchDownload = () => {
     if (!isConnected) return
+    const packs = selectedPacks.filter(pack => pack.canDownload)
     const items = dedupeDownloadItems(
-      Array.from(selectedItems).flatMap(id =>
-        downloadedSet.has(id) ? [] : createDownloadPlanForId(id)
-      )
+      selectedResourceIds.flatMap(id => (downloadedSet.has(id) ? [] : createDownloadPlanForId(id)))
     )
 
-    if (items.length > 0) {
-      enqueue(items)
-      setSelectedItems(new Set())
-    }
+    packs.forEach(pack => void pack.download())
+    if (items.length > 0) enqueue(items)
+    if (items.length > 0 || packs.length > 0) setSelectedItems(new Set())
   }
 
   const handleBatchDelete = () => {
-    const deletionEntries = Array.from(selectedItems).flatMap(itemId =>
+    const packs = selectedPacks.filter(pack => pack.canDelete)
+    const deletionEntries = selectedResourceIds.flatMap(itemId =>
       downloadedSet.has(itemId) ? [{ itemId, plan: createDownloadedItemDeletionPlan(itemId) }] : []
     )
-    if (deletionEntries.length === 0) return
+    const count = deletionEntries.length + packs.length
+    if (count === 0) return
 
     const deletesStrongSidecar = deletionEntries.some(
       ({ plan }) =>
@@ -621,10 +635,10 @@ const DownloadsScreen = () => {
         plan.interlinearSidecars?.some(sidecar => downloadedSet.has(sidecar.itemId))
     )
     const confirmation = deletesInterlinearSidecar
-      ? t('downloads.deleteCountWithInterlinear', { count: deletionEntries.length })
+      ? t('downloads.deleteCountWithInterlinear', { count })
       : deletesStrongSidecar
-        ? t('downloads.deleteCountWithStrong', { count: deletionEntries.length })
-        : t('downloads.deleteCount', { count: deletionEntries.length })
+        ? t('downloads.deleteCountWithStrong', { count })
+        : t('downloads.deleteCount', { count })
 
     void confirmDeletion({
       title: t('Attention'),
@@ -634,14 +648,17 @@ const DownloadsScreen = () => {
       destructive: true,
     }).then(async confirmed => {
       if (!confirmed) return
-      setBatchDeletionProgress({ completed: 0, total: deletionEntries.length })
+      setBatchDeletionProgress({ completed: 0, total: count })
       const result = await deleteDownloadBatch({
         entries: deletionEntries,
         refresh: refreshInstalledStateAfterDeletion,
-        onProgress: completed =>
-          setBatchDeletionProgress({ completed, total: deletionEntries.length }),
+        onProgress: completed => setBatchDeletionProgress({ completed, total: count }),
       })
-      if (result.status === 'completed') {
+      const packResults = await Promise.allSettled(packs.map(pack => pack.remove()))
+      packResults.forEach(({ status }, index) => {
+        if (status === 'fulfilled') result.deletedItemIds.push(packs[index].id)
+      })
+      if (result.status === 'completed' && result.deletedItemIds.length === count) {
         setSelectedItems(new Set())
       } else {
         setSelectedItems(previous => {
@@ -755,8 +772,12 @@ const DownloadsScreen = () => {
   }
 
   // Count downloadable/deletable in selection
-  const selectedDownloadable = Array.from(selectedItems).filter(id => !downloadedSet.has(id)).length
-  const selectedDeletable = Array.from(selectedItems).filter(id => downloadedSet.has(id)).length
+  const hasDownloadable =
+    selectedResourceIds.some(id => !downloadedSet.has(id)) ||
+    selectedPacks.some(pack => pack.canDownload)
+  const hasDeletable =
+    selectedResourceIds.some(id => downloadedSet.has(id)) ||
+    selectedPacks.some(pack => pack.canDelete)
   const statusOptions = [
     { value: 'downloaded' as const, label: t('downloads.filter.downloaded') },
     { value: 'notDownloaded' as const, label: t('downloads.filter.notDownloaded') },
@@ -832,12 +853,18 @@ const DownloadsScreen = () => {
           contentContainerStyle={{ paddingTop: 16, paddingBottom: 100 + bottomInset }}
           ListHeaderComponent={
             <>
-              <StorageSummaryCard />
-              {/* The desktop app shows portraits through the webview's cache, as the browser does (ADR-0089). */}
-              {!IS_DESKTOP && <EntityPortraitPackCard downloadsDisabled={!isConnected} />}
+              <StorageSummaryCard
+                pictureBytes={picturePacks.reduce((total, pack) => total + pack.keptBytes, 0)}
+              />
               <AvailableUpdatesWidget
                 count={itemsToUpdate.length}
                 onPress={() => updatesRef.current?.present()}
+              />
+              <PicturePacksSection
+                packs={filteredPacks}
+                forceExpanded={hasActiveFilters}
+                selectedItems={selectedItems}
+                onToggleSelect={toggleSelect}
               />
             </>
           }
@@ -980,8 +1007,8 @@ const DownloadsScreen = () => {
       {!isAvailabilityPending && !isAvailabilityError && (
         <DownloadManagementFooter
           selectedCount={selectedItems.size}
-          hasDownloadable={selectedDownloadable > 0}
-          hasDeletable={selectedDeletable > 0}
+          hasDownloadable={hasDownloadable}
+          hasDeletable={hasDeletable}
           onDownload={handleBatchDownload}
           onDelete={handleBatchDelete}
           downloadsDisabled={!isConnected}

@@ -19,6 +19,9 @@ import {
 } from '~navigation/useWorkspaceRoutePanel'
 import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
+import { PAGE_BAR_BUTTON } from '~common/PageBar/usePageBarRoom'
+import { isKidsPath, KIDS_READER_PATH } from '~features/kids/kidsConfig'
+import { cardShadow, KIDS } from '~features/kids/kidsTheme'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
 import { ReaderRelayoutProvider, WorkspaceReader } from './WorkspaceReader'
@@ -158,7 +161,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // Too narrow for the sidebar beside the page (an iPhone Duo or a small iPad in portrait), it
   // opens over the page, as on the web, instead of squeezing it.
   // In reading mode the page takes the whole screen: the sidebar folds away, its button too.
-  useReadingModeFollowsTheScreen()
+  const inKids = isKidsPath(panel.basePath ?? pathname)
+  useReadingModeFollowsTheScreen(inKids)
   const bookPose = useBookPose()
   // Reading mode is a screen of the stack (app/reading.tsx): folding an iPhone Duo like a book
   // opens it, unfolding it or turning to a screen too small for it closes it.
@@ -191,7 +195,11 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
     return () => SystemBars.popStackEntry(bars)
   }, [bookPose, readingControlsShown])
   useReadingModeRoom(bookPose)
-  const overlayMode = !panel.sidebarDocked || bookPose
+  // A child's story, open like a book, takes the whole window: no sidebar, no frame, no button.
+  const storyFillsWindow = (panel.basePath ?? pathname) === KIDS_READER_PATH
+  // The sidebar's button stands where iOS places the native back button of the children's pages.
+  const hidesSidebarButton = bookPose || storyFillsWindow || (Platform.OS === 'ios' && inKids)
+  const overlayMode = !panel.sidebarDocked || bookPose || storyFillsWindow
   useLayoutEffect(() => {
     setSidebarDocked(!overlayMode)
   }, [overlayMode, setSidebarDocked])
@@ -200,7 +208,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // Reading mode on the web: the reader fills the window, over the panel. Its pages are laid out
   // on the window's width (bookPages.ts), as in the WebView of the native apps.
   const webReadingMode = Platform.OS === 'web' && bookPose
-  const inset = isWide && workspaceSidebarVariant === 'inset' && !webReadingMode
+  const inset =
+    isWide && workspaceSidebarVariant === 'inset' && !webReadingMode && !storyFillsWindow
   // The inset panel keeps its gap on the left only when no sidebar sits beside it.
   const contentLeft = sidebarBesideContent ? sidebarWidth : inset ? WORKSPACE_FRAME_GAP : 0
   // The reader is a web page: resized, it shows its former layout at its new place for a frame or
@@ -252,13 +261,19 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const showsReader = basePath === '/' || panel.showsStudy
   // A meditation fills the page and has its own music button: no small player over it, and its
   // music does not show in the sidebar either.
-  const showsStory = basePath === DAILY_STORY_PATH
-  const visitPage = (page: 'home' | 'settings') => {
+  const showsStory = basePath === DAILY_STORY_PATH || storyFillsWindow
+  // The sidebar is about to open a page, which stands on its own.
+  const leaveForPage = () => {
     setOverlayOpen(false)
-    if (pathname !== workspacePagePath[page])
-      navigateWithPageTransition(workspacePagePath[page], () =>
-        router.push(workspacePagePath[page])
-      )
+    if (panel.overGrowingPage) router.dismissTo('/')
+  }
+  const visitPage = (page: 'home' | 'settings') => {
+    if (pathname === workspacePagePath[page]) {
+      setOverlayOpen(false)
+      return
+    }
+    leaveForPage()
+    navigateWithPageTransition(workspacePagePath[page], () => router.push(workspacePagePath[page]))
   }
 
   const toggleSidebar = () => {
@@ -325,7 +340,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                 if (Platform.OS === 'web') router.push('/')
                 else router.dismissTo('/')
               }}
-              onNavigate={() => setOverlayOpen(false)}
+              onNavigate={leaveForPage}
             />
           </SidebarMotionBox>
         </SidebarMotionBox>
@@ -365,7 +380,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         }
       >
         {/* Page headers leave this button's room, so it never moves their content. */}
-        {isWide && !bookPose && (
+        {isWide && !hidesSidebarButton && (
           <Box
             className="absolute z-20 bg-transparent"
             // On the row page headers raise beside an iPhone Duo's status bar (useTopBarArea).
@@ -399,13 +414,28 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                   <FeatherIcon name="sidebar" size={18} />
                 </Box>
               ) : (
-                <FeatherIcon name="sidebar" size={18} />
+                // Over the children's paintings it stands on paper, like the page's own buttons.
+                <Box
+                  className="items-center justify-center rounded-full"
+                  style={
+                    inKids && {
+                      width: PAGE_BAR_BUTTON,
+                      height: PAGE_BAR_BUTTON,
+                      backgroundColor: KIDS.paper,
+                      boxShadow: cardShadow,
+                    }
+                  }
+                >
+                  <FeatherIcon name="sidebar" size={18} color={inKids ? KIDS.ink : undefined} />
+                </Box>
               )}
             </TouchableBox>
           </Box>
         )}
         <WorkspaceHeaderInsetProvider
-          value={isWide ? sidebarButtonLeft + WORKSPACE_SIDEBAR_BUTTON_WIDTH : 0}
+          value={
+            isWide && !hidesSidebarButton ? sidebarButtonLeft + WORKSPACE_SIDEBAR_BUTTON_WIDTH : 0
+          }
         >
           <StatusBarRoomProvider value={topBar.trailing}>
             <Box className="flex-1 min-h-0">
