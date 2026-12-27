@@ -170,16 +170,16 @@ const readFile = async <T>(path: string): Promise<T> => {
   return file
 }
 
-/** Files named by their hash, the last read of each kind; one that fails is not kept. */
-const kept = new Map<string, { path: string; file: Promise<unknown> }>()
-const readKept = <T>(kind: string, path: string): Promise<T> => {
+/**
+ * Files named by their hash, the last read of each kind. What was read is kept, never the read
+ * itself: a Worker lets no request wait for what another one asked of the network.
+ */
+const kept = new Map<string, { path: string; file: unknown }>()
+const readKept = async <T>(kind: string, path: string): Promise<T> => {
   const known = kept.get(kind)
-  if (known?.path === path) return known.file as Promise<T>
-  const file = readFile<T>(path)
+  if (known?.path === path) return known.file as T
+  const file = await readFile<T>(path)
   kept.set(kind, { path, file })
-  file.catch(() => {
-    if (kept.get(kind)?.file === file) kept.delete(kind)
-  })
   return file
 }
 
