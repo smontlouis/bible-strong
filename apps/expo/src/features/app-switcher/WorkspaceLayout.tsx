@@ -164,7 +164,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // Too narrow for the sidebar beside the page (an iPhone Duo or a small iPad in portrait), it
   // opens over the page, as on the web, instead of squeezing it.
   // In reading mode the page takes the whole screen: the sidebar folds away, its button too.
-  useReadingModeFollowsTheScreen(isKidsPath(panel.basePath ?? pathname))
+  const inKids = isKidsPath(panel.basePath ?? pathname)
+  useReadingModeFollowsTheScreen(inKids)
   const bookPose = useBookPose()
   // Reading mode is a screen of the stack (app/reading.tsx): folding an iPhone Duo like a book
   // opens it, unfolding it or turning to a screen too small for it closes it.
@@ -199,6 +200,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   useReadingModeRoom(bookPose)
   // A child's story, open like a book, takes the whole window: no sidebar, no frame, no button.
   const storyFillsWindow = (panel.basePath ?? pathname) === KIDS_READER_PATH
+  // The sidebar's button stands where iOS places the native back button of the children's pages.
+  const hidesSidebarButton = bookPose || storyFillsWindow || (Platform.OS === 'ios' && inKids)
   const overlayMode = !panel.sidebarDocked || bookPose || storyFillsWindow
   useLayoutEffect(() => {
     setSidebarDocked(!overlayMode)
@@ -381,7 +384,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         }
       >
         {/* Page headers leave this button's room, so it never moves their content. */}
-        {isWide && !bookPose && !storyFillsWindow && (
+        {isWide && !hidesSidebarButton && (
           <Box
             className="absolute z-20 bg-transparent"
             // On the row page headers raise beside an iPhone Duo's status bar (useTopBarArea).
@@ -422,7 +425,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         )}
         <WorkspaceHeaderInsetProvider
           value={
-            isWide && !storyFillsWindow ? sidebarButtonLeft + WORKSPACE_SIDEBAR_BUTTON_WIDTH : 0
+            isWide && !hidesSidebarButton ? sidebarButtonLeft + WORKSPACE_SIDEBAR_BUTTON_WIDTH : 0
           }
         >
           <StatusBarRoomProvider value={topBar.trailing}>

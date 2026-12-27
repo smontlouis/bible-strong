@@ -30,7 +30,23 @@ import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
 
 const MAX_WIDTH = 640
 
-/** A series: its painted land, how far it is read, and its stories along a dotted thread. */
+/** In landscape: the share of the page the painted land keeps on its left. */
+const LAND_SHARE = 0.45
+
+/** The painted land of a series, with its name on a wooden sign. */
+const Land = ({ series }: { series: KidsSeries }) => (
+  <KidsPicture
+    uri={decorPicture(series.background)}
+    contentPosition={{ top: '40%', left: '50%' }}
+    style={{ position: 'absolute', inset: 0, backgroundColor: 'transparent' }}
+  />
+)
+
+/**
+ * A series: its painted land, how far it is read, and its stories along a dotted thread. Held
+ * upright all of it scrolls; in landscape the land stays on the left, and the stories scroll
+ * beside it.
+ */
 const Series = ({ series }: { series: KidsSeries }) => {
   const { t } = useTranslation()
   const router = useRouter()
@@ -39,8 +55,13 @@ const Series = ({ series }: { series: KidsSeries }) => {
   const { isRead, readCount } = useKidsProgress()
   const duration = useDuration()
   const push = usePushRouteOnce()
-  const [page, setPage] = useState(0)
-  const width = Math.min(page - header.left - header.right, MAX_WIDTH)
+  const [page, setPage] = useState({ width: 0, height: 0 })
+  const beside = page.width > page.height
+  const landWidth = beside ? Math.round(page.width * LAND_SHARE) : page.width
+  // Beside the land, only the right of the page can be hidden.
+  const left = beside ? 0 : header.left
+  const room = (beside ? page.width - landWidth : page.width) - left - header.right
+  const width = Math.min(room, MAX_WIDTH)
   const total = series.stories.length
   const done = readCount(series)
   const next = series.stories.find(story => !isRead(story))
@@ -51,54 +72,73 @@ const Series = ({ series }: { series: KidsSeries }) => {
   return (
     <KidsBar left={{ icon: 'close', label: t('kids.close'), onPress: () => goBackOrHome(router) }}>
       <View
-        style={{ flex: 1, backgroundColor: KIDS.paper }}
-        onLayout={({ nativeEvent }) => setPage(nativeEvent.layout.width)}
+        style={{ flex: 1, flexDirection: 'row', backgroundColor: KIDS.paper }}
+        onLayout={({ nativeEvent: { layout } }) =>
+          setPage({ width: layout.width, height: layout.height })
+        }
       >
-        {page > 0 && (
+        {beside && (
+          <View
+            className="items-center justify-center overflow-hidden"
+            style={{ width: landWidth, paddingLeft: header.left, backgroundColor: series.color }}
+          >
+            <Land series={series} />
+            <WoodenSign
+              title={series.title}
+              size={29}
+              maxWidth={Math.min((landWidth - header.left) * 0.84, 340)}
+            />
+          </View>
+        )}
+        {page.width > 0 && (
           // At its top, a finger pulling down closes the page.
           <Transition.ScrollView
+            // Turned, the page starts again from its top.
+            key={beside ? 'beside' : 'under'}
             style={{ flex: 1 }}
             showsVerticalScrollIndicator={false}
             contentInsetAdjustmentBehavior="never"
-            contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}
+            contentContainerStyle={{
+              paddingTop: beside ? Math.max(header.top, 26) : 0,
+              paddingBottom: insets.bottom + 30,
+            }}
           >
-            <Box
-              className="overflow-hidden"
-              style={{ height: header.top + 268, backgroundColor: series.color }}
-            >
-              <KidsPicture
-                uri={decorPicture(series.background)}
-                contentPosition={{ top: '40%', left: '50%' }}
-                style={{ position: 'absolute', inset: 0, backgroundColor: 'transparent' }}
-              />
-              <View
-                className="flex-1 items-center justify-center"
-                style={{
-                  paddingTop: header.top + 24,
-                  paddingBottom: 52,
-                  paddingLeft: header.left,
-                  paddingRight: header.right,
-                }}
+            {!beside && (
+              <Box
+                className="overflow-hidden"
+                style={{ height: header.top + 268, backgroundColor: series.color }}
               >
-                <WoodenSign title={series.title} size={27} maxWidth={Math.min(width * 0.72, 320)} />
-              </View>
-              <View
-                style={{
-                  position: 'absolute',
-                  left: '-6%',
-                  right: '-6%',
-                  bottom: -34,
-                  height: 58,
-                  borderTopLeftRadius: page,
-                  borderTopRightRadius: page,
-                  backgroundColor: KIDS.paper,
-                }}
-              />
-            </Box>
-            <Box
-              className="items-center"
-              style={{ paddingLeft: header.left, paddingRight: header.right }}
-            >
+                <Land series={series} />
+                <View
+                  className="flex-1 items-center justify-center"
+                  style={{
+                    paddingTop: header.top + 24,
+                    paddingBottom: 52,
+                    paddingLeft: header.left,
+                    paddingRight: header.right,
+                  }}
+                >
+                  <WoodenSign
+                    title={series.title}
+                    size={27}
+                    maxWidth={Math.min(width * 0.72, 320)}
+                  />
+                </View>
+                <View
+                  style={{
+                    position: 'absolute',
+                    left: '-6%',
+                    right: '-6%',
+                    bottom: -34,
+                    height: 58,
+                    borderTopLeftRadius: page.width,
+                    borderTopRightRadius: page.width,
+                    backgroundColor: KIDS.paper,
+                  }}
+                />
+              </Box>
+            )}
+            <Box className="items-center" style={{ paddingLeft: left, paddingRight: header.right }}>
               <Box style={{ width }}>
                 <Box className="px-[20px]">
                   <Box className="flex-row flex-wrap justify-center gap-[6px]">
