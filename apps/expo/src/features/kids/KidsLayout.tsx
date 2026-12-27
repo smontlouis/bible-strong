@@ -6,7 +6,7 @@ import { BlankStack } from 'react-native-screen-transitions/expo-router'
 import { isKidsEnabled, KIDS_PATH, kidsMedia } from './kidsConfig'
 import { KidsSheetProvider } from './KidsSheet'
 import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
-import { growOptions } from './kidsTransition'
+import { growOptions, pullToClose } from './kidsTransition'
 import KidsWaiting from './KidsWaiting'
 
 const fonts = Object.fromEntries(
@@ -18,7 +18,7 @@ const KidsPages = () => {
   const { width, height } = useWindowDimensions()
   const navigation = useNavigation()
   const home = usePathname() === KIDS_PATH
-  // For iOS the whole section is one page: its own back swipe would close it all at once from a
+  // For the app the whole section is one page: its own gesture would close it all at once from a
   // series or a story, which close themselves.
   useEffect(() => {
     navigation.setOptions({ gestureEnabled: home })
@@ -36,7 +36,7 @@ const KidsPages = () => {
             options={{
               ...growOptions,
               gestureEnabled: true,
-              gestureDirection: ['vertical', { gesture: 'horizontal', area: 'edge' }],
+              gestureDirection: pullToClose,
             }}
           />
           <BlankStack.Screen
@@ -46,8 +46,7 @@ const KidsPages = () => {
               gestureEnabled: true,
               // Pulled down the story closes, as a series does. Across the page a finger turns
               // it: only the edge closes it that way, and not over the open book.
-              gestureDirection:
-                width > height ? 'vertical' : ['vertical', { gesture: 'horizontal', area: 'edge' }],
+              gestureDirection: width > height ? 'vertical' : pullToClose,
             }}
           />
         </BlankStack>

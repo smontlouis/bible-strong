@@ -738,13 +738,15 @@ const KidsPath = ({
     else if (ref) ref.current = handle
   })
 
-  // Once the page has opened, the rest of the path comes to the disk, so scrolling only reads it.
+  // Once the page has opened, the rest of the path comes to the disk with the lands of its series,
+  // so scrolling and opening one only read it.
   useEffect(() => {
     const timer = setTimeout(() => {
       void Image.prefetch(
         [
           ...Array.from({ length: SLICE_COUNT }, (_, index) => slicePicture(index)),
           ...catalog.series.map(({ stories }) => coverPicture(stories[0].id)),
+          ...new Set(catalog.series.map(({ background }) => decorPicture(background))),
         ],
         'disk'
       )
@@ -755,8 +757,10 @@ const KidsPath = ({
   return (
     <FadesIn value={ready.moved}>
       <Animated.View style={[{ flex: 1 }, ground]}>
-        <Animated.ScrollView
-          ref={scrollRef}
+        {/* At its top, a finger pulling down closes the section. */}
+        <Transition.ScrollView
+          // The library types its ref too narrowly.
+          ref={scrollRef as unknown as Ref<never>}
           onScroll={onScroll}
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
@@ -900,7 +904,7 @@ const KidsPath = ({
               ) : null
             )}
           </View>
-        </Animated.ScrollView>
+        </Transition.ScrollView>
         <KidsPathLoader waiting={waiting} />
       </Animated.View>
     </FadesIn>

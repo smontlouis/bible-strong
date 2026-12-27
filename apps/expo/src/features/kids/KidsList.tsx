@@ -2,7 +2,7 @@
 import { FlashList } from '@shopify/flash-list'
 import { useDeferredValue, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, ScrollView, TextInput } from 'react-native'
+import { Pressable, TextInput } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
 
@@ -13,6 +13,7 @@ import { matchesSearch, type KidsCatalog, type KidsSeries, type KidsStory } from
 import { KIDS_READER_PATH, KIDS_SERIES_PATH } from './kidsConfig'
 import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
 import { useKidsProgress } from './kidsProgress'
+import KidsListScroll from './KidsListScroll'
 import { AGE_COLORS, KIDS, KIDS_FONTS } from './kidsTheme'
 import { seriesBoundary } from './kidsTransition'
 import { KidsIcon, KidsText, StoryRow } from './KidsUi'
@@ -75,6 +76,7 @@ const KidsList = ({
   return (
     <FlashList
       data={rows}
+      renderScrollComponent={KidsListScroll}
       style={{ flex: 1, backgroundColor: KIDS.paper }}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
@@ -158,7 +160,8 @@ const KidsList = ({
               </Pressable>
             )}
           </Box>
-          <ScrollView
+          {/* At its start, a finger across closes the section, as elsewhere. */}
+          <Transition.ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
@@ -189,7 +192,7 @@ const KidsList = ({
                 </Pressable>
               )
             })}
-          </ScrollView>
+          </Transition.ScrollView>
           <KidsText color={KIDS.soft} className="px-[20px] pt-[16px]">
             {stories.length ? t('kids.stories', { count: stories.length }) : t('kids.nothingFound')}
           </KidsText>

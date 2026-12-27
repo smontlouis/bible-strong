@@ -1,4 +1,7 @@
-import type { ScreenStyleInterpolator } from 'react-native-screen-transitions'
+import type {
+  ScreenStyleInterpolator,
+  ScreenTransitionConfig,
+} from 'react-native-screen-transitions'
 import { growFrom, growSpec } from '~navigation/growTransition'
 import type { KidsSeries, KidsStory } from './kidsCatalog'
 import { KIDS } from './kidsTheme'
@@ -30,11 +33,23 @@ const growFromHome: ScreenStyleInterpolator = props => {
   return growFrom(props, 'kids', BACKDROP)
 }
 
-/** For the root stack, native: the path itself. Its swipe is off below the path (KidsLayout). */
+/**
+ * How a finger closes a series or a story held upright: pulled down, or from the edge.
+ * What scrolls lets it go at its top (`Transition.ScrollView`).
+ */
+export const pullToClose: NonNullable<ScreenTransitionConfig['gestureDirection']> = [
+  'vertical',
+  { gesture: 'horizontal', area: 'edge' },
+]
+
+/**
+ * For the root stack, native: the path itself. Its gesture is off below the path (KidsLayout). The
+ * path opens where the reader is, far from its top: a finger across it closes it from any place.
+ */
 export const kidsOptions = {
   enableTransitions: true,
   screenStyleInterpolator: growFromHome,
   transitionSpec: growSpec,
   gestureEnabled: true,
-  gestureDirection: [{ gesture: 'horizontal', area: 'edge' }],
+  gestureDirection: ['vertical', 'horizontal'],
 } as const

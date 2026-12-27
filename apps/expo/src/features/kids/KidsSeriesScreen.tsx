@@ -1,8 +1,9 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { useWindowDimensions, View } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
 
@@ -26,6 +27,7 @@ import {
 } from './KidsUi'
 import KidsWaiting from './KidsWaiting'
 import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
+import { useArrived } from './useArrived'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
 
 /** The stories' column: past that the card of the next one would grow too large. */
@@ -43,20 +45,74 @@ const Land = ({ series }: { series: KidsSeries }) => (
   />
 )
 
+/** How many stories come at once: about a screen of them. */
+const BATCH = 6
+
+/** The stories of a series along their dotted thread: the first ones, then the others in turn. */
+const Stories = ({ series }: { series: KidsSeries }) => {
+  const push = usePushRouteOnce()
+  const { isRead } = useKidsProgress()
+  const [count, setCount] = useState(BATCH)
+  const next = series.stories.find(story => !isRead(story))
+  const open = (story: KidsStory) => push({ pathname: KIDS_READER_PATH, params: { id: story.id } })
+  // The words of the series are there before a story opens.
+  useKidsStoryText(series.stories[0])
+  useEffect(() => {
+    if (count >= series.stories.length) return
+    const frame = requestAnimationFrame(() => setCount(count + BATCH))
+    return () => cancelAnimationFrame(frame)
+  }, [count, series])
+  const shown = useSharedValue(0)
+  useEffect(() => {
+    shown.set(withTiming(1, { duration: 220 }))
+  }, [shown])
+  const fade = useAnimatedStyle(() => ({ opacity: shown.get() }))
+  return (
+    <Animated.View style={[{ paddingTop: 10 }, fade]}>
+      {/* The thread that ties the stories together, behind their pictures. */}
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: 79,
+          top: 60,
+          bottom: 70,
+          width: 0,
+          borderLeftWidth: 6,
+          borderColor: '#e2c48c',
+          borderStyle: 'dotted',
+        }}
+      />
+      {series.stories.slice(0, count).map(story => (
+        <Fragment key={story.id}>
+          {story === next ? (
+            <NextStoryCard story={story} onPress={() => open(story)} />
+          ) : (
+            <StoryRow story={story} read={isRead(story)} onPress={() => open(story)} />
+          )}
+        </Fragment>
+      ))}
+    </Animated.View>
+  )
+}
+
 /**
  * A series: its painted land, how far it is read, and its stories along a dotted thread. Held
  * upright all of it scrolls; in landscape the land stays on the left, and the stories scroll
- * beside it.
+ * beside it. The land comes first, and the stories once the page has opened.
  */
 const Series = ({ series }: { series: KidsSeries }) => {
   const { t } = useTranslation()
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const header = usePageBarRoom()
-  const { isRead, readCount } = useKidsProgress()
+  const { readCount } = useKidsProgress()
+  const arrived = useArrived()
   const duration = useDuration()
-  const push = usePushRouteOnce()
-  const [page, setPage] = useState({ width: 0, height: 0 })
+  // The window until it is measured, so the land is there from the first picture.
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions()
+  const [measured, setPage] = useState<{ width: number; height: number }>()
+  const page = measured ?? { width: windowWidth, height: windowHeight }
   const beside = page.width > page.height
   const landWidth = beside ? Math.round(page.width * LAND_SHARE) : page.width
   // Beside the land, only the right of the page can be hidden.
@@ -65,11 +121,6 @@ const Series = ({ series }: { series: KidsSeries }) => {
   const width = Math.min(room, MAX_WIDTH)
   const total = series.stories.length
   const done = readCount(series)
-  const next = series.stories.find(story => !isRead(story))
-  // The words of the series are there before a story opens.
-  useKidsStoryText(series.stories[0])
-  const openStory = (story: KidsStory) =>
-    push({ pathname: KIDS_READER_PATH, params: { id: story.id } })
   return (
     <KidsBar left={{ icon: 'close', label: t('kids.close'), onPress: () => goBackOrHome(router) }}>
       <View
@@ -91,107 +142,73 @@ const Series = ({ series }: { series: KidsSeries }) => {
             />
           </View>
         )}
-        {page.width > 0 && (
-          // At its top, a finger pulling down closes the page.
-          <Transition.ScrollView
-            // Turned, the page starts again from its top.
-            key={beside ? 'beside' : 'under'}
-            style={{ flex: 1 }}
-            showsVerticalScrollIndicator={false}
-            contentInsetAdjustmentBehavior="never"
-            contentContainerStyle={{
-              paddingTop: beside ? Math.max(header.top, 26) : 0,
-              paddingBottom: insets.bottom + 30,
-            }}
-          >
-            {!beside && (
-              <Box
-                className="overflow-hidden"
-                style={{ height: header.top + 268, backgroundColor: series.color }}
+        {/* At its top, a finger pulling down closes the page. */}
+        <Transition.ScrollView
+          // Turned, the page starts again from its top.
+          key={beside ? 'beside' : 'under'}
+          style={{ flex: 1 }}
+          showsVerticalScrollIndicator={false}
+          contentInsetAdjustmentBehavior="never"
+          contentContainerStyle={{
+            paddingTop: beside ? Math.max(header.top, 26) : 0,
+            paddingBottom: insets.bottom + 30,
+          }}
+        >
+          {!beside && (
+            <Box
+              className="overflow-hidden"
+              style={{ height: header.top + 268, backgroundColor: series.color }}
+            >
+              <Land series={series} />
+              <View
+                className="flex-1 items-center justify-center"
+                style={{
+                  paddingTop: header.top + 24,
+                  paddingBottom: 52,
+                  paddingLeft: header.left,
+                  paddingRight: header.right,
+                }}
               >
-                <Land series={series} />
-                <View
-                  className="flex-1 items-center justify-center"
-                  style={{
-                    paddingTop: header.top + 24,
-                    paddingBottom: 52,
-                    paddingLeft: header.left,
-                    paddingRight: header.right,
-                  }}
-                >
-                  <WoodenSign
-                    title={series.title}
-                    size={27}
-                    maxWidth={Math.min(width * 0.72, 320)}
-                  />
-                </View>
-                <View
-                  style={{
-                    position: 'absolute',
-                    left: '-6%',
-                    right: '-6%',
-                    bottom: -34,
-                    height: 58,
-                    borderTopLeftRadius: page.width,
-                    borderTopRightRadius: page.width,
-                    backgroundColor: KIDS.paper,
-                  }}
-                />
-              </Box>
-            )}
-            <Box className="items-center" style={{ paddingLeft: left, paddingRight: header.right }}>
-              <Box style={{ width }}>
-                <Box className="px-[20px]">
-                  <Box className="flex-row flex-wrap justify-center gap-[6px]">
-                    <Chip icon="book">{t('kids.stories', { count: total })}</Chip>
-                    <Chip icon="time">{duration(series.minutes)}</Chip>
-                  </Box>
-                  <Box className="flex-row items-center gap-[12px] mt-[18px] mb-[6px]">
-                    <Box
-                      className="flex-1 h-[16px] rounded-[8px] overflow-hidden"
-                      style={{ backgroundColor: '#f0dfbf' }}
-                    >
-                      <Box
-                        className="h-full rounded-[8px]"
-                        style={{ width: `${(done / total) * 100}%`, backgroundColor: KIDS.gold }}
-                      />
-                    </Box>
-                    <KidsText face="title">{t('kids.readOf', { count: done, total })}</KidsText>
-                  </Box>
-                </Box>
-                <Box className="pt-[10px]">
-                  {/* The thread that ties the stories together, behind their pictures. */}
-                  <View
-                    pointerEvents="none"
-                    style={{
-                      position: 'absolute',
-                      left: 79,
-                      top: 60,
-                      bottom: 70,
-                      width: 0,
-                      borderLeftWidth: 6,
-                      borderColor: '#e2c48c',
-                      borderStyle: 'dotted',
-                    }}
-                  />
-                  {series.stories.map(story => (
-                    <Fragment key={story.id}>
-                      {story === next ? (
-                        <NextStoryCard story={story} onPress={() => openStory(story)} />
-                      ) : (
-                        <StoryRow
-                          story={story}
-                          read={isRead(story)}
-                          onPress={() => openStory(story)}
-                        />
-                      )}
-                    </Fragment>
-                  ))}
-                </Box>
-              </Box>
+                <WoodenSign title={series.title} size={27} maxWidth={Math.min(width * 0.72, 320)} />
+              </View>
+              <View
+                style={{
+                  position: 'absolute',
+                  left: '-6%',
+                  right: '-6%',
+                  bottom: -34,
+                  height: 58,
+                  borderTopLeftRadius: page.width,
+                  borderTopRightRadius: page.width,
+                  backgroundColor: KIDS.paper,
+                }}
+              />
             </Box>
-          </Transition.ScrollView>
-        )}
+          )}
+          <Box className="items-center" style={{ paddingLeft: left, paddingRight: header.right }}>
+            <Box style={{ width }}>
+              <Box className="px-[20px]">
+                <Box className="flex-row flex-wrap justify-center gap-[6px]">
+                  <Chip icon="book">{t('kids.stories', { count: total })}</Chip>
+                  <Chip icon="time">{duration(series.minutes)}</Chip>
+                </Box>
+                <Box className="flex-row items-center gap-[12px] mt-[18px] mb-[6px]">
+                  <Box
+                    className="flex-1 h-[16px] rounded-[8px] overflow-hidden"
+                    style={{ backgroundColor: '#f0dfbf' }}
+                  >
+                    <Box
+                      className="h-full rounded-[8px]"
+                      style={{ width: `${(done / total) * 100}%`, backgroundColor: KIDS.gold }}
+                    />
+                  </Box>
+                  <KidsText face="title">{t('kids.readOf', { count: done, total })}</KidsText>
+                </Box>
+              </Box>
+              {arrived && <Stories series={series} />}
+            </Box>
+          </Box>
+        </Transition.ScrollView>
       </View>
     </KidsBar>
   )
