@@ -686,15 +686,19 @@ const KidsPath = ({
 
   // The loader turns when the screen shows a place that is not mounted yet. It is decided away
   // from React, which is the one being waited for.
-  const mounted = useSharedValue(around)
-  const { from, to } = around
+  const mounted = useSharedValue([around, ahead])
+  const { from: aroundFrom, to: aroundTo } = around
+  const { from: aheadFrom, to: aheadTo } = ahead
   useEffect(() => {
-    mounted.set({ from, to })
-  }, [mounted, from, to])
+    mounted.set([
+      { from: aroundFrom, to: aroundTo },
+      { from: aheadFrom, to: aheadTo },
+    ])
+  }, [mounted, aroundFrom, aroundTo, aheadFrom, aheadTo])
   const waiting = useDerivedValue(() => {
     if (flying.get() !== NOT_FLYING) return preparing.get()
     const top = Math.min(furthest, Math.max(0, scrollY.get()))
-    return top < mounted.get().from || top + viewport > mounted.get().to
+    return !mounted.get().some(({ from, to }) => top >= from && top + viewport <= to)
   })
 
   // The ground's own colour shows while a slice is on its way.
