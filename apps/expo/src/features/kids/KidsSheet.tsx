@@ -1,4 +1,5 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
+import { useNavigation } from 'expo-router'
 import { createContext, use, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
@@ -11,6 +12,8 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
+
+import { subscribeToHardwareBackPress } from '~helpers/hardwareBackPress'
 
 import type { KidsPerson } from './kidsCatalog'
 import { KIDS } from './kidsTheme'
@@ -158,6 +161,17 @@ export const KidsSheetProvider = ({
   const [box, setBox] = useState({ width: 0, height: 0 })
   const covered = !!content
   useEffect(() => onCover(covered), [onCover, covered])
+  // Android's back closes the sheet before the page under it, unless a page of the app stands over
+  // both (« En savoir plus »).
+  const section = useNavigation()
+  useEffect(() => {
+    if (!covered) return
+    return subscribeToHardwareBackPress(() => {
+      if (!section.isFocused()) return false
+      bound?.close()
+      return true
+    })
+  }, [covered, bound, section])
   const api: KidsSheetApi = {
     open: next => {
       setBound(null)

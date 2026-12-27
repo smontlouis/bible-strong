@@ -1,3 +1,4 @@
+// surface-allow: the corners of a page while it grows, not of a surface
 import Transition, { type ScreenInterpolationProps } from 'react-native-screen-transitions'
 
 /**
