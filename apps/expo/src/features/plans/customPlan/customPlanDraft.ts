@@ -17,7 +17,16 @@ import {
   minutesOf,
   type ReadingSpeed,
 } from './customPlan'
+import {
+  composedBooks,
+  composedRecipe,
+  compositionInBooks,
+  EMPTY_COMPOSITION,
+  recipeComposition,
+  type Composition,
+} from './composition'
 import { heaviestDay, minDaysUnder, type GeneratedPlan } from './generator'
+import { decodePassages } from './passages'
 
 export type BookPreset = 'all' | 'new' | 'old' | 'gospels' | 'deutero'
 
@@ -27,6 +36,9 @@ export interface CustomPlanDraft {
   books: number[]
   /** The reader picks the books one by one (« Choisir mes livres »), not a ready-made set. */
   ownBooks: boolean
+  /** « Composer passage par passage »: the plan reads this list, instead of `books` in `order`. */
+  composing: boolean
+  composition: Composition
   order: CustomPlanRecipe['order']
   split: CustomPlanRecipe['split']
   days: number
@@ -122,6 +134,22 @@ export const booksInVersion = (
   return kept.length ? kept : presetBooks('all', after)
 }
 
+/** The draft once the reader picks another Bible: what it lacks goes. */
+export const draftInVersion = (
+  draft: CustomPlanDraft,
+  version: string,
+  before: readonly number[],
+  after: readonly number[]
+): CustomPlanDraft => ({
+  ...draft,
+  version,
+  books: booksInVersion(draft.books, before, after, draft.ownBooks),
+  composition: compositionInBooks(draft.composition, choosableBooks(after)),
+  // The daily psalm and proverb are read in the plan's Bible: gone if it lacks them.
+  dailyPsalm: draft.dailyPsalm && after.includes(19),
+  dailyProverb: draft.dailyProverb && after.includes(20),
+})
+
 export const defaultDraft = (
   version: string,
   canon: readonly number[],
@@ -130,6 +158,8 @@ export const defaultDraft = (
   version,
   books: presetBooks('all', canon),
   ownBooks: false,
+  composing: false,
+  composition: EMPTY_COMPOSITION,
   order: 'canonical',
   split: 'length',
   days: 365,
@@ -155,6 +185,10 @@ export const extrasFor = (canon: readonly number[]): PlanExtra[] => {
   return extras
 }
 
+/** Whether the draft holds something to read. */
+export const hasReading = (draft: CustomPlanDraft) =>
+  draft.composing ? draft.composition.lines.length > 0 : draft.books.length > 0
+
 export const draftRecipe = (
   draft: CustomPlanDraft,
   lang: CustomPlanRecipe['lang'],
@@ -163,10 +197,14 @@ export const draftRecipe = (
   generator: CUSTOM_PLAN_GENERATOR,
   title,
   lang,
-  books: draft.books,
-  order: draft.order,
-  split: draft.split,
-  days: draft.days,
+  ...(draft.composing
+    ? {
+        books: composedBooks(draft.composition.lines),
+        order: 'canonical',
+        split: 'length',
+        ...composedRecipe(getGeneratorData().words, draft.composition, draft.days),
+      }
+    : { books: draft.books, order: draft.order, split: draft.split, days: draft.days }),
   version: draft.version,
   ...(draft.dailyPsalm ? { dailyPsalm: true } : {}),
   ...(draft.dailyProverb ? { dailyProverb: true } : {}),
@@ -186,6 +224,14 @@ export const recipeDraft = (
   books: recipe.books,
   // A recipe keeps the books, not how they were picked.
   ownBooks: false,
+  composing: recipe.passages !== undefined,
+  composition:
+    recipe.passages === undefined
+      ? EMPTY_COMPOSITION
+      : recipeComposition(
+          decodePassages(getGeneratorData().words, recipe.passages),
+          Boolean(recipe.ownDays)
+        ),
   order: recipe.order,
   split: recipe.split,
   days: recipe.days,
@@ -212,7 +258,7 @@ export const estimateDraft = (
   draft: CustomPlanDraft,
   lang: CustomPlanRecipe['lang']
 ): DraftEstimate | undefined => {
-  if (!draft.books.length || !draft.weekdays.length) return undefined
+  if (!hasReading(draft) || !draft.weekdays.length) return undefined
   const plan = generateCustomPlan(draftRecipe(draft, lang, ''))
   if (!plan.days.length) return undefined
   const minutes = plan.days.map(day => minutesOf(day.words, draft.speed, lang))
@@ -233,9 +279,18 @@ export const estimateDraft = (
   }
 }
 
+/** The draft over another number of days: days the reader cut give way to that number. */
+export const draftOverDays = (
+  draft: CustomPlanDraft,
+  days: number
+): Pick<CustomPlanDraft, 'days' | 'composition'> => ({
+  days,
+  composition: draft.composing ? { ...draft.composition, spread: 'days' } : draft.composition,
+})
+
 /** The fewest reading days under three hours a day, for « Passer à N jours ». */
 export const shortestPossibleDays = (draft: CustomPlanDraft, lang: CustomPlanRecipe['lang']) => {
-  const recipe = draftRecipe(draft, lang, '')
+  const recipe = draftRecipe({ ...draft, ...draftOverDays(draft, draft.days) }, lang, '')
   const limit = maxDayWords(draft.speed, lang)
   const days = minDaysUnder(recipe, getGeneratorData(), limit)
   return days !== undefined && heaviestDay(generateCustomPlan({ ...recipe, days })) <= limit
@@ -260,6 +315,14 @@ export const booksLabel = (
   return t('customPlan.booksCount', { count: books.length })
 }
 
+/** What a composed plan reads: its books when they are few, else « Mes passages ». */
+export const compositionLabel = ({ lines }: Composition, t: TFunction): string => {
+  const books = composedBooks(lines)
+  return books.length > 0 && books.length <= 3
+    ? books.map(book => bookName(book, t)).join(', ')
+    : t('customPlan.compose.title')
+}
+
 export const MAX_PLAN_NAME = 60
 
 /** The plan's title: the reader's name for it, or else the title made from the choices. */
@@ -272,7 +335,9 @@ export const draftTitle = (
   days: number,
   t: TFunction
 ) =>
-  t(draft.order === 'chronological' ? 'customPlan.titleChronological' : 'customPlan.title', {
-    books: booksLabel(draft.books, canon, t),
-    count: days,
-  })
+  draft.composing
+    ? t('customPlan.title', { books: compositionLabel(draft.composition, t), count: days })
+    : t(draft.order === 'chronological' ? 'customPlan.titleChronological' : 'customPlan.title', {
+        books: booksLabel(draft.books, canon, t),
+        count: days,
+      })

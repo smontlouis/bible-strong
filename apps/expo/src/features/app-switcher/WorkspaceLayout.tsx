@@ -18,14 +18,13 @@ import {
   workspaceSidebarHiddenAtom,
 } from '~navigation/useWorkspaceRoutePanel'
 import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
-import { useTheme } from '~themes/ThemeProvider'
 import { FeatherIcon } from '~common/ui/Icon'
 import { PAGE_BAR_BUTTON } from '~common/PageBar/usePageBarRoom'
 import { isKidsPath, KIDS_READER_PATH } from '~features/kids/kidsConfig'
 import { cardShadow, KIDS } from '~features/kids/kidsTheme'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
-import { WorkspaceReader, WorkspaceReaderHost } from './WorkspaceReader'
+import { ReaderRelayoutProvider, WorkspaceReader } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
 import NewsMessagePeek from '~features/news/NewsMessagePeek'
@@ -94,10 +93,7 @@ function FloatingMiniPlayer({ bottom, centered }: { bottom: number; centered: bo
 // global.web.css animates the sidebar on the web; native runs the same motion through Reanimated.
 /** How long the reader's web page takes to lay itself out again at a new width. */
 const READER_RELAYOUT_MS = 50
-/** Its fade back in, once laid out. */
-const READER_FADE_IN_MS = 200
 const SidebarMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
-const ReaderMotionBox = Platform.OS === 'web' ? Box : AnimatedBox
 
 /** Reading mode's bar floats at the window's top on the web (ReadingModeToolbar.web), under the
  * status bar on Android (ReadingModeToolbar.android): its gap and its room. */
@@ -143,7 +139,6 @@ const useReadingModeRoom = (bookPose: boolean) => {
 }
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
-  const theme = useTheme()
   const { t } = useTranslation()
   const router = useRouter()
   const pathname = usePathname()
@@ -229,22 +224,14 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (leavingBookPose) setSettledReaderFrame({ key: readerFrameKey, bookPose })
   }, [leavingBookPose, readerFrameKey, bookPose])
-  // It leaves at once and comes back in a fade, over a ground of the page's own colour.
-  const [readerFadingIn, setReaderFadingIn] = useState(false)
   useEffect(() => {
     if (!readerRelayingOut) return
-    const timer = setTimeout(() => {
-      setSettledReaderFrame({ key: readerFrameKey, bookPose })
-      setReaderFadingIn(true)
-    }, READER_RELAYOUT_MS)
+    const timer = setTimeout(
+      () => setSettledReaderFrame({ key: readerFrameKey, bookPose }),
+      READER_RELAYOUT_MS
+    )
     return () => clearTimeout(timer)
   }, [readerRelayingOut, readerFrameKey, bookPose])
-  useEffect(() => {
-    if (!readerFadingIn) return
-    const timer = setTimeout(() => setReaderFadingIn(false), READER_FADE_IN_MS)
-    return () => clearTimeout(timer)
-  }, [readerFadingIn])
-  const readerGround = readerRelayingOut || readerFadingIn
   // Without the sidebar beside it, the page reaches the window buttons of the desktop app on
   // macOS: the sidebar button, and the page headers with it, move past them.
   const windowControlsInset = useWindowControlsInset()
@@ -275,9 +262,6 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // A meditation fills the page and has its own music button: no small player over it, and its
   // music does not show in the sidebar either.
   const showsStory = basePath === DAILY_STORY_PATH || storyFillsWindow
-  // Only iOS presents these routes as sheets above the reader. Android pushes them as pages inside
-  // the stack (createFormSheetOptions), so lifting the reader would hide them (#531).
-  const sheetOverReader = Platform.OS === 'ios' && basePath === '/' && !isWorkspace
   const visitPage = (page: 'home' | 'settings') => {
     setOverlayOpen(false)
     if (pathname !== workspacePagePath[page])
@@ -344,7 +328,11 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
               hideMusic={showsStory}
               onSelectContent={() => {
                 setOverlayOpen(false)
-                if (!isWorkspace) router.push('/')
+                if (isWorkspace) return
+                // Native goes back to the tabs' route, which holds the reader: pushed again, the
+                // stack would hold two of them. The web adds the visit to the browser's history.
+                if (Platform.OS === 'web') router.push('/')
+                else router.dismissTo('/')
               }}
               onNavigate={() => setOverlayOpen(false)}
             />
@@ -449,51 +437,25 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
             on Android), its page must stay under every page: inside the moved reader it would
             cover the compact tab grid. A Bible tab still pulls it into its own host. */}
               {Platform.OS !== 'web' && <SharedBibleDOM />}
-              {isWide && Platform.OS !== 'web' && readerGround && showsReader && (
+              {/* Native shows the reader in the tabs' own route (WideTabScreen), under the pages
+            and sheets of the stack. The web keeps it beside the stack, for its side panel. */}
+              {isWide && Platform.OS === 'web' && (
                 <Box
-                  className="absolute inset-0"
-                  style={{
-                    backgroundColor: theme.colors.reverse,
-                    right: panel.open ? panel.reservedWidth : 0,
-                  }}
-                />
-              )}
-              {isWide && (
-                <ReaderMotionBox
                   testID="workspace-reader-motion"
-                  dataSet={Platform.OS === 'web' ? { assistantSurface: 'reader' } : undefined}
+                  dataSet={{ assistantSurface: 'reader' }}
                   className="absolute inset-0"
                   style={{
-                    // Native keeps the reader's host mounted while hidden, so the reader is not
-                    // moved back out of it (WorkspaceReader).
-                    ...(Platform.OS === 'web'
-                      ? { display: showsReader ? 'flex' : 'none' }
-                      : {
-                          opacity: showsReader && !readerRelayingOut ? 1 : 0,
-                          pointerEvents: showsReader ? 'auto' : 'none',
-                          transitionProperty: 'opacity',
-                          transitionDuration: readerFadingIn ? READER_FADE_IN_MS : 0,
-                        }),
+                    display: showsReader ? 'flex' : 'none',
                     right: panel.open && !webReadingMode ? panel.reservedWidth : 0,
-                    // The stack stays mounted to present the sheet, but its empty index screen
-                    // must not cover the tab; UIKit presents the sheet above both.
-                    zIndex: sheetOverReader || webReadingMode ? 1 : undefined,
+                    zIndex: webReadingMode ? 1 : undefined,
                   }}
                 >
-                  {Platform.OS === 'web' ? (
-                    <TabContextProvider>
-                      <CachedTabScreens />
-                      <SharedBibleDOM />
-                    </TabContextProvider>
-                  ) : (
-                    <WorkspaceReaderHost layout="wide" />
-                  )}
-                </ReaderMotionBox>
+                  <TabContextProvider>
+                    <CachedTabScreens />
+                    <SharedBibleDOM />
+                  </TabContextProvider>
+                </Box>
               )}
-              {/* Mounted once for both layouts: crossing the wide layout's width moves the reader
-            into the other layout's host instead of rebuilding it. Its own view sends the touches
-            over the host to the reader: it stays under the pages and the compact switcher, so
-            their bars and drawers get their touches first. */}
               {/* The web has no route for reading mode: its buttons float over the reader here. */}
               {/* A panel open over the pages keeps its side: the buttons stay left of it. */}
               {Platform.OS === 'web' && bookPose && (
@@ -505,6 +467,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                   <ReadingModeToolbar />
                 </Box>
               )}
+              {/* Mounted once for both layouts: crossing the wide layout's width moves the reader
+            into the other layout's host instead of rebuilding it. Its own view sends the touches
+            over the host to the reader: it stays under the stack, so the pages get theirs first. */}
               {Platform.OS !== 'web' && (
                 <WorkspaceReader
                   layout={readingRouteOpen ? 'reading' : isWide ? 'wide' : 'compact'}
@@ -519,7 +484,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                 }
                 className="flex-1 overflow-hidden"
                 style={{
-                  display: isWide && isWorkspace ? 'none' : 'flex',
+                  // The web's tabs route is empty: the reader beside the stack shows through.
+                  display: Platform.OS === 'web' && isWide && isWorkspace ? 'none' : 'flex',
                   ...(panel.showsStudy
                     ? {
                         position: 'absolute',
@@ -534,7 +500,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                     : undefined),
                 }}
               >
-                {children}
+                <ReaderRelayoutProvider value={readerRelayingOut}>
+                  {children}
+                </ReaderRelayoutProvider>
               </Box>
             </Box>
           </StatusBarRoomProvider>

@@ -28,13 +28,13 @@ export const formatMinutes = (minutes: number) => {
   return `${Math.floor(rounded / 60)} h ${String(rounded % 60).padStart(2, '0')}`
 }
 
-const sliceTitle = (passages: readonly Passage[], t: (key: string) => string) =>
+export const sliceTitle = (passages: readonly Passage[], t: (key: string) => string) =>
   passagesToSlices(passages)
     .map(slice => getEntitySliceTitle(slice, t as never))
     .join(' ; ')
 
 /** Whole chapters that follow each other make one row, as in the day's title. */
-const passageRows = (passages: readonly Passage[]) =>
+export const passageRows = (passages: readonly Passage[]) =>
   passages.reduce<Passage[][]>((rows, passage) => {
     const last = rows[rows.length - 1]
     if (last && passagesToSlices([...last, passage]).length === 1) last.push(passage)
