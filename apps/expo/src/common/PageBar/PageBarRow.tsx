@@ -23,6 +23,8 @@ export type PageBarProps<Icon extends PageBarIcon = PageBarIcon> = {
   /** The page's own piece between the buttons. */
   center?: ReactNode
   tone: PageBarTone
+  /** The page belongs to a section with its own stack, which opens too (iOS). */
+  nested?: boolean
   /** A button where the system draws none: on Android and the web. */
   renderButton: (button: PageBarButton<Icon>) => ReactNode
   /** The page, which runs under the bar. */
@@ -46,7 +48,7 @@ const PageBarRow = <Icon extends PageBarIcon>({
   renderButton,
   buttonSize = PAGE_BAR_BUTTON,
   fades = true,
-}: Omit<PageBarProps<Icon>, 'children' | 'tone'> & {
+}: Omit<PageBarProps<Icon>, 'children' | 'tone' | 'nested'> & {
   buttonSize?: number
   /** Otherwise the row waits above the screen: glass drawn under a faded view can stay blank. */
   fades?: boolean
