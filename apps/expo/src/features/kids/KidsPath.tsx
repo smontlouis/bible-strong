@@ -885,33 +885,48 @@ const KidsPath = ({
                 .filter(slice => near(slice.y, slice.y + slice.height, SLICE_MARGIN - MARGIN))
                 .map(slice =>
                   side ? (
-                    <KidsMelt
-                      key={slice.index}
-                      size={MELT}
-                      width={width}
-                      height={slice.height + 1}
-                      style={{ position: 'absolute', left: 0, top: slice.y }}
-                    >
-                      <Slice {...slice} y={0} />
-                    </KidsMelt>
+                    <View key={slice.index} style={{ position: 'absolute', left: 0, top: slice.y }}>
+                      <KidsMelt
+                        melt={MELT}
+                        painting={width}
+                        width={width}
+                        height={slice.height + 1}
+                      >
+                        <Slice {...slice} y={0} />
+                      </KidsMelt>
+                    </View>
                   ) : (
                     <Slice key={slice.index} {...slice} />
                   )
                 )}
-              {catalog.scenery.loops.map(([name, mirrored, x, y, w, h], index) =>
-                near(y * scale, (y + h) * scale) ? (
-                  <FadeIn key={`${name}-${index}`} style={{ left: x * scale, top: y * scale }}>
-                    <AtlasLoop
-                      name={name}
-                      atlas={catalog.scenery.atlas[name]}
-                      width={w * scale}
-                      height={h * scale}
-                      clock={clock}
-                      mirrored={!!mirrored}
-                    />
+              {catalog.scenery.loops.map(([name, mirrored, x, y, w, h], index) => {
+                if (!near(y * scale, (y + h) * scale)) return null
+                const place = { left: x * scale, width: w * scale, height: h * scale }
+                const loop = (
+                  <AtlasLoop
+                    name={name}
+                    atlas={catalog.scenery.atlas[name]}
+                    width={place.width}
+                    height={place.height}
+                    clock={clock}
+                    mirrored={!!mirrored}
+                  />
+                )
+                // What moves in the painting melts with it.
+                const melts =
+                  side > 0 && (place.left < MELT || place.left + place.width > width - MELT)
+                return (
+                  <FadeIn key={`${name}-${index}`} style={{ left: place.left, top: y * scale }}>
+                    {melts ? (
+                      <KidsMelt melt={MELT} painting={width} {...place}>
+                        {loop}
+                      </KidsMelt>
+                    ) : (
+                      loop
+                    )}
                   </FadeIn>
-                ) : null
-              )}
+                )
+              })}
               {layout.segments.map((segment, index) =>
                 near(segment.from.y, segment.to.y) ? (
                   <Stretch

@@ -1,10 +1,10 @@
 import type { KidsMeltProps } from './KidsMelt'
 
-/** A picture whose left and right edges melt into what lies behind it. */
-const KidsMelt = ({ size, width, height, style, children }: KidsMeltProps) => {
-  const maskImage = `linear-gradient(to right, transparent, #000 ${size}px, #000 calc(100% - ${size}px), transparent)`
+/** A piece of the painting that melts, near the left and right edges, into what lies behind it. */
+const KidsMelt = ({ melt, painting, left = 0, width, height, children }: KidsMeltProps) => {
+  const mask = `linear-gradient(to right, transparent, #000 ${melt}px, #000 calc(100% - ${melt}px), transparent) ${-left}px 0 / ${painting}px 100% no-repeat`
   return (
-    <div style={{ ...style, width, height, maskImage, WebkitMaskImage: maskImage }}>{children}</div>
+    <div style={{ position: 'relative', width, height, mask, WebkitMask: mask }}>{children}</div>
   )
 }
 
