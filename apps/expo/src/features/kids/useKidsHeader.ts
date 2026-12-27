@@ -8,6 +8,8 @@ import { HEADER_HEIGHT } from '~features/app-switcher/utils/constants'
 import { useTopBarArea } from '~helpers/useTopBarArea'
 
 const SIDE = 14
+/** Where iOS keeps its own buttons, which the raised row stands in for. */
+const RAISED_SIDE = 20
 
 /** Its buttons are about as tall as the Bible header's, so the row keeps air above and below. */
 export const HEADER_BUTTON = 34
@@ -82,6 +84,7 @@ export const useBareInsets = () => {
  */
 export function useKidsHeader() {
   const { top, left, right, rowLeft, rowRight } = useRoom()
+  const raised = rowRight > 0
   return {
     top,
     /** Where the content of the page may start. */
@@ -90,7 +93,7 @@ export function useKidsHeader() {
     left,
     right,
     /** On an iPhone Duo open and upright: the row stands beside the status bar, not under it. */
-    raised: rowRight > 0,
+    raised,
     style: {
       position: 'absolute',
       left: 0,
@@ -99,7 +102,7 @@ export function useKidsHeader() {
       height: HEADER_HEIGHT,
       flexDirection: 'row',
       alignItems: 'center',
-      paddingLeft: Math.max(SIDE, rowLeft, left),
+      paddingLeft: Math.max(raised ? RAISED_SIDE : SIDE, rowLeft, left),
       paddingRight: Math.max(SIDE, rowRight, right),
     } as const,
   }

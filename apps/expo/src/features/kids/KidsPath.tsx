@@ -34,7 +34,7 @@ import {
   type PathSegment,
   type PathStop,
   type PathThing,
-} from './kidsPath'
+} from './kidsPathLayout'
 import KidsLogo from './KidsLogo'
 import { KIDS } from './kidsTheme'
 import { seriesBoundary } from './kidsTransition'

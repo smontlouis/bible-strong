@@ -16,7 +16,7 @@ import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 
 import AtlasLoop from './AtlasLoop'
 import type { Atlas } from './kidsCatalog'
-import { SLICE_COUNT } from './kidsPath'
+import { SLICE_COUNT } from './kidsPathLayout'
 import { isKidsEnabled, KIDS_PATH, kidsMedia, slicePicture } from './kidsConfig'
 import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
 import { KIDS_BOUNDARY } from './kidsTransition'

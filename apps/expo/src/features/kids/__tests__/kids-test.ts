@@ -1,6 +1,6 @@
 import { buildCatalog, matchesSearch, splitNames, splitPage, type RawCatalog } from '../kidsCatalog'
 import { coverPicture, pagePicture } from '../kidsConfig'
-import { layoutPath, SLICE_COUNT, walkTable } from '../kidsPath'
+import { layoutPath, SLICE_COUNT, walkTable } from '../kidsPathLayout'
 import { previewOf, setPreviews } from '../kidsPreviews'
 
 const story = (e: number, title: string, people: number[]) => ({
