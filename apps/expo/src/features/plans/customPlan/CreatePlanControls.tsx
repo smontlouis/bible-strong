@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import { ScrollView } from 'react-native'
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated'
 import Link from '~common/Link'
 import Box from '~common/ui/Box'
 import { twMerge } from '~common/ui/classNames'
 import { FeatherIcon } from '~common/ui/Icon'
+import IconTile from '~common/ui/IconTile'
 import Text from '~common/ui/Text'
 
 // The onboarding's entrance: a short rise and fade, eased out.
@@ -181,6 +183,70 @@ export const StepAction = ({
     <Text className="text-white font-bold text-[16px]">{label}</Text>
     <FeatherIcon name="arrow-right" size={21} color="white" />
   </Link>
+)
+
+/**
+ * A way in that is not a ready-made set: an icon, its name, an example under it. Dashed until the
+ * reader takes it, then outlined and checked like a tile.
+ */
+export const OptionRow = ({
+  icon,
+  title,
+  detail,
+  hint,
+  selected,
+  checked,
+  onPress,
+}: {
+  icon: ComponentProps<typeof FeatherIcon>['name']
+  title: string
+  detail: string
+  hint?: string
+  selected?: boolean
+  /** Taken and filled in: the check replaces the chevron. */
+  checked?: boolean
+  onPress: () => void
+}) => (
+  <Link
+    onPress={onPress}
+    accessibilityRole="button"
+    accessibilityState={{ selected: Boolean(selected) }}
+    accessibilityLabel={title}
+    accessibilityHint={hint ?? detail}
+    className={twMerge(
+      'flex-row items-center gap-[10px] rounded-[18px] border-continuous px-[14px] py-[16px] border-[1.5px] border-dashed border-border',
+      selected && 'border-2 border-solid border-primary bg-surface'
+    )}
+  >
+    <IconTile tint="primary" size={40}>
+      <FeatherIcon name={icon} size={20} color="primary" />
+    </IconTile>
+    <Box className="flex-1 gap-[2px]">
+      <Text className="text-default font-bold text-[16px]">{title}</Text>
+      <Text className="text-grey text-[13px]" numberOfLines={1}>
+        {detail}
+      </Text>
+    </Box>
+    {checked ? (
+      <Box className="w-[22px] h-[22px] rounded-full bg-primary items-center justify-center">
+        <FeatherIcon name="check" size={14} color="white" />
+      </Box>
+    ) : (
+      <FeatherIcon name="chevron-right" size={20} color="default" />
+    )}
+  </Link>
+)
+
+/** Chips on one line that scrolls sideways, past the edges of the page. */
+export const ChipLine = ({ children }: { children: ReactNode }) => (
+  <ScrollView
+    horizontal
+    showsHorizontalScrollIndicator={false}
+    className="-mx-[20px] grow-0"
+    contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+  >
+    {children}
+  </ScrollView>
 )
 
 export const ChipRow = ({ children }: { children: ReactNode }) => (

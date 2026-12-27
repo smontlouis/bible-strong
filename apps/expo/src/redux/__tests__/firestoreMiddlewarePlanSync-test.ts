@@ -10,6 +10,7 @@ import planReducer, {
   markEntitySliceAsRead,
   markEntitySliceAsUnread,
   startPlan,
+  updatePlans,
 } from '../modules/plan'
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios' },
@@ -252,5 +253,34 @@ describe('plans the reader builds', () => {
     const rebuilt = action.payload as { custom: unknown; sections: { readingSlices: unknown[] }[] }
     expect(rebuilt.custom).toEqual(recipe)
     expect(rebuilt.sections[0].readingSlices).toHaveLength(30)
+  })
+
+  it('builds again, once updated, the plan an older app built without its passages', async () => {
+    const composed = { ...recipe, generator: 2, passages: '19.2;43.3:1-21', ownDays: true, days: 2 }
+    // The older app kept the recipe, but read the whole books it names.
+    const wrong = { ...(built as object), custom: composed } as never
+    let device = planReducer(undefined, addCustomPlan({ plan: wrong, startDate: '2026-12-07' }))
+    const old = { ...(built as object), id: 'custom-old' } as never
+    device = planReducer(device, addCustomPlan({ plan: old, startDate: '2026-12-07' }))
+    const launches: string[] = []
+    const getState = () => ({ plan: device }) as never
+    const dispatch = (action: unknown): unknown => {
+      if (typeof action === 'function') return action(dispatch, getState, undefined)
+      const { type, payload } = action as { type: string; payload: { id: string } }
+      if (type === fetchPlan.fulfilled.type) launches.push(payload.id)
+      device = planReducer(device, action as Action)
+      return action
+    }
+
+    await dispatch(updatePlans())
+    expect(launches).toEqual(['custom-abc'])
+    const [slices] = device.myPlans
+      .filter(item => item.id === 'custom-abc')
+      .map(item => item.sections[0].readingSlices.flatMap(day => day.slices))
+    expect(slices).toMatchObject([{ chapters: '19|2' }, { verses: '43|3:1-21' }])
+
+    // Built by this app: the next launch leaves it as it is.
+    await dispatch(updatePlans())
+    expect(launches).toEqual(['custom-abc'])
   })
 })
