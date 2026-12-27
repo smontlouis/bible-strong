@@ -1,14 +1,15 @@
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
-import HorizontalControlScrollView from '~common/HorizontalControlScrollView'
 import Link from '~common/Link'
 import Text from '~common/ui/Text'
 import HomeSectionTitle from '~features/home/HomeSectionTitle'
-import { HOME_GUTTER, HomeGrid, useHomeLayout } from '~features/home/homeLayout'
+import HomeSeeAllTile from '~features/home/HomeSeeAllTile'
+import { HomeGrid, useHomeLayout } from '~features/home/homeLayout'
+import HomeRow from '~features/home/HomeRow'
 import { useAssistantAccessible } from '~features/study-assistant/assistantConfig'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { selectUserLoginInfo } from '~redux/selectors/user'
-import { ExperienceCard, SeeAllExperiencesTile } from './ExperienceCard'
+import { ExperienceCard } from './ExperienceCard'
 import { HOME_EXPERIENCE_IDS } from './experiences'
 
 /** A row that scrolls on a phone, as wide as the Explorer cards, two by two from 520. */
@@ -53,13 +54,7 @@ export default function HomeStrobiExperiences() {
           ))}
         </HomeGrid>
       ) : (
-        <HorizontalControlScrollView
-          horizontal
-          accessibilityLabel={t('strobiExperiences.title')}
-          showsHorizontalScrollIndicator={false}
-          style={{ overflow: 'visible' }}
-          contentContainerStyle={{ paddingHorizontal: HOME_GUTTER, gap: 12 }}
-        >
+        <HomeRow label={t('strobiExperiences.title')}>
           {HOME_EXPERIENCE_IDS.map(experience => (
             <ExperienceCard
               key={experience}
@@ -68,12 +63,12 @@ export default function HomeStrobiExperiences() {
               width={PHONE_CARD_WIDTH}
             />
           ))}
-          <SeeAllExperiencesTile
-            artHeight={PHONE_ART_HEIGHT}
+          <HomeSeeAllTile
+            hint={t('strobiExperiences.seeAllHint')}
             width={PHONE_CARD_WIDTH * 0.75}
             onPress={seeAll}
           />
-        </HorizontalControlScrollView>
+        </HomeRow>
       )}
     </>
   )

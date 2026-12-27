@@ -1,12 +1,12 @@
 import { Image, type ImageSource } from 'expo-image'
 import { useTranslation } from 'react-i18next'
-import HorizontalControlScrollView from '~common/HorizontalControlScrollView'
 import Link, { type LinkProps } from '~common/Link'
 import Box from '~common/ui/Box'
 import Text from '~common/ui/Text'
 import type { MainStackProps } from '~navigation/type'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
-import { HOME_GUTTER, HomeGrid, useHomeLayout } from './homeLayout'
+import { HomeGrid, useHomeLayout } from './homeLayout'
+import HomeRow from './HomeRow'
 
 /** Width of a card in the row that scrolls on a phone. */
 const PHONE_CARD_WIDTH = 168
@@ -86,15 +86,7 @@ const HomeExploreGrid = () => {
   return wide ? (
     <HomeGrid columns={3}>{items}</HomeGrid>
   ) : (
-    <HorizontalControlScrollView
-      horizontal
-      accessibilityLabel={t('home.explore')}
-      showsHorizontalScrollIndicator={false}
-      style={{ overflow: 'visible' }}
-      contentContainerStyle={{ paddingHorizontal: HOME_GUTTER, gap: 12 }}
-    >
-      {items}
-    </HorizontalControlScrollView>
+    <HomeRow label={t('home.explore')}>{items}</HomeRow>
   )
 }
 

@@ -2,18 +2,19 @@ import { Image } from 'expo-image'
 import { useRouter } from 'expo-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import HorizontalControlScrollView from '~common/HorizontalControlScrollView'
 import Link from '~common/Link'
 import type { OnlinePlan } from '~common/types'
 import Box from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import { useReadingPlanRow } from '~features/plans/useReadingPlanRow'
-import { HOME_GUTTER, HomeGrid, useHomeLayout } from './homeLayout'
+import { HomeGrid, useHomeLayout } from './homeLayout'
+import HomeRow from './HomeRow'
+import HomeSeeAllTile from './HomeSeeAllTile'
 
-/** Widths of a phone's row: a cover as wide as an Explorer card, the way to create one narrower. */
+/** Widths of a phone's row: a cover as wide as an Explorer card, the ways to other pages narrower. */
 const COVER_WIDTH = 168
-const CREATE_WIDTH = 132
+const WAY_WIDTH = 132
 /** The covers are drawn at 16:9. */
 const COVER_HEIGHT = 94
 /** On a wider home the covers stand in one line; « Tout voir » leads to the others. */
@@ -101,7 +102,7 @@ const CreateTile = ({ width }: { width?: number }) => {
 
 /**
  * Plans to start, by their cover, after the way to create one for a reader who never has. A phone
- * scrolls them in one row; a wider home shows one line of three.
+ * scrolls them in one row, which ends in the way to every plan; a wider home shows one line of three.
  */
 const HomePlanRow = ({ plans, showCreate }: { plans: OnlinePlan[]; showCreate: boolean }) => {
   const { t } = useTranslation()
@@ -119,18 +120,13 @@ const HomePlanRow = ({ plans, showCreate }: { plans: OnlinePlan[]; showCreate: b
     )
 
   return (
-    <HorizontalControlScrollView
-      horizontal
-      accessibilityLabel={t('readingPlans.explorePlans')}
-      showsHorizontalScrollIndicator={false}
-      style={{ overflow: 'visible' }}
-      contentContainerStyle={{ paddingHorizontal: HOME_GUTTER, gap: 12 }}
-    >
-      {showCreate && <CreateTile width={CREATE_WIDTH} />}
+    <HomeRow label={t('readingPlans.explorePlans')}>
+      {showCreate && <CreateTile width={WAY_WIDTH} />}
       {plans.map(plan => (
         <CoverTile key={plan.id} plan={plan} width={COVER_WIDTH} />
       ))}
-    </HorizontalControlScrollView>
+      <HomeSeeAllTile route="Plans" hint={t('readingPlans.tab')} width={WAY_WIDTH} />
+    </HomeRow>
   )
 }
 

@@ -69,6 +69,8 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
   const { t } = useTranslation()
   const theme = useTheme()
   const insets = useSafeAreaInsets()
+  // The camera of a landscape iPhone, the clock of a folded Duo: the column stays clear of them, while
+  // the page itself, and its rows that scroll sideways, run to the edge of the screen.
   const rightInset = useRightInsetToClear()
   // The home's own measure, which follows the window, the sidebar and any panel beside it.
   const page = useWidePage(HOME_SIDE_WIDTH + HOME_MAX_WIDTH)
@@ -140,18 +142,14 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
   )
 
   return (
-    <Box
-      ref={page.ref}
-      className="overflow-hidden border-continuous bg-canvas flex-[1]"
-      // Clear a landscape iPhone's camera, as SafeAreaBox does for other pages.
-      style={{ paddingRight: rightInset }}
-    >
+    <Box ref={page.ref} className="overflow-hidden border-continuous bg-canvas flex-[1]">
       <RightInsetCleared>
         {split ? (
           <HomeScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
-              maxWidth: HOME_SIDE_WIDTH + HOME_MAX_WIDTH,
+              maxWidth: HOME_SIDE_WIDTH + HOME_MAX_WIDTH + rightInset,
+              paddingRight: rightInset,
               flexDirection: 'row',
               alignItems: 'flex-start',
             }}
@@ -169,15 +167,18 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
               className="flex-1 min-w-0"
               style={{ marginTop: Math.max(0, headerClearance - HOME_FLOW_LEAD) }}
             >
-              <HomeLayout>{flow}</HomeLayout>
+              <HomeLayout bleed={rightInset}>{flow}</HomeLayout>
             </Box>
           </HomeScrollView>
         ) : (
           <HomeScrollView
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ maxWidth: HOME_MAX_WIDTH }}
+            contentContainerStyle={{
+              maxWidth: HOME_MAX_WIDTH + rightInset,
+              paddingRight: rightInset,
+            }}
           >
-            <HomeLayout>
+            <HomeLayout bleed={rightInset}>
               {side}
               {flow}
             </HomeLayout>
@@ -186,7 +187,7 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
         {!inWorkspace && (
           <Box
             className="overflow-hidden border-continuous absolute left-[0px] right-[0px] bottom-[0px] h-[100px] items-center justify-center"
-            style={{ paddingBottom: insets.bottom }}
+            style={{ paddingBottom: insets.bottom, paddingRight: rightInset }}
           >
             <Box className="overflow-hidden border-continuous absolute top-[0px] bottom-[0px] left-[0px] right-[0px]">
               <LinearGradient

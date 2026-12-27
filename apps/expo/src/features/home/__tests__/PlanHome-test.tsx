@@ -115,6 +115,8 @@ describe('PlanHome', () => {
     expect(shown).toContain('readingPlans.tab')
     expect(shown.indexOf('customPlan.cta')).toBeLessThan(shown.indexOf('Évangiles'))
     expect(shown).toContain('Découvrir Jésus avec Marc')
+    // The row ends in the way to every plan.
+    expect(shown.indexOf('history.seeAll')).toBeGreaterThan(shown.indexOf('Évangiles'))
   })
 
   it('keeps the offer while the reader only follows plans of the catalogue', () => {
