@@ -32,6 +32,61 @@ import { usePageTop } from './usePageTop'
 type StoryText = NonNullable<ReturnType<typeof useKidsStoryText>['data']>
 
 const TEXT_MAX_WIDTH = 720
+const words = 'w-full px-[22px]'
+
+/** After the last words: the question to talk about, and where to go on. */
+const EndPage = ({
+  story,
+  question,
+  shown,
+  width,
+  height,
+  onTap,
+  ...links
+}: {
+  story: KidsStory
+  question: string
+  shown: boolean
+  width: number
+  height: number
+  onTap: () => void
+} & StoryEndLinks) => {
+  const insets = useSafeAreaInsets()
+  const { isRead } = useKidsProgress()
+  const { scale } = useKidsReading()
+  const scroll = usePageTop(shown)
+  const large = width > 600
+  const content = {
+    flexGrow: 1,
+    alignItems: 'center',
+    paddingBottom: insets.bottom + 40,
+  } as const
+  return (
+    <Transition.ScrollView
+      ref={scroll}
+      style={{ width, height }}
+      showsVerticalScrollIndicator={false}
+      contentInsetAdjustmentBehavior="never"
+      contentContainerStyle={{ flexGrow: 1 }}
+    >
+      <Pressable accessible={false} onPress={onTap} style={content}>
+        <KidsPicture
+          uri={coverPicture(story.id)}
+          style={{ width, height: Math.min(width, height * 0.5) }}
+        />
+        <Box className={`gap-[30px] ${words}`} style={{ marginTop: -64, maxWidth: TEXT_MAX_WIDTH }}>
+          <TalkCard
+            story={story}
+            question={question}
+            read={isRead(story)}
+            size={(large ? 32 : 26) * Math.min(1.3, scale)}
+          />
+          <StoryEndLinksView story={story} {...links} />
+        </Box>
+      </Pressable>
+    </Transition.ScrollView>
+  )
+}
 
 /** A story page by page on a phone held upright: the picture, and its words scrolling under it. */
 const Pages = ({
@@ -49,25 +104,17 @@ const Pages = ({
   onPage: (page: number) => void
 } & StoryEndLinks) => {
   const insets = useSafeAreaInsets()
-  const { isRead } = useKidsProgress()
   const { scale, line, tone } = useKidsReading()
   // `start`: the page a new width opens on. It never follows the swipe: iOS would jump to it
   // under the finger, and stop between two pages.
   const [box, setBox] = useState({ width: 0, height: 0, start: page })
   const scroll = useRef<ScrollView>(null)
-  const end = usePageTop(page >= text.pages.length)
   const { width, height, start } = box
   // The browser takes no first place for a list: back from the book, it goes to the page read.
   useLayoutEffect(() => {
     if (width > 0) scroll.current?.scrollTo({ x: start * width, animated: false })
   }, [width, start])
   const large = width > 600
-  const words = 'w-full px-[22px]'
-  const content = {
-    flexGrow: 1,
-    alignItems: 'center',
-    paddingBottom: insets.bottom + 40,
-  } as const
   return (
     <View
       style={{ flex: 1, backgroundColor: tone.paper }}
@@ -133,32 +180,15 @@ const Pages = ({
               </View>
             </View>
           ))}
-          <Transition.ScrollView
-            ref={end}
-            style={{ width, height }}
-            showsVerticalScrollIndicator={false}
-            contentInsetAdjustmentBehavior="never"
-            contentContainerStyle={{ flexGrow: 1 }}
-          >
-            <Pressable accessible={false} onPress={onTap} style={content}>
-              <KidsPicture
-                uri={coverPicture(story.id)}
-                style={{ width, height: Math.min(width, height * 0.5) }}
-              />
-              <Box
-                className={`gap-[30px] ${words}`}
-                style={{ marginTop: -64, maxWidth: TEXT_MAX_WIDTH }}
-              >
-                <TalkCard
-                  story={story}
-                  question={text.question}
-                  read={isRead(story)}
-                  size={(large ? 32 : 26) * Math.min(1.3, scale)}
-                />
-                <StoryEndLinksView story={story} {...links} />
-              </Box>
-            </Pressable>
-          </Transition.ScrollView>
+          <EndPage
+            story={story}
+            question={text.question}
+            shown={page >= text.pages.length}
+            width={width}
+            height={height}
+            onTap={onTap}
+            {...links}
+          />
         </ScrollView>
       )}
     </View>
