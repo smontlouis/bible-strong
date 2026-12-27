@@ -15,13 +15,17 @@ export const positionShare = (
   return (millions / content.total) * 100
 }
 
+/** Languages that print « 12 % » with a space; the others glue the sign (« 12% »). */
+const SPACED_PERCENT = ['fr', 'de', 'es']
+
 /** A share as the page prints it: « 0,9 % » under one, « 12 % » above, « — » when unknown. */
 export const formatShare = (share: number | null, language: string, atLeast = false): string => {
   if (share == null) return '—'
-  const french = language.startsWith('fr')
+  const code = language.slice(0, 2)
+  const decimalComma = code !== 'en'
   const number =
-    share < 1 ? share.toFixed(1).replace('.', french ? ',' : '.') : String(Math.round(share))
-  return `${atLeast ? '≥ ' : ''}${number}${french ? ' %' : '%'}`
+    share < 1 ? share.toFixed(1).replace('.', decimalComma ? ',' : '.') : String(Math.round(share))
+  return `${atLeast ? '≥ ' : ''}${number}${SPACED_PERCENT.includes(code) ? ' %' : '%'}`
 }
 
 export type RankedPosition = { position: Position; index: number; share: number | null }
