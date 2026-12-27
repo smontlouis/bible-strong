@@ -1,7 +1,7 @@
 /**
  * Paints a page of the book as the browser shows it: a browser gives no picture of a part of its
  * page. It knows only what these pages are made of: colours, rounded corners, horizontal
- * gradients, pictures, icons and words. The words are laid where the browser laid them, so nothing moves
+ * or upright gradients, borders, shadows, pictures, icons and words. The words are laid where the browser laid them, so nothing moves
  * when the picture takes the page's place.
  */
 
@@ -44,10 +44,11 @@ const roundedPath = (context: CanvasRenderingContext2D, box: Box, radius: number
 
 /** A gradient going left (270deg), right (90deg) or down, the only ones the pages have. */
 const straightGradient = (context: CanvasRenderingContext2D, image: string, box: Box) => {
-  const angle = /linear-gradient\(\s*(-?[\d.]+)deg/.exec(image)
+  // The browser leaves out the angle of a gradient that goes down.
+  const angle = /linear-gradient\(\s*(?:(-?[\d.]+)deg)?/.exec(image)
   const stops = [...image.matchAll(/(rgba?\([^)]*\))\s*([\d.]+%)?/g)]
   if (!angle || stops.length < 2) return undefined
-  const turn = Math.round(Number(angle[1])) % 360
+  const turn = Math.round(Number(angle[1] ?? 180)) % 360
   const leftwards = turn === 270
   const from = leftwards ? box.left + box.width : box.left
   const to = leftwards ? box.left : box.left + box.width
@@ -59,6 +60,54 @@ const straightGradient = (context: CanvasRenderingContext2D, image: string, box:
     gradient.addColorStop(place ? parseFloat(place) / 100 : index / (stops.length - 1), color)
   )
   return gradient
+}
+
+/** The shadows a box throws, the first one on top as the browser lays them. */
+const drawShadows = (
+  context: CanvasRenderingContext2D,
+  shadows: string,
+  box: Box,
+  radius: number,
+  scale: number
+) => {
+  const thrown = shadows.matchAll(/(rgba?\([^)]*\)) (-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px[^,]*/g)
+  for (const [shadow, color, x, y, blur] of [...thrown].reverse()) {
+    if (shadow.includes('inset')) continue
+    context.save()
+    // The box itself is drawn away from the page: only its shadow falls on it. A canvas counts
+    // the way there in its own points.
+    const away = 10000
+    context.shadowColor = color
+    context.shadowBlur = Number(blur) * scale
+    context.shadowOffsetX = (Number(x) + away) * scale
+    context.shadowOffsetY = Number(y) * scale
+    context.fillStyle = '#000'
+    roundedPath(context, { ...box, left: box.left - away }, radius)
+    context.fill()
+    context.restore()
+  }
+}
+
+/** The border of a box, the same on its four sides. */
+const drawBorder = (
+  context: CanvasRenderingContext2D,
+  style: CSSStyleDeclaration,
+  box: Box,
+  radius: number
+) => {
+  const line = parseFloat(style.borderTopWidth) || 0
+  if (!line || style.borderTopStyle !== 'solid' || isClear(style.borderTopColor)) return
+  if (style.borderTopWidth !== style.borderBottomWidth) return
+  context.strokeStyle = style.borderTopColor
+  context.lineWidth = line
+  const inner = {
+    left: box.left + line / 2,
+    top: box.top + line / 2,
+    width: box.width - line,
+    height: box.height - line,
+  }
+  roundedPath(context, inner, Math.max(0, radius - line / 2))
+  context.stroke()
 }
 
 /** `place`: where the browser puts the picture in its frame, as in `50% 40%` or `50% 0px`. */
@@ -182,6 +231,7 @@ export const paintPage = async (page: HTMLElement, width: number) => {
     const radius = parseFloat(style.borderTopLeftRadius) || 0
     context.save()
     context.globalAlpha *= opacity
+    if (style.boxShadow !== 'none') drawShadows(context, style.boxShadow, box, radius, scale)
     if (!isClear(style.backgroundColor)) {
       context.fillStyle = style.backgroundColor
       roundedPath(context, box, radius)
@@ -194,6 +244,7 @@ export const paintPage = async (page: HTMLElement, width: number) => {
         context.fillRect(box.left, box.top, box.width, box.height)
       }
     }
+    drawBorder(context, style, box, radius)
     if (style.overflowX !== 'visible' && box.width > 0) {
       roundedPath(context, box, radius)
       context.clip()

@@ -1,7 +1,7 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { createContext, use, useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Platform, Pressable, View, type ViewStyle } from 'react-native'
+import { Pressable, View, type ViewStyle } from 'react-native'
 import Animated, {
   interpolateColor,
   scrollTo,
@@ -40,6 +40,8 @@ import KidsImage from './KidsImage'
 import KidsLogo from './KidsLogo'
 import KidsMelt from './KidsMelt'
 import KidsPathLoader from './KidsPathLoader'
+import KidsSlice from './KidsSlice'
+import KidsSurroundings from './KidsSurroundings'
 import { KIDS } from './kidsTheme'
 import { seriesBoundary } from './kidsTransition'
 import { KidsPicture, KidsText, WoodenSign } from './KidsUi'
@@ -55,9 +57,8 @@ const CHUNK = 350
 const PATH_FILLS = 860
 /** The painting on a wider page, in the middle of its land. */
 const PATH_WIDTH = 720
-/** On a wider page: how far its edges melt into the land around it, and how blurred that land is. */
+/** On a wider page: how far its edges melt into the land around it. */
 const MELT = 110
-const BLUR = 9
 /** The sky of the opening picture. */
 const SKY = '#fee2b9'
 /** Atlases of the things beside the path; the others are single pictures that sway. */
@@ -96,31 +97,6 @@ const FadeIn = ({ style, children }: { style: ViewStyle; children: ReactNode }) 
     </Animated.View>
   )
 }
-
-const Slice = ({
-  index,
-  y,
-  height,
-  low = false,
-  blurred = false,
-}: {
-  index: number
-  y: number
-  height: number
-  low?: boolean
-  blurred?: boolean
-}) => (
-  <KidsImage
-    name={slicePicture(index, low)}
-    contentFit="fill"
-    priority={low ? 'high' : 'normal'}
-    transition={low ? 0 : 120}
-    accessible={false}
-    blurRadius={blurred ? BLUR : undefined}
-    // A point of overlap, so no line shows between two slices.
-    style={{ position: 'absolute', left: 0, right: 0, top: y, height: height + 1 }}
-  />
-)
 
 const Stretch = ({
   segment,
@@ -203,85 +179,6 @@ const Stretch = ({
       </Svg>
     </FadeIn>
   )
-}
-
-/**
- * On a page wider than the painting, the land goes on beside it, out of focus: the same slices,
- * every other one turned over like a page so that their edges meet.
- */
-const Surroundings = ({
-  layout,
-  width,
-  side,
-  near,
-}: {
-  layout: KidsPathLayout
-  width: number
-  /** What is left of the page on each side of the painting. */
-  side: number
-  near: (top: number, bottom: number) => boolean
-}) => {
-  // A browser blurs a whole row at once, with a little of what surrounds it: a picture blurred
-  // alone fades out at its edges, and a line would show between two of them.
-  const row = Platform.OS === 'web'
-  const margin = row ? 3 * BLUR : 0
-  const reach = Math.ceil((side + margin) / width)
-  const tiles = Array.from({ length: 2 * reach + 1 }, (_, index) => index - reach)
-  return layout.slices.map(({ index, y, height }) => (
-    <View
-      key={index}
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        left: -side,
-        right: -side,
-        top: y,
-        height: height + 1,
-        overflow: 'hidden',
-      }}
-    >
-      <View
-        style={{
-          position: 'absolute',
-          inset: -margin,
-          overflow: 'hidden',
-          ...(row && { filter: `blur(${BLUR}px)` }),
-        }}
-      >
-        {tiles
-          // Behind the painting it is always there, as the small path is on a narrow page.
-          .filter(tile => !tile || near(y, y + height))
-          .map(tile => (
-            <View
-              key={tile}
-              style={{
-                position: 'absolute',
-                top: 0,
-                bottom: 0,
-                left: margin + side + tile * width,
-                width,
-                transform: [{ scaleX: tile % 2 ? -1 : 1 }],
-              }}
-            >
-              {layout.slices
-                .filter(
-                  slice => slice.index === index || (row && Math.abs(slice.index - index) < 2)
-                )
-                .map(slice => (
-                  <Slice
-                    key={slice.index}
-                    index={slice.index}
-                    y={slice.y - y + margin}
-                    height={slice.height}
-                    low
-                    blurred={!row}
-                  />
-                ))}
-            </View>
-          ))}
-      </View>
-    </View>
-  ))
 }
 
 /** Where the reader is: a gold ring that opens again and again. */
@@ -509,8 +406,9 @@ const Shadow = ({ width }: { width: number }) => (
       bottom: '3%',
       width: width * 0.72,
       height: width * 0.1,
-      borderRadius: width,
-      backgroundColor: 'rgba(42, 26, 10, 0.18)',
+      borderRadius: '50%',
+      backgroundColor: 'rgba(42, 26, 10, 0.12)',
+      boxShadow: `0px 0px ${width * 0.05}px rgba(42, 26, 10, 0.16)`,
     }}
   />
 )
@@ -878,9 +776,11 @@ const KidsPath = ({
           {/* The page scrolls over its whole width, the painting in its middle. */}
           <View style={{ height: layout.height, overflow: 'hidden', paddingHorizontal: side }}>
             <View style={{ width, height: layout.height }}>
-              {side > 0 && <Surroundings layout={layout} width={width} side={side} near={near} />}
+              {side > 0 && (
+                <KidsSurroundings slices={layout.slices} width={width} side={side} near={near} />
+              )}
               {/* The whole path, small, always there: however fast the reader scrolls, it is painted. */}
-              {!side && layout.slices.map(slice => <Slice key={slice.index} low {...slice} />)}
+              {!side && layout.slices.map(slice => <KidsSlice key={slice.index} low {...slice} />)}
               {layout.slices
                 .filter(slice => near(slice.y, slice.y + slice.height, SLICE_MARGIN - MARGIN))
                 .map(slice =>
@@ -892,11 +792,11 @@ const KidsPath = ({
                         width={width}
                         height={slice.height + 1}
                       >
-                        <Slice {...slice} y={0} />
+                        <KidsSlice {...slice} y={0} />
                       </KidsMelt>
                     </View>
                   ) : (
-                    <Slice key={slice.index} {...slice} />
+                    <KidsSlice key={slice.index} {...slice} />
                   )
                 )}
               {catalog.scenery.loops.map(([name, mirrored, x, y, w, h], index) => {
