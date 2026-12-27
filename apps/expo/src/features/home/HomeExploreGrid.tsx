@@ -4,17 +4,14 @@ import HorizontalControlScrollView from '~common/HorizontalControlScrollView'
 import Link, { type LinkProps } from '~common/Link'
 import Box from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import { useComputedPlanItems } from '~features/plans/plan.hooks'
-import useLanguage from '~helpers/useLanguage'
 import type { MainStackProps } from '~navigation/type'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { HOME_GUTTER, HomeGrid, useHomeLayout } from './homeLayout'
 
 /** Width of a card in the row that scrolls on a phone. */
 const PHONE_CARD_WIDTH = 168
-/** Height of the illustration above the title: a phone card, and a card of a wider home. */
-const PHONE_ART_HEIGHT = 124
-const WIDE_ART_HEIGHT = 150
+/** Height of the illustration above the title. */
+const ART_HEIGHT = 124
 type ExploreCard = {
   id: string
   title: string
@@ -30,17 +27,12 @@ const ART_POSITION = { left: '50%', top: '22%' } as const
 
 /**
  * Editorial entries of the home, all in the same card: a flat illustration (docs/design/illustrations.md)
- * and the title under it. A phone scrolls them in one row; a wider home lays them out two by two.
+ * and the title under it. A phone scrolls them in one row; a wider home sets the three on one line.
  */
 const HomeExploreGrid = () => {
   const { t } = useTranslation()
   const { wide } = useHomeLayout()
-  const lang = useLanguage()
   const pushRoute = usePushRouteOnce()
-  const plans = useComputedPlanItems()
-  const bibleProjectPlan = plans.find(
-    plan => plan.id === (lang === 'fr' ? 'bible-project-plan' : 'bible-project-plan-en')
-  )
 
   const cards: ExploreCard[] = [
     {
@@ -57,20 +49,6 @@ const HomeExploreGrid = () => {
       image: require('~assets/images/home/explore/timeline.webp'),
       link: { route: 'TimelineHome' },
     },
-    ...(bibleProjectPlan
-      ? [
-          {
-            id: 'bible-project',
-            title: t('home.learning.bibleProjectPlan'),
-            hint: t('readingPlans.readAtYourPace'),
-            image: require('~assets/images/home/explore/bible-project.webp'),
-            link: {
-              route: 'Plan',
-              params: { planId: bibleProjectPlan.id, plan: bibleProjectPlan },
-            },
-          } satisfies ExploreCard,
-        ]
-      : []),
     {
       id: 'meditations',
       title: t('home.meditations.collections'),
@@ -94,7 +72,7 @@ const HomeExploreGrid = () => {
         contentFit="cover"
         contentPosition={ART_POSITION}
         accessible={false}
-        style={{ width: '100%', height: wide ? WIDE_ART_HEIGHT : PHONE_ART_HEIGHT }}
+        style={{ width: '100%', height: ART_HEIGHT }}
       />
       {/* Room for two lines of title, so the cards of a row keep one height. */}
       <Box className="px-[12px] pt-[10px] pb-[12px] min-h-[60px]">
@@ -106,7 +84,7 @@ const HomeExploreGrid = () => {
   ))
 
   return wide ? (
-    <HomeGrid columns={2}>{items}</HomeGrid>
+    <HomeGrid columns={3}>{items}</HomeGrid>
   ) : (
     <HorizontalControlScrollView
       horizontal

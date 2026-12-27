@@ -4,9 +4,7 @@ import Box from '~common/ui/Box'
 import Text from '~common/ui/Text'
 import HistoryHomeSection, { useHomeHistory } from '~features/history/HistoryHomeSection'
 import HomeSectionTitle from './HomeSectionTitle'
-import HomeSubsectionTitle from './HomeSubsectionTitle'
 import { useHomeLayout } from './homeLayout'
-import PlanHome, { PlansExploreLink, useFollowedPlans } from './PlanHome'
 
 /** « Tout voir », the History link. */
 const SeeAllHistory = () => {
@@ -22,27 +20,12 @@ const SeeAllHistory = () => {
   )
 }
 
-/**
- * « Reprendre », the reader's work in progress, right after the day: the latest History entries,
- * then the followed plans under « Mes plans », one below the other at every width. While the history is empty the group is « Mes plans » alone.
- */
+/** « Reprendre »: the latest History entries. Nothing while the history is empty. */
 const HomeResumeSection = () => {
   const { t } = useTranslation()
   // A mouse cannot swipe the row of a phone, so a wider column lays the entries two by two.
   const { wide } = useHomeLayout()
-  const hasHistory = useHomeHistory().length > 0
-  // The invitation card already opens the catalogue, so « À découvrir » only joins real plans.
-  const explore = useFollowedPlans().length > 0 ? <PlansExploreLink /> : undefined
-
-  if (!hasHistory)
-    return (
-      <>
-        <HomeSectionTitle title={t('home.myPlans')} action={explore} />
-        <Box className="px-[20px]">
-          <PlanHome />
-        </Box>
-      </>
-    )
+  if (!useHomeHistory().length) return null
 
   return (
     <>
@@ -54,10 +37,6 @@ const HomeResumeSection = () => {
       ) : (
         <HistoryHomeSection headerless />
       )}
-      <HomeSubsectionTitle title={t('home.myPlans')} action={explore} />
-      <Box className="px-[20px]">
-        <PlanHome />
-      </Box>
     </>
   )
 }

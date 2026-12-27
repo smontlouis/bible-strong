@@ -169,7 +169,7 @@ const requestedFollowedPlans = new Set<string>()
 
 /**
  * Download the content of followed plans this device does not have. Progress syncs between
- * devices but plan content is stored per device, and the home needs both to list « Mes plans ».
+ * devices but plan content is stored per device, and the home needs both to list the followed plans.
  * Unlike useDownloadPlans, it reacts to the sync arriving after mount, stays silent, and tries a
  * failing plan once per session.
  */
