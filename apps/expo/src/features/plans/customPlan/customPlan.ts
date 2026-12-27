@@ -118,6 +118,7 @@ export const buildCustomPlan = (id: string, recipe: CustomPlanRecipe): Plan => {
     lang: recipe.lang,
     duration: days.length,
     custom: recipe,
+    builtWith: CUSTOM_PLAN_GENERATOR,
     author: {
       id: '',
       displayName: recipe.lang === 'fr' ? 'Plan personnel' : 'Personal plan',

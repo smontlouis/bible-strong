@@ -59,6 +59,11 @@ export interface Plan {
   attribution?: { text: string; url: string }
   /** A plan the reader built: the recipe it was generated from (`features/plans/customPlan`). */
   custom?: CustomPlanRecipe
+  /**
+   * The generator of the app that built `sections` from the recipe; absent before generator 2.
+   * Below the recipe's, that app did not know the recipe whole: the plan is built again.
+   */
+  builtWith?: number
   sections: Section[]
   author: User
   type:

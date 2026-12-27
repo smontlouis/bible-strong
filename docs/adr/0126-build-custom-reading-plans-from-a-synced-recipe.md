@@ -23,7 +23,7 @@ of 365 days holds about 1,500 slices, too much to write into the user document o
   (`speed`) for the minutes the plan shows; the generator does not read it, so it changes neither
   the days nor the generator version, and a recipe without it reads as medium. Any device rebuilds
   the same plan from it: `fetchPlan` builds a plan whose id starts with `custom-` instead of
-  reading Firestore, and `updatePlans` never refetches it. No new collection or security rule.
+  reading Firestore, and `updatePlans` never downloads it. No new collection or security rule.
 - **The generator is deterministic and versioned** (`CUSTOM_PLAN_GENERATOR`). A change that would
   move readings between days needs a new version and keeps the old one for existing recipes.
 - **The plan has its Bible.** The first question is the version, the reader's default Bible
@@ -65,6 +65,8 @@ of 365 days holds about 1,500 slices, too much to write into the user document o
 - Resetting a custom plan keeps its participation (recipe and calendar) with no progress, since
   the plan has nowhere else to come back from.
 - An app from before generator 2 ignores `passages` and rebuilds a composed plan as its whole books,
-  and a new chronological plan in the old order, until it is updated.
+  and a new chronological plan in the old order, until it is updated. A built plan says which
+  generator built it (`Plan.builtWith`): at launch, `updatePlans` builds again those made by an app
+  older than their recipe.
 - Changing the bundled word counts or the chronology changes existing plans unless the
   generator version is raised.

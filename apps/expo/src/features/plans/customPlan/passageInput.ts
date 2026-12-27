@@ -51,8 +51,18 @@ const findBook = (
     : names.find(item => item.name.startsWith(typed))?.book
 }
 
+/**
+ * A book, or none, then a chapter, a verse, and where the passage ends. « 3 à 5 » and « 3v16 »
+ * start with a number like « 3 Jean », but name no book.
+ */
 const ENTRY =
-  /^((?:[1-4]\s*)?\p{L}[^\d:]*?)?\s*(?:(\d+)(?:\s*(?:[.:]|v\.?)\s*(\d+))?(?:\s*[-–—à]\s*(\d+)(?:\s*(?:[.:]|v\.?)\s*(\d+))?)?)?$/iu
+  /^((?!\d+\s*(?:v\.?|à)\s*\d)(?:[1-5]\.?\s*)?\p{L}[^\d:]*?)?\s*(?:(\d+)(?:\s*(?:[.:]|v\.?)\s*(\d+))?(?:\s*[-–—à]\s*(\d+)(?:\s*(?:[.:]|v\.?)\s*(\d+))?)?)?$/iu
+
+/** German writes « Joh 3,16-18 », and « 3,16.18 » for verses 16 and 18. */
+const withColons = (input: string, language: BcvLanguage) =>
+  language === 'de'
+    ? input.replace(/(\d+),(\d+)/g, '$1:$2').replace(/(:\d+(?:[-–—]\d+)?)\.(?=\d)/g, '$1,')
+    : input
 
 export const parseTypedPassages = (
   input: string,
@@ -62,7 +72,8 @@ export const parseTypedPassages = (
   let book: number | undefined
   // The chapter whose verses the last entry read: a number after a comma goes on in it.
   let versesOf: number | undefined
-  return input.split(/([,;\n])/).flatMap((raw, index, parts) => {
+  const written = withColons(input, language)
+  return written.split(/([,;\n])/).flatMap((raw, index, parts) => {
     if (index % 2) return []
     const text = raw.trim()
     if (!text) return []

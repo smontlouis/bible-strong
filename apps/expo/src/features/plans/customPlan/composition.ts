@@ -34,7 +34,7 @@ export const EMPTY_COMPOSITION: Composition = {
 const nextId = (lines: readonly PlanLine[]) =>
   lines.reduce((highest, line) => Math.max(highest, line.id), 0) + 1
 
-/** The passages at the end of the list, each on its own line and, in own days, on its own day. */
+/** The passages at the end of the list, each on its own line and, once days are cut, its own day. */
 export const addPassages = (
   composition: Composition,
   ranges: readonly PassageRange[]
@@ -50,7 +50,7 @@ export const addPassages = (
     ...composition,
     lines: [...composition.lines, ...added],
     dayStarts:
-      composition.spread === 'own'
+      composition.spread === 'own' || composition.dayStarts.length
         ? [...composition.dayStarts, ...added.map(line => line.id)]
         : composition.dayStarts,
   }
@@ -105,13 +105,21 @@ export const splitLine = (words: WordTable, composition: Composition, id: number
   }
 }
 
-/** The line before another (`before`), or last of its new group. */
+/** Whether the line at this place opens a day the reader cut; the first one always does. */
+const opensDay = ({ lines, dayStarts }: Composition, index: number) =>
+  index === 0 || index >= lines.length || dayStarts.includes(lines[index].id)
+
+/**
+ * The line before another (`before`), or last of its new group. Alone on its day, it keeps a day
+ * of its own, unless it lands between two lines of the same day.
+ */
 export const moveLine = (
   composition: Composition,
   id: number,
   { before, group }: { before?: number; group?: number }
 ): Composition => {
-  const line = composition.lines.find(item => item.id === id)
+  const from = composition.lines.findIndex(item => item.id === id)
+  const line = composition.lines[from]
   if (!line || before === id) return composition
   const rest = removeLine(composition, id)
   let index = rest.lines.findIndex(item => item.id === before)
@@ -126,7 +134,16 @@ export const moveLine = (
           )
   const { group: _group, ...range } = line
   const moved: PlanLine = group === undefined ? range : { ...range, group }
-  return { ...rest, lines: [...rest.lines.slice(0, index), moved, ...rest.lines.slice(index)] }
+  const lines = [...rest.lines.slice(0, index), moved, ...rest.lines.slice(index)]
+  const ownDay =
+    composition.dayStarts.length > 0 &&
+    opensDay(composition, from) &&
+    opensDay(composition, from + 1) &&
+    opensDay(rest, index)
+  if (!ownDay) return { ...rest, lines }
+  // The line after it opens the next day, even when it was the first and never said so.
+  const opening = lines.slice(index, index + 2).map(item => item.id)
+  return { ...rest, lines, dayStarts: [...new Set([...rest.dayStarts, ...opening])] }
 }
 
 /** The line at another place among those of its group. */

@@ -117,9 +117,25 @@ const readOnlineLastUpdate = async (planId: string) => {
   }
 }
 
+/**
+ * The plans built on this device by an app older than their recipe, which left out what it did
+ * not know (ADR-0126): this app may read the recipe whole.
+ */
+const readOutdatedCustomPlans = async (plans: readonly Plan[]) => {
+  const outdated = plans.filter(
+    ({ id, custom, builtWith = 1 }) => isCustomPlanId(id) && custom && builtWith < custom.generator
+  )
+  if (!outdated.length) return []
+  const { CUSTOM_PLAN_GENERATOR } = await import('~features/plans/customPlan/customPlan')
+  return outdated.filter(({ builtWith = 1 }) => builtWith < CUSTOM_PLAN_GENERATOR)
+}
+
 export const updatePlans = createAsyncThunk(
   'plan/updatesPlans',
   async (arg, { dispatch, getState }) => {
+    const outdated = await readOutdatedCustomPlans((getState() as RootState).plan.myPlans)
+    await Promise.all(outdated.map(({ id }) => dispatch(fetchPlan({ id }))))
+
     // A plan the reader built has no catalog entry to compare with.
     const myPlans: Plan[] = (getState() as RootState).plan.myPlans.filter(
       myPlan => !isCustomPlanId(myPlan.id)

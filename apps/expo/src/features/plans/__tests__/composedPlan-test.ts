@@ -185,6 +185,24 @@ describe('the list a reader composes', () => {
     expect(days(removeLine(own, 3))).toEqual([[1, 2], [4]])
     expect(days(moveLine(own, 3, { before: 2 }))).toEqual([[1, 3, 2], [4]])
     expect(days(addPassages(own, psalms(1)))).toEqual([[1, 2], [3, 4], [5]])
+    // Added while another way of sharing out was chosen, it does not join the last day.
+    const later = addPassages(withSpread(own, 'each'), psalms(1))
+    expect(days(withSpread(later, 'own'))).toEqual([[1, 2], [3, 4], [5]])
+  })
+
+  it('keeps a day to a line alone on it, wherever it moves', () => {
+    const days = (composition: Composition) =>
+      ownDaysOf(composition).map(day => day.map(line => line.id))
+    const each = withSpread(list(...psalms(4)), 'own')
+    expect(days(reorderLine(each, 1, 2))).toEqual([[2], [3], [1], [4]])
+    expect(days(reorderLine(each, 4, 0))).toEqual([[4], [1], [2], [3]])
+    expect(days(reorderLine(reorderLine(each, 1, 3), 1, 0))).toEqual([[1], [2], [3], [4]])
+    // Days: 1 / 2 3 / 4. Between 2 and 3, line 4 joins their day.
+    const own = toggleDayStart(each, 3)
+    expect(days(moveLine(own, 4, { before: 3 }))).toEqual([[1], [2, 4, 3]])
+    expect(days(moveLine(own, 1, {}))).toEqual([[2, 3], [4], [1]])
+    // A line that shares its day joins the day it lands on.
+    expect(days(moveLine(own, 3, {}))).toEqual([[1], [2], [4, 3]])
   })
 
   it.each(['canonical', 'chronological'] as const)('starts from the %s order', order => {
@@ -252,10 +270,22 @@ describe('the passages a reader types', () => {
     ['Ruth, jude 5, philémon', ['8.1-4', '65.1:5', '57.1']],
     ['psau 23', ['19.23']],
     ['ps 23, blabla, jean 40, 12', ['19.23', '?blabla', '?jean 40', '43.12']],
+    ['jean 1, 3 à 5, 6v2', ['43.1', '43.3-5', '43.6:2']],
     ['5', ['?5']],
     ['', []],
   ])('reads « %s »', (text, expected) => {
     expect(encoded(text)).toEqual(expected)
+  })
+
+  it.each([
+    ['1. mose 3, 2. kor 5, 5. mose 1-2', ['1.3', '47.5', '5.1-2']],
+    ['Joh 3,16-18; 2. Mose 4,5', ['43.3:16-18', '2.4:5']],
+    ['joh 3,16.18, ps 23', ['43.3:16', '43.3:18', '19.23']],
+    ['joh 3,16-4,9', ['43.3:16-4:9']],
+    ['ps 2, 3, 4', ['19.2', '19.3', '19.4']],
+  ])('reads « %s » in German', (text, expected) => {
+    const read = parseTypedPassages(text, { words, books: PROTESTANT, language: 'de' }, () => '')
+    expect(read.map(({ range: r }) => r && encodePassages(words, [[r]]))).toEqual(expected)
   })
 
   it('names nothing the plan’s Bible lacks', () => {
