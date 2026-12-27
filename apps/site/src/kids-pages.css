@@ -239,11 +239,14 @@ html:has(.kids-shell[data-theme='dark']) {
 /* The painting keeps its light by night: its words keep the ink of the day. */
 .kids-hero {
   --kids-sky: #fbe2bd;
-  /* The words stand in the open sky: the painting starts lower, its own sky fading in. */
-  --kids-horizon: clamp(190px, 15vw, 240px);
+  /*
+   * The words stand in the open sky, with the ark right under them at every width: the painting
+   * grows with the window and the ark is 20.4% of that width below its top, so its top rises.
+   */
+  --kids-horizon: min(190px, 395px - 20.4vw);
   position: relative;
   display: flex;
-  min-height: clamp(580px, 56vw, 860px);
+  min-height: clamp(580px, 300px + 33vw, max(860px, 86svh));
   justify-content: center;
   background:
     linear-gradient(var(--kids-sky), transparent) center var(--kids-horizon) / 100% 90px no-repeat,
@@ -314,7 +317,13 @@ html:has(.kids-shell[data-theme='dark']) {
   }
 }
 
-/* On a phone the search stands just above the ark: the dove flies over the hills. */
+/* The search comes close to the ark: the dove flies below it, over the hills. */
+@media (max-width: 1100px) {
+  .kids-dove {
+    top: 60%;
+  }
+}
+
 @media (max-width: 640px) {
   .kids-dove {
     top: 68%;
