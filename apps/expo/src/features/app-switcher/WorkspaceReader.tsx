@@ -1,5 +1,5 @@
 import { atom, useAtomValue, useSetAtom } from 'jotai'
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useId, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Portal, PortalHost } from 'react-native-teleport'
 import { AnimatedBox } from '~common/ui/Box'
@@ -11,13 +11,24 @@ import { TabContextProvider } from './context/TabContext'
 /** reading: reading mode's own screen (app/reading.tsx), over the workspace. */
 export type WorkspaceReaderLayout = 'wide' | 'compact' | 'reading'
 
-const hostName = (layout: WorkspaceReaderLayout) => `workspace-reader-${layout}`
+type MountedReaderHost = { layout: WorkspaceReaderLayout; name: string }
 
-/** The compact switcher and reading mode's screens, which hold those hosts, are routes: they can be missing. */
-const mountedReaderHostsAtom = atom<Partial<Record<WorkspaceReaderLayout, boolean>>>({})
+/**
+ * The hosts are in routes (the tabs' and reading mode's): one can be missing, and a redirect to the
+ * tabs can put a second one over the first. The last one mounted holds the reader, and the one
+ * under it takes it back.
+ */
+const mountedReaderHostsAtom = atom<readonly MountedReaderHost[]>([])
 
 const fill = StyleSheet.flatten([StyleSheet.absoluteFill, { pointerEvents: 'box-none' as const }])
 const parked = StyleSheet.flatten([fill, { opacity: 0, pointerEvents: 'none' as const }])
+
+/**
+ * On iOS the portal's own view offers its reader every touch, also outside its bounds unless it
+ * clips. With a page over the tabs' route the reader is out of the window, its place on screen is
+ * unknown, and it took the touches of the sidebar beside it.
+ */
+const clipped = { overflow: 'hidden' as const }
 
 /** How long the reader's web page takes to lay itself out again in reading mode's host, or back. */
 const READING_RELAYOUT_MS = 150
@@ -40,7 +51,8 @@ const READING_FADE_IN_MS = 200
 export function WorkspaceReader({ layout }: { layout: WorkspaceReaderLayout }) {
   const mountedHosts = useAtomValue(mountedReaderHostsAtom)
   // Without its host, the content stays here, out of sight, until the host mounts.
-  const hasHost = layout === 'wide' || mountedHosts[layout] === true
+  const host = mountedHosts.findLast(candidate => candidate.layout === layout)
+  const hasHost = host !== undefined
   const theme = useTheme()
 
   // Moved into reading mode's screen or back, the page shows its former layout at its new place for
@@ -68,7 +80,7 @@ export function WorkspaceReader({ layout }: { layout: WorkspaceReaderLayout }) {
   }, [fadingIn])
 
   return (
-    <Portal hostName={hostName(layout)} style={hasHost ? fill : parked}>
+    <Portal hostName={host?.name} style={[hasHost ? fill : parked, clipped]}>
       {(relayingOut || fadingIn) && (
         <View style={[fill, { backgroundColor: theme.colors.reverse, pointerEvents: 'none' }]} />
       )}
@@ -97,12 +109,44 @@ export function WorkspaceReader({ layout }: { layout: WorkspaceReaderLayout }) {
 /** Where the workspace reader shows in a layout: it fills the host's parent. */
 export function WorkspaceReaderHost({ layout }: { layout: WorkspaceReaderLayout }) {
   const setMountedHosts = useSetAtom(mountedReaderHostsAtom)
+  const name = `workspace-reader-${layout}-${useId()}`
 
   useEffect(() => {
-    if (layout === 'wide') return
-    setMountedHosts(hosts => ({ ...hosts, [layout]: true }))
-    return () => setMountedHosts(hosts => ({ ...hosts, [layout]: false }))
-  }, [layout, setMountedHosts])
+    setMountedHosts(hosts => [...hosts, { layout, name }])
+    return () => setMountedHosts(hosts => hosts.filter(host => host.name !== name))
+  }, [layout, name, setMountedHosts])
 
-  return <PortalHost name={hostName(layout)} style={fill} />
+  return <PortalHost name={name} style={fill} />
+}
+
+const ReaderRelayoutContext = createContext(false)
+
+/** Whether the reader is laying itself out again at a new width (WorkspaceLayout). */
+export const ReaderRelayoutProvider = ReaderRelayoutContext.Provider
+
+/**
+ * The wide layout's tabs route on native. The reader leaves at once while it lays itself out again
+ * and comes back in a fade, over a ground of the page's own colour.
+ */
+export function WideTabScreen() {
+  const relayingOut = useContext(ReaderRelayoutContext)
+  const theme = useTheme()
+
+  return (
+    <View style={{ flex: 1, backgroundColor: theme.colors.reverse }}>
+      <AnimatedBox
+        testID="workspace-reader-motion"
+        style={[
+          fill,
+          {
+            opacity: relayingOut ? 0 : 1,
+            transitionProperty: 'opacity',
+            transitionDuration: relayingOut ? 0 : READING_FADE_IN_MS,
+          },
+        ]}
+      >
+        <WorkspaceReaderHost layout="wide" />
+      </AnimatedBox>
+    </View>
+  )
 }

@@ -3,6 +3,8 @@ import AssistantLauncher from '~features/study-assistant/AssistantLauncher'
 import JourneyStepToast from '~features/journey/JourneyStepToast'
 import JourneyStepWatcher from '~features/journey/JourneyStepWatcher'
 import WorkspaceLayout from '~features/app-switcher/WorkspaceLayout'
+import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
+import { isSidebarPage } from '~features/app-switcher/workspaceRoutes'
 import { SheetProvider } from '~common/sheet'
 import { trackAnalyticsScreen } from '~helpers/analytics'
 import { useAppOpenedTracking } from '~helpers/useAppOpenedTracking'
@@ -153,6 +155,7 @@ const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
   // On Android the activity can be gone when the root unmounts; releasing the lock then rejects.
   useKeepAwake(undefined, { suppressDeactivateWarnings: true })
   const navigationTheme = useNavigationTheme(theme)
+  const isWide = useResponsiveWorkspace()
 
   return (
     <LocalMigrationGate>
@@ -185,7 +188,10 @@ const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
                                     sheetAllowedDetents: [1],
                                   }),
                                 }
-                              : { headerShown: false }
+                              : {
+                                  headerShown: false,
+                                  animation: isSidebarPage(route.name, isWide) ? 'none' : 'default',
+                                }
                           }}
                         >
                           <Stack.Screen name="index" />
