@@ -112,18 +112,23 @@ describe('the path', () => {
     expect(layout.slices).toHaveLength(SLICE_COUNT)
   })
 
-  it.each([390, 780])('hangs its lanterns from one medallion to the next at %i wide', width => {
-    const { segments, signs, stops, medallion, scale } = layoutPath(catalog, width)
-    const [, first] = segments
-    expect(first.lanterns).toHaveLength(2)
-    const edge = medallion / 2 + 16 * scale
-    const apart = (one: { x: number; y: number }, other: { x: number; y: number }) =>
-      Math.hypot(one.x - other.x, one.y - other.y)
-    expect(apart(first.lanterns[0], stops[0])).toBeCloseTo(edge, 0)
-    // Past the sign of the next period, up to the medallion it announces.
-    expect(first.lanterns[1].y).toBeGreaterThan(signs[1].y)
-    expect(apart(first.lanterns[1], stops[1])).toBeCloseTo(edge, 0)
-  })
+  it.each([390, 780])(
+    'hangs its lanterns evenly from one medallion to the next at %i wide',
+    width => {
+      const { segments, stops, medallion, scale } = layoutPath(catalog, width)
+      const [, first] = segments
+      expect(first.lanterns).toHaveLength(2)
+      const edge = medallion / 2 + 16 * scale
+      const apart = (one: { x: number; y: number }, other: { x: number; y: number }) =>
+        Math.hypot(one.x - other.x, one.y - other.y)
+      expect(apart(first.lanterns[0], stops[0])).toBeCloseTo(edge, 0)
+      expect(apart(first.lanterns[1], stops[1])).toBeCloseTo(edge, 0)
+      const gaps = segments[2].lanterns
+        .slice(1)
+        .map((lantern, index) => apart(lantern, segments[2].lanterns[index]))
+      for (const gap of gaps) expect(gap / gaps[0]).toBeCloseTo(1, 1)
+    }
+  )
 
   it('hangs its clouds between the medallions, so none hides a name for long', () => {
     expect(layout.clouds.length).toBeGreaterThan(0)

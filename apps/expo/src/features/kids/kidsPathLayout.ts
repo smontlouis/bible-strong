@@ -12,8 +12,7 @@ const HERO = 1.3
 /** How far down the opening picture its cloud hangs. */
 const CLOUD_IN_HERO = 0.76
 const MEDALLION = 112
-/** From the middle of a sign to just past its board, and how far it stands above its stop. */
-const SIGN_HALF = 44
+/** How far a sign stands above its stop. */
 const SIGN_ABOVE = 130
 
 /** How much a sign grows with the page. */
@@ -94,15 +93,7 @@ function measureCurve(from: PathPoint, to: PathPoint) {
       y: points[index - 1].y + (points[index].y - points[index - 1].y) * share,
     }
   }
-  /** How far along the curve comes down to a height. */
-  const reach = (y: number) =>
-    lengths[
-      Math.max(
-        0,
-        points.findIndex(point => point.y >= y)
-      )
-    ]
-  return { length, at, reach }
+  return { length, at }
 }
 
 export const segmentCurve = ({ from, to }: PathSegment, top = 0) => {
@@ -114,7 +105,6 @@ export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout 
   const z = width / PATH_UNIT
   // Medallions, names and signs grow a little with the page, less than the scenery.
   const medallion = MEDALLION * Math.min(1.5, Math.max(1, z))
-  const signHalf = SIGN_HALF * signScale(z)
   const heroHeight = width * HERO
   const signs: KidsPathLayout['signs'] = []
   const stops: PathStop[] = []
@@ -157,25 +147,20 @@ export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout 
     const next = stops[index + 1]
     const to: PathPoint = next ?? { x: width / 2, y: end }
     const count = stop.series.stories.length
-    // The lanterns run from one medallion's edge to the next, evenly, and step over the sign that
-    // stands on the way.
-    const { length, at, reach } = measureCurve(stop, to)
+    // The lanterns run evenly from one medallion's edge to the next, behind the sign that may stand
+    // on the way.
+    const { length, at } = measureCurve(stop, to)
     const clear = 16 * z
     const first = medallion / 2 + clear
     const last = length - (next ? medallion / 2 + clear : clear)
-    const sign = next?.opensPeriod ? next.y - SIGN_ABOVE * z : undefined
-    const signTop = sign === undefined ? last : Math.min(last, reach(sign - signHalf))
-    const hidden = sign === undefined ? 0 : Math.min(last, reach(sign + signHalf)) - signTop
-    const room = last - first - hidden
     const segment: PathSegment = {
       from: stop,
       to,
       series: stop.series,
       water: stop.water,
-      lanterns: stop.series.stories.map((_, story) => {
-        const along = first + (count > 1 ? (room * story) / (count - 1) : room / 2)
-        return at(along > signTop ? along + hidden : along)
-      }),
+      lanterns: stop.series.stories.map((_, story) =>
+        at(first + (last - first) * (count > 1 ? story / (count - 1) : 0.5))
+      ),
     }
     segments.push(segment)
     const middle = (stop.y + to.y) / 2
