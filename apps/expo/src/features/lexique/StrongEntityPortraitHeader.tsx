@@ -1,8 +1,15 @@
 import { Image } from 'expo-image'
 import { useIsFocused } from 'expo-router'
-import { useRef, useState } from 'react'
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
 import { useDispatch, useSelector } from 'react-redux'
 
@@ -45,6 +52,28 @@ import { useEntityPortraitImage } from './useEntityPortraitImage'
 
 const STAGE_TILE_SIZE = 92
 const TITLE_FONT = 'Literata Book'
+/** Width from which the picture stands beside the name: over it, it would fill the screen. */
+const BESIDE_MIN_WIDTH = 480
+/** The white card around the picture. */
+const FRAME = 'overflow-hidden border-continuous bg-surface rounded-[24px] p-[10px]'
+/** The picture's frame when it stands beside the name: a share of the width, up to a limit. */
+const BESIDE_FRAME = { width: '42%', maxWidth: 260 } as const
+
+/**
+ * The width this header gets, which a sheet or a side panel makes narrower than the window. A
+ * browser gives it before the first paint, so the picture never flashes at the wrong size.
+ */
+const useOwnWidth = () => {
+  const window = useWindowDimensions()
+  const ref = useRef<View>(null)
+  const [width, setWidth] = useState<number>()
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'web') return
+    const node = ref.current as unknown as HTMLElement | null
+    if (node?.getBoundingClientRect) setWidth(Math.round(node.getBoundingClientRect().width))
+  }, [])
+  return { ref, width: width ?? window.width - 40, setWidth }
+}
 
 const StageTile = ({
   uniqueName,
@@ -120,7 +149,8 @@ const StageTile = ({
 /**
  * The head of a painted entity's profile: its portrait in a large card with its name and title,
  * its roles and Strong numbers, its series and its stages (ADR-0089). Choosing a stage shows its
- * picture and title in the card.
+ * picture and title in the card. With room for it (an iPad, an open iPhone Duo, a phone on its
+ * side), the picture stands on the left and the rest beside it.
  */
 const StrongEntityPortraitHeader = ({
   entity,
@@ -129,6 +159,7 @@ const StrongEntityPortraitHeader = ({
   language,
   newCard,
   card,
+  action,
   onOpenStrong,
 }: {
   entity: StrongLexiconEntity
@@ -139,6 +170,8 @@ const StrongEntityPortraitHeader = ({
   newCard?: string
   /** A card opened from the album: the page shows its life stage. */
   card?: string
+  /** What the reader can do about them, after the rest. */
+  action?: ReactNode
   onOpenStrong: (stepCode: string) => void
 }) => {
   const { t } = useTranslation()
@@ -218,93 +251,145 @@ const StrongEntityPortraitHeader = ({
     return name ? t(name, { lng: language }) : String(book)
   }
 
-  return (
-    <VStack className="overflow-hidden border-continuous gap-[14px]">
-      <Box className="overflow-hidden border-continuous bg-surface rounded-[24px] p-[10px]">
-        <Box
-          className="overflow-hidden border-continuous rounded-[16px]"
-          style={{ aspectRatio: 1, ...backgroundImage(ground) }}
-          {...(inDepth && Platform.OS === 'web' ? pointer : {})}
+  const { ref: ownRef, width, setWidth } = useOwnWidth()
+  const beside = width >= BESIDE_MIN_WIDTH
+  const picture = (
+    <Box
+      className="overflow-hidden border-continuous rounded-[16px]"
+      style={{ aspectRatio: 1, ...backgroundImage(ground) }}
+      {...(inDepth && Platform.OS === 'web' ? pointer : {})}
+    >
+      {moves && <EntityPortraitTiltSensor tilt={tilt} />}
+      {showsBackdrop && (
+        <ParallaxLayer style={[StyleSheet.absoluteFill, inDepth && layers.backdrop]}>
+          <Image
+            source={{ uri: backdropUri }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            // The backdrop is 2:3: the square keeps the band behind the head and shoulders.
+            contentPosition={{ left: '50%', top: '28%' }}
+            cachePolicy="memory-disk"
+            transition={250}
+            recyclingKey={backdropUri}
+            onError={() => setFailedBackdropUri(backdropUri)}
+            accessible={false}
+          />
+        </ParallaxLayer>
+      )}
+      {!!image.uri && (
+        <ParallaxLayer style={[StyleSheet.absoluteFill, inDepth && layers.subject]}>
+          <Image
+            source={{ uri: image.uri }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={200}
+            recyclingKey={image.uri}
+            onError={image.onError}
+            accessibilityLabel={entity.name}
+          />
+        </ParallaxLayer>
+      )}
+    </Box>
+  )
+  const heading = (
+    <HStack className={`items-center gap-[12px] ${beside ? '' : 'px-[8px] pt-[14px] pb-[6px]'}`}>
+      <VStack className="overflow-hidden border-continuous flex-[1] gap-[3px]">
+        <Text
+          className="text-[12px] font-semibold text-grey"
+          style={{ letterSpacing: 1.6, textTransform: 'uppercase' }}
         >
-          {moves && <EntityPortraitTiltSensor tilt={tilt} />}
-          {showsBackdrop && (
-            <ParallaxLayer style={[StyleSheet.absoluteFill, inDepth && layers.backdrop]}>
-              <Image
-                source={{ uri: backdropUri }}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-                // The backdrop is 2:3: the square keeps the band behind the head and shoulders.
-                contentPosition={{ left: '50%', top: '28%' }}
-                cachePolicy="memory-disk"
-                transition={250}
-                recyclingKey={backdropUri}
-                onError={() => setFailedBackdropUri(backdropUri)}
-                accessible={false}
-              />
-            </ParallaxLayer>
-          )}
-          {!!image.uri && (
-            <ParallaxLayer style={[StyleSheet.absoluteFill, inDepth && layers.subject]}>
-              <Image
-                source={{ uri: image.uri }}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-                cachePolicy="memory-disk"
-                transition={200}
-                recyclingKey={image.uri}
-                onError={image.onError}
-                accessibilityLabel={entity.name}
-              />
-            </ParallaxLayer>
-          )}
+          {getEntityLabel(entity.category, entity.type, t)}
+        </Text>
+        <Text
+          className="text-default"
+          style={{ fontFamily: TITLE_FONT, fontSize: 32, lineHeight: 38 }}
+        >
+          {entity.name}
+        </Text>
+        {!!title && (
+          <Text
+            className="text-grey"
+            style={{ fontFamily: TITLE_FONT, fontSize: 17, lineHeight: 24 }}
+          >
+            {getEntityPortraitText(title, language)}
+          </Text>
+        )}
+      </VStack>
+      {/* The card of the portrait shown: grey until collected, then gold; it opens large. */}
+      {shownCard && (
+        <Pressable
+          ref={slotRef}
+          collapsable={false}
+          disabled={!shownCollected}
+          accessibilityRole={shownCollected ? 'button' : 'image'}
+          accessibilityLabel={t(shownCollected ? 'entityCards.open' : 'entityCards.notFound', {
+            name: shownCard.name,
+          })}
+          onPress={() => setViewing(true)}
+          hitSlop={12}
+          style={({ pressed }) => ({
+            width: CARD_ICON_WIDTH,
+            height: CARD_ICON_HEIGHT,
+            marginTop: 6,
+            marginRight: 4,
+            transform: [{ scale: pressed ? 0.9 : 1 }],
+          })}
+        >
+          <CardIcon collected={shownCollected} />
+        </Pressable>
+      )}
+    </HStack>
+  )
+  const tags = (roles.length > 0 || entity.strongCodes.length > 0) && (
+    <HStack className="overflow-hidden border-continuous gap-[6px] flex-wrap">
+      {roles.map(role => (
+        <Box
+          key={role}
+          className="overflow-hidden border-continuous bg-surface rounded-full px-[11px] py-[5px]"
+        >
+          <Text className="text-[13px] text-default">{role}</Text>
         </Box>
-        <HStack className="items-center gap-[12px] px-[8px] pt-[14px] pb-[6px]">
-          <VStack className="overflow-hidden border-continuous flex-[1] gap-[3px]">
-            <Text
-              className="text-[12px] font-semibold text-grey"
-              style={{ letterSpacing: 1.6, textTransform: 'uppercase' }}
-            >
-              {getEntityLabel(entity.category, entity.type, t)}
-            </Text>
-            <Text
-              className="text-default"
-              style={{ fontFamily: TITLE_FONT, fontSize: 32, lineHeight: 38 }}
-            >
-              {entity.name}
-            </Text>
-            {!!title && (
-              <Text
-                className="text-grey"
-                style={{ fontFamily: TITLE_FONT, fontSize: 17, lineHeight: 24 }}
-              >
-                {getEntityPortraitText(title, language)}
-              </Text>
-            )}
+      ))}
+      {entity.strongCodes.map(code => (
+        <TouchableBox
+          key={code}
+          className="overflow-hidden border-continuous bg-light-primary rounded-full px-[11px] py-[5px]"
+          onPress={() => onOpenStrong(code)}
+          activeOpacity={0.7}
+          accessibilityRole="link"
+          accessibilityLabel={formatStrongDisplayCode(code)}
+        >
+          <Text className="text-[13px] font-semibold text-link">
+            {formatStrongDisplayCode(code)}
+          </Text>
+        </TouchableBox>
+      ))}
+    </HStack>
+  )
+
+  return (
+    <VStack
+      ref={ownRef}
+      onLayout={({ nativeEvent }) => setWidth(Math.round(nativeEvent.layout.width))}
+      className="overflow-hidden border-continuous gap-[14px]"
+    >
+      <Box className={beside ? 'flex-row items-center gap-[24px]' : FRAME}>
+        <Box
+          className={beside ? FRAME : ''}
+          style={beside ? BESIDE_FRAME : undefined}
+        >
+          {picture}
+        </Box>
+        {beside ? (
+          <VStack className="flex-[1] gap-[14px]">
+            {heading}
+            {tags}
+            {action}
           </VStack>
-          {/* The card of the portrait shown: grey until collected, then gold; it opens large. */}
-          {shownCard && (
-            <Pressable
-              ref={slotRef}
-              collapsable={false}
-              disabled={!shownCollected}
-              accessibilityRole={shownCollected ? 'button' : 'image'}
-              accessibilityLabel={t(shownCollected ? 'entityCards.open' : 'entityCards.notFound', {
-                name: shownCard.name,
-              })}
-              onPress={() => setViewing(true)}
-              hitSlop={12}
-              style={({ pressed }) => ({
-                width: CARD_ICON_WIDTH,
-                height: CARD_ICON_HEIGHT,
-                marginTop: 6,
-                marginRight: 4,
-                transform: [{ scale: pressed ? 0.9 : 1 }],
-              })}
-            >
-              <CardIcon collected={shownCollected} />
-            </Pressable>
-          )}
-        </HStack>
+        ) : (
+          heading
+        )}
       </Box>
 
       {revealing && revealedCard && (
@@ -346,32 +431,7 @@ const StrongEntityPortraitHeader = ({
         </ScrollView>
       )}
 
-      {(roles.length > 0 || entity.strongCodes.length > 0) && (
-        <HStack className="overflow-hidden border-continuous gap-[6px] flex-wrap">
-          {roles.map(role => (
-            <Box
-              key={role}
-              className="overflow-hidden border-continuous bg-surface rounded-full px-[11px] py-[5px]"
-            >
-              <Text className="text-[13px] text-default">{role}</Text>
-            </Box>
-          ))}
-          {entity.strongCodes.map(code => (
-            <TouchableBox
-              key={code}
-              className="overflow-hidden border-continuous bg-light-primary rounded-full px-[11px] py-[5px]"
-              onPress={() => onOpenStrong(code)}
-              activeOpacity={0.7}
-              accessibilityRole="link"
-              accessibilityLabel={formatStrongDisplayCode(code)}
-            >
-              <Text className="text-[13px] font-semibold text-link">
-                {formatStrongDisplayCode(code)}
-              </Text>
-            </TouchableBox>
-          ))}
-        </HStack>
-      )}
+      {!beside && tags}
 
       {!!series && (
         <Card>
@@ -394,6 +454,7 @@ const StrongEntityPortraitHeader = ({
           </HStack>
         </Card>
       )}
+      {!beside && action}
     </VStack>
   )
 }
