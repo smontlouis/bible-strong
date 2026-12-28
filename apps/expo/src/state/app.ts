@@ -8,6 +8,7 @@ import {
   migrateHistoryItems,
   removeHistoryItem,
 } from '~features/history/historyModel'
+import { clearVisits, recordVisit, removeVisits, startVisitLog } from '~features/history/visitLog'
 import {
   tabGroupsAtom,
   activeGroupIdAtom,
@@ -84,19 +85,35 @@ export const historyBaseAtom = atomWithAsyncStorage<HistoryItem[]>('history', []
   migrate: migrateHistoryItems,
 })
 
+/** Changes with the visits kept by day (`visitLog.ts`), which are read straight from storage. */
+export const historyVisitsRevisionAtom = atom(0)
+
 export const historyAtom = atom(
   get => get(historyBaseAtom),
   (get, set, newItem: HistoryItemInput) => {
     const history = get(historyBaseAtom)
+    // Before the visit moves its entry: the log starts with the days the History still knows.
+    startVisitLog(history)
+    recordVisit(newItem)
+    set(historyVisitsRevisionAtom, get(historyVisitsRevisionAtom) + 1)
     set(historyBaseAtom, addHistoryItem(history, newItem))
   }
 )
 
 export const removeHistoryItemAtom = atom(null, (get, set, id: string) => {
-  set(historyBaseAtom, removeHistoryItem(get(historyBaseAtom), id))
+  const history = get(historyBaseAtom)
+  const removed = history.find(item => item.id === id)
+  if (removed) {
+    startVisitLog(history)
+    removeVisits(removed)
+    set(historyVisitsRevisionAtom, get(historyVisitsRevisionAtom) + 1)
+  }
+  set(historyBaseAtom, removeHistoryItem(history, id))
 })
 
-export const deleteHistoryAtom = atom(null, (_get, set) => {
+export const deleteHistoryAtom = atom(null, (get, set) => {
+  clearVisits()
+  set(historyVisitsRevisionAtom, get(historyVisitsRevisionAtom) + 1)
   set(historyBaseAtom, [])
 })
 
@@ -105,7 +122,7 @@ export const resetUserAtomsAtom = atom(null, (get, set) => {
   set(tabGroupsAtom, [createDefaultGroup()])
   set(activeGroupIdAtom, DEFAULT_GROUP_ID)
   set(cachedTabIdsAtom, [])
-  set(historyBaseAtom, [])
+  set(deleteHistoryAtom)
   // The progress towards chapters not read yet goes with the account's journal (ADR-0128).
   storage.remove(READING_PROGRESS_STORAGE_KEY)
 

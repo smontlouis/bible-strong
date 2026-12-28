@@ -148,6 +148,8 @@ export const HISTORY_FILTERS = [
   'timeline',
   'study',
   'note',
+  // Highlights only show in the calendar: the list holds what was opened.
+  'highlight',
   'plan',
 ] as const
 export type HistoryFilter = (typeof HISTORY_FILTERS)[number]
@@ -164,6 +166,7 @@ const filterTypes: Record<Exclude<HistoryFilter, 'all'>, HistoryItem['type'][]> 
   timeline: ['timeline'],
   study: ['study'],
   note: ['note'],
+  highlight: [],
   plan: ['plan', 'meditation'],
 }
 
