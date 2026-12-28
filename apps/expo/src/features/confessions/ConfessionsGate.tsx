@@ -1,4 +1,3 @@
-import { Redirect } from 'expo-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import Loading from '~common/Loading'
@@ -7,7 +6,6 @@ import Button from '~common/ui/Button'
 import Text from '~common/ui/Text'
 import { useConnectionStatus } from '~helpers/useConnection'
 import ConfessionsPage from './components/ConfessionsPage'
-import { useConfessionsOpen } from './confessionsAccess'
 import { useConfessionsQuery } from './useConfessions'
 
 const Waiting = () => {
@@ -30,14 +28,8 @@ const Waiting = () => {
   )
 }
 
-const Content = ({ children }: { children: ReactNode }) =>
-  useConfessionsQuery().data ? children : <Waiting />
-
-/**
- * Every page of the section goes through it: home for a reader to whom the section is closed, and
- * the page itself only once the texts are here.
- */
+/** Every page of the section goes through it: the page itself shows only once the texts are here. */
 const ConfessionsGate = ({ children }: { children: ReactNode }) =>
-  useConfessionsOpen() ? <Content>{children}</Content> : <Redirect href="/" />
+  useConfessionsQuery().data ? children : <Waiting />
 
 export default ConfessionsGate

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import Link, { type LinkProps } from '~common/Link'
 import Box from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import { useConfessionsOpen } from '~features/confessions/confessionsAccess'
 import { useComputedPlanItems } from '~features/plans/plan.hooks'
 import useLanguage from '~helpers/useLanguage'
 import type { MainStackProps } from '~navigation/type'
@@ -36,7 +35,6 @@ export const useExploreCards = (): ExploreCardData[] => {
   const { t } = useTranslation()
   const lang = useLanguage()
   const pushRoute = usePushRouteOnce()
-  const confessionsOpen = useConfessionsOpen()
   const plans = useComputedPlanItems()
   const bibleProjectPlan = plans.find(
     plan => plan.id === (lang === 'fr' ? 'bible-project-plan' : 'bible-project-plan-en')
@@ -58,17 +56,14 @@ export const useExploreCards = (): ExploreCardData[] => {
       link: { route: 'TimelineHome' },
       onHome: true,
     },
-    // Closed to readers until its content is reviewed (ADR-0130).
-    confessionsOpen
-      ? {
-          id: 'confessions',
-          title: t('confessions.title'),
-          hint: t('confessions.lead'),
-          image: require('~assets/images/home/explore/confessions.webp'),
-          link: { onPress: () => pushRoute({ pathname: '/confessions' }) },
-          onHome: true,
-        }
-      : null,
+    {
+      id: 'confessions',
+      title: t('confessions.title'),
+      hint: t('confessions.lead'),
+      image: require('~assets/images/home/explore/confessions.webp'),
+      link: { onPress: () => pushRoute({ pathname: '/confessions' }) },
+      onHome: true,
+    },
     {
       id: 'meditations',
       title: t('home.meditations.collections'),

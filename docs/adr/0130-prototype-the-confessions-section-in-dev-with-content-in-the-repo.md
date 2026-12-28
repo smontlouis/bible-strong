@@ -2,8 +2,8 @@
 
 ## Status
 
-Accepted (2026-12-13). Nothing reaches readers yet: development builds, and since 2026-12-28 the
-accounts that have the dev tools in the published app, their texts served by the media host.
+Accepted (2026-12-13). Open to every reader since 2026-12-28 (28.5.7, and 28.3.26 on iOS), its texts
+served by the media host. Until then, development builds and the dev-tools accounts alone saw it.
 
 ## Context
 
@@ -21,8 +21,7 @@ text that is not final.
 
 - The section lives in `apps/expo/src/features/confessions` with four routes: `/confessions`
   (tabs Doctrines, Traditions, Comparer), `/confessions-doctrine`, `/confessions-tradition` and
-  `/confessions-debate`. Each route redirects home where the section is closed. On
-  native, More › Dev opens it.
+  `/confessions-debate`. The Explorer card opens it.
 - Readers see the section as « Une foi, des traditions » (en: « One faith, many traditions »);
   `confessions` stays the name in code and routes. Its entry is a card in Home › Explorer. The
   home row shows a selection of editorial entries and a « Tout voir » (title link, and a last tile
@@ -37,9 +36,8 @@ text that is not final.
   section first opens and keeps it for offline use; a correction is fetched behind the page and
   shown at the next launch, with no update of the app. `yarn resources:confessions:upload` puts them
   there. The files are public: whoever knows an address can read it.
-- `ConfessionsGate` stands before every page: it sends home a reader to whom the section is closed
-  (`useConfessionsOpen()`: development builds and the accounts of `devToolsAccess.ts`), and waits for
-  the texts. The Explorer card follows the same rule.
+- `ConfessionsGate` stands before every page and waits for the texts; without them it offers to try
+  again.
 - Shares are computed on the device (`confessionsLogic.ts`) from the population of each tradition
   and the weights of each position, so a figure is changed in one place.
 - Two scales, each where it is fair. A doctrine page shows the share of Christians whose
