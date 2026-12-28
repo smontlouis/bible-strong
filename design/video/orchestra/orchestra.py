@@ -80,9 +80,7 @@ class Score:
     def add(self, part, note, beat, length, velocity, shift=0):
         start = max(0, beat + self.random.gauss(0, 0.012) + shift)
         strength = int(velocity + self.random.gauss(0, 3))
-        self.notes[part].append(
-            (start, length, pitch(note), max(1, min(127, strength)))
-        )
+        self.notes[part].append((start, length, pitch(note), max(1, min(127, strength))))
 
     def melody(self, part, bar, phrase, velocity, transpose=0, legato=1.04, shift=0):
         """Plays `(note, beat in the bar, length)`; a five-note phrase leans on its peak."""
@@ -91,14 +89,7 @@ class Score:
                 accent = (0, 4, 9, -3, 7)[index]
             else:
                 accent = 4 * (length >= 1)
-            self.add(
-                part,
-                pitch(note) + transpose,
-                bar * 4 + beat,
-                length * legato,
-                velocity + accent,
-                shift,
-            )
+            self.add(part, pitch(note) + transpose, bar * 4 + beat, length * legato, velocity + accent, shift)
 
     def swell(self, part, *points):
         """Expression curve: `(beat, 0–127)` points, joined smoothly."""
@@ -111,18 +102,13 @@ def write_midi(score, part, path):
     for start, length, number, velocity in score.notes[part]:
         on = mido.Message("note_on", note=number, velocity=velocity)
         off = mido.Message("note_off", note=number)
-        events += [
-            (start + LEAD_IN_BEATS, 2, on),
-            (start + length + LEAD_IN_BEATS, 1, off),
-        ]
+        events += [(start + LEAD_IN_BEATS, 2, on), (start + length + LEAD_IN_BEATS, 1, off)]
     points = sorted(score.swells[part])
     if points:
         end = max(start + length for start, length, _, _ in score.notes[part])
         beats = np.arange(0, end + 1, 0.125)
         for beat, value in zip(beats, smooth_curve(points, beats)):
-            control = mido.Message(
-                "control_change", control=11, value=int(np.clip(value, 1, 127))
-            )
+            control = mido.Message("control_change", control=11, value=int(np.clip(value, 1, 127)))
             events.append((beat + LEAD_IN_BEATS, 0, control))
 
     track = mido.MidiTrack()
@@ -150,20 +136,7 @@ def smooth_curve(points, beats):
 
 
 def decode(path):
-    command = [
-        "ffmpeg",
-        "-v",
-        "error",
-        "-i",
-        path,
-        "-f",
-        "f32le",
-        "-ac",
-        "2",
-        "-ar",
-        str(SAMPLE_RATE),
-        "-",
-    ]
+    command = ["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "2", "-ar", str(SAMPLE_RATE), "-"]
     raw = subprocess.run(command, capture_output=True, check=True).stdout
     return np.frombuffer(raw, "<f4").reshape(-1, 2)
 
@@ -174,9 +147,7 @@ def play_part(score, part, soundfont, length, folder):
     options = ["-ni", "-q", "-g", "0.5", "-R", "0", "-C", "0", "-r", str(SAMPLE_RATE)]
     bank_select = ["-o", "synth.midi-bank-select=gs"]
     subprocess.run(
-        ["fluidsynth", *options, *bank_select, "-F", audio, soundfont, midi],
-        capture_output=True,
-        check=True,
+        ["fluidsynth", *options, *bank_select, "-F", audio, soundfont, midi], capture_output=True, check=True
     )
     sound = decode(audio)[int(LEAD_IN_BEATS * 60 / score.bpm * SAMPLE_RATE) :][:length]
     return np.pad(sound, ((0, length - len(sound)), (0, 0)))
@@ -184,12 +155,7 @@ def play_part(score, part, soundfont, length, folder):
 
 def play_piano(score, samples, length):
     """Plays the Salamander piano. The pedal is lifted at every bar, and held on the last one."""
-    layers = {
-        48: "piano-velocity5",
-        64: "piano-velocity8",
-        82: "piano-velocity11",
-        127: "piano-velocity13",
-    }
+    layers = {48: "piano-velocity5", 64: "piano-velocity8", 82: "piano-velocity11", 127: "piano-velocity13"}
     bank = {}
     for limit, name in layers.items():
         bank[limit] = {}
@@ -218,15 +184,9 @@ def play_piano(score, samples, length):
         note = source[index] * (1 - between) + source[index + 1] * between
         bar = int(start // 4)
         if bar < last_bar:
-            lifted = int(
-                (max(start + held, (bar + 1) * 4) + 0.05 - start)
-                * beat_length
-                * SAMPLE_RATE
-            )
+            lifted = int((max(start + held, (bar + 1) * 4) + 0.05 - start) * beat_length * SAMPLE_RATE)
             if lifted < size:
-                note[lifted:] *= np.exp(
-                    -np.arange(size - lifted) / (SAMPLE_RATE * 0.16)
-                )[:, None]
+                note[lifted:] *= np.exp(-np.arange(size - lifted) / (SAMPLE_RATE * 0.16))[:, None]
         first = int(start * beat_length * SAMPLE_RATE)
         size = min(size, length - first)
         sound[first : first + size] += note[:size] * (velocity / 80) ** 1.1
@@ -258,9 +218,7 @@ def seat_part(sound, seat, width):
 
 def playing_level(sound):
     """Level of a part while it plays: its rests do not count."""
-    windows = np.sqrt(
-        (sound**2).mean(1)[: len(sound) // 4800 * 4800].reshape(-1, 4800).mean(1)
-    )
+    windows = np.sqrt((sound**2).mean(1)[: len(sound) // 4800 * 4800].reshape(-1, 4800).mean(1))
     heard = windows[windows > windows.max() * 0.15]
     return np.sqrt((heard**2).mean()) if len(heard) else 1
 
@@ -271,33 +229,21 @@ def hall_response(seconds=2.3, pre_delay=0.022):
     size = int(seconds * 1.3 * SAMPLE_RATE)
     time = np.arange(size) / SAMPLE_RATE
     frequencies = np.maximum(np.fft.rfftfreq(size, 1 / SAMPLE_RATE), 1)
-    bands = (
-        (60, 250, 1.05),
-        (250, 1000, 1),
-        (1000, 3000, 0.8),
-        (3000, 7000, 0.5),
-        (7000, 14000, 0.28),
-    )
+    bands = ((60, 250, 1.05), (250, 1000, 1), (1000, 3000, 0.8), (3000, 7000, 0.5), (7000, 14000, 0.28))
     response = np.zeros((size, 2), np.float32)
     for channel in (0, 1):
         spectrum = np.fft.rfft(noise.standard_normal(size))
         for low, high, tail in bands:
-            distance = np.log(frequencies / (low * high) ** 0.5) / (
-                np.log(high / low) / 2.2
-            )
+            distance = np.log(frequencies / (low * high) ** 0.5) / (np.log(high / low) / 2.2)
             band = np.fft.irfft(spectrum * np.exp(-0.5 * distance**2), size)
             band /= np.sqrt((band**2).mean())
             strength = 1 if low < 3000 else 0.5
-            response[:, channel] += (
-                band * np.exp(-6.9 * time / (seconds * tail)) * strength
-            )
+            response[:, channel] += band * np.exp(-6.9 * time / (seconds * tail)) * strength
         response[:, channel] *= np.minimum(1, time / 0.035)
         for _ in range(14):  # first reflections
             delay = int(noise.uniform(0.006, 0.07) * SAMPLE_RATE)
             sign = noise.choice([-1, 1])
-            response[delay, channel] += (
-                sign * noise.uniform(4, 9) * np.exp(-delay / SAMPLE_RATE / 0.04)
-            )
+            response[delay, channel] += sign * noise.uniform(4, 9) * np.exp(-delay / SAMPLE_RATE / 0.04)
     response = np.pad(response, ((int(pre_delay * SAMPLE_RATE), 0), (0, 0)))
     return response / np.sqrt((response**2).sum(0).mean())
 
@@ -310,9 +256,7 @@ def convolve(sound, response):
 
 def compress(sound, threshold=-17, ratio=1.8):
     window = np.hanning(int(0.2 * SAMPLE_RATE))
-    envelope = np.sqrt(
-        np.convolve((sound**2).mean(1), window / window.sum(), "same") + 1e-9
-    )
+    envelope = np.sqrt(np.convolve((sound**2).mean(1), window / window.sum(), "same") + 1e-9)
     reduction = np.maximum(0, 20 * np.log10(envelope) - threshold) * (1 - 1 / ratio)
     return sound * 10 ** (-reduction / 20)[:, None]
 
@@ -359,13 +303,7 @@ def save(path, sound):
 def main(score, seconds):
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path, help="WAV file to write")
-    parser.add_argument(
-        "--piano", type=Path, required=True, help="folder of the Salamander packages"
-    )
-    parser.add_argument(
-        "--soundfont",
-        type=Path,
-        default="/usr/share/sounds/sf2/MuseScore_General_Full.sf2",
-    )
+    parser.add_argument("--piano", type=Path, required=True, help="folder of the Salamander packages")
+    parser.add_argument("--soundfont", type=Path, default="/usr/share/sounds/sf2/MuseScore_General_Full.sf2")
     options = parser.parse_args()
     save(options.output, perform(score, options.soundfont, options.piano, seconds))
