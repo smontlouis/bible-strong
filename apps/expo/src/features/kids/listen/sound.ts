@@ -24,7 +24,8 @@ export const openSound = (uri: string): SoundPlayer => {
     play: from => {
       const mine = ++request
       askedAt = Date.now()
-      if (from === undefined || from < 0.05) player.play()
+      // Reaching a place takes a moment: a sound already there starts at once.
+      if (from === undefined || Math.abs(from - player.currentTime) < 0.05) player.play()
       else
         void player.seekTo(from, 0, 0).then(() => {
           if (mine === request) player.play()
