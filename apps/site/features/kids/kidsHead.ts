@@ -1,3 +1,4 @@
+import { CONTENT_OG_LOCALES } from '../resources/contentLanguages'
 import { absoluteSiteUrl } from '../resources/publicSite'
 import { truncateText } from '../resources/editorialHtml'
 import { buildResourceHead, type Breadcrumb } from '../resources/resourceHead'
@@ -15,7 +16,6 @@ import { isKidsPersonIndexed } from './kidsCatalog'
 import {
   isKidsLanguageIndexed,
   KIDS_INDEXED_LANGUAGES,
-  KIDS_OG_LOCALES,
   type KidsLanguage,
 } from './kidsLanguages'
 import { buildKidsPath, KIDS_NAME, kidsBreadcrumbs } from './kidsRoutes'
@@ -63,7 +63,7 @@ const kidsHead = ({
     ...page,
     description: truncateText(page.description, DESCRIPTION_LENGTH),
     language: language === 'fr' ? 'fr' : 'en',
-    ogLocale: KIDS_OG_LOCALES[language],
+    ogLocale: CONTENT_OG_LOCALES[language],
     // A page kept out of the search engines is nobody's alternate.
     alternates: indexed
       ? Object.fromEntries(KIDS_INDEXED_LANGUAGES.map(other => [other, languagePaths[other]]))

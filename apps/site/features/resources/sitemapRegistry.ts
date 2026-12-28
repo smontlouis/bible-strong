@@ -2,6 +2,7 @@ import { ATLAS_SITEMAPS } from '../atlas/atlasSitemap'
 import { listBibleSitemapUrls } from '../bible/bibleSitemap'
 import { BIBLE_VERSE_SITEMAPS } from '../bible/bibleVerseSitemap'
 import { COMMENTARY_SITEMAPS } from '../commentary/commentarySitemap'
+import { CONFESSIONS_SITEMAPS } from '../confessions/confessionsSitemap'
 import { DICTIONARY_SITEMAPS } from '../dictionary/dictionarySitemap'
 import { KIDS_SITEMAPS } from '../kids/kidsSitemap'
 import { NAVE_SITEMAPS } from '../nave/naveSitemap'
@@ -60,6 +61,7 @@ export const SITEMAPS: Record<string, () => Promise<SitemapUrl[]> | SitemapUrl[]
   ...COMMENTARY_SITEMAPS,
   ...TIMELINE_SITEMAPS,
   ...ATLAS_SITEMAPS,
+  ...CONFESSIONS_SITEMAPS,
   ...KIDS_SITEMAPS,
   // One sitemap of verse pages per well-known Bible: `bible-lsg-verses.xml`, …
   ...BIBLE_VERSE_SITEMAPS,

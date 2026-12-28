@@ -5,7 +5,7 @@ import {
   parseBibleRoute,
 } from '../features/bible/bibleRoutes'
 import { bibleVersionPageLanguage, findBibleVersion } from '../features/bible/bibleVersions'
-import { kidsPathLanguage, type KidsLanguage } from '../features/kids/kidsLanguages'
+import { contentPathLanguage, type ContentLanguage } from '../features/resources/contentLanguages'
 import en from './en'
 import fr from './fr'
 
@@ -18,11 +18,11 @@ const shownPathname = (state: RouterState): string => {
   return shown.replace(/\/$/, '')
 }
 
-/** The language a page is written in: the children's stories exist in more than the interface. */
-export function usePageLanguage(): Locale | KidsLanguage {
-  const kids = useRouterState({ select: state => kidsPathLanguage(shownPathname(state)) })
+/** The language a page is written in: some sections exist in more than the interface. */
+export function usePageLanguage(): Locale | ContentLanguage {
+  const content = useRouterState({ select: state => contentPathLanguage(shownPathname(state)) })
   const locale = useCurrentLocale()
-  return kids ?? locale
+  return content ?? locale
 }
 
 export function useCurrentLocale(): Locale {
@@ -33,7 +33,7 @@ export function useCurrentLocale(): Locale {
     if (pathname === '/fr/privacy-policy' || pathname === '/fr/eula-en') return 'en'
     // Resource pages carry the resource language right after the family (ADR-0054).
     const resourceLanguage =
-      /^\/(?:strong|dictionary|nave|commentary|timeline|atlas|kids)\/(fr|en)(?:\/|$)/u.exec(pathname)?.[1]
+      /^\/(?:strong|dictionary|nave|commentary|timeline|atlas|kids|traditions)\/(fr|en)(?:\/|$)/u.exec(pathname)?.[1]
     if (resourceLanguage) return resourceLanguage as Locale
     if (pathname.startsWith('/bible/')) {
       const path = pathname.slice('/bible/'.length)

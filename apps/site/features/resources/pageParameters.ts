@@ -18,6 +18,8 @@ const READ_PARAMETERS: readonly { path: RegExp; names: readonly string[] }[] = [
   // `?page=2`: a commentary chapter, or the articles of a dictionary letter, too long for one page.
   { path: /^\/commentary\/[^/]+\/[^/]+\/[^/]+\/[^/]+$/u, names: ['page'] },
   { path: /^\/dictionary\/[^/]+\/(?!term\/)[^/]+\/[^/]+$/u, names: ['page'] },
+  // `?a=cat&b=orth`: the two traditions compared.
+  { path: /^\/traditions\/[^/]+\/compare$/u, names: ['a', 'b'] },
   // `?p=audibible`: the donation page as the Audibible application opens it.
   { path: /^\/(?:fr\/)?give$/u, names: ['p'] },
   // `?id=…&reason=price`: the question sent after a reader stops Premium (ADR-0124). Never kept:
