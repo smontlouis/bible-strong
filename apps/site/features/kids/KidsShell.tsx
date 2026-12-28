@@ -1,16 +1,16 @@
 import SiteLink from '@/components/SiteLink'
 import {
   applyStoredThemeScript,
-  LanguageMark,
   ThemeToggle,
   useThemePreference,
 } from '@/components/SiteThemeControls'
 import type { ReactNode } from 'react'
 import ExploreMenu from '../resources/ExploreMenu'
+import LanguageMenu from '../resources/LanguageMenu'
 import type { Breadcrumb } from '../resources/resourceHead'
 import { RESOURCE_SECTIONS } from '../resources/sections'
 import type { KidsLanguagePaths } from './kids.functions'
-import { KIDS_LANGUAGE_NAMES, KIDS_LANGUAGES, type KidsLanguage } from './kidsLanguages'
+import type { KidsLanguage } from './kidsLanguages'
 import KidsLogo from './KidsLogo'
 import { buildKidsPath, KIDS_NAME } from './kidsRoutes'
 import { KIDS_MESSAGES } from './messages'
@@ -18,36 +18,6 @@ import { KIDS_MESSAGES } from './messages'
 // Pages are kept for everyone, so the stored theme is applied in the browser, before the
 // first paint.
 const applyStoredTheme = applyStoredThemeScript('theme')
-
-/** The way from a page to the same one in another language. It works without the script. */
-function LanguageMenu({ language, paths }: { language: KidsLanguage; paths: KidsLanguagePaths }) {
-  const messages = KIDS_MESSAGES[language]
-  return (
-    <details className="kids-languages">
-      <summary
-        className="language-link"
-        aria-label={`${KIDS_LANGUAGE_NAMES[language]} – ${messages.languages}`}
-        title={messages.languages}
-      >
-        <LanguageMark locale={language} />
-      </summary>
-      <ul className="kids-languages__list">
-        {KIDS_LANGUAGES.map(other => (
-          <li key={other}>
-            <SiteLink
-              href={paths[other]}
-              lang={other}
-              hrefLang={other}
-              aria-current={other === language ? 'true' : undefined}
-            >
-              {KIDS_LANGUAGE_NAMES[other]}
-            </SiteLink>
-          </li>
-        ))}
-      </ul>
-    </details>
-  )
-}
 
 /**
  * The frame of the children's pages: the header of the site in the painted colours of the
@@ -99,7 +69,11 @@ export default function KidsShell({
               label={messages.theme.label}
               labels={messages.theme}
             />
-            <LanguageMenu language={language} paths={languagePaths} />
+            <LanguageMenu
+              language={language}
+              paths={languagePaths}
+              label={messages.languages}
+            />
           </div>
         </div>
       </header>

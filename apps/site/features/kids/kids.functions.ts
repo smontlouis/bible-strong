@@ -3,6 +3,11 @@ import { createServerFn } from '@tanstack/react-start'
 import { buildAtlasEntityPath } from '../atlas/atlasRoutes'
 import { buildBiblePath } from '../bible/bibleRoutes'
 import { truncateText } from '../resources/editorialHtml'
+import {
+  CONTENT_BIBLE_VERSIONS,
+  pathsInEveryLanguage,
+  type LanguagePaths,
+} from '../resources/contentLanguages'
 import type { BibleReference } from '../resources/editorialLinks'
 import { keptLikeAPage } from '../resources/keptLikeAPage'
 import type { ResourceLanguage } from '../resources/publicSite'
@@ -24,8 +29,6 @@ import {
 } from './kidsCatalog'
 import {
   isKidsLanguage,
-  KIDS_BIBLE_VERSIONS,
-  KIDS_LANGUAGES,
   type KidsLanguage,
 } from './kidsLanguages'
 import { kidsReferenceChapters, parseKidsReference } from './kidsReference'
@@ -91,8 +94,7 @@ export type KidsSeriesCard = {
   picture: string
 }
 
-/** The same page in each language, for the menu and the head. */
-export type KidsLanguagePaths = Record<KidsLanguage, string>
+export type KidsLanguagePaths = LanguagePaths
 
 type KidsPageBasis = { language: KidsLanguage; languagePaths: KidsLanguagePaths }
 
@@ -281,11 +283,6 @@ const seriesCard = (
   picture: pictureUrl(files, `t/${series.stories[0]!.id}`),
 })
 
-const languagePaths = (pathFor: (language: KidsLanguage) => string): KidsLanguagePaths =>
-  Object.fromEntries(
-    KIDS_LANGUAGES.map(language => [language, pathFor(language)])
-  ) as KidsLanguagePaths
-
 /** The people met in some stories, those met most often first. */
 const peopleOf = (stories: readonly KidsStory[]): KidsPerson[] => {
   const met = new Map<KidsPerson, number>()
@@ -300,7 +297,7 @@ const bibleReferencePath = (
   { book, chapter, verse, endVerse }: BibleReference
 ): string =>
   buildBiblePath({
-    versionId: KIDS_BIBLE_VERSIONS[language],
+    versionId: CONTENT_BIBLE_VERSIONS[language],
     book,
     chapter,
     passage: verse === undefined ? undefined : { startVerse: verse, endVerse },
@@ -323,7 +320,7 @@ export const loadKidsHomePage = createServerFn({ method: 'GET' })
     const bestKnown = BEST_KNOWN.flatMap(id => catalog.storyById.get(id) ?? [])
     return {
       language,
-      languagePaths: languagePaths(buildKidsPath),
+      languagePaths: pathsInEveryLanguage(buildKidsPath),
       storyCount: catalog.stories.length,
       bestKnown: bestKnown.map(story => storyCard(basis, language, story)),
       ages: KIDS_AGES.map(age => ({
@@ -359,7 +356,7 @@ export const loadKidsSeriesPage = createServerFn({ method: 'GET' })
     const card = seriesCard(basis, language, series)
     return {
       language,
-      languagePaths: languagePaths(other =>
+      languagePaths: pathsInEveryLanguage(other =>
         buildKidsListPath(other, 'series', kidsSlug(other, 'series', key))
       ),
       title: series.title,
@@ -398,7 +395,7 @@ export const loadKidsAgePage = createServerFn({ method: 'GET' })
     })
     return {
       language,
-      languagePaths: languagePaths(other => buildKidsListPath(other, 'ages', age)),
+      languagePaths: pathsInEveryLanguage(other => buildKidsListPath(other, 'ages', age)),
       age,
       path: buildKidsListPath(language, 'ages', age),
       storyCount: series.reduce((total, { stories }) => total + stories.length, 0),
@@ -430,7 +427,7 @@ export const loadKidsStoryPage = createServerFn({ method: 'GET' })
     return {
       ...storyCard(basis, language, story),
       language,
-      languagePaths: languagePaths(other => storyPath(other, story)),
+      languagePaths: pathsInEveryLanguage(other => storyPath(other, story)),
       ...(reference ? { referencePath: bibleReferencePath(language, reference) } : {}),
       ...(story.warning ? { warning: story.warning } : {}),
       pages: told.p.map((page, at) => ({
@@ -479,7 +476,7 @@ export const loadKidsPersonPage = createServerFn({ method: 'GET' })
     return {
       ...personCard(basis, language, person),
       language,
-      languagePaths: languagePaths(other =>
+      languagePaths: pathsInEveryLanguage(other =>
         buildKidsListPath(other, 'people', kidsSlug(other, 'people', key))
       ),
       paragraphs: words?.t ?? [],

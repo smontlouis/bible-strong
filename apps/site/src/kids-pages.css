@@ -197,43 +197,6 @@ html:has(.kids-shell[data-theme='dark']) {
   transform: translateY(-0.06em) rotate(8deg);
 }
 
-.kids-languages {
-  position: relative;
-}
-
-.kids-languages > summary {
-  cursor: pointer;
-  list-style: none;
-}
-
-.kids-languages > summary::-webkit-details-marker {
-  display: none;
-}
-
-.kids-languages__list {
-  position: absolute;
-  top: calc(100% + 12px);
-  right: 0;
-  z-index: 30;
-  min-width: 170px;
-  padding: 6px;
-  border: 1px solid var(--resource-line);
-  border-radius: 16px;
-  background: var(--resource-surface-raised);
-  box-shadow: 0 18px 44px rgb(58 35 11 / 22%);
-}
-
-.kids-languages__list a {
-  display: block;
-  padding: 9px 12px;
-  border-radius: 10px;
-}
-
-.kids-languages__list a:is(:hover, :focus-visible, [aria-current]) {
-  background: var(--resource-accent-soft);
-  color: var(--resource-accent-ink);
-}
-
 /* ---------- The painted opening ---------- */
 
 /* The painting keeps its light by night: its words keep the ink of the day. */

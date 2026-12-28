@@ -12,7 +12,8 @@ import {
   type KidsTitles,
 } from './kidsCatalog'
 import { buildKidsStoryHead } from './kidsHead'
-import { KIDS_INDEXED_LANGUAGES, KIDS_LANGUAGES, kidsPathLanguage } from './kidsLanguages'
+import { contentPathLanguage } from '../resources/contentLanguages'
+import { KIDS_INDEXED_LANGUAGES, KIDS_LANGUAGES } from './kidsLanguages'
 import { kidsReferenceChapters, parseKidsReference } from './kidsReference'
 import { buildWebAppKidsUrl, parseKidsRoute, readKidsAge } from './kidsRoutes'
 import { gentleKidsPage, splitKidsPage } from './kidsText'
@@ -31,10 +32,10 @@ describe('Addresses of the children’s stories', () => {
   })
 
   it('knows the language of a page from its path', () => {
-    expect(kidsPathLanguage('/kids/de/noah')).toBe('de')
-    expect(kidsPathLanguage('/kids/nl')).toBe('nl')
-    expect(kidsPathLanguage('/kidsland/nl')).toBeUndefined()
-    expect(kidsPathLanguage('/atlas/fr')).toBeUndefined()
+    expect(contentPathLanguage('/kids/de/noah')).toBe('de')
+    expect(contentPathLanguage('/kids/nl')).toBe('nl')
+    expect(contentPathLanguage('/kidsland/nl')).toBeUndefined()
+    expect(contentPathLanguage('/atlas/fr')).toBeUndefined()
   })
 
   it('has a page for the ages the stories start at, and no other', () => {

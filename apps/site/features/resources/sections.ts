@@ -1,10 +1,18 @@
 import type { ResourceLanguage } from './publicSite'
 
 export type ResourceSectionKey =
-  'bible' | 'strong' | 'dictionary' | 'nave' | 'commentary' | 'timeline' | 'atlas' | 'kids'
+  | 'bible'
+  | 'strong'
+  | 'dictionary'
+  | 'nave'
+  | 'commentary'
+  | 'timeline'
+  | 'atlas'
+  | 'confessions'
+  | 'kids'
 
-/** The sections whose pages are framed by `ResourceShell`; the children's have a frame of their own. */
-export type InvitedSectionKey = Exclude<ResourceSectionKey, 'kids'>
+/** The sections whose pages are framed by `ResourceShell`; those in seven languages have a frame of their own. */
+export type InvitedSectionKey = Exclude<ResourceSectionKey, 'confessions' | 'kids'>
 
 export type ResourceSection = {
   key: ResourceSectionKey
@@ -92,6 +100,16 @@ export const RESOURCE_SECTIONS: readonly ResourceSection[] = [
     },
     short: { fr: 'Personnages, lieux et peuples', en: 'People, places and nations' },
     path: language => `/atlas/${language}`,
+  },
+  {
+    key: 'confessions',
+    label: { fr: 'Traditions', en: 'Traditions' },
+    summary: {
+      fr: 'Ce que croit chaque tradition chrétienne, d’après ses textes',
+      en: 'What each Christian tradition believes, from its own texts',
+    },
+    short: { fr: 'Ce que croit chaque Église', en: 'What each Church believes' },
+    path: language => `/traditions/${language}`,
   },
   {
     key: 'kids',

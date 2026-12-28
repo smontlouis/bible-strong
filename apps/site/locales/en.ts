@@ -113,6 +113,8 @@ export default {
   'home.explore.dictionary': 'Shed light on a person, a place or an idea.',
   'home.explore.nave': 'Travel through the great topics of the Bible and the passages that shape them.',
   'home.explore.commentary': 'Bring your reading into conversation with theologians and varied traditions.',
+  'home.explore.confessions.title': 'One faith, many traditions',
+  'home.explore.confessions': 'What each Christian tradition believes, from its own texts.',
   'home.explore.kids': 'The stories of the Bible told to children, illustrated page after page.',
   'home.explore.world': 'An illustrated world to wander, with encounters and Bible games.',
   'home.relations.title': 'Your discoveries stay connected.',
