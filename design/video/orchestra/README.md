@@ -11,6 +11,8 @@ Start the next pieces from it. The theme itself and its rules are in
 | `bible_strong_kids.py`   | Its score: 15 bars at 120 BPM                                             |
 | `plan-by-passage.m4a`    | The second piece: the theme's five notes out of order, then put in order  |
 | `plan_by_passage.py`     | Its score: 15 bars at 120 BPM, the climax where the row is dropped (16 s) |
+| `one-faith.m4a`          | The third piece: one tune passed from voice to voice, then sung as a hymn |
+| `one_faith.py`           | Its score: 15 bars at 120 BPM, with a choir and an organ                  |
 | `orchestra.py`           | The instruments, their seats, the hall and the mix, shared by every piece |
 
 ## Play it
