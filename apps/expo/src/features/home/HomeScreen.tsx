@@ -126,7 +126,6 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
       {split && resume}
       {showBelow && (
         <>
-          <HomeSectionTitle title={t('home.explore')} />
           <HomeExploreGrid />
           <HomeKidsTile />
           <HomeSubsectionTitle title={t('home.discovery.random')} className="pt-[16px] pb-[4px]" />

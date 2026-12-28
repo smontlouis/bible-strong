@@ -1,106 +1,61 @@
-import { Image, type ImageSource } from 'expo-image'
 import { useTranslation } from 'react-i18next'
-import Link, { type LinkProps } from '~common/Link'
-import Box from '~common/ui/Box'
+import Link from '~common/Link'
 import Text from '~common/ui/Text'
-import { useConfessionsOpen } from '~features/confessions/confessionsAccess'
-import type { MainStackProps } from '~navigation/type'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
+import { EXPLORE_PATH, ExploreCard, useExploreCards } from './exploreCards'
+import HomeSectionTitle from './HomeSectionTitle'
+import HomeSeeAllTile from './HomeSeeAllTile'
 import { HomeGrid, useHomeLayout } from './homeLayout'
 import HomeRow from './HomeRow'
 
-/** Width of a card in the row that scrolls on a phone. */
+/** Widths of a phone's row: a card, and the narrower way to the page. */
 const PHONE_CARD_WIDTH = 168
-/** Height of the illustration above the title. */
-const ART_HEIGHT = 124
-type ExploreCard = {
-  id: string
-  title: string
-  /** Read aloud with the title; the card itself shows the title alone. */
-  hint: string
-  /** A square flat illustration, cropped to the card; faces sit in its upper part. */
-  image: ImageSource
-  link: Pick<LinkProps<keyof MainStackProps>, 'route' | 'params' | 'onPress'>
-}
-
-/** Keeps the faces of the illustrations in view when the card crops them. */
-const ART_POSITION = { left: '50%', top: '22%' } as const
+const WAY_WIDTH = 126
+/** On a wider home the cards stand in one line; « Tout voir » leads to the others. */
+const WIDE_COLUMNS = 3
 
 /**
- * Editorial entries of the home, all in the same card: a flat illustration (docs/design/illustrations.md)
- * and the title under it. A phone scrolls them in one row; a wider home sets the three on one line.
+ * « Explorer » on the home, its title included: a selection of the editorial entries, then
+ * « Tout voir » to the page that holds them all, as in « Avec Strobi ». A phone scrolls them in one
+ * row; a wider home sets three on one line, and the title's « Tout voir » leads to the others.
  */
 const HomeExploreGrid = () => {
   const { t } = useTranslation()
   const { wide } = useHomeLayout()
   const pushRoute = usePushRouteOnce()
-  const confessionsOpen = useConfessionsOpen()
+  const cards = useExploreCards().filter(card => card.onHome)
+  const seeAll = () => pushRoute({ pathname: EXPLORE_PATH })
 
-  const cards: ExploreCard[] = [
-    {
-      id: 'videos',
-      title: t('passageMediaLibrary.title'),
-      hint: t('passageMediaLibrary.heading'),
-      image: require('~assets/images/home/explore/courses-videos.webp'),
-      link: { onPress: () => pushRoute({ pathname: '/(library)/passage-media' }) },
-    },
-    {
-      id: 'timeline',
-      title: t('La Chronologie biblique'),
-      hint: t('newTab.timelineDescription'),
-      image: require('~assets/images/home/explore/timeline.webp'),
-      link: { route: 'TimelineHome' },
-    },
-    // Closed to readers until its content is reviewed (ADR-0130).
-    ...(confessionsOpen
-      ? [
-          {
-            id: 'confessions',
-            title: t('confessions.title'),
-            hint: t('confessions.lead'),
-            image: require('~assets/images/home/explore/confessions.webp'),
-            link: { onPress: () => pushRoute({ pathname: '/confessions' }) },
-          },
-        ]
-      : []),
-    {
-      id: 'meditations',
-      title: t('home.meditations.collections'),
-      hint: t('dailyReading.howItWorks'),
-      image: require('~assets/images/home/explore/meditations.webp'),
-      link: { onPress: () => pushRoute({ pathname: '/daily-reading' }) },
-    },
-  ]
-
-  const items = cards.map(card => (
-    <Link
-      key={card.id}
-      {...card.link}
-      accessibilityLabel={card.title}
-      accessibilityHint={card.hint}
-      className="rounded-[16px] bg-surface overflow-hidden"
-      style={wide ? undefined : { width: PHONE_CARD_WIDTH }}
-    >
-      <Image
-        source={card.image}
-        contentFit="cover"
-        contentPosition={ART_POSITION}
-        accessible={false}
-        style={{ width: '100%', height: ART_HEIGHT }}
+  return (
+    <>
+      <HomeSectionTitle
+        title={t('home.explore')}
+        action={
+          <Link
+            onPress={seeAll}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('history.seeAll')} · ${t('home.explore')}`}
+            className="py-[12px]"
+          >
+            <Text className="text-link text-[13px] font-bold">{t('history.seeAll')}</Text>
+          </Link>
+        }
       />
-      {/* Room for two lines of title, so the cards of a row keep one height. */}
-      <Box className="px-[12px] pt-[10px] pb-[12px] min-h-[60px]">
-        <Text className="text-[15px] leading-[19px] font-bold" numberOfLines={2}>
-          {card.title}
-        </Text>
-      </Box>
-    </Link>
-  ))
-
-  return wide ? (
-    <HomeGrid columns={3}>{items}</HomeGrid>
-  ) : (
-    <HomeRow label={t('home.explore')}>{items}</HomeRow>
+      {wide ? (
+        <HomeGrid columns={WIDE_COLUMNS}>
+          {cards.slice(0, WIDE_COLUMNS).map(card => (
+            <ExploreCard key={card.id} card={card} />
+          ))}
+        </HomeGrid>
+      ) : (
+        <HomeRow label={t('home.explore')}>
+          {cards.map(card => (
+            <ExploreCard key={card.id} card={card} width={PHONE_CARD_WIDTH} />
+          ))}
+          <HomeSeeAllTile hint={t('home.explore')} width={WAY_WIDTH} onPress={seeAll} />
+        </HomeRow>
+      )}
+    </>
   )
 }
 
