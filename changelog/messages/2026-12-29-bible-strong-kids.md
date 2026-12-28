@@ -1,5 +1,5 @@
 ---
-date: 2026-12-28T04:00Z
+date: 2026-12-29T17:00Z
 title: Bible Strong Kids, la Bible racontée aux enfants
 cover: https://bible-strong.app/images/kids/banner.webp
 cta: Découvrir les histoires
