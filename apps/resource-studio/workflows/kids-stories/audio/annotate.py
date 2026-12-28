@@ -5,7 +5,7 @@ the phrases follow each other in the order of the text."""
 import argparse, json, re
 from pathlib import Path
 
-from build import FIXED_MARKS, MARKS, app_pages
+from build import FIXED_MARKS, HARD, MARKS, app_pages
 
 BEFORE = re.compile(r'(\[[^\]]+\])?((?:\{[^}]+\})*)(.*)')
 INSIDE = re.compile(r'(.*?)((?:\{[^}]+\})+)(.*)')
@@ -22,7 +22,8 @@ def blocks(file):
 
 
 def annotate(page, items):
-    """The page with its directions and marks. Raises on words that are not there."""
+    """The page with its directions and marks, without the app's own tags. Raises on words that are not there."""
+    page = HARD.sub('', page)
     plain, at, placed = page.translate(LIKE), 0, []
 
     def find(words):

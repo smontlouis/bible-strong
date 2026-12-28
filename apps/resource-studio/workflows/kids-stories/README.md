@@ -76,7 +76,7 @@ L’atelier vit dans les fichiers du projet (`reading-modes/audio/histoires`), h
 | `annotations/sons-nouveaux.txt` | `son\|secondes\|nom\|demande`, les sons à fabriquer |
 | `texts/`, `scores/` | ce qu’`annotate.py` en fait |
 | `voices/<langue>/<histoire>.{mp3,json}` | la voix telle que reçue, et l’instant de chaque lettre |
-| `raw/`, `sounds.json` | les sons tels que reçus, leur nom, leur demande, et leurs bornes s’il faut les couper |
+| `raw/`, `sounds.json` | les sons tels que reçus, leur nom, leur demande, leurs bornes (`bounds`) s’il faut les couper, et de combien rabattre un choc qui écrase le reste (`clip`, en dB) |
 
 Un repère collé devant un mot tombe sur lui ; collé après, dans le silence qui suit.
 

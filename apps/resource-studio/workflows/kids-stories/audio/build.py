@@ -108,7 +108,7 @@ def wave(file):
     return np.frombuffer(raw, np.float32)
 
 
-def make_sound(name, raw, out, bounds, folder):
+def make_sound(name, raw, out, bounds, clip, folder):
     """No silence around it, heard on a phone, a soft end. Returns its length and level."""
     kind, samples = name[0], wave(raw)
     level = 20 * np.log10(np.sqrt((samples[:len(samples) // 441 * 441].reshape(-1, 441) ** 2).mean(1)) + 1e-7)
@@ -137,7 +137,9 @@ def make_sound(name, raw, out, bounds, folder):
     gain, missing, peak = settle(made)
     if kind == 'a' and missing > 3:
         # One crackle or step above the others would keep the place itself from being heard.
-        ceiling = max(10 ** ((peak - min(missing, 10)) / 20), 0.0625)
+        clip = min(missing, 10)
+    if clip:
+        ceiling = max(10 ** ((peak - clip) / 20), 0.0625)
         clipped = folder / f'{name}.clipped.wav'
         ffmpeg('-i', made, '-af', f'alimiter=limit={ceiling:.4f}:level=false', '-c:a', 'pcm_f32le', clipped, check=True)
         made = clipped
@@ -234,8 +236,8 @@ def main():
 
         def sound(name):
             raw = source / 'raw' / f'{name}.mp3'
-            bounds = names[name].get('bounds')
-            file, facts = cached(name, [recipe, raw.read_bytes(), bounds], lambda made: make_sound(name, raw, made, bounds, Path(folder)))
+            bounds, clip = names[name].get('bounds'), names[name].get('clip', 0)
+            file, facts = cached(name, [recipe, raw.read_bytes(), bounds, clip], lambda made: make_sound(name, raw, made, bounds, clip, Path(folder)))
             return name, {'file': publish(f's/{name}', file)} | facts
 
         sounds = dict(pool.map(sound, sorted(used)))

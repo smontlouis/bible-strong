@@ -28,6 +28,9 @@ class AnnotateTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             annotate(self.page, ['rien.{end-word}', '[calm]Jonas dort'])
 
+    def test_leaves_the_tags_of_the_app_out_of_what_is_read(self):
+        self.assertEqual(annotate('Il part. <sensible>Il tombe.</sensible>', ['[calm]Il tombe']), 'Il part. [calm] Il tombe.')
+
     def test_reads_a_score(self):
         made = score(['m: m-a start sleep -2', 'n: e-b sleep 1.2 3; - hears 2'])
         self.assertEqual(made['music'], [{'sound': 'm-a', 'from': 'start', 'to': 'sleep', 'db': -2.0}])
