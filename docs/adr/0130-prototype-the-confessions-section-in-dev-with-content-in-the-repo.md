@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-12-13). Development builds only; nothing reaches readers yet.
+Accepted (2026-12-13). Nothing reaches readers yet: development builds, and since 2026-12-28 the
+accounts that have the dev tools, in the published phone app.
 
 ## Context
 
@@ -20,7 +21,7 @@ text that is not final.
 
 - The section lives in `apps/expo/src/features/confessions` with four routes: `/confessions`
   (tabs Doctrines, Traditions, Comparer), `/confessions-doctrine`, `/confessions-tradition` and
-  `/confessions-debate`. Each route redirects home outside `__DEV__`. On native, More › Dev opens
+  `/confessions-debate`. Each route redirects home where the section is closed. On native, More › Dev opens
   it.
 - Readers see the section as « Une foi, des traditions » (en: « One faith, many traditions »);
   `confessions` stays the name in code and routes. Its entry is a card in Home › Explorer. The
@@ -29,7 +30,12 @@ text that is not final.
   editorial entry is added to that page first; the home row stays short.
 - The content is one JSON file per language, `content/confessions.fr.json`, exported from the
   editorial source. Screens read it only through `useConfessions()`, which `require`s the file in
-  `__DEV__` and returns `null` otherwise, so production bundles do not carry it.
+  `__DEV__`. Production bundles leave the translations out.
+- Since 2026-12-28 the published phone app carries the French file, so that the owner can read the
+  section on his own phone before it opens. `useConfessionsOpen()` shows the Explorer card and opens
+  the routes in development builds and for the accounts of `devToolsAccess.ts`; every other reader
+  is sent home. The text is French whatever the app's language, and the Web carries none of it
+  (its common file is close to the host's limit of 25 MiB per file).
 - Shares are computed on the device (`confessionsLogic.ts`) from the population of each tradition
   and the weights of each position, so a figure is changed in one place.
 - Two scales, each where it is fair. A doctrine page shows the share of Christians whose

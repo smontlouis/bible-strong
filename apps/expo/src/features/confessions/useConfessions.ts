@@ -1,14 +1,15 @@
 import { atom } from 'jotai/vanilla'
 import type { ActiveLanguage } from '~helpers/languageUtils'
 import useLanguage from '~helpers/useLanguage'
+import { loadBundledConfessions } from './content/bundledConfessions'
 import type { ConfessionsContent } from './types'
 
 /**
  * The one place that reads the section's content, one file per app language. While the content is
- * written and reviewed, these are files of the repository, read in development builds only:
- * production bundles leave them out. Once it is settled, this module will read the copy the app
- * keeps of a file on the media host, as the daily readings do (ADR-0118), and the screens will not
- * change.
+ * written and reviewed, these are files of the repository: development builds read all of them, the
+ * published phone app the French one alone (`bundledConfessions.ts`), for the accounts that see the
+ * section. Once it is settled, this module will read the copy the app keeps of a file on the media
+ * host, as the daily readings do (ADR-0118), and the screens will not change.
  *
  * French is the source; the other languages are built from it by the content's export (identifiers,
  * weights and links never change), and a text not translated yet stays in French.
@@ -34,7 +35,7 @@ const loadContent = (language: ActiveLanguage): ConfessionsContent | null => {
         return require('./content/confessions.nl.json') as ConfessionsContent
     }
   }
-  return null
+  return loadBundledConfessions()
 }
 
 export const useConfessions = (): ConfessionsContent | null => loadContent(useLanguage())

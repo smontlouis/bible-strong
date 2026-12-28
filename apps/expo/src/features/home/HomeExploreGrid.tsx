@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import Link, { type LinkProps } from '~common/Link'
 import Box from '~common/ui/Box'
 import Text from '~common/ui/Text'
+import { useConfessionsOpen } from '~features/confessions/confessionsAccess'
 import type { MainStackProps } from '~navigation/type'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { HomeGrid, useHomeLayout } from './homeLayout'
@@ -33,6 +34,7 @@ const HomeExploreGrid = () => {
   const { t } = useTranslation()
   const { wide } = useHomeLayout()
   const pushRoute = usePushRouteOnce()
+  const confessionsOpen = useConfessionsOpen()
 
   const cards: ExploreCard[] = [
     {
@@ -49,8 +51,8 @@ const HomeExploreGrid = () => {
       image: require('~assets/images/home/explore/timeline.webp'),
       link: { route: 'TimelineHome' },
     },
-    // In development only until its content is reviewed (ADR-0130).
-    ...(__DEV__
+    // Closed to readers until its content is reviewed (ADR-0130).
+    ...(confessionsOpen
       ? [
           {
             id: 'confessions',
