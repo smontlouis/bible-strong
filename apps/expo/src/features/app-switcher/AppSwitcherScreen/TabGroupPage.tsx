@@ -79,7 +79,8 @@ const GroupHeader = ({
         className="text-default flex-[1]"
         numberOfLines={1}
         onTextLayout={onTextLayout}
-        style={{ fontSize: fontSize || 16 }}
+        // Room for the descenders, which the face's own line height cuts on iOS.
+        style={{ fontSize: fontSize || 16, lineHeight: Math.round((fontSize || 16) * 1.4) }}
       >
         {group.name}
       </Text>
@@ -158,7 +159,9 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
   const contentContainerStyle: ViewStyle = {
     paddingTop: group.isDefault ? SCREEN_MARGIN + insets.top : 0,
     paddingLeft: PADDING_HORIZONTAL + insets.left,
-    paddingRight: PADDING_HORIZONTAL + insets.right,
+    // Each column of the list holds a preview and its gap: the last column's gap is taken back
+    // here, so the previews stand GAP apart and the margins are the same on both sides.
+    paddingRight: PADDING_HORIZONTAL - GAP + insets.right,
     // The tab bar holds the small audio player while a passage is loaded.
     paddingBottom: TAB_ICON_SIZE + miniPlayerHeight + 60,
   }
@@ -196,8 +199,12 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
   if (group.tabs?.length === 0) {
     return (
       <AnimatedBox
-        className="overflow-hidden border-continuous flex-[1] bg-canvas z-[2]"
-        style={[{ width }, opacityStyle]}
+        className="overflow-hidden border-continuous flex-none bg-canvas z-[2]"
+        style={[
+          // Centred beside a side safe area, as the tab bar's group button is.
+          { width, paddingLeft: insets.left, paddingRight: insets.right },
+          opacityStyle,
+        ]}
       >
         <FadingBox
           className="overflow-hidden border-continuous flex-[1]"
@@ -228,7 +235,7 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
   if (!isBuffered) {
     return (
       <AnimatedBox
-        className="overflow-hidden border-continuous flex-[1] bg-canvas"
+        className="overflow-hidden border-continuous flex-none bg-canvas"
         style={[{ width }, opacityStyle]}
       >
         <FlashList
@@ -247,7 +254,7 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
   // Pour les groupes bufferises: rendu avec atoms (actif + adjacents)
   return (
     <AnimatedBox
-      className="overflow-hidden border-continuous flex-[1] bg-canvas"
+      className="overflow-hidden border-continuous flex-none bg-canvas"
       style={[{ width }, opacityStyle]}
     >
       <FlashList

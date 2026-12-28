@@ -9,7 +9,10 @@ const useTabConstants = () => {
   const SCREEN_MARGIN = 20
   const GAP = 20
   const TEXTBOX_HEIGHT = 20
-  const HEIGHT_REDUCER_COEFFICIENT = IS_LARGE_SCREEN ? 1 : 0.7
+  // A tall phone's previews are shortened so that more rows fit. A squat one (an iPhone Duo folded
+  // in portrait) keeps the screen's own shape: shortened, its previews were squares.
+  const IS_TALL_PHONE = !IS_LARGE_SCREEN && HEIGHT / WIDTH > 1.6
+  const HEIGHT_REDUCER_COEFFICIENT = IS_TALL_PHONE ? 0.7 : 1
   const insets = useSafeAreaInsets()
   // The grid keeps clear of a side safe area (a folded iPhone Duo's camera column, a phone in
   // landscape): the previews share the width between them.

@@ -6,9 +6,8 @@ import { twMerge } from '~common/ui/classNames'
 
 import { SheetFooter, SheetHeader, SheetTextInput, SheetView, type SheetRef } from '~common/sheet'
 import Sheet from '~common/ContextualPanel/ContextualSheet'
-import Box, { TouchableBox } from '~common/ui/Box'
+import Box, { HStack, TouchableBox } from '~common/ui/Box'
 import Button from '~common/ui/Button'
-import { HStack } from '~common/ui/Stack'
 import Text from '~common/ui/Text'
 import type { Theme as AppTheme } from '~themes'
 import { useTheme } from '~themes/ThemeProvider'
@@ -126,9 +125,8 @@ const EditGroupModal = ({
           <Text className="text-tertiary text-[13px]">{t('Couleur')}</Text>
           <HStack
             className={
-              inline
-                ? 'gap-[8px] items-center flex-wrap'
-                : 'gap-[12px] items-center justify-between'
+              // The nine colours share the row: a fixed gap would push the last ones off a phone.
+              inline ? 'gap-[12px] items-center flex-wrap' : 'items-center justify-between'
             }
           >
             {GROUP_COLORS.map((color, index) => (

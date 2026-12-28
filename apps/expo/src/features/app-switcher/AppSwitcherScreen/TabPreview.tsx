@@ -109,7 +109,7 @@ const TabPreview = ({ index, tabAtom, groupId, ...props }: TabPreviewProps & Box
           </>
 
           <AnimatedBox
-            className="border-continuous overflow-visible flex-row items-center absolute top-[0px] left-[0px] right-[40px] h-[40px] pl-[14px] pr-[5px]"
+            className="border-continuous overflow-visible flex-row items-center absolute top-[0px] left-[0px] right-[34px] h-[40px] pl-[14px]"
             style={textStyles}
           >
             <TabIcon type={type} size={16} />
@@ -139,7 +139,7 @@ const Title = ({ tabAtom }: { tabAtom: PrimitiveAtom<TabItem> }) => {
   const tab = useAtomValue(tabAtom)
   return (
     <Text
-      className="ml-[8px] text-[12px]"
+      className="flex-1 ml-[8px] text-[12px]"
       numberOfLines={1}
       ellipsizeMode="middle"
       style={titleFontStyle(stylingTheme)}
