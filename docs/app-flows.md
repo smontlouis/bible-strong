@@ -699,7 +699,7 @@ Routes: `/faq`, `/support`, `/changelog`.
 | `/highlights` | `HighlightsScreen` | Surlignages. |
 | `/word-annotations` | `WordAnnotationsScreen` | Annotations libres. |
 | `/bookmarks` | `BookmarksScreen` | Favoris bibliques. |
-| `/history` | `HistoryScreen` | Historique : en liste (dernière visite de chaque élément) ou en calendrier (ce que chaque jour contient). |
+| `/history` | `HistoryScreen` | Historique : en calendrier, par défaut (ce que chaque jour contient), ou en liste (dernière visite de chaque élément). |
 | `/pericope` | `PericopeScreen` | Sections/péricopes bibliques. |
 | `/strong` | `StrongMainScreen` | Détail principal d'une entrée Strong. |
 | `/strong/entity` | `StrongEntityPage` | Entité biblique liée à une entrée Strong. |

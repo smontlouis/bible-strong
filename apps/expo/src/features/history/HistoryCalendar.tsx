@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, type View } from 'react-native'
 import { personalContentIcons } from '~common/personalContent'
-import Box, { HStack, VStack } from '~common/ui/Box'
+import Box, { HStack, usePageBottomInset, VStack } from '~common/ui/Box'
 import Card from '~common/ui/Card'
 import { FeatherIcon } from '~common/ui/Icon'
 import IconTile from '~common/ui/IconTile'
@@ -173,13 +173,19 @@ const HistoryCalendar = ({
   onOpenDay: (date: string, day: View) => void
 }) => {
   const { t, i18n } = useTranslation()
+  const bottomInset = usePageBottomInset()
   const monthName = new Date(`${month}-01T12:00:00`).toLocaleDateString(i18n.language, {
     month: 'long',
   })
   return (
     <ScrollView
       backgroundColor="canvas"
-      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 30, alignItems: 'center' }}
+      contentContainerStyle={{
+        paddingHorizontal: 20,
+        paddingTop: 30,
+        paddingBottom: 48 + bottomInset,
+        alignItems: 'center',
+      }}
     >
       <VStack className="w-[100%] max-w-[480px]">
         <Box>

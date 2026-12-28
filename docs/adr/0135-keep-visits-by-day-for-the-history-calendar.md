@@ -19,7 +19,7 @@ Other things already carry their date: the Reading journal (ADR-0128, ADR-0132),
 - The calendar gathers a day when it is shown and stores nothing: Visit log, Reading journal, highlights, word annotations, notes and studies. A chapter both opened and read is one entry, which says it was read.
 - Studies keep only their creation and last modification: they show on those two days.
 - The month's numbers count chapters read or heard in the application. What was read elsewhere shows on its day and is not counted.
-- The list stays as it is, and remains the default view.
+- The calendar is the default view. The list stays as it is, one tap away, and the view last chosen is kept.
 
 ## Consequences
 

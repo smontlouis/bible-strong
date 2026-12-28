@@ -44,10 +44,10 @@ import { useHistoryMonth } from './useHistoryMonth'
 
 const REMOVE_ACTION = 'remove'
 
-type HistoryView = 'list' | 'calendar'
+type HistoryView = 'calendar' | 'list'
 
 /** The view the reader left the History on. */
-const historyViewAtom = atomWithAsyncStorage<HistoryView>('historyView', 'list')
+const historyViewAtom = atomWithAsyncStorage<HistoryView>('historyView', 'calendar')
 
 // Starts where the row's text starts: its padding, the icon tile and the gap after it.
 const HistoryRowSeparator = () => <Border className="ml-[62px]" />
@@ -229,8 +229,8 @@ const History = () => {
             value={view}
             onChange={changeView}
             options={[
-              { value: 'list', label: t('history.view.list') },
               { value: 'calendar', label: t('history.view.calendar') },
+              { value: 'list', label: t('history.view.list') },
             ]}
           />
         </Box>
