@@ -1,20 +1,24 @@
 import format from 'date-fns/format'
 import { useLocalSearchParams } from 'expo-router'
-import { useAtomValue, useSetAtom } from 'jotai/react'
-import { useState } from 'react'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai/react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import Empty from '~common/Empty'
 import Header from '~common/Header'
 import FiltersHeader from '~common/FiltersHeader'
 import Link from '~common/Link'
 import Border from '~common/ui/Border'
-import { HStack, VStack } from '~common/ui/Box'
+import Box, { HStack, VStack } from '~common/ui/Box'
 import Container from '~common/ui/Container'
 import { FeatherIcon } from '~common/ui/Icon'
 import { ListSectionTitle } from '~common/ui/ListSection'
+import PageContent from '~common/ui/PageContent'
+import SegmentedControl from '~common/ui/SegmentedControl'
 import SectionList from '~common/ui/SectionList'
 import Text from '~common/ui/Text'
+import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import { getDateLocale } from '~helpers/languageUtils'
 import useLanguage from '~helpers/useLanguage'
 import { deleteHistoryAtom, historyAtom, removeHistoryItemAtom } from '~state/app'
@@ -24,6 +28,9 @@ import {
   useHistoryEntryText,
   useIsHistoryEntryAvailable,
 } from './HistoryEntry'
+import HistoryCalendar from './HistoryCalendar'
+import HistoryDayBubble, { type OpenDay } from './HistoryDayBubble'
+import { matchesDayFilter } from './historyDays'
 import {
   getHistoryDayLabel,
   groupHistoryByDay,
@@ -33,8 +40,14 @@ import {
   type HistoryFilter,
   type HistoryItem,
 } from './historyModel'
+import { useHistoryMonth } from './useHistoryMonth'
 
 const REMOVE_ACTION = 'remove'
+
+type HistoryView = 'list' | 'calendar'
+
+/** The view the reader left the History on. */
+const historyViewAtom = atomWithAsyncStorage<HistoryView>('historyView', 'list')
 
 // Starts where the row's text starts: its padding, the icon tile and the gap after it.
 const HistoryRowSeparator = () => <Border className="ml-[62px]" />
@@ -114,13 +127,46 @@ const History = () => {
       data: items.map(item => ({ item, time: format(item.date, 'p', { locale }) })),
     }
   })
+  const [view, setView] = useAtom(historyViewAtom)
+  const [chosenMonth, setChosenMonth] = useState<string>()
+  const [openDay, setOpenDay] = useState<OpenDay & { window: string }>()
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions()
+  // A day opened before the window turned or folded has moved since: its bubble closes.
+  const window = `${windowWidth}x${windowHeight}`
+  const pageRef = useRef<View>(null)
+  const calendar = useHistoryMonth(chosenMonth, filter)
+  const isCalendar = view === 'calendar'
+  const openEntries =
+    isCalendar && openDay?.window === window ? calendar.days[openDay.date] : undefined
+
+  const hasFilter = (option: HistoryFilter) =>
+    isCalendar
+      ? calendar.unfiltered.some(entry => matchesDayFilter(entry, option))
+      : history.some(item => matchesHistoryFilter(item, option))
   // Only the kinds present in the history are offered, plus the one already chosen.
   const filterOptions = HISTORY_FILTERS.filter(
-    option =>
-      option === 'all' ||
-      option === filter ||
-      history.some(item => matchesHistoryFilter(item, option))
+    option => option === 'all' || option === filter || hasFilter(option)
   )
+
+  const changeView = (next: HistoryView) => {
+    // The list holds no highlight: their filter stays with the calendar.
+    if (next === 'list' && filter === 'highlight') setFilter('all')
+    setView(next)
+  }
+
+  // Both measured in the window: the day's place on the page, wherever the calendar scrolled.
+  const showDay = (date: string, day: View) => {
+    pageRef.current?.measureInWindow((pageX, pageY, width, height) => {
+      day.measureInWindow((x, y, dayWidth, dayHeight) => {
+        setOpenDay({
+          date,
+          center: { x: x - pageX + dayWidth / 2, y: y - pageY + dayHeight / 2 },
+          page: { width, height },
+          window,
+        })
+      })
+    })
+  }
 
   const confirmDeleteHistory = () => {
     void confirmDeletion({
@@ -135,12 +181,12 @@ const History = () => {
   }
 
   return (
-    <Container>
+    <Container className={isCalendar ? 'bg-canvas' : undefined}>
       <Header
         hasBackButton
         title={t('history.title')}
         rightComponent={
-          history.length ? (
+          history.length || isCalendar ? (
             <HStack className="items-center">
               <FiltersHeader
                 buttonOnly
@@ -163,18 +209,39 @@ const History = () => {
                   },
                 ]}
               />
-              <Link
-                accessibilityLabel={t('history.clearAction')}
-                onPress={confirmDeleteHistory}
-                padding
-              >
-                <FeatherIcon size={20} name="trash-2" color="quart" />
-              </Link>
+              {!!history.length && (
+                <Link
+                  accessibilityLabel={t('history.clearAction')}
+                  onPress={confirmDeleteHistory}
+                  padding
+                >
+                  <FeatherIcon size={20} name="trash-2" color="quart" />
+                </Link>
+              )}
             </HStack>
           ) : undefined
         }
       />
-      {history.length ? (
+      <PageContent>
+        <Box className="px-[20px] pt-[14px] pb-[4px]">
+          <SegmentedControl
+            value={view}
+            onChange={changeView}
+            options={[
+              { value: 'list', label: t('history.view.list') },
+              { value: 'calendar', label: t('history.view.calendar') },
+            ]}
+          />
+        </Box>
+      </PageContent>
+      {isCalendar ? (
+        <HistoryCalendar
+          data={calendar}
+          openDate={openEntries && openDay?.date}
+          onMonthChange={setChosenMonth}
+          onOpenDay={showDay}
+        />
+      ) : history.length ? (
         sections.length ? (
           <SectionList
             sections={sections}
@@ -202,6 +269,16 @@ const History = () => {
           message={t('history.empty')}
         />
       )}
+      {/* The whole page, header included: a day opens over it. */}
+      <View ref={pageRef} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+        {openDay && openEntries && (
+          <HistoryDayBubble
+            day={openDay}
+            entries={openEntries}
+            onClose={() => setOpenDay(undefined)}
+          />
+        )}
+      </View>
     </Container>
   )
 }
