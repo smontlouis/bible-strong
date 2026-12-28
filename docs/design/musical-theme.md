@@ -35,7 +35,20 @@ const MOTIF = [['A4', 0, 0.5], ['D5', 0.5, 0.5], ['F#5', 1, 0.75], ['E5', 1.75, 
   « Versions ». The film ends on the motif on the piano, resolving home to D.
 - The animation is cut on its notes: in « Lexique » the Greek word unfolds on the five notes.
 
-## Source
+## Its setting for piano and orchestra
+
+The videos that present the features of the app take a second setting, kept for the next ones.
+**[Stéphane, 2026-12-28]** It was written for the « Bible Strong Kids » film.
+
+- Harmony and tempo: the same D major with a Lydian E, at 120 BPM.
+- Instruments: piano, strings, solo cello, flute, clarinet, oboe, horns, harp and timpani. No drum
+  kit, no synthesiser.
+- Shape: the theme on the piano alone, then on the cello, one climax, a quiet question, and the theme
+  by everyone, resolving home to D.
+- The recording, the score, the instruments and the credit to give are in
+  [design/video/orchestra](../../design/video/orchestra/README.md).
+
+## Source of the film's music
 
 The film project is archived on the Windows PC (no longer on the Mac):
 
