@@ -14,9 +14,8 @@ import {
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useTranslation } from 'react-i18next'
-import Box, { AnimatedBox, TouchableBox } from '~common/ui/Box'
+import Box, { AnimatedBox, HStack, TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
-import { HStack } from '~common/ui/Stack'
 import { useAppSwitcherContext } from '../AppSwitcherContext'
 import { useCreateGroup, getTabGroups } from '../../../state/tabGroups'
 import { GROUP_COLORS } from '../../../state/tabs'
@@ -157,7 +156,8 @@ const CreateGroupPage = memo(
 
     return (
       <AnimatedBox
-        className="overflow-hidden border-continuous flex-[1] bg-surface rounded-[24px]"
+        // Never `flex-1`: its side safe area would then be taken from the width of every page.
+        className="overflow-hidden border-continuous flex-none bg-surface rounded-[24px]"
         style={[
           { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right },
           [{ width }, animatedStyle],
@@ -218,7 +218,7 @@ const CreateGroupPage = memo(
                 color: theme.colors.default,
               }}
             />
-            <HStack className="gap-[8px] overflow-visible">
+            <HStack className="justify-between w-full max-w-[420px]">
               {GROUP_COLORS.map((color, index) => (
                 <TouchableBox
                   className="overflow-hidden border-continuous w-[32px] h-[32px] rounded-full items-center justify-center"

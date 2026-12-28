@@ -76,7 +76,7 @@ const GroupTitleButton = () => {
             }}
           >
             <FadingText
-              className="overflow-hidden border-continuous text-[14px]"
+              className="overflow-hidden border-continuous text-[14px] leading-[20px]"
               numberOfLines={1}
               style={[
                 {
