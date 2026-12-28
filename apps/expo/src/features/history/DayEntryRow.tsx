@@ -185,7 +185,7 @@ const HighlightRow = ({
   ...props
 }: Omit<DayEntryRowProps, 'entry'> & { entry: Extract<DayEntry, { kind: 'highlight' }> }) => {
   const { t } = useTranslation()
-  const version = useDefaultBibleVersion()
+  const defaultVersion = useDefaultBibleVersion()
   const title = verseToReference([...entry.verseKeys])
   const [book, chapter, verse] = entry.verseKeys[0].split('-').map(Number)
   return (
@@ -196,7 +196,7 @@ const HighlightRow = ({
         book: getBook(book) || getBook(1)!,
         chapter,
         verse,
-        version,
+        version: entry.version ?? defaultVersion,
       }}
       accessibilityLabel={`${title}, ${t('history.day.highlight')}`}
     >

@@ -28,8 +28,11 @@ const parse = (value: string | undefined): unknown => {
   }
 }
 
-/** The days that hold visits, oldest first. */
-export const getVisitDays = (): string[] => {
+/**
+ * The days that hold visits, oldest first. A component passes the log's revision
+ * (`historyVisitsRevisionAtom`), so that it reads the days again when they change.
+ */
+export const getVisitDays = (_revision?: number): string[] => {
   const days = parse(storage.getString(DAYS_KEY))
   return Array.isArray(days)
     ? days.filter((day): day is string => typeof day === 'string' && isJournalDate(day))
@@ -87,8 +90,7 @@ export const clearVisits = () => {
 }
 
 /**
- * The visits of a month (`2026-12`), by day. `_revision` changes with the log
- * (`historyVisitsRevisionAtom`), so that a component reads the month again.
+ * The visits of a month (`2026-12`), by day, read again when the log's revision changes.
  */
 export const getMonthVisits = (month: string, _revision: number): Record<string, HistoryItem[]> =>
   Object.fromEntries(

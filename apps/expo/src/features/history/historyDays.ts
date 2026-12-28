@@ -31,7 +31,8 @@ export type DayEntry = BaseDayEntry &
     | { kind: 'chapter'; item: Extract<HistoryItem, { type: 'verse' }>; reading: ChapterReading }
     /** `made`: a note or a study written that day, not only opened. */
     | { kind: 'visit'; item: Exclude<HistoryItem, { type: 'verse' }>; made?: true }
-    | { kind: 'highlight'; verseKeys: string[] }
+    /** `version`: the only one the words of an annotation are highlighted in. */
+    | { kind: 'highlight'; verseKeys: string[]; version?: string }
     /** The journal says a meditation or a plan's day was completed, without saying which. */
     | { kind: 'done'; what: 'meditation' | 'plan' }
   )
@@ -150,10 +151,14 @@ export const getMonthEntries = (
   })
 
   // The verses highlighted in one gesture share their time: they make one entry.
-  const highlights = new Map<number, string[]>()
-  const addHighlight = (time: unknown, verseKeys: string[]) => {
+  const highlights = new Map<number, { verseKeys: string[]; version?: string }>()
+  const addHighlight = (time: unknown, verseKeys: string[], version?: string) => {
     if (!isTime(time) || !inMonth(dayOf(time)) || !verseKeys.length) return
-    highlights.set(time, [...new Set([...(highlights.get(time) ?? []), ...verseKeys])])
+    const known = highlights.get(time)
+    highlights.set(time, {
+      verseKeys: [...new Set([...(known?.verseKeys ?? []), ...verseKeys])],
+      version: known?.version ?? version,
+    })
   }
   Object.entries(sources.highlights).forEach(([key, highlight]) =>
     addHighlight(highlight?.date, highlight?.color ? [key] : [])
@@ -161,10 +166,14 @@ export const getMonthEntries = (
   Object.values(sources.wordAnnotations).forEach(annotation => {
     // The words a note is attached to are the note's entry.
     if (!annotation?.noteId)
-      addHighlight(annotation?.date, annotation?.ranges?.map(range => range.verseKey) ?? [])
+      addHighlight(
+        annotation?.date,
+        annotation?.ranges?.map(range => range.verseKey) ?? [],
+        annotation?.version
+      )
   })
-  highlights.forEach((verseKeys, time) =>
-    put(dayOf(time), { key: `highlight:${time}`, kind: 'highlight', verseKeys, time })
+  highlights.forEach((highlight, time) =>
+    put(dayOf(time), { key: `highlight:${time}`, kind: 'highlight', ...highlight, time })
   )
 
   Object.entries(sources.notes).forEach(([noteId, note]) => {

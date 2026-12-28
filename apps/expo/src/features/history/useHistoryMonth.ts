@@ -48,6 +48,7 @@ export const useHistoryMonth = (chosenMonth: string | undefined, filter: History
     studies: studies ?? NO_STUDIES,
     version,
   }
+  const visitDays = getVisitDays(revision)
   const all = getMonthEntries(month, getMonthVisits(month, revision), sources)
   const days: Record<string, DayEntry[]> = {}
   Object.entries(all).forEach(([date, entries]) => {
@@ -60,8 +61,10 @@ export const useHistoryMonth = (chosenMonth: string | undefined, filter: History
   return {
     today,
     month,
-    firstMonth: getFirstMonth(today.slice(0, 7), getVisitDays(), sources),
+    firstMonth: getFirstMonth(today.slice(0, 7), visitDays, sources),
     days,
+    /** Whether the log holds a visit, in any month: it outlasts the History's bounded list. */
+    hasVisits: visitDays.length > 0,
     /** Every entry of the month, whatever the filter: what the filter can offer. */
     unfiltered: Object.values(all).flat(),
     recap: getMonthRecap(days),

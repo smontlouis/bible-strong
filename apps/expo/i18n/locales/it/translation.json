@@ -366,7 +366,7 @@
   "history.title": "Cronologia",
   "history.empty": "La tua cronologia è vuota.",
   "history.clearTitle": "Cancellare la cronologia?",
-  "history.clearMessage": "Tutta la cronologia verrà rimossa da questo dispositivo ({{count}}), comprese le visite del calendario. Letture, evidenziazioni, note e studi restano.",
+  "history.clearMessage": "Tutta la cronologia verrà rimossa da questo dispositivo, comprese le visite del calendario. Letture, evidenziazioni, note e studi restano.",
   "history.clearAction": "Cancella la cronologia",
   "history.emptyFilter": "Nessun elemento nella cronologia per questo filtro.",
   "history.removeEntry": "Rimuovi dalla cronologia",

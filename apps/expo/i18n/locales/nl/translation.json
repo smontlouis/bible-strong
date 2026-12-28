@@ -366,7 +366,7 @@
   "history.title": "Geschiedenis",
   "history.empty": "Je geschiedenis is leeg.",
   "history.clearTitle": "Geschiedenis wissen?",
-  "history.clearMessage": "Je hele geschiedenis wordt van dit apparaat verwijderd ({{count}}), ook de bezoeken in de kalender. Je lezingen, markeringen, notities en studies blijven bewaard.",
+  "history.clearMessage": "Je hele geschiedenis wordt van dit apparaat verwijderd, ook de bezoeken in de kalender. Je lezingen, markeringen, notities en studies blijven bewaard.",
   "history.clearAction": "Geschiedenis wissen",
   "history.emptyFilter": "Niets in je geschiedenis voor dit filter.",
   "history.removeEntry": "Verwijderen uit geschiedenis",

@@ -366,7 +366,7 @@
   "history.title": "Verlauf",
   "history.empty": "Dein Verlauf ist leer.",
   "history.clearTitle": "Verlauf löschen?",
-  "history.clearMessage": "Dein gesamter Verlauf wird von diesem Gerät entfernt ({{count}}), auch die Besuche im Kalender. Deine Lesungen, Markierungen, Notizen und Studien bleiben erhalten.",
+  "history.clearMessage": "Dein gesamter Verlauf wird von diesem Gerät entfernt, auch die Besuche im Kalender. Deine Lesungen, Markierungen, Notizen und Studien bleiben erhalten.",
   "history.clearAction": "Verlauf löschen",
   "history.emptyFilter": "Nichts im Verlauf für diesen Filter.",
   "history.removeEntry": "Aus dem Verlauf entfernen",

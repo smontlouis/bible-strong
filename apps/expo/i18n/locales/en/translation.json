@@ -361,7 +361,7 @@
   "history.title": "History",
   "history.empty": "Your history is empty.",
   "history.clearTitle": "Clear history?",
-  "history.clearMessage": "Your whole history will be removed from this device ({{count}}), including the visits in the calendar. Your readings, highlights, notes and studies are kept.",
+  "history.clearMessage": "Your whole history will be removed from this device, including the visits in the calendar. Your readings, highlights, notes and studies are kept.",
   "history.clearAction": "Clear history",
   "history.emptyFilter": "Nothing in your history for this filter.",
   "history.removeEntry": "Remove from history",

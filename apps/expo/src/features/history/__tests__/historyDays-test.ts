@@ -1,5 +1,6 @@
 import type { ActivityYear } from '~features/reading-journal/journalModel'
 import type { HighlightsObj, NotesObj, StudiesObj } from '~redux/modules/user'
+import type { WordAnnotationsObj } from '~redux/modules/user/wordAnnotations'
 import {
   getFirstMonth,
   getMonthEntries,
@@ -116,6 +117,28 @@ describe('getMonthEntries', () => {
       expect.objectContaining({ kind: 'highlight', verseKeys: ['42-2-10', '42-2-11'] }),
       expect.objectContaining({ kind: 'highlight', verseKeys: ['42-2-14'] }),
     ])
+  })
+
+  it('keeps the version words were highlighted in, and leaves a note its own words', () => {
+    const annotation = (date: number, extra = {}) => ({
+      version: 'KJV',
+      ranges: [{ verseKey: '43-3-16' }],
+      date,
+      ...extra,
+    })
+    const days = getMonthEntries(
+      '2026-12',
+      {},
+      sources({
+        wordAnnotations: {
+          a: annotation(at(5)),
+          b: annotation(at(7), { noteId: 'note' }),
+        } as unknown as WordAnnotationsObj,
+      })
+    )
+
+    expect(Object.keys(days)).toEqual(['2026-12-05'])
+    expect(days['2026-12-05'][0]).toMatchObject({ verseKeys: ['43-3-16'], version: 'KJV' })
   })
 
   it('counts a study once in the month, on the day it was started and the last it was edited', () => {

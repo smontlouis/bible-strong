@@ -366,7 +366,7 @@
   "history.title": "Historique",
   "history.empty": "Votre historique est vide.",
   "history.clearTitle": "Effacer l’historique ?",
-  "history.clearMessage": "Tout l’historique sera supprimé de cet appareil ({{count}}), y compris les visites du calendrier. Vos lectures, vos surlignages, vos notes et vos études sont conservés.",
+  "history.clearMessage": "Tout l’historique sera supprimé de cet appareil, y compris les visites du calendrier. Vos lectures, vos surlignages, vos notes et vos études sont conservés.",
   "history.clearAction": "Effacer l’historique",
   "history.emptyFilter": "Rien dans l’historique pour ce filtre.",
   "history.removeEntry": "Retirer de l’historique",

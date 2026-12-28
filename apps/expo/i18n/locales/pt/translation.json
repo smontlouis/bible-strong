@@ -366,7 +366,7 @@
   "history.title": "Histórico",
   "history.empty": "Seu histórico está vazio.",
   "history.clearTitle": "Limpar histórico?",
-  "history.clearMessage": "Todo o seu histórico será removido deste dispositivo ({{count}}), incluindo as visitas do calendário. Suas leituras, destaques, notas e estudos são mantidos.",
+  "history.clearMessage": "Todo o seu histórico será removido deste dispositivo, incluindo as visitas do calendário. Suas leituras, destaques, notas e estudos são mantidos.",
   "history.clearAction": "Limpar histórico",
   "history.emptyFilter": "Nada no histórico para este filtro.",
   "history.removeEntry": "Remover do histórico",

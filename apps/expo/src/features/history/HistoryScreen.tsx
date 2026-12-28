@@ -136,6 +136,7 @@ const History = () => {
   const pageRef = useRef<View>(null)
   const calendar = useHistoryMonth(chosenMonth, filter)
   const isCalendar = view === 'calendar'
+  const canClear = history.length > 0 || calendar.hasVisits
   const openEntries =
     isCalendar && openDay?.window === window ? calendar.days[openDay.date] : undefined
 
@@ -171,7 +172,7 @@ const History = () => {
   const confirmDeleteHistory = () => {
     void confirmDeletion({
       title: t('history.clearTitle'),
-      message: t('history.clearMessage', { count: history.length }),
+      message: t('history.clearMessage'),
       cancelLabel: t('common.cancel'),
       confirmLabel: t('history.clearAction'),
       destructive: true,
@@ -186,7 +187,7 @@ const History = () => {
         hasBackButton
         title={t('history.title')}
         rightComponent={
-          history.length || isCalendar ? (
+          canClear || isCalendar ? (
             <HStack className="items-center">
               <FiltersHeader
                 buttonOnly
@@ -209,7 +210,7 @@ const History = () => {
                   },
                 ]}
               />
-              {!!history.length && (
+              {canClear && (
                 <Link
                   accessibilityLabel={t('history.clearAction')}
                   onPress={confirmDeleteHistory}
