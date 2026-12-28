@@ -13,7 +13,7 @@ Bible Strong now has a place for children: **Bible Strong Kids**, 386 Bible stor
 - At the end, a question helps you talk about it with the child.
 - For a trip, keep a series offline.
 
-Some Bible stories are hard: a "Before you read" note warns you, and you can hide the hardest sentences.
+Each story shows the age it suits from. When it is a hard one, a "Before you read" note warns you, and you can hide the hardest sentences.
 
 Find Bible Strong Kids on the home page, in Explore.
 

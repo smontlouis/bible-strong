@@ -17,7 +17,7 @@ Bible Strong a maintenant un coin pour les enfants : **Bible Strong Kids**, 386 
 - À la fin, une question vous aide à en parler avec l'enfant.
 - Pour un voyage, gardez une série hors ligne.
 
-Certaines histoires de la Bible sont difficiles : un mot « Avant de lire » vous prévient, et vous pouvez masquer les phrases les plus dures.
+Chaque histoire indique à partir de quel âge la lire. Quand elle est difficile, un mot « Avant de lire » vous prévient, et vous pouvez masquer les phrases les plus dures.
 
 Retrouvez Bible Strong Kids sur l'accueil, dans Explorer.
 
