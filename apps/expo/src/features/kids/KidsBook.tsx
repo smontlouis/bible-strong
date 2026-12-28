@@ -187,6 +187,7 @@ const KidsBook = ({
   width,
   height,
   page,
+  told,
   onTap,
   onPage,
   ...links
@@ -194,6 +195,8 @@ const KidsBook = ({
   width: number
   height: number
   page: number
+  /** The page the voice is on, which the book turns to. */
+  told: number | undefined
   /** A tap that turns no page. */
   onTap: () => void
   onPage: (page: number) => void
@@ -284,6 +287,12 @@ const KidsBook = ({
   const previous = opening > 0 ? () => turnPage(false) : undefined
   const next = opening < last ? () => turnPage(true) : undefined
   usePageKeys(previous, next)
+  useEffect(() => {
+    if (told === undefined || told === current.current) return
+    turnPage(told > current.current)
+    // The voice turns the page, not the finger that is turning one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [told])
   // By its outer edge a page turns; anywhere else a tap calls the buttons, or sends them back. The
   // buttons stay for a mouse, which turns a page from anywhere on it.
   const tapPage = (x: number, forward: boolean) => {

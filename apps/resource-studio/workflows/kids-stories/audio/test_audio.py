@@ -1,0 +1,52 @@
+import unittest
+
+from annotate import annotate, marks_wanted, score
+from build import hard_ranges, marks_of, spoken, words_said
+
+
+def alignment(text):
+    """Every character lasts a tenth of a second."""
+    return [{
+        'characters': list(text),
+        'character_start_times_seconds': [index / 10 for index in range(len(text))],
+        'character_end_times_seconds': [(index + 1) / 10 for index in range(len(text))],
+    }]
+
+
+class AnnotateTest(unittest.TestCase):
+    page = 'Jonas dort. « Debout\u00a0! » crie-t-il. Jonas n’entend rien.'
+
+    def test_places_directions_before_and_marks_on_either_side(self):
+        made = annotate(self.page, ['[calm]', 'dort.{sleep}', '[excited]« Debout', "[softly]Jonas n'{hears}entend"])
+        self.assertEqual(made, '[calm] Jonas dort.{sleep} [excited] « Debout\u00a0! » crie-t-il. [softly] Jonas n’{hears}entend rien.')
+        self.assertEqual(spoken(made), self.page)
+
+    def test_keeps_the_order_of_what_falls_in_the_same_place(self):
+        self.assertEqual(annotate('Une heure !', ['[amazed]{hour}Une']), '[amazed] {hour}Une heure !')
+
+    def test_refuses_words_out_of_order(self):
+        with self.assertRaises(ValueError):
+            annotate(self.page, ['rien.{end-word}', '[calm]Jonas dort'])
+
+    def test_reads_a_score(self):
+        made = score(['m: m-a start sleep -2', 'n: e-b sleep 1.2 3; - hears 2'])
+        self.assertEqual(made['music'], [{'sound': 'm-a', 'from': 'start', 'to': 'sleep', 'db': -2.0}])
+        self.assertEqual(made['noises'], [{'sound': 'e-b', 'at': 'sleep', 'wait': 1.2, 'db': 3.0}, {'at': 'hears', 'wait': 2.0}])
+        self.assertEqual(marks_wanted(made), {'sleep', 'hears'})
+
+
+class TimesTest(unittest.TestCase):
+    def test_a_mark_falls_on_its_word_or_in_the_silence_after(self):
+        page = '[calm] {on}Un mot.{after} Fin.'
+        words = words_said([page], alignment('[calm] Un mot. Fin.'))
+        self.assertEqual([word for word, _, _ in words[0]], ['Un', 'mot.', 'Fin.'])
+        self.assertEqual(marks_of([page], words, [(1.45, 1.7)]), {'on': 0.7, 'after': 1.49})
+
+    def test_a_hard_passage_ends_where_the_next_words_begin(self):
+        page = 'Il part. <sensible>Il tombe.</sensible> Puis rien.'
+        words = words_said(['Il part. Il tombe. Puis rien.'], alignment('Il part. Il tombe. Puis rien.'))
+        self.assertEqual(hard_ranges([page], words), [[0.9, 1.9]])
+
+
+if __name__ == '__main__':
+    unittest.main()

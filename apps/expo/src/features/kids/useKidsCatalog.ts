@@ -3,7 +3,9 @@ import { getLanguage } from '~i18n'
 import { localQueryOptions } from '~helpers/queryOptions'
 import useLanguage from '~helpers/useLanguage'
 import { buildCatalog, type KidsStory } from './kidsCatalog'
-import { loadKidsCatalog, loadKidsWords, prefetchPath } from './kidsLibrary'
+import { kidsMedia } from './kidsConfig'
+import { soundKey } from './kidsFormat'
+import { loadKidsAudio, loadKidsCatalog, loadKidsWords, prefetchPath } from './kidsLibrary'
 
 // The copies of this device are read whatever the network, which the queries never wait for.
 const options = { ...localQueryOptions, staleTime: Infinity, gcTime: Infinity, retry: 1 }
@@ -60,6 +62,28 @@ export function useKidsStoryText(story: KidsStory | undefined) {
       }
     },
   })
+}
+
+/** The voice of a story and what goes with it; nothing when it is not told in this language. */
+export function useKidsVoice(story: KidsStory) {
+  const language = useLanguage()
+  return useQuery({
+    queryKey: ['kids', 'audio', language],
+    queryFn: () => loadKidsAudio(language),
+    ...options,
+    select: audio => {
+      const voice = audio?.stories[story.id]
+      const score = audio?.scores[story.id]
+      return audio && voice && score
+        ? {
+            uri: kidsMedia(soundKey(`l/${language}/${story.id}`, voice.file)),
+            voice,
+            score,
+            sounds: audio.sounds,
+          }
+        : null
+    },
+  }).data
 }
 
 /** A person's card: who they are, in a few sentences, and something to know. */

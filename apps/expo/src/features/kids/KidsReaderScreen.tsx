@@ -1,7 +1,7 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { LinearGradient } from 'expo-linear-gradient'
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -24,6 +24,8 @@ import { useKidsStoryVisit } from './kidsStats'
 import { Waiting } from './KidsWaiting'
 import KidsWarning from './KidsWarning'
 import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
+import ListenButton, { LISTEN_BUTTON } from './listen/ListenButton'
+import { useKidsListening } from './listen/useKidsListening'
 import { useKidsSheet } from './KidsSheet'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import StoryProgress from './StoryProgress'
@@ -97,6 +99,7 @@ const Pages = ({
   story,
   text,
   page,
+  told,
   onTap,
   onPage,
   ...links
@@ -104,6 +107,8 @@ const Pages = ({
   story: KidsStory
   text: StoryText
   page: number
+  /** The page the voice is on, which the reader follows. */
+  told: number | undefined
   onTap: () => void
   onPage: (page: number) => void
 } & StoryEndLinks) => {
@@ -124,6 +129,12 @@ const Pages = ({
   const previous = page > 0 ? turn(-1) : undefined
   const next = page < text.pages.length ? turn(1) : undefined
   usePageKeys(previous, next)
+  useEffect(() => {
+    if (told !== undefined && told !== page && width > 0)
+      scroll.current?.scrollTo({ x: told * width, animated: true })
+    // The voice turns the page, not the finger that is turning one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [told])
   const mouse = useHoverPointer()
   return (
     <View
@@ -231,13 +242,16 @@ const Reader = ({
   const { tone } = useKidsReading()
   const [box, setBox] = useState({ width: 0, height: 0 })
 
+  const listening = useKidsListening(story)
   const goToPage = (next: number) => {
     onPage(next)
     onControls(false)
+    listening.turned(next)
     if (next >= story.pages) markRead(story)
   }
   // Held upright, the picture then its words; in landscape, a book lying open.
   const book = window.width > window.height
+  const mouse = useHoverPointer()
   useKidsStoryVisit({ story, page, again: isRead(story), book })
   const toggle = () => onControls(!controls)
   const before = story.index > 0 ? catalog.stories[story.index - 1] : undefined
@@ -249,6 +263,7 @@ const Reader = ({
   const shared = {
     story,
     page,
+    told: listening.page,
     onPage: goToPage,
     onTap: toggle,
     before,
@@ -280,6 +295,23 @@ const Reader = ({
               height={box.height}
             />
           )
+        )}
+        {listening.offered && box.width > 0 && page < story.pages && (
+          <ListenButton
+            {...listening}
+            page={page}
+            // Read alone, a story keeps nothing over it past its first page until a tap.
+            shown={controls || page === 0 || listening.status !== 'idle'}
+            style={
+              book
+                ? { left: 18, bottom: 18 }
+                : // A mouse has its page arrow in the corner.
+                  {
+                    right: mouse ? 70 : 14,
+                    top: pictureHeight(box.width, box.height) - LISTEN_BUTTON - 14,
+                  }
+            }
+          />
         )}
       </View>
     </PageToneContext>

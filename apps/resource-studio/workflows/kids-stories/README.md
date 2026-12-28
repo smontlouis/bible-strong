@@ -60,3 +60,47 @@ anciennes.
 
 Corriger un texte ou une image ne change que son fichier, l’index et le catalogue : un appareil qui
 garde les histoires hors ligne ne télécharge que ce qui a changé.
+
+## Les histoires racontées (`audio/`)
+
+Strobi lit les histoires (ADR-0137). La voix, la musique, les ambiances et les effets restent des
+fichiers séparés : l’application les déclenche d’après les mots de la voix. Une même partition sert
+donc à toutes les voix et à toutes les langues.
+
+L’atelier vit dans les fichiers du projet (`reading-modes/audio/histoires`), hors du dépôt :
+
+| Fichier | Contenu |
+| --- | --- |
+| `annotations/<langue>.txt` | par page, les intentions `[calm]` et les repères `{nom}` à poser dans le texte |
+| `annotations/partitions.txt` | par histoire, `m:` musiques et `a:` lieux (`son de à [dB]`), `n:` bruits (`son repère [attente] [dB]`) |
+| `annotations/sons-nouveaux.txt` | `son\|secondes\|nom\|demande`, les sons à fabriquer |
+| `texts/`, `scores/` | ce qu’`annotate.py` en fait |
+| `voices/<langue>/<histoire>.{mp3,json}` | la voix telle que reçue, et l’instant de chaque lettre |
+| `raw/`, `sounds.json` | les sons tels que reçus, leur nom, leur demande, et leurs bornes s’il faut les couper |
+
+Un repère collé devant un mot tombe sur lui ; collé après, dans le silence qui suit.
+
+```bash
+cd apps/resource-studio/workflows/kids-stories/audio
+python3 annotate.py fr --source <atelier> --texts <texts>
+python3 order.py fr <id de la voix> --source <atelier> > lot.json
+node --env-file=<.env> make.mjs lot.json <dossier>     # payant : annoncer le prix d’abord
+python3 build.py --source <atelier> --texts <texts> --out ../../../outputs/kids-stories/build/kids
+python3 -m unittest test_audio
+```
+
+`build.py` (numpy et ffmpeg) refuse une voix dont le texte n’est plus celui de l’application, et un
+repère absent. Il se lance après `resources:kids-stories:build`, qui refait le dossier. `upload` met
+ensuite les deux ensemble en ligne, `kids/catalog.json` et `kids/audio.json` en dernier.
+
+| Clé | Cache | Contenu |
+| --- | --- | --- |
+| `kids/audio.json` | une heure | l’adresse des partitions et des voix courantes |
+| `kids/scores/<hash>.json` | un an, immuable | les partitions, et chaque son : fichier, durée, niveau |
+| `kids/voices/<langue>/<hash>.json` | un an, immuable | par histoire : la voix, ses repères, ses pages, ses passages difficiles |
+| `kids/files/l/<langue>/<histoire>.<hash>.mp3` | un an, immuable | une voix (80 kbit/s, mono) |
+| `kids/files/s/<son>.<hash>.mp3` | un an, immuable | un son (112 kbit/s) |
+
+Pour écrire une partition : ni chuchotement ni suspense, de la musique par moments seulement, deux
+sons voisins bien différents, un lieu qu’on entend, un bruit humain seul dans une pause, de l’eau
+seulement quand l’histoire est dedans ou dessus, et le fond de la mer plutôt que la plage.

@@ -1,0 +1,83 @@
+import { pageAt, perform, pieceVolume, volumeAt, type Score, type Voice } from '../score'
+
+const voice: Voice = {
+  file: ['v', 1],
+  seconds: 100,
+  marks: { whale: 20, song: 40, war: 65 },
+  pages: [
+    [0.2, 30],
+    [32, 60],
+    [62, 99],
+  ],
+  hard: [[64, 70]],
+}
+const sounds = {
+  calm: { file: ['c', 1] as [string, number], seconds: 60, db: -6 },
+  sea: { file: ['s', 1] as [string, number], seconds: 20, db: 0 },
+  splash: { file: ['p', 1] as [string, number], seconds: 3, db: -12 },
+}
+const score: Score = {
+  lead: 3,
+  tail: 5,
+  music: [{ sound: 'calm', from: 'page-2', to: 'end' }],
+  places: [{ sound: 'sea', from: 'start', to: 'end-page-1' }],
+  noises: [
+    { sound: 'splash', at: 'whale', wait: 2 },
+    { at: 'song', wait: 5, music: true },
+    { sound: 'splash', at: 'war' },
+  ],
+}
+
+describe('a score laid on a voice', () => {
+  const performance = perform(score, voice, sounds)
+
+  it('makes the voice wait where the score asks for it', () => {
+    expect(performance.speech).toEqual([
+      { at: 3, from: 0, to: 20 },
+      { at: 25, from: 20, to: 40 },
+      { at: 50, from: 40, to: 100 },
+    ])
+    expect(performance.seconds).toBe(115)
+  })
+
+  it('turns each page a little before its first word', () => {
+    expect(performance.pages).toEqual([0, 36.4, 71.4, 115])
+    expect(pageAt(performance, 36.3)).toBe(0)
+    expect(pageAt(performance, 36.5)).toBe(1)
+    expect(pageAt(performance, 115)).toBe(3)
+  })
+
+  it('starts a noise where the voice stops for it', () => {
+    const splash = performance.pieces.find(({ sound }) => sound === 'splash')!
+    expect(splash.at).toBe(23)
+    expect(pieceVolume(splash, 24)).toBeCloseTo(0.251, 3)
+  })
+
+  it('plays a short sound again under its own end', () => {
+    const sea = performance.pieces.filter(({ sound }) => sound === 'sea')
+    expect(sea.map(({ at, seconds }) => [at, seconds])).toEqual([
+      [0, 20],
+      [17, 20],
+      [34, 4],
+    ])
+    // At the seam one leaves as the other comes.
+    expect(pieceVolume(sea[0], 18.5) + pieceVolume(sea[1], 18.5)).toBeCloseTo(1, 1)
+  })
+
+  it('makes room for a noise, and none when the voice waits for the music', () => {
+    const room = performance.pieces.find(({ sound }) => sound === 'calm')!.volumes[2]
+    expect(volumeAt(room, 24)).toBeCloseTo(0.251, 3)
+    expect(volumeAt(room, 34)).toBeCloseTo(0.562, 3)
+    expect(volumeAt(room, 47)).toBe(1)
+  })
+
+  it('leaves out the hard sentences and their noises when the page does', () => {
+    const soft = perform(score, voice, sounds, { withoutHard: true })
+    expect(soft.seconds).toBe(109)
+    expect(soft.speech.slice(2)).toEqual([
+      { at: 50, from: 40, to: 64 },
+      { at: 74, from: 70, to: 100 },
+    ])
+    expect(soft.pieces.filter(({ sound }) => sound === 'splash')).toHaveLength(1)
+  })
+})

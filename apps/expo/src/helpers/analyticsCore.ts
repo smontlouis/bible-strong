@@ -142,6 +142,8 @@ export type AnalyticsEvents = {
     book: boolean
     seconds: number
   }>
+  /** A story told aloud, once per opening. */
+  kids_story_listened: Params<{ story: string; series: string }>
   /** Someone met in a story, and their card opened. */
   kids_person_opened: Params<{ person: string }>
   /** Pictures asked for offline: a series, or `all`. */

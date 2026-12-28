@@ -1,4 +1,5 @@
 import type { Atlas, PathObject, StripLoop } from './kidsCatalog'
+import type { Score, Sounds, Voice } from './listen/score'
 
 /**
  * The files of the children's stories on the media host (ADR-0133), as the workshop makes them
@@ -59,6 +60,11 @@ export type KidsWords = {
   people: Record<string, { t: string[]; q?: string }>
 }
 
+/** `audio.json`: the stories that are told aloud, by language. */
+export type KidsAudioPointer = { scores: KidsDocument; voices: Record<string, KidsDocument> }
+export type KidsScores = { sounds: Sounds; scores: Record<string, Score> }
+export type KidsVoices = { stories: Record<string, Voice> }
+
 /** A file of this format, or nothing when it is another version or not one at all. */
 export const parseKids = <T>(text: string): T | undefined => {
   try {
@@ -78,6 +84,10 @@ export const documentKey = (folder: string, { hash }: KidsDocument) => `${folder
 /** Painted pages and portraits are AVIF; the path and its loops, drawn as it scrolls, WebP. */
 export const fileKey = (name: string, hash: string) =>
   `files/${name}.${hash}.${/^[ptvd]\//.test(name) ? 'avif' : 'webp'}`
+
+/** The voice of a story (`l/fr/noel-6`) or a sound (`s/e-donkey`). */
+export const soundKey = (name: string, [hash]: [hash: string, bytes: number]) =>
+  `files/${name}.${hash}.mp3`
 
 /** The name and hash of a kept file, from its folder and file name. */
 export const readFileName = (folder: string, file: string) => {

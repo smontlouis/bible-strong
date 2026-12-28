@@ -1,0 +1,55 @@
+# ADR-0137: Tell the children's stories with sounds placed on the words
+
+## Status
+
+Accepted
+
+## Context
+
+Strobi reads the stories of « Bible Strong Kids » aloud (ADR-0133), with music, places and noises
+around the voice. There are 386 stories, seven languages, and later more than one voice.
+
+A finished mix per story and voice would weigh the most, would have to be made again for each voice or
+language, and would lose the sentences a parent has chosen to hide. The pages also have to turn with
+the voice.
+
+## Decision
+
+### Nothing is mixed ahead
+
+A voice is one file. Each music, place and noise is one file too, shared by every story. A **score**
+says, per story, what is heard from which mark to which mark, and where the voice waits for a noise.
+A **mark** is a named moment of the text; each voice knows the second at which it passes it, from the
+times of its characters. The application puts them together on the device
+(`apps/expo/src/features/kids/listen`): `score.ts` turns a score and a voice into times, with no sound,
+and `player.ts` plays them.
+
+- The voice is the clock while it speaks, and a timer replaces it while it waits.
+- One score serves every voice and language: only the marks are placed again in each text.
+- The voice turns the pages, and a page turned by hand moves the voice.
+- The hard sentences a reader hides are not said.
+
+Phones play it with `expo-audio`, already in the binary, so it can reach them over the air. The web
+uses Web Audio, whose loops leave no gap.
+
+### Prepared, not generated live
+
+Voices and sounds are made ahead at ElevenLabs in the workshop
+(`apps/resource-studio/workflows/kids-stories/audio`), checked against the texts of the application,
+then served by the media host with the stories. `kids/audio.json` is a pointer of its own: a story can
+get its voice without the pictures and texts being built again, and a language without voices simply
+offers none.
+
+### Who hears what
+
+The first story of each series is free for everyone. The others belong to Premium, and are not offered
+where Premium is not sold.
+
+## Consequences
+
+- Changing a level, a place or a noise costs nothing and needs neither a new voice nor an application.
+- A corrected text needs its voice again: the build refuses a voice that says something else.
+- A phone opens several small files at once. They are opened ahead, and a late sound is skipped rather
+  than holding back the voice.
+- The files are public, like the pictures: Premium decides what the application offers.
+- Listening needs a connection. The packs kept offline do not hold the voices yet.

@@ -31,6 +31,8 @@ const ICONS = {
   download: 'M12 4v11m-5-4.5 5 5 5-5M5 20h14',
   cloud: 'M7.5 19a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.6 1.5A3.8 3.8 0 0 1 17.8 19z',
   letters: 'M2.5 18.5 8 5.5l5.5 13M4.5 14h7M21.5 11.5v7M21.5 15a3 3.2 0 1 0-6 0 3 3.2 0 0 0 6 0',
+  play: 'M8 5.5v13l11-6.5z',
+  pause: 'M8.5 5.5v13M15.5 5.5v13',
   warning: 'M12 4 2.5 20h19L12 4m0 6v4m0 3v.01',
 } as const
 export type KidsIconName = keyof typeof ICONS

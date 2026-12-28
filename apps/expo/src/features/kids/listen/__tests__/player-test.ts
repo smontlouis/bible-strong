@@ -1,0 +1,132 @@
+import { createListening, type ListeningStatus, type SoundPlayer } from '../player'
+import { perform, type Voice } from '../score'
+
+const voice: Voice = {
+  file: ['v', 1],
+  seconds: 20,
+  marks: { bang: 5 },
+  pages: [
+    [0, 9],
+    [10, 20],
+  ],
+}
+const sounds = { bang: { file: ['b', 1] as [string, number], seconds: 2, db: -12 } }
+const performance = perform(
+  {
+    lead: 1,
+    tail: 1,
+    music: [],
+    places: [],
+    noises: [{ sound: 'bang', at: 'bang', wait: 2 }],
+  },
+  voice,
+  sounds
+)
+
+/** A player of 20 seconds that follows the clock of the test. */
+const fakeSound = (uri: string, log: string[]) => {
+  let from = 0
+  let since: number | undefined
+  const seconds = () => Math.min(20, from + (since === undefined ? 0 : (Date.now() - since) / 1000))
+  const state = { cut: false, isReady: true }
+  const player = {
+    ready: () => state.isReady,
+    play: (at = seconds()) => {
+      from = at
+      since = Date.now()
+      log.push(`${uri} play ${at.toFixed(1)}`)
+    },
+    stop: () => {
+      if (since !== undefined) log.push(`${uri} stop ${seconds().toFixed(1)}`)
+      from = seconds()
+      since = undefined
+    },
+    setVolume: () => {},
+    seconds,
+    interrupted: () => state.cut,
+    close: () => log.push(`${uri} close`),
+  } satisfies SoundPlayer
+  return { state, player }
+}
+
+const setup = () => {
+  const log: string[] = []
+  const statuses: ListeningStatus[] = []
+  const pages: number[] = []
+  const fakes: Record<string, ReturnType<typeof fakeSound>> = {}
+  const listening = createListening({
+    performance,
+    voiceUri: 'voice',
+    soundUri: sound => sound,
+    open: uri => (fakes[uri] = fakeSound(uri, log)).player,
+    onStatus: status => statuses.push(status),
+    onPage: page => pages.push(page),
+  })
+  return { listening, log, statuses, pages, fakes }
+}
+const wait = (seconds: number) => jest.advanceTimersByTime(seconds * 1000)
+
+beforeEach(() => jest.useFakeTimers())
+afterEach(() => jest.useRealTimers())
+
+describe('listening to a story', () => {
+  it('stops the voice for a noise, turns the page and ends', () => {
+    const { listening, log, statuses, pages } = setup()
+    listening.play()
+    wait(5.9)
+    expect(log).toEqual(['voice play 0.0'])
+    wait(1.5)
+    expect(log).toEqual(['voice play 0.0', 'voice stop 5.0', 'bang play 0.0'])
+    wait(4)
+    expect(log.at(-2)).toMatch(/^voice play 5\.\d/)
+    wait(3)
+    expect(pages).toEqual([1])
+    wait(12)
+    expect(pages).toEqual([1, 2])
+    expect(statuses).toEqual(['loading', 'playing', 'ended'])
+  })
+
+  it('goes on from the page the reader turned to', () => {
+    const { listening, log, statuses } = setup()
+    listening.play()
+    wait(3)
+    listening.goToPage(1)
+    wait(1)
+    expect(log.at(-1)).toMatch(/^voice play 9\.[45]/)
+    expect(statuses.at(-1)).toBe('playing')
+    expect(listening.page()).toBe(1)
+  })
+
+  it('goes on after a pause from where it stopped, in the middle of a noise too', () => {
+    const { listening, log } = setup()
+    listening.play()
+    wait(7)
+    listening.pause()
+    wait(30)
+    listening.play()
+    wait(0.2)
+    expect(log.at(-1)).toMatch(/^bang play [01]\.\d/)
+  })
+
+  it('pauses when something else takes the sound', () => {
+    const { listening, statuses, fakes } = setup()
+    listening.play()
+    wait(3)
+    fakes.voice.state.cut = true
+    wait(0.1)
+    expect(statuses.at(-1)).toBe('paused')
+  })
+
+  it('says so when the voice does not come', () => {
+    const { listening, statuses, fakes } = setup()
+    listening.play()
+    fakes.voice.state.isReady = false
+    listening.pause()
+    listening.play()
+    wait(21)
+    expect(statuses.at(-1)).toBe('failed')
+    listening.play()
+    wait(1)
+    expect(statuses.at(-1)).toBe('playing')
+  })
+})
