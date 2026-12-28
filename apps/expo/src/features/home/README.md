@@ -49,8 +49,10 @@ surface below.
 5. **Ma bibliothèque**, what belongs to the reader: the six counts in one card
    (`ProfileStats home`), then « Mon parcours » or, where it is closed, the card album
    (`HomeCardCollection`, ADR-0090), then the sign-in prompt. The profile keeps the six cards.
-6. **Explorer**, what the app offers: the three painted cards (`HomeExploreGrid`), their
-   title alone on screen and their hint read aloud; the « Bible Strong Kids » tile under them
+6. **Explorer**, what the app offers: painted cards (`HomeExploreGrid`), their title alone on
+   screen and their hint read aloud, with « Tout voir » on the title and at the end of a phone's row
+   to the page of every entry (`ExploreScreen`, `/explore`; a new entry is added to
+   `exploreCards.tsx`); the « Bible Strong Kids » tile under them
    (`HomeKidsTile`, ADR-0133); then the **Au hasard** part with random
    characters, places, events, videos and lexicon entries (`HomeDiscovery`). The home carries no
    shortcut per tab type: the new tab and the search already open each scoped search

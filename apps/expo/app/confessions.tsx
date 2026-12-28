@@ -1,8 +1,11 @@
-import { Redirect } from 'expo-router'
+import ConfessionsGate from '~features/confessions/ConfessionsGate'
 import ConfessionsHomeScreen from '~features/confessions/ConfessionsHomeScreen'
 
-/** The Confessions section, in development builds only while its content is reviewed. */
+/** The Confessions section, closed to readers while its content is reviewed (ADR-0130). */
 export default function ConfessionsRoute() {
-  if (!__DEV__) return <Redirect href="/" />
-  return <ConfessionsHomeScreen />
+  return (
+    <ConfessionsGate>
+      <ConfessionsHomeScreen />
+    </ConfessionsGate>
+  )
 }
