@@ -142,6 +142,34 @@ function DictationButton() {
   )
 }
 
+/** While the reader dictates, sending also stops the microphone: the question leaves whole. */
+function SendButton() {
+  const { t } = useTranslation()
+  const aui = useAui()
+  const { session, dictation, dictationState } = useAssistantSheet()
+  const icon = <FeatherIcon name="arrow-up" size={18} color="reverse" />
+  if (dictationState === 'listening' || dictationState === 'stopping')
+    return (
+      <TouchableBox
+        accessibilityRole="button"
+        accessibilityLabel={t('assistant.send')}
+        onPress={() => void dictation.stopAndSend(() => aui.composer.send())}
+        className={`${ROUND_BUTTON} bg-primary`}
+      >
+        {icon}
+      </TouchableBox>
+    )
+  return (
+    <ComposerPrimitive.Send
+      accessibilityLabel={t('assistant.send')}
+      disabled={!session.ready || !assistantAvailable || dictationState === 'starting' || undefined}
+      className={`${ROUND_BUTTON} bg-primary`}
+    >
+      {icon}
+    </ComposerPrimitive.Send>
+  )
+}
+
 /**
  * What an account without Premium may still ask today, above the composer; where Premium is
  * sold, the way to ask without limit. Sending stays open at zero: the service checks Premium
@@ -243,13 +271,7 @@ export default function AssistantComposer() {
                 <StopSquare />
               </ComposerPrimitive.Cancel>
             ) : (
-              <ComposerPrimitive.Send
-                accessibilityLabel={t('assistant.send')}
-                disabled={!ready || !assistantAvailable || dictationActive || undefined}
-                className={`${ROUND_BUTTON} bg-primary`}
-              >
-                <FeatherIcon name="arrow-up" size={18} color="reverse" />
-              </ComposerPrimitive.Send>
+              <SendButton />
             )}
           </HStack>
         </HStack>

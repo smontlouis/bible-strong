@@ -163,3 +163,48 @@ it('reserves space for the existing draft and stops at the composer limit', asyn
   s.frame({ type: 'finish', text: 'Jean 3:16' })
   expect(s.speech).toHaveBeenLastCalledWith({ transcript: 'Jean 3:16', isFinal: true })
 })
+
+it('sends once the last words are in when Send is pressed while listening', async () => {
+  const s = setup()
+  await flush()
+  s.open()
+  s.frame({ type: 'transcript-partial', text: 'Jean trois' })
+  const send = jest.fn()
+  const sent = s.adapter.stopAndSend(send)
+  await flush()
+  expect(s.audio.stop).toHaveBeenCalledTimes(1)
+  expect(send).not.toHaveBeenCalled()
+  s.frame({ type: 'finish', text: 'Jean 3:16' })
+  await sent
+  expect(s.speech).toHaveBeenLastCalledWith({ transcript: 'Jean 3:16', isFinal: true })
+  expect(send).toHaveBeenCalledTimes(1)
+})
+
+it('sends when Send is pressed after Stop, while the last words are on their way', async () => {
+  const s = setup()
+  await flush()
+  s.open()
+  void s.session.stop()
+  const send = jest.fn()
+  const sent = s.adapter.stopAndSend(send)
+  await flush()
+  s.frame({ type: 'finish', text: 'Jean 3:16' })
+  await sent
+  expect(send).toHaveBeenCalledTimes(1)
+})
+
+it('sends nothing when the dictation fails or is cancelled before its last words', async () => {
+  for (const end of ['fail', 'cancel'] as const) {
+    const s = setup()
+    await flush()
+    s.open()
+    s.frame({ type: 'transcript-partial', text: 'Jean trois' })
+    const send = jest.fn()
+    const sent = s.adapter.stopAndSend(send)
+    await flush()
+    if (end === 'fail') s.socket.onclose?.()
+    else s.adapter.cancel()
+    await sent
+    expect(send).not.toHaveBeenCalled()
+  }
+})

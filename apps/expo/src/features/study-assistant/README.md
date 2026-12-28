@@ -156,7 +156,9 @@ dictation with the microphone allowed, and Android.
 The web composer uses the official assistant-ui Dictate/StopDictation primitives with
 `LiveDictationAdapter`. A mono PCM16 AudioWorklet streams microphone audio; partial
 transcripts replace the preview and the final transcript is committed once. Stop
-waits for the last words before unlocking Send/Enter. Closing the modal, showing
+waits for the last words before unlocking Enter. Send works while listening: it stops the
+microphone, waits for the last words, then sends (`stopAndSend`); after a failure nothing is
+sent and the partial text stays. Closing the modal, showing
 history, changing/deleting the conversation, signing out or leaving the page releases
 the microphone and ignores late results. Browser microphone permission and a secure
 context (HTTPS or localhost) are required. Native capture is described above.

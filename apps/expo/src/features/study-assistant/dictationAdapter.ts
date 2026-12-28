@@ -39,6 +39,16 @@ export class LiveDictationAdapter implements DictationAdapter {
   cancel() {
     this.session?.cancel()
   }
+  /**
+   * Send pressed while dictating: stops, waits for the last words, then sends. A cancelled or
+   * failed dictation sends nothing; its partial text stays in the composer.
+   */
+  async stopAndSend(send: () => void) {
+    const session = this.session
+    if (!session) return
+    await session.stop()
+    if (session.status.type === 'ended' && session.status.reason === 'stopped') send()
+  }
 
   listen(): DictationAdapter.Session {
     this.cancel()
