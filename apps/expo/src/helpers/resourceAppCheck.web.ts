@@ -20,7 +20,12 @@ import {
 
 let appCheckInitialization: Promise<AppCheck> | undefined
 
-export const initializeResourceAppCheck = (): Promise<AppCheck> => {
+/**
+ * Started by the first token request, never at startup. Once App Check exists, Firestore asks it
+ * for a token on its own, and each fresh browser then costs a billed reCAPTCHA assessment, bots
+ * included.
+ */
+const initializeResourceAppCheck = (): Promise<AppCheck> => {
   if (appCheckInitialization) return appCheckInitialization
 
   enableWebAppCheckDebugMode(globalThis as FirebaseAppCheckDebugGlobal, __DEV__)

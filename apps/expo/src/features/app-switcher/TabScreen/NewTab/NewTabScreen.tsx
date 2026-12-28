@@ -5,10 +5,9 @@ import Sheet from '~common/ContextualPanel/ContextualSheet'
 import { useAtom } from 'jotai/react'
 import React from 'react'
 import { Platform, ScrollView, useWindowDimensions } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import Empty from '~common/Empty'
-import Box from '~common/ui/Box'
+import Box, { useLeftInsetToClear, useRightInsetToClear } from '~common/ui/Box'
 import { useBottomBarHeightInTab } from '~features/app-switcher/context/TabContext'
 import PlanItem from '~features/plans/MyPlanListScreen/MyPlanItem'
 import { useComputedPlanItems } from '~features/plans/plan.hooks'
@@ -24,7 +23,9 @@ export interface NewTabScreenProps {
 const NewTabScreen = ({ newAtom }: NewTabScreenProps) => {
   const { t } = useTranslation()
   const theme = useTheme()
-  const insets = useSafeAreaInsets()
+  // The page keeps clear of a side safe area (a folded iPhone Duo's camera column).
+  const leftInset = useLeftInsetToClear()
+  const rightInset = useRightInsetToClear()
   const topBar = useTopBarArea()
   const { width } = useWindowDimensions()
   // Matches the phone layout of NewTabContent (available width under 660px, native only).
@@ -44,7 +45,7 @@ const NewTabScreen = ({ newAtom }: NewTabScreenProps) => {
         }}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={{ flexGrow: 1, paddingLeft: leftInset, paddingRight: rightInset }}
       >
         <Box
           className="w-full self-center"

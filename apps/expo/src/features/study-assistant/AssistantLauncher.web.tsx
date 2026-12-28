@@ -1107,6 +1107,18 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
                             >
                               <Icon name="stopFilled" />
                             </ComposerPrimitive.Cancel>
+                          ) : dictationState === 'listening' || dictationState === 'stopping' ? (
+                            // Sending also stops the microphone, once the last words are in.
+                            <button
+                              type="button"
+                              className="bs-assistant-send"
+                              aria-label={t('assistant.send')}
+                              onClick={() =>
+                                void dictation.stopAndSend(() => runtime.thread.composer.send())
+                              }
+                            >
+                              <Icon name="send" />
+                            </button>
                           ) : (
                             <ComposerPrimitive.Send
                               className="bs-assistant-send"

@@ -26,7 +26,7 @@ type Inputs = {
 /** The verse each note annotates, read in one pass over the relations, kept while they stay. */
 const noteVerses = new WeakMap<RelationsObj, Map<string, string>>()
 
-const noteVersesOf = (relations: RelationsObj) => {
+export const noteVersesOf = (relations: RelationsObj) => {
   const known = noteVerses.get(relations)
   if (known) return known
   const verses = new Map<string, string>()

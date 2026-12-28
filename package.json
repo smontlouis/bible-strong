@@ -62,6 +62,7 @@
     "resources:daily-readings:upload": "yarn workspace @bible-strong/resource-studio daily-readings:upload",
     "resources:kids-stories:build": "yarn workspace @bible-strong/resource-studio kids-stories:build",
     "resources:kids-stories:upload": "yarn workspace @bible-strong/resource-studio kids-stories:upload",
+    "resources:confessions:upload": "yarn workspace @bible-strong/resource-studio confessions:upload",
     "resources:timeline:paintings": "yarn workspace @bible-strong/resource-studio resources:timeline:paintings",
     "resources:audio": "yarn workspace @bible-strong/resource-studio resources:audio",
     "resources:worker:types": "yarn workspace @bible-strong/resource-service worker:types",

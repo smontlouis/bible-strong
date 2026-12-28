@@ -110,6 +110,7 @@
     "daily-readings:upload": "tsx workflows/daily-readings/scripts/upload.mts",
     "kids-stories:build": "tsx workflows/kids-stories/scripts/build.mts",
     "kids-stories:upload": "tsx workflows/kids-stories/scripts/upload.mts",
+    "confessions:upload": "tsx workflows/confessions/scripts/upload.mts",
     "resources:timeline:paintings": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/timelinePaintingsCli.ts",
     "resources:audio": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/bibleAudioCli.ts",
     "resources:publication:kjf-source": "NODE_OPTIONS=\"--disable-warning=ExperimentalWarning ${NODE_OPTIONS:-}\" tsx src/kingJamesFrancaiseSourceCli.ts",
