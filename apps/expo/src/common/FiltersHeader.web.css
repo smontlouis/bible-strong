@@ -124,6 +124,8 @@
 }
 /* Cancels the popover's padding; the bottom corners follow its radius, inside its border. */
 .bs-filter-options-flush {
+  /* The list it holds scrolls on its own and keeps the room itself */
+  scrollbar-gutter: auto;
   margin: 0 -8px -8px;
   border-radius: 0 0 13px 13px;
 }
