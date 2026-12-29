@@ -167,6 +167,8 @@
   "tabs.leaveScreen": "Van het scherm halen",
   "tabs.unlink": "Gekoppeld aan de andere tekst: klik om te ontkoppelen",
   "tabs.link": "Niet gekoppeld: klik om aan de andere tekst te koppelen",
+  "tabs.foldGroup": "Groep inklappen",
+  "tabs.unfoldGroup": "Groep uitklappen",
   "tabs.keep": "Bewaren",
   "tabs.seeKept": "Tabblad bekijken",
   "tabs.openedInNewTab": "Geopend in een nieuw tabblad",

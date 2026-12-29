@@ -167,6 +167,8 @@
   "tabs.leaveScreen": "Quitar de la pantalla",
   "tabs.unlink": "Vinculado al otro texto: haz clic para desvincular",
   "tabs.link": "No vinculado: haz clic para vincular al otro texto",
+  "tabs.foldGroup": "Contraer el grupo",
+  "tabs.unfoldGroup": "Desplegar el grupo",
   "tabs.keep": "Conservar",
   "tabs.seeKept": "Ver la pestaña",
   "tabs.openedInNewTab": "Abierto en una pestaña nueva",

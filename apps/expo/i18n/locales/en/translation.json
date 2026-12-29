@@ -163,6 +163,8 @@
   "tabs.leaveScreen": "Remove from the screen",
   "tabs.unlink": "Linked to the other text: click to unlink",
   "tabs.link": "Not linked: click to link to the other text",
+  "tabs.foldGroup": "Collapse the group",
+  "tabs.unfoldGroup": "Expand the group",
   "tabs.keep": "Keep",
   "tabs.seeKept": "See the tab",
   "tabs.openedInNewTab": "Opened in a new tab",

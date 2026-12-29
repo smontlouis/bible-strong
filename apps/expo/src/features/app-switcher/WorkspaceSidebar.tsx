@@ -376,6 +376,9 @@ const WorkspaceSidebar = ({
                                 accessibilityRole="button"
                                 accessibilityLabel={group.name}
                                 accessibilityState={{ expanded: !collapsed }}
+                                dataSet={{
+                                  title: t(collapsed ? 'tabs.unfoldGroup' : 'tabs.foldGroup'),
+                                }}
                                 style={{ width: actionSize, height: rowHeight }}
                               >
                                 <FeatherIcon

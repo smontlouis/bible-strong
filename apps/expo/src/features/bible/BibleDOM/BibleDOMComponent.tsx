@@ -71,7 +71,7 @@ import ChapterEntities from './ChapterEntities'
 import JourneyCelebration from './JourneyCelebration'
 import FocusVerseStudy from './FocusVerseStudy'
 import ReadingPositionKeeper from './ReadingPositionKeeper'
-import { findPageBox, findPageVerse, observeTextWidth, setPageHeaderHeight } from './biblePage'
+import { findPageVerse, findTextBox, observeTextWidth, setPageHeaderHeight } from './biblePage'
 import ChapterReadingTracker from './ChapterReadingTracker'
 import type { ReadingDebugFeed } from './readingDebug'
 import ChapterOpening from './ChapterOpening'
@@ -907,12 +907,12 @@ const LoadedBibleContent = ({
   // Before the first paint: the columns open at their width.
   useLayoutEffect(() => {
     if (!keepControlsVisible) return
-    const tile = findPageBox(containerRef.current)
+    const box = findTextBox(containerRef.current)
     const update = () => {
       setParallelViewportWidth(window.innerWidth)
-      setParallelPageWidth(tile?.offsetWidth ?? 0)
+      setParallelPageWidth(box?.clientWidth ?? 0)
     }
-    const stopObserving = observeTextWidth(tile, update)
+    const stopObserving = observeTextWidth(box, update)
     window.addEventListener('resize', update)
     update()
     return () => {
@@ -1949,7 +1949,11 @@ const LoadedBibleContent = ({
               <div
                 style={
                   isHorizontalParallelMode
-                    ? { paddingInline: `${BIBLE_READING_HORIZONTAL_PADDING}px` }
+                    ? {
+                        paddingInline: `${BIBLE_READING_HORIZONTAL_PADDING}px`,
+                        // Clear of the first version's chip, which stands above it
+                        paddingTop: roomyColumns ? '24px' : undefined,
+                      }
                     : undefined
                 }
               >

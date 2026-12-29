@@ -34,11 +34,13 @@ export const setPageHeaderHeight = (element: Element | null | undefined, height:
   page.style.setProperty('--header-height', `${height}px`)
 }
 
-/** The box a reader's page fills: its Tab's tile, or what holds the page elsewhere. */
-export const findPageBox = (element: Element | null | undefined) =>
-  element?.closest<HTMLElement>('[data-tab-surface]') ??
-  element?.closest(BIBLE_PAGE_SELECTOR)?.parentElement ??
-  null
+/** The box around the text: its `clientWidth` is the room there is, without a scroll bar. */
+export const findTextBox = (element: HTMLElement | null) => {
+  let box = element?.parentElement ?? null
+  // The page's own element, among others, takes no place (`display: contents`).
+  while (box && !box.clientWidth) box = box.parentElement
+  return box
+}
 
 /**
  * Calls back when the text of an element takes another width: with the window, or with the column
@@ -46,10 +48,10 @@ export const findPageBox = (element: Element | null | undefined) =>
  */
 export const observeTextWidth = (element: HTMLElement | null, onChange: () => void) => {
   if (!element || typeof ResizeObserver === 'undefined') return () => {}
-  let width = element.offsetWidth
+  let width = element.clientWidth
   const observer = new ResizeObserver(() => {
-    if (element.offsetWidth === width) return
-    width = element.offsetWidth
+    if (element.clientWidth === width) return
+    width = element.clientWidth
     onChange()
   })
   observer.observe(element)

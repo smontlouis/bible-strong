@@ -167,6 +167,8 @@
   "tabs.leaveScreen": "Retirer de l'écran",
   "tabs.unlink": "Lié à l'autre texte : cliquer pour délier",
   "tabs.link": "Non lié : cliquer pour lier à l'autre texte",
+  "tabs.foldGroup": "Replier le groupe",
+  "tabs.unfoldGroup": "Déplier le groupe",
   "tabs.keep": "Garder",
   "tabs.seeKept": "Voir l’onglet",
   "tabs.openedInNewTab": "Ouvert dans un nouvel onglet",

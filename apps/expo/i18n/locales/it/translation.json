@@ -167,6 +167,8 @@
   "tabs.leaveScreen": "Togli dallo schermo",
   "tabs.unlink": "Collegato all'altro testo: fai clic per scollegare",
   "tabs.link": "Non collegato: fai clic per collegare all'altro testo",
+  "tabs.foldGroup": "Comprimi il gruppo",
+  "tabs.unfoldGroup": "Espandi il gruppo",
   "tabs.keep": "Conserva",
   "tabs.seeKept": "Vedi la scheda",
   "tabs.openedInNewTab": "Aperto in una nuova scheda",
