@@ -86,7 +86,7 @@ const VersionSelectorSheet = ({ sheetRef }: VersionSelectorSheetProps) => {
     <>
       <Sheet
         ref={sheetRef}
-        panelWidth={500}
+        panelWidth={420}
         panelFlush
         panelHeaderRight={
           <FiltersHeader buttonOnly title={t('Version')} {...versionCatalog.headerProps} />

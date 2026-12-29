@@ -1,6 +1,6 @@
 import { useTabCommands } from '~common/useTabCommands'
 import { Popover } from '@heroui/react/popover'
-import { useImperativeHandle, useState, type ReactNode } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react'
 import { HeaderActionContext, HeaderContentContext } from './HeaderActionContext'
 import { useTranslation } from 'react-i18next'
 import { useTheme } from '~themes/ThemeProvider'
@@ -30,6 +30,14 @@ export default function ContextualPanel(props: ContextualPanelProps) {
     dismiss: panel.navigation.close,
     open: panel.present,
   }))
+  const framesRef = useRef<HTMLDivElement>(null)
+  // The button that opened a screen is hidden with the one it leaves: the focus goes back to the
+  // panel, or Escape would no longer reach it.
+  useEffect(() => {
+    const focused = document.activeElement
+    if (!framesRef.current || (focused !== document.body && !focused?.closest('[hidden]'))) return
+    framesRef.current.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true })
+  }, [panel.screenKey])
   return (
     <Popover
       isOpen={panel.isOpen}
@@ -75,16 +83,18 @@ export default function ContextualPanel(props: ContextualPanelProps) {
         }}
       >
         <Popover.Dialog>
-          {panel.frames.map((frame, index) => (
-            <PanelFrame
-              key={frame.key}
-              screen={frame.screen}
-              navigation={panel.navigation}
-              active={index === panel.frames.length - 1}
-              canGoBack={index > 0}
-              direction={panel.direction}
-            />
-          ))}
+          <div ref={framesRef} style={{ display: 'contents' }}>
+            {panel.frames.map((frame, index) => (
+              <PanelFrame
+                key={frame.key}
+                screen={frame.screen}
+                navigation={panel.navigation}
+                active={index === panel.frames.length - 1}
+                canGoBack={index > 0}
+                direction={panel.direction}
+              />
+            ))}
+          </div>
         </Popover.Dialog>
       </Popover.Content>
     </Popover>

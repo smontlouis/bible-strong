@@ -62,7 +62,7 @@ const CompareVersionSelectorSheet = ({
       )}
       <Container
         ref={sheetRef}
-        panelWidth={500}
+        panelWidth={420}
         panelFlush
         panelHeaderRight={
           <FiltersHeader
