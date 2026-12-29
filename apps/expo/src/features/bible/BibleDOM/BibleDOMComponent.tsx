@@ -67,6 +67,7 @@ import AnnotationInlineItems from './AnnotationInlineItems'
 import { withColorAlpha } from './themeOverlayColor'
 import { getAlignedRowVerseNumber, getScrollTargetVerse } from './verseRenderingModel'
 import { shouldSuppressVerseGestures } from '~helpers/interlinearDisplayMode'
+import { isRightToLeftText } from '~helpers/textDirection'
 import ChapterEntities from './ChapterEntities'
 import JourneyCelebration from './JourneyCelebration'
 import FocusVerseStudy from './FocusVerseStudy'
@@ -830,9 +831,9 @@ const LoadedBibleContent = ({
   const sendPageSignal = useReaderPageSignal()
   // Book reading lays the text out in pages, annotating included; reading mode shows one version
   // (BibleDOMWrapper). Hebrew's pages read from right to left. The Book introduction lays out its
-  // own two pages.
-  const isRightToLeft = version === 'BHS' || (version === 'BHG' && Number(verses[0]?.Livre) < 40)
-  const bookRightToLeft = isRightToLeft && !bookIntroduction
+  // own two pages, and beside other versions each column keeps its own direction.
+  const isHebreu = isRightToLeftText(version, verses[0]?.Livre)
+  const bookRightToLeft = isHebreu && !bookIntroduction && !parallelVerses?.length
   const { colors: _colors, ...textSettings } = settings
   const bookContentKey = bookIntroduction
     ? `${version}:${bookIntroduction.book}:introduction`
@@ -1766,7 +1767,6 @@ const LoadedBibleContent = ({
     void sendReaderIntent({ kind: 'open-column-text-mode', mode, column })
   }
 
-  const isHebreu = version === 'BHS' || (version === 'BHG' && Number(verses[0].Livre) < 40)
   // The marks are measured again once the verses stop moving: until then they are hidden, not
   // removed, or each one would play its drawing again (a context header leaving the focus view)
   const highlightLayer = (highlightRects.length > 0 ||
@@ -1894,7 +1894,8 @@ const LoadedBibleContent = ({
           }
           // Printed without the room kept for the header and the footer (print.css)
           data-print-flush
-          rtl={isHebreu}
+          // Beside other versions, each column has its own direction (ParallelVerseRow)
+          rtl={isHebreu && !isParallelVerse}
           settings={settings}
           isParallelVerse={
             isParallelVerse && (!keepControlsVisible || parallelDisplayMode === 'horizontal')
@@ -1925,10 +1926,15 @@ const LoadedBibleContent = ({
                     <VersionTitleGroup
                       data-version-title={i}
                       // Columns after the first open with a gap: each pill keeps to its text
-                      style={{
-                        marginInlineStart:
-                          roomyColumns?.padding ?? (i === 0 ? 0 : PARALLEL_COLUMN_GAP),
-                      }}
+                      // and stands where it starts, at the right of a Hebrew column
+                      style={
+                        roomyColumns && isRightToLeftText(p.id, book.Numero)
+                          ? { marginLeft: 'auto', marginRight: roomyColumns.padding }
+                          : {
+                              marginLeft:
+                                roomyColumns?.padding ?? (i === 0 ? 0 : PARALLEL_COLUMN_GAP),
+                            }
+                      }
                       $followsScroll={titlesFollowColumnsScroll}
                     >
                       <VersionChip
@@ -2017,7 +2023,7 @@ const LoadedBibleContent = ({
                   : undefined
               }
             >
-              {isHebreu && (
+              {isHebreu && !isParallelVerse && (
                 <RightDirection settings={settings}>Sens de la lecture ←</RightDirection>
               )}
               {/* Introduction media sit above the columns, at the original scroll origin */}
@@ -2097,10 +2103,7 @@ const LoadedBibleContent = ({
                   isSelectionMode={isSelectionMode}
                   selectedCode={selectedCode}
                   isHebreu={isHebreu}
-                  isParallelVerse={
-                    isParallelVerse &&
-                    (!keepControlsVisible || parallelDisplayMode === 'horizontal')
-                  }
+                  isParallelVerse={isParallelVerse}
                   wordAnnotations={wordAnnotations}
                   wordAnnotationsInOtherVersions={wordAnnotationsInOtherVersions}
                   taggedVerses={taggedVerses}

@@ -92,6 +92,8 @@ group remembers which of its Tabs stand side by side.
 - On a computer the versions of a parallel reading keep the normal text size and share the page,
   each up to the width of a chapter read alone; they scroll sideways only once they would be too
   narrow. A window under 768 px and a very narrow tile keep the smaller columns of a phone.
+- In a parallel reading each version keeps its own direction: Hebrew from the right in its column,
+  a translation from the left, whichever comes first. The page itself, then, stays left to right.
 - A button without a text shows its label as the browser's tooltip (`buttonTitle.web.ts`).
 - In a browser the Tabs keep one order in the document, whatever their place in the group: an
   element moved among its siblings loses its scroll.

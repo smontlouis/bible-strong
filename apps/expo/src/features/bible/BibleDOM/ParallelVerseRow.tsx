@@ -32,6 +32,7 @@ import {
   type ParallelVerseRow as ParallelVerseCell,
   type ParallelVerseState,
 } from './verseRenderingModel'
+import { isRightToLeftText } from '~helpers/textDirection'
 import { scaleFontSize } from './scaleFontSize'
 import { scaleLineHeight } from './scaleLineHeight'
 import { getBibleTextFontSize } from './verseTypography'
@@ -197,7 +198,6 @@ export interface ParallelVerseRowProps {
   // The room on each side of a column's text, where the page has room for the columns
   roomyPadding?: number
   settings: RootStyles['settings']
-  isHebreu: boolean
   selectedCode: SelectedCode | null
   isSelectionMode: StudyNavigateBibleType | undefined
   annotationMode: boolean
@@ -232,7 +232,6 @@ const ParallelVerseRow = ({
   columnWidth,
   roomyPadding,
   settings,
-  isHebreu,
   selectedCode,
   isSelectionMode,
   annotationMode,
@@ -258,6 +257,12 @@ const ParallelVerseRow = ({
   // A column still loading shows none until its text is there
   const holdsPersonalData = (cell: ParallelVerseCell) =>
     !cell.isLoading && !interlinearReadingVersions.includes(cell.version)
+
+  const isRightToLeft = (cell: ParallelVerseCell) =>
+    isRightToLeftText(cell.version, cell.verse.Livre)
+  // Each version reads in its own direction, whatever the others beside it
+  const directionStyle = (cell: ParallelVerseCell): React.CSSProperties | undefined =>
+    isRightToLeft(cell) ? { direction: 'rtl', textAlign: 'right' } : undefined
 
   const getCellPericope = (cell: ParallelVerseCell) =>
     getPericopeVerse(pericopeByVersion[cell.version], verseNumber)
@@ -314,7 +319,7 @@ const ParallelVerseRow = ({
               numberLabel={
                 cell.isAligned ? getParallelCellVerseNumber(cellVerse, verse) : undefined
               }
-              isHebreu={isHebreu}
+              isHebreu={isRightToLeft(cell)}
               verse={cellVerse}
               version={cell.version}
               column={index}
@@ -370,7 +375,9 @@ const ParallelVerseRow = ({
         </VerseGroupHeader>
         {cells.map((cell, index) => (
           // A version can be shown twice: columns are keyed by position
-          <div key={`${index}:${cell.version}`}>{renderCell(cell, index)}</div>
+          <div key={`${index}:${cell.version}`} style={directionStyle(cell)}>
+            {renderCell(cell, index)}
+          </div>
         ))}
         {hasEndContent && <StickyVerseEnd settings={settings}>{endContent}</StickyVerseEnd>}
         <VerseGroupSeparator settings={settings} />
@@ -415,7 +422,10 @@ const ParallelVerseRow = ({
       )}
       <div style={{ display: 'flex' }}>
         {cells.map((cell, index) => (
-          <div key={`${index}:${cell.version}`} style={columnStyle(index)}>
+          <div
+            key={`${index}:${cell.version}`}
+            style={{ ...columnStyle(index), ...directionStyle(cell) }}
+          >
             {renderCell(cell, index)}
           </div>
         ))}

@@ -276,7 +276,6 @@ export function UnifiedVersesRenderer({
                 columnWidth={columnWidth}
                 roomyPadding={roomyColumns?.padding}
                 settings={settings}
-                isHebreu={isHebreu}
                 selectedCode={annotationMode ? null : selectedCode}
                 isSelectionMode={annotationMode ? undefined : isSelectionMode}
                 annotationMode={Boolean(annotationMode)}

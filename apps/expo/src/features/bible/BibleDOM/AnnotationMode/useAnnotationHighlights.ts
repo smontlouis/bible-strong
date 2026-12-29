@@ -12,6 +12,7 @@ import {
   getVersesBetween,
 } from './selectionUtils'
 import { usePrevious } from '~helpers/usePrevious'
+import { isRightToLeftText } from '~helpers/textDirection'
 import { getFocusVerseNumbers, isVerseDimmedInFocusedContext } from '../verseRenderingModel'
 import {
   clampAnnotationWordRange,
@@ -319,7 +320,6 @@ export function useAnnotationHighlights({
   const [verseSelectionHandles, setVerseSelectionHandles] = useState<VerseSelectionHandles[]>([])
   // The blocks only change with the selected verses: a key keeps the layout pass from rerunning
   const verseSelectionBlocksKey = JSON.stringify(verseSelectionBlocks)
-  const [isRTL, setIsRTL] = useState(false)
   // Track if we're waiting for new rects to be calculated after a chapter change
   const [isPending, setIsPending] = useState(true)
 
@@ -426,7 +426,7 @@ export function useAnnotationHighlights({
       return rects
     }
 
-    const calculateVerseSelectionHandles = (isRTLLayout: boolean): VerseSelectionHandles[] =>
+    const calculateVerseSelectionHandles = (): VerseSelectionHandles[] =>
       getTokens
         ? verseSelectionBlocks.map(range => ({
             range,
@@ -437,17 +437,14 @@ export function useAnnotationHighlights({
                 versesByVersion[range.version] ?? [],
                 getTokens
               ),
-              isRTLLayout
+              isRightToLeftText(range.version, book)
             ),
           }))
         : []
 
     const updateLayoutState = () => {
       const rects = calculateAnnotationRects()
-      const container = containerRef.current
-      const isRTLLayout = container ? getComputedStyle(container).direction === 'rtl' : false
-      const handles = calculateVerseSelectionHandles(isRTLLayout)
-      setIsRTL(isRTLLayout)
+      const handles = calculateVerseSelectionHandles()
       // Setting equal rects anew would render again, run this pass again, and loop every frame
       setHighlightRects(previous => (isSameHighlightRects(previous, rects) ? previous : rects))
       setVerseSelectionHandles(previous =>
@@ -529,7 +526,10 @@ export function useAnnotationHighlights({
   }, [selection, versesByVersion, settings, layoutKey, versionsKey, book, chapter])
 
   // Calculate selection handle positions synchronously from highlight rects
-  const selectionHandlePositions = getHandlePositions(selectionRects, isRTL)
+  const selectionHandlePositions = getHandlePositions(
+    selectionRects,
+    Boolean(selection && isRightToLeftText(selection.version, book))
+  )
 
   // Return empty array while pending to prevent flash of old positions
   // BUT allow selection to show during isPending (for drag-to-select feedback)

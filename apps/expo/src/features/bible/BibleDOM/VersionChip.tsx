@@ -17,6 +17,8 @@ const SEGMENT_GAP = '3px'
 const SEGMENT_RADIUS = `${radii.pill}px`
 
 const Chip = styled('div')({
+  // The interface's own direction, beside a Hebrew text too
+  direction: 'ltr',
   display: 'inline-flex',
   alignItems: 'stretch',
   gap: SEGMENT_GAP,

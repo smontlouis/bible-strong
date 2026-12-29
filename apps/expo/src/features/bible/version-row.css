@@ -1,0 +1,18 @@
+[data-version-row='idle']:hover,
+[data-version-row='selected']:hover {
+  background-color: var(--color-opacity5);
+}
+/* The whole row answers the pointer, not its two buttons apart. */
+.bs-filter-options [data-version-row] [role]:not([data-version-row-more] *):hover {
+  background-color: transparent;
+}
+/* A pointer finds a row's details over the row; a finger always sees them. */
+@media (hover: hover) {
+  [data-version-row='idle'] [data-version-row-more] {
+    opacity: 0;
+  }
+  [data-version-row]:hover [data-version-row-more],
+  [data-version-row]:has(:focus-visible) [data-version-row-more] {
+    opacity: 1;
+  }
+}

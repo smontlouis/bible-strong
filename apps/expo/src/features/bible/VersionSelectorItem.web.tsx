@@ -13,15 +13,13 @@ import { useTranslation } from 'react-i18next'
 import Box from '~common/ui/Box'
 import Checkbox from '~common/ui/Checkbox'
 import { FeatherIcon } from '~common/ui/Icon'
-import { ListSeparator } from '~common/ui/ListSection'
 import Text from '~common/ui/Text'
 import { useResourceAccess } from '~features/resources/resourceAccess'
 import { colorWithOpacity } from '~themes/colorValues'
 import { useTheme } from '~themes/ThemeProvider'
+import { RepeatedVersionContext } from './RepeatedVersionContext'
 import type { Props } from './VersionSelectorItem'
-
-const ROW_PADDING_LEFT = 14
-const CHECKBOX_SLOT = 42
+import './version-row.css'
 
 const VersionSelectorItem = ({
   version,
@@ -73,100 +71,87 @@ const VersionSelectorItem = ({
     interlinear: showInterlinearCapability,
   })
 
+  // Chosen, it is tinted once: its row under its language, below the favourites, keeps the check
+  const isRepeated = React.useContext(RepeatedVersionContext)
+  const isTinted = Boolean(isSelected) && !showSelectionCheckbox && !isRepeated
+
   return (
-    // With a checkbox, the box says a version is chosen: the row takes no tint.
     <Box
-      className="border-continuous overflow-hidden"
-      style={{
-        backgroundColor:
-          isSelected && !showSelectionCheckbox
-            ? colorWithOpacity(theme.colors.primary, 0.12)
-            : undefined,
-      }}
+      dataSet={{ versionRow: isSelected ? 'selected' : 'idle', versionId: version.id }}
+      className="border-continuous overflow-hidden mx-[8px] mb-[1px] rounded-[8px]"
+      style={
+        isTinted ? { backgroundColor: colorWithOpacity(theme.colors.primary, 0.12) } : undefined
+      }
     >
       <Box className="overflow-hidden border-continuous flex-row items-center">
         <TouchableOpacity
           style={{ flex: 1 }}
           accessibilityRole={showSelectionCheckbox ? 'checkbox' : 'button'}
-          accessibilityState={{
-            ...(showSelectionCheckbox ? { checked: Boolean(isSelected) } : {}),
-            disabled: !available,
-          }}
+          aria-checked={showSelectionCheckbox ? Boolean(isSelected) : undefined}
+          aria-pressed={showSelectionCheckbox ? undefined : Boolean(isSelected)}
           disabled={!available}
           onPress={() => onChange?.(version.id)}
         >
           <Box
-            className="border-continuous overflow-hidden min-h-[72px] flex-row items-center pr-[20px] py-[12px]"
-            style={{ paddingLeft: ROW_PADDING_LEFT, opacity: available ? 1 : 0.42 }}
+            className="border-continuous overflow-hidden min-h-[50px] flex-row items-center gap-[10px] px-[8px] py-[7px]"
+            style={{ opacity: available ? 1 : 0.42 }}
           >
-            {showSelectionCheckbox && (
-              <Box
-                className="overflow-hidden border-continuous items-center justify-center"
-                style={{ width: CHECKBOX_SLOT }}
-              >
-                <Checkbox checked={Boolean(isSelected)} size={22} />
-              </Box>
-            )}
+            {showSelectionCheckbox && <Checkbox checked={Boolean(isSelected)} size={20} />}
             <Box className="overflow-hidden border-continuous flex-[1]">
-              <Box className="flex-row items-center flex-wrap gap-x-[5px] gap-y-[3px] mb-[2px]">
-                <Text
-                  className={twMerge(
-                    isSelected ? 'text-link' : 'text-default',
-                    'text-[12px] opacity-[0.5] font-bold mr-[1px]'
-                  )}
-                >
-                  {version.id}
-                </Text>
-                <VersionTags tags={tags} />
-              </Box>
-              <Text className={twMerge(isSelected ? 'text-link' : 'text-default', 'text-[16px]')}>
+              <Text
+                className={twMerge(
+                  'text-[14px] leading-[20px]',
+                  isSelected && !showSelectionCheckbox && 'text-link font-semibold'
+                )}
+                numberOfLines={1}
+              >
                 {version.displayName || version.name}
               </Text>
-              {showInterlinearCapability && (
-                <Text className="text-[13px] leading-[18px] text-tertiary mt-[2px]">
-                  {t('versionSelector.interlinearDescription')}
-                </Text>
-              )}
-              {creditLine ? (
-                <Text className="text-tertiary text-[10px]" numberOfLines={1}>
-                  {creditLine}
-                </Text>
-              ) : null}
-            </Box>
-            {(isSelected || !available) && (
-              <Box className="overflow-hidden border-continuous w-[42px] items-center justify-center">
-                <FeatherIcon name={available ? 'check' : 'slash'} size={18} />
+              <Box className="flex-row items-center gap-[6px] h-[18px]">
+                <Text className="text-[11px] leading-[16px] font-bold text-grey">{version.id}</Text>
+                <VersionTags tags={tags} />
+                {creditLine ? (
+                  <Text
+                    className="text-[11px] leading-[16px] text-grey flex-[1] min-w-[0px]"
+                    numberOfLines={1}
+                  >
+                    {creditLine}
+                  </Text>
+                ) : null}
               </Box>
-            )}
+            </Box>
+            {!available ? (
+              <FeatherIcon name="slash" size={16} color="grey" />
+            ) : isSelected && !showSelectionCheckbox ? (
+              <FeatherIcon name="check" size={16} color="link" />
+            ) : null}
           </Box>
         </TouchableOpacity>
         {openDetails && (
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={t('versionCatalog.details', { version: version.id })}
-            onPress={openDetails}
-            style={{
-              width: 44,
-              height: 44,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginRight: 8,
-            }}
-          >
-            <FeatherIcon name="more-horizontal" size={18} />
-          </TouchableOpacity>
+          <Box dataSet={{ versionRowMore: 'true' }} className="mr-[8px]">
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t('versionCatalog.details', { version: version.id })}
+              onPress={openDetails}
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 8,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <FeatherIcon name="more-horizontal" size={16} color="grey" />
+            </TouchableOpacity>
+          </Box>
         )}
       </Box>
       {/* Beside the row's button, not inside it: a web button cannot hold another one */}
       {showInterlinearCapability && onOpenInterlinear && available && (
-        <Box className="overflow-visible border-continuous px-[20px] pb-[14px] mt-[-4px]">
+        <Box className="overflow-visible border-continuous px-[8px] pt-[2px] pb-[10px]">
           <InterlinearShortcut onPress={() => onOpenInterlinear(version.id)} />
         </Box>
       )}
-      <ListSeparator
-        inset={showSelectionCheckbox ? ROW_PADDING_LEFT + CHECKBOX_SLOT : ROW_PADDING_LEFT}
-        overlay
-      />
     </Box>
   )
 }
