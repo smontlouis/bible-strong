@@ -6,6 +6,10 @@ import { ResourceAccessError } from '~features/resources/resourceAccessError'
 const mockOpenEntityRelations = jest.fn()
 const tags = { tag1: { id: 'tag1', name: 'À revoir' } }
 
+jest.mock('~themes/ThemeProvider', () => ({
+  useTheme: () => ({ fontFamily: { title: 'Title' } }),
+}))
+
 jest.mock('../useStrongLexiconLanguage', () => ({
   useStrongLexiconLanguage: () => ({ language: 'fr' }),
 }))

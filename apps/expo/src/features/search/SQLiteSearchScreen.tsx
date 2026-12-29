@@ -116,6 +116,7 @@ import {
   useHeaderRowPadding,
   useWorkspaceHeaderInset,
 } from '~features/app-switcher/workspaceHeaderInset'
+import { useWindowHeader, WindowHeaderRow } from '~features/app-switcher/WindowHeader'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
 type Props = {
   searchValue: string
@@ -153,6 +154,7 @@ const SQLiteSearchScreen = ({
 }: Props) => {
   const workspaceHeaderInset = useWorkspaceHeaderInset()
   const headerRowPadding = useHeaderRowPadding()
+  const isWindowHeader = useWindowHeader()
   const { t, i18n } = useTranslation()
   const theme = useTheme()
   const keyboardFooterBottom = useKeyboardFooterBottom(SEARCH_ALPHABET_FOOTER_HEIGHT)
@@ -1348,6 +1350,30 @@ const SQLiteSearchScreen = ({
     return null
   }
 
+  const queryInput = (
+    <SearchQueryInput
+      inputRef={searchInputRef}
+      query={searchValue}
+      initialDraft={initialDraft}
+      draftKey={draftKey}
+      onSaveDraft={onSaveDraft}
+      onSubmit={updateSearchValue}
+    />
+  )
+  const filtersTrigger = (
+    <SearchFiltersTrigger
+      initialScreen="sources"
+      activeCount={sourceFilterCount}
+      passages={passageFilterProps}
+      sources={sourceFilterProps}
+    >
+      <FilterHeaderButton
+        activeFilterCount={sourceFilterCount}
+        onPress={() => sourceFiltersRef.current?.present()}
+      />
+    </SearchFiltersTrigger>
+  )
+
   return (
     <Box className="overflow-hidden border-continuous flex-[1]">
       <Box
@@ -1355,38 +1381,26 @@ const SQLiteSearchScreen = ({
         className="border-separator"
         style={{
           borderBottomWidth: StyleSheet.hairlineWidth,
-          paddingLeft: headerRowPadding.paddingLeft,
+          paddingLeft: isWindowHeader ? 0 : headerRowPadding.paddingLeft,
         }}
         dataSet={windowDragRegion(workspaceHeaderInset)}
       >
+        {isWindowHeader && (
+          <WindowHeaderRow universe="search" actions={filtersTrigger}>
+            <Box className="flex-1 pt-[2px]">{queryInput}</Box>
+          </WindowHeaderRow>
+        )}
         <PageContent>
-          <HStack
-            className="items-center gap-[4px] pl-[20px] pt-[6px] pb-[4px]"
-            // Only the field row sits beside the status bar; the facet chips run under it.
-            style={{ paddingRight: headerRowPadding.paddingRight }}
-          >
-            <Box className="flex-1 pt-[5px]">
-              <SearchQueryInput
-                inputRef={searchInputRef}
-                query={searchValue}
-                initialDraft={initialDraft}
-                draftKey={draftKey}
-                onSaveDraft={onSaveDraft}
-                onSubmit={updateSearchValue}
-              />
-            </Box>
-            <SearchFiltersTrigger
-              initialScreen="sources"
-              activeCount={sourceFilterCount}
-              passages={passageFilterProps}
-              sources={sourceFilterProps}
+          {!isWindowHeader && (
+            <HStack
+              className="items-center gap-[4px] pl-[20px] pt-[6px] pb-[4px]"
+              // Only the field row sits beside the status bar; the facet chips run under it.
+              style={{ paddingRight: headerRowPadding.paddingRight }}
             >
-              <FilterHeaderButton
-                activeFilterCount={sourceFilterCount}
-                onPress={() => sourceFiltersRef.current?.present()}
-              />
-            </SearchFiltersTrigger>
-          </HStack>
+              <Box className="flex-1 pt-[5px]">{queryInput}</Box>
+              {filtersTrigger}
+            </HStack>
+          )}
           {shouldShowFacets ? (
             <SearchFacetBar
               facets={searchFacets}

@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
+import { useAtom, useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
 import { MIN_TAB_COLUMN_ROOM, TAB_COLUMN_GAP, type TabColumn } from '~state/tabTables'
+import TabDrag from './TabDrag.web'
 import TabFollowing from './TabFollowing.web'
 import TabRoutes from './TabRoutes.web'
 import TabStrip from './TabStrip.web'
@@ -9,6 +10,7 @@ import {
   activeTabIdAtom,
   activeTabIndexAtom,
   activeTabTableAtom,
+  enlargedTabIdAtom,
   leadTabIdAtom,
   readerHeightAtom,
   readerWidthAtom,
@@ -19,14 +21,19 @@ import {
   tabsAtom,
 } from '~state/tabs'
 import { workspaceReaderColumnsAtom } from '~navigation/useWorkspaceRoutePanel'
+import {
+  isBlockingOverlayOpen,
+  isEditingTarget,
+} from '~features/keyboard-shortcuts/keyboardTargets'
 import { radii } from '~common/ui/surfaces'
 import { useTheme } from '~themes/ThemeProvider'
 
 /** Set on each Tab's surface by TabScreen. */
 const TAB_SURFACE = '[data-tab-surface]'
 const KEYBOARD_STEP = 0.05
-/** The line shown in the gap while it is pointed at or dragged. */
-const GRIP_WIDTH = 3
+/** The handle in the middle of the gap. */
+const GRIP_WIDTH = 4
+const GRIP_HEIGHT = 44
 
 /**
  * The Tabs side by side in the web workspace's reader: measures the room they have, makes the one
@@ -73,6 +80,24 @@ function Columns() {
     rememberLead()
   }, [leadTabId, rememberLead])
 
+  // Shown alone, a Tab is so until another one is selected, or Escape is pressed.
+  const activeTabId = useAtomValue(activeTabIdAtom)
+  const [enlargedTabId, setEnlargedTabId] = useAtom(enlargedTabIdAtom)
+  useEffect(() => {
+    if (!enlargedTabId) return
+    if (enlargedTabId !== activeTabId) {
+      setEnlargedTabId(null)
+      return
+    }
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (isEditingTarget(event.target) || isBlockingOverlayOpen()) return
+      setEnlargedTabId(null)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [activeTabId, enlargedTabId, setEnlargedTabId])
+
   // Before anything in the column answers the press: what it opens belongs to the active Tab.
   useEffect(() => {
     const reader = frameRef.current?.parentElement
@@ -101,6 +126,7 @@ function Columns() {
     <div ref={frameRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
       <TabRoutes />
       {leadTabId && <TabFollowing />}
+      <TabDrag frame={frameRef} />
       {columns?.map(
         column =>
           column.strip && (
@@ -209,12 +235,12 @@ function ColumnEdge({ index, position }: { index: number; position: number }) {
       <div
         style={{
           position: 'absolute',
-          top: radii.control,
-          bottom: radii.control,
+          top: `calc(50% - ${GRIP_HEIGHT / 2}px)`,
+          height: GRIP_HEIGHT,
           left: (TAB_COLUMN_GAP - GRIP_WIDTH) / 2,
           width: GRIP_WIDTH,
           borderRadius: radii.pill,
-          background: isHeld || isPointed ? theme.colors.primary : 'transparent',
+          background: isHeld || isPointed ? theme.colors.primary : theme.colors.border,
         }}
       />
     </div>

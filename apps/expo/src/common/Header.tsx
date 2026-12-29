@@ -1,7 +1,7 @@
 import { twMerge } from '~common/ui/classNames'
 
 import React from 'react'
-import { StyleSheet } from 'react-native'
+import { StyleSheet, type TextStyle } from 'react-native'
 import PageContent from '~common/ui/PageContent'
 import { usePageHeaderWidth } from '~common/ui/pageHeaderWidth'
 import Back from '~common/Back'
@@ -12,7 +12,7 @@ import {
   useHeaderRowPadding,
   useWorkspaceHeaderInset,
 } from '~features/app-switcher/workspaceHeaderInset'
-import HeaderTabActions from '~features/app-switcher/HeaderTabActions'
+import WindowHeader, { useWindowHeader } from '~features/app-switcher/WindowHeader'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
 interface Props {
   maxWidth?: number
@@ -22,6 +22,10 @@ interface Props {
   title?: string
   detail?: string
   subTitle?: string
+  /** Web workspace laid out as windows: what its narrow header says instead, and its style. */
+  windowTitle?: string
+  windowSubTitle?: string
+  windowTitleStyle?: TextStyle
   fontSize?: number
   onTitlePress?: () => void
   rightComponent?: React.ReactNode
@@ -37,6 +41,9 @@ const Header = ({
   title,
   detail,
   subTitle,
+  windowTitle,
+  windowSubTitle,
+  windowTitleStyle,
   fontSize = 14,
   onTitlePress,
   rightComponent,
@@ -49,6 +56,25 @@ const Header = ({
   // A page laid out in two columns gives its header their width.
   const pageWidth = usePageHeaderWidth()
   const maxWidth = ownMaxWidth ?? pageWidth
+  const isWindowHeader = useWindowHeader()
+  if (isWindowHeader) {
+    return (
+      <WindowHeader
+        title={windowTitle ?? title}
+        titleStyle={windowTitleStyle}
+        subTitle={windowSubTitle ?? [detail, subTitle].filter(Boolean).join(' · ')}
+        onTitlePress={onTitlePress}
+        background={background}
+        actions={rightComponent}
+        canClose={hasBackButton}
+        onBack={onCustomBackPress}
+      >
+        {children && (
+          <PageContent style={maxWidth ? { maxWidth } : undefined}>{children}</PageContent>
+        )}
+      </WindowHeader>
+    )
+  }
   return (
     <Box
       {...props}
@@ -100,7 +126,6 @@ const Header = ({
               </Text>
             )}
           </VStack>
-          <HeaderTabActions />
           {rightComponent && (
             <Box className="border-continuous overflow-visible justify-center items-end">
               {rightComponent}

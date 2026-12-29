@@ -1,0 +1,298 @@
+import { useState, type ComponentProps, type ReactNode } from 'react'
+import { StyleSheet } from 'react-native'
+import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router'
+import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
+import { useTranslation } from 'react-i18next'
+import { useStore as useReduxStore } from 'react-redux'
+import { useGoBack } from '~common/Back'
+import Box, { HStack, TouchableBox } from '~common/ui/Box'
+import { twMerge } from '~common/ui/classNames'
+import { FeatherIcon } from '~common/ui/Icon'
+import Text from '~common/ui/Text'
+import { WindowHeaderContext } from '~common/ui/windowHeaderContext'
+import type { RootState } from '~redux/modules/reducer'
+import {
+  activeTabTableAtom,
+  keepTabAtom,
+  leaveTabTableAtom,
+  selectTabAtom,
+  sideBySideTabsAtom,
+  tabsAtom,
+  type TabItem,
+} from '~state/tabs'
+import { getTableTabIds } from '~state/tabTables'
+import { useTheme } from '~themes/ThemeProvider'
+import { resolveUniverseColors, type UniverseItem } from '~themes/universeColors'
+import { useHeaderSurface } from './headerSurface'
+import HeaderTabActions from './HeaderTabActions'
+import { createRouteTab, findSameTab, nameTab } from './routeTab'
+import TabIcon from './utils/getIconByTabType'
+import { useResponsiveWorkspace } from './utils/useResponsiveWorkspace'
+import type { WindowHeaderProps, WindowHeaderRowProps } from './WindowHeader'
+import { windowDragRegion } from './windowChrome'
+import { useWorkspaceHeaderInset } from './workspaceHeaderInset'
+
+export const useWindowHeader = () => {
+  const surface = useHeaderSurface()
+  const isWide = useResponsiveWorkspace()
+  return useAtomValue(sideBySideTabsAtom) && isWide && surface !== null
+}
+
+type FeatherName = ComponentProps<typeof FeatherIcon>['name']
+type PageMark = { universe: UniverseItem; tab?: TabItem['type']; icon?: FeatherName }
+
+/** The icon of a page that is not a Tab, by the first part of its path. */
+const PAGE_MARKS: Record<string, PageMark> = {
+  strong: { universe: 'strong', tab: 'strong' },
+  lexique: { universe: 'strong', tab: 'strong' },
+  concordance: { universe: 'strong', tab: 'strong' },
+  'concordance-by-book': { universe: 'strong', tab: 'strong' },
+  note: { universe: 'notes', tab: 'notes' },
+  'bible-verse-notes': { universe: 'notes', tab: 'notes' },
+  'edit-study': { universe: 'study', tab: 'study' },
+  studies: { universe: 'study', tab: 'study' },
+  bible: { universe: 'bible', tab: 'bible' },
+  'bible-view': { universe: 'bible', tab: 'bible' },
+  pericope: { universe: 'bible', tab: 'bible' },
+  'book-genre': { universe: 'bible', tab: 'bible' },
+  commentary: { universe: 'commentary', tab: 'commentary' },
+  'commentary-chapter': { universe: 'commentary', tab: 'commentary' },
+  'commentary-entry': { universe: 'commentary', tab: 'commentary' },
+  'commentary-library': { universe: 'commentary', tab: 'commentary' },
+  dictionary: { universe: 'dictionary', tab: 'dictionary' },
+  dictionnaire: { universe: 'dictionary', tab: 'dictionary' },
+  'dictionnary-detail': { universe: 'dictionary', tab: 'dictionary' },
+  nave: { universe: 'nave', tab: 'nave' },
+  'nave-detail': { universe: 'nave', tab: 'nave' },
+  timeline: { universe: 'timeline', tab: 'timeline' },
+  'timeline-home': { universe: 'timeline', tab: 'timeline' },
+  'timeline-search': { universe: 'timeline', tab: 'timeline' },
+  event: { universe: 'timeline', tab: 'timeline' },
+  plan: { universe: 'plan', tab: 'plan' },
+  plans: { universe: 'plan', tab: 'plan' },
+  'plan-entity': { universe: 'plan', tab: 'plan' },
+  highlights: { universe: 'highlights', icon: 'edit-3' },
+  bookmarks: { universe: 'bookmarks', icon: 'bookmark' },
+  tags: { universe: 'tags', icon: 'tag' },
+  tag: { universe: 'tags', icon: 'tag' },
+  link: { universe: 'links', icon: 'link' },
+  'bible-verse-links': { universe: 'links', icon: 'link' },
+  'entity-relations': { universe: 'references', icon: 'git-merge' },
+  'passage-media': { universe: 'video', icon: 'film' },
+  'passage-media-list': { universe: 'video', icon: 'film' },
+  'passage-media-player': { universe: 'video', icon: 'film' },
+  history: { universe: 'default', icon: 'clock' },
+  downloads: { universe: 'default', icon: 'download' },
+}
+
+const getRouteMark = (pathname: string, resourceType: unknown): PageMark | undefined =>
+  pathname === '/passage-resources' && resourceType === 'compare'
+    ? { universe: 'compare', tab: 'compare' }
+    : pathname === '/passage-resources' && resourceType === 'commentary'
+      ? PAGE_MARKS.commentary
+      : PAGE_MARKS[pathname.split('/')[1]]
+
+/** The square that tells what a Tab or a page is, as in the sidebar. */
+export function TabMark({ type, size = 20 }: { type: TabItem['type']; size?: number }) {
+  return <Mark mark={{ universe: type, tab: type }} size={size} />
+}
+
+function Mark({ mark, size = 20 }: { mark: PageMark; size?: number }) {
+  const theme = useTheme()
+  const { foreground, background } = resolveUniverseColors(theme.colors, mark.universe)
+  const iconSize = Math.round(size * 0.6)
+  return (
+    <Box
+      className="items-center justify-center shrink-0 rounded-[4px]"
+      style={{ width: size, height: size, backgroundColor: background }}
+    >
+      {mark.tab ? (
+        <TabIcon type={mark.tab} size={iconSize} color={foreground} />
+      ) : (
+        <FeatherIcon name={mark.icon!} size={iconSize} color={foreground} />
+      )}
+    </Box>
+  )
+}
+
+const HEADER_BUTTON = 'items-center justify-center w-[32px] h-[32px] rounded-[8px]'
+
+function CloseButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <TouchableBox
+      testID="window-close"
+      className={twMerge(HEADER_BUTTON, 'hover:bg-light-grey')}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+    >
+      <FeatherIcon name="x" size={18} color="grey" />
+    </TouchableBox>
+  )
+}
+
+/** Makes a Tab of what the panel shows, beside the text. Already one, it goes to it. */
+function KeepButton() {
+  const { t } = useTranslation()
+  const router = useRouter()
+  const store = useStore()
+  const reduxStore = useReduxStore<RootState>()
+  const pathname = usePathname()
+  const params = useGlobalSearchParams()
+  const tabs = useAtomValue(tabsAtom)
+  const tab = createRouteTab({ pathname, params })
+  if (!tab) return null
+  const kept = findSameTab(tabs, tab)
+  return (
+    <TouchableBox
+      className="items-center justify-center h-[30px] px-[12px] mx-[4px] rounded-full bg-light-primary shrink-0"
+      accessibilityRole="button"
+      onPress={() => {
+        if (kept) store.set(selectTabAtom, kept.id)
+        else store.set(keepTabAtom, nameTab(tab, reduxStore.getState().user.bible))
+        router.dismissTo('/')
+      }}
+    >
+      <Text className="text-[13px] text-link">{t(kept ? 'tabs.seeKept' : 'tabs.keep')}</Text>
+    </TouchableBox>
+  )
+}
+
+/** The cross of a Tab beside others: it leaves the screen and stays in the list. */
+function LeaveTableButton({ tabId }: { tabId: string }) {
+  const { t } = useTranslation()
+  const table = useAtomValue(activeTabTableAtom)
+  const leave = useSetAtom(leaveTabTableAtom)
+  if (!table || !getTableTabIds(table).includes(tabId)) return null
+  return <CloseButton label={t('tabs.separate')} onPress={() => leave(tabId)} />
+}
+
+/**
+ * The row of a header laid out as a window's: what it shows at the left, the chain, the « … » and
+ * the cross at the right. The web has the browser's own way back: no arrow.
+ */
+export function WindowHeaderRow({
+  children,
+  actions,
+  universe,
+  canClose,
+  onBack,
+}: WindowHeaderRowProps) {
+  const { t } = useTranslation()
+  const surface = useHeaderSurface()
+  const inset = useWorkspaceHeaderInset()
+  const goBack = useGoBack()
+  const tabs = useAtomValue(tabsAtom)
+  // The page under the side panel keeps the icon it opened with.
+  const pathname = usePathname()
+  const { resourceType } = useGlobalSearchParams()
+  const [openedMark] = useState(() => getRouteMark(pathname, resourceType))
+  const tab = surface?.kind === 'tab' ? tabs.find(({ id }) => id === surface.tabId) : undefined
+  const mark: PageMark | undefined = tab
+    ? { universe: tab.type, tab: tab.type }
+    : universe
+      ? { universe, tab: universe as TabItem['type'] }
+      : openedMark
+  return (
+    <WindowHeaderContext.Provider value={true}>
+      <HStack
+        className="items-center w-[100%] gap-[4px] pr-[8px]"
+        style={{ minHeight: 54, paddingLeft: inset || 12 }}
+        dataSet={{ windowHeader: surface?.kind ?? 'page' }}
+      >
+        {mark &&
+          (tab && onBack ? (
+            <TouchableBox
+              className={twMerge(HEADER_BUTTON, 'ml-[-6px] mr-[-2px] hover:bg-light-grey')}
+              accessibilityRole="button"
+              accessibilityLabel={t('accessibility.back')}
+              onPress={onBack}
+            >
+              <Mark mark={mark} />
+            </TouchableBox>
+          ) : (
+            <Mark mark={mark} />
+          ))}
+        <HStack className="flex-1 min-w-0 items-center overflow-hidden pl-[4px]">{children}</HStack>
+        <HeaderTabActions />
+        {!!actions && (
+          <HStack className="items-center shrink-0" dataSet={{ windowHeaderActions: 'true' }}>
+            {actions}
+          </HStack>
+        )}
+        {surface?.kind === 'panel' && (
+          <>
+            {surface.isPassing && <KeepButton />}
+            <CloseButton label={t('Fermer')} onPress={surface.close} />
+          </>
+        )}
+        {surface?.kind === 'page' && canClose && (
+          <CloseButton label={t('Fermer')} onPress={onBack ?? goBack} />
+        )}
+        {surface?.kind === 'tab' && <LeaveTableButton tabId={surface.tabId} />}
+      </HStack>
+    </WindowHeaderContext.Provider>
+  )
+}
+
+const HeaderTitle = ({
+  title,
+  titleStyle,
+  subTitle,
+  onTitlePress,
+}: Pick<WindowHeaderProps, 'title' | 'titleStyle' | 'subTitle' | 'onTitlePress'>): ReactNode => (
+  <>
+    <Text
+      className="font-bold text-[14px]"
+      accessibilityRole={onTitlePress ? 'button' : 'header'}
+      numberOfLines={1}
+      onPress={onTitlePress}
+      style={[{ flexShrink: 1 }, titleStyle]}
+    >
+      {title}
+    </Text>
+    {!!subTitle && (
+      <Text
+        className="text-[12.5px] text-grey ml-[8px]"
+        numberOfLines={1}
+        style={{ flexShrink: 1 }}
+      >
+        {subTitle}
+      </Text>
+    )}
+  </>
+)
+
+/** A whole page header: the row, its line, and what the page sets under it. */
+export default function WindowHeader({
+  title,
+  titleStyle,
+  subTitle,
+  onTitlePress,
+  background,
+  children,
+  ...row
+}: WindowHeaderProps) {
+  const inset = useWorkspaceHeaderInset()
+  const surface = useHeaderSurface()
+  const isPassing = surface?.kind === 'panel' && surface.isPassing
+  return (
+    <Box
+      testID="workspace-page-header"
+      dataSet={windowDragRegion(inset)}
+      className={twMerge('overflow-hidden border-separator', background ? 'bg-reverse' : '')}
+      style={{ borderBottomWidth: StyleSheet.hairlineWidth }}
+    >
+      <WindowHeaderRow {...row}>
+        <HeaderTitle
+          title={title}
+          // In italics, what goes away unless it is kept.
+          titleStyle={isPassing ? { fontStyle: 'italic', ...titleStyle } : titleStyle}
+          subTitle={subTitle}
+          onTitlePress={onTitlePress}
+        />
+      </WindowHeaderRow>
+      {children}
+    </Box>
+  )
+}

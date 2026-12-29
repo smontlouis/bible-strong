@@ -67,7 +67,23 @@ group remembers which of its Tabs stand side by side.
   workspace takes a route before it is pushed.
 - A note being written is never lost to the next press: it is saved and stays as a Tab.
 
-A new Tab offers three arrangements ready to use: word by word, commentary, sermon.
+### Headers and the list of Tabs
+
+- With the setting on, every page header is a window's (`WindowHeader.web.tsx`): the icon of what it
+  shows, its name, then the chain, the « … » and a cross at the right. There is no back arrow: the
+  browser has its own. In the side panel « Garder » stands beside the cross, and the name is in
+  italics until the page is kept. `HeaderSurface` says whether a header stands in a Tab, in the
+  panel or on a page; sheets and dialogs keep the header they had.
+- The cross of a Tab takes it off the screen and leaves it in the list. A Tab alone has none.
+- A Tab moves by its header or by its name in a strip (`TabDrag.web.tsx`), to the same places as
+  from the sidebar.
+- The sidebar gives one row to the Tabs side by side, which move together from there.
+- A blue bar marks the verse read, in the text that leads and in the Bibles that follow it.
+- In a browser the Tabs keep one order in the document, whatever their place in the group: an
+  element moved among its siblings loses its scroll.
+
+A new Tab, and the « Nouvel onglet » button of the sidebar, offer three arrangements ready to
+use: word by word, commentary, sermon.
 
 It stays off until the reader types « Côte à côte » (or its translation) in the command palette and
 turns it on, on that browser alone. A web development server starts with it on.

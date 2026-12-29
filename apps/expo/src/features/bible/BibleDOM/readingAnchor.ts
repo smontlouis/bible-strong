@@ -24,6 +24,14 @@ export const findReadingAnchor = (
   return null
 }
 
+/** The verse being read: the first one on screen, unless most of it is already gone. */
+export const findReadVerse = (verses: VerseElement[], readingLine: number) => {
+  const anchor = findReadingAnchor(verses, readingLine)
+  if (!anchor || anchor.progress <= 0.5) return anchor?.verse ?? null
+  const next = verses.map(getVerseNumber).find(verse => verse > anchor.verse)
+  return next ?? anchor.verse
+}
+
 /** How far to scroll to bring the anchor back to the line, or to the nearest verse before it. */
 export const getReadingAnchorOffset = (
   verses: VerseElement[],

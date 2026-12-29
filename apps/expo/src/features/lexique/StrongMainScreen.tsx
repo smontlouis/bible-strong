@@ -271,6 +271,9 @@ const StrongMainScreen = ({
             : undefined
         }
         title={t('strongDetail.title')}
+        windowSubTitle={
+          entry ? contextReference || formatStrongDisplayCode(entry.stepCode) : undefined
+        }
       >
         {entry && (
           <StrongDetailMainPage

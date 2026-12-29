@@ -1,7 +1,7 @@
 import React, { ComponentProps, ComponentType, Ref } from 'react'
 import { View, ViewStyle } from 'react-native'
 import { AnimatedStyle } from 'react-native-reanimated'
-import { AnimatedBox } from '~common/ui/Box'
+import Box, { AnimatedBox } from '~common/ui/Box'
 import { twMerge } from '~common/ui/classNames'
 import { useWorkspaceTiles } from '../workspaceTiles'
 
@@ -34,8 +34,7 @@ const TabScreenWrapper = ({
     <RefableAnimatedBox
       className={twMerge(
         'bg-reverse overflow-hidden border-continuous',
-        isTile && 'rounded-[12px] border border-border',
-        isTile && isLead && 'border-primary'
+        isTile && 'rounded-[12px]'
       )}
       style={style}
       ref={ref}
@@ -44,6 +43,15 @@ const TabScreenWrapper = ({
       dataSet={dataSet}
     >
       {children}
+      {isTile && (
+        <Box
+          className={twMerge(
+            'absolute inset-0 rounded-[12px]',
+            isLead ? 'border-2 border-primary' : 'border border-border'
+          )}
+          style={{ zIndex: 20, pointerEvents: 'none' }}
+        />
+      )}
     </RefableAnimatedBox>
   )
 }

@@ -854,6 +854,9 @@ export const hasReaderColumnsAtom = atom(get => get(readerWidthAtom) > 0)
 /** Widths of the columns while their edge is being dragged: written to the table once let go of. */
 export const tabColumnWidthsAtom = atom<{ tableId: string; widths: number[] } | null>(null)
 
+/** The Tab shown alone for a while, those laid beside it out of sight. */
+export const enlargedTabIdAtom = atom<string | null>(null)
+
 /** The table of the active Tab, if it is laid beside others. */
 export const activeTabTableAtom = atom(get =>
   findTabTable(get(activeGroupAtom), get(activeTabIdAtom))
@@ -867,7 +870,7 @@ export const tabColumnsAtom = selectAtom(
   atom<TabColumn[] | null>(get => {
     if (!get(sideBySideTabsAtom) || get(readingScreenOpenAtom)) return null
     const table = get(activeTabTableAtom)
-    if (!table) return null
+    if (!table || get(enlargedTabIdAtom) === get(activeTabIdAtom)) return null
     const dragged = get(tabColumnWidthsAtom)
     return getTabColumns(get(activeGroupAtom), get(activeTabIdAtom), {
       width: get(readerWidthAtom),
@@ -1065,6 +1068,20 @@ export const pressWordAtom = atom(
 export const separateTabAtom = atom(null, (get, set, tabId: string) =>
   set(tabGroupsAtom, separateTab(get(tabGroupsAtom), tabId))
 )
+
+/** Takes a Tab off the screen, away from those beside it, which stay there. It stays in the list. */
+export const leaveTabTableAtom = atom(null, (get, set, tabId: string) => {
+  const table = findTabTable(get(activeGroupAtom), tabId)
+  if (table && get(activeTabIdAtom) === tabId) {
+    const others = getTableTabIds(table).filter(id => id !== tabId)
+    const leadTabId = get(leadTabIdAtom)
+    const nextTabId = [leadTabId, ...get(visibleTabIdsAtom), ...others].find(
+      id => id && others.includes(id)
+    )
+    if (nextTabId) set(selectTabAtom, nextTabId)
+  }
+  set(separateTabAtom, tabId)
+})
 
 export const resizeTabTableAtom = atom(
   null,

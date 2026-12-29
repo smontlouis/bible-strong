@@ -45,7 +45,8 @@ import {
   BIBLE_FORM_SHEET_HEADER_HEIGHT,
   HEADER_HEIGHT,
 } from '~features/app-switcher/utils/constants'
-import HeaderTabActions from '~features/app-switcher/HeaderTabActions'
+import { useWindowHeader, WindowHeaderRow } from '~features/app-switcher/WindowHeader'
+import { useHeaderSurface } from '~features/app-switcher/headerSurface'
 import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
 import BookmarkModal from '~features/bookmarks/BookmarkModal'
 import generateUUID from '~helpers/generateUUID'
@@ -91,6 +92,11 @@ interface BibleHeaderProps {
   onOpenTextMode: (kind: BibleTextModeKind, column: BibleTextModeColumn) => void
 }
 
+/** Under this width, a window's header keeps its display buttons in its menu. */
+const MIN_DISPLAY_BUTTONS_WIDTH = 640
+/** Under this width, a long book name is cut short to keep the version beside it. */
+const MIN_WINDOW_TITLE_WIDTH = 380
+
 /** Least room above the collapsed header's title, where no top safe area gives any. */
 const COLLAPSED_HEADER_MIN_TOP = 12
 
@@ -109,7 +115,14 @@ const Header = ({
 }: BibleHeaderProps) => {
   const router = useRouter()
   const { t } = useTranslation()
-  const isSmall = useTabColumnWidth() < 400
+  const columnRoom = useTabColumnWidth()
+  const isSmall = columnRoom < 400
+  // The web workspace laid out as windows: an icon, plain selectors, a cross (ADR-0137).
+  const isWindow = useWindowHeader()
+  const surface = useHeaderSurface()
+  // Between other Tabs or in the side panel, the display buttons go into the « … ».
+  const hasDisplayButtons =
+    !isWindow || (surface?.kind !== 'panel' && columnRoom >= MIN_DISPLAY_BUTTONS_WIDTH)
   const actions = useBibleTabActions(bibleAtom)
   const insets = useSafeAreaInsets()
   const workspaceHeaderInset = useWorkspaceHeaderInset()
@@ -263,17 +276,21 @@ const Header = ({
   }
 
   // Parallel reading chooses each version in its own column: the book stands alone
-  const bookTriggerClassName = `overflow-hidden border-continuous items-center justify-center pl-[12px] h-[32px] ${
-    isParallel ? 'pr-[12px]' : 'pr-[7px]'
-  }`
+  const bookTriggerClassName = isWindow
+    ? 'overflow-hidden items-center justify-center px-[4px] h-[32px] rounded-[8px] hover:bg-light-grey'
+    : `overflow-hidden border-continuous items-center justify-center pl-[12px] h-[32px] ${
+        isParallel ? 'pr-[12px]' : 'pr-[7px]'
+      }`
   const renderBookTriggerContent = (label: string) => (
     <>
-      <AnimatedBox
-        className={`overflow-hidden border-continuous bg-light-grey absolute left-[0px] bottom-[0px] right-[0px] top-[0px] ${
-          isParallel ? 'rounded-full' : 'rounded-tl-[16px] rounded-bl-[16px]'
-        }`}
-        style={opacityTransitionStyle}
-      />
+      {!isWindow && (
+        <AnimatedBox
+          className={`overflow-hidden border-continuous bg-light-grey absolute left-[0px] bottom-[0px] right-[0px] top-[0px] ${
+            isParallel ? 'rounded-full' : 'rounded-tl-[16px] rounded-bl-[16px]'
+          }`}
+          style={opacityTransitionStyle}
+        />
+      )}
       <AnimatedText
         className="font-bold text-[14px]"
         numberOfLines={1}
@@ -370,7 +387,8 @@ const Header = ({
     : getChapterShareUrl(bookNumber, chapter, version)
 
   // Parallel display sits in the header, unless a back button leaves no room on a phone
-  const hasParallelButton = !planPassage && (isParallel || !(hasBackButton && isSmall))
+  const hasParallelButton =
+    !planPassage && (isParallel || (isWindow ? hasDisplayButtons : !(hasBackButton && isSmall)))
 
   // A Book introduction is no chapter: it is neither bookmarked nor exported (ADR-0121).
   const mainMenuActions = getBookIntroductionMenuActions<MenuAction>(isIntroduction, [
@@ -383,6 +401,9 @@ const Header = ({
             state: isParallel ? ('on' as const) : ('off' as const),
           },
         ]
+      : []),
+    ...(!hasDisplayButtons
+      ? [{ id: 'params', title: t('Police et paramêtres'), image: 'textformat' as const }]
       : []),
     { id: 'history', title: t('history.title'), image: 'clock.arrow.circlepath' },
     ...(!hidePersonalBibleData
@@ -459,7 +480,11 @@ const Header = ({
     <DisplayModeTrigger
       kind={textModeKind}
       bibleAtom={bibleAtom}
-      className="overflow-hidden border-continuous items-center justify-center pl-[8px] pr-[11px] h-[32px]"
+      className={
+        isWindow
+          ? 'overflow-hidden items-center justify-center px-[6px] h-[32px] rounded-[8px] hover:bg-light-grey'
+          : 'overflow-hidden border-continuous items-center justify-center pl-[8px] pr-[11px] h-[32px]'
+      }
       onPress={() => onOpenTextMode(textModeKind, 0)}
       accessibilityRole="button"
       accessibilityLabel={
@@ -469,10 +494,12 @@ const Header = ({
       }
       accessibilityState={{ selected: isTextModeActive }}
     >
-      <AnimatedBox
-        className="overflow-hidden border-continuous bg-light-grey rounded-tr-[16px] rounded-br-[16px] absolute left-[0px] bottom-[0px] right-[0px] top-[0px]"
-        style={opacityTransitionStyle}
-      />
+      {!isWindow && (
+        <AnimatedBox
+          className="overflow-hidden border-continuous bg-light-grey rounded-tr-[16px] rounded-br-[16px] absolute left-[0px] bottom-[0px] right-[0px] top-[0px]"
+          style={opacityTransitionStyle}
+        />
+      )}
       <AnimatedBox style={opacityTransitionStyle}>
         {textModeKind === 'interlinear' ? (
           <InterlinearMark highlighted={isTextModeActive} />
@@ -490,9 +517,13 @@ const Header = ({
         kind="version"
         data={getDefaultStore().get(bibleAtom).data}
         actions={actions}
-        className={`overflow-hidden border-continuous items-center justify-center h-[32px] ${
-          standalone ? 'pl-[12px]' : 'pl-[7px]'
-        } ${textModeKind ? 'pr-[7px]' : 'pr-[12px]'}`}
+        className={
+          isWindow
+            ? 'overflow-hidden items-center justify-center px-[4px] h-[32px] rounded-[8px] hover:bg-light-grey'
+            : `overflow-hidden border-continuous items-center justify-center h-[32px] ${
+                standalone ? 'pl-[12px]' : 'pl-[7px]'
+              } ${textModeKind ? 'pr-[7px]' : 'pr-[12px]'}`
+        }
         onPress={() =>
           openVersionSelector({
             actions,
@@ -502,13 +533,18 @@ const Header = ({
         accessibilityRole="button"
         accessibilityLabel={t('accessibility.chooseVersion', { version })}
       >
-        <AnimatedBox
-          className={`overflow-hidden border-continuous bg-light-grey absolute left-[0px] bottom-[0px] right-[0px] top-[0px] ${
-            textModeKind ? '' : 'rounded-tr-[16px] rounded-br-[16px]'
-          } ${standalone ? 'rounded-tl-[16px] rounded-bl-[16px]' : ''}`}
-          style={opacityTransitionStyle}
-        />
-        <AnimatedText className="font-bold text-[14px]" style={translateYTransitionStyle}>
+        {!isWindow && (
+          <AnimatedBox
+            className={`overflow-hidden border-continuous bg-light-grey absolute left-[0px] bottom-[0px] right-[0px] top-[0px] ${
+              textModeKind ? '' : 'rounded-tr-[16px] rounded-br-[16px]'
+            } ${standalone ? 'rounded-tl-[16px] rounded-bl-[16px]' : ''}`}
+            style={opacityTransitionStyle}
+          />
+        )}
+        <AnimatedText
+          className={isWindow ? 'text-[12.5px] text-grey' : 'font-bold text-[14px]'}
+          style={translateYTransitionStyle}
+        >
           {version}
         </AnimatedText>
       </BibleSelectorTrigger>
@@ -524,11 +560,120 @@ const Header = ({
       accessibilityLabel={t('Police et paramêtres')}
       style={opacityTransitionStyle}
     >
-      <Text className="font-bold text-[16px]">Aa</Text>
+      <Text className={`font-bold ${isWindow ? 'text-[14px] text-grey' : 'text-[16px]'}`}>Aa</Text>
     </AnimatedTouchableBox>
   )
 
+  // Parallel reading: its menu while it is on, a button that turns it on otherwise.
+  const parallelButtons = (
+    <>
+      {isParallel && (
+        <MenuView
+          accessibilityLabel={t('accessibility.parallelOptions')}
+          actions={parallelMenuActions}
+          onPressAction={({ nativeEvent }) => {
+            if (nativeEvent.event.startsWith('remove-version-')) {
+              const index = Number(nativeEvent.event.replace('remove-version-', ''))
+              removeParallelVersion(index)
+              return
+            }
+
+            switch (nativeEvent.event) {
+              case 'add-version':
+                addParallelVersion()
+                break
+              case 'toggle-display-mode':
+                setDisplayMode(isVerticalParallelMode ? 'horizontal' : 'vertical')
+                break
+              case 'toggle-column-width':
+                setColumnWidth(nextColumnWidth)
+                break
+              case 'exit-parallel':
+                removeAllParallelVersions()
+                break
+            }
+          }}
+        >
+          <AnimatedBox
+            className="overflow-hidden border-continuous items-center justify-center w-[36px] h-[40px]"
+            style={{
+              opacity: fullScreenOpacity,
+              transitionProperty: 'opacity',
+              transitionDuration: 300,
+            }}
+          >
+            <Box className="border-continuous overflow-visible relative">
+              <ParallelIcon color="primary" />
+              <Box className="overflow-hidden border-continuous absolute bottom-[-2px] right-[-4px] bg-grey rounded-full w-[12px] h-[12px] items-center justify-center">
+                <Text className="text-[9px] text-reverse font-bold">
+                  {parallelVersions.length + 1}
+                </Text>
+              </Box>
+            </Box>
+          </AnimatedBox>
+        </MenuView>
+      )}
+      {!isParallel && hasParallelButton && (
+        <AnimatedTouchableBox
+          className="overflow-hidden border-continuous items-center justify-center w-[36px] h-[40px]"
+          onPress={enterParallelReading}
+          accessibilityRole="button"
+          accessibilityLabel={t('Affichage parallèle')}
+          style={opacityTransitionStyle}
+        >
+          <ParallelIcon color={isWindow ? 'grey' : 'default'} />
+        </AnimatedTouchableBox>
+      )}
+    </>
+  )
+
+  const optionsMenu = (
+    <BibleOptionsMenu
+      bookNumber={bookNumber}
+      chapter={chapter}
+      version={version}
+      withInlineCommentaries={!isIntroduction}
+      withReadingMode={!isFormSheet}
+      accessibilityLabel={t('accessibility.bibleOptions')}
+      actions={chapterMenuActions}
+      onPressAction={({ nativeEvent }) => handleMenuAction(nativeEvent.event)}
+    >
+      <AnimatedBox
+        className="overflow-hidden border-continuous items-center justify-center w-[36px] h-[40px]"
+        style={{
+          opacity: fullScreenOpacity,
+          transitionProperty: 'opacity',
+          transitionDuration: 300,
+        }}
+      >
+        <FeatherIcon name="more-vertical" size={18} />
+      </AnimatedBox>
+    </BibleOptionsMenu>
+  )
+
   // Annotation mode keeps the reading header, naming the selected verses and the mode
+  const markedReference = annotationModeEnabled
+    ? annotationReference
+    : hasSelectedVerses
+      ? selectedVersesReference
+      : null
+  if (isWindow && markedReference) {
+    return (
+      <Box
+        className="w-[100%] bg-reverse border-separator absolute top-[0px] left-[0px]"
+        style={{ zIndex: nativeHeaderZIndex, borderBottomWidth: StyleSheet.hairlineWidth }}
+        testID="workspace-page-header"
+        dataSet={windowDragRegion(workspaceHeaderInset)}
+      >
+        <WindowHeaderRow universe="bible" canClose>
+          <Text className="font-bold text-[14px]" numberOfLines={1}>
+            {markedReference}
+          </Text>
+        </WindowHeaderRow>
+      </Box>
+    )
+  }
+
   if (annotationModeEnabled) {
     return (
       <AnimatedVStack
@@ -609,6 +754,90 @@ const Header = ({
     )
   }
 
+  const headerSheets = (
+    <>
+      <BookmarkModal
+        sheetRef={bookmarkModalRef}
+        book={bookNumber}
+        chapter={chapter}
+        version={version}
+        existingBookmark={currentChapterBookmark || undefined}
+      />
+      <BibleVerseKeyboardDialog
+        bibleAtom={bibleAtom}
+        coverage={coverage}
+        onNavigate={onNavigateToVerse}
+      />
+      <PassageExportSheet
+        ref={exportSheetRef}
+        sourceType="chapter"
+        bookNumber={bookNumber}
+        chapterNumber={chapter}
+        version={version}
+      />
+      {currentChapterBookmark && !isIntroduction && (
+        <Box className="overflow-hidden border-continuous absolute right-[24px] bottom-[-18px]">
+          <BibleBookmarkTrigger
+            book={bookNumber}
+            chapter={chapter}
+            version={version}
+            onPress={() => bookmarkModalRef.current?.present()}
+            accessibilityLabel={t('Modifier le marque-page')}
+          >
+            <IonIcon name="bookmark" size={24} color={currentChapterBookmark.color} />
+          </BibleBookmarkTrigger>
+        </Box>
+      )}
+    </>
+  )
+
+  const windowTitle = hasFocusVerses && !planPassage ? focusedReference : positionLabel
+  if (isWindow) {
+    return (
+      <Box
+        className="overflow-visible w-[100%] bg-reverse border-separator absolute top-[0px] left-[0px]"
+        style={{ zIndex: nativeHeaderZIndex, borderBottomWidth: StyleSheet.hairlineWidth }}
+        testID="workspace-page-header"
+        dataSet={windowDragRegion(workspaceHeaderInset)}
+      >
+        <WindowHeaderRow
+          universe="bible"
+          canClose
+          actions={
+            !isSelectionMode && (
+              <>
+                {parallelButtons}
+                {hasDisplayButtons && paramsButton}
+                {optionsMenu}
+              </>
+            )
+          }
+        >
+          {planPassage ? (
+            // The plan bounds the reading, so the passage reads as a label, not a selector.
+            <Box className={bookTriggerClassName} accessibilityLabel={positionLabel}>
+              {renderBookTriggerContent(positionLabel)}
+            </Box>
+          ) : (
+            renderBookTrigger(
+              columnRoom < MIN_WINDOW_TITLE_WIDTH ? truncate(windowTitle, 12) : windowTitle,
+              windowTitle
+            )
+          )}
+          {!isParallel && renderVersionChip(false)}
+          {!hasFocusVerses && (
+            <VerseSelectorPopup bibleAtom={bibleAtom} coverage={coverage} preferCoverage>
+              <Box className="items-center justify-center w-[28px] h-[32px] rounded-[8px] hover:bg-light-grey">
+                <FeatherIcon name="chevrons-down" size={18} style={{ opacity: 0.3 }} />
+              </Box>
+            </VerseSelectorPopup>
+          )}
+        </WindowHeaderRow>
+        {headerSheets}
+      </Box>
+    )
+  }
+
   // Recreate the native animated frame when leaving focus: reusing it can keep
   // the newly mounted book selector invisible on iOS.
   return (
@@ -669,7 +898,6 @@ const Header = ({
                 </HStack>
               )}
             </HStack>
-            <HeaderTabActions />
             {paramsButton}
             <BibleOptionsMenu
               bookNumber={bookNumber}
@@ -718,89 +946,9 @@ const Header = ({
             </VerseSelectorPopup>
             {!isSelectionMode && (
               <HStack className="overflow-hidden border-continuous ml-auto items-center">
-                {isParallel && (
-                  <MenuView
-                    accessibilityLabel={t('accessibility.parallelOptions')}
-                    actions={parallelMenuActions}
-                    onPressAction={({ nativeEvent }) => {
-                      if (nativeEvent.event.startsWith('remove-version-')) {
-                        const index = Number(nativeEvent.event.replace('remove-version-', ''))
-                        removeParallelVersion(index)
-                        return
-                      }
-
-                      switch (nativeEvent.event) {
-                        case 'add-version':
-                          addParallelVersion()
-                          break
-                        case 'toggle-display-mode':
-                          setDisplayMode(isVerticalParallelMode ? 'horizontal' : 'vertical')
-                          break
-                        case 'toggle-column-width':
-                          setColumnWidth(nextColumnWidth)
-                          break
-                        case 'exit-parallel':
-                          removeAllParallelVersions()
-                          break
-                      }
-                    }}
-                  >
-                    <AnimatedBox
-                      className="overflow-hidden border-continuous items-center justify-center w-[36px] h-[40px]"
-                      style={{
-                        opacity: fullScreenOpacity,
-                        transitionProperty: 'opacity',
-                        transitionDuration: 300,
-                      }}
-                    >
-                      <Box className="border-continuous overflow-visible relative">
-                        <ParallelIcon color="primary" />
-                        <Box className="overflow-hidden border-continuous absolute bottom-[-2px] right-[-4px] bg-grey rounded-full w-[12px] h-[12px] items-center justify-center">
-                          <Text className="text-[9px] text-reverse font-bold">
-                            {parallelVersions.length + 1}
-                          </Text>
-                        </Box>
-                      </Box>
-                    </AnimatedBox>
-                  </MenuView>
-                )}
-                {!isParallel && hasParallelButton && (
-                  <AnimatedTouchableBox
-                    className="overflow-hidden border-continuous items-center justify-center w-[36px] h-[40px]"
-                    onPress={enterParallelReading}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('Affichage parallèle')}
-                    style={opacityTransitionStyle}
-                  >
-                    <ParallelIcon color="default" />
-                  </AnimatedTouchableBox>
-                )}
-
-                <HeaderTabActions />
+                {parallelButtons}
                 {paramsButton}
-
-                {/* Three-dots menu */}
-                <BibleOptionsMenu
-                  bookNumber={bookNumber}
-                  chapter={chapter}
-                  version={version}
-                  withInlineCommentaries={!isIntroduction}
-                  withReadingMode={!isFormSheet}
-                  accessibilityLabel={t('accessibility.bibleOptions')}
-                  actions={chapterMenuActions}
-                  onPressAction={({ nativeEvent }) => handleMenuAction(nativeEvent.event)}
-                >
-                  <AnimatedBox
-                    className="overflow-hidden border-continuous items-center justify-center w-[36px] h-[40px]"
-                    style={{
-                      opacity: fullScreenOpacity,
-                      transitionProperty: 'opacity',
-                      transitionDuration: 300,
-                    }}
-                  >
-                    <FeatherIcon name="more-vertical" size={18} />
-                  </AnimatedBox>
-                </BibleOptionsMenu>
+                {optionsMenu}
                 {hasFocusVerses && !planPassage && (
                   <TouchableBox
                     className="overflow-hidden border-continuous items-center justify-center w-[40px] h-[32px]"
@@ -816,38 +964,7 @@ const Header = ({
           </>
         )}
       </HStack>
-      <BookmarkModal
-        sheetRef={bookmarkModalRef}
-        book={bookNumber}
-        chapter={chapter}
-        version={version}
-        existingBookmark={currentChapterBookmark || undefined}
-      />
-      <BibleVerseKeyboardDialog
-        bibleAtom={bibleAtom}
-        coverage={coverage}
-        onNavigate={onNavigateToVerse}
-      />
-      <PassageExportSheet
-        ref={exportSheetRef}
-        sourceType="chapter"
-        bookNumber={bookNumber}
-        chapterNumber={chapter}
-        version={version}
-      />
-      {currentChapterBookmark && !isIntroduction && (
-        <Box className="overflow-hidden border-continuous absolute right-[24px] bottom-[-18px]">
-          <BibleBookmarkTrigger
-            book={bookNumber}
-            chapter={chapter}
-            version={version}
-            onPress={() => bookmarkModalRef.current?.present()}
-            accessibilityLabel={t('Modifier le marque-page')}
-          >
-            <IonIcon name="bookmark" size={24} color={currentChapterBookmark.color} />
-          </BibleBookmarkTrigger>
-        </Box>
-      )}
+      {headerSheets}
     </AnimatedVStack>
   )
 }

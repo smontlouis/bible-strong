@@ -11,13 +11,13 @@ import {
   readerWidthAtom,
   tabsAtom,
   updateActiveGroupAtom,
-  type BibleTab,
   type TabItem,
 } from '~state/tabs'
 import {
   ARRANGEMENT_TABS,
   ARRANGEMENTS,
   createArrangement,
+  getLastReadText,
   openArrangement,
   type Arrangement,
 } from '../../arrangements'
@@ -40,12 +40,7 @@ export default function ArrangementRow({
   if (isBeside || !hasRoom) return null
 
   const open = (arrangement: Arrangement) => {
-    const tabs = store.get(tabsAtom)
-    const texts = tabs.filter((tab): tab is BibleTab => tab.type === 'bible')
-    const read = store
-      .get(cachedTabIdsAtom)
-      .flatMap(id => texts.find(tab => tab.id === id) ?? [])
-      .concat(texts)[0]
+    const read = getLastReadText(store.get(tabsAtom), store.get(cachedTabIdsAtom))
     updateGroup(group => openArrangement(group, newTab.id, createArrangement(arrangement, read)))
   }
 
@@ -65,7 +60,7 @@ export default function ArrangementRow({
             {ARRANGEMENT_TABS[arrangement].map((type, i) => (
               <Box
                 key={i}
-                className="items-center justify-center rounded-[5px] bg-light-grey"
+                className="items-center justify-center rounded-[4px] bg-light-grey"
                 style={{ width: 22, height: 30 }}
               >
                 <TabIcon type={type} size={13} />

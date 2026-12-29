@@ -1,3 +1,4 @@
+import { useContext } from 'react'
 import * as Icon from '~common/ui/classNameIcons'
 import type { ComponentPropsWithRef as UIComponentProps } from 'react'
 import { twMerge } from '~common/ui/classNames'
@@ -6,6 +7,7 @@ import type { Theme as AppTheme } from '~themes'
 import { useTheme as useAppTheme } from '~themes/ThemeProvider'
 
 import Text from '~common/ui/Text'
+import { WindowHeaderContext } from '~common/ui/windowHeaderContext'
 
 interface IconStyleProps {
   color?: string
@@ -18,11 +20,13 @@ export const FeatherIcon = (
   const contextTheme = useAppTheme()
   const { theme: themeOverride, className, ...props } = componentProps
   const theme = themeOverride ?? contextTheme
-  const { color = 'default' } = props
+  const isWindowMenu = useContext(WindowHeaderContext) && props.name === 'more-vertical'
+  const { color = isWindowMenu ? 'grey' : 'default' } = props
   const resolvedClassName = twMerge('', className)
   return (
     <Icon.Feather
       {...props}
+      {...(isWindowMenu && { name: 'more-horizontal' as const })}
       className={resolvedClassName}
       style={
         [

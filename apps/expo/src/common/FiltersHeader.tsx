@@ -18,6 +18,7 @@ import {
   useHeaderRowPadding,
   useWorkspaceHeaderInset,
 } from '~features/app-switcher/workspaceHeaderInset'
+import WindowHeader, { useWindowHeader } from '~features/app-switcher/WindowHeader'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
 export type FiltersHeaderItem = {
   key: string
@@ -64,6 +65,7 @@ export default function FiltersHeader({
   const pageWidth = usePageHeaderWidth()
   const [searches, setSearches] = useState<Record<string, string>>({})
   const isWeb = Platform.OS === 'web'
+  const isWindowHeader = useWindowHeader()
   const activeCount = filters.filter(filter => filter.active).length
   const reset =
     activeCount > 0 && onReset ? (
@@ -173,6 +175,22 @@ export default function FiltersHeader({
   )
   if (buttonOnly) return filterButton
   const widthStyle = pageWidth ? { maxWidth: pageWidth } : undefined
+  if (isWindowHeader) {
+    return (
+      <WindowHeader
+        title={title}
+        canClose={hasBackButton}
+        actions={
+          <>
+            {filterButton}
+            {actions}
+          </>
+        }
+      >
+        {children && <PageContent style={widthStyle}>{children}</PageContent>}
+      </WindowHeader>
+    )
+  }
   return (
     <Box
       className="border-separator"

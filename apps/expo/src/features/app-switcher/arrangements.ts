@@ -46,6 +46,8 @@ export const createArrangement = (arrangement: Arrangement, read?: BibleTab): Ta
   const text = bible()
   if (arrangement === 'wordByWord') {
     const original = bible()
+    // The Hebrew and Greek text, word by word: the versions of a reader have no interlinear.
+    original.data.selectedVersion = 'BHG'
     original.data.interlinearMode = 'interlinear'
     const strong = createTab('strong')
     return [text, original, strong]
@@ -59,6 +61,19 @@ export const createArrangement = (arrangement: Arrangement, read?: BibleTab): Ta
     },
   } as TabItem
   return arrangement === 'sermon' ? [text, commentary, createTab('study')] : [text, commentary]
+}
+
+/** Opens Tabs side by side at the end of a group. The first one leads. */
+export const addArrangement = (group: TabGroup, tabs: TabItem[]): TabGroup =>
+  layTabsSideBySide(
+    { ...group, tabs: [...group.tabs, ...tabs], activeTabIndex: group.tabs.length },
+    tabs.map(tab => tab.id)
+  )
+
+/** The Bible text last worked in, which a new arrangement opens on. */
+export const getLastReadText = (tabs: TabItem[], recentTabIds: string[]) => {
+  const texts = tabs.filter((tab): tab is BibleTab => tab.type === 'bible')
+  return recentTabIds.flatMap(id => texts.find(tab => tab.id === id) ?? []).concat(texts)[0]
 }
 
 /** Opens Tabs side by side in the place of a new Tab. The first one leads. */

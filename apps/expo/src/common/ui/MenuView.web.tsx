@@ -1,4 +1,5 @@
 import { useTabCommands } from '~common/useTabCommands'
+import { useTabLayoutActions } from '~features/app-switcher/useTabLayoutActions'
 import type { MenuAction, MenuComponentProps, MenuComponentRef } from '@expo/ui/community/menu'
 import Feather from '@expo/vector-icons/Feather'
 import { Dropdown } from '@heroui/react/dropdown'
@@ -23,12 +24,17 @@ const icons: Record<string, React.ComponentProps<typeof Feather>['name']> = {
   gearshape: 'settings',
   'slider.horizontal.3': 'sliders',
   'rectangle.split.2x1': 'columns',
+  'rectangle.split.1x2': 'credit-card',
+  'sidebar.left': 'sidebar',
+  'minus.square': 'minus-square',
   'clock.arrow.circlepath': 'clock',
   bookmark: 'bookmark',
   'square.and.arrow.up': 'share',
   'doc.on.doc': 'copy',
   link: 'link',
   'plus.square': 'plus-square',
+  plus: 'plus',
+  'folder.badge.plus': 'folder-plus',
   'plus.circle': 'plus-circle',
   'arrow.up.forward.square': 'external-link',
   'square.stack.3d.up': 'layers',
@@ -238,7 +244,15 @@ export const MenuView = forwardRef<MenuComponentRef, AccessibleMenuComponentProp
     const { t } = useTranslation()
     const [isOpen, setIsOpen] = useState(false)
     const openRef = useRef(false)
-    const availableActions = visibleActions(actions)
+    const layout = useTabLayoutActions()
+    const ownActions = visibleActions(actions)
+    const availableActions =
+      tabActions && layout.actions.length
+        ? [
+            ...ownActions,
+            { id: 'tab-layout', title: '', displayInline: true, subactions: layout.actions },
+          ]
+        : ownActions
     const label = accessibilityLabel || title || t('accessibility.options')
     const changeOpen = (next: boolean) => {
       if (next && !availableActions.length) return
@@ -263,6 +277,7 @@ export const MenuView = forwardRef<MenuComponentRef, AccessibleMenuComponentProp
     }
     const select = (action: MenuAction) => {
       changeOpen(false)
+      if (layout.run(action.id)) return
       onPressAction?.({ nativeEvent: { event: action.id ?? action.title } })
     }
 

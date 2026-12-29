@@ -1,33 +1,16 @@
-import { useContext } from 'react'
-import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router'
-import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
+import { useAtomValue, useSetAtom } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
-import { useStore as useReduxStore } from 'react-redux'
-import type { RootState } from '~redux/modules/reducer'
-import { TabCommandContext } from '~common/useTabCommands'
 import { TouchableBox } from '~common/ui/Box'
-import Text from '~common/ui/Text'
 import { getTabChain } from '~state/tabFollowing'
-import {
-  activeGroupAtom,
-  keepTabAtom,
-  selectTabAtom,
-  sideBySideTabsAtom,
-  tabsAtom,
-  toggleTabChainAtom,
-} from '~state/tabs'
+import { activeGroupAtom, sideBySideTabsAtom, toggleTabChainAtom } from '~state/tabs'
 import { useTheme } from '~themes/ThemeProvider'
-import { PassingPaneContext } from './passingPane'
-import { createRouteTab, findSameTab, nameTab } from './routeTab'
+import { useHeaderSurface } from './headerSurface'
 
-/** Web only: the chain of a Tab beside others, and « Garder » in the side panel. */
+/** Web only: the chain of a Tab beside others. */
 export default function HeaderTabActions() {
   const isOn = useAtomValue(sideBySideTabsAtom)
-  const tabId = useContext(TabCommandContext)
-  const isPassing = useContext(PassingPaneContext)
-  if (!isOn) return null
-  if (tabId) return <TabChain tabId={tabId} />
-  return isPassing ? <KeepButton /> : null
+  const surface = useHeaderSurface()
+  return isOn && surface?.kind === 'tab' ? <TabChain tabId={surface.tabId} /> : null
 }
 
 const ICONS = {
@@ -44,7 +27,7 @@ function TabChain({ tabId }: { tabId: string }) {
   if (!chain) return null
   return (
     <TouchableBox
-      className="items-center justify-center w-[36px] h-[40px]"
+      className="items-center justify-center w-[32px] h-[32px] rounded-[8px] hover:bg-light-grey"
       accessibilityRole="switch"
       accessibilityLabel={t('tabs.follow')}
       aria-checked={chain === 'on'}
@@ -63,33 +46,6 @@ function TabChain({ tabId }: { tabId: string }) {
       >
         <path d={ICONS[chain]} />
       </svg>
-    </TouchableBox>
-  )
-}
-
-/** Makes a Tab of what the panel shows, beside the text. Already one, it goes to it. */
-function KeepButton() {
-  const { t } = useTranslation()
-  const router = useRouter()
-  const store = useStore()
-  const reduxStore = useReduxStore<RootState>()
-  const pathname = usePathname()
-  const params = useGlobalSearchParams()
-  const tabs = useAtomValue(tabsAtom)
-  const tab = createRouteTab({ pathname, params })
-  if (!tab) return null
-  const kept = findSameTab(tabs, tab)
-  return (
-    <TouchableBox
-      className="items-center justify-center h-[32px] px-[12px] mx-[4px] rounded-full bg-light-grey"
-      accessibilityRole="button"
-      onPress={() => {
-        if (kept) store.set(selectTabAtom, kept.id)
-        else store.set(keepTabAtom, nameTab(tab, reduxStore.getState().user.bible))
-        router.dismissTo('/')
-      }}
-    >
-      <Text className="font-bold text-[13px]">{t(kept ? 'tabs.seeKept' : 'tabs.keep')}</Text>
     </TouchableBox>
   )
 }

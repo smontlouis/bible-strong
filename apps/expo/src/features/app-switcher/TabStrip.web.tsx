@@ -3,15 +3,17 @@ import { HStack, TouchableBox } from '~common/ui/Box'
 import Text from '~common/ui/Text'
 import { TAB_COLUMN_GAP, TAB_STRIP_HEIGHT, type TabColumn } from '~state/tabTables'
 import { leadTabIdAtom, selectTabAtom, tabsAtom } from '~state/tabs'
-import TabIcon from './utils/getIconByTabType'
+import { useTheme } from '~themes/ThemeProvider'
+import { TabMark } from './WindowHeader.web'
 
-const STRIP_GAP = 4
+const STRIP_TOP = 6
 
 /** The names of the Tabs that take turns in one place, for want of room, above the one shown. */
 export default function TabStrip({ column, tabIds }: { column: TabColumn; tabIds: string[] }) {
   const tabs = useAtomValue(tabsAtom)
   const leadTabId = useAtomValue(leadTabIdAtom)
   const select = useSetAtom(selectTabAtom)
+  const theme = useTheme()
   return (
     <HStack
       accessibilityRole="tablist"
@@ -23,8 +25,9 @@ export default function TabStrip({ column, tabIds }: { column: TabColumn; tabIds
         right:
           `calc(${(1 - column.end) * 100}% + ${column.end < 1 ? TAB_COLUMN_GAP / 2 : 0}px)` as `${number}%`,
         height: TAB_STRIP_HEIGHT,
-        paddingBottom: STRIP_GAP,
-        gap: STRIP_GAP,
+        paddingTop: STRIP_TOP,
+        paddingHorizontal: 8,
+        gap: 2,
         pointerEvents: 'auto',
         zIndex: 5,
       }}
@@ -36,20 +39,24 @@ export default function TabStrip({ column, tabIds }: { column: TabColumn; tabIds
         return (
           <TouchableBox
             key={tabId}
-            className={`flex-1 min-w-0 flex-row items-center px-[8px] gap-[6px] rounded-[10px] border ${
-              isShown ? 'bg-reverse border-border' : 'border-transparent'
+            className={`shrink min-w-0 flex-row items-center px-[8px] gap-[6px] rounded-t-[8px] border-2 ${
+              isShown ? 'bg-reverse' : 'hover:bg-light-grey'
             }`}
-            style={{ height: TAB_STRIP_HEIGHT - STRIP_GAP, maxWidth: 220 }}
+            style={{
+              height: TAB_STRIP_HEIGHT - STRIP_TOP,
+              maxWidth: 190,
+              // The text that leads is told by its frame, as its tile is.
+              borderColor: tabId === leadTabId ? theme.colors.primary : 'transparent',
+            }}
+            dataSet={{ tabDrag: tabId }}
             accessibilityRole="tab"
             accessibilityLabel={tab.title}
             aria-selected={isShown}
             onPress={() => select(tabId)}
           >
-            <TabIcon type={tab.type} size={13} />
+            <TabMark type={tab.type} />
             <Text
-              className={`flex-1 min-w-0 text-[13px] ${isShown ? 'font-bold' : ''} ${
-                tabId === leadTabId ? 'text-primary' : ''
-              }`}
+              className={`shrink min-w-0 text-[13px] ${isShown ? 'font-bold' : 'text-grey'}`}
               numberOfLines={1}
             >
               {tab.title}

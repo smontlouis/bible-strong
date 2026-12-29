@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import {
@@ -8,7 +8,11 @@ import {
   getPageScroller,
 } from '~features/bible/BibleDOM/biblePage'
 import { getDOMScrollTop, scrollDOMTo } from '~features/bible/BibleDOM/domScroll'
-import { findReadingAnchor, getReadingAnchorOffset } from '~features/bible/BibleDOM/readingAnchor'
+import {
+  findReadingAnchor,
+  findReadVerse,
+  getReadingAnchorOffset,
+} from '~features/bible/BibleDOM/readingAnchor'
 import { parseCommentaryProjectionId } from '~features/commentaries/commentarySelection'
 import { findNearestCommentarySection } from '~features/commentaries/commentaryResourceNavigation'
 import { useResourceAccess } from '~features/resources/resourceAccess'
@@ -25,6 +29,7 @@ import {
   visibleTabIdsAtom,
   type CommentaryResourceTab,
 } from '~state/tabs'
+import ReadVerseMark from './ReadVerseMark.web'
 import { findTabPage } from './tabPages.web'
 
 /** The commentaries change once the text stops, not at each verse going by. */
@@ -66,6 +71,16 @@ export default function TabFollowing() {
   useEffect(() => {
     if (tableId && place) updateGroup(current => followPlace(current, tableId, place))
   }, [tableId, memberKey, offKey, place, updateGroup])
+
+  // The bar beside the verse goes with the scroll, before the commentaries change.
+  const [passing, setPassing] = useState<{ key: string; verse: number } | null>(null)
+  const passingKey = `${leadTabId}-${place?.book}-${place?.chapter}`
+  const markPassingVerse = useEffectEvent(() => {
+    const page = leadTabId && findTabPage(leadTabId)
+    if (!page || pressedRef.current?.tabId === leadTabId) return
+    const verse = findReadVerse(findPageVerses(page), getPageReadingLine(page) + VERSE_AIR)
+    if (verse) setPassing({ key: passingKey, verse })
+  })
 
   const linkedTabIds = leadTabId
     ? visibleTabIds.filter(tabId => isLinkedBible(group, tabId, leadTabId))
@@ -116,6 +131,7 @@ export default function TabFollowing() {
   })
 
   const readVerseOnScreen = useEffectEvent(() => {
+    setPassing(null)
     const page = leadTabId && findTabPage(leadTabId)
     if (!page) return
     const pressed = pressedRef.current
@@ -127,8 +143,8 @@ export default function TabFollowing() {
       if (isRecent || Math.abs(top - pressed.top) < PRESSED_VERSE_HOLD_PX) return
       pressedRef.current = null
     }
-    const anchor = findReadingAnchor(findPageVerses(page), getPageReadingLine(page) + VERSE_AIR)
-    if (anchor) rememberVerse(anchor.verse)
+    const verse = findReadVerse(findPageVerses(page), getPageReadingLine(page) + VERSE_AIR)
+    if (verse) rememberVerse(verse)
   })
 
   const pressVerse = useEffectEvent((element: Element) => {
@@ -151,7 +167,10 @@ export default function TabFollowing() {
       const page = leadTabId && findTabPage(leadTabId)
       if (!page || event.target !== getPageScroller(page)) return
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(alignLinkedBibles)
+      frame = requestAnimationFrame(() => {
+        alignLinkedBibles()
+        markPassingVerse()
+      })
       clearTimeout(timer)
       timer = setTimeout(readVerseOnScreen, SCROLL_END_MS)
     }
@@ -180,7 +199,21 @@ export default function TabFollowing() {
   }, [linkedKey, leadTabId, place?.chapter, place?.book])
 
   if (!table || !place) return null
-  return group.tabs.map(tab =>
+  const markedTabs = leadTabId ? [leadTabId, ...linkedTabIds] : []
+  const markedVerse = passing?.key === passingKey ? passing.verse : place.verse
+  const marks = markedTabs.map(tabId => {
+    const tab = group.tabs.find(candidate => candidate.id === tabId)
+    if (tab?.type !== 'bible') return null
+    const { verse } = convertPlace({ ...place, verse: markedVerse }, tab.data.selectedVersion)
+    return (
+      <ReadVerseMark
+        key={`${tabId}-${tab.data.selectedVersion}-${place.book}-${place.chapter}`}
+        tabId={tabId}
+        verse={verse}
+      />
+    )
+  })
+  const sections = group.tabs.map(tab =>
     tab.type === 'commentary-resource' &&
     getTableTabIds(table).includes(tab.id) &&
     tab.data.book === place.book &&
@@ -188,6 +221,12 @@ export default function TabFollowing() {
     !table.off?.includes(tab.id) ? (
       <CommentarySection key={tab.id} tab={tab} verse={place.verse} />
     ) : null
+  )
+  return (
+    <>
+      {marks}
+      {sections}
+    </>
   )
 }
 

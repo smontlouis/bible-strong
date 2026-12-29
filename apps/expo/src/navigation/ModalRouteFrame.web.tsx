@@ -1,5 +1,5 @@
 import { finishPageTransition } from './pageTransition'
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTheme } from '~themes/ThemeProvider'
 import { useAtomValue, useSetAtom } from 'jotai'
@@ -17,6 +17,12 @@ import { floatingShadow } from '~common/ui/surfaces'
 import { useWorkspaceRoutePanel, workspacePanelClosingAtom } from './useWorkspaceRoutePanel'
 import { WithoutWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
 import { PassingPaneContext } from '~features/app-switcher/passingPane'
+import { HeaderSurfaceProvider } from '~features/app-switcher/headerSurface'
+import {
+  isBlockingOverlayOpen,
+  isEditingTarget,
+} from '~features/keyboard-shortcuts/keyboardTargets'
+import { sideBySideTabsAtom } from '~state/tabs'
 import { useWorkspaceTiles } from '~features/app-switcher/workspaceTiles'
 import { incomingLinkPendingAtom } from '~features/app-switcher/IncomingLinkGate'
 
@@ -24,6 +30,8 @@ const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
   const { enabled, open, panelWidth, reservedWidth, closeTarget, showsStudy } =
     useWorkspaceRoutePanel()
   const isTile = useWorkspaceTiles()
+  // Laid out as windows, the panel is closed by the cross of its header (WindowHeader.web).
+  const hasWindowHeader = useAtomValue(sideBySideTabsAtom) && enabled
   const isFocused = useIsFocused()
   const routeParams = useGlobalSearchParams()
   useLayoutEffect(() => {
@@ -67,6 +75,20 @@ const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
     closeTimer.current = setTimeout(back, 240)
   }
 
+  const closeWithKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    if (isEditingTarget(event.target) || isBlockingOverlayOpen()) return
+    event.preventDefault()
+    close()
+  })
+  const isClosedByKey = hasWindowHeader && open && isFocused
+  useEffect(() => {
+    if (!isClosedByKey) return
+    const onKeyDown = (event: KeyboardEvent) => closeWithKey(event)
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isClosedByKey])
+
   if (incomingLinkPending) return null
 
   return (
@@ -74,14 +96,14 @@ const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
       {enabled &&
         open &&
         isFocused &&
+        !hasWindowHeader &&
         typeof document !== 'undefined' &&
         createPortal(
           <TouchableBox
             testID="workspace-panel-close"
             className="w-[32px] h-[36px] rounded-l-[8px] items-center justify-center"
             style={{
-              // Clear of the header beside it, whether Tabs take turns there or not.
-              top: isTile ? 112 : 62,
+              top: 62,
               right: reservedWidth,
               zIndex: 100,
               backgroundColor: theme.colors.reverse,
@@ -110,7 +132,13 @@ const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
         <Box className="flex-1 self-end" style={{ width: enabled ? panelWidth : '100%' }}>
           <Box className="flex-1 min-h-0">
             <PassingPaneContext.Provider value={!!showsStudy}>
-              <WithoutWorkspaceHeaderInset>{children}</WithoutWorkspaceHeaderInset>
+              <WithoutWorkspaceHeaderInset>
+                <HeaderSurfaceProvider
+                  value={open && enabled ? { kind: 'panel', isPassing: !!showsStudy, close } : null}
+                >
+                  {children}
+                </HeaderSurfaceProvider>
+              </WithoutWorkspaceHeaderInset>
             </PassingPaneContext.Provider>
           </Box>
         </Box>

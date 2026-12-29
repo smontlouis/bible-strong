@@ -1,8 +1,11 @@
+import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TouchableOpacity } from 'react-native'
 import { HStack } from '~common/ui/Box'
 import { FeatherIcon, IonIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
+import { WindowHeaderContext } from '~common/ui/windowHeaderContext'
+
 type Props = {
   activeFilterCount: number
   activeFilterIcon?: React.ComponentProps<typeof FeatherIcon>['name']
@@ -38,6 +41,7 @@ export const FilterHeaderButtonContent = ({
   activeFilterCount,
   activeFilterIcon,
 }: Omit<Props, 'onPress'>) => {
+  const inWindow = useContext(WindowHeaderContext)
   return (
     <HStack
       testID="filter-header-button-content"
@@ -66,7 +70,7 @@ export const FilterHeaderButtonContent = ({
           </HStack>
         </HStack>
       ) : (
-        <IonIcon name="filter" size={20} color="default" />
+        <IonIcon name="filter" size={inWindow ? 18 : 20} color={inWindow ? 'grey' : 'default'} />
       )}
     </HStack>
   )

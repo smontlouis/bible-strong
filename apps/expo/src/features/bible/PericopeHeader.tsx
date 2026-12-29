@@ -14,6 +14,7 @@ import {
   useHeaderRowPadding,
   useWorkspaceHeaderInset,
 } from '~features/app-switcher/workspaceHeaderInset'
+import WindowHeader, { useWindowHeader } from '~features/app-switcher/WindowHeader'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
 
 const HeaderBox = (
@@ -61,6 +62,9 @@ function PericopeHeader({ hasBackButton, title }: PericopeHeaderProps) {
   const stylingTheme = useStylingTheme()
   const workspaceHeaderInset = useWorkspaceHeaderInset()
   const headerRowPadding = useHeaderRowPadding()
+
+  const isWindowHeader = useWindowHeader()
+  if (isWindowHeader) return <WindowHeader title={title} canClose={hasBackButton} />
 
   return (
     <HeaderBox

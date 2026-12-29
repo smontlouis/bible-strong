@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import ContextualPanel from './index'
 import PanelAction from './PanelAction'
+import { TabLayoutPanelActions } from './TabLayoutPanelActions.web'
 import type { ContextualMenuProps } from './ContextualMenu'
 
 export default function ContextualMenu(props: ContextualMenuProps) {
@@ -57,6 +58,7 @@ export default function ContextualMenu(props: ContextualMenuProps) {
                     }}
                   />
                 ))}
+              {props.tabActions && <TabLayoutPanelActions navigation={navigation} />}
             </>
           ),
         },

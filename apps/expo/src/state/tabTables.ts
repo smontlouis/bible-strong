@@ -51,6 +51,22 @@ export const getTableTabIds = (table: TabTable) => table.cols.flatMap(column => 
 export const findTabTable = (group: TabGroup, tabId: string): TabTable | undefined =>
   group.tables?.find(table => getTableTabIds(table).includes(tabId))
 
+/** The Tabs of a row of the sidebar: those laid side by side share one. */
+export const getRowTabIds = (group: TabGroup, tabId: string): string[] => {
+  const table = findTabTable(group, tabId)
+  return table ? getTableTabIds(table) : [tabId]
+}
+
+/** The rows of a group in the sidebar, each by the first of its Tabs. */
+export const getSidebarRows = (group: TabGroup): string[] => {
+  const listed = new Set<string>()
+  return group.tabs.flatMap(({ id }) => {
+    if (listed.has(id)) return []
+    getRowTabIds(group, id).forEach(member => listed.add(member))
+    return [id]
+  })
+}
+
 const withActiveTab = (group: TabGroup, activeTabId: string | undefined): TabGroup => {
   const index = group.tabs.findIndex(tab => tab.id === activeTabId)
   return {

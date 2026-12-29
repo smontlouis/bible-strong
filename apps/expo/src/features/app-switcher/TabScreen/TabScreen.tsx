@@ -48,6 +48,7 @@ import { useAppSwitcherContext } from '../AppSwitcherContext'
 import NewTabScreen from './NewTab/NewTabScreen'
 import { useResponsiveWorkspace } from '../utils/useResponsiveWorkspace'
 import { useWorkspaceHeaderInset, WorkspaceHeaderInsetProvider } from '../workspaceHeaderInset'
+import { HeaderSurfaceProvider, type HeaderSurface } from '../headerSurface'
 import { TabColumnWidthProvider } from '../tabColumnWidth'
 import { TAB_COLUMN_GAP, TAB_STRIP_HEIGHT } from '~state/tabTables'
 import useScrollToActiveTab from '../utils/useScrollToActiveTab'
@@ -162,6 +163,7 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
     columnFrame && (columnFrame.start > 0 || columnFrame.top > 0) ? 0 : headerInset
 
   const tabComponent = renderTabComponent(tab, tabAtom)
+  const surface: HeaderSurface = { kind: 'tab', tabId }
 
   // Scroll to active tab in background when this tab becomes visible
   useAnimatedReaction(
@@ -197,14 +199,15 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
         ref={ref}
         // Printing takes the active Tab, not the one shown beside it (markForPrint.ts)
         dataSet={{ tabSurface: tabId, ...(isVisible && !isActive && { tabBeside: 'true' }) }}
-        isLead={leadTabId === tabId}
+        // Alone on screen, it needs no frame to be told from others.
+        isLead={leadTabId === tabId && visibleTabIds.length > 1}
         accessibilityElementsHidden={!isAccessibilityVisible}
         importantForAccessibility={isAccessibilityVisible ? 'auto' : 'no-hide-descendants'}
       >
         <TabCommandContext.Provider value={tab.id}>
           <WorkspaceHeaderInsetProvider value={columnHeaderInset}>
             <TabColumnWidthProvider value={columnFrame && columnFrame.end - columnFrame.start}>
-              {tabComponent}
+              <HeaderSurfaceProvider value={surface}>{tabComponent}</HeaderSurfaceProvider>
             </TabColumnWidthProvider>
           </WorkspaceHeaderInsetProvider>
         </TabCommandContext.Provider>

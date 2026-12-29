@@ -6,6 +6,9 @@ let mockEnabled = true
 jest.mock('~features/app-switcher/IncomingLinkGate', () => ({
   incomingLinkPendingAtom: jest.requireActual('jotai').atom(false),
 }))
+jest.mock('~state/tabs', () => ({
+  sideBySideTabsAtom: jest.requireActual('jotai').atom(false),
+}))
 jest.mock('~themes/ThemeProvider', () => ({ useTheme: () => ({ colors: { reverse: '#fff' } }) }))
 jest.mock('../useWorkspaceRoutePanel', () => ({
   WORKSPACE_ROUTE_PANEL_WIDTH: 550,

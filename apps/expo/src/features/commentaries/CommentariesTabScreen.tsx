@@ -218,8 +218,11 @@ const CommentariesTabScreen = ({
           <Header
             hasBackButton={hasBackButton}
             title={displayedContent.headerTitle}
+            windowTitle={t('Commentaires')}
+            windowSubTitle={displayedContent.headerTitle}
             rightComponent={
               <MenuView
+                tabActions
                 actions={[
                   {
                     id: 'choose-commentaries',

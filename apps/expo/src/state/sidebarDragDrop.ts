@@ -1,9 +1,10 @@
 import type { TabGroup } from './tabs'
 import { assignTabGroupOrder } from './tabWorkspace'
-import { followSidebarMove } from './tabTables'
+import { findTabTable, followSidebarMove, pruneTabTables } from './tabTables'
 
 export type SidebarDrag =
-  | { kind: 'tab'; groupId: string; tabId: string }
+  /** `tabIds`: every Tab of the row, when several stand side by side in it. */
+  | { kind: 'tab'; groupId: string; tabId: string; tabIds?: string[] }
   | { kind: 'group'; groupId: string }
 export type SidebarDrop = { groupId: string; tabId?: string; edge: 'before' | 'after' | 'inside' }
 
@@ -25,36 +26,45 @@ export function applySidebarDrop(
     next.splice(index, 0, source)
     return { groups: assignTabGroupOrder(next, now), activeGroupId }
   }
-  const moved = source.tabs.find(tab => tab.id === drag.tabId)
-  if (!moved || target.tabId === moved.id) return null
-  const destinationTabs = destination.tabs.filter(tab => tab.id !== moved.id)
+  const movedIds = drag.tabIds ?? [drag.tabId]
+  const moved = source.tabs.filter(tab => movedIds.includes(tab.id))
+  if (!moved.length || (target.tabId && movedIds.includes(target.tabId))) return null
+  const destinationTabs = destination.tabs.filter(tab => !movedIds.includes(tab.id))
   const targetIndex = target.tabId
     ? destinationTabs.findIndex(tab => tab.id === target.tabId)
     : destinationTabs.length
   if (targetIndex < 0) return null
   const insertionIndex = targetIndex + (target.tabId && target.edge === 'after' ? 1 : 0)
-  destinationTabs.splice(insertionIndex, 0, moved)
-  const movingActiveTab =
-    source.id === activeGroupId && source.tabs[source.activeTabIndex]?.id === moved.id
+  destinationTabs.splice(insertionIndex, 0, ...moved)
+  const activeTabId = source.tabs[source.activeTabIndex]?.id
+  const movingActiveTab = source.id === activeGroupId && movedIds.includes(activeTabId)
+  // A whole row takes along the way its Tabs are laid.
+  const movedTable =
+    drag.tabIds && source.id !== destination.id ? findTabTable(source, drag.tabId) : undefined
   const next = groups.map(group => {
     if (group.id !== source.id && group.id !== destination.id) return group
     const tabs =
-      group.id === destination.id ? destinationTabs : group.tabs.filter(tab => tab.id !== moved.id)
+      group.id === destination.id
+        ? destinationTabs
+        : group.tabs.filter(tab => !movedIds.includes(tab.id))
     const selectedId =
       group.id === destination.id && movingActiveTab
-        ? moved.id
+        ? activeTabId
         : group.tabs[group.activeTabIndex]?.id
     const selectedIndex = tabs.findIndex(tab => tab.id === selectedId)
     const movedGroup = {
       ...group,
       tabs,
+      ...(movedTable &&
+        group.id === destination.id && { tables: [...(group.tables ?? []), movedTable] }),
       activeTabIndex:
         selectedIndex >= 0
           ? selectedIndex
           : Math.max(0, Math.min(group.activeTabIndex, tabs.length - 1)),
       updatedAt: now,
     }
-    return group.tables ? followSidebarMove(movedGroup, moved.id) : movedGroup
+    if (!movedGroup.tables) return movedGroup
+    return drag.tabIds ? pruneTabTables(movedGroup) : followSidebarMove(movedGroup, drag.tabId)
   })
   return { groups: next, activeGroupId: movingActiveTab ? destination.id : activeGroupId }
 }

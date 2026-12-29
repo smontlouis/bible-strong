@@ -335,3 +335,33 @@ a {
   aspect-ratio: 1;
   min-width: 0;
 }
+
+/* The buttons of a window's header: one size, whatever they open. */
+[data-window-header-actions] button,
+[data-window-header-actions] [role='button'] {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+[data-window-header-actions] button > :not([dir], svg),
+[data-window-header-actions] [role='button'] > :not([dir], svg) {
+  margin: 0;
+  min-width: 32px;
+  width: auto;
+  height: 32px;
+}
+[data-window-header-actions] button:hover,
+[data-window-header-actions] [role='button']:hover {
+  background-color: #80808018;
+}
+
+/* A Tab moves by its header (TabDrag.web.tsx). */
+[data-window-header='tab'],
+[data-tab-drag] {
+  cursor: grab;
+  user-select: none;
+}
+html[data-tab-dragging] * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}

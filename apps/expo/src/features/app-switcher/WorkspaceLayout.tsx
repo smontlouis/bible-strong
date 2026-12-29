@@ -27,6 +27,7 @@ import CachedTabScreens from './CachedTabScreens'
 import ReaderColumns from './ReaderColumns'
 import { ReaderRelayoutProvider, WorkspaceReader } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
+import { HeaderSurfaceProvider, PAGE_SURFACE } from './headerSurface'
 import { WorkspaceTilesProvider } from './workspaceTiles'
 import { sideBySideTabsAtom, tabColumnsAtom } from '~state/tabs'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
@@ -56,6 +57,7 @@ import {
   StatusBarRoomProvider,
   WorkspaceHeaderInsetProvider,
 } from './workspaceHeaderInset'
+import { IS_DESKTOP } from '~desktop/isDesktop'
 import { useWindowControlsInset, useWindowMaterial } from './windowChrome'
 
 /** Room between the sidebar button's edge and its icon. */
@@ -202,13 +204,18 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // A child's story, open like a book, takes the whole window: no sidebar, no frame, no button.
   const storyFillsWindow = (panel.basePath ?? pathname) === KIDS_READER_PATH
   // The sidebar's button stands where iOS places the native back button of the children's pages.
-  const hidesSidebarButton = bookPose || storyFillsWindow || (Platform.OS === 'ios' && inKids)
+  // Laid out as windows, the sidebar holds its own button while it shows (WorkspaceSidebar).
+  const hasSideBySideTabs = useAtomValue(sideBySideTabsAtom)
   const overlayMode = !panel.sidebarDocked || bookPose || storyFillsWindow
   useLayoutEffect(() => {
     setSidebarDocked(!overlayMode)
   }, [overlayMode, setSidebarDocked])
   const sidebarVisible = isWide && (overlayMode ? overlayOpen : !sidebarHidden)
   const sidebarBesideContent = isWide && !overlayMode && !sidebarHidden
+  const sidebarHoldsButton =
+    Platform.OS === 'web' && hasSideBySideTabs && !IS_DESKTOP && sidebarVisible
+  const hidesSidebarButton =
+    bookPose || storyFillsWindow || (Platform.OS === 'ios' && inKids) || sidebarHoldsButton
   // Reading mode on the web: the reader fills the window, over the panel. Its pages are laid out
   // on the window's width (bookPages.ts), as in the WebView of the native apps.
   const webReadingMode = Platform.OS === 'web' && bookPose
@@ -265,7 +272,6 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const showsReader = basePath === '/' || panel.showsStudy
   // Side by side on the web, the Tabs and the panel are tiles of their own on the canvas; the frame
   // that holds a page alone then keeps its place, but shows nothing (ADR-0137).
-  const hasSideBySideTabs = useAtomValue(sideBySideTabsAtom)
   const hasTabColumns = useAtomValue(tabColumnsAtom) !== null
   const separatesPanel = Platform.OS === 'web' && inset && hasSideBySideTabs && panel.showsStudy
   const isTiled = separatesPanel || (Platform.OS === 'web' && inset && hasTabColumns && showsReader)
@@ -343,6 +349,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
               activePage={getWorkspacePageForPath(basePath)}
               isContentActive={showsReader}
               hideMusic={showsStory}
+              onHide={sidebarHoldsButton ? toggleSidebar : undefined}
               onSelectContent={() => {
                 setOverlayOpen(false)
                 if (isWorkspace) return
@@ -523,7 +530,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                   }}
                 >
                   <ReaderRelayoutProvider value={readerRelayingOut}>
-                    {children}
+                    <HeaderSurfaceProvider value={PAGE_SURFACE}>{children}</HeaderSurfaceProvider>
                   </ReaderRelayoutProvider>
                 </Box>
               </Box>

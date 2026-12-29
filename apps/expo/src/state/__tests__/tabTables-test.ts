@@ -2,6 +2,8 @@ import type { TabGroup, TabItem } from '../tabs'
 import { applySidebarDrop } from '../sidebarDragDrop'
 import {
   findTabTable,
+  getRowTabIds,
+  getSidebarRows,
   getTabColumns,
   placeTabBeside,
   pruneTabTables,
@@ -219,5 +221,39 @@ describe('getTabColumns', () => {
       { tabId: 'c', start: 0.5, end: 1, top: 0.5, bottom: 1 },
     ])
     expect(names(stacked, 'a', { width: 1000, height: 400 })).toEqual(['a', 'b/c'])
+  })
+})
+
+describe('rows of the sidebar', () => {
+  it('gives one row to the tabs side by side, by the first of them', () => {
+    const laid = group('g', 'abcd', 0, 'bd')
+    expect(getSidebarRows(laid)).toEqual(['a', 'b', 'c'])
+    expect(getRowTabIds(laid, 'd')).toEqual(['b', 'd'])
+    expect(getRowTabIds(laid, 'a')).toEqual(['a'])
+  })
+
+  it('moves the whole row, laid as it was, into another group', () => {
+    const result = applySidebarDrop(
+      [group('g', 'abcd', 1, 'bd'), group('w', 'xy')],
+      'g',
+      { kind: 'tab', groupId: 'g', tabId: 'b', tabIds: ['b', 'd'] },
+      { groupId: 'w', tabId: 'y', edge: 'before' }
+    )!
+    expect(result.groups.map(order)).toEqual(['ac', 'xbdy'])
+    expect(result.groups.map(columns)).toEqual([[], ['b|d']])
+    expect(result.activeGroupId).toBe('w')
+    expect(active(result.groups[1])).toBe('b')
+  })
+
+  it('reorders the row in its group without parting its tabs', () => {
+    const { groups } = applySidebarDrop(
+      [group('g', 'abdc', 0, 'bd')],
+      'g',
+      { kind: 'tab', groupId: 'g', tabId: 'b', tabIds: ['b', 'd'] },
+      { groupId: 'g', edge: 'inside' }
+    )!
+    expect(order(groups[0])).toBe('acbd')
+    expect(columns(groups[0])).toEqual(['b|d'])
+    expect(active(groups[0])).toBe('a')
   })
 })
