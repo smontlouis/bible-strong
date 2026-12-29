@@ -4,13 +4,13 @@ import { Pressable } from 'react-native'
 
 import Box from '~common/ui/Box'
 import LanguageFlag from '~features/bible/LanguageFlag'
-import { ACTIVE_LANGUAGES, LANGUAGE_NAMES } from '~helpers/languageUtils'
+import { ACTIVE_LANGUAGES, LANGUAGE_NAMES, type ActiveLanguage } from '~helpers/languageUtils'
 import { useKidsLanguage } from '~state/resourcesLanguage'
 
 import { useKidsSheet } from '../KidsSheet'
 import { KIDS } from '../kidsTheme'
 import { KidsIcon, KidsText } from '../KidsUi'
-import { useKidsToldLanguages } from '../useKidsCatalog'
+import { useKidsCatalog, useKidsToldLanguages } from '../useKidsCatalog'
 
 /** The language the stories are read in, whatever the one of the app. */
 const LanguageSheet = () => {
@@ -18,6 +18,14 @@ const LanguageSheet = () => {
   const sheet = useKidsSheet()
   const [current, setLanguage] = useKidsLanguage()
   const told = useKidsToldLanguages()
+  const total = useKidsCatalog().data?.stories.length ?? 0
+  /** A language with a few voices only says how many: the others are read, not heard. */
+  const voiceOf = (language: ActiveLanguage) => {
+    const count = told?.get(language)
+    if (!count) return undefined
+    const voice = t('kids.language.told')
+    return count < total ? `${voice} · ${t('kids.stories', { count })}` : voice
+  }
   return (
     <Box>
       <KidsText
@@ -44,9 +52,9 @@ const LanguageSheet = () => {
             <KidsText face="title" size={18}>
               {LANGUAGE_NAMES[language]}
             </KidsText>
-            {told.includes(language) && (
+            {voiceOf(language) && (
               <KidsText size={14} color={KIDS.soft}>
-                {t('kids.language.told')}
+                {voiceOf(language)}
               </KidsText>
             )}
           </Box>

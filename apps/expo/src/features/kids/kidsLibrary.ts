@@ -139,8 +139,11 @@ export const loadKidsWords = async (language: string) => {
 
 const fetchAudioPointer = async () => parseKids<KidsAudioPointer>(await fetchText('audio.json'))
 
-export const loadKidsToldLanguages = async () =>
-  Object.keys((await fetchAudioPointer())?.voices ?? {})
+/** The languages with a voice, and how many stories it tells. */
+export const loadKidsToldLanguages = async () => {
+  const voices = (await fetchAudioPointer())?.voices ?? {}
+  return new Map(Object.entries(voices).map(([language, { stories }]) => [language, stories]))
+}
 
 /**
  * What the voice of a language reads, and the sounds and scores all the voices share (ADR-0137).

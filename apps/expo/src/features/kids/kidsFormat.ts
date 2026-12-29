@@ -64,7 +64,8 @@ export type KidsWords = {
 /** `audio.json`: the stories that are told aloud, by language. */
 export type KidsAudioPointer = {
   scores: KidsDocument
-  voices: Record<string, KidsDocument>
+  /** With how many stories each language has. */
+  voices: Record<string, KidsDocument & { stories: number }>
   words?: Record<string, KidsDocument>
 }
 /**

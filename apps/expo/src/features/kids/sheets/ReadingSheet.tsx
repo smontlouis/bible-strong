@@ -98,7 +98,7 @@ const ReadingSheet = ({ sensitive }: { sensitive: boolean }) => {
   const { t } = useTranslation()
   const { settings, change, scale, line, tone } = useKidsReading()
   const [language] = useKidsLanguage()
-  const told = useKidsToldLanguages().includes(language)
+  const told = useKidsToldLanguages()?.has(language)
   const last = TEXT_SCALES.length - 1
   return (
     <Box className="px-[22px] pt-[24px]">

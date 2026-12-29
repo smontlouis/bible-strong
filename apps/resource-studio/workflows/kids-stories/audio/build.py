@@ -392,7 +392,7 @@ def main():
 
     pointer = HEAD | {
         'scores': document('scores', {'sounds': sounds, 'scores': scores}),
-        'voices': {language: document(f'voices/{language}', {'stories': stories}) for language, stories in voices.items()},
+        'voices': {language: document(f'voices/{language}', {'stories': stories}) | {'stories': len(stories)} for language, stories in voices.items()},
         'words': {language: document(f'words/{language}', {'stories': stories}) for language, stories in steps.items()},
     } | ({'scripts': {language: document(f'scripts/{language}', script) for language, script in scripts.items()}} if scripts else {})
     (out / 'audio.json').write_text(json.dumps(pointer))
