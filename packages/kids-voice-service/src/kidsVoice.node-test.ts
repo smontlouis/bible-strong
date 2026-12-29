@@ -5,7 +5,7 @@ import { exportJWK, generateKeyPair, SignJWT } from 'jose'
 
 import { askedBy, pageKey, soundKey } from './address'
 import { joined } from './elevenlabs'
-import { describe } from './page'
+import { describe, tellable } from './page'
 import { loudnessOf } from './loudness'
 import { hasPremium, holdsPremium, isFree } from './premium'
 import { asked, wordsOf } from './script'
@@ -198,4 +198,10 @@ test('Premium is asked of RevenueCat, for the account whose token is genuine', a
   assert.equal(asked.length, 3)
   assert.equal(await from('unknown'), false)
   await assert.rejects(from('broken'))
+})
+
+test('a page that could not be told is known before it is read', () => {
+  tellable(PAGE)
+  tellable('[calm] [curious] „Wer ruft?“')
+  assert.throws(() => tellable('[calm] „[curious] Wer ruft?“'), /KIDS_VOICE_TEXT/)
 })

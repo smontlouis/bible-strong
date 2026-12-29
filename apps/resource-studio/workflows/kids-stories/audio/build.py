@@ -322,6 +322,8 @@ def main():
         pages = (source / 'texts' / language / f'{story}.txt').read_text().strip().split('\n\n')
         shown = [re.sub(r'\s+', ' ', HARD.sub('', page)) for page in app[story]]
         read = [re.sub(r'\s+', ' ', spoken(page)).strip() for page in pages]
+        stuck = [page for page in pages if re.search(r'[^\s\]}]\[', page)]
+        assert not stuck, (language, story, 'a direction inside a word', stuck)
         assert read == shown, (language, story, next((p for p in zip(read, shown) if p[0] != p[1]), 'pages'))
         return pages
 

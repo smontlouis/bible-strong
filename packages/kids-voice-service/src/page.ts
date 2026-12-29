@@ -1,5 +1,5 @@
 import { LEAD, levelsOf, RATE, type Letter, type Take } from './sound'
-import { wordsOf } from './script'
+import { asked, wordsOf } from './script'
 
 /** A page told: its file on the media host, and the seconds at which it says what. */
 export type PageVoice = {
@@ -35,6 +35,13 @@ export const timed = (page: string, letters: Letter[]): Word[] => {
     }
   })
 }
+
+/** Throws when a page could never be told, before its voice is paid for. */
+export const tellable = (page: string) =>
+  void timed(
+    page,
+    [...asked(page)].map(text => ({ text, start: 0, end: 0 }))
+  )
 
 /** Just inside the longest silence between two moments: the voice can stop there without cutting a word. */
 const quiet = (levels: number[], start: number, end: number) => {

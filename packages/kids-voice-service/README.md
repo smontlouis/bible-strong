@@ -8,22 +8,25 @@ page. `401`: this page must be made, ask again with an App Check token and the a
 `403`: only Premium may have it made (the first story of each series is for everyone). `404`: no such
 page. `503`: the credits of the day are spent. `502`: ElevenLabs or RevenueCat failed.
 
-| File | What it does |
-| --- | --- |
-| `worker.ts` | the request, the page kept or made, one request at a time for a page, the credits of the day |
-| `premium.ts` | whether the account that asks has Premium, by RevenueCat |
-| `script.ts` | what the workshop writes for a language (`build.py`, `live.json`) |
-| `elevenlabs.ts` | one page read by `eleven_v4_turbo`, over its WebSocket |
-| `sound.ts` | the silences lengthened, the times put back on the sound, one loudness for every page |
-| `loudness.ts` | how loud a voice is heard, in LUFS |
-| `page.ts` | the seconds of the marks, words and hard sentences |
-| `encode.ts` | mp3, 128 kbit/s, mono |
+| File            | What it does                                                                                 |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| `worker.ts`     | the request, the page kept or made, one request at a time for a page, the credits of the day |
+| `premium.ts`    | whether the account that asks has Premium, by RevenueCat                                     |
+| `script.ts`     | what the workshop writes for a language (`build.py`, `live.json`)                            |
+| `elevenlabs.ts` | one page read by `eleven_v4_turbo`, over its WebSocket                                       |
+| `sound.ts`      | the silences lengthened, the times put back on the sound, one loudness for every page        |
+| `loudness.ts`   | how loud a voice is heard, in LUFS                                                           |
+| `page.ts`       | the seconds of the marks, words and hard sentences                                           |
+| `encode.ts`     | mp3, 128 kbit/s, mono                                                                        |
 
 ```sh
 yarn workspace @bible-strong/kids-voice-service test
 yarn workspace @bible-strong/kids-voice-service dev      # port 8798
 yarn kids-voices:worker:deploy
 ```
+
+A page that could not be told is refused before it is paid for (`tellable`), and one the voice misreads
+is read twice a day at most.
 
 What ElevenLabs read is kept as it came in `kids/takes/`: after a change in `sound.ts` or `page.ts`,
 raise `RECIPE` (`address.ts`), and the pages are made again without paying for them twice.

@@ -7,7 +7,7 @@ import { askedBy, digest, pageKey, soundKey, takeKey, type Asked } from './addre
 import { comesFromTheApp, isLocal } from './appCheck'
 import { CREDITS, MODEL, read } from './elevenlabs'
 import { encode } from './encode'
-import { describe, type PageVoice } from './page'
+import { describe, tellable, type PageVoice } from './page'
 import { hasPremium, isFree } from './premium'
 import { asked as askedText, type Script } from './script'
 import { pageOf, type Take } from './sound'
@@ -17,6 +17,9 @@ const FOREVER = 'public, max-age=31536000, immutable'
 /** The address asked for does not: a corrected text gets another voice behind it. */
 const A_WHILE = 'public, max-age=300'
 const POINTER_LIFE = 60_000
+/** How many times a day a page is paid for when the voice says something else than its text. */
+const READINGS = 2
+const today = () => new Date().toISOString().slice(0, 10)
 
 // The scripts last read: one per language, kept until the pointer names another.
 let pointer: { at: number; scripts: Record<string, { hash: string }> } | undefined
@@ -69,7 +72,7 @@ const keepTake = async (env: Env, key: string, { samples, letters }: Take) => {
 /** The credits spent today by all the pages together. */
 export class Spending extends DurableObject<Env> {
   async allow(credits: number) {
-    const day = new Date().toISOString().slice(0, 10)
+    const day = today()
     const last = await this.ctx.storage.get<{ day: string; credits: number }>('spent')
     const spent = (last?.day === day ? last.credits : 0) + credits
     if (spent > Number(this.env.DAILY_CREDITS)) return false
@@ -87,6 +90,15 @@ export class PageMaker extends DurableObject<Env> {
     return this.making
   }
 
+  /** How many times the voice said something else today, with those just added. */
+  private async misread(more = 0) {
+    const day = today()
+    const last = await this.ctx.storage.get<{ day: string; times: number }>('misread')
+    const times = (last?.day === day ? last.times : 0) + more
+    if (more) await this.ctx.storage.put('misread', { day, times })
+    return times
+  }
+
   private async told(asked: Asked, key: string): Promise<PageVoice | undefined> {
     const kept = await this.env.MEDIA.get(key)
     if (kept) return kept.json<PageVoice>()
@@ -99,6 +111,8 @@ export class PageMaker extends DurableObject<Env> {
     let take = await keptTake(this.env, takeAt)
     const paid = !take
     if (!take) {
+      if ((await this.misread()) >= READINGS) return undefined
+      tellable(page)
       const spending = this.env.SPENDING.get(this.env.SPENDING.idFromName('all'))
       if (!(await spending.allow(Math.ceil(text.length * CREDITS)))) return undefined
       take = await read({
@@ -110,7 +124,13 @@ export class PageMaker extends DurableObject<Env> {
       })
     }
     const made = pageOf(take)
-    const told = describe(page, made, story.waits, story.hard?.[asked.page - 1])
+    let told: Omit<PageVoice, 'file'>
+    try {
+      told = describe(page, made, story.waits, story.hard?.[asked.page - 1])
+    } catch (error) {
+      if (paid) await this.misread(1)
+      throw error
+    }
     // Only now: a voice that did not say the text must be read again.
     if (paid) await keepTake(this.env, takeAt, take)
     const sound = await encode(made.samples, lame)

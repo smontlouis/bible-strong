@@ -9,6 +9,7 @@ from annotate import blocks
 from build import HARD, MARKS, TAGS, app_pages, spoken
 
 FROM = 'fr'
+STUCK = re.compile(r'[^\s\]}]+\[[^]]*\]')  # « “[curious] Who »: the word is then found nowhere
 
 
 def plain(text):
@@ -22,6 +23,8 @@ def fault(french, shown, answered):
     for number, (source, page, answer) in enumerate(zip(french, shown, answered), 1):
         if plain(spoken(answer)) != plain(HARD.sub('', page)):
             return f'page {number}: the words changed'
+        if stuck := STUCK.search(answer):
+            return f'page {number}: a direction inside a word, {stuck[0]}'
         # In another order, a language only follows its own grammar.
         if sorted(MARKS.findall(answer)) != sorted(MARKS.findall(source)):
             return f'page {number}: marks {MARKS.findall(answer)}, not {MARKS.findall(source)}'
