@@ -30,7 +30,7 @@ export const isBibleText = (tab: TabItem | undefined): tab is BibleTab =>
 const canChangeChapter = (tab: BibleTab) =>
   getBibleContextDisplayMode(tab.data) === 'fullChapter' && !tab.data.planPassage
 
-const followsVerses = (tab: TabItem) =>
+export const followsVerses = (tab: TabItem) =>
   tab.type === 'commentary' || tab.type === 'commentary-resource' || tab.type === 'compare'
 
 type Passage = Pick<ReadingPlace, 'book' | 'chapter'>

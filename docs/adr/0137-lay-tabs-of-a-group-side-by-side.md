@@ -79,7 +79,10 @@ group remembers which of its Tabs stand side by side.
 - A Tab moves by its header or by its name in a strip (`TabDrag.web.tsx`), to the same places as
   from the sidebar.
 - The sidebar gives one row to the Tabs side by side, which move together from there.
-- A blue bar marks the verse read, in the text that leads and in the Bibles that follow it.
+- A blue bar marks the verse read, in the text that leads and in the Bibles that follow it, as long
+  as a Tab on screen follows verse by verse. Without one it does not show.
+- With the menu of a selection beside it, a verse pressed stays where it is on a computer: the text
+  only scrolls to a selected verse that is out of sight.
 - In a browser the Tabs keep one order in the document, whatever their place in the group: an
   element moved among its siblings loses its scroll.
 

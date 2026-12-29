@@ -246,6 +246,8 @@ type Props = Pick<
 > & {
   focusedMetadataItems?: EntityChip[]
   onFocusedMetadataPress?: (type: EntityChip['type'], id: string) => Promise<void>
+  /** On a computer the menu opens beside the verse pressed: the text stays where it is. */
+  keepsPlaceOnSelection?: boolean
   /** What the page tells of itself: mounted, an overlay open, a message (ADR-0098). */
   onPageSignal: ReaderPageSignalHandler
   dom: import('expo/dom').DOMProps
@@ -760,6 +762,7 @@ const LoadedBibleContent = ({
   versesWithNonHighlightTags,
   settings,
   verseToScroll,
+  keepsPlaceOnSelection,
   verseNavigationRequest,
   contextDisplayMode,
   version,
@@ -1609,8 +1612,9 @@ const LoadedBibleContent = ({
     const rect = element.getBoundingClientRect()
     const scrollTarget = getDOMScrollTarget(containerRef.current)
     const viewportTop = getDOMViewportTop(scrollTarget)
-    const viewportBottom =
-      viewportTop + getDOMViewportHeight(scrollTarget) - RETURN_TO_SELECTED_VERSE_BOTTOM_OFFSET
+    // No sheet covers the bottom of the text on a computer.
+    const coveredHeight = keepsPlaceOnSelection ? 0 : RETURN_TO_SELECTED_VERSE_BOTTOM_OFFSET
+    const viewportBottom = viewportTop + getDOMViewportHeight(scrollTarget) - coveredHeight
 
     if (rect.bottom < viewportTop + headerHeight) return 'top'
     if (rect.top > viewportBottom) return 'bottom'
@@ -1690,7 +1694,11 @@ const LoadedBibleContent = ({
   ])
 
   // The scroll helpers read the selection of the latest render without being triggers.
-  const scrollSelectedVerseIntoMiddle = useEffectEvent(() => scrollSelectedVerseToMiddle('smooth'))
+  const scrollSelectedVerseIntoMiddle = useEffectEvent(() => {
+    // Selected from elsewhere, or with the keys, the verse may be out of sight.
+    if (keepsPlaceOnSelection && !getReturnToSelectedVersePosition()) return
+    scrollSelectedVerseToMiddle('smooth')
+  })
   const readReturnToSelectedVersePosition = useEffectEvent(getReturnToSelectedVersePosition)
 
   useEffect(() => {

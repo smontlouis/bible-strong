@@ -17,7 +17,14 @@ import { parseCommentaryProjectionId } from '~features/commentaries/commentarySe
 import { findNearestCommentarySection } from '~features/commentaries/commentaryResourceNavigation'
 import { useResourceAccess } from '~features/resources/resourceAccess'
 import { staticResourceQueryOptions } from '~helpers/queryOptions'
-import { convertPlace, followChanges, followPlace, isLinkedBible } from '~state/tabFollowing'
+import {
+  convertPlace,
+  followChanges,
+  followPlace,
+  followsVerses,
+  getTabChain,
+  isLinkedBible,
+} from '~state/tabFollowing'
 import { getTableTabIds } from '~state/tabTables'
 import {
   activeGroupAtom,
@@ -234,7 +241,13 @@ export default function TabFollowing() {
   }, [linkedKey, leadTabId, place?.chapter, place?.book])
 
   if (!table || !place) return null
-  const markedTabs = leadTabId ? [leadTabId, ...linkedTabIds] : []
+  // The bar tells where the others are: with nothing that follows verse by verse, it says nothing.
+  const isFollowed = group.tabs.some(
+    tab =>
+      visibleTabIds.includes(tab.id) &&
+      (linkedTabIds.includes(tab.id) || (followsVerses(tab) && getTabChain(group, tab.id) === 'on'))
+  )
+  const markedTabs = leadTabId && isFollowed ? [leadTabId, ...linkedTabIds] : []
   const markedVerse = passing?.key === passingKey ? passing.verse : place.verse
   const marks = markedTabs.map(tabId => {
     const tab = group.tabs.find(candidate => candidate.id === tabId)

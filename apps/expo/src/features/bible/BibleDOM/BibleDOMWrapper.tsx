@@ -12,6 +12,7 @@ import {
 import { useBookPageCurl } from '../useBookPageCurl'
 import { useBookCurlGesture } from '../pageCurl/useBookCurlGesture'
 import { GestureDetector } from 'react-native-gesture-handler'
+import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { floatingMiniPlayerHeightAtom } from '~features/app-switcher/utils/floatingMiniPlayer'
 import type { View } from 'react-native'
 import { getPassageContextHeaderHeight } from '../passagePreviewPresentation'
@@ -462,6 +463,8 @@ export const BibleDOMWrapper = ({
   const wasFullScreenBeforeOverlayRef = useRef(false)
   const theme = useTheme()
   const insets = useSafeAreaInsets()
+  const isWideWindow = useResponsiveWorkspace()
+  const keepsPlaceOnSelection = Platform.OS === 'web' && isWideWindow
   const { t } = useTranslation()
   const focusedEndpoint =
     personalBibleDataEnabled && focusVerses?.length
@@ -819,6 +822,7 @@ export const BibleDOMWrapper = ({
       >
         <BibleDOMComponent
           tabId={tabId}
+          keepsPlaceOnSelection={keepsPlaceOnSelection}
           onReaderIntent={onReaderIntent}
           focusedMetadataItems={focusedMetadataItems}
           onFocusedMetadataPress={async (type, id) => {
