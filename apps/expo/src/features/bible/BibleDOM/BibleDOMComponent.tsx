@@ -409,14 +409,15 @@ const RightDirection = styled('div')<RootStyles>(({ settings: { theme, colors } 
 }))
 
 const ReturnToSelectedVerseButton = styled('button')<
-  RootStyles & { $position: 'top' | 'bottom' | null }
->(({ settings: { theme, colors, fontFamily }, $position }) => {
+  RootStyles & { $position: 'top' | 'bottom' | null; $passageHeaderHeight: number }
+>(({ settings: { theme, colors, fontFamily }, $position, $passageHeaderHeight }) => {
   const isVisible = Boolean($position)
 
   return {
     position: 'fixed',
     left: '50%',
-    top: $position === 'top' ? `${HEADER_HEIGHT + 12}px` : undefined,
+    // Under the pill of the passage, « Revenir au passage », which would cover it.
+    top: $position === 'top' ? `${HEADER_HEIGHT + $passageHeaderHeight + 12}px` : undefined,
     bottom: $position === 'bottom' ? `${RETURN_TO_SELECTED_VERSE_BOTTOM_OFFSET + 16}px` : undefined,
     transform: `translateX(-50%) scale(${isVisible ? 1 : 0.95})`,
     opacity: isVisible ? 1 : 0,
@@ -2227,6 +2228,11 @@ const LoadedBibleContent = ({
             type="button"
             settings={settings}
             $position={returnToSelectedVersePosition}
+            $passageHeaderHeight={getPassageContextHeaderHeight(
+              focusVerses,
+              annotationMode,
+              inPlan
+            )}
             onClick={() => scrollSelectedVerseToMiddle()}
             aria-label="Retourner au verset sélectionné"
           >
