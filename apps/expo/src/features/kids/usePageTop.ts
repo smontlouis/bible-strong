@@ -2,9 +2,9 @@ import { useLayoutEffect, useRef } from 'react'
 import type { ScrollView } from 'react-native'
 
 /**
- * A page's scroll, and what to give its view. Brings a page's words back to their top once it is no longer the one read. The section closes
- * under a finger pulling down only from the top, and all the pages of a story share that measure:
- * one left half read would keep the next from closing.
+ * A page's scroll, and what to give its view. Brings a page's words back to their top once it is no
+ * longer the one read. The section closes under a finger pulling down only from the top, and all
+ * the pages of a story share that measure: one left half read would keep the next from closing.
  */
 export const usePageTop = (shown: boolean) => {
   const scroll = useRef<ScrollView | null>(null)
