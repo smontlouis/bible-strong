@@ -275,6 +275,12 @@ const PremiumScreen = () => {
         hasChevron={false}
       />
       <ListRow
+        icon={<FeatherIcon name="headphones" size={18} color="color3" />}
+        iconTint="color3"
+        label={t('premiumPlan.benefit.stories')}
+        hasChevron={false}
+      />
+      <ListRow
         icon={<FeatherIcon name="smartphone" size={18} color="quint" />}
         iconTint="quint"
         label={t('premiumPlan.benefit.everywhere')}
@@ -514,7 +520,8 @@ const PremiumScreen = () => {
             : undefined
         }
         onAsk={
-          canAsk
+          // Who came for a story goes back to it, not to the assistant.
+          canAsk && from !== 'kids'
             ? () => {
                 setWelcome(false)
                 returnToAssistant(router, from)
