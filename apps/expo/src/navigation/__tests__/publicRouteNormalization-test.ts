@@ -5,8 +5,7 @@ jest.mock('react-native-url-polyfill/auto', () => ({}))
 jest.mock('~i18n', () => ({ getLanguage: () => 'fr' }))
 
 jest.mock('~helpers/bibleVersions', () => ({
-  versions: { LSG: { id: 'LSG' },
-    BHG: { id: 'BHG' }, NBS: { id: 'NBS' } },
+  versions: { LSG: { id: 'LSG' }, BHG: { id: 'BHG' }, NBS: { id: 'NBS' } },
 }))
 
 describe('public route normalization', () => {
