@@ -67,6 +67,11 @@ class TimesTest(unittest.TestCase):
         words = words_said(['Il part. Il tombe. Puis rien.'], alignment('Il part. Il tombe. Puis rien.'))
         self.assertEqual(hard_ranges([page], words), [[0.9, 1.9]])
 
+    def test_a_hard_passage_may_begin_or_end_against_a_sign(self):
+        page = 'Il part<sensible>, il tombe</sensible>. Puis rien.'
+        words = words_said(['Il part, il tombe. Puis rien.'], alignment('Il part, il tombe. Puis rien.'))
+        self.assertEqual(hard_ranges([page], words), [[0.9, 1.9]])
+
 
 class PausesTest(unittest.TestCase):
     said = alignment('[calm] Il dort. Puis, rien.\n\n[sad] Fin')

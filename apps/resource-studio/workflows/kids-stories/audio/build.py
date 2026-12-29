@@ -145,7 +145,7 @@ def hard_ranges(pages, words):
     """The passages between <sensible> marks, from their first word to the next one said."""
     ranges = []
     for page, timed in zip(pages, words):
-        inside, index, start = False, 0, 0
+        before, index, start = '', 0, 0
         for piece in re.split(r'(</?sensible>)', page):
             if piece == '<sensible>':
                 start = index
@@ -154,7 +154,8 @@ def hard_ranges(pages, words):
                 end = timed[index][1] if index < len(timed) else timed[-1][2]
                 ranges.append([round(begin, 2), round(end, 2)])
             else:
-                index += len(piece.split())
+                before += piece
+                index = len(before.split())  # a mark may be stuck to a sign: « là<sensible>, »
         assert index == len(timed), page
     return ranges
 
