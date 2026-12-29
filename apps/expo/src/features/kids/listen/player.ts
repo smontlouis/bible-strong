@@ -125,10 +125,13 @@ export const createListening = ({
     }
   }
 
-  const stopAll = () => {
+  const hush = () => {
     clearTimeout(timer)
     voice?.stop()
     speaking = undefined
+  }
+  const stopAll = () => {
+    hush()
     for (const one of opened.values()) {
       if (one.playing) one.player.stop()
       one.playing = false
@@ -165,9 +168,12 @@ export const createListening = ({
       onPage(page)
       return
     }
-    // What it says next is still being made: everything waits for it.
+    // What it says next is still being made: the story waits for it, over the sounds of the moment.
     const next = stretchAt(time)
-    if (next >= 0 && next !== speaking && voice!.missing?.(nextWord())) return wait()
+    if (next >= 0 && next !== speaking && voice!.missing?.(nextWord())) {
+      hush()
+      return wait()
+    }
     speak()
     prepare()
     playPieces()
@@ -193,7 +199,9 @@ export const createListening = ({
     const soundsReady = [...opened].every(
       ([piece, { player }]) => piece.at > time + AT_ONCE || player.ready()
     )
-    if (voice!.ready(nextWord()) && (soundsReady || waited > SOUNDS_WAIT)) {
+    // The sounds before the first word are heard while it is being made.
+    const canSpeak = voice!.ready(nextWord()) || (!!voice!.missing && stretchAt(time) < 0)
+    if (canSpeak && (soundsReady || waited > SOUNDS_WAIT)) {
       last = now()
       tell('playing')
       tick()
@@ -202,7 +210,6 @@ export const createListening = ({
   }
 
   function wait() {
-    stopAll()
     loadingSince = now()
     tell('loading')
     onTold?.(toldAt(performance, time))
@@ -220,6 +227,7 @@ export const createListening = ({
       voice = openVoice()
       voice.setVolume(LEVEL)
     }
+    stopAll()
     wait()
   }
 

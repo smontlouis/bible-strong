@@ -317,7 +317,7 @@ const Reader = ({
             <ActivityIndicator size="large" color={KIDS.orange} />
           </View>
         )}
-        {listening.offered && box.width > 0 && page < story.pages && (
+        {listening.offered && !changing && box.width > 0 && page < story.pages && (
           <ListenButton
             {...listening}
             page={page}

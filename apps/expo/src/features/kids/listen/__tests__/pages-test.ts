@@ -92,7 +92,8 @@ describe('a story told page by page', () => {
     const { listening, log, statuses, turned, come } = setup()
     listening.play()
     wait(4)
-    expect(statuses).toEqual(['loading'])
+    // The music has begun a second before the voice, and goes on under the wait.
+    expect(statuses).toEqual(['loading', 'playing', 'loading'])
     come(0, 12)
     wait(0.1)
     expect(statuses.at(-1)).toBe('playing')
@@ -117,6 +118,7 @@ describe('a story told page by page', () => {
     listening.play()
     wait(18)
     expect(statuses).toEqual(['loading', 'playing', 'loading'])
+    expect(log.filter(line => line.startsWith('song'))).toEqual(['song play 0.0'])
     come(1, 8)
     wait(0.1)
     expect(statuses.at(-1)).toBe('playing')
@@ -126,6 +128,7 @@ describe('a story told page by page', () => {
   it('says so when a page cannot be made, and tries again', () => {
     const { listening, statuses, come } = setup()
     listening.play()
+    wait(2)
     listening.giveUp(0, 10)
     expect(statuses.at(-1)).toBe('failed')
     come(0, 12)
