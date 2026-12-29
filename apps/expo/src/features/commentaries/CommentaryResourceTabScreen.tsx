@@ -272,17 +272,11 @@ const CommentaryResourceTabScreen = ({
       </FormSheetScreen>
     )
   }
-  const sectionIndex = sectionId
-    ? query.data?.sections.findIndex(candidate => candidate.id === sectionId)
-    : undefined
-  const previousSection =
-    sectionIndex !== undefined && sectionIndex > 0
-      ? query.data?.sections[sectionIndex - 1]
-      : undefined
-  const nextSection =
-    sectionIndex !== undefined && sectionIndex >= 0
-      ? query.data?.sections[sectionIndex + 1]
-      : undefined
+  const listed = verseSections ?? query.data?.sections ?? []
+  // On selected verses, the arrows stay among the sections that bear on them.
+  const sectionIndex = listed.findIndex(candidate => candidate.id === sectionId)
+  const previousSection = sectionIndex > 0 ? listed[sectionIndex - 1] : undefined
+  const nextSection = sectionIndex >= 0 ? listed[sectionIndex + 1] : undefined
   const bookLabel = getCommentaryBookLabel(book)
   const selectedPassage = verseKeys?.length ? verseToReference([...verseKeys]) : undefined
   const reader = { version, book, chapter: Number(verseKeys?.[0]?.split('-')[1] ?? chapter) }
@@ -296,7 +290,6 @@ const CommentaryResourceTabScreen = ({
   const passage = range
     ? `${bookLabel} ${range.chapter}:${formatRange(range.start, range.end)}`
     : undefined
-  const listed = verseSections ?? query.data?.sections ?? []
   // Beside a text the commentary is gone through in its own Tab, which has a way back.
   const openSection = (id: string) =>
     isBesideText
