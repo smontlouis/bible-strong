@@ -3,13 +3,14 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, type TextInput, View } from 'react-native'
+import { Pressable, type TextInput, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
 
 import Box from '~common/ui/Box'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
+import { useKidsLanguage } from '~state/resourcesLanguage'
 
 import KidsBar from './KidsBar'
 import type { KidsCatalog } from './kidsCatalog'
@@ -17,9 +18,9 @@ import { coverPicture, KIDS_READER_PATH, KIDS_SERIES_PATH } from './kidsConfig'
 import KidsList from './KidsList'
 import KidsPath, { type KidsPathHandle } from './KidsPath'
 import { useKidsProgress } from './kidsProgress'
-import { useKidsSheet } from './KidsSheet'
+import { useKidsSheet, useLanguageButton } from './KidsSheet'
 import { PAGE_BAR_BUTTON } from '~common/PageBar/usePageBarRoom'
-import KidsWaiting from './KidsWaiting'
+import KidsWaiting, { ChangingLanguage } from './KidsWaiting'
 import { cardShadow, KIDS } from './kidsTheme'
 import { storyBoundary } from './kidsTransition'
 import { KidsPicture, KidsText, RoundButton } from './KidsUi'
@@ -29,6 +30,9 @@ type KidsView = 'path' | 'list'
 
 const ViewSwitch = ({ view, onChange }: { view: KidsView; onChange: (view: KidsView) => void }) => {
   const { t } = useTranslation()
+  // On a narrow phone the three buttons beside it leave less room.
+  const { width } = useWindowDimensions()
+  const paddingHorizontal = Math.max(8, Math.min(16, (width - 310) / 4))
   return (
     <Box
       className="flex-row rounded-full p-[3px]"
@@ -43,8 +47,8 @@ const ViewSwitch = ({ view, onChange }: { view: KidsView; onChange: (view: KidsV
             accessibilityState={{ selected }}
             onPress={() => onChange(name)}
             hitSlop={{ top: 10, bottom: 10 }}
-            className="rounded-full px-[16px] justify-center"
-            style={{ backgroundColor: selected ? KIDS.ink : 'transparent' }}
+            className="rounded-full justify-center"
+            style={{ paddingHorizontal, backgroundColor: selected ? KIDS.ink : 'transparent' }}
           >
             <KidsText face="title" size={15} color={selected ? KIDS.white : KIDS.ink}>
               {t(`kids.view.${name}`)}
@@ -56,7 +60,14 @@ const ViewSwitch = ({ view, onChange }: { view: KidsView; onChange: (view: KidsV
   )
 }
 
-const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
+const KidsHome = ({
+  catalog,
+  changing,
+}: {
+  catalog: KidsCatalog
+  /** Its titles are on their way in another language. */
+  changing: boolean
+}) => {
   const { t } = useTranslation()
   const router = useRouter()
   const push = usePushRouteOnce()
@@ -66,28 +77,33 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
   const [box, setBox] = useState({ width: 0, height: 0 })
   const { isRead, readCount, nextStory } = useKidsProgress()
   const sheet = useKidsSheet()
+  const language = useLanguageButton()
   const path = useRef<KidsPathHandle>(null)
   const search = useRef<TextInput>(null)
   const next = nextStory(catalog)
   const client = useQueryClient()
+  const [told] = useKidsLanguage()
   // Once the page has opened, every story's words, so they are here when the network is not.
   useEffect(() => {
     const timer = setTimeout(() => void warmKidsWords(client), 1200)
     return () => clearTimeout(timer)
-  }, [client])
+  }, [client, told])
 
   return (
     <KidsBar
       left={{ icon: 'back', label: t('kids.back'), onPress: () => goBackOrHome(router) }}
       center={<ViewSwitch view={view} onChange={setView} />}
-      right={{
-        icon: 'search',
-        label: t('kids.search'),
-        onPress: () => {
-          setView('list')
-          setTimeout(() => search.current?.focus(), 80)
+      right={[
+        language,
+        {
+          icon: 'search',
+          label: t('kids.search'),
+          onPress: () => {
+            setView('list')
+            setTimeout(() => search.current?.focus(), 80)
+          },
         },
-      }}
+      ]}
     >
       <View
         style={{ flex: 1, backgroundColor: view === 'path' ? catalog.series[0].color : KIDS.paper }}
@@ -160,15 +176,16 @@ const KidsHome = ({ catalog }: { catalog: KidsCatalog }) => {
             />
           </Box>
         )}
+        {changing && <ChangingLanguage />}
       </View>
     </KidsBar>
   )
 }
 
 const KidsHomeScreen = () => {
-  const { data: catalog, isError, refetch } = useKidsCatalog()
+  const { data: catalog, isError, isPlaceholderData, refetch } = useKidsCatalog()
   if (!catalog) return <KidsWaiting failed={isError} onRetry={refetch} />
-  return <KidsHome catalog={catalog} />
+  return <KidsHome catalog={catalog} changing={isPlaceholderData} />
 }
 
 export default KidsHomeScreen

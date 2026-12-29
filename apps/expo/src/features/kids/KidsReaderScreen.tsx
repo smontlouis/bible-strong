@@ -3,14 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  ScrollView,
-  useWindowDimensions,
-  View,
-} from 'react-native'
+import { Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
 
@@ -28,13 +21,12 @@ import KidsPageScroll from './KidsPageScroll'
 import KidsPageText from './KidsPageText'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsStoryVisit } from './kidsStats'
-import { Waiting } from './KidsWaiting'
+import { ChangingLanguage, Waiting } from './KidsWaiting'
 import KidsWarning from './KidsWarning'
 import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
 import ListenButton, { LISTEN_BUTTON } from './listen/ListenButton'
 import { useKidsListening } from './listen/useKidsListening'
-import { useKidsSheet } from './KidsSheet'
-import { KIDS } from './kidsTheme'
+import { useKidsSheet, useLanguageButton } from './KidsSheet'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import StoryProgress from './StoryProgress'
 import { useFullScreenBars } from '~common/PageBar/useFullScreenBars'
@@ -308,15 +300,7 @@ const Reader = ({
             />
           )
         )}
-        {changing && (
-          <View
-            pointerEvents="none"
-            className="absolute inset-0 items-center justify-center"
-            style={{ backgroundColor: `${tone.paper}99` }}
-          >
-            <ActivityIndicator size="large" color={KIDS.orange} />
-          </View>
-        )}
+        {changing && <ChangingLanguage paper={tone.paper} />}
         {listening.offered && !changing && box.width > 0 && page < story.pages && (
           <ListenButton
             {...listening}
@@ -413,11 +397,7 @@ const KidsReaderScreen = () => {
     )
   }
   const reading = !waiting && !warning && !!text.data
-  const language = {
-    icon: 'language',
-    label: t('kids.language.title'),
-    onPress: () => sheet.open({ type: 'language' }),
-  } as const
+  const language = useLanguageButton()
   return (
     // Around every state of the page: moved in or out of it, a story would start again.
     <KidsBar

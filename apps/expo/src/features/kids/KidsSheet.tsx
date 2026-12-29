@@ -46,6 +46,17 @@ const KidsSheetContext = createContext<KidsSheetApi>({
 
 export const useKidsSheet = () => use(KidsSheetContext)
 
+/** The button of a bar that changes the language of the stories. */
+export const useLanguageButton = () => {
+  const { t } = useTranslation()
+  const sheet = useKidsSheet()
+  return {
+    icon: 'language',
+    label: t('kids.language.title'),
+    onPress: () => sheet.open({ type: 'language' }),
+  } as const
+}
+
 /** How far down the sheet waits before it opens, whatever its height. */
 const AWAY = 1400
 
