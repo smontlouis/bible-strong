@@ -129,4 +129,30 @@ describe('listening to a story', () => {
     wait(1)
     expect(statuses.at(-1)).toBe('playing')
   })
+
+  it('leaves the network to the voice until it can speak', () => {
+    const opened: string[] = []
+    const open = (uri: string) => {
+      opened.push(uri)
+      return fakeSound(uri, []).player
+    }
+    const voiceSound = fakeSound('voice', [])
+    voiceSound.state.isReady = false
+    const listening = createListening({
+      performance,
+      voiceUri: 'voice',
+      soundUri: sound => sound,
+      open,
+      openVoice: () => voiceSound.player,
+      onStatus: () => {},
+      onPage: () => {},
+    })
+    listening.play()
+    wait(3)
+    expect(opened).toEqual([])
+    voiceSound.state.isReady = true
+    wait(0.1)
+    expect(opened).toEqual(['bang'])
+    listening.close()
+  })
 })

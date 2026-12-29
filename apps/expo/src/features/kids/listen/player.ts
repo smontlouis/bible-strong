@@ -19,6 +19,8 @@ export type ListeningStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'ended
 const LEVEL = 0.8
 /** A sound is opened this long before it is heard. */
 const AHEAD = 15
+/** Until the voice comes, only what is heard with its first words shares the network with it. */
+const AT_ONCE = 1
 const TICK = 40
 /** What has not come by then does not hold the story back; the voice itself gives up later. */
 const SOUNDS_WAIT = 6_000
@@ -33,6 +35,7 @@ export const createListening = ({
   voiceUri,
   soundUri,
   open,
+  openVoice = open,
   now = Date.now,
   onStatus,
   onPage,
@@ -41,6 +44,8 @@ export const createListening = ({
   voiceUri: string
   soundUri: (sound: string) => string
   open: (uri: string) => SoundPlayer
+  /** The voice is long: it can be heard before all of it has come. */
+  openVoice?: (uri: string) => SoundPlayer
   now?: () => number
   onStatus: (status: ListeningStatus) => void
   /** The page the voice comes to; the number of pages once it is over. */
@@ -72,11 +77,11 @@ export const createListening = ({
 
   /** Opens what is heard soon, and lets go of the rest. */
   const prepare = () => {
+    const ahead = status === 'playing' || voice?.ready() ? AHEAD : AT_ONCE
     for (const piece of pieces) {
-      const wanted = !isOver(piece) && time > piece.at - AHEAD
-      if (wanted && !opened.has(piece))
+      if (isOver(piece) || time <= piece.at - AHEAD) close(piece)
+      else if (time > piece.at - ahead && !opened.has(piece))
         opened.set(piece, { player: open(soundUri(piece.sound)), playing: false })
-      else if (!wanted) close(piece)
     }
   }
 
@@ -157,8 +162,9 @@ export const createListening = ({
 
   const start = () => {
     const waited = now() - loadingSince
+    prepare()
     const soundsReady = [...opened].every(
-      ([piece, { player }]) => piece.at > time + 1 || player.ready()
+      ([piece, { player }]) => piece.at > time + AT_ONCE || player.ready()
     )
     if (voice!.ready() && (soundsReady || waited > SOUNDS_WAIT)) {
       last = now()
@@ -178,10 +184,9 @@ export const createListening = ({
     }
     if (status === 'ended') time = page = 0
     if (!voice) {
-      voice = open(voiceUri)
+      voice = openVoice(voiceUri)
       voice.setVolume(LEVEL)
     }
-    prepare()
     loadingSince = now()
     tell('loading')
     start()

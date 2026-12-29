@@ -16,7 +16,7 @@ import { useKidsReading } from '../kidsReading'
 import { useKidsVoice } from '../useKidsCatalog'
 import { createListening, type Listening, type ListeningStatus } from './player'
 import { perform } from './score'
-import { openSound, takeSound } from './sound'
+import { openSound, openVoice, takeSound } from './sound'
 
 /**
  * Strobi tells a story: the first one of each series for everyone, the others with Premium. Where
@@ -65,6 +65,7 @@ export const useKidsListening = (story: KidsStory) => {
         voiceUri: uri,
         soundUri: sound => kidsMedia(soundKey(`s/${sound}`, sounds[sound].file)),
         open: openSound,
+        openVoice,
         onStatus: setStatus,
         onPage: setPage,
       })

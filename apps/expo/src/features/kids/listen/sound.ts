@@ -57,6 +57,9 @@ export const openSound = (uri: string): SoundPlayer => {
   }
 }
 
+/** The phone's player already lets a file be heard while it comes. */
+export const openVoice = openSound
+
 /** Heard with the phone on silent, as the rest of the app; another app's sound gives way. */
 export const takeSound = () =>
   setAudioModeAsync({

@@ -30,7 +30,9 @@ and `player.ts` plays them.
 - The hard sentences a reader hides are not said.
 
 Phones play it with `expo-audio`, already in the binary, so it can reach them over the air. The web
-uses Web Audio, whose loops leave no gap.
+uses Web Audio, whose loops leave no gap; there the voice comes through an audio tag, so that it is
+heard before all of it has come. Until it can speak, only the sounds of the first second share the
+network with it: on a slow one the story starts after a few seconds rather than twenty.
 
 ### Prepared, not generated live
 
