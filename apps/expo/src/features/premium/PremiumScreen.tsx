@@ -38,7 +38,7 @@ import {
   type PremiumTrial,
 } from './premiumOffer'
 import { premiumStatusAtom, type PremiumStore } from './premiumStatus'
-import { usePremiumVisible } from './premiumVisibility'
+import { usePremiumOffered } from './premiumVisibility'
 import {
   buyPremium,
   isPurchasesAvailable,
@@ -550,6 +550,6 @@ const PremiumPage = ({
   )
 
 /** Until sales open, the page exists only for the beta list; a link to it leads home. */
-const PremiumRoute = () => (usePremiumVisible() ? <PremiumScreen /> : <Redirect href="/" />)
+const PremiumRoute = () => (usePremiumOffered() ? <PremiumScreen /> : <Redirect href="/" />)
 
 export default PremiumRoute

@@ -6,7 +6,7 @@ import { AppState } from 'react-native'
 import { closeMusic } from '~features/bible-audio/backgroundMusic'
 import { interruptBibleAudio } from '~features/bible-audio/bibleAudioPlayer'
 import { premiumStatusAtom } from '~features/premium/premiumStatus'
-import { usePremiumVisible } from '~features/premium/premiumVisibility'
+import { usePremiumOffered } from '~features/premium/premiumVisibility'
 import { trackAnalyticsEvent } from '~helpers/analytics'
 import { useKidsLanguage } from '~state/resourcesLanguage'
 
@@ -38,7 +38,7 @@ export const useKidsListening = (story: KidsStory) => {
   const [language] = useKidsLanguage()
   const { settings } = useKidsReading()
   const premium = useAtomValue(premiumStatusAtom).kind === 'active'
-  const sold = usePremiumVisible()
+  const sold = usePremiumOffered()
   const free = premium || story.episode === 1
   const [status, setStatus] = useState<ListeningStatus>('idle')
   const [page, setPage] = useState<number>()
