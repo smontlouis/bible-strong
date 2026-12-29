@@ -61,6 +61,9 @@ both.
 ### What it may spend
 
 - A page already made is public. Making one needs App Check, as the resources do.
+- Making one also needs Premium, except for the first story of each series: the service reads the uid in
+  the account's ID token and asks RevenueCat (ADR-0110). The application never decides it alone, so nobody
+  without Premium can spend credits beyond those first stories.
 - A Durable Object counts the credits of the day and stops at `DAILY_CREDITS`; an address is limited to
   twelve pages a minute.
 - Removing `scripts` from `kids/audio.json` stops every new page at once.

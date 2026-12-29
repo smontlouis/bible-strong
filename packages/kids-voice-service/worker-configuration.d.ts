@@ -7,9 +7,11 @@ interface __BaseEnv_Env {
 	DAILY_CREDITS: "20000";
 	ELEVENLABS_ADDRESS: "wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input";
 	WEB_ORIGINS: "https://web.bible-strong.app,http://localhost:9090,tauri://localhost,https://tauri.localhost";
+	FIREBASE_PROJECT: "bible-strong-app";
 	FIREBASE_APP_CHECK_PROJECT_NUMBER: "204116128917";
 	FIREBASE_APP_CHECK_ALLOWED_APP_IDS: "1:204116128917:android:3ae4e716f079e5a002579c,1:204116128917:android:48985d9ab5229d3b02579c,1:204116128917:android:3fdbe48f9c6db8e702579c,1:204116128917:ios:116748d319a72c8c02579c,1:204116128917:ios:253ce7fa4e328e2702579c,1:204116128917:ios:db04ad99d1581a9e02579c,1:204116128917:web:6ec6a6562ad7957402579c";
 	ELEVENLABS_API_KEY: string;
+	REVENUECAT_API_KEY: string;
 	PAGES: DurableObjectNamespace<import("./src/worker").PageMaker>;
 	SPENDING: DurableObjectNamespace<import("./src/worker").Spending>;
 }
@@ -25,7 +27,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "DAILY_CREDITS" | "ELEVENLABS_ADDRESS" | "WEB_ORIGINS" | "FIREBASE_APP_CHECK_PROJECT_NUMBER" | "FIREBASE_APP_CHECK_ALLOWED_APP_IDS" | "ELEVENLABS_API_KEY">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "DAILY_CREDITS" | "ELEVENLABS_ADDRESS" | "WEB_ORIGINS" | "FIREBASE_PROJECT" | "FIREBASE_APP_CHECK_PROJECT_NUMBER" | "FIREBASE_APP_CHECK_ALLOWED_APP_IDS" | "ELEVENLABS_API_KEY" | "REVENUECAT_API_KEY">> {}
 }
 
 // Begin runtime types

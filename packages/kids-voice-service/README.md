@@ -4,12 +4,14 @@ A Cloudflare Worker (ADR-0138): it has a page of a story read by ElevenLabs the 
 listens to it, then keeps it on the media host.
 
 `GET /v1/<language>/<story>/<page>` (pages from 1) answers the address, length, marks and words of the
-page. `401`: this page must be made, ask again with an App Check token. `404`: no such page. `503`:
-the credits of the day are spent, or ElevenLabs failed.
+page. `401`: this page must be made, ask again with an App Check token and the account's ID token.
+`403`: only Premium may have it made (the first story of each series is for everyone). `404`: no such
+page. `503`: the credits of the day are spent. `502`: ElevenLabs or RevenueCat failed.
 
 | File | What it does |
 | --- | --- |
 | `worker.ts` | the request, the page kept or made, one request at a time for a page, the credits of the day |
+| `premium.ts` | whether the account that asks has Premium, by RevenueCat |
 | `script.ts` | what the workshop writes for a language (`build.py`, `live.json`) |
 | `elevenlabs.ts` | one page read by `eleven_v4_turbo`, over its WebSocket |
 | `sound.ts` | the silences lengthened, the times put back on the sound, one loudness for every page |
@@ -27,6 +29,11 @@ What ElevenLabs read is kept as it came in `kids/takes/`: after a change in `sou
 raise `RECIPE` (`address.ts`), and the pages are made again without paying for them twice.
 
 Locally the bucket is empty: put `kids/audio.json` and `kids/scripts/<language>/<hash>.json` in it with
-`wrangler r2 object put --local`. `.dev.vars` holds `ELEVENLABS_API_KEY`; every page made is paid for,
+`wrangler r2 object put --local`. Nothing
+vouches for an application there: set `FIREBASE_APP_CHECK_ALLOWED_APP_IDS` to `*` in `.dev.vars`, which
+also leaves Premium out. `.dev.vars` holds `ELEVENLABS_API_KEY`; every page made is paid for,
 0.22 credit a character. `ELEVENLABS_ADDRESS` may point to a stand-in that replays a recorded page. The
 application reads the service at `EXPO_PUBLIC_KIDS_VOICES_URL`.
+
+Two secrets in production (`wrangler secret put`): `ELEVENLABS_API_KEY`, and `REVENUECAT_API_KEY`, a V2 key
+with the `customer_information:customers:read` permission only.

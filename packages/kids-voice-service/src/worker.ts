@@ -4,10 +4,11 @@ import { DurableObject } from 'cloudflare:workers'
 import lame from '../node_modules/wasm-media-encoders/wasm/mp3.wasm'
 
 import { askedBy, digest, pageKey, soundKey, takeKey, type Asked } from './address'
-import { comesFromTheApp } from './appCheck'
+import { comesFromTheApp, isLocal } from './appCheck'
 import { CREDITS, MODEL, read } from './elevenlabs'
 import { encode } from './encode'
 import { describe, type PageVoice } from './page'
+import { hasPremium, isFree } from './premium'
 import { asked as askedText, type Script } from './script'
 import { pageOf, type Take } from './sound'
 
@@ -145,6 +146,11 @@ const answer = async (request: Request, env: Env, ctx: ExecutionContext): Promis
     env.FIREBASE_APP_CHECK_ALLOWED_APP_IDS
   )
   if (!app) return refuse(401)
+  const paid =
+    isFree(asked.story) ||
+    isLocal(env.FIREBASE_APP_CHECK_ALLOWED_APP_IDS) ||
+    (await hasPremium(request, env.FIREBASE_PROJECT, env.REVENUECAT_API_KEY))
+  if (!paid) return refuse(403)
   const address = request.headers.get('cf-connecting-ip') ?? ''
   if (!(await env.MAKING_RATE_LIMITER.limit({ key: address })).success) return refuse(429)
 
@@ -161,7 +167,7 @@ export default {
     const cors: Record<string, string> = { vary: 'origin' }
     if (env.WEB_ORIGINS.split(',').includes(origin)) {
       cors['access-control-allow-origin'] = origin
-      cors['access-control-allow-headers'] = 'x-firebase-appcheck'
+      cors['access-control-allow-headers'] = 'authorization, x-firebase-appcheck'
       cors['access-control-max-age'] = '86400'
     }
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
