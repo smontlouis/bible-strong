@@ -3,10 +3,18 @@ import { pageContentStyle } from '~common/ui/PageContent'
 import * as Sentry from '@sentry/react-native'
 import { useTheme } from '~themes/ThemeProvider'
 import { MenuView, type MenuAction } from '~common/ui/MenuView'
-import { useRouter } from 'expo-router'
+import { useNavigation } from 'expo-router'
 import { produce } from 'immer'
-import { PrimitiveAtom, useAtom, useSetAtom } from 'jotai'
-import React, { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { PrimitiveAtom, useAtom, useSetAtom, useStore } from 'jotai'
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, ScrollView, Share, StyleSheet } from 'react-native'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
@@ -47,7 +55,9 @@ import {
   makeWordAnnotationByIdSelector,
 } from '~redux/selectors/bible'
 import { isFullScreenBibleAtom, unifiedTagsModalAtom } from '~state/app'
-import { NotesTab, useIsCurrentTab } from '~state/tabs'
+import { hasReaderColumnsAtom, keepTabAtom, NotesTab, tabsAtom, useIsCurrentTab } from '~state/tabs'
+import { PassingPaneContext } from '~features/app-switcher/passingPane'
+import { createRouteTab, findSameTab } from '~features/app-switcher/routeTab'
 import { useRecordHistory } from '~features/history/useRecordHistory'
 const IPAD_FORM_SHEET_KEYBOARD_OFFSET = -54
 
@@ -76,7 +86,8 @@ const NoteDetailTabScreen = ({
   onBackPress,
   isFormSheet = false,
 }: NoteDetailTabScreenProps) => {
-  const router = useRouter()
+  const navigation = useNavigation()
+  const store = useStore()
   const pushRouteOnce = usePushRouteOnce()
   const insets = useSafeAreaInsets()
   const { t } = useTranslation()
@@ -280,13 +291,41 @@ const NoteDetailTabScreen = ({
         if (isAnnotationNote && annotationId) {
           dispatch(updateWordAnnotation(annotationId, { noteId: savedNoteId }))
         }
-        if (isCreating) {
-          router.setParams({ noteId: savedNoteId })
-        }
+        // Its own route: another one may stand over it (see below).
+        if (isCreating) navigation.setParams({ noteId: savedNoteId } as never)
+        setIsEditing(false)
+        return savedNoteId
       }
     }
     setIsEditing(false)
   }
+
+  // In the side panel beside the Tabs, a word or a link pressed takes the place of the note. Being
+  // written, it is saved, and stays on screen as a Tab.
+  const isPassing = useContext(PassingPaneContext)
+  const keepDraft = useEffectEvent(() => {
+    if (!isPassing || !store.get(hasReaderColumnsAtom)) return
+    const isUnsaved =
+      title !== (currentNote?.title ?? '') || description !== (currentNote?.description ?? '')
+    if (!isEditing || !isUnsaved) return
+    const savedNoteId = onSaveNote()
+    const tab =
+      savedNoteId && createRouteTab({ pathname: '/note', params: { noteId: savedNoteId } })
+    if (tab && !findSameTab(store.get(tabsAtom), tab)) store.set(keepTabAtom, tab, true)
+  })
+  useEffect(() => {
+    // Closed, by the reader or « Annuler », it has nothing over it: only a route pushed counts.
+    let isLeaving = false
+    const stopWatching = [
+      navigation.addListener('beforeRemove' as 'state', () => {
+        isLeaving = true
+      }),
+      navigation.addListener('blur', () => {
+        if (!isLeaving) keepDraft()
+      }),
+    ]
+    return () => stopWatching.forEach(stop => stop())
+  }, [navigation])
 
   const deleteNoteFunc = () => {
     if (!noteId) return

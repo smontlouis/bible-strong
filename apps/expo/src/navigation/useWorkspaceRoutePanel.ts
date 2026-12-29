@@ -15,6 +15,8 @@ export const WORKSPACE_ROUTE_PANEL_BREAKPOINT = 768
 export const workspaceSidebarDockedAtom = atom(true)
 export const workspacePanelClosingAtom = atom(false)
 export const workspaceSidebarHiddenAtom = atom(false)
+/** Columns of the Tabs side by side; 0 where Tabs cannot stand side by side. */
+export const workspaceReaderColumnsAtom = atom(0)
 const panelRoutes = new Set(['(timeline-search)', '(explore)', '(commentary)', 'strong'])
 
 type StackRoute = { name: string; state?: { index?: number; routes: { name: string }[] } }
@@ -31,6 +33,7 @@ export function useWorkspaceRoutePanel() {
   const closing = useAtomValue(workspacePanelClosingAtom)
   const sidebarHidden = useAtomValue(workspaceSidebarHiddenAtom)
   const wasDocked = useAtomValue(workspaceSidebarDockedAtom)
+  const readerColumns = useAtomValue(workspaceReaderColumnsAtom)
   const segments = useSegments()
   const state = useRootNavigationState()
   // The route of an Incoming link becomes a Tab: its panel never opens (ADR-0108).
@@ -44,6 +47,7 @@ export function useWorkspaceRoutePanel() {
     panelOpen: open,
     sidebarHidden,
     wasDocked,
+    readerColumns,
   })
   const workspaceState = state?.routes.find(route => route.name === '__root')?.state ?? state
   const routes = workspaceState?.routes.slice(0, (workspaceState.index ?? 0) + 1) ?? []

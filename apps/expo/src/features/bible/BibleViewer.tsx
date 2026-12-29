@@ -68,7 +68,14 @@ import { useBookIntroductionView } from '~features/bookIntroduction/useBookIntro
 import { useBookIntroductionsBetweenBooks } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { keepsBookOverviewsSmall } from '~features/bookIntroduction/bookIntroductionView'
 import { getAdjacentChapter, isBookIntroduction } from '~state/bibleTabRecipes'
-import { activeTabIdAtom, visibleTabIdsAtom } from '~state/tabs'
+import {
+  activeTabIdAtom,
+  hasReaderColumnsAtom,
+  pressedWordAtom,
+  pressWordAtom,
+  visibleTabIdsAtom,
+} from '~state/tabs'
+import { isNewTabPress } from '~features/app-switcher/newTabPress'
 import {
   readingControlsShownAtom,
   readingSettingsRequestAtom,
@@ -137,7 +144,12 @@ import generateUUID from '~helpers/generateUUID'
 import getVersesContent from '~helpers/getVersesContent'
 import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { localQueryOptions, staticResourceQueryOptions } from '~helpers/queryOptions'
-import type { StrongSelection } from '~helpers/strongSelection'
+import {
+  getStrongSelectionEntry,
+  hasSeveralStrongEntries,
+  type StrongSelection,
+} from '~helpers/strongSelection'
+import { createStrongDetailRoute } from '~features/lexique/strongDetailRoutes'
 import useLanguage, { useAppResourceLanguage } from '~helpers/useLanguage'
 import { useSheet } from '~helpers/useSheet'
 import { toast } from '~helpers/toast'
@@ -316,7 +328,10 @@ const BibleViewer = ({
   const defaultStrongBibleVersionId = useSelector(selectDefaultStrongBibleVersionId)
 
   const setUnifiedTagsModal = useUnifiedTagsModal()
-  const [selectedCode, setSelectedCodeState] = useState<SelectedCode | null>(null)
+  const [ownSelectedCode, setSelectedCodeState] = useState<SelectedCode | null>(null)
+  const hasReaderColumns = useAtomValue(hasReaderColumnsAtom)
+  const pressedWord = useAtomValue(pressedWordAtom)
+  const pressWord = useSetAtom(pressWordAtom)
   const bookmarkModalRef = useRef<SheetRef>(null)
   const textModeSheetsRef = useRef<BibleTextModeSheetsHandle>(null)
   const [selectedVerseForBookmark, setSelectedVerseForBookmark] = useState<{
@@ -1298,8 +1313,10 @@ const BibleViewer = ({
   // iPhone Duo): its selection sheet then waits for that route to close rather than coming up
   // over it.
   const pathname = usePathname()
-  // Reading mode's screen carries this same reader (teleported there): it covers nothing.
-  const sheetRouteAbove = !isFormSheet && pathname !== '/' && pathname !== '/reading'
+  // Reading mode's screen carries this same reader (teleported there): it covers nothing. Neither
+  // does the side panel beside the Tabs of the web workspace.
+  const sheetRouteAbove =
+    !isFormSheet && !hasReaderColumns && pathname !== '/' && pathname !== '/reading'
   useEffect(() => {
     if ((!hidePersonalBibleData && hasSelectedVerses(selectedVerses)) || isAnnotating) {
       if (!sheetRouteAbove) selectionSheet.open()
@@ -1712,7 +1729,24 @@ const BibleViewer = ({
     setTimeout(() => bookmarkModalRef.current?.present(), 0)
   }, [])
 
+  // Tabs side by side: the word opens beside the text, in the Strong tab that follows it or in the
+  // side panel. Several entries under one word: the reader picks one in the preview first.
+  const openWordBeside = (selection: StrongSelection) => {
+    const word = getStrongSelectionEntry(selection)
+    const route = word && createStrongDetailRoute('index', word)
+    if (route && isNewTabPress()) {
+      pushRouteOnce(route)
+      return true
+    }
+    if (pressWord({ selection, word })) return true
+    if (!route || hasSeveralStrongEntries(selection)) return false
+    pushRouteOnce(route)
+    return true
+  }
+
   const setSelectedCode = (selection: StrongSelection) => {
+    if (hasReaderColumns && isInTab && openWordBeside(selection)) return
+
     if (
       strongSelectionData?.occurrenceId &&
       strongSelectionData.occurrenceId === selection.occurrenceId
@@ -1726,6 +1760,15 @@ const BibleViewer = ({
     setStrongSelectionData(selection)
     strongSelectionModal.open()
   }
+
+  // Pressed in a text beside this one, the word is marked here too, in the same chapter.
+  const pressedWordHere =
+    isInTab &&
+    pressedWord?.tabIds.includes(bible.id) &&
+    pressedWord.selection.book === book.Numero &&
+    (pressedWord.selection.chapter ?? chapter) === chapter
+      ? pressedWord.selection
+      : null
 
   const closeStrongSelection = () => {
     setSelectedCodeState(null)
@@ -2018,7 +2061,7 @@ const BibleViewer = ({
     pericopeChapter: getVersesPericopeChapter(pericope, verses),
     parallelPericopeChapters,
     passageMedia,
-    selectedCode,
+    selectedCode: ownSelectedCode ?? pressedWordHere,
     planDayStep: planDayStepView,
     // Annotation mode props
     annotationMode: viewerPersonalData.annotationMode,

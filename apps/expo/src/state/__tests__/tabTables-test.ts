@@ -51,15 +51,34 @@ describe('placeTabBeside', () => {
     expect(order(placed)).toBe('cab')
   })
 
-  it('takes the place and the width of the farthest column once both are taken', () => {
-    const start = group('g', 'abc', 0, 'ab')
-    start.tables![0].cols[1].w = 3
-    const right = placeTabBeside([start], { tabId: 'c', besideTabId: 'a', side: 'right' })![0]
-    expect(columns(right)).toEqual(['a|c'])
-    expect(right.tables![0].cols.map(column => column.w)).toEqual([1, 3])
-    expect(order(right)).toBe('acb')
-    const left = placeTabBeside([start], { tabId: 'c', besideTabId: 'b', side: 'left' })![0]
-    expect(columns(left)).toEqual(['c|b'])
+  it('takes a column of its own, up to four, then goes below', () => {
+    const third = placeTabBeside([group('g', 'abc', 0, 'ab')], {
+      tabId: 'c',
+      besideTabId: 'a',
+      side: 'right',
+    })![0]
+    expect(columns(third)).toEqual(['a|c|b'])
+    const fifth = placeTabBeside([group('g', 'abcde', 0, 'abcd')], {
+      tabId: 'e',
+      besideTabId: 'b',
+      side: 'right',
+    })![0]
+    expect(columns(fifth)).toEqual(['a|b+e|c|d'])
+  })
+
+  it('stacks a tab above or below another one, in its column', () => {
+    const place = (side: 'above' | 'below') =>
+      columns(
+        placeTabBeside([group('g', 'abc', 0, 'ab')], { tabId: 'c', besideTabId: 'b', side })![0]
+      )
+    expect(place('above')).toEqual(['a|c+b'])
+    expect(place('below')).toEqual(['a|b+c'])
+    const alone = placeTabBeside([group('g', 'ab')], {
+      tabId: 'b',
+      besideTabId: 'a',
+      side: 'below',
+    })![0]
+    expect(columns(alone)).toEqual(['a+b'])
   })
 
   it('swaps two columns with their widths', () => {
@@ -156,31 +175,49 @@ describe('moving a tab in the sidebar', () => {
 
 describe('getTabColumns', () => {
   const pair = group('g', 'abc', 0, 'ab')
+  const whole = { top: 0, bottom: 1 }
+  const names = (value: TabGroup, id: string, room: Parameters<typeof getTabColumns>[2]) =>
+    getTabColumns(value, id, room)!.map(column => column.strip?.join('/') ?? column.tabId)
 
   it('shows both columns around the active tab', () => {
-    expect(getTabColumns(pair, 'b', 1000)).toEqual([
-      { tabId: 'a', start: 0, end: 0.5 },
-      { tabId: 'b', start: 0.5, end: 1 },
+    expect(getTabColumns(pair, 'b', { width: 1000 })).toEqual([
+      { tabId: 'a', start: 0, end: 0.5, ...whole },
+      { tabId: 'b', start: 0.5, end: 1, ...whole },
     ])
   })
 
-  it('shows a tab alone when it is in no table, or when the reader is narrow', () => {
-    expect(getTabColumns(pair, 'c', 1000)).toBeNull()
-    expect(getTabColumns(pair, 'a', 647)).toBeNull()
+  it('shows a tab alone when it is in no table', () => {
+    expect(getTabColumns(pair, 'c', { width: 1000 })).toBeNull()
+    expect(getTabColumns(pair, 'a', { width: 0 })).toBeNull()
   })
 
   it('keeps each column readable, whatever its share', () => {
     const [sized] = resizeTabTable([pair], 't', [9, 1])
-    expect(getTabColumns(sized, 'a', 1000)![0].end).toBeCloseTo(0.676)
-    expect(getTabColumns(resizeTabTable([pair], 't', [1, 9])[0], 'a', 1000)![0].end).toBeCloseTo(
-      0.324
-    )
+    expect(getTabColumns(sized, 'a', { width: 1000 })![0].end).toBeCloseTo(0.676)
+    const [other] = resizeTabTable([pair], 't', [1, 9])
+    expect(getTabColumns(other, 'a', { width: 1000 })![0].end).toBeCloseTo(0.324)
   })
 
-  it('shows what fits of a table with more columns, the active tab always', () => {
-    const wide = group('g', 'abc', 0, 'abc')
-    expect(getTabColumns(wide, 'a', 2000)!.map(column => column.tabId)).toEqual(['a', 'b'])
-    expect(getTabColumns(wide, 'c', 2000)!.map(column => column.tabId)).toEqual(['a', 'c'])
-    expect(findTabTable(wide, 'c')!.cols).toHaveLength(3)
+  it('makes the last columns take turns in one place for want of room', () => {
+    const wide = group('g', 'abcd', 0, 'abcd')
+    expect(names(wide, 'a', { width: 1400 })).toEqual(['a', 'b', 'c', 'd'])
+    expect(names(wide, 'a', { width: 1000 })).toEqual(['a', 'b', 'c/d'])
+    expect(names(wide, 'a', { width: 600 })).toEqual(['a/b/c/d'])
+    expect(getTabColumns(wide, 'd', { width: 700 })!.at(-1)!.tabId).toBe('d')
+    // The one shown is the last one worked in.
+    expect(
+      getTabColumns(wide, 'a', { width: 700, recentTabIds: ['a', 'c', 'b'] })!.at(-1)!.tabId
+    ).toBe('c')
+    expect(findTabTable(wide, 'c')!.cols).toHaveLength(4)
+  })
+
+  it('stacks the tabs of a column, or makes them take turns when it is too low', () => {
+    const stacked = group('g', 'abc', 0, 'ab')
+    stacked.tables![0].cols[1].tabs = ['b', 'c']
+    expect(getTabColumns(stacked, 'a', { width: 1000, height: 800 })!.slice(1)).toEqual([
+      { tabId: 'b', start: 0.5, end: 1, top: 0, bottom: 0.5 },
+      { tabId: 'c', start: 0.5, end: 1, top: 0.5, bottom: 1 },
+    ])
+    expect(names(stacked, 'a', { width: 1000, height: 400 })).toEqual(['a', 'b/c'])
   })
 })

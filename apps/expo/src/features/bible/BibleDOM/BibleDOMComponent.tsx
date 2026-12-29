@@ -70,7 +70,7 @@ import ChapterEntities from './ChapterEntities'
 import JourneyCelebration from './JourneyCelebration'
 import FocusVerseStudy from './FocusVerseStudy'
 import ReadingPositionKeeper from './ReadingPositionKeeper'
-import { findPageVerse, setPageHeaderHeight } from './biblePage'
+import { findPageVerse, observeTextWidth, setPageHeaderHeight } from './biblePage'
 import ChapterReadingTracker from './ChapterReadingTracker'
 import type { ReadingDebugFeed } from './readingDebug'
 import ChapterOpening from './ChapterOpening'
@@ -91,6 +91,7 @@ import {
   getDOMScrollTarget,
   getDOMScrollTop,
   getDOMViewportHeight,
+  getDOMViewportTop,
   scrollDOMTo,
 } from './domScroll'
 
@@ -633,6 +634,7 @@ const HeaderScrollWrapper = styled('div')<{ columnCount: number; $followsScroll?
 )
 
 // Colonne pour chaque version dans le header
+const MIN_PARALLEL_COLUMN_WIDTH = 230
 // Distance from one horizontal parallel column to the next
 const getParallelColumnPitch = (columnWidth: number) =>
   window.innerWidth * (columnWidth / 100) - PARALLEL_COLUMN_GAP
@@ -897,18 +899,35 @@ const LoadedBibleContent = ({
     void sendReaderIntent({ kind })
   })
   const [parallelViewportWidth, setParallelViewportWidth] = useState(0)
+  const [parallelPageWidth, setParallelPageWidth] = useState(0)
   useEffect(() => {
     if (!keepControlsVisible) return
-    const update = () => setParallelViewportWidth(window.innerWidth)
+    const tile = containerRef.current?.closest<HTMLElement>('[data-tab-surface]') ?? null
+    const update = () => {
+      setParallelViewportWidth(window.innerWidth)
+      setParallelPageWidth(tile?.offsetWidth ?? 0)
+    }
+    const stopObserving = observeTextWidth(tile, update)
     window.addEventListener('resize', update)
     update()
-    return () => window.removeEventListener('resize', update)
+    return () => {
+      stopObserving()
+      window.removeEventListener('resize', update)
+    }
   }, [keepControlsVisible])
   // Desktop percentages apply to the reading width; mobile percentages remain viewport-based.
   // Include the existing column spacing so 100% allows 580 px of text.
+  const desktopColumnWidth = (READING_TEXT_MAX_WIDTH * preferredColumnWidth) / 100 + 15
+  // Beside other Tabs the page is narrow: two columns share it, as long as they stay readable.
+  const halfPageWidth =
+    (parallelPageWidth - 2 * BIBLE_READING_HORIZONTAL_PADDING) / 2 + PARALLEL_COLUMN_GAP
   const parallelColumnWidth =
     keepControlsVisible && parallelViewportWidth > 0
-      ? (((READING_TEXT_MAX_WIDTH * preferredColumnWidth) / 100 + 15) / parallelViewportWidth) * 100
+      ? ((parallelPageWidth > 0
+          ? Math.min(desktopColumnWidth, Math.max(MIN_PARALLEL_COLUMN_WIDTH, halfPageWidth))
+          : desktopColumnWidth) /
+          parallelViewportWidth) *
+        100
       : preferredColumnWidth
 
   // Refs for horizontal scroll sync between header and content
@@ -1589,10 +1608,11 @@ const LoadedBibleContent = ({
 
     const rect = element.getBoundingClientRect()
     const scrollTarget = getDOMScrollTarget(containerRef.current)
+    const viewportTop = getDOMViewportTop(scrollTarget)
     const viewportBottom =
-      getDOMViewportHeight(scrollTarget) - RETURN_TO_SELECTED_VERSE_BOTTOM_OFFSET
+      viewportTop + getDOMViewportHeight(scrollTarget) - RETURN_TO_SELECTED_VERSE_BOTTOM_OFFSET
 
-    if (rect.bottom < headerHeight) return 'top'
+    if (rect.bottom < viewportTop + headerHeight) return 'top'
     if (rect.top > viewportBottom) return 'bottom'
     return null
   }
@@ -1608,6 +1628,7 @@ const LoadedBibleContent = ({
       top:
         getDOMScrollTop(scrollTarget) +
         rect.top -
+        getDOMViewportTop(scrollTarget) -
         getDOMViewportHeight(scrollTarget) / 2 +
         rect.height / 2,
       behavior,
@@ -1649,7 +1670,8 @@ const LoadedBibleContent = ({
         const scrollTarget = getDOMScrollTarget(containerRef.current)
         window.disableSwipeDownEvent = true
         // The verse lands under the header and the passage's pill, with a little air.
-        const elementPosition = element.getBoundingClientRect().top
+        const elementPosition =
+          element.getBoundingClientRect().top - getDOMViewportTop(scrollTarget)
         scrollDOMTo(scrollTarget, {
           top: getDOMScrollTop(scrollTarget) + elementPosition - headerHeight - 12,
         })

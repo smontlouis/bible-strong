@@ -12,6 +12,8 @@ interface TabScreenWrapperProps {
   accessibilityElementsHidden?: boolean
   importantForAccessibility?: 'auto' | 'yes' | 'no' | 'no-hide-descendants'
   dataSet?: Record<string, string>
+  /** The text the Tabs beside it follow. */
+  isLead?: boolean
 }
 
 const RefableAnimatedBox = AnimatedBox as ComponentType<
@@ -25,13 +27,15 @@ const TabScreenWrapper = ({
   accessibilityElementsHidden,
   importantForAccessibility,
   dataSet,
+  isLead,
 }: TabScreenWrapperProps) => {
   const isTile = useWorkspaceTiles()
   return (
     <RefableAnimatedBox
       className={twMerge(
         'bg-reverse overflow-hidden border-continuous',
-        isTile && 'rounded-[12px] border border-border'
+        isTile && 'rounded-[12px] border border-border',
+        isTile && isLead && 'border-primary'
       )}
       style={style}
       ref={ref}

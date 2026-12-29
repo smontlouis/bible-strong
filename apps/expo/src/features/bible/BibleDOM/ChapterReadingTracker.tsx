@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState, type RefObject } from 'react'
 import type { Verse } from '~common/types'
 import { findPageVerses } from './biblePage'
+import { getDOMScrollTarget, getDOMViewportHeight, getDOMViewportTop } from './domScroll'
 import { useReaderPageSignal } from './useReaderIntent'
 import type { ReadingDebugFeed, ReadingDebugSent } from './readingDebug'
 import ReadingDebugPanel from './ReadingDebugPanel'
@@ -124,6 +125,13 @@ const ChapterReadingTracker = ({
       } else onInteraction()
     }
 
+    // On the web a Tab may stand above another one: the zone is taken in its part of the window.
+    const scroller = getDOMScrollTarget(containerRef?.current ?? null)
+    const top = getDOMViewportTop(scroller)
+    const height = getDOMViewportHeight(scroller)
+    const zoneTop = Math.max(0, Math.round(top + readingLine))
+    const zoneBottom =
+      scroller === window ? '25%' : `${Math.round(window.innerHeight - top - height * 0.75)}px`
     const observer = new IntersectionObserver(
       entries => {
         entries.forEach(entry => {
@@ -133,7 +141,7 @@ const ChapterReadingTracker = ({
         // Verses move in or out of the zone only when the reader scrolls.
         onInteraction()
       },
-      { rootMargin: `-${Math.max(0, Math.round(readingLine))}px 0px -25% 0px` }
+      { rootMargin: `-${zoneTop}px 0px -${zoneBottom} 0px` }
     )
     // The verses are on the page once it has painted them.
     const frame = requestAnimationFrame(() => {

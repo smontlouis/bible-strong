@@ -138,12 +138,31 @@ export default function VerseMenu({
   const shouldShow = isRequested && isReaderShown
 
   useEffect(() => {
-    if (shouldShow && !isOpen) controller.current?.open?.()
+    if (shouldShow && !isOpen) {
+      // A verse pressed leaves the field being written in: the menu does not open over its focus.
+      const { activeElement } = document
+      if (activeElement instanceof HTMLElement && activeElement.isContentEditable) {
+        activeElement.blur()
+      }
+      controller.current?.open?.()
+    }
     if (!shouldShow && isOpen) {
       closingQuietly.current = true
       controller.current?.dismiss()
     }
   }, [shouldShow, isOpen])
+
+  // The menu keeps the focus: written in beside it, a note or a search field would never get it.
+  useEffect(() => {
+    if (!isOpen) return
+    const leaveToField = (event: PointerEvent) => {
+      if (!(event.target instanceof Element)) return
+      const field = event.target.closest('[contenteditable="true"], input, textarea')
+      if (field && !field.closest('[role="dialog"]')) controller.current?.dismiss()
+    }
+    window.addEventListener('pointerdown', leaveToField, true)
+    return () => window.removeEventListener('pointerdown', leaveToField, true)
+  }, [isOpen])
 
   // While the menu is requested, each frame checks that the reader is still on screen and moves the
   // menu with its verse, as the reader scrolls or a panel narrows it. The anchor lives outside the

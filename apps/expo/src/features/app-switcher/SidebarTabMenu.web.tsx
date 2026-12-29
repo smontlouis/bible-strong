@@ -1,8 +1,10 @@
 import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
 import { MenuView, type MenuAction } from '~common/ui/MenuView'
-import { findTabTable, MIN_TAB_COLUMN_ROOM } from '~state/tabTables'
+import { findTabTable, getTableTabIds, MIN_TAB_COLUMN_ROOM } from '~state/tabTables'
 import {
+  activeTabIdAtom,
+  activeTabTableAtom,
   placeTabBesideAtom,
   readerWidthAtom,
   separateTabAtom,
@@ -43,7 +45,8 @@ function TabMenu({ tabId, title, shown, onOpened, children }: SidebarTabMenuProp
       accessibilityLabel={t('tabs.actionsOf', { title })}
       onPressAction={({ nativeEvent }) => {
         if (nativeEvent.event === 'separate') return separate(tabId)
-        const besideTabId = store.get(visibleTabIdsAtom)[0]
+        const table = store.get(activeTabTableAtom)
+        const besideTabId = table ? getTableTabIds(table).at(-1)! : store.get(activeTabIdAtom)
         if (placeBeside({ tabId, besideTabId, side: 'right' })) onOpened?.()
       }}
     >

@@ -43,6 +43,15 @@ export const findCommentarySectionForVerse = <Section extends CommentarySectionR
     undefined
   )
 
+/** The section to open at a verse: the one on it, else the last one before it. */
+export const findNearestCommentarySection = <Section extends CommentarySectionRange>(
+  sections: readonly Section[],
+  verse: number
+): Section | undefined =>
+  findCommentarySectionForVerse(sections, verse) ??
+  sections.findLast(section => section.rangeStartVerse <= verse) ??
+  sections[0]
+
 export const groupCommentarySectionsForVerse = <Section extends CommentarySectionRange>({
   sections,
   verse,

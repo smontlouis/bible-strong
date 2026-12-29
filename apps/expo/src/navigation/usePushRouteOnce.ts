@@ -7,6 +7,7 @@ import { getCurrentRouteInfo } from './currentRouteInfo'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import { normalizePublicRoute } from './publicRouteNormalization'
 import { getAppResourceLanguage } from '~i18n'
+import { tabRoutes } from '~features/app-switcher/tabRoutes'
 import { useResourcesLanguageValue } from '~state/resourcesLanguage'
 
 type RouteParams = Record<
@@ -61,6 +62,8 @@ export const usePushRouteOnce = () => {
     ) {
       return
     }
+
+    if (tabRoutes.answer?.(normalizedRoute, route)) return
 
     gate(() =>
       navigateWithPageTransition(normalizedRoute.pathname, () =>

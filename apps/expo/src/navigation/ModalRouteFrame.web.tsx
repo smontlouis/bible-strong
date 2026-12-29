@@ -16,11 +16,13 @@ import { twMerge } from '~common/ui/classNames'
 import { floatingShadow } from '~common/ui/surfaces'
 import { useWorkspaceRoutePanel, workspacePanelClosingAtom } from './useWorkspaceRoutePanel'
 import { WithoutWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
+import { PassingPaneContext } from '~features/app-switcher/passingPane'
 import { useWorkspaceTiles } from '~features/app-switcher/workspaceTiles'
 import { incomingLinkPendingAtom } from '~features/app-switcher/IncomingLinkGate'
 
 const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
-  const { enabled, open, panelWidth, reservedWidth, closeTarget } = useWorkspaceRoutePanel()
+  const { enabled, open, panelWidth, reservedWidth, closeTarget, showsStudy } =
+    useWorkspaceRoutePanel()
   const isTile = useWorkspaceTiles()
   const isFocused = useIsFocused()
   const routeParams = useGlobalSearchParams()
@@ -78,7 +80,8 @@ const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
             testID="workspace-panel-close"
             className="w-[32px] h-[36px] rounded-l-[8px] items-center justify-center"
             style={{
-              top: 62,
+              // Clear of the header beside it, whether Tabs take turns there or not.
+              top: isTile ? 112 : 62,
               right: reservedWidth,
               zIndex: 100,
               backgroundColor: theme.colors.reverse,
@@ -106,7 +109,9 @@ const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
       >
         <Box className="flex-1 self-end" style={{ width: enabled ? panelWidth : '100%' }}>
           <Box className="flex-1 min-h-0">
-            <WithoutWorkspaceHeaderInset>{children}</WithoutWorkspaceHeaderInset>
+            <PassingPaneContext.Provider value={!!showsStudy}>
+              <WithoutWorkspaceHeaderInset>{children}</WithoutWorkspaceHeaderInset>
+            </PassingPaneContext.Provider>
           </Box>
         </Box>
       </Box>

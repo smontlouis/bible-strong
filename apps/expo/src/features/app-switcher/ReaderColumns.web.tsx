@@ -1,11 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
-import { MIN_TAB_COLUMN_ROOM, TAB_COLUMN_GAP } from '~state/tabTables'
+import { MIN_TAB_COLUMN_ROOM, TAB_COLUMN_GAP, type TabColumn } from '~state/tabTables'
+import TabFollowing from './TabFollowing.web'
+import TabRoutes from './TabRoutes.web'
+import TabStrip from './TabStrip.web'
 import {
   activeTabIdAtom,
   activeTabIndexAtom,
   activeTabTableAtom,
+  leadTabIdAtom,
+  readerHeightAtom,
   readerWidthAtom,
   resizeTabTableAtom,
   sideBySideTabsAtom,
@@ -13,6 +18,7 @@ import {
   tabColumnWidthsAtom,
   tabsAtom,
 } from '~state/tabs'
+import { workspaceReaderColumnsAtom } from '~navigation/useWorkspaceRoutePanel'
 import { radii } from '~common/ui/surfaces'
 import { useTheme } from '~themes/ThemeProvider'
 
@@ -31,10 +37,17 @@ export default function ReaderColumns() {
   return useAtomValue(sideBySideTabsAtom) ? <Columns /> : null
 }
 
+/** Where the columns stand, each of one or several Tabs. */
+const getPlaces = (columns: TabColumn[] | null) =>
+  (columns ?? []).filter((column, i, all) => all[i - 1]?.start !== column.start)
+
 function Columns() {
   const store = useStore()
   const frameRef = useRef<HTMLDivElement>(null)
   const setReaderWidth = useSetAtom(readerWidthAtom)
+  const setReaderHeight = useSetAtom(readerHeightAtom)
+  const leadTabId = useAtomValue(leadTabIdAtom)
+  const rememberLead = useSetAtom(leadTabIdAtom)
   const columns = useAtomValue(tabColumnsAtom)
 
   useLayoutEffect(() => {
@@ -43,6 +56,7 @@ function Columns() {
     const measure = () => {
       // Hidden behind another page, the reader keeps the width it had.
       if (frame.offsetWidth > 0) setReaderWidth(frame.offsetWidth)
+      if (frame.offsetHeight > 0) setReaderHeight(frame.offsetHeight)
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -50,8 +64,14 @@ function Columns() {
     return () => {
       observer.disconnect()
       setReaderWidth(0)
+      setReaderHeight(0)
     }
-  }, [setReaderWidth])
+  }, [setReaderWidth, setReaderHeight])
+
+  // Another kind of Tab may become active: the text last worked in still leads.
+  useEffect(() => {
+    rememberLead()
+  }, [leadTabId, rememberLead])
 
   // Before anything in the column answers the press: what it opens belongs to the active Tab.
   useEffect(() => {
@@ -68,11 +88,28 @@ function Columns() {
     return () => reader.removeEventListener('pointerdown', activate, true)
   }, [store])
 
+  const table = useAtomValue(activeTabTableAtom)
+  const columnCount = table?.cols.length ?? 1
+  const setColumnCount = useSetAtom(workspaceReaderColumnsAtom)
+  useEffect(() => {
+    setColumnCount(columnCount)
+    return () => setColumnCount(0)
+  }, [columnCount, setColumnCount])
+  const places = getPlaces(columns)
+  const isFolded = places.length < (table?.cols.length ?? 0)
   return (
     <div ref={frameRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-      {columns?.slice(1).map((column, i) => (
-        <ColumnEdge key={i} index={i} position={column.start} />
-      ))}
+      <TabRoutes />
+      {leadTabId && <TabFollowing />}
+      {columns?.map(
+        column =>
+          column.strip && (
+            <TabStrip key={column.strip.join()} column={column} tabIds={column.strip} />
+          )
+      )}
+      {/* Columns that take turns have no width of their own to change. */}
+      {!isFolded &&
+        places.slice(1).map((place, i) => <ColumnEdge key={i} index={i} position={place.start} />)}
     </div>
   )
 }
@@ -89,8 +126,8 @@ function ColumnEdge({ index, position }: { index: number; position: number }) {
 
   /** Widths of the columns with this edge at a share of the reader's width. */
   const widthsAt = (share: number) => {
-    const columns = store.get(tabColumnsAtom)
-    if (!columns) return undefined
+    const columns = getPlaces(store.get(tabColumnsAtom))
+    if (!columns[index + 1]) return undefined
     const minimum = MIN_TAB_COLUMN_ROOM / store.get(readerWidthAtom)
     const edge = Math.min(
       Math.max(share, columns[index].start + minimum),
@@ -139,8 +176,8 @@ function ColumnEdge({ index, position }: { index: number; position: number }) {
         setWidths(null)
       }}
       onDoubleClick={() => {
-        const columns = store.get(tabColumnsAtom)
-        if (columns) moveTo((columns[index].start + columns[index + 1].end) / 2)
+        const columns = getPlaces(store.get(tabColumnsAtom))
+        if (columns[index + 1]) moveTo((columns[index].start + columns[index + 1].end) / 2)
       }}
       onKeyDown={(event: KeyboardEvent) => {
         const step =
@@ -153,8 +190,8 @@ function ColumnEdge({ index, position }: { index: number; position: number }) {
         event.preventDefault()
         event.stopPropagation()
         // Read afresh: a held key goes faster than the columns are drawn again
-        const columns = store.get(tabColumnsAtom)
-        if (columns) moveTo(columns[index + 1].start + step)
+        const columns = getPlaces(store.get(tabColumnsAtom))
+        if (columns[index + 1]) moveTo(columns[index + 1].start + step)
       }}
       style={{
         position: 'absolute',

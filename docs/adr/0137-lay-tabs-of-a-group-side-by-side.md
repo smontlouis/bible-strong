@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. First step on the web, behind a hidden setting.
+Accepted. On the web, behind a hidden setting.
 
 ## Context
 
@@ -28,18 +28,46 @@ group remembers which of its Tabs stand side by side.
 - Several Bible pages then share one document on the web. Each marks its own root
   (`data-bible-page`), looks up its verses under it and carries its own `--header-height`.
 - The width of the window never changes a stored table. A column is at least 320 px wide, so that
-  two still hold beside the side panel on a 1440 px screen. A reader too narrow for two shows the
-  active Tab alone, and both again once it is wide enough.
+  two still hold beside the side panel on a 1440 px screen. For want of room the last columns take
+  turns in one place, with their names above it, and come back once the reader is wide enough.
 - In reading mode the active Tab fills the window as a book. The one beside it keeps its page and
   its width out of sight, and so its place.
 - Each Tab side by side is a tile of its own, with the canvas showing between them, rather than one
   frame cut in two. With the setting on, the side panel beside a Tab is a tile too. A page alone
   keeps the workspace's frame.
-- This version shows two columns with one Tab each. A table written by a later version keeps the
-  columns it does not show.
+- A table holds four columns at most. A column may stack Tabs, one above another; too low, they take
+  turns as well.
 - A group whose last table goes writes an empty list, not a missing field: Firestore merges what it
   is sent, and a missing field would leave the former tables.
 - « Table » is a word of the code. The interface says « Ouvrir à côté » and « Séparer ».
+
+### Following the text being read
+
+- One text of a table leads: the Bible text last pressed. It alone has a blue frame. Pressing a
+  commentary, a study or a Strong tab does not change it, and scrolling another text moves nothing.
+- Commentaries and comparisons follow its verse, a Strong tab the word pressed in it. Another Bible
+  follows only on the same chapter displayed otherwise (version, interlinear, Strong, parallel): it
+  stays level while scrolling, and changes chapter with it. The introduction of a book and a few
+  verses taken out of a chapter do not follow. The rest (dictionary, Nave, notes, studies, plans,
+  timeline, search) shows no chain.
+- `TabTable.off` lists the Tabs whose chain is cut: they stay where they are. A Tab laid there keeps
+  what it shows, so an exact copy, a commentary open elsewhere and a Tab set aside come with their
+  chain cut. A text that arrives on a chapter already open beside it leaves that one independent.
+- `state/tabFollowing.ts` holds these rules, without React. `TabFollowing.web.tsx` applies them:
+  linked Bibles align in the document at each frame, without going through the state. What needs a
+  verse waits for the end of the scroll.
+
+### The side panel is for what is passing by
+
+- A link opens in the side panel, which each press reuses. It is one more column, no wider than the
+  others. « Garder » lays what it shows beside the others as a Tab; already a Tab, « Voir l’onglet »
+  goes to it. A page that no Tab can show has neither.
+- A word opens there too, unless a Strong tab follows the text. A verse of a chapter on screen is
+  shown in that text. ⌘ or Ctrl with a press opens a Tab behind. `tabRoutes.answer` is where the
+  workspace takes a route before it is pushed.
+- A note being written is never lost to the next press: it is saved and stays as a Tab.
+
+A new Tab offers three arrangements ready to use: word by word, commentary, sermon.
 
 It stays off until the reader types « Côte à côte » (or its translation) in the command palette and
 turns it on, on that browser alone. A web development server starts with it on.
@@ -52,4 +80,7 @@ turns it on, on that browser alone. A web development server starts with it on.
 - Code that asks « is this Tab on screen? » must choose between active and visible.
 - The native applications share one Bible page between Tabs on Android: showing two at once there
   is separate work. Nothing changes on iOS and Android.
-- Next: the panel for what is only passing by, Tabs that follow the text being read, more columns.
+- Following writes the Tabs that follow, so it synchronizes like any other change of a Tab. Where the
+  reader is in a text (`readVersesAtom`) and the word pressed stay on the device.
+- An application that knows the first version of tables but not `off` keeps the field.
+- Next: « Garder » and following on phones, and two columns on iPad and iPhone Duo.

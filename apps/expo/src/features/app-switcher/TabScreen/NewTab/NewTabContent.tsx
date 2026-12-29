@@ -9,6 +9,7 @@ import Text from '~common/ui/Text'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import type { TabItem } from '~state/tabs'
 import { useTheme } from '~themes/ThemeProvider'
+import ArrangementRow from './ArrangementRow'
 import NewTabItem from './NewTabItem'
 import NewTabSearch from './NewTabSearch'
 
@@ -189,6 +190,7 @@ export default function NewTabContent({
         <NewTabSearch tabAtom={tabAtom} onPlanPress={onPlanPress} />
       )}
       <Box className={isWide ? 'mt-[38px]' : undefined}>
+        <ArrangementRow tabAtom={tabAtom} compact={compact} />
         <SectionHeading title={t('newTab.reading')} compact={compact} />
         <NewTabItem
           type="bible"

@@ -29,7 +29,13 @@ import { getBook } from '~helpers/bibleBookCatalog'
 import { getCommentaryBookLabel } from './commentaryBookLabel'
 import { resourceQueryKeys } from '~helpers/resourceQueryKeys'
 import { staticResourceQueryOptions } from '~helpers/queryOptions'
-import { getDefaultBibleTab, type CommentaryResourceTab, useBibleTabActions } from '~state/tabs'
+import {
+  activeGroupAtom,
+  getDefaultBibleTab,
+  type CommentaryResourceTab,
+  useBibleTabActions,
+} from '~state/tabs'
+import { getTabChain } from '~state/tabFollowing'
 import { openCommentaryBookSelector } from './commentaryBookSelector'
 import CommentarySectionCard from './CommentarySectionCard'
 import CommentaryResourceHeaderActions from './CommentaryResourceHeaderActions'
@@ -87,8 +93,26 @@ const CommentaryResourceTabScreen = ({
   const selectorTab = useAtomValue(selectorAtom)
   const selectorActions = useBibleTabActions(selectorAtom)
 
+  // Following a Bible text beside it, the Tab changes chapter from outside: the selector joins it.
+  const [isFollowingAtom] = React.useState(() =>
+    atom(get => getTabChain(get(activeGroupAtom), get(commentaryAtom).id) === 'on')
+  )
+  const isFollowing = useAtomValue(isFollowingAtom)
+  const location = parsed && `${parsed.book}-${parsed.chapter}`
+  const lastLocation = React.useRef(location)
+
   useEffect(() => {
     if (!parsed) return
+    const hasMoved = lastLocation.current !== location
+    lastLocation.current = location
+    const movedBook = hasMoved ? getBook(parsed.book) : undefined
+    if (movedBook) {
+      selectorActions.setSelectedBook(movedBook)
+      selectorActions.setSelectedChapter(parsed.chapter)
+      selectorActions.setTempSelectedBook(movedBook)
+      selectorActions.setTempSelectedChapter(parsed.chapter)
+      return
+    }
     const nextBook = selectorTab.data.selectedBook.Numero
     const nextChapter = selectorTab.data.selectedChapter
     if (nextBook === parsed.book && nextChapter === parsed.chapter) return
@@ -99,7 +123,14 @@ const CommentaryResourceTabScreen = ({
         draft.data.sectionId = undefined
       })
     )
-  }, [parsed, selectorTab.data.selectedBook.Numero, selectorTab.data.selectedChapter, setTab])
+  }, [
+    parsed,
+    location,
+    selectorActions,
+    selectorTab.data.selectedBook.Numero,
+    selectorTab.data.selectedChapter,
+    setTab,
+  ])
 
   const query = useQuery({
     queryKey: [
@@ -164,7 +195,8 @@ const CommentaryResourceTabScreen = ({
   })
 
   useEffect(() => {
-    if (!parsed || !coverageQuery.data) return
+    // Beside a text it follows, a chapter without commentary says so.
+    if (!parsed || !coverageQuery.data || isFollowing) return
     const location = getCoveredCommentaryLocation(coverageQuery.data, parsed)
     if (!location || (location.book === parsed.book && location.chapter === parsed.chapter)) return
     const selectedBook = getBook(location.book)
@@ -173,7 +205,7 @@ const CommentaryResourceTabScreen = ({
     selectorActions.setSelectedChapter(location.chapter)
     selectorActions.setTempSelectedBook(selectedBook)
     selectorActions.setTempSelectedChapter(location.chapter)
-  }, [coverageQuery.data, parsed, selectorActions])
+  }, [coverageQuery.data, isFollowing, parsed, selectorActions])
 
   if (!parsed) {
     return (
@@ -190,6 +222,23 @@ const CommentaryResourceTabScreen = ({
   }
 
   const { entry, projection, book, chapter } = parsed
+  if (
+    isFollowing &&
+    coverageQuery.data &&
+    !coverageQuery.data.chaptersByBook[book]?.includes(chapter)
+  ) {
+    return (
+      <FormSheetScreen className="bg-canvas" isFormSheet={false}>
+        <Box className="overflow-hidden border-continuous flex-[1] bg-canvas">
+          <Header title={entry.author} subTitle={`${getCommentaryBookLabel(book)} ${chapter}`} />
+          <Empty
+            iconElement={<CommentIcon size={36} />}
+            message={t('commentaries.resource.emptyChapter')}
+          />
+        </Box>
+      </FormSheetScreen>
+    )
+  }
   const section = tab.data.sectionId
     ? query.data?.sections.find(candidate => candidate.id === tab.data.sectionId)
     : undefined

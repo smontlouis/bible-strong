@@ -1,7 +1,7 @@
 import { Component, type RefObject } from 'react'
 import { findPageVerse, findPageVerses } from './biblePage'
 import type { BookGeometry } from './bookPages'
-import { getDOMScrollTarget, getDOMScrollTop, scrollDOMTo } from './domScroll'
+import { getDOMScrollTarget, getDOMScrollTop, getDOMViewportTop, scrollDOMTo } from './domScroll'
 import { findReadingAnchor } from './readingAnchor'
 
 type BookPositionKeeperProps = {
@@ -46,7 +46,8 @@ export default class BookPositionKeeper extends Component<BookPositionKeeperProp
     }
     if (previous.bookMode === bookMode) return null
     if (bookMode) {
-      const anchor = findReadingAnchor(findPageVerses(containerRef.current), readingLine)
+      const top = getDOMViewportTop(getDOMScrollTarget(containerRef.current))
+      const anchor = findReadingAnchor(findPageVerses(containerRef.current), top + readingLine)
       this.kept = anchor ? `verset-${anchor.verse}` : null
     } else this.kept = findSpreadVerse(containerRef.current, previous.geometry)?.id ?? null
     return null
@@ -86,7 +87,11 @@ export default class BookPositionKeeper extends Component<BookPositionKeeperProp
     }
     const target = getDOMScrollTarget(container)
     scrollDOMTo(target, {
-      top: getDOMScrollTop(target) + element.getBoundingClientRect().top - readingLine,
+      top:
+        getDOMScrollTop(target) +
+        element.getBoundingClientRect().top -
+        getDOMViewportTop(target) -
+        readingLine,
     })
   }
 

@@ -45,6 +45,7 @@ import {
   BIBLE_FORM_SHEET_HEADER_HEIGHT,
   HEADER_HEIGHT,
 } from '~features/app-switcher/utils/constants'
+import HeaderTabActions from '~features/app-switcher/HeaderTabActions'
 import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
 import BookmarkModal from '~features/bookmarks/BookmarkModal'
 import generateUUID from '~helpers/generateUUID'
@@ -668,6 +669,7 @@ const Header = ({
                 </HStack>
               )}
             </HStack>
+            <HeaderTabActions />
             {paramsButton}
             <BibleOptionsMenu
               bookNumber={bookNumber}
@@ -774,6 +776,7 @@ const Header = ({
                   </AnimatedTouchableBox>
                 )}
 
+                <HeaderTabActions />
                 {paramsButton}
 
                 {/* Three-dots menu */}

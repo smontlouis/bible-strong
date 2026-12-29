@@ -1,3 +1,5 @@
+import { getDOMScrollTarget, getDOMViewportTop } from './domScroll'
+
 /**
  * The element around one reader's page. On the web several readers share the document, each with
  * its own `verset-1`: what a reader looks for in its page is looked for under this element.
@@ -16,6 +18,15 @@ export const findPageVerse = (element: Element | null | undefined, verseId: stri
 export const findPageVerses = (element: Element | null | undefined) => [
   ...getBiblePage(element).querySelectorAll<HTMLElement>('[id^="verset-"]'),
 ]
+
+/** What scrolls the text of a page. */
+export const getPageScroller = (page: HTMLElement) =>
+  getDOMScrollTarget(findPageVerses(page)[0] ?? page)
+
+/** The top of what the reader sees of a page, under its header, from the top of the window. */
+export const getPageReadingLine = (page: HTMLElement) =>
+  getDOMViewportTop(getPageScroller(page)) +
+  (Number.parseFloat(getComputedStyle(page).getPropertyValue('--header-height')) || 0)
 
 /** Height of this reader's header, under which its sticky parts stand (`--header-height`). */
 export const setPageHeaderHeight = (element: Element | null | undefined, height: number) => {

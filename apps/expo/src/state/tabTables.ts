@@ -2,24 +2,25 @@ import generateUUID from '~helpers/generateUUID'
 import type { TabGroup } from './tabs'
 
 /**
- * Tabs of one group laid side by side, each column holding one Tab (ADR-0137). It only refers to
+ * Tabs of one group laid side by side, in columns of one or several Tabs (ADR-0137). It only refers to
  * the Tabs of the group, which stay ordinary Tabs in `TabGroup.tabs`: an application that does not
  * know tables shows them one at a time.
  */
 export interface TabTable {
   id: string
   cols: TabTableColumn[]
+  /** Tabs that stay where they are, instead of following the text being read (tabFollowing.ts). */
+  off?: string[]
 }
 
 export interface TabTableColumn {
   /** Share of the width, relative to the other columns. */
   w: number
-  /** Tab ids. One per column for now; a later version may stack several. */
+  /** Tab ids, from top to bottom. */
   tabs: string[]
 }
 
-/** How many columns this version shows. A table written by a later one may hold more. */
-export const MAX_TAB_COLUMNS = 2
+export const MAX_TAB_COLUMNS = 4
 /** Under this width a column of text becomes hard to read. */
 export const MIN_TAB_COLUMN_WIDTH = 320
 /** Between two columns: the room the workspace leaves around its page. */
@@ -27,10 +28,23 @@ export const TAB_COLUMN_GAP = 8
 /** What a column takes from the reader at least, its half of the gap included. */
 export const MIN_TAB_COLUMN_ROOM = MIN_TAB_COLUMN_WIDTH + TAB_COLUMN_GAP / 2
 
-export type TabSide = 'left' | 'right'
+/** Under this height a Tab above another one shows too little: they take turns instead. */
+export const MIN_TAB_ROW_HEIGHT = 240
+/** The names of the Tabs that take turns in one place, above the one shown. */
+export const TAB_STRIP_HEIGHT = 40
 
-/** A Tab on screen, from `start` to `end` as shares of the reader's width. */
-export type TabColumn = { tabId: string; start: number; end: number }
+export type TabSide = 'left' | 'right' | 'above' | 'below'
+
+/** A Tab on screen, its edges as shares of the reader's width and height. */
+export type TabColumn = {
+  tabId: string
+  start: number
+  end: number
+  top: number
+  bottom: number
+  /** The Tabs that take turns in this place, for want of room: this one is shown. */
+  strip?: string[]
+}
 
 export const getTableTabIds = (table: TabTable) => table.cols.flatMap(column => column.tabs)
 
@@ -46,40 +60,37 @@ const withActiveTab = (group: TabGroup, activeTabId: string | undefined): TabGro
   }
 }
 
+/** The tables that still lay several Tabs side by side, without what they no longer hold. */
+const cleanTables = (tables: TabTable[], isKept: (tabId: string) => boolean): TabTable[] =>
+  tables
+    .map(({ off, ...table }) => {
+      const stillOff = off?.filter(isKept)
+      return {
+        ...table,
+        cols: table.cols
+          .map(column => ({ ...column, tabs: column.tabs.filter(isKept) }))
+          .filter(column => column.tabs.length > 0),
+        ...(stillOff?.length && { off: stillOff }),
+      }
+    })
+    .filter(table => getTableTabIds(table).length > 1)
+
 /** Without the Tabs that left the group, nor the tables that no longer lay two Tabs side by side. */
 export const pruneTabTables = (group: TabGroup): TabGroup => {
   if (!group.tables?.length) return group
   const tabIds = new Set(group.tabs.map(tab => tab.id))
   const isWhole = group.tables.every(
-    table => table.cols.length > 1 && getTableTabIds(table).every(id => tabIds.has(id))
+    table => getTableTabIds(table).length > 1 && getTableTabIds(table).every(id => tabIds.has(id))
   )
   if (isWhole) return group
-  const tables = group.tables
-    .map(table => ({
-      ...table,
-      cols: table.cols
-        .map(column => ({ ...column, tabs: column.tabs.filter(id => tabIds.has(id)) }))
-        .filter(column => column.tabs.length > 0),
-    }))
-    .filter(table => table.cols.length > 1)
   // An empty list, never a missing one: Firestore merges, and would keep the former tables.
-  return { ...group, tables }
+  return { ...group, tables: cleanTables(group.tables, id => tabIds.has(id)) }
 }
 
-const withoutTableTab = (group: TabGroup, tabId: string): TabGroup => {
-  if (!findTabTable(group, tabId)) return group
-  return {
-    ...group,
-    tables: group
-      .tables!.map(table => ({
-        ...table,
-        cols: table.cols
-          .map(column => ({ ...column, tabs: column.tabs.filter(id => id !== tabId) }))
-          .filter(column => column.tabs.length > 0),
-      }))
-      .filter(table => table.cols.length > 1),
-  }
-}
+const withoutTableTab = (group: TabGroup, tabId: string): TabGroup =>
+  findTabTable(group, tabId)
+    ? { ...group, tables: cleanTables(group.tables!, id => id !== tabId) }
+    : group
 
 /** Brings the Tabs of each table together in the group's order: they are neighbours on a phone. */
 const gatherTableTabs = (group: TabGroup): TabGroup => {
@@ -112,7 +123,12 @@ export const followSidebarMove = (group: TabGroup, movedTabId: string): TabGroup
   const at = positions.get(movedTabId)!
   const isBeside = members.some(id => id !== movedTabId && Math.abs(positions.get(id)! - at) === 1)
   if (!isBeside) return withoutTableTab(pruned, movedTabId)
-  const cols = [...table.cols].sort((a, b) => positions.get(a.tabs[0])! - positions.get(b.tabs[0])!)
+  const cols = table.cols
+    .map(column => ({
+      ...column,
+      tabs: [...column.tabs].sort((a, b) => positions.get(a)! - positions.get(b)!),
+    }))
+    .sort((a, b) => positions.get(a.tabs[0])! - positions.get(b.tabs[0])!)
   return gatherTableTabs({
     ...pruned,
     tables: pruned.tables!.map(candidate =>
@@ -122,9 +138,9 @@ export const followSidebarMove = (group: TabGroup, movedTabId: string): TabGroup
 }
 
 /**
- * Lays a Tab beside another one, and selects it. A Tab of another group joins the group of the one
- * it goes beside. Once every column is taken, it takes the place of the farthest one, whose Tab
- * stays in the group. Null when there is nothing to lay.
+ * Lays a Tab beside another one, or above or below it, and selects it. A Tab of another group joins
+ * the group of the one it goes beside. Once every column is taken, it goes below that one. Null when
+ * there is nothing to lay.
  */
 export const placeTabBeside = (
   groups: TabGroup[],
@@ -140,7 +156,7 @@ export const placeTabBeside = (
     const known = group.id === from.id ? group : { ...group, tabs: [...group.tabs, tab] }
     // Moving to the other side of the same table keeps the widths of its columns.
     const former = findTabTable(known, besideTabId)
-    const width = former?.cols.find(column => column.tabs.includes(tabId))?.w
+    const width = former?.cols.find(({ tabs }) => tabs.length === 1 && tabs[0] === tabId)?.w
     const alone = withoutTableTab(known, tabId)
     const cols = former
       ? former.cols
@@ -148,17 +164,19 @@ export const placeTabBeside = (
           .filter(column => column.tabs.length > 0)
       : [{ w: 1, tabs: [besideTabId] }]
     const besideIndex = cols.findIndex(column => column.tabs.includes(besideTabId))
-    const column = { w: width ?? cols[besideIndex].w, tabs: [tabId] }
-    cols.splice(besideIndex + (side === 'right' ? 1 : 0), 0, column)
-    while (cols.length > MAX_TAB_COLUMNS) {
-      const last = cols.length - 1
-      const beside = cols.findIndex(candidate => candidate.tabs.includes(besideTabId))
-      const dropped = beside > last - beside ? 0 : last
-      const target = cols[dropped] === column ? last - dropped : dropped
-      const [removed] = cols.splice(target, 1)
-      column.w = removed.w
+    const isBeside = side === 'left' || side === 'right'
+    if (isBeside && cols.length < MAX_TAB_COLUMNS) {
+      const column = { w: width ?? cols[besideIndex].w, tabs: [tabId] }
+      cols.splice(besideIndex + (side === 'right' ? 1 : 0), 0, column)
+    } else {
+      const { tabs } = cols[besideIndex]
+      tabs.splice(tabs.indexOf(besideTabId) + (side === 'above' ? 0 : 1), 0, tabId)
     }
-    const table: TabTable = { id: former?.id ?? `table-${generateUUID()}`, cols }
+    const table: TabTable = {
+      ...former,
+      id: former?.id ?? `table-${generateUUID()}`,
+      cols,
+    }
     const others = (alone.tables ?? []).filter(candidate => candidate.id !== table.id)
     return {
       ...withActiveTab(gatherTableTabs({ ...alone, tables: [...others, table] }), tabId),
@@ -204,50 +222,82 @@ export const resizeTabTable = (
       : group
   )
 
+/** Replaces one table of a group. */
+export const updateTabTable = (
+  group: TabGroup,
+  tableId: string,
+  update: (table: TabTable) => TabTable
+): TabGroup => ({
+  ...group,
+  tables: group.tables?.map(table => (table.id === tableId ? update(table) : table)),
+})
+
+/** One table for several Tabs of a group, a column each: a ready-made arrangement. */
+export const layTabsSideBySide = (group: TabGroup, tabIds: string[]): TabGroup =>
+  gatherTableTabs({
+    ...group,
+    tables: [
+      ...cleanTables(group.tables ?? [], id => !tabIds.includes(id)),
+      { id: `table-${generateUUID()}`, cols: tabIds.map(id => ({ w: 1, tabs: [id] })) },
+    ],
+  })
+
+type TabColumnsRoom = {
+  width: number
+  /** 0 when it is not known yet. */
+  height?: number
+  /** Widths being dragged, in the place of those of the table. */
+  widths?: number[]
+  /** Tabs from the last one worked in: the first of those that take turns is shown. */
+  recentTabIds?: string[]
+}
+
 /**
- * The columns on screen around the active Tab, or null when it stands alone: not in a table, or a
- * reader too narrow for two columns. The table itself never changes with the width.
+ * The Tabs on screen around the active one, or null when it stands alone, in no table. For want of
+ * room, the last columns take turns in one place, and so do the Tabs of a column too low. The table
+ * itself never changes with the window.
  */
 export const getTabColumns = (
   group: TabGroup,
   activeTabId: string,
-  readerWidth: number,
-  widths?: number[]
+  { width: readerWidth, height = 0, widths, recentTabIds = [] }: TabColumnsRoom
 ): TabColumn[] | null => {
-  const room = Math.min(MAX_TAB_COLUMNS, Math.floor(readerWidth / MIN_TAB_COLUMN_ROOM))
   const table = findTabTable(pruneTabTables(group), activeTabId)
-  if (!table || room < 2) return null
+  if (!table || readerWidth <= 0) return null
+  const room = Math.max(1, Math.min(MAX_TAB_COLUMNS, Math.floor(readerWidth / MIN_TAB_COLUMN_ROOM)))
   const sized = table.cols.map((column, i) => ({ ...column, w: widths?.[i] ?? column.w }))
-  const activeIndex = sized.findIndex(column => column.tabs.includes(activeTabId))
-  const shown = sized.filter((_, i) =>
-    activeIndex < room ? i < room : i < room - 1 || i === activeIndex
-  )
-  const total = shown.reduce((sum, column) => sum + (column.w > 0 ? column.w : 1), 0)
+  const isFolded = sized.length > room
+  const places = isFolded
+    ? [
+        ...sized.slice(0, room - 1),
+        { w: sized[room - 1].w, tabs: sized.slice(room - 1).flatMap(column => column.tabs) },
+      ]
+    : sized
+  const total = places.reduce((sum, column) => sum + (column.w > 0 ? column.w : 1), 0)
   // A narrower reader than the one the widths were chosen in still gives each column its minimum.
   const minimum = MIN_TAB_COLUMN_ROOM / readerWidth
   let start = 0
-  return shown.map((column, i) => {
+  return places.flatMap((column, i) => {
+    const isLast = i === places.length - 1
     const share = (column.w > 0 ? column.w : 1) / total
-    const left = (shown.length - 1 - i) * minimum
-    const width =
-      i === shown.length - 1 ? 1 - start : Math.min(Math.max(share, minimum), 1 - start - left)
-    const end = i === shown.length - 1 ? 1 : start + width
-    const shownColumn = {
-      tabId: column.tabs.includes(activeTabId) ? activeTabId : column.tabs[0],
-      start,
-      end,
-    }
+    const left = (places.length - 1 - i) * minimum
+    const end = isLast ? 1 : start + Math.min(Math.max(share, minimum), 1 - start - left)
+    const edges = { start, end }
     start = end
-    return shownColumn
+    const { tabs } = column
+    const isLow = height > 0 && height / tabs.length < MIN_TAB_ROW_HEIGHT
+    if (tabs.length > 1 && ((isFolded && isLast) || isLow)) {
+      const tabId = [activeTabId, ...recentTabIds].find(id => tabs.includes(id)) ?? tabs[0]
+      return [{ tabId, ...edges, top: 0, bottom: 1, strip: tabs }]
+    }
+    return tabs.map((tabId, row) => ({
+      tabId,
+      ...edges,
+      top: row / tabs.length,
+      bottom: (row + 1) / tabs.length,
+    }))
   })
 }
 
 export const isSameTabColumns = (a: TabColumn[] | null, b: TabColumn[] | null) =>
-  a === b ||
-  (!!a &&
-    !!b &&
-    a.length === b.length &&
-    a.every(
-      (column, i) =>
-        column.tabId === b[i].tabId && column.start === b[i].start && column.end === b[i].end
-    ))
+  a === b || (!!a && !!b && JSON.stringify(a) === JSON.stringify(b))

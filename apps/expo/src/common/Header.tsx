@@ -12,6 +12,7 @@ import {
   useHeaderRowPadding,
   useWorkspaceHeaderInset,
 } from '~features/app-switcher/workspaceHeaderInset'
+import HeaderTabActions from '~features/app-switcher/HeaderTabActions'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
 interface Props {
   maxWidth?: number
@@ -99,6 +100,7 @@ const Header = ({
               </Text>
             )}
           </VStack>
+          <HeaderTabActions />
           {rightComponent && (
             <Box className="border-continuous overflow-visible justify-center items-end">
               {rightComponent}

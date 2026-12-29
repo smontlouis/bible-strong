@@ -33,6 +33,8 @@ import {
   NewTab,
   NotesTab,
   PlanTab,
+  leadTabIdAtom,
+  readerHeightAtom,
   readerWidthAtom,
   SearchTab,
   StrongTab,
@@ -47,7 +49,7 @@ import NewTabScreen from './NewTab/NewTabScreen'
 import { useResponsiveWorkspace } from '../utils/useResponsiveWorkspace'
 import { useWorkspaceHeaderInset, WorkspaceHeaderInsetProvider } from '../workspaceHeaderInset'
 import { TabColumnWidthProvider } from '../tabColumnWidth'
-import { TAB_COLUMN_GAP } from '~state/tabTables'
+import { TAB_COLUMN_GAP, TAB_STRIP_HEIGHT } from '~state/tabTables'
 import useScrollToActiveTab from '../utils/useScrollToActiveTab'
 import TabScreenWrapper from './TabScreenWrapper'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
@@ -95,11 +97,19 @@ export type TabScreenProps = {
   ref?: Ref<View>
 }
 
+/** In pixels: `start` and `end` from the reader's left edge, the others from their own. */
+type Frame = { start: number; end: number; top: number; bottom: number }
+
+const isSameFrame = (a: Frame, b: Frame | undefined) =>
+  a.start === b?.start && a.end === b.end && a.top === b.top && a.bottom === b.bottom
+
 const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
   const tab = useAtomValue(tabAtom)
   const visibleTabIds = useAtomValue(visibleTabIdsAtom)
   const columns = useAtomValue(tabColumnsAtom)
   const readerWidth = useAtomValue(readerWidthAtom)
+  const readerHeight = useAtomValue(readerHeightAtom)
+  const leadTabId = useAtomValue(leadTabIdAtom)
   const appSwitcherMode = useAtomValue(appSwitcherModeAtom)
   const { height: HEIGHT } = useSafeAreaFrame()
   const { activeTabScreen } = useAppSwitcherContext()
@@ -114,17 +124,24 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
   const column = columns?.find(candidate => candidate.tabId === tabId)
   // Out of sight for a while (reading mode beside it), it keeps the width it had: its text laid out
   // again would lose the reader's place.
-  const [lastFrame, setLastFrame] = useState<{ start: number; end: number }>()
+  const [lastFrame, setLastFrame] = useState<Frame>()
   // Two columns share the gap between them.
   const gapBefore = column && column.start > 0 ? TAB_COLUMN_GAP / 2 : 0
   const gapAfter = column && column.end < 1 ? TAB_COLUMN_GAP / 2 : 0
-  const frame = column && {
+  // The names of the Tabs that take turns in this place stand above it.
+  const roomAbove = column?.strip
+    ? TAB_STRIP_HEIGHT
+    : column && column.top > 0
+      ? TAB_COLUMN_GAP / 2
+      : 0
+  const roomBelow = column && column.bottom < 1 ? TAB_COLUMN_GAP / 2 : 0
+  const frame: Frame | undefined = column && {
     start: Math.round(column.start * readerWidth) + gapBefore,
     end: Math.round(column.end * readerWidth) - gapAfter,
+    top: Math.round(column.top * readerHeight) + roomAbove,
+    bottom: Math.round((1 - column.bottom) * readerHeight) + roomBelow,
   }
-  if (frame && (frame.start !== lastFrame?.start || frame.end !== lastFrame?.end)) {
-    setLastFrame(frame)
-  }
+  if (frame && !isSameFrame(frame, lastFrame)) setLastFrame(frame)
   const hiddenFrame = isVisible ? undefined : lastFrame
   const left = hiddenFrame
     ? (`${hiddenFrame.start}px` as unknown as `${number}%`)
@@ -137,9 +154,12 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
       ? (`calc(${(1 - column!.end) * 100}% + ${gapAfter}px)` as unknown as `${number}%`)
       : 0
   const columnFrame = frame ?? hiddenFrame
+  const top = columnFrame?.top ?? 0
+  const bottom = columnFrame?.bottom ?? 0
   // The sidebar's button stands over the first column only.
   const headerInset = useWorkspaceHeaderInset()
-  const columnHeaderInset = columnFrame && columnFrame.start > 0 ? 0 : headerInset
+  const columnHeaderInset =
+    columnFrame && (columnFrame.start > 0 || columnFrame.top > 0) ? 0 : headerInset
 
   const tabComponent = renderTabComponent(tab, tabAtom)
 
@@ -156,10 +176,10 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
   const imageStyles = useAnimatedStyle(() => {
     return {
       position: 'absolute',
-      top: 0,
+      top,
       left,
       right,
-      bottom: 0,
+      bottom,
       opacity: isWide ? (isVisible ? 1 : 0) : activeTabScreen.opacity.get(),
       pointerEvents: isWide && !isVisible ? 'none' : 'auto',
       transform: [
@@ -177,6 +197,7 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
         ref={ref}
         // Printing takes the active Tab, not the one shown beside it (markForPrint.ts)
         dataSet={{ tabSurface: tabId, ...(isVisible && !isActive && { tabBeside: 'true' }) }}
+        isLead={leadTabId === tabId}
         accessibilityElementsHidden={!isAccessibilityVisible}
         importantForAccessibility={isAccessibilityVisible ? 'auto' : 'no-hide-descendants'}
       >

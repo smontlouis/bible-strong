@@ -27,7 +27,7 @@ import Color from 'color'
 import { webFontFamily } from '~helpers/webFontFamily'
 import { floatingShadow, radii } from '~common/ui/surfaces'
 import TabIcon, { tabIconColorConfig } from './utils/getIconByTabType'
-import ReaderDropZones, { dropTabOnReader, getReaderZoneSide } from './ReaderDropZones.web'
+import ReaderDropZones, { dropTabOnReader, getReaderZone } from './ReaderDropZones.web'
 import type {
   SidebarDragGroupProps,
   SidebarDragProviderProps,
@@ -211,7 +211,7 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
         if (sourceRef.current?.kind !== 'tab' || !draftRef.current) return
         const target = event.operation.target
         // Over the reader, the tab goes beside the one on screen: the list takes its order back.
-        if (getReaderZoneSide(target?.id)) {
+        if (getReaderZone(target?.id)) {
           draftRef.current = tabIdsByGroup(store.get(tabGroupsAtom))
           setDraft(draftRef.current)
           return
@@ -227,8 +227,8 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
       onDragEnd={event => {
         const drag = sourceRef.current
         const { source, target } = event.operation
-        const readerSide = event.canceled ? undefined : getReaderZoneSide(target?.id)
-        if (readerSide && drag?.kind === 'tab') dropTabOnReader(store, drag.tabId, readerSide)
+        const readerZone = event.canceled ? undefined : getReaderZone(target?.id)
+        if (readerZone && drag?.kind === 'tab') dropTabOnReader(store, drag.tabId, readerZone)
         else if (!event.canceled && drag && source && target) {
           const currentGroups = store.get(tabGroupsAtom)
           let destination: SidebarDrop | undefined
