@@ -34,9 +34,11 @@ export default function ContextualPanel(props: ContextualPanelProps) {
   // The button that opened a screen is hidden with the one it leaves: the focus goes back to the
   // panel, or Escape would no longer reach it.
   useEffect(() => {
+    const frames = framesRef.current
+    if (!panel.isOpen || !frames) return
     const focused = document.activeElement
-    if (!framesRef.current || (focused !== document.body && !focused?.closest('[hidden]'))) return
-    framesRef.current.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true })
+    if (focused !== document.body && !focused?.closest('[hidden]')) return
+    frames.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true })
   }, [panel.screenKey])
   return (
     <Popover
