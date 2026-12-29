@@ -97,8 +97,11 @@ import {
   InterlinearBibleRepository,
   InterlinearBibleRepositoryFailure,
   readInterlinearBibleChapter,
+  readInterlinearBibleCounts,
   readInterlinearBibleCoverage,
+  readInterlinearBibleOccurrences,
   UnsupportedInterlinearBible,
+  type InterlinearBibleIdentity,
   type InterlinearBibleRepositoryService,
 } from '../domain/interlinearBible'
 import {
@@ -969,6 +972,34 @@ const InterlinearBibleApiLive = HttpApiBuilder.group(ResourceApi, 'interlinearBi
         ['interlinear-bible', path.version, path.language, path.book, path.chapter]
       )
     })
+    .handle('getInterlinearBibleCounts', ({ path, request }) => {
+      const requestId = requestIdFrom(request.headers['x-request-id'])
+      return serveRevisionedResponse(
+        readInterlinearBibleCounts({
+          versionId: path.version,
+          language: path.language,
+          reference: path.reference,
+        }).pipe(Effect.mapError(cause => toHttpProblem(cause, requestId))),
+        requestId,
+        request.headers['if-none-match'],
+        ['interlinear-bible', path.version, path.language, path.reference, 'counts']
+      )
+    })
+    .handle('getInterlinearBibleOccurrences', ({ path, urlParams, request }) => {
+      const requestId = requestIdFrom(request.headers['x-request-id'])
+      return serveRevisionedResponse(
+        readInterlinearBibleOccurrences({
+          versionId: path.version,
+          language: path.language,
+          reference: path.reference,
+          book: urlParams.book,
+          limit: urlParams.limit,
+          cursor: urlParams.cursor,
+        }).pipe(Effect.mapError(cause => toHttpProblem(cause, requestId))),
+        requestId,
+        request.headers['if-none-match']
+      )
+    })
 )
 
 const StrongLexiconApiLive = HttpApiBuilder.group(ResourceApi, 'strongLexicon', handlers =>
@@ -1432,15 +1463,14 @@ const unavailableStrongBibleRepository: StrongBibleRepositoryService = {
     Effect.fail(new ActiveStrongBiblePublicationUnavailable({ versionId: input.versionId })),
 }
 
+const interlinearBibleUnavailable = ({ versionId, language }: InterlinearBibleIdentity) =>
+  Effect.fail(new ActiveInterlinearBiblePublicationUnavailable({ versionId, language }))
+
 const unavailableInterlinearBibleRepository: InterlinearBibleRepositoryService = {
-  findActiveCoverage: input => Effect.fail(new ActiveInterlinearBiblePublicationUnavailable(input)),
-  findActiveChapter: input =>
-    Effect.fail(
-      new ActiveInterlinearBiblePublicationUnavailable({
-        versionId: input.versionId,
-        language: input.language,
-      })
-    ),
+  findActiveCoverage: input => interlinearBibleUnavailable(input),
+  findActiveChapter: input => interlinearBibleUnavailable(input),
+  findCountsByBook: input => interlinearBibleUnavailable(input),
+  findOccurrences: input => interlinearBibleUnavailable(input),
 }
 
 const unavailableStrongLexiconRepository: StrongLexiconRepositoryService = {

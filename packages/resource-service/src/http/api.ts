@@ -88,8 +88,12 @@ import {
 import {
   InterlinearBibleChapterDto,
   InterlinearBibleChapterPath,
+  InterlinearBibleCountsDto,
   InterlinearBibleCoverageDto,
   InterlinearBibleCoveragePath,
+  InterlinearBibleIdentityPath,
+  InterlinearBibleOccurrencesDto,
+  InterlinearBibleOccurrencesQuery,
 } from '@bible-strong/resource-domain/contracts/interlinearBibleContract'
 import {
   StrongLexiconBrowseQuery,
@@ -502,6 +506,31 @@ const InterlinearBibleApi = HttpApiGroup.make('interlinearBibles')
     )
       .setPath(InterlinearBibleChapterPath)
       .addSuccess(InterlinearBibleChapterDto)
+      .addError(InvalidResourceRequestProblem, { status: 400 })
+      .addError(ResourceNotFoundProblem, { status: 404 })
+      .addError(ResourceUnavailableProblem, { status: 503 })
+      .addError(ResourceInternalProblem, { status: 500 })
+  )
+  .add(
+    HttpApiEndpoint.get(
+      'getInterlinearBibleCounts',
+      '/v1/interlinear-bibles/:version/languages/:language/identities/:reference/counts'
+    )
+      .setPath(InterlinearBibleIdentityPath)
+      .addSuccess(InterlinearBibleCountsDto)
+      .addError(InvalidResourceRequestProblem, { status: 400 })
+      .addError(ResourceNotFoundProblem, { status: 404 })
+      .addError(ResourceUnavailableProblem, { status: 503 })
+      .addError(ResourceInternalProblem, { status: 500 })
+  )
+  .add(
+    HttpApiEndpoint.get(
+      'getInterlinearBibleOccurrences',
+      '/v1/interlinear-bibles/:version/languages/:language/identities/:reference/occurrences'
+    )
+      .setPath(InterlinearBibleIdentityPath)
+      .setUrlParams(InterlinearBibleOccurrencesQuery)
+      .addSuccess(InterlinearBibleOccurrencesDto)
       .addError(InvalidResourceRequestProblem, { status: 400 })
       .addError(ResourceNotFoundProblem, { status: 404 })
       .addError(ResourceUnavailableProblem, { status: 503 })

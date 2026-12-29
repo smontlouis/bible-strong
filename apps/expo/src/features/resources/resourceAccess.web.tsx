@@ -228,21 +228,9 @@ const commentary = resourceApiBaseUrl
     })
   : unavailableAccess<CommentaryAccess>()
 
-const hybridInterlinearLexicon = createHybridInterlinearLexiconAdapter(
-  interlinearBible,
-  bibleChapter
-)
 const lexiconBible = createLexiconBibleResourceAccess({
   strongBible,
-  interlinear: {
-    ...hybridInterlinearLexicon,
-    loadCountsByBook: async () => {
-      throw new ResourceAccessError('RESOURCE_UNSUPPORTED')
-    },
-    loadFoundVersesByBook: async () => {
-      throw new ResourceAccessError('RESOURCE_UNSUPPORTED')
-    },
-  },
+  interlinear: createHybridInterlinearLexiconAdapter(interlinearBible, bibleChapter),
 })
 
 export const defaultResourceAccess: ResourceAccessRegistry = {

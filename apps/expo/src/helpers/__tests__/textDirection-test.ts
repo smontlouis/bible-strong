@@ -1,4 +1,4 @@
-import { isRightToLeftText } from '../textDirection'
+import { isHebrewScript, isRightToLeftText } from '../textDirection'
 
 describe('isRightToLeftText', () => {
   it('reads the Hebrew Bible from right to left', () => {
@@ -14,5 +14,13 @@ describe('isRightToLeftText', () => {
   it('reads the transliteration alone from left to right', () => {
     expect(isRightToLeftText('BHG', 12, 'transliteration')).toBe(false)
     expect(isRightToLeftText('BHG', 12, 'interlinear')).toBe(true)
+  })
+})
+
+describe('isHebrewScript', () => {
+  it('tells a Hebrew verse from a Greek or a translated one', () => {
+    expect(isHebrewScript('בְּרֵאשִׁית')).toBe(true)
+    expect(isHebrewScript('Ἐν ἀρχῇ ἦν ὁ λόγος')).toBe(false)
+    expect(isHebrewScript('Au commencement')).toBe(false)
   })
 })

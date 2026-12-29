@@ -13,7 +13,10 @@ type SelectableProps = {
   isSelected?: boolean
 }
 
-export type StrongVerseTextStyle = Pick<TextStyle, 'fontSize' | 'lineHeight' | 'fontFamily'>
+export type StrongVerseTextStyle = Pick<
+  TextStyle,
+  'fontSize' | 'lineHeight' | 'fontFamily' | 'writingDirection'
+>
 
 const StyledView = (
   componentProps: Omit<UIComponentProps<typeof TouchableOpacity>, keyof SelectableProps | 'theme'> &

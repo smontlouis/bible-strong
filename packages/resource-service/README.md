@@ -611,6 +611,8 @@ the Nave operations consumed by the app:
 - `GET /v1/strong-bibles/:version/books/:book/identities/:reference/lemmas`
 - `GET /v1/interlinear-bibles/BHG/languages/:language/coverage`
 - `GET /v1/interlinear-bibles/BHG/languages/:language/books/:book/chapters/:chapter`
+- `GET /v1/interlinear-bibles/BHG/languages/:language/identities/:reference/counts`
+- `GET /v1/interlinear-bibles/BHG/languages/:language/identities/:reference/occurrences?book=19`
 - `GET /v1/naves/:language/topics/:normalizedName`
 - `GET /v1/naves/:language/topics?initial=:initial`
 - `GET /v1/naves/:language/topics?search=:search`

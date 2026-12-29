@@ -4,6 +4,7 @@ import type { Verse } from '~common/types'
 import Paragraph from '~common/ui/Paragraph'
 import { buildCanonicalStrongVerseRuns } from '~helpers/canonicalStrongVerse'
 import { getStrongReferenceNumber } from '~helpers/strongIdentities'
+import { isHebrewScript } from '~helpers/textDirection'
 import BibleStrongReference, { type StrongVerseTextStyle } from './BibleStrongReference'
 
 type Props = {
@@ -15,7 +16,16 @@ type Props = {
 
 const splitTextRun = (text: string): string[] => text.match(/\S+\s*|\s+/gu) || []
 
-const CanonicalStrongVerseText = ({ verse, concordanceFor, small, textStyle }: Props) => {
+const CanonicalStrongVerseText = ({
+  verse,
+  concordanceFor,
+  small,
+  textStyle: ownTextStyle,
+}: Props) => {
+  // The space after a Hebrew word stands at its left
+  const textStyle: StrongVerseTextStyle | undefined = isHebrewScript(verse.Texte)
+    ? { ...ownTextStyle, writingDirection: 'rtl' }
+    : ownTextStyle
   let textOffset = 0
   let occurrenceIndex = 0
   return buildCanonicalStrongVerseRuns(verse.Texte, verse.StrongSpans, concordanceFor).flatMap(

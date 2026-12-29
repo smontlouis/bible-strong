@@ -58,6 +58,11 @@ contextual choice does not change the user's global default Strong Bible. If nei
 index is compatible, the BHG lexical view is unavailable until the user installs or explicitly
 selects a compatible source; it does not substitute a traditional Strong Bible automatically.
 
+Without an installed index, the concordance of a word in BHG comes from the Resource API
+(`/v1/interlinear-bibles/BHG/languages/:language/identities/:reference/counts` and `/occurrences`),
+as on the web: the same verses and the same cursor as the index gives, each with the BHG text its
+offsets were computed on and only the tokens that carry the word.
+
 BHG keeps one persisted display preference with four states: original text, detailed interlinear,
 original text with Strong identities, or continuous Latin transliteration. The legacy `visible`
 state remains readable and maps to detailed interlinear mode. Strong and transliteration are

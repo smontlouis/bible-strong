@@ -9,6 +9,7 @@ import type { Theme as AppTheme } from '~themes'
 
 import Text from '~common/ui/Text'
 import { getBook } from '~helpers/bibleBookCatalog'
+import { isHebrewScript } from '~helpers/textDirection'
 import type { StrongVerseTextStyle } from './BibleStrongReference'
 import CanonicalStrongVerseText from './CanonicalStrongVerseText'
 
@@ -101,7 +102,7 @@ const ConcordanceVerse = ({
       >
         {bookName} {chapterNumber}:{verseNumber}
       </Text>
-      <VerseText>
+      <VerseText className={isHebrewScript(verse.Texte) ? 'flex-row-reverse' : undefined}>
         <CanonicalStrongVerseText
           verse={{ ...verse, Livre: bookNumber }}
           concordanceFor={concordanceFor}
