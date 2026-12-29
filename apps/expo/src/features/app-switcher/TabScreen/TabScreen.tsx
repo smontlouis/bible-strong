@@ -22,6 +22,7 @@ import SearchTabScreen from '~features/search/SearchTabScreen'
 import StudiesTabScreen from '~features/studies/StudiesTabScreen'
 import TimelineTabScreen from '~features/timeline/TimelineTabScreen'
 import {
+  activeTabIdAtom,
   BibleTab,
   appSwitcherModeAtom,
   CommentaryTab,
@@ -105,6 +106,7 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
 
   const isWide = useResponsiveWorkspace()
   const tabId = tab.id
+  const isActive = useAtomValue(activeTabIdAtom) === tabId
   const isVisible = visibleTabIds.includes(tabId)
   const isAccessibilityVisible = appSwitcherMode === 'view' && isVisible
   // Side by side with others on the web (ADR-0137): the Tab only changes place, it stays mounted.
@@ -165,7 +167,8 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
       <TabScreenWrapper
         style={imageStyles}
         ref={ref}
-        dataSet={{ tabSurface: tabId }}
+        // Printing takes the active Tab, not the one shown beside it (markForPrint.ts)
+        dataSet={{ tabSurface: tabId, ...(isVisible && !isActive && { tabBeside: 'true' }) }}
         accessibilityElementsHidden={!isAccessibilityVisible}
         importantForAccessibility={isAccessibilityVisible ? 'auto' : 'no-hide-descendants'}
       >
