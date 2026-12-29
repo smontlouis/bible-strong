@@ -75,8 +75,8 @@ def retimed(pages, heard):
         for (index, place, _), (at, start, _) in zip(said[block.a:block.a + block.size], noted[block.b:block.b + block.size]):
             if block.size > 3 and place == start == 0:
                 gaps[index] = at - HEARD_LATE - words[index][1]
-    known = sorted(gaps)
-    assert len(known) > 0.8 * len(words), f'{len(known)} words heard of {len(words)}: is it the same text?'
+    known, read = sorted(gaps), sum(bool(letters(word)) for word, _, _ in words)  # « ! » is not heard
+    assert len(known) > 0.8 * read, f'{len(known)} words heard of {read}: is it the same text?'
     moved, last = [], 0
     for index, (word, start, end) in enumerate(words):
         near = sorted(known, key=lambda one: abs(one - index))[:5]
