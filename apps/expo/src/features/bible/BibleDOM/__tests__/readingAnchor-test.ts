@@ -1,4 +1,4 @@
-import { findReadingAnchor, findReadVerse, getReadingAnchorOffset } from '../readingAnchor'
+import { findReadingAnchor, getReadingAnchorOffset } from '../readingAnchor'
 
 const verse = (number: number, top: number, height: number) => ({
   id: `verset-${number}`,
@@ -18,13 +18,6 @@ describe('reading anchor', () => {
 
   it('finds nothing when every verse is above the line', () => {
     expect(findReadingAnchor([verse(1, -100, 80)], 90)).toBeNull()
-  })
-
-  it('reads the first verse on screen, or the next one once most of it is gone', () => {
-    expect(findReadVerse([verse(19, 60, 80), verse(20, 140, 80)], 90)).toBe(19)
-    expect(findReadVerse([verse(19, 20, 80), verse(20, 100, 80)], 90)).toBe(20)
-    expect(findReadVerse([verse(19, 20, 80)], 90)).toBe(19)
-    expect(findReadVerse([], 90)).toBeNull()
   })
 
   it('brings the same point of the verse back to the line in the new text', () => {

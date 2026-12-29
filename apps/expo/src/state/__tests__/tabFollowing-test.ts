@@ -116,18 +116,70 @@ describe('followPlace', () => {
     ['cut']
   )
 
-  it('shows the verse in the tabs that follow, and leaves the others', () => {
-    const next = followPlace(value, 't', at(JOHN, 6, 16))
-    expect(data(next, 'all').verse).toBe('43-6-16')
+  const chapter = at(JOHN, 6, 1)
+  const select = (...verses: number[]): ReadingPlace => ({
+    ...chapter,
+    selection: Object.fromEntries(verses.map(verse => [`43-6-${verse}`, true as const])),
+  })
+
+  it('leaves the commentaries of the chapter free without a selection', () => {
+    const next = followPlace(value, 't', chapter, at(JOHN, 5, 1))
+    expect(data(next, 'all')).toEqual({ verse: '43-6-1' })
+    expect(data(next, 'one')).toEqual({ projectionId: 'p', book: 43, chapter: 6 })
+  })
+
+  it('keeps to the verse selected, and leaves the others', () => {
+    const next = followPlace(value, 't', select(16), chapter)
+    expect(data(next, 'all')).toEqual({ verse: '43-6-16', version: 'LSG' })
     expect(data(next, 'compare').selectedVerses).toEqual({ '43-6-16': true })
-    expect(data(next, 'one')).toMatchObject({ chapter: 6 })
-    expect(data(next, 'one').sectionId).toBeUndefined()
+    expect(data(next, 'one')).toEqual({ projectionId: 'p', book: 43, chapter: 6, verses: [16] })
     expect(data(next, 'cut').verse).toBe('43-6-1')
   })
 
-  it('changes nothing when they already show it', () => {
-    const next = followPlace(value, 't', at(JOHN, 6, 16))
-    expect(followPlace(next, 't', at(JOHN, 6, 16))).toBe(next)
+  it('keeps to several verses, in the order of the text', () => {
+    const next = followPlace(value, 't', select(17, 9, 16), chapter)
+    expect(data(next, 'all')).toEqual({
+      verse: '43-6-9',
+      verses: ['43-6-9', '43-6-16', '43-6-17'],
+      version: 'LSG',
+    })
+    expect(data(next, 'one').verses).toEqual([9, 16, 17])
+  })
+
+  it('shows the whole chapter again once nothing is selected', () => {
+    const selected = followPlace(value, 't', select(16), chapter)
+    const next = followPlace(selected, 't', chapter, select(16))
+    expect(data(next, 'all')).toEqual({ verse: '43-6-1', verses: [], version: 'LSG' })
+    expect(data(next, 'one')).toEqual({ projectionId: 'p', book: 43, chapter: 6 })
+    // Two texts are compared verse by verse: there is no chapter to go back to.
+    expect(data(next, 'compare').selectedVerses).toEqual({ '43-6-16': true })
+  })
+
+  it('goes to the chapter the reader opens', () => {
+    const next = followPlace(value, 't', at(JOHN, 7, 1), select(16))
+    expect(data(next, 'all')).toEqual({ verse: '43-7-1', verses: [], version: 'LSG' })
+  })
+
+  it('changes nothing while the same verses are selected', () => {
+    const place = select(16)
+    expect(followPlace(value, 't', { ...place, verse: 4 }, place)).toBe(value)
+  })
+
+  it('names the verses as the commentary numbers them', () => {
+    const malachi = group([
+      bible('lead', 39, 3),
+      other('one', 'commentary-resource', {
+        projectionId: 'barnes:en',
+        book: 39,
+        chapter: 3,
+      }),
+    ])
+    const before: ReadingPlace = { book: 39, chapter: 3, verse: 1, version: 'LSG' }
+    const place = { ...before, selection: { '39-3-23': true as const } }
+    expect(data(followPlace(malachi, 't', place, before), 'one')).toMatchObject({
+      chapter: 4,
+      verses: [5],
+    })
   })
 })
 
@@ -190,7 +242,7 @@ describe('toggleTabChain', () => {
     )
     const next = toggleTabChain(cut, 'commentary', 'lead', at(JOHN, 6, 16))
     expect(getTabChain(next, 'commentary')).toBe('on')
-    expect(data(next, 'commentary').verse).toBe('43-6-16')
+    expect(data(next, 'commentary')).toEqual({ verse: '43-6-1', verses: [], version: 'LSG' })
     const again = toggleTabChain(next, 'commentary', 'lead', at(JOHN, 6, 16))
     expect(again.tables![0].off).toEqual(['commentary'])
   })

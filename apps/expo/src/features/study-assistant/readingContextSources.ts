@@ -63,7 +63,7 @@ export function resolveReadingContexts({
           : tab?.type === 'nave'
             ? naveContext(tab.data)
             : tab?.type === 'commentary'
-              ? commentaryCollectionContext(tab.data.verse)
+              ? commentaryCollectionContext(tab.data.verse, [], tab.data.verses)
               : tab?.type === 'commentary-resource'
                 ? commentaryContext(tab.data)
                 : null)

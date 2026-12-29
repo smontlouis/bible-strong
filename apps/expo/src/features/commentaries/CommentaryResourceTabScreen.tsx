@@ -13,6 +13,7 @@ import { useAtom, useAtomValue } from 'jotai/react'
 import { atom, type PrimitiveAtom } from 'jotai/vanilla'
 import React, { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import countLsgChapters from '~assets/bible_versions/countLsgChapters'
 import Empty from '~common/Empty'
 import Header from '~common/Header'
 import Loading from '~common/Loading'
@@ -26,6 +27,7 @@ import ResourceUnavailableView from '~features/resources/ResourceUnavailableView
 import { useResourceAccess } from '~features/resources/resourceAccess'
 import { resourceFailureFromAccessError } from '~features/resources/resourceFailure'
 import { getBook } from '~helpers/bibleBookCatalog'
+import verseToReference from '~helpers/verseToReference'
 import { getCommentaryBookLabel } from './commentaryBookLabel'
 import { resourceQueryKeys } from '~helpers/resourceQueryKeys'
 import { staticResourceQueryOptions } from '~helpers/queryOptions'
@@ -41,7 +43,12 @@ import CommentarySectionCard from './CommentarySectionCard'
 import CommentaryResourceHeaderActions from './CommentaryResourceHeaderActions'
 import { getCommentaryShare } from './shareCommentary'
 import CommentaryRoomIntro from './CommentaryRoomIntro'
-import { getCoveredCommentaryLocation } from './commentaryResourceNavigation'
+import {
+  getCommentarySectionsForVerses,
+  getCoveredCommentaryLocation,
+} from './commentaryResourceNavigation'
+import CommentaryPassageChip from './CommentaryPassageChip'
+import { useIsLaidBesideText } from './useIsLaidBesideText'
 import {
   formatCommentaryResourceTabTitle,
   parseCommentaryResourceParams,
@@ -98,6 +105,7 @@ const CommentaryResourceTabScreen = ({
     atom(get => getTabChain(get(activeGroupAtom), get(commentaryAtom).id) === 'on')
   )
   const isFollowing = useAtomValue(isFollowingAtom)
+  const isBesideText = useIsLaidBesideText(tab.id)
   const location = parsed && `${parsed.book}-${parsed.chapter}`
   const lastLocation = React.useRef(location)
 
@@ -121,6 +129,7 @@ const CommentaryResourceTabScreen = ({
         draft.data.book = nextBook
         draft.data.chapter = nextChapter
         draft.data.sectionId = undefined
+        delete draft.data.verses
       })
     )
   }, [
@@ -151,11 +160,23 @@ const CommentaryResourceTabScreen = ({
     retry: false,
     ...staticResourceQueryOptions,
   })
-  const titleSection = tab.data.sectionId
-    ? query.data?.sections.find(candidate => candidate.id === tab.data.sectionId)
+  const { verses } = tab.data
+  // Only what bears on the verses selected: its text when there is one section, else their list.
+  const verseSections =
+    verses && query.data
+      ? getCommentarySectionsForVerses(
+          query.data.sections,
+          verses,
+          countLsgChapters[`${tab.data.book}-${tab.data.chapter}`]
+        )
+      : undefined
+  const sectionId =
+    tab.data.sectionId ?? (verseSections?.length === 1 ? verseSections[0].id : undefined)
+  const section = sectionId
+    ? query.data?.sections.find(candidate => candidate.id === sectionId)
     : undefined
-  useAssistantResourceContext(`tab:${tab.id}`, commentaryContext(tab.data, titleSection))
-  useRecordHistory(getCommentaryResourceHistoryEntry(parsed, tab.data.sectionId, titleSection))
+  useAssistantResourceContext(`tab:${tab.id}`, commentaryContext(tab.data, section))
+  useRecordHistory(getCommentaryResourceHistoryEntry(parsed, sectionId, section))
   const titleBookLabel = parsed ? getCommentaryBookLabel(parsed.book) : undefined
   const desiredTabTitle =
     parsed && titleBookLabel
@@ -163,8 +184,8 @@ const CommentaryResourceTabScreen = ({
           shortName: parsed.entry.shortName,
           bookLabel: titleBookLabel,
           chapter: parsed.chapter,
-          range: titleSection
-            ? { start: titleSection.rangeStartVerse, end: titleSection.rangeEndVerse }
+          range: section
+            ? { start: section.rangeStartVerse, end: section.rangeEndVerse }
             : undefined,
         })
       : undefined
@@ -239,11 +260,8 @@ const CommentaryResourceTabScreen = ({
       </FormSheetScreen>
     )
   }
-  const section = tab.data.sectionId
-    ? query.data?.sections.find(candidate => candidate.id === tab.data.sectionId)
-    : undefined
-  const sectionIndex = tab.data.sectionId
-    ? query.data?.sections.findIndex(candidate => candidate.id === tab.data.sectionId)
+  const sectionIndex = sectionId
+    ? query.data?.sections.findIndex(candidate => candidate.id === sectionId)
     : undefined
   const previousSection =
     sectionIndex !== undefined && sectionIndex > 0
@@ -254,11 +272,101 @@ const CommentaryResourceTabScreen = ({
       ? query.data?.sections[sectionIndex + 1]
       : undefined
   const bookLabel = getCommentaryBookLabel(book)
+  const selectedPassage = verses?.length
+    ? verseToReference({ bookNum: book, chapterNum: chapter, verses })
+    : undefined
   const passage = section
     ? `${bookLabel} ${chapter}:${formatRange(section.rangeStartVerse, section.rangeEndVerse)}`
     : undefined
+  const listed = verseSections ?? query.data?.sections ?? []
+  // Beside a text the commentary is gone through in its own Tab, which has a way back.
+  const openSection = (id: string) =>
+    isBesideText
+      ? selectSection(id)
+      : pushRouteOnce({
+          pathname: '/commentary-entry',
+          params: {
+            projectionId: tab.data.projectionId,
+            book: String(tab.data.book),
+            chapter: String(tab.data.chapter),
+            sectionId: id,
+          },
+        })
+  // On the verses selected the reader goes straight to what is said of them.
+  const intro = selectedPassage ? null : (
+    <CommentaryRoomIntro entry={entry} language={projection.language} />
+  )
+  const chapterRow = (
+    <Box className="overflow-hidden border-continuous flex-row items-center justify-between mx-[-18px] px-[18px] py-[8px] bg-canvas z-[10]">
+      {selectedPassage ? (
+        <CommentaryPassageChip tabId={tab.id} label={selectedPassage} />
+      ) : (
+        <TouchableBox
+          className="overflow-hidden border-continuous bg-surface rounded-full h-[32px] px-[12px] flex-row items-center"
+          onPress={() => {
+            openCommentaryBookSelector({
+              openBookSelector,
+              actions: selectorActions,
+              data: selectorTab.data,
+              coverage: coverageQuery.data,
+            })
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={t('commentaries.resource.chooseChapter')}
+        >
+          <Text className="font-bold text-[14px]">
+            {bookLabel} {chapter}
+          </Text>
+          <FeatherIcon name="chevron-down" size={14} color="grey" style={{ marginLeft: 6 }} />
+        </TouchableBox>
+      )}
+      {query.data ? (
+        <Text className="text-grey text-[13px]">
+          {t('commentaries.resource.sectionCount', {
+            count: listed.length,
+          })}
+        </Text>
+      ) : null}
+    </Box>
+  )
+  const sectionList = query.isPending ? (
+    <Box className="overflow-hidden border-continuous py-[40px] items-center justify-center">
+      <Loading />
+    </Box>
+  ) : query.isError ? (
+    <ResourceUnavailableView
+      title={t('commentaries.resource.unavailable')}
+      failure={resourceFailureFromAccessError(query.error)}
+      onRetry={() => void query.refetch()}
+    />
+  ) : listed.length === 0 ? (
+    <Empty
+      iconElement={<CommentIcon size={36} />}
+      message={t(
+        verses ? 'commentaries.resource.emptyVerses' : 'commentaries.resource.emptyChapter'
+      )}
+    />
+  ) : (
+    <Box className="overflow-hidden border-continuous mt-[16px]">
+      <StudyRowsCard>
+        {listed.map(candidate => (
+          <CommentarySectionRow
+            key={candidate.id}
+            rangeLabel={formatCommentarySectionRange(
+              t,
+              candidate.rangeStartVerse,
+              candidate.rangeEndVerse,
+              t('commentaries.resource.introduction')
+            )}
+            preview={candidate.preview}
+            onPress={() => openSection(candidate.id)}
+          />
+        ))}
+      </StudyRowsCard>
+    </Box>
+  )
   // Only the list of a chapter's sections takes two columns: a section is one reading column.
-  const page = { ...measured, wide: measured.wide && !tab.data.sectionId }
+  const page = { ...measured, wide: measured.wide && !sectionId }
   return (
     <FormSheetScreen className="bg-canvas" isFormSheet={false}>
       <Box className="overflow-hidden border-continuous flex-[1] bg-canvas">
@@ -275,7 +383,7 @@ const CommentaryResourceTabScreen = ({
                     language={projection.language}
                     book={book}
                     chapter={chapter}
-                    sectionId={tab.data.sectionId}
+                    sectionId={sectionId}
                     showAvatar={false}
                     canOpenInNewTab={false}
                     share={getCommentaryShare({
@@ -290,7 +398,7 @@ const CommentaryResourceTabScreen = ({
             }
           />
 
-          {tab.data.sectionId ? (
+          {sectionId ? (
             query.isPending ? (
               <Box className="overflow-hidden border-continuous flex-[1] items-center justify-center">
                 <Loading />
@@ -316,6 +424,24 @@ const CommentaryResourceTabScreen = ({
                   paddingBottom: 32 + bottomInset,
                 }}
               >
+                {isBesideText ? (
+                  <Box className="mb-[14px]">
+                    <CommentaryPassageChip
+                      tabId={tab.id}
+                      label={(!tab.data.sectionId && selectedPassage) || passage || ''}
+                      // One of the sections on the verses selected: back to these first.
+                      onClear={
+                        tab.data.sectionId && verseSections && verseSections.length > 1
+                          ? () =>
+                              setTab(({ data: { sectionId: _, ...data }, ...rest }) => ({
+                                ...rest,
+                                data,
+                              }))
+                          : undefined
+                      }
+                    />
+                  </Box>
+                ) : null}
                 <CommentarySectionCard
                   entry={entry}
                   language={projection.language}
@@ -340,7 +466,7 @@ const CommentaryResourceTabScreen = ({
           ) : (
             <ScrollView
               // The chapter selector only sticks under the header while the page is one column.
-              stickyHeaderIndices={page.wide ? [] : [1]}
+              stickyHeaderIndices={page.wide ? [] : [selectedPassage ? 0 : 1]}
               backgroundColor="canvas"
               contentContainerStyle={{
                 maxWidth: page.wide ? splitPageWidth(600) : 600,
@@ -356,173 +482,17 @@ const CommentaryResourceTabScreen = ({
                   endMaxWidth={600}
                   start={
                     <>
-                      <CommentaryRoomIntro entry={entry} language={projection.language} />
-                      <Box className="overflow-hidden border-continuous flex-row items-center justify-between mx-[-18px] px-[18px] py-[8px] bg-canvas z-[10]">
-                        <TouchableBox
-                          className="overflow-hidden border-continuous bg-surface rounded-full h-[32px] px-[12px] flex-row items-center"
-                          onPress={() => {
-                            openCommentaryBookSelector({
-                              openBookSelector,
-                              actions: selectorActions,
-                              data: selectorTab.data,
-                              coverage: coverageQuery.data,
-                            })
-                          }}
-                          accessibilityRole="button"
-                          accessibilityLabel={t('commentaries.resource.chooseChapter')}
-                        >
-                          <Text className="font-bold text-[14px]">
-                            {bookLabel} {chapter}
-                          </Text>
-                          <FeatherIcon
-                            name="chevron-down"
-                            size={14}
-                            color="grey"
-                            style={{ marginLeft: 6 }}
-                          />
-                        </TouchableBox>
-                        {query.data ? (
-                          <Text className="text-grey text-[13px]">
-                            {t('commentaries.resource.sectionCount', {
-                              count: query.data.sections.length,
-                            })}
-                          </Text>
-                        ) : null}
-                      </Box>
+                      {intro}
+                      {chapterRow}
                     </>
                   }
-                  end={
-                    <>
-                      {query.isPending ? (
-                        <Box className="overflow-hidden border-continuous py-[40px] items-center justify-center">
-                          <Loading />
-                        </Box>
-                      ) : query.isError ? (
-                        <ResourceUnavailableView
-                          title={t('commentaries.resource.unavailable')}
-                          failure={resourceFailureFromAccessError(query.error)}
-                          onRetry={() => void query.refetch()}
-                        />
-                      ) : query.data.sections.length === 0 ? (
-                        <Empty
-                          iconElement={<CommentIcon size={36} />}
-                          message={t('commentaries.resource.emptyChapter')}
-                        />
-                      ) : (
-                        <Box className="overflow-hidden border-continuous mt-[16px]">
-                          <StudyRowsCard>
-                            {query.data.sections.map(candidate => (
-                              <CommentarySectionRow
-                                key={candidate.id}
-                                rangeLabel={formatCommentarySectionRange(
-                                  t,
-                                  candidate.rangeStartVerse,
-                                  candidate.rangeEndVerse
-                                )}
-                                preview={candidate.preview}
-                                onPress={() =>
-                                  pushRouteOnce({
-                                    pathname: '/commentary-entry',
-                                    params: {
-                                      projectionId: tab.data.projectionId,
-                                      book: String(tab.data.book),
-                                      chapter: String(tab.data.chapter),
-                                      sectionId: candidate.id,
-                                    },
-                                  })
-                                }
-                              />
-                            ))}
-                          </StudyRowsCard>
-                        </Box>
-                      )}
-                    </>
-                  }
+                  end={sectionList}
                 />
               ) : (
-                <CommentaryRoomIntro entry={entry} language={projection.language} />
+                intro
               )}
-              {page.wide ? null : (
-                <Box className="overflow-hidden border-continuous flex-row items-center justify-between mx-[-18px] px-[18px] py-[8px] bg-canvas z-[10]">
-                  <TouchableBox
-                    className="overflow-hidden border-continuous bg-surface rounded-full h-[32px] px-[12px] flex-row items-center"
-                    onPress={() => {
-                      openCommentaryBookSelector({
-                        openBookSelector,
-                        actions: selectorActions,
-                        data: selectorTab.data,
-                        coverage: coverageQuery.data,
-                      })
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('commentaries.resource.chooseChapter')}
-                  >
-                    <Text className="font-bold text-[14px]">
-                      {bookLabel} {chapter}
-                    </Text>
-                    <FeatherIcon
-                      name="chevron-down"
-                      size={14}
-                      color="grey"
-                      style={{ marginLeft: 6 }}
-                    />
-                  </TouchableBox>
-                  {query.data ? (
-                    <Text className="text-grey text-[13px]">
-                      {t('commentaries.resource.sectionCount', {
-                        count: query.data.sections.length,
-                      })}
-                    </Text>
-                  ) : null}
-                </Box>
-              )}
-              {page.wide ? null : (
-                <>
-                  {query.isPending ? (
-                    <Box className="overflow-hidden border-continuous py-[40px] items-center justify-center">
-                      <Loading />
-                    </Box>
-                  ) : query.isError ? (
-                    <ResourceUnavailableView
-                      title={t('commentaries.resource.unavailable')}
-                      failure={resourceFailureFromAccessError(query.error)}
-                      onRetry={() => void query.refetch()}
-                    />
-                  ) : query.data.sections.length === 0 ? (
-                    <Empty
-                      iconElement={<CommentIcon size={36} />}
-                      message={t('commentaries.resource.emptyChapter')}
-                    />
-                  ) : (
-                    <Box className="overflow-hidden border-continuous mt-[16px]">
-                      <StudyRowsCard>
-                        {query.data.sections.map(candidate => (
-                          <CommentarySectionRow
-                            key={candidate.id}
-                            rangeLabel={formatCommentarySectionRange(
-                              t,
-                              candidate.rangeStartVerse,
-                              candidate.rangeEndVerse
-                            )}
-                            preview={candidate.preview}
-                            onPress={() =>
-                              pushRouteOnce({
-                                pathname: '/commentary-entry',
-                                params: {
-                                  projectionId: tab.data.projectionId,
-                                  book: String(tab.data.book),
-                                  chapter: String(tab.data.chapter),
-                                  sectionId: candidate.id,
-                                },
-                              })
-                            }
-                          />
-                        ))}
-                      </StudyRowsCard>
-                    </Box>
-                  )}
-                </>
-              )}
+              {page.wide ? null : chapterRow}
+              {page.wide ? null : sectionList}
             </ScrollView>
           )}
         </WidePageFrame>

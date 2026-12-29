@@ -24,11 +24,13 @@ const STATUS_COLORS: Record<CommentaryVerseAvailabilityState, string> = {
 type Props = {
   items: readonly CommentaryVerseAvailability[]
   headerTitle: string
+  /** The verse the list keeps to, where the reader may go back to the chapter. */
+  passage?: React.ReactNode
   onManage: () => void
   onOpen: (item: CommentaryVerseAvailability) => void
 }
 
-const CommentaryAvailabilityList = ({ items, headerTitle, onManage, onOpen }: Props) => {
+const CommentaryAvailabilityList = ({ items, headerTitle, passage, onManage, onOpen }: Props) => {
   const stylingTheme = useStylingTheme()
 
   const { t } = useTranslation()
@@ -39,7 +41,8 @@ const CommentaryAvailabilityList = ({ items, headerTitle, onManage, onOpen }: Pr
       className="overflow-hidden border-continuous pt-[12px]"
       layout={reduceMotion ? undefined : LinearTransition.duration(220)}
     >
-      <Box className="overflow-hidden border-continuous flex-row justify-end px-[20px]">
+      <Box className="overflow-hidden border-continuous flex-row items-center justify-between px-[20px]">
+        {passage ?? <Box />}
         <CommentaryManageButton onPress={onManage} />
       </Box>
 

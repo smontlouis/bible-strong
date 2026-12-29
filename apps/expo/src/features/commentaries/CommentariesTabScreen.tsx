@@ -1,5 +1,4 @@
 import SplitColumns from '~common/ui/SplitColumns'
-import { useTopBarArea } from '~helpers/useTopBarArea'
 import { SPLIT_SIDE_WIDTH, splitPageWidth } from '~common/ui/widePage'
 import WidePageFrame from '~common/ui/WidePageFrame'
 import { useWidePage } from '~common/ui/useWidePage'
@@ -9,30 +8,29 @@ import CommentIcon from '~common/CommentIcon'
 import { pageContentStyle } from '~common/ui/PageContent'
 import { useQueries } from '@tanstack/react-query'
 import { staticResourceQueryOptions } from '~helpers/queryOptions'
-import MenuView from '~features/commentaries/CommentaryMenu'
 import React, { useEffect, useEffectEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView } from 'react-native'
 import Empty from '~common/Empty'
-import Header from '~common/Header'
 import Loading from '~common/Loading'
 import Box from '~common/ui/Box'
 import formatVerseContent from '~helpers/formatVerseContent'
 import { verseStringToObject } from '~features/resources/useBibleVerses'
 import { useTheme } from '~themes/ThemeProvider'
 import { produce } from 'immer'
-import { useAtom } from 'jotai/react'
+import { useAtom, useAtomValue } from 'jotai/react'
 import { PrimitiveAtom } from 'jotai/vanilla'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { FeatherIcon } from '~common/ui/Icon'
-import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
-import generateUUID from '~helpers/generateUUID'
 import { Theme } from '~themes'
 import { CommentaryTab } from '../../state/tabs'
 import { useTabContext, useBottomBarHeightInTab } from '~features/app-switcher/context/TabContext'
 import { useResourceAccess } from '~features/resources/resourceAccess'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
 import { resourceFailureFromAccessError } from '~features/resources/resourceFailure'
+import CommentariesHeader from './CommentariesHeader'
+import CommentaryPassageChip from './CommentaryPassageChip'
+import PassageCommentariesTabScreen from './PassageCommentariesTabScreen'
+import { useIsLaidBesideText } from './useIsLaidBesideText'
 import CommentarySelectorSheet from './CommentarySelectorSheet'
 import type { SheetRef } from '~common/sheet'
 import CommentaryAvailabilityList from './CommentaryAvailabilityList'
@@ -121,7 +119,17 @@ interface CommentariesScreenProps {
   commentarySelectorRef?: React.RefObject<SheetRef | null>
 }
 
-const CommentariesTabScreen = ({
+/** The commentaries of a verse, of several, or of a chapter. */
+const CommentariesTabScreen = (props: CommentariesScreenProps) => {
+  const { data } = useAtomValue(props.commentaryAtom)
+  return data.verses ? (
+    <PassageCommentariesTabScreen commentaryAtom={props.commentaryAtom} />
+  ) : (
+    <VerseCommentariesTabScreen {...props} />
+  )
+}
+
+const VerseCommentariesTabScreen = ({
   hasHeader = true,
   commentaryAtom,
   preferredVersion,
@@ -132,8 +140,8 @@ const CommentariesTabScreen = ({
   const theme: Theme = useTheme()
 
   const [commentaryTab, setCommentaryTab] = useAtom(commentaryAtom)
+  const isBesideText = useIsLaidBesideText(commentaryTab.id)
 
-  const openInNewTab = useOpenInNewTab()
   const pushRouteOnce = usePushRouteOnce()
   const localCommentarySelectorRef = React.useRef<SheetRef>(null)
   const commentarySelectorRef = externalCommentarySelectorRef ?? localCommentarySelectorRef
@@ -198,7 +206,6 @@ const CommentariesTabScreen = ({
   }
 
   const insets = useSafeAreaInsets()
-  const topBar = useTopBarArea()
   const { bottomBarHeight } = useBottomBarHeightInTab()
   const sheetFooterInset = useSheetFooterInset()
   const scrollBottomInset = getCommentaryScrollBottomInset({
@@ -211,55 +218,18 @@ const CommentariesTabScreen = ({
   useEffect(() => {
     updateTitle(displayedContent.headerTitle)
   }, [displayedContent.headerTitle])
+  const passage = isBesideText ? (
+    <CommentaryPassageChip tabId={commentaryTab.id} label={displayedContent.headerTitle} />
+  ) : undefined
   return (
     <WidePageFrame page={page} width={splitPageWidth(COMMENTARY_COLUMN_WIDTH)}>
       {hasHeader && (
-        <Box className="bg-canvas" style={{ paddingTop: topBar.top }}>
-          <Header
-            hasBackButton={hasBackButton}
-            title={displayedContent.headerTitle}
-            windowTitle={t('Commentaires')}
-            windowSubTitle={displayedContent.headerTitle}
-            rightComponent={
-              <MenuView
-                tabActions
-                actions={[
-                  {
-                    id: 'choose-commentaries',
-                    title: t('commentaries.selector.title'),
-                    image: 'checkmark.square',
-                  },
-                  {
-                    id: 'open-tab',
-                    title: t('tab.openInNewTab'),
-                    image: 'arrow.up.forward.square',
-                  },
-                ]}
-                onPressAction={({ nativeEvent }) => {
-                  if (nativeEvent.event === 'choose-commentaries') {
-                    commentarySelectorRef.current?.present()
-                  }
-                  if (nativeEvent.event === 'open-tab') {
-                    openInNewTab({
-                      id: `commentary-${generateUUID()}`,
-                      title: t('tabs.new'),
-                      isRemovable: true,
-                      type: 'commentary',
-                      data: {
-                        verse,
-                        version: verseContext.requestedVersion,
-                      },
-                    })
-                  }
-                }}
-              >
-                <Box className="overflow-hidden border-continuous flex-row items-center justify-center h-[54px] w-[54px]">
-                  <FeatherIcon name="more-vertical" size={18} />
-                </Box>
-              </MenuView>
-            }
-          />
-        </Box>
+        <CommentariesHeader
+          title={displayedContent.headerTitle}
+          hasBackButton={hasBackButton}
+          data={{ verse, version: verseContext.requestedVersion }}
+          selectorRef={commentarySelectorRef}
+        />
       )}
 
       <ScrollView
@@ -313,6 +283,7 @@ const CommentariesTabScreen = ({
                     <CommentaryAvailabilityList
                       items={displayedContent.commentaryAvailability}
                       headerTitle={displayedContent.headerTitle}
+                      passage={passage}
                       onManage={() => commentarySelectorRef.current?.present()}
                       onOpen={item => {
                         const [book, chapter, verseNumber] = displayedContent.verse
@@ -364,6 +335,7 @@ const CommentariesTabScreen = ({
                 <CommentaryAvailabilityList
                   items={displayedContent.commentaryAvailability}
                   headerTitle={displayedContent.headerTitle}
+                  passage={passage}
                   onManage={() => commentarySelectorRef.current?.present()}
                   onOpen={item => {
                     const [book, chapter, verseNumber] = displayedContent.verse

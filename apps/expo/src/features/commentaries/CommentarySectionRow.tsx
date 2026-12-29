@@ -16,15 +16,22 @@ export const formatCommentarySectionRange = (
     : t('commentaries.resource.verses', { range: `${start}–${end}` })
 }
 
-/** A section of a commentary's chapter, as a row of its card: the verses it covers, then its first lines. */
+/**
+ * A section of a commentary's chapter, as a row of its card: the verses it covers, then its first
+ * lines. Among those of several commentaries, `source` says whose it is.
+ */
 const CommentarySectionRow = ({
   rangeLabel,
   preview,
   onPress,
+  source,
+  avatar,
 }: {
   rangeLabel: string
   preview: string
   onPress: () => void
+  source?: string
+  avatar?: React.ReactNode
 }) => (
   <TouchableBox
     className="overflow-hidden border-continuous flex-row items-center gap-[12px] px-[16px] py-[12px]"
@@ -32,8 +39,12 @@ const CommentarySectionRow = ({
     onPress={onPress}
     accessibilityRole="button"
   >
+    {avatar}
     <VStack className="flex-[1] gap-[2px]">
-      <Text className="text-[15px] font-semibold">{rangeLabel}</Text>
+      <Text className="text-[15px] font-semibold" numberOfLines={1}>
+        {rangeLabel}
+        {source ? <Text className="text-grey text-[13px]">{`\u00a0\u00a0${source}`}</Text> : null}
+      </Text>
       <Text className="text-grey text-[14px] leading-[20px]" numberOfLines={2}>
         {preview}
       </Text>

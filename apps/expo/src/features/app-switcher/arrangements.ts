@@ -1,5 +1,6 @@
 import generateUUID from '~helpers/generateUUID'
 import i18n from '~i18n'
+import { createCommentaryData } from '~state/tabFollowing'
 import { layTabsSideBySide } from '~state/tabTables'
 import {
   getDefaultBibleTab,
@@ -34,10 +35,17 @@ const createTab = (type: TabItem['type']) =>
     ...getDefaultData(type),
   }) as TabItem
 
+/** The Hebrew and Greek text, word by word: the versions of a reader have no interlinear. */
+const ORIGINAL_VERSION = 'BHG'
+
 /** The Tabs of an arrangement, on the passage of `read`, the text last opened. */
 export const createArrangement = (arrangement: Arrangement, read?: BibleTab): TabItem[] => {
   const bible = (): BibleTab => {
-    const tab = getDefaultBibleTab(read?.data.selectedVersion)
+    // Beside the original text goes one the reader can read.
+    const version = read?.data.selectedVersion
+    const tab = getDefaultBibleTab(
+      arrangement === 'wordByWord' && version === ORIGINAL_VERSION ? undefined : version
+    )
     if (!read) return tab
     const { selectedBook, selectedChapter, selectedVerse } = read.data
     const position = { selectedBook, selectedChapter, selectedVerse }
@@ -46,19 +54,19 @@ export const createArrangement = (arrangement: Arrangement, read?: BibleTab): Ta
   const text = bible()
   if (arrangement === 'wordByWord') {
     const original = bible()
-    // The Hebrew and Greek text, word by word: the versions of a reader have no interlinear.
-    original.data.selectedVersion = 'BHG'
+    original.data.selectedVersion = ORIGINAL_VERSION
     original.data.interlinearMode = 'interlinear'
     const strong = createTab('strong')
     return [text, original, strong]
   }
-  const { selectedBook, selectedChapter, selectedVerse, selectedVersion } = text.data
+  const { selectedBook, selectedChapter, selectedVersion } = text.data
   const commentary = {
     ...createTab('commentary'),
-    data: {
-      verse: `${selectedBook.Numero}-${selectedChapter}-${selectedVerse || 1}`,
+    data: createCommentaryData({
+      book: selectedBook.Numero,
+      chapter: selectedChapter,
       version: selectedVersion,
-    },
+    }),
   } as TabItem
   return arrangement === 'sermon' ? [text, commentary, createTab('study')] : [text, commentary]
 }

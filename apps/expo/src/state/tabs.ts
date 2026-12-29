@@ -23,7 +23,9 @@ import {
 import {
   followWord,
   getLeadTab,
+  getTabChain,
   isBibleText,
+  isLinkedBible,
   linkPlacedTab,
   toggleTabChain,
   type ReadingPlace,
@@ -274,6 +276,8 @@ export interface CommentaryTab extends TabBase {
      * KJV Mal 4:5). The default version when absent, as in tabs opened before it was kept.
      */
     version?: VersionCode
+    /** Several verses, `verse` being the first one; none: the whole chapter of `verse`. */
+    verses?: string[]
   }
 }
 
@@ -284,6 +288,8 @@ export interface CommentaryResourceTab extends TabBase {
     book: number
     chapter: number
     sectionId?: string
+    /** Only what bears on these verses of the chapter, in the commentary's numbering. */
+    verses?: number[]
   }
 }
 
@@ -911,23 +917,23 @@ export const leadTabIdAtom = atom(
   }
 )
 
-/** The verse at the top of a Bible Tab, or the one last pressed in it, by Tab. */
-export const readVersesAtom = atom<
-  Record<string, { book: number; chapter: number; verse: number }>
->({})
-
 /** Where the reader is in a Bible Tab of the active group. */
 const readPlace = (get: Getter, tabId: string | undefined): ReadingPlace | undefined => {
-  const tab = get(activeGroupAtom).tabs.find(candidate => candidate.id === tabId)
+  const group = get(activeGroupAtom)
+  const tab = group.tabs.find(candidate => candidate.id === tabId)
   if (!isBibleText(tab)) return undefined
-  const { selectedBook, selectedChapter, selectedVerse, selectedVersion } = tab.data
-  const read = get(readVersesAtom)[tab.id]
-  const isHere = read?.book === selectedBook.Numero && read.chapter === selectedChapter
+  // Verses selected in a text linked to this one are still shown selected: they count as well.
+  const selected = [
+    tab,
+    ...group.tabs.filter(isBibleText).filter(({ id }) => isLinkedBible(group, id, tab.id)),
+  ].find(({ data }) => Object.keys(data.selectedVerses).length)?.data
   return {
-    book: selectedBook.Numero,
-    chapter: selectedChapter,
-    verse: isHere ? read.verse : selectedVerse || 1,
-    version: selectedVersion,
+    book: tab.data.selectedBook.Numero,
+    chapter: tab.data.selectedChapter,
+    verse: tab.data.selectedVerse || 1,
+    version:
+      selected?.selectedVersesVersion ?? selected?.selectedVersion ?? tab.data.selectedVersion,
+    selection: selected?.selectedVerses,
   }
 }
 
@@ -953,6 +959,41 @@ export const updateActiveGroupAtom = atom(
     )
   }
 )
+
+/** Deselects the verses a commentary shows, and those of the text it follows. */
+export const showCommentaryChapterAtom = atom(null, (get, set, tabId: string) => {
+  const leadTabId = get(leadTabIdAtom)
+  set(updateActiveGroupAtom, group => {
+    const isChained = getTabChain(group, tabId) === 'on'
+    return {
+      ...group,
+      tabs: group.tabs.map(tab => {
+        if (tab.id === tabId && tab.type === 'commentary') {
+          const [book, chapter] = tab.data.verse.split('-').map(Number)
+          return {
+            ...tab,
+            data: { verse: `${book}-${chapter}-1`, verses: [], version: tab.data.version },
+          }
+        }
+        if (tab.id === tabId && tab.type === 'commentary-resource') {
+          const { projectionId, book, chapter } = tab.data
+          return { ...tab, data: { projectionId, book, chapter } }
+        }
+        const isRead =
+          isChained &&
+          leadTabId &&
+          tab.type === 'bible' &&
+          (tab.id === leadTabId || isLinkedBible(group, tab.id, leadTabId)) &&
+          Object.keys(tab.data.selectedVerses).length > 0
+        return isRead
+          ? produce(tab, draft => {
+              clearVerseSelection(draft.data)
+            })
+          : tab
+      }),
+    }
+  })
+})
 
 /** Brings Tabs forward among those that take turns in one place (`TabColumn.strip`). */
 export const showTabsInStripAtom = atom(null, (get, set, tabIds: string[]) => {

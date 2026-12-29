@@ -1,3 +1,5 @@
+import { bibleVerseInResource, commentaryResourceKey } from '~features/resources/resourceNumbering'
+import { parseCommentaryProjectionId } from '~features/commentaries/commentarySelection'
 import {
   bibleVersification,
   convertVerse,
@@ -7,19 +9,29 @@ import i18n from '~i18n'
 import verseToReference from '~helpers/verseToReference'
 import { getBibleContextDisplayMode, isBookIntroduction } from './bibleTabRecipes'
 import { findTabTable, getTableTabIds, updateTabTable, type TabTable } from './tabTables'
-import type { BibleTab, StrongTab, TabGroup, TabItem, VersionCode } from './tabs'
+import type {
+  BibleTab,
+  CommentaryTab,
+  SelectedVerses,
+  StrongTab,
+  TabGroup,
+  TabItem,
+  VersionCode,
+} from './tabs'
 
 /**
  * Tabs side by side follow the Bible text the reader last worked in, the one that leads: a
- * commentary shows its verse, the same chapter in another version stays level with it, a Strong
- * tab shows the word pressed. A Tab whose chain is cut (`TabTable.off`) stays where it is
- * (ADR-0137).
+ * commentary shows what bears on the verses selected in it, or its whole chapter when none is, the
+ * same chapter in another version stays level with it, a Strong tab shows the word pressed. A Tab
+ * whose chain is cut (`TabTable.off`) stays where it is (ADR-0137).
  */
 export type ReadingPlace = {
   book: number
   chapter: number
   verse: number
   version: VersionCode
+  /** The verses selected, in the numbering of `version`. Absent: the reader is in the chapter. */
+  selection?: SelectedVerses
 }
 
 /** A Bible text can lead. The introduction of a book holds no verse to follow. */
@@ -173,53 +185,98 @@ const moveBible = (tab: BibleTab, lead: BibleTab, verse: number): BibleTab => {
   }
 }
 
+const orderVerseKeys = (keys: string[]) =>
+  keys.sort((a, b) => {
+    const [, chapterA, verseA] = a.split('-').map(Number)
+    const [, chapterB, verseB] = b.split('-').map(Number)
+    return chapterA - chapterB || verseA - verseB
+  })
+
+/** The commentaries of verses, or of a whole chapter when none is given. */
+export const createCommentaryData = (
+  { book, chapter, version }: Pick<ReadingPlace, 'book' | 'chapter' | 'version'>,
+  verseKeys: string[] = []
+): CommentaryTab['data'] => {
+  const [first = `${book}-${chapter}-1`, ...others] = orderVerseKeys([...verseKeys])
+  if (!verseKeys.length) return { verse: first, verses: [], version }
+  return others.length
+    ? { verse: first, verses: [first, ...others], version }
+    : { verse: first, version }
+}
+
 const showPlace = (tab: TabItem, place: ReadingPlace): TabItem => {
-  const verseKey = `${place.book}-${place.chapter}-${place.verse}`
+  const { book, chapter, version } = place
+  const verseKeys = Object.keys(place.selection ?? {})
   switch (tab.type) {
     case 'commentary':
-      return tab.data.verse === verseKey && tab.data.version === place.version
-        ? tab
-        : {
+      return {
+        ...tab,
+        // Named here too: the Tab may be waiting its turn, not on screen.
+        title: verseKeys.length
+          ? verseToReference(verseKeys)
+          : verseToReference({ bookNum: book, chapterNum: chapter }),
+        data: createCommentaryData(place, verseKeys),
+      }
+    case 'compare':
+      // A comparison is one of verses: without any selected, it keeps those it shows.
+      return verseKeys.length
+        ? {
             ...tab,
-            // Named here too: the Tab may be waiting its turn, not on screen.
-            title: verseToReference(verseKey),
-            data: { ...tab.data, verse: verseKey, version: place.version },
+            title: `${i18n.t('Comparer')} ${verseToReference(verseKeys)}`,
+            data: { ...tab.data, selectedVerses: place.selection!, sourceVersion: version },
           }
-    case 'compare': {
-      const shown = Object.keys(tab.data.selectedVerses ?? {})
-      return shown.length === 1 && shown[0] === verseKey && tab.data.sourceVersion === place.version
-        ? tab
-        : {
-            ...tab,
-            title: `${i18n.t('Comparer')} ${verseToReference(verseKey)}`,
-            data: {
-              ...tab.data,
-              selectedVerses: { [verseKey]: true },
-              sourceVersion: place.version,
-            },
-          }
+        : tab
+    case 'commentary-resource': {
+      const { projectionId } = tab.data
+      const resourceId = parseCommentaryProjectionId(projectionId)?.resourceId
+      // The commentary may number these verses otherwise: LSG Malachi 3:23 is its Malachi 4:5.
+      const ownKeys = verseKeys.flatMap(
+        key => bibleVerseInResource(key, version, commentaryResourceKey(resourceId ?? '')) ?? []
+      )
+      const ownPlaces = ownKeys.map(key => key.split('-').map(Number))
+      const ownChapter = ownPlaces[0]?.[1] ?? chapter
+      const verses = ownPlaces.flatMap(([, ownKeyChapter, verse]) =>
+        ownKeyChapter === ownChapter ? verse : []
+      )
+      return {
+        ...tab,
+        data: {
+          projectionId,
+          book,
+          chapter: ownChapter,
+          ...(verses.length && { verses: verses.sort((a, b) => a - b) }),
+        },
+      }
     }
-    case 'commentary-resource':
-      // The section of the verse is known once the chapter is read (TabFollowing.web.tsx).
-      return isSamePassage(tab.data, place)
-        ? tab
-        : {
-            ...tab,
-            data: { projectionId: tab.data.projectionId, book: place.book, chapter: place.chapter },
-          }
     default:
       return tab
   }
 }
 
-/** The commentaries and comparisons of a table show the place read in the text that leads. */
-export const followPlace = (group: TabGroup, tableId: string, place: ReadingPlace): TabGroup => {
+const hasSelection = (place: ReadingPlace) => Object.keys(place.selection ?? {}).length > 0
+
+/**
+ * The commentaries and comparisons of a table go with the reader from one place to another. In a
+ * chapter without a selection they are free: the reader goes through them at will.
+ */
+export const followPlace = (
+  group: TabGroup,
+  tableId: string,
+  place: ReadingPlace,
+  former: ReadingPlace
+): TabGroup => {
   const table = group.tables?.find(candidate => candidate.id === tableId)
-  if (!table) return group
+  const isSameRead =
+    isSamePassage(place, former) &&
+    place.version === former.version &&
+    place.selection === former.selection
+  if (!table || isSameRead) return group
   const tabIds = getTableTabIds(table)
-  return updateTabs(group, tab =>
-    tabIds.includes(tab.id) && !isOff(table, tab.id) ? showPlace(tab, place) : tab
-  )
+  const isFree = !hasSelection(place) && !hasSelection(former)
+  return updateTabs(group, tab => {
+    if (!tabIds.includes(tab.id) || isOff(table, tab.id)) return tab
+    return isFree && isSamePassage(getPassage(tab), place) ? tab : showPlace(tab, place)
+  })
 }
 
 /**

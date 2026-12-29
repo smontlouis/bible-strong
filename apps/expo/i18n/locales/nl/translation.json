@@ -809,6 +809,7 @@
   "commentaries.resource.commentaryCount_plural": "{{count}} commentaren",
   "commentaries.resource.containsCurrentVerse": "Bevat het huidige vers",
   "commentaries.resource.emptyChapter": "Geen commentaar bij dit hoofdstuk.",
+  "commentaries.resource.emptyVerses": "Geen commentaar bij deze verzen.",
   "commentaries.resource.unavailable": "Dit commentaar is tijdelijk niet beschikbaar.",
   "commentaries.resource.invalid": "Deze commentaarbron is niet gevonden.",
   "commentaries.resource.sectionMissing": "Deze commentaarsectie is niet gevonden.",

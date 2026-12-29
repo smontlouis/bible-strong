@@ -14,7 +14,6 @@ import {
   addTabBehindAtom,
   leadTabIdAtom,
   pressedWordAtom,
-  readVersesAtom,
   updateActiveGroupAtom,
   visibleTabIdsAtom,
   type BibleTab,
@@ -52,10 +51,6 @@ export default function TabRoutes() {
       ) {
         continue
       }
-      store.set(readVersesAtom, {
-        ...store.get(readVersesAtom),
-        [text.id]: { book: place.book, chapter: place.chapter, verse: place.verse },
-      })
       if (text.data.selectedVerse === place.verse) {
         const element = findPageVerse(findTabPage(text.id), `verset-${place.verse}`)
         element?.scrollIntoView({ block: 'center' })

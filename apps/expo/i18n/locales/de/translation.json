@@ -809,6 +809,7 @@
   "commentaries.resource.commentaryCount_plural": "{{count}} Kommentare",
   "commentaries.resource.containsCurrentVerse": "Enthält den aktuellen Vers",
   "commentaries.resource.emptyChapter": "Kein Kommentar in diesem Kapitel.",
+  "commentaries.resource.emptyVerses": "Kein Kommentar zu diesen Versen.",
   "commentaries.resource.unavailable": "Dieser Kommentar ist vorübergehend nicht verfügbar.",
   "commentaries.resource.invalid": "Diese Kommentar-Ressource wurde nicht gefunden.",
   "commentaries.resource.sectionMissing": "Dieser Kommentarabschnitt wurde nicht gefunden.",

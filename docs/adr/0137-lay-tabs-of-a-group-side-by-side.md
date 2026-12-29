@@ -46,7 +46,12 @@ group remembers which of its Tabs stand side by side.
 - One text of a table leads: the Bible text last pressed. It alone has a blue frame. Pressing a
   commentary, a study or a Strong tab does not change it, and scrolling a text on another passage
   moves nothing.
-- Commentaries and comparisons follow its verse, a Strong tab the word pressed in it. Another Bible
+- The verses selected in it drive the commentaries. None selected, they show its whole chapter and
+  the reader goes through them freely: scrolling the text changes nothing there. With one verse or
+  several, they show only what bears on these, until the verses are deselected in the text or by the
+  cross beside their reference in the commentary. A chapter opened in the text brings them to it.
+  A comparison takes the verses selected and keeps the last ones.
+- A Strong tab follows the word pressed in it. Another Bible
   follows only on the same chapter displayed otherwise (version, interlinear, Strong, parallel): the
   two stay level whichever one is scrolled, clicked or not, and change chapter together. The
   introduction of a book and a few verses taken out of a chapter do not follow. The rest
@@ -55,8 +60,7 @@ group remembers which of its Tabs stand side by side.
   what it shows, so an exact copy, a commentary open elsewhere and a Tab set aside come with their
   chain cut. A text that arrives on a chapter already open beside it leaves that one independent.
 - `state/tabFollowing.ts` holds these rules, without React. `TabFollowing.web.tsx` applies them:
-  linked Bibles align in the document at each frame, without going through the state. What needs a
-  verse waits for the end of the scroll.
+  linked Bibles align in the document at each frame, without going through the state.
 
 ### The side panel is for what is passing by
 
@@ -79,8 +83,6 @@ group remembers which of its Tabs stand side by side.
 - A Tab moves by its header or by its name in a strip (`TabDrag.web.tsx`), to the same places as
   from the sidebar.
 - The sidebar gives one row to the Tabs side by side, which move together from there.
-- A blue bar marks the verse read, in the text that leads and in the Bibles that follow it, as long
-  as a Tab on screen follows verse by verse. Without one it does not show.
 - With the menu of a selection beside it, a verse pressed stays where it is on a computer: the text
   only scrolls to a selected verse that is out of sight.
 - In a browser the Tabs keep one order in the document, whatever their place in the group: an
@@ -100,6 +102,6 @@ turns it on, on that browser alone. A web development server starts with it on.
 - Code that asks « is this Tab on screen? » must choose between active and visible.
 - The native applications share one Bible page between Tabs on Android: showing two at once there
   is separate work. Nothing changes on iOS and Android.
-- Following writes the Tabs that follow, so it synchronizes like any other change of a Tab. Where the
-  reader is in a text (`readVersesAtom`) and the word pressed stay on the device.
+- Following writes the Tabs that follow, so it synchronizes like any other change of a Tab. The
+  word pressed stays on the device.
 - Next: « Garder » and following on phones, and two columns on iPad and iPhone Duo.

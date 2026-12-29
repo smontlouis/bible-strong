@@ -1,5 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import {
   findPageVerse,
@@ -8,46 +7,20 @@ import {
   getPageScroller,
 } from '~features/bible/BibleDOM/biblePage'
 import { getDOMScrollTop, scrollDOMTo } from '~features/bible/BibleDOM/domScroll'
-import {
-  findReadingAnchor,
-  findReadVerse,
-  getReadingAnchorOffset,
-} from '~features/bible/BibleDOM/readingAnchor'
-import { parseCommentaryProjectionId } from '~features/commentaries/commentarySelection'
-import { findNearestCommentarySection } from '~features/commentaries/commentaryResourceNavigation'
-import { useResourceAccess } from '~features/resources/resourceAccess'
-import { staticResourceQueryOptions } from '~helpers/queryOptions'
-import {
-  convertPlace,
-  followChanges,
-  followPlace,
-  followsVerses,
-  getTabChain,
-  isLinkedBible,
-} from '~state/tabFollowing'
-import { getTableTabIds } from '~state/tabTables'
+import { findReadingAnchor, getReadingAnchorOffset } from '~features/bible/BibleDOM/readingAnchor'
+import { convertPlace, followChanges, followPlace, isLinkedBible } from '~state/tabFollowing'
 import {
   activeGroupAtom,
   activeTabTableAtom,
   leadPlaceAtom,
   leadTabIdAtom,
-  readVersesAtom,
   updateActiveGroupAtom,
   visibleTabIdsAtom,
-  type CommentaryResourceTab,
 } from '~state/tabs'
-import ReadVerseMark from './ReadVerseMark.web'
 import { findTabOfElement, findTabPage } from './tabPages.web'
 
-/** The commentaries change once the text stops, not at each verse going by. */
-const SCROLL_END_MS = 250
-/** A verse pressed stays the one followed until the text moves away from it. */
-const PRESSED_VERSE_HOLD_MS = 900
-const PRESSED_VERSE_HOLD_PX = 120
 /** A text goes on gliding a little after the last move of the wheel. */
 const WHEEL_HOLD_MS = 600
-/** A verse gone to stands a little under the header (BibleDOMComponent): it is the one read. */
-const VERSE_AIR = 16
 
 /**
  * Makes the Tabs beside a Bible text follow it (tabFollowing.ts). The Bible Tabs of the web share
@@ -62,7 +35,6 @@ export default function TabFollowing() {
   const visibleTabIds = useAtomValue(visibleTabIdsAtom)
   const updateGroup = useSetAtom(updateActiveGroupAtom)
   const wheeledRef = useRef<{ tabId: string; at: number } | null>(null)
-  const pressedRef = useRef<{ tabId: string; at: number; top: number } | null>(null)
 
   const findBibleVersion = (tabId: string) => {
     const tab = store.get(activeGroupAtom).tabs.find(candidate => candidate.id === tabId)
@@ -79,23 +51,17 @@ export default function TabFollowing() {
     }
   }, [group, table, leadTabId, updateGroup])
 
-  // What follows verse by verse: at the lead's place, and as soon as a chain is restored.
-  const offKey = table?.off?.join()
-  const memberKey = table && getTableTabIds(table).join()
+  // The commentaries and comparisons beside it go with the lead: its chapter, the verses selected.
   const tableId = table?.id
+  const formerPlaceRef = useRef({ tableId, place })
   useEffect(() => {
-    if (tableId && place) updateGroup(current => followPlace(current, tableId, place))
-  }, [tableId, memberKey, offKey, place, updateGroup])
-
-  // The bar beside the verse goes with the scroll, before the commentaries change.
-  const [passing, setPassing] = useState<{ key: string; verse: number } | null>(null)
-  const passingKey = `${leadTabId}-${place?.book}-${place?.chapter}`
-  const markPassingVerse = useEffectEvent(() => {
-    const page = leadTabId && findTabPage(leadTabId)
-    if (!page || pressedRef.current?.tabId === leadTabId) return
-    const verse = findReadVerse(findPageVerses(page), getPageReadingLine(page) + VERSE_AIR)
-    if (verse) setPassing({ key: passingKey, verse })
-  })
+    const former = formerPlaceRef.current
+    formerPlaceRef.current = { tableId, place }
+    // Back on Tabs side by side, or just laid there: they show what they showed.
+    if (!tableId || !place || !former.place || former.tableId !== tableId) return
+    const { place: formerPlace } = former
+    updateGroup(current => followPlace(current, tableId, place, formerPlace))
+  }, [tableId, place, updateGroup])
 
   const linkedTabIds = leadTabId
     ? visibleTabIds.filter(tabId => isLinkedBible(group, tabId, leadTabId))
@@ -149,58 +115,14 @@ export default function TabFollowing() {
     }
   })
 
-  const rememberVerse = useEffectEvent((verse: number) => {
-    if (!leadTabId || !place || !Number.isFinite(verse) || verse < 1) return
-    store.set(readVersesAtom, {
-      ...store.get(readVersesAtom),
-      [leadTabId]: { book: place.book, chapter: place.chapter, verse },
-    })
-  })
-
-  const readVerseOnScreen = useEffectEvent(() => {
-    setPassing(null)
-    const page = leadTabId && findTabPage(leadTabId)
-    if (!page) return
-    const pressed = pressedRef.current
-    if (pressed?.tabId === leadTabId) {
-      const top = getDOMScrollTop(getPageScroller(page))
-      const isRecent = performance.now() - pressed.at < PRESSED_VERSE_HOLD_MS
-      // The reader brings the verse pressed to the middle by itself: that is still this verse.
-      if (isRecent) pressed.top = top
-      if (isRecent || Math.abs(top - pressed.top) < PRESSED_VERSE_HOLD_PX) return
-      pressedRef.current = null
-    }
-    const verse = findReadVerse(findPageVerses(page), getPageReadingLine(page) + VERSE_AIR)
-    if (verse) rememberVerse(verse)
-  })
-
-  const pressVerse = useEffectEvent((element: Element) => {
-    const page = leadTabId && findTabPage(leadTabId)
-    if (!page || !page.contains(element)) return
-    const verse = element.closest<HTMLElement>('[id^="verset-"]')
-    if (!verse) return
-    pressedRef.current = {
-      tabId: leadTabId,
-      at: performance.now(),
-      top: getDOMScrollTop(getPageScroller(page)),
-    }
-    rememberVerse(Number(verse.id.replace('verset-', '')))
-  })
-
   useEffect(() => {
     let frame = 0
-    let timer: ReturnType<typeof setTimeout> | undefined
     const onScroll = (event: Event) => {
       const tabId = getScrolledTabId()
       const page = tabId && findTabPage(tabId)
       if (!page || event.target !== getPageScroller(page)) return
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        alignLinkedBibles(tabId)
-        markPassingVerse()
-      })
-      clearTimeout(timer)
-      timer = setTimeout(readVerseOnScreen, SCROLL_END_MS)
+      frame = requestAnimationFrame(() => alignLinkedBibles(tabId))
     }
     const onWheel = (event: WheelEvent) => {
       const tabId = event.target instanceof Element ? findTabOfElement(event.target) : undefined
@@ -210,27 +132,18 @@ export default function TabFollowing() {
     const forgetWheel = () => {
       wheeledRef.current = null
     }
-    const onClick = (event: MouseEvent) => {
-      if (event.target instanceof Element) pressVerse(event.target)
-    }
     document.addEventListener('scroll', onScroll, { capture: true, passive: true })
     document.addEventListener('wheel', onWheel, { capture: true, passive: true })
     document.addEventListener('pointerdown', forgetWheel, true)
     document.addEventListener('keydown', forgetWheel, true)
-    document.addEventListener('click', onClick, true)
     return () => {
       cancelAnimationFrame(frame)
-      clearTimeout(timer)
       document.removeEventListener('scroll', onScroll, true)
       document.removeEventListener('wheel', onWheel, true)
       document.removeEventListener('pointerdown', forgetWheel, true)
       document.removeEventListener('keydown', forgetWheel, true)
-      document.removeEventListener('click', onClick, true)
     }
-  }, [leadTabId])
-
-  // A text may have been scrolled before it was pressed, and led.
-  useEffect(() => readVerseOnScreen(), [leadTabId])
+  }, [])
 
   // Just linked, or just laid: level with the lead once its own text is on screen.
   const linkedKey = linkedTabIds.join()
@@ -240,87 +153,5 @@ export default function TabFollowing() {
     return () => timers.forEach(clearTimeout)
   }, [linkedKey, leadTabId, place?.chapter, place?.book])
 
-  if (!table || !place) return null
-  // The bar tells where the others are: with nothing that follows verse by verse, it says nothing.
-  const isFollowed = group.tabs.some(
-    tab =>
-      visibleTabIds.includes(tab.id) &&
-      (linkedTabIds.includes(tab.id) || (followsVerses(tab) && getTabChain(group, tab.id) === 'on'))
-  )
-  const markedTabs = leadTabId && isFollowed ? [leadTabId, ...linkedTabIds] : []
-  const markedVerse = passing?.key === passingKey ? passing.verse : place.verse
-  const marks = markedTabs.map(tabId => {
-    const tab = group.tabs.find(candidate => candidate.id === tabId)
-    if (tab?.type !== 'bible') return null
-    const { verse } = convertPlace({ ...place, verse: markedVerse }, tab.data.selectedVersion)
-    return (
-      <ReadVerseMark
-        key={`${tabId}-${tab.data.selectedVersion}-${place.book}-${place.chapter}`}
-        tabId={tabId}
-        verse={verse}
-      />
-    )
-  })
-  const sections = group.tabs.map(tab =>
-    tab.type === 'commentary-resource' &&
-    getTableTabIds(table).includes(tab.id) &&
-    tab.data.book === place.book &&
-    tab.data.chapter === place.chapter &&
-    !table.off?.includes(tab.id) ? (
-      <CommentarySection key={tab.id} tab={tab} verse={place.verse} />
-    ) : null
-  )
-  return (
-    <>
-      {marks}
-      {sections}
-    </>
-  )
-}
-
-/** Opens a commentary that follows on the section of the verse, once its chapter is read. */
-function CommentarySection({ tab, verse }: { tab: CommentaryResourceTab; verse: number }) {
-  const resources = useResourceAccess()
-  const updateGroup = useSetAtom(updateActiveGroupAtom)
-  const { projectionId, book, chapter } = tab.data
-  const projection = parseCommentaryProjectionId(projectionId)
-  const { data } = useQuery({
-    queryKey: ['commentary-resource-chapter', projection?.projectionId, book, chapter],
-    queryFn: () =>
-      resources.commentary.loadResourceChapter({
-        resourceId: projection!.resourceId,
-        language: projection!.language,
-        book,
-        chapter,
-      }),
-    enabled: Boolean(projection),
-    networkMode: 'always',
-    retry: false,
-    ...staticResourceQueryOptions,
-  })
-  const sectionId = data && findNearestCommentarySection(data.sections, verse)?.id
-  const tabId = tab.id
-  useEffect(() => {
-    if (!sectionId) return
-    updateGroup(group => {
-      const isElsewhere = group.tabs.some(
-        candidate =>
-          candidate.id === tabId &&
-          candidate.type === 'commentary-resource' &&
-          candidate.data.book === book &&
-          candidate.data.chapter === chapter &&
-          candidate.data.sectionId !== sectionId
-      )
-      if (!isElsewhere) return group
-      return {
-        ...group,
-        tabs: group.tabs.map(candidate =>
-          candidate.id === tabId && candidate.type === 'commentary-resource'
-            ? { ...candidate, data: { ...candidate.data, sectionId } }
-            : candidate
-        ),
-      }
-    })
-  }, [tabId, sectionId, book, chapter, updateGroup])
   return null
 }

@@ -3,6 +3,7 @@ import { COMMENTARY_CATALOG_BY_ID } from '@bible-strong/resource-catalog/comment
 import {
   findCommentarySectionForVerse,
   getCommentarySectionsForVerse,
+  getCommentarySectionsForVerses,
   getCommentaryResourceRoute,
   getCoveredCommentaryLocation,
   groupCommentarySectionsForVerse,
@@ -185,5 +186,31 @@ describe('findCommentarySectionForVerse', () => {
   it('never takes the introduction, and finds nothing past the sections', () => {
     expect(findCommentarySectionForVerse(sections.slice(0, 1), 1)).toBeUndefined()
     expect(findCommentarySectionForVerse(sections, 30)).toBeUndefined()
+  })
+})
+
+describe('getCommentarySectionsForVerses', () => {
+  const section = (id: string, rangeStartVerse: number, rangeEndVerse: number) => ({
+    id,
+    rangeStartVerse,
+    rangeEndVerse,
+  })
+  const sections = [
+    section('introduction', 0, 0),
+    section('chapter', 1, 71),
+    section('bread', 22, 40),
+    section('own', 35, 35),
+    section('after', 41, 59),
+  ]
+  const ids = (verses: number[]) =>
+    getCommentarySectionsForVerses(sections, verses, 71).map(({ id }) => id)
+
+  it('keeps what bears on the verses, without what is on the whole chapter', () => {
+    expect(ids([35])).toEqual(['bread', 'own'])
+    expect(ids([40, 41])).toEqual(['bread', 'after'])
+  })
+
+  it('falls back on the whole chapter when nothing else bears on them', () => {
+    expect(ids([5])).toEqual(['chapter'])
   })
 })
