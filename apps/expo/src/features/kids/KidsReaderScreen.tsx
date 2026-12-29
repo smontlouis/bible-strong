@@ -392,6 +392,11 @@ const KidsReaderScreen = () => {
     )
   }
   const reading = !waiting && !warning && !!text.data
+  const language = {
+    icon: 'language',
+    label: t('kids.language.title'),
+    onPress: () => sheet.open({ type: 'language' }),
+  } as const
   return (
     // Around every state of the page: moved in or out of it, a story would start again.
     <KidsBar
@@ -400,12 +405,18 @@ const KidsReaderScreen = () => {
       left={{ icon: 'close', label: t('kids.close'), onPress: close }}
       right={
         reading
-          ? {
-              icon: 'letters',
-              label: t('kids.reading.title'),
-              onPress: () => sheet.open({ type: 'reading', sensitive: !!story.warning }),
-            }
-          : undefined
+          ? [
+              language,
+              {
+                icon: 'letters',
+                label: t('kids.reading.title'),
+                onPress: () => sheet.open({ type: 'reading', sensitive: !!story.warning }),
+              },
+            ]
+          : // Without a network, a language never read cannot come: the way back to the other.
+            waiting
+            ? language
+            : undefined
       }
       center={reading && <StoryProgress page={read} pages={story.pages} />}
     >

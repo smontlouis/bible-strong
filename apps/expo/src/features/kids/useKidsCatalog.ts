@@ -1,7 +1,6 @@
-import { useQuery, type QueryClient } from '@tanstack/react-query'
-import { getLanguage } from '~i18n'
+import { keepPreviousData, useQuery, type QueryClient } from '@tanstack/react-query'
 import { localQueryOptions } from '~helpers/queryOptions'
-import useLanguage from '~helpers/useLanguage'
+import { getKidsLanguage, useKidsLanguage } from '~state/resourcesLanguage'
 import { buildCatalog, type KidsStory } from './kidsCatalog'
 import { kidsMedia } from './kidsConfig'
 import { soundKey, type KidsDocument } from './kidsFormat'
@@ -9,6 +8,7 @@ import {
   loadKidsAudio,
   loadKidsCatalog,
   loadKidsSpokenWords,
+  loadKidsToldLanguages,
   loadKidsWords,
   prefetchPath,
 } from './kidsLibrary'
@@ -32,19 +32,16 @@ const wordsQuery = (language: string) => ({
   ...options,
 })
 
-const audioQuery = (language: string) => ({
-  queryKey: ['kids', 'audio', language],
-  queryFn: () => loadKidsAudio(language),
-  ...options,
-})
-
-/** All the stories, in the reader's language. */
-export const useKidsCatalog = () => useQuery(catalogQuery(useLanguage()))
+/** All the stories, in the reader's language. Another one takes the place of the last once it is here. */
+export const useKidsCatalog = () => {
+  const [language] = useKidsLanguage()
+  return useQuery({ ...catalogQuery(language), placeholderData: keepPreviousData })
+}
 
 /** Has the section ready before the reader opens it, from the tile that leads to it. */
 export const warmKids = async (client: QueryClient) => {
   try {
-    await client.ensureQueryData(catalogQuery(getLanguage()))
+    await client.ensureQueryData(catalogQuery(getKidsLanguage()))
     prefetchPath()
   } catch {
     // The section says it itself when it opens.
@@ -53,13 +50,15 @@ export const warmKids = async (client: QueryClient) => {
 
 /** The words of every story come once, behind the path, so any of them opens at once. */
 export const warmKidsWords = (client: QueryClient) =>
-  client.prefetchQuery(wordsQuery(getLanguage()))
+  client.prefetchQuery(wordsQuery(getKidsLanguage()))
 
 /** The pages of a story, its question and the words that name someone. */
 export function useKidsStoryText(story: KidsStory | undefined) {
   const { data: catalog } = useKidsCatalog()
+  const [language] = useKidsLanguage()
   return useQuery({
-    ...wordsQuery(useLanguage()),
+    ...wordsQuery(language),
+    placeholderData: keepPreviousData,
     enabled: !!story && !!catalog,
     select: words => {
       const text = story && words.stories[story.id]
@@ -78,9 +77,11 @@ export function useKidsStoryText(story: KidsStory | undefined) {
 
 /** The voice of a story and what goes with it; nothing when it is not told in this language. */
 export function useKidsVoice(story: KidsStory) {
-  const language = useLanguage()
+  const [language] = useKidsLanguage()
   return useQuery({
-    ...audioQuery(language),
+    queryKey: ['kids', 'audio', language],
+    queryFn: () => loadKidsAudio(language),
+    ...options,
     select: audio => {
       const voice = audio?.stories[story.id]
       const score = audio?.scores[story.id]
@@ -97,13 +98,13 @@ export function useKidsVoice(story: KidsStory) {
   }).data
 }
 
-/** Whether Strobi tells stories in the reader's language. */
-export const useKidsTold = () =>
-  useQuery({ ...audioQuery(useLanguage()), select: audio => !!audio }).data ?? false
+/** The languages Strobi tells stories in. */
+export const useKidsToldLanguages = () =>
+  useQuery({ queryKey: ['kids', 'told'], queryFn: loadKidsToldLanguages, ...options }).data ?? []
 
 /** When each word of a story is said, asked for once the story is being told. */
 export function useKidsSpokenWords(story: KidsStory, document: KidsDocument | undefined) {
-  const language = useLanguage()
+  const [language] = useKidsLanguage()
   return useQuery({
     queryKey: ['kids', 'spoken', language],
     queryFn: () => loadKidsSpokenWords(language, document!),
@@ -116,7 +117,7 @@ export function useKidsSpokenWords(story: KidsStory, document: KidsDocument | un
 /** A person's card: who they are, in a few sentences, and something to know. */
 export const useKidsPerson = (slug: string) =>
   useQuery({
-    ...wordsQuery(useLanguage()),
+    ...wordsQuery(useKidsLanguage()[0]),
     select: words => {
       const person = words.people[slug]
       return person && { text: person.t, fact: person.q }

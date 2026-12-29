@@ -6,7 +6,7 @@ import { PAGE_TONES, type PageTone } from './kidsReading'
 import { RoundButton } from './KidsUi'
 
 type KidsBarProps = Omit<
-  PageBarProps<'back' | 'close' | 'search' | 'letters'>,
+  PageBarProps<'back' | 'close' | 'search' | 'letters' | 'language'>,
   'tone' | 'nested' | 'renderButton'
 > & { tone?: PageTone }
 

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
 import Box from '~common/ui/Box'
+import { useKidsLanguage } from '~state/resourcesLanguage'
 import {
   LINE_HEIGHT_NAMES,
   PAGE_TONE_NAMES,
@@ -12,7 +13,7 @@ import {
 } from '../kidsReading'
 import { KIDS } from '../kidsTheme'
 import { KidsText } from '../KidsUi'
-import { useKidsTold } from '../useKidsCatalog'
+import { useKidsToldLanguages } from '../useKidsCatalog'
 
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   <Box className="mt-[20px]">
@@ -96,7 +97,8 @@ const SizeButton = ({
 const ReadingSheet = ({ sensitive }: { sensitive: boolean }) => {
   const { t } = useTranslation()
   const { settings, change, scale, line, tone } = useKidsReading()
-  const told = useKidsTold()
+  const [language] = useKidsLanguage()
+  const told = useKidsToldLanguages().includes(language)
   const last = TEXT_SCALES.length - 1
   return (
     <Box className="px-[22px] pt-[24px]">

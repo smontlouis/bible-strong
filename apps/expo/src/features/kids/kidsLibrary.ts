@@ -137,12 +137,17 @@ export const loadKidsWords = async (language: string) => {
   return loadDocument<KidsWords>(`stories/${words}`, current.texts[words].stories)
 }
 
+const fetchAudioPointer = async () => parseKids<KidsAudioPointer>(await fetchText('audio.json'))
+
+export const loadKidsToldLanguages = async () =>
+  Object.keys((await fetchAudioPointer())?.voices ?? {})
+
 /**
  * What the voice of a language reads, and the sounds and scores all the voices share (ADR-0137).
  * Their pointer is a file of its own: a story gets its voice without the pictures being built again.
  */
 export const loadKidsAudio = async (language: string) => {
-  const audio = parseKids<KidsAudioPointer>(await fetchText('audio.json'))
+  const audio = await fetchAudioPointer()
   const voices = audio?.voices[language]
   if (!audio || !voices) return null
   const [{ stories }, { sounds, scores }] = await Promise.all([

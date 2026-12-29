@@ -4,7 +4,15 @@ import Box, { AnimatedBox } from '~common/ui/Box'
 
 import { PAGE_BAR_BUTTON, usePageBarRoom } from './usePageBarRoom'
 
-export type PageBarIcon = 'back' | 'close' | 'search' | 'letters' | 'music' | 'share' | 'page'
+export type PageBarIcon =
+  | 'back'
+  | 'close'
+  | 'search'
+  | 'letters'
+  | 'language'
+  | 'music'
+  | 'share'
+  | 'page'
 
 export type PageBarButton<Icon extends PageBarIcon = PageBarIcon> = {
   icon: Icon

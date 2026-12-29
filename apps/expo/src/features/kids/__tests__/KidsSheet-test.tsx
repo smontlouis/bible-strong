@@ -34,6 +34,7 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('../kidsTheme', () => ({ KIDS: {} }))
 jest.mock('../KidsUi', () => ({ RoundButton: () => null }))
+jest.mock('../sheets/LanguageSheet', () => () => null)
 jest.mock('../sheets/PeriodsSheet', () => () => null)
 jest.mock('../sheets/PersonSheet', () => () => null)
 jest.mock('../sheets/ReadingSheet', () => () => null)

@@ -34,6 +34,7 @@ const SYMBOLS = {
   close: 'xmark',
   search: 'magnifyingglass',
   letters: 'textformat.size',
+  language: 'globe',
   music: 'music.note',
   share: 'square.and.arrow.up',
   page: 'doc.plaintext',

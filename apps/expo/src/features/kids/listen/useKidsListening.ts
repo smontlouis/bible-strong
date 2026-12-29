@@ -8,6 +8,7 @@ import { interruptBibleAudio } from '~features/bible-audio/bibleAudioPlayer'
 import { premiumStatusAtom } from '~features/premium/premiumStatus'
 import { usePremiumVisible } from '~features/premium/premiumVisibility'
 import { trackAnalyticsEvent } from '~helpers/analytics'
+import { useKidsLanguage } from '~state/resourcesLanguage'
 
 import type { KidsStory } from '../kidsCatalog'
 import { KIDS_READER_PATH, kidsMedia } from '../kidsConfig'
@@ -25,6 +26,7 @@ import { toldAtom, toldWordsAtom } from './telling'
  */
 export const useKidsListening = (story: KidsStory) => {
   const voice = useKidsVoice(story)
+  const [language] = useKidsLanguage()
   const { settings } = useKidsReading()
   const premium = useAtomValue(premiumStatusAtom).kind === 'active'
   const sold = usePremiumVisible()
@@ -48,8 +50,8 @@ export const useKidsListening = (story: KidsStory) => {
     setTold(undefined)
   }
   const withoutHard = !!settings.hideSensitive
-  // Another choice of the hard sentences is another telling.
-  useEffect(() => close, [withoutHard])
+  // Another choice of the hard sentences is another telling, and so is another language.
+  useEffect(() => close, [withoutHard, language])
   // It stops as soon as another page comes, before this one has shrunk away. In a pocket too.
   useEffect(() => {
     if (!here) player.current?.pause()

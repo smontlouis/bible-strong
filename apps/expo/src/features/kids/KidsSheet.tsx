@@ -20,6 +20,7 @@ import { useWebKeys } from '~helpers/useWebKeys'
 import type { KidsPerson } from './kidsCatalog'
 import { KIDS } from './kidsTheme'
 import { RoundButton } from './KidsUi'
+import LanguageSheet from './sheets/LanguageSheet'
 import PeriodsSheet from './sheets/PeriodsSheet'
 import PersonSheet from './sheets/PersonSheet'
 import ReadingSheet from './sheets/ReadingSheet'
@@ -28,6 +29,7 @@ export type KidsSheetContent =
   | { type: 'person'; person: KidsPerson }
   | { type: 'periods'; onSelect: (index: number) => void }
   | { type: 'reading'; sensitive: boolean }
+  | { type: 'language' }
 
 type KidsSheetApi = {
   /** Whether one stands over the page. */
@@ -129,6 +131,7 @@ const SheetPanel = ({
           {content.type === 'person' && <PersonSheet person={content.person} wide={wide} />}
           {content.type === 'periods' && <PeriodsSheet onSelect={content.onSelect} />}
           {content.type === 'reading' && <ReadingSheet sensitive={content.sensitive} />}
+          {content.type === 'language' && <LanguageSheet />}
         </ScrollView>
         <GestureDetector gesture={drag}>
           <View
