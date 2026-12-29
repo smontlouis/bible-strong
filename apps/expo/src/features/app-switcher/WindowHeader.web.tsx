@@ -164,7 +164,7 @@ function LeaveTableButton({ tabId }: { tabId: string }) {
   const table = useAtomValue(activeTabTableAtom)
   const leave = useSetAtom(leaveTabTableAtom)
   if (!table || !getTableTabIds(table).includes(tabId)) return null
-  return <CloseButton label={t('tabs.separate')} onPress={() => leave(tabId)} />
+  return <CloseButton label={t('tabs.leaveScreen')} onPress={() => leave(tabId)} />
 }
 
 /**

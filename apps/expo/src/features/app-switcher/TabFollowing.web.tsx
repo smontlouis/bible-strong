@@ -1,13 +1,7 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
-import {
-  findPageVerse,
-  findPageVerses,
-  getPageReadingLine,
-  getPageScroller,
-} from '~features/bible/BibleDOM/biblePage'
-import { getDOMScrollTop, scrollDOMTo } from '~features/bible/BibleDOM/domScroll'
-import { findReadingAnchor, getReadingAnchorOffset } from '~features/bible/BibleDOM/readingAnchor'
+import { getPageScroller } from '~features/bible/BibleDOM/biblePage'
+import { scrollDOMTo } from '~features/bible/BibleDOM/domScroll'
 import { isEditingTarget } from '~features/keyboard-shortcuts/keyboardTargets'
 import { matchShortcut } from '~features/keyboard-shortcuts/keymap'
 import { convertPlace, followChanges, followPlace, isLinkedBible } from '~state/tabFollowing'
@@ -21,10 +15,13 @@ import {
   updateActiveGroupAtom,
   visibleTabIdsAtom,
 } from '~state/tabs'
+import { getLinkedScroll, type SharedPlace } from './linkedScroll'
+import { measurePageText } from './linkedText.web'
 import { findTabOfElement, findTabPage } from './tabPages.web'
 
 /** A text goes on gliding a little after the last move of the wheel. */
 const WHEEL_HOLD_MS = 600
+const MAX_ALIGNMENTS = 6
 
 /**
  * Makes the Tabs beside a Bible text follow it (tabFollowing.ts). The Bible Tabs of the web share
@@ -84,39 +81,32 @@ export default function TabFollowing() {
   const alignLinkedBibles = useEffectEvent((sourceTabId = leadTabId) => {
     if (!sourceTabId || !leadTabId || !place || !linkedTabIds.length) return
     const source = findTabPage(sourceTabId)
-    const sourceVersion = findBibleVersion(sourceTabId)
-    if (!source || !sourceVersion) return
-    const line = getPageReadingLine(source)
-    const isAtTop = getDOMScrollTop(getPageScroller(source)) <= 0
-    const anchor = findReadingAnchor(findPageVerses(source), line)
-    if (!anchor) return
-    // Between two verses, or above the first one: the space left above the verse is kept too.
-    const anchorTop = findPageVerse(source, `verset-${anchor.verse}`)?.getBoundingClientRect().top
-    const spaceAbove = Math.max(0, (anchorTop ?? line) - line)
+    const version = findBibleVersion(sourceTabId)
+    const text = source && measurePageText(source)
+    if (!text || !version) return
+    let hasMoved = false
     for (const tabId of [leadTabId, ...linkedTabIds]) {
       if (tabId === sourceTabId) continue
       const page = findTabPage(tabId)
-      const version = findBibleVersion(tabId)
-      if (!page || !version) continue
-      const target = getPageScroller(page)
-      if (isAtTop) {
-        scrollDOMTo(target, { top: 0 })
-        continue
+      const linkedVersion = findBibleVersion(tabId)
+      const linkedText = page && measurePageText(page)
+      if (!linkedText || !linkedVersion) continue
+      const places: SharedPlace[] = [[text.start, linkedText.start]]
+      for (const [verse, top] of text.verses) {
+        const linkedPlace = convertPlace({ ...place, verse, version }, linkedVersion)
+        const linkedTop = linkedText.verses.get(linkedPlace.verse)
+        if (linkedPlace.chapter === place.chapter && linkedTop !== undefined) {
+          places.push([top, linkedTop])
+        }
       }
-      const { chapter, verse } = convertPlace(
-        { ...place, verse: anchor.verse, version: sourceVersion },
-        version
-      )
-      if (chapter !== place.chapter) continue
-      const offset = getReadingAnchorOffset(
-        findPageVerses(page),
-        { ...anchor, verse },
-        getPageReadingLine(page) + spaceAbove
-      )
-      if (offset !== null && Math.abs(offset) >= 1) {
-        scrollDOMTo(target, { top: getDOMScrollTop(target) + offset })
+      places.push([text.end, linkedText.end])
+      const top = getLinkedScroll(text.scrollTop, places, [text, linkedText])
+      if (top !== null && Math.abs(top - linkedText.scrollTop) >= 1) {
+        scrollDOMTo(linkedText.scroller, { top })
+        hasMoved = true
       }
     }
+    return hasMoved
   })
 
   useEffect(() => {
@@ -126,7 +116,14 @@ export default function TabFollowing() {
       const page = tabId && findTabPage(tabId)
       if (!page || event.target !== getPageScroller(page)) return
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => alignLinkedBibles(tabId))
+      // Verses take their real height once they are near the screen: a text brought far away is
+      // brought there again as long as that moves it.
+      const align = (attempts: number) => {
+        frame = requestAnimationFrame(() => {
+          if (alignLinkedBibles(tabId) && attempts > 1) align(attempts - 1)
+        })
+      }
+      align(MAX_ALIGNMENTS)
     }
     const onWheel = (event: WheelEvent) => {
       const tabId = event.target instanceof Element ? findTabOfElement(event.target) : undefined

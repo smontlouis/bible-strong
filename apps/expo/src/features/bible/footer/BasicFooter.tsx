@@ -33,6 +33,8 @@ const FOOTER_HIDDEN_MARGIN = 60
 
 export interface BasicFooterProps {
   isParallel?: boolean
+  /** Versions side by side: on a computer they fill the page, sides included. */
+  hasColumns?: boolean
   onPlay: () => void
   isPlaying: boolean
   isDisabled?: boolean
@@ -47,6 +49,7 @@ export interface BasicFooterProps {
 
 const BasicFooter = ({
   isParallel = false,
+  hasColumns = false,
   onPlay,
   isPlaying,
   isDisabled,
@@ -63,10 +66,11 @@ const BasicFooter = ({
   const insets = useSafeAreaInsets()
   const columnWidth = useSharedColumnWidth()
   // Native keeps the arrows down by the play button, wide or narrow; so does a narrow column of the
-  // web, where they would cover the text.
+  // web and parallel columns, where they would cover the text.
   const isNarrowColumn = columnWidth !== undefined && isTooNarrowForSideButtons(columnWidth)
-  const arrowsDown = Platform.OS !== 'web' || isNarrowColumn
-  const sideOffset = isNarrowColumn ? chapterNavBesidePlayOffset : chapterNavSideOffset(isParallel)
+  const hasNoSideRoom = isNarrowColumn || (Platform.OS === 'web' && isWide && hasColumns)
+  const arrowsDown = Platform.OS !== 'web' || hasNoSideRoom
+  const sideOffset = hasNoSideRoom ? chapterNavBesidePlayOffset : chapterNavSideOffset(isParallel)
   const isFullScreenBible = useFooterFullScreen()
   const isBibleOverlayOpen = useAtomValue(isBibleOverlayOpenAtom)
   // The reader can hide the play and music block in the Bible settings; the chapter arrows stay.

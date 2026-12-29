@@ -34,6 +34,12 @@ export const setPageHeaderHeight = (element: Element | null | undefined, height:
   page.style.setProperty('--header-height', `${height}px`)
 }
 
+/** The box a reader's page fills: its Tab's tile, or what holds the page elsewhere. */
+export const findPageBox = (element: Element | null | undefined) =>
+  element?.closest<HTMLElement>('[data-tab-surface]') ??
+  element?.closest(BIBLE_PAGE_SELECTOR)?.parentElement ??
+  null
+
 /**
  * Calls back when the text of an element takes another width: with the window, or with the column
  * its Tab stands in, whose edge moves while the window keeps its size.

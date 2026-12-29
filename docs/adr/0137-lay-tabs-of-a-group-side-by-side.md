@@ -54,7 +54,10 @@ group remembers which of its Tabs stand side by side.
   A comparison takes the verses selected and keeps the last ones.
 - A Strong tab follows the word pressed in it. Another Bible
   follows only on the same chapter displayed otherwise (version, interlinear, Strong, parallel): the
-  two stay level whichever one is scrolled, clicked or not, and change chapter together. The
+  two stay level whichever one is scrolled, clicked or not, and change chapter together. A verse
+  stands at the same height in both, two thirds down the screen; towards the start and the end of
+  the chapter that height moves little by little, so that both open and end together however long
+  each one is (`linkedScroll.ts`). The
   introduction of a book and a few verses taken out of a chapter do not follow. The rest
   (dictionary, Nave, notes, studies, plans, timeline, search) shows no chain.
 - `TabTable.off` lists the Tabs whose chain is cut: they stay where they are. A Tab laid there keeps
@@ -86,6 +89,10 @@ group remembers which of its Tabs stand side by side.
 - The sidebar gives one row to the Tabs side by side, which move together from there.
 - With the menu of a selection beside it, a verse pressed stays where it is on a computer: the text
   only scrolls to a selected verse that is out of sight.
+- On a computer the versions of a parallel reading keep the normal text size and share the page,
+  each up to the width of a chapter read alone; they scroll sideways only once they would be too
+  narrow. A window under 768 px and a very narrow tile keep the smaller columns of a phone.
+- A button without a text shows its label as the browser's tooltip (`buttonTitle.web.ts`).
 - In a browser the Tabs keep one order in the document, whatever their place in the group: an
   element moved among its siblings loses its scroll.
 

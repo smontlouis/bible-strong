@@ -11,6 +11,7 @@ import {
   BIBLE_HEADER_PILL_INSET,
   PARALLEL_COLUMN_GAP,
   getParallelColumnsWidth,
+  getRoomyParallelColumns,
 } from '~common/readingLayout'
 import { getParallelColumnFontSizeScale } from './verseTypography'
 import { setup, styled, keyframes } from 'goober'
@@ -18,7 +19,7 @@ import { createGlobalStyles } from 'goober/global'
 import { m, useReducedMotion } from 'motion/react'
 import Feather from '@expo/vector-icons/Feather'
 import { domMax, LazyMotion } from 'motion/react'
-import React, { useEffect, useEffectEvent, useMemo, useState, useRef } from 'react'
+import React, { useEffect, useEffectEvent, useLayoutEffect, useMemo, useState, useRef } from 'react'
 import { Verse as TVerse } from '~common/types'
 import { floatingShadow, radii } from '~common/ui/surfaces'
 import {
@@ -70,7 +71,7 @@ import ChapterEntities from './ChapterEntities'
 import JourneyCelebration from './JourneyCelebration'
 import FocusVerseStudy from './FocusVerseStudy'
 import ReadingPositionKeeper from './ReadingPositionKeeper'
-import { findPageVerse, observeTextWidth, setPageHeaderHeight } from './biblePage'
+import { findPageBox, findPageVerse, observeTextWidth, setPageHeaderHeight } from './biblePage'
 import ChapterReadingTracker from './ChapterReadingTracker'
 import type { ReadingDebugFeed } from './readingDebug'
 import ChapterOpening from './ChapterOpening'
@@ -903,9 +904,10 @@ const LoadedBibleContent = ({
   })
   const [parallelViewportWidth, setParallelViewportWidth] = useState(0)
   const [parallelPageWidth, setParallelPageWidth] = useState(0)
-  useEffect(() => {
+  // Before the first paint: the columns open at their width.
+  useLayoutEffect(() => {
     if (!keepControlsVisible) return
-    const tile = containerRef.current?.closest<HTMLElement>('[data-tab-surface]') ?? null
+    const tile = findPageBox(containerRef.current)
     const update = () => {
       setParallelViewportWidth(window.innerWidth)
       setParallelPageWidth(tile?.offsetWidth ?? 0)
@@ -918,14 +920,24 @@ const LoadedBibleContent = ({
       window.removeEventListener('resize', update)
     }
   }, [keepControlsVisible])
+  // A computer has the room: the columns share it, each up to the width of a chapter alone.
+  const roomyColumns =
+    keepControlsVisible && parallelVerses?.length
+      ? getRoomyParallelColumns({
+          windowWidth: parallelViewportWidth,
+          pageWidth: parallelPageWidth,
+          columnCount: 1 + parallelVerses.length,
+        })
+      : undefined
   // Desktop percentages apply to the reading width; mobile percentages remain viewport-based.
   // Include the existing column spacing so 100% allows 580 px of text.
   const desktopColumnWidth = (READING_TEXT_MAX_WIDTH * preferredColumnWidth) / 100 + 15
   // Beside other Tabs the page is narrow: two columns share it, as long as they stay readable.
   const halfPageWidth =
     (parallelPageWidth - 2 * BIBLE_READING_HORIZONTAL_PADDING) / 2 + PARALLEL_COLUMN_GAP
-  const parallelColumnWidth =
-    keepControlsVisible && parallelViewportWidth > 0
+  const parallelColumnWidth = roomyColumns
+    ? ((roomyColumns.width + PARALLEL_COLUMN_GAP) / parallelViewportWidth) * 100
+    : keepControlsVisible && parallelViewportWidth > 0
       ? ((parallelPageWidth > 0
           ? Math.min(desktopColumnWidth, Math.max(MIN_PARALLEL_COLUMN_WIDTH, halfPageWidth))
           : desktopColumnWidth) /
@@ -1026,12 +1038,16 @@ const LoadedBibleContent = ({
   const titlesFollowColumnsScroll = followsColumnsScroll && isHorizontalParallelMode
   const highlightOriginRef = isHorizontalParallelMode ? versesContentRef : containerRef
   // What the columns hold reads at the size their width allows
-  const columnSettings = isHorizontalParallelMode
-    ? {
-        ...settings,
-        fontSizeScale: getParallelColumnFontSizeScale(settings.fontSizeScale, preferredColumnWidth),
-      }
-    : settings
+  const columnSettings =
+    isHorizontalParallelMode && !roomyColumns
+      ? {
+          ...settings,
+          fontSizeScale: getParallelColumnFontSizeScale(
+            settings.fontSizeScale,
+            preferredColumnWidth
+          ),
+        }
+      : settings
 
   // Gesture handlers for unified touch selection. Interlinear presentations of a version
   // have their own gestures: the reader leaves them alone, version by version.
@@ -1904,7 +1920,10 @@ const LoadedBibleContent = ({
                     <VersionTitleGroup
                       data-version-title={i}
                       // Columns after the first open with a gap: each pill keeps to its text
-                      style={{ marginInlineStart: i === 0 ? 0 : PARALLEL_COLUMN_GAP }}
+                      style={{
+                        marginInlineStart:
+                          roomyColumns?.padding ?? (i === 0 ? 0 : PARALLEL_COLUMN_GAP),
+                      }}
                       $followsScroll={titlesFollowColumnsScroll}
                     >
                       <VersionChip
@@ -1977,6 +1996,12 @@ const LoadedBibleContent = ({
             $scrollsColumns={isHorizontalParallelMode}
           >
             <ColumnsBlock
+              // What stays in view while the columns scroll is no wider than the page.
+              style={
+                parallelPageWidth
+                  ? ({ '--parallel-page-width': `${parallelPageWidth}px` } as React.CSSProperties)
+                  : undefined
+              }
               $columnsWidth={
                 isHorizontalParallelMode
                   ? getParallelColumnsWidth(parallelVersionTitles.length, parallelColumnWidth)
@@ -2082,6 +2107,7 @@ const LoadedBibleContent = ({
                   versesWithNonHighlightTags={versesWithNonHighlightTags}
                   columnCount={isParallelVerse ? parallelVersionTitles.length : 1}
                   columnWidth={parallelColumnWidth}
+                  roomyColumns={roomyColumns}
                   parallelDisplayMode={parallelDisplayMode}
                   columnTextModeControls={columnTextModeControls}
                   redWordsByVersion={redWordsByVersion}

@@ -53,6 +53,7 @@ import generateUUID from '~helpers/generateUUID'
 import { getBookIntroductionShareUrl, getChapterShareUrl } from '~helpers/publicSiteLinks'
 import { SHARE_LINK_ACTION, shareResourceLink } from '~features/share/resourceShare'
 import truncate from '~helpers/truncate'
+import { MIN_ROOMY_PARALLEL_PAGE_WIDTH } from '~common/readingLayout'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import verseToReference from '~helpers/verseToReference'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
@@ -276,21 +277,17 @@ const Header = ({
   }
 
   // Parallel reading chooses each version in its own column: the book stands alone
-  const bookTriggerClassName = isWindow
-    ? 'overflow-hidden items-center justify-center px-[4px] h-[32px] rounded-[8px] hover:bg-light-grey'
-    : `overflow-hidden border-continuous items-center justify-center pl-[12px] h-[32px] ${
-        isParallel ? 'pr-[12px]' : 'pr-[7px]'
-      }`
+  const bookTriggerClassName = `overflow-hidden border-continuous items-center justify-center pl-[12px] h-[32px] ${
+    isParallel ? 'pr-[12px]' : 'pr-[7px]'
+  }`
   const renderBookTriggerContent = (label: string) => (
     <>
-      {!isWindow && (
-        <AnimatedBox
-          className={`overflow-hidden border-continuous bg-light-grey absolute left-[0px] bottom-[0px] right-[0px] top-[0px] ${
-            isParallel ? 'rounded-full' : 'rounded-tl-[16px] rounded-bl-[16px]'
-          }`}
-          style={opacityTransitionStyle}
-        />
-      )}
+      <AnimatedBox
+        className={`overflow-hidden border-continuous bg-light-grey absolute left-[0px] bottom-[0px] right-[0px] top-[0px] ${
+          isParallel ? 'rounded-full' : 'rounded-tl-[16px] rounded-bl-[16px]'
+        }`}
+        style={opacityTransitionStyle}
+      />
       <AnimatedText
         className="font-bold text-[14px]"
         numberOfLines={1}
@@ -334,6 +331,10 @@ const Header = ({
   )
 
   const isVerticalParallelMode = displayMode === 'vertical'
+  // A computer's screen: the columns take the width there is by themselves, and more of them fit.
+  const isComputer = Platform.OS === 'web' && isWide
+  const hasRoomyColumns = isComputer && columnRoom >= MIN_ROOMY_PARALLEL_PAGE_WIDTH
+  const maxParallelVersions = isComputer ? 5 : 3
   const nextColumnWidth = columnWidth === 50 ? 75 : columnWidth === 75 ? 100 : 50
 
   const parallelMenuActions: MenuAction[] = [
@@ -349,7 +350,7 @@ const Header = ({
       image: 'xmark.circle' as const,
       attributes: { destructive: true },
     })),
-    ...(parallelVersions.length < 3
+    ...(parallelVersions.length < maxParallelVersions
       ? [
           {
             id: 'add-version',
@@ -363,7 +364,7 @@ const Header = ({
       title: isVerticalParallelMode ? t('Affichage vertical') : t('Affichage horizontal'),
       image: isVerticalParallelMode ? 'arrow.down' : 'arrow.right',
     },
-    ...(isVerticalParallelMode
+    ...(isVerticalParallelMode || hasRoomyColumns
       ? []
       : [
           {
@@ -480,11 +481,7 @@ const Header = ({
     <DisplayModeTrigger
       kind={textModeKind}
       bibleAtom={bibleAtom}
-      className={
-        isWindow
-          ? 'overflow-hidden items-center justify-center px-[6px] h-[32px] rounded-[8px] hover:bg-light-grey'
-          : 'overflow-hidden border-continuous items-center justify-center pl-[8px] pr-[11px] h-[32px]'
-      }
+      className="overflow-hidden border-continuous items-center justify-center pl-[8px] pr-[11px] h-[32px]"
       onPress={() => onOpenTextMode(textModeKind, 0)}
       accessibilityRole="button"
       accessibilityLabel={
@@ -494,12 +491,10 @@ const Header = ({
       }
       accessibilityState={{ selected: isTextModeActive }}
     >
-      {!isWindow && (
-        <AnimatedBox
-          className="overflow-hidden border-continuous bg-light-grey rounded-tr-[16px] rounded-br-[16px] absolute left-[0px] bottom-[0px] right-[0px] top-[0px]"
-          style={opacityTransitionStyle}
-        />
-      )}
+      <AnimatedBox
+        className="overflow-hidden border-continuous bg-light-grey rounded-tr-[16px] rounded-br-[16px] absolute left-[0px] bottom-[0px] right-[0px] top-[0px]"
+        style={opacityTransitionStyle}
+      />
       <AnimatedBox style={opacityTransitionStyle}>
         {textModeKind === 'interlinear' ? (
           <InterlinearMark highlighted={isTextModeActive} />
@@ -517,13 +512,9 @@ const Header = ({
         kind="version"
         data={getDefaultStore().get(bibleAtom).data}
         actions={actions}
-        className={
-          isWindow
-            ? 'overflow-hidden items-center justify-center px-[4px] h-[32px] rounded-[8px] hover:bg-light-grey'
-            : `overflow-hidden border-continuous items-center justify-center h-[32px] ${
-                standalone ? 'pl-[12px]' : 'pl-[7px]'
-              } ${textModeKind ? 'pr-[7px]' : 'pr-[12px]'}`
-        }
+        className={`overflow-hidden border-continuous items-center justify-center h-[32px] ${
+          standalone ? 'pl-[12px]' : 'pl-[7px]'
+        } ${textModeKind ? 'pr-[7px]' : 'pr-[12px]'}`}
         onPress={() =>
           openVersionSelector({
             actions,
@@ -533,18 +524,13 @@ const Header = ({
         accessibilityRole="button"
         accessibilityLabel={t('accessibility.chooseVersion', { version })}
       >
-        {!isWindow && (
-          <AnimatedBox
-            className={`overflow-hidden border-continuous bg-light-grey absolute left-[0px] bottom-[0px] right-[0px] top-[0px] ${
-              textModeKind ? '' : 'rounded-tr-[16px] rounded-br-[16px]'
-            } ${standalone ? 'rounded-tl-[16px] rounded-bl-[16px]' : ''}`}
-            style={opacityTransitionStyle}
-          />
-        )}
-        <AnimatedText
-          className={isWindow ? 'text-[12.5px] text-grey' : 'font-bold text-[14px]'}
-          style={translateYTransitionStyle}
-        >
+        <AnimatedBox
+          className={`overflow-hidden border-continuous bg-light-grey absolute left-[0px] bottom-[0px] right-[0px] top-[0px] ${
+            textModeKind ? '' : 'rounded-tr-[16px] rounded-br-[16px]'
+          } ${standalone ? 'rounded-tl-[16px] rounded-bl-[16px]' : ''}`}
+          style={opacityTransitionStyle}
+        />
+        <AnimatedText className="font-bold text-[14px]" style={translateYTransitionStyle}>
           {version}
         </AnimatedText>
       </BibleSelectorTrigger>

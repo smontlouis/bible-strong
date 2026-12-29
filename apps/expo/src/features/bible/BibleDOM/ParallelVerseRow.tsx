@@ -88,16 +88,19 @@ const VerseGroupSeparator = styled('div')<RootStyles>(({ settings: { theme, colo
 
 // Horizontal mode: the verse-level content under a row, kept in view whatever column
 // the reader scrolled to.
-const VerseBand = styled('div')<RootStyles & { $columnsWidth: string }>(({ $columnsWidth }) => ({
-  position: 'sticky',
-  left: 0,
-  // No wider than the columns, which it would push past their centred width
-  width: `min(calc(100vw - 30px), ${$columnsWidth})`,
-  maxWidth: '100%',
-  boxSizing: 'border-box',
-  paddingBottom: '8px',
-  zIndex: 1,
-}))
+const VerseBand = styled('div')<RootStyles & { $columnsWidth: string; $padding?: number }>(
+  ({ $columnsWidth, $padding }) => ({
+    position: 'sticky',
+    left: 0,
+    // No wider than the columns, which it would push past their centred width
+    width: `min(var(--parallel-page-width, 100vw) - 30px, ${$columnsWidth})`,
+    paddingInline: $padding ? `${$padding}px` : undefined,
+    maxWidth: '100%',
+    boxSizing: 'border-box',
+    paddingBottom: '8px',
+    zIndex: 1,
+  })
+)
 
 // Vertical mode: the verse number and its markers, kept in view over the stacked versions.
 const VerseGroupHeader = styled('div')<RootStyles>(
@@ -191,6 +194,8 @@ export interface ParallelVerseRowProps {
   interlinearReadingVersions: readonly string[]
   displayMode: ParallelDisplayMode
   columnWidth: number
+  // The room on each side of a column's text, where the page has room for the columns
+  roomyPadding?: number
   settings: RootStyles['settings']
   isHebreu: boolean
   selectedCode: SelectedCode | null
@@ -225,6 +230,7 @@ const ParallelVerseRow = ({
   interlinearReadingVersions,
   displayMode,
   columnWidth,
+  roomyPadding,
   settings,
   isHebreu,
   selectedCode,
@@ -263,7 +269,7 @@ const ParallelVerseRow = ({
       settings={settings}
       annotationMode={annotationMode}
       navigateToPericope={navigateToPericope}
-      isCompact={!isVertical}
+      isCompact={!isVertical && roomyPadding === undefined}
     />
   )
 
@@ -375,8 +381,9 @@ const ParallelVerseRow = ({
     width: `calc(${columnWidth}vw - ${PARALLEL_COLUMN_GAP}px)`,
     transition: 'width 0.4s ease-in-out',
     flexShrink: 0,
-    padding: '5px 5px',
-    paddingLeft: index === 0 ? 0 : PARALLEL_COLUMN_GAP,
+    paddingBlock: '5px',
+    paddingLeft: roomyPadding ?? (index === 0 ? 0 : PARALLEL_COLUMN_GAP),
+    paddingRight: roomyPadding ?? 5,
     boxSizing: 'border-box',
   })
 
@@ -416,6 +423,7 @@ const ParallelVerseRow = ({
         <VerseBand
           settings={settings}
           $columnsWidth={getParallelColumnsWidth(cells.length, columnWidth)}
+          $padding={roomyPadding}
         >
           {hasMarkers && <VerseMarkers {...verseContent} />}
           {endContent}

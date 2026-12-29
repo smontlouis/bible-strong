@@ -31,6 +31,7 @@ function TabChain({ tabId }: { tabId: string }) {
       accessibilityRole="switch"
       accessibilityLabel={t('tabs.follow')}
       aria-checked={chain === 'on'}
+      dataSet={{ title: t(chain === 'on' ? 'tabs.unlink' : 'tabs.link') }}
       onPress={() => toggle(tabId)}
     >
       <svg

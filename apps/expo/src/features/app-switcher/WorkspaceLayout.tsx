@@ -1,3 +1,4 @@
+import ButtonTitles from './ButtonTitles'
 import WorkspaceKeyboardShortcuts from './WorkspaceKeyboardShortcuts'
 import { useTopBarArea } from '~helpers/useTopBarArea'
 import { useBookPose, useReadingModeFollowsTheScreen } from '~helpers/useBookPose'
@@ -304,6 +305,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
       style={windowMaterial ? { backgroundColor: 'transparent' } : undefined}
     >
       <GlobalCommandPalette />
+      <ButtonTitles />
       <WorkspaceKeyboardShortcuts
         toggleSidebar={() => {
           if (isWide) toggleSidebar()

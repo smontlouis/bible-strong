@@ -36,6 +36,7 @@ jest.mock('~helpers/bibleVersions', () => ({
 jest.mock('~state/tabs', () => {
   const { atom } = jest.requireActual('jotai/vanilla')
   return {
+    parallelDisplayModeAtom: atom('horizontal'),
     useIsCurrentTab: () => () => mockIsCurrentTab,
     visibleTabIdsAtom: atom(() => mockVisibleTabIds),
   }
