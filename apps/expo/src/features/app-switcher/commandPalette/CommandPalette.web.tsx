@@ -40,6 +40,7 @@ import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import { useTheme } from '~themes/ThemeProvider'
 import { resolveFontFamily } from '~themes/styleValues'
 import { resolveThemeColor } from '~themes/colorValues'
+import { asksForHiddenSetting } from './hiddenSetting'
 import TabIcon, { tabIconColorConfig } from '../utils/getIconByTabType'
 import { useOpenInNewTab } from '../utils/useOpenInNewTab'
 import { useSlideNewTab } from '../utils/useSlideNewTab'
@@ -171,11 +172,10 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
     onDone?.()
     pushRouteOnce(route)
   }
-  // A hidden setting (ADR-0137): it only answers to its whole name.
+  // A hidden setting (ADR-0137): it only answers to its name.
   const [sideBySideTabs, setSideBySideTabs] = useAtom(sideBySideTabsAtom)
   const sideBySideLabel = t('tabs.sideBySide')
-  const asksForSideBySide =
-    !tabAtom && query.trim().toLocaleLowerCase() === sideBySideLabel.toLocaleLowerCase()
+  const asksForSideBySide = !tabAtom && asksForHiddenSetting(query, sideBySideLabel)
   const scopeLanding = getToolLanding(scope?.type)
   const openSearch = (source?: SearchItemType) =>
     openTab({

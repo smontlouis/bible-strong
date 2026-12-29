@@ -42,7 +42,7 @@ group remembers which of its Tabs stand side by side.
 - « Table » is a word of the code. The interface says « Ouvrir à côté » and « Séparer ».
 
 It stays off until the reader types « Côte à côte » (or its translation) in the command palette and
-turns it on, on that browser alone.
+turns it on, on that browser alone. A web development server starts with it on.
 
 ## Consequences
 

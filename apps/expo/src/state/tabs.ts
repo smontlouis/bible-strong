@@ -822,8 +822,14 @@ export const activeAtomIdAtom = activeTabIdAtom
 // TABS SIDE BY SIDE (ADR-0137)
 // ============================================================================
 
-/** Hidden setting: laying Tabs side by side on the web, tried before everyone gets it. */
-export const sideBySideTabsAtom = atomWithAsyncStorage<boolean>('sideBySideTabs', false)
+/**
+ * Hidden setting: laying Tabs side by side on the web, tried before everyone gets it. On from the
+ * start on a development server of the web.
+ */
+export const sideBySideTabsAtom = atomWithAsyncStorage<boolean>(
+  'sideBySideTabs',
+  __DEV__ && typeof document !== 'undefined'
+)
 
 /** Width of the web workspace's reader (ReaderColumns); always 0 elsewhere: no columns there. */
 export const readerWidthAtom = atom(0)
