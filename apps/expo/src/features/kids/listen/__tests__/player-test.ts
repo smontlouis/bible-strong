@@ -86,6 +86,30 @@ describe('listening to a story', () => {
     expect(statuses).toEqual(['loading', 'playing', 'ended'])
   })
 
+  it('says where the voice is as it goes', () => {
+    const told: { page: number; second: number }[] = []
+    const listening = createListening({
+      performance,
+      voiceUri: 'voice',
+      soundUri: sound => sound,
+      open: uri => fakeSound(uri, []).player,
+      onStatus: () => {},
+      onPage: () => {},
+      onTold: ({ page, second }) => told.push({ page, second }),
+    })
+    listening.play()
+    expect(told[0]).toEqual({ page: 0, second: -1 })
+    wait(4)
+    expect(told.at(-1)!.second).toBeCloseTo(3, 0)
+    listening.pause()
+    const { length } = told
+    wait(2)
+    expect(told).toHaveLength(length)
+    listening.goToPage(1)
+    expect(told.at(-1)!.page).toBe(1)
+    listening.close()
+  })
+
   it('goes on from the page the reader turned to', () => {
     const { listening, log, statuses } = setup()
     listening.play()

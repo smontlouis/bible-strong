@@ -9,6 +9,8 @@ export type PageTone = {
   ink: string
   soft: string
   link: string
+  /** The words Strobi has said: his own blue, told apart from the names to tap. */
+  said: string
   /** A card lying on the page, and its edge. */
   card: string
   line: string
@@ -22,6 +24,7 @@ export const PAGE_TONES = {
     ink: KIDS.ink,
     soft: KIDS.soft,
     link: KIDS.orange,
+    said: '#4255c4',
     card: KIDS.white,
     line: KIDS.line,
     shade: ['rgba(42, 26, 10, 0.26)', 'rgba(42, 26, 10, 0)'],
@@ -31,6 +34,7 @@ export const PAGE_TONES = {
     ink: '#1c1712',
     soft: KIDS.soft,
     link: KIDS.orange,
+    said: '#4255c4',
     card: KIDS.paper,
     line: KIDS.line,
     shade: ['rgba(42, 26, 10, 0.26)', 'rgba(42, 26, 10, 0)'],
@@ -40,6 +44,7 @@ export const PAGE_TONES = {
     ink: '#f3e6d0',
     soft: '#b9a78f',
     link: '#ff9d66',
+    said: '#a3b1ff',
     card: '#33281d',
     line: '#120d08',
     shade: ['rgba(0, 0, 0, 0.6)', 'rgba(0, 0, 0, 0)'],
@@ -70,6 +75,8 @@ type ReadingSettings = {
   tone: PageToneName
   /** The hard sentences of a story are left out. */
   hideSensitive?: boolean
+  /** The words stay as they are while Strobi says them. */
+  plainWhenTold?: boolean
 }
 
 /** How the reader likes the stories' pages, on this device. */

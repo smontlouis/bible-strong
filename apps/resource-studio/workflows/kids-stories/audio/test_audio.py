@@ -1,7 +1,7 @@
 import unittest
 
 from annotate import annotate, marks_wanted, score
-from build import hard_ranges, marks_of, retimed, spoken, words_said
+from build import hard_ranges, marks_of, retimed, spoken, word_steps, words_said
 from pauses import additions, moved
 
 
@@ -61,6 +61,11 @@ class TimesTest(unittest.TestCase):
         heard = [['▁' + word.lower(), index / 2 + 0.13 + (index > 3)] for index, (word, _, _) in enumerate(words[0][:-1])]
         moved = retimed(words, heard)[0]
         self.assertEqual([round(start, 2) for _, start, _ in moved], [0, 0.5, 1, 1.5, 3, 3.5, 4, 4.5, 5, 5.5])
+
+    def test_counts_each_word_from_the_one_before(self):
+        """The roundings never add up, and a page goes on from the last one."""
+        words = [[['Il', 0.52, 0.6], ['dort.', 0.87, 1.2]], [['Fin.', 2.33, 2.8]]]
+        self.assertEqual(word_steps(words), [[10, 7], [30]])
 
     def test_a_hard_passage_ends_where_the_next_words_begin(self):
         page = 'Il part. <sensible>Il tombe.</sensible> Puis rien.'

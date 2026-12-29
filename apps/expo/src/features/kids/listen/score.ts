@@ -92,6 +92,23 @@ export const pageAt = ({ pages }: Performance, seconds: number) =>
     pages.findLastIndex(start => start <= seconds)
   )
 
+/** Where the voice is: the page, how much of it has passed, and the second of its recording. */
+export type Told = { page: number; progress: number; second: number }
+
+export const toldAt = (performance: Performance, seconds: number): Told => {
+  const { pages, speech } = performance
+  const page = pageAt(performance, seconds)
+  const start = pages[page]
+  const length = (pages[page + 1] ?? start) - start
+  // While it waits, it is where it stopped.
+  const stretch = speech.findLast(({ at }) => at <= seconds)
+  return {
+    page,
+    progress: length > 0 ? Math.min(1, (seconds - start) / length) : 1,
+    second: stretch ? Math.min(stretch.to, stretch.from + seconds - stretch.at) : -1,
+  }
+}
+
 type Rest = { from: number; to: number; wait: number; music?: boolean }
 
 /** Lays a score on a voice: when everything is heard, the silences of the voice included. */

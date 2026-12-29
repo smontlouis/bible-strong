@@ -1,4 +1,4 @@
-import { pageAt, pieceVolume, type Performance, type Piece } from './score'
+import { pageAt, pieceVolume, toldAt, type Performance, type Piece, type Told } from './score'
 
 /** One sound file being played: the browser's and the phone's each have their own (sound.ts). */
 export type SoundPlayer = {
@@ -39,6 +39,7 @@ export const createListening = ({
   now = Date.now,
   onStatus,
   onPage,
+  onTold,
 }: {
   performance: Performance
   voiceUri: string
@@ -50,6 +51,8 @@ export const createListening = ({
   onStatus: (status: ListeningStatus) => void
   /** The page the voice comes to; the number of pages once it is over. */
   onPage: (page: number) => void
+  /** Where the voice is, as it goes. */
+  onTold?: (told: Told) => void
 }) => {
   const { speech, pieces, seconds: end } = performance
   let status: ListeningStatus = 'idle'
@@ -144,6 +147,7 @@ export const createListening = ({
       for (const piece of [...opened.keys()]) close(piece)
       page = performance.pages.length - 1
       tell('ended')
+      onTold?.(toldAt(performance, end))
       onPage(page)
       return
     }
@@ -155,6 +159,7 @@ export const createListening = ({
       page = current
       onPage(page)
     }
+    onTold?.(toldAt(performance, time))
     const stretch = speaking === undefined ? undefined : speech[speaking]
     const left = stretch ? (stretch.at + stretch.to - stretch.from - time) * 1000 : TICK
     timer = setTimeout(tick, Math.max(8, Math.min(TICK, left)))
@@ -189,6 +194,7 @@ export const createListening = ({
     }
     loadingSince = now()
     tell('loading')
+    onTold?.(toldAt(performance, time))
     start()
   }
 
@@ -207,6 +213,7 @@ export const createListening = ({
       stopAll()
       page = Math.min(next, performance.pages.length - 2)
       time = performance.pages[page]
+      onTold?.(toldAt(performance, time))
       if (status === 'ended' || goesOn) tell('paused')
       if (goesOn) play()
     },

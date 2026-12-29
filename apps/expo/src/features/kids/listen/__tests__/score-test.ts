@@ -1,4 +1,4 @@
-import { pageAt, perform, pieceVolume, volumeAt, type Score, type Voice } from '../score'
+import { pageAt, perform, pieceVolume, toldAt, volumeAt, type Score, type Voice } from '../score'
 
 const voice: Voice = {
   file: ['v', 1],
@@ -45,6 +45,13 @@ describe('a score laid on a voice', () => {
     expect(pageAt(performance, 36.3)).toBe(0)
     expect(pageAt(performance, 36.5)).toBe(1)
     expect(pageAt(performance, 115)).toBe(3)
+  })
+
+  it('says where the voice is, which stays on its word while it waits', () => {
+    expect(toldAt(performance, 1)).toEqual({ page: 0, progress: 1 / 36.4, second: -1 })
+    expect(toldAt(performance, 24).second).toBe(20)
+    expect(toldAt(performance, 26).second).toBe(21)
+    expect(toldAt(performance, 115)).toEqual({ page: 3, progress: 1, second: 100 })
   })
 
   it('starts a noise where the voice stops for it', () => {

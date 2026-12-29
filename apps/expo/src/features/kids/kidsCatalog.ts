@@ -176,6 +176,31 @@ const SENSITIVE = /<sensible>([\s\S]*?)<\/sensible>/g
 /** A mark left alone by a slip in the stories' files: it never shows. */
 const STRAY_MARK = /<\/?sensible>/g
 
+/** How many characters of the page shown its first words take: the voice's words, hidden or not. */
+export function saidLength(marked: string, words: number, hideSensitive = false) {
+  if (words <= 0) return 0
+  const all = [...marked.matchAll(/\S+/g)].filter(([word]) => word.replace(STRAY_MARK, ''))
+  const last = all[Math.min(words, all.length) - 1]
+  if (!last) return 0
+  const said = marked.slice(0, last.index + last[0].length)
+  // A passage begun is hidden as well as one that is over.
+  const shown = hideSensitive ? said.replace(/\s*<sensible>[\s\S]*?(<\/sensible>|$)/g, '') : said
+  return shown.replace(STRAY_MARK, '').length
+}
+
+/** The same parts, cut where the voice is. */
+export const splitSaid = (parts: PagePart[], length: number) => {
+  let start = 0
+  return parts.flatMap(part => {
+    const cut = Math.max(0, Math.min(part.text.length, length - start))
+    start += part.text.length
+    return [
+      { ...part, text: part.text.slice(0, cut), said: true },
+      { ...part, text: part.text.slice(cut), said: false },
+    ].filter(({ text }) => text)
+  })
+}
+
 /**
  * A page's words, cut around the names to tap and around the hard sentences. The stories' files
  * put those between `<sensible>` marks, so a parent sees them coming or leaves them out.

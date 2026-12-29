@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient'
-import { use, type ReactNode } from 'react'
+import { createContext, use, useCallback, useRef, type ReactNode } from 'react'
 import { Pressable, View, type GestureResponderEvent, type ViewStyle } from 'react-native'
 import Transition from 'react-native-screen-transitions'
 
@@ -7,6 +7,18 @@ import { PageToneContext } from './kidsReading'
 import { usePageTop } from './usePageTop'
 
 const FADE = 34
+/** Where the voice's line is brought back to when it comes near the foot, in shares of the page. */
+const NEAR_FOOT = 0.75
+const NEAR_HEAD = 0.25
+
+type Measured = Pick<View, 'measureInWindow'>
+const placeOf = (view: Measured) =>
+  new Promise<{ y: number; height: number }>(resolve =>
+    view.measureInWindow((_x, y, _width, height) => resolve({ y, height }))
+  )
+
+/** Keeps in sight the line being told: a text, and how much of it has been said. */
+export const FollowVoiceContext = createContext<(text: Measured, said: number) => void>(() => {})
 
 /**
  * The words of a page, which scroll under a picture or beside it that stays. They fade out at the
@@ -27,11 +39,28 @@ const KidsPageScroll = ({
   children: ReactNode
 }) => {
   const { paper } = use(PageToneContext)
-  const scroll = usePageTop(shown)
+  const { scroll, attach } = usePageTop(shown)
+  const frame = useRef<View>(null)
+  const content = useRef<View>(null)
+  const follow = useCallback(
+    async (text: Measured, said: number) => {
+      if (!shown || !frame.current || !content.current) return
+      const [seen, all, words] = await Promise.all(
+        [frame.current, content.current, text].map(placeOf)
+      )
+      const line = words.y + words.height * said - seen.y
+      if (line < seen.height * NEAR_FOOT) return
+      const y = seen.y - all.y + line - seen.height * NEAR_HEAD
+      const lowest = all.height - seen.height
+      if (seen.y - all.y < lowest - 1)
+        scroll.current?.scrollTo({ y: Math.min(y, lowest), animated: true })
+    },
+    [shown, scroll]
+  )
   return (
-    <View style={{ flex: 1, backgroundColor: paper }}>
+    <View ref={frame} collapsable={false} style={{ flex: 1, backgroundColor: paper }}>
       <Transition.ScrollView
-        ref={scroll}
+        ref={attach}
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never"
@@ -39,12 +68,13 @@ const KidsPageScroll = ({
       >
         {/* No button role: a page holds buttons of its own, and one cannot hold another. */}
         <Pressable
+          ref={content}
           accessible={label ? undefined : false}
           accessibilityLabel={label}
           onPress={onPress}
           style={[{ flexGrow: 1 }, style]}
         >
-          {children}
+          <FollowVoiceContext value={follow}>{children}</FollowVoiceContext>
         </Pressable>
       </Transition.ScrollView>
       <LinearGradient

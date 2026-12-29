@@ -61,7 +61,22 @@ export type KidsWords = {
 }
 
 /** `audio.json`: the stories that are told aloud, by language. */
-export type KidsAudioPointer = { scores: KidsDocument; voices: Record<string, KidsDocument> }
+export type KidsAudioPointer = {
+  scores: KidsDocument
+  voices: Record<string, KidsDocument>
+  words?: Record<string, KidsDocument>
+}
+/**
+ * When each word of a story is said, page by page, a word being what stands between two spaces: in
+ * twentieths of a second, counted from the word before it.
+ */
+export type KidsSpokenWords = { stories: Record<string, number[][]> }
+
+/** The same, in seconds of the recording. */
+export const wordTimes = (pages: number[][]) => {
+  let at = 0
+  return pages.map(page => page.map(step => (at += step) / 20))
+}
 export type KidsScores = { sounds: Sounds; scores: Record<string, Score> }
 export type KidsVoices = { stories: Record<string, Voice> }
 

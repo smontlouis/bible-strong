@@ -111,9 +111,10 @@ ensuite les deux ensemble en ligne, `kids/catalog.json` et `kids/audio.json` en 
 
 | Clé | Cache | Contenu |
 | --- | --- | --- |
-| `kids/audio.json` | une heure | l’adresse des partitions et des voix courantes |
+| `kids/audio.json` | une heure | l’adresse des partitions, des voix et des mots courants |
 | `kids/scores/<hash>.json` | un an, immuable | les partitions, et chaque son : fichier, durée, niveau |
 | `kids/voices/<langue>/<hash>.json` | un an, immuable | par histoire : la voix, ses repères, ses pages, ses passages difficiles |
+| `kids/words/<langue>/<hash>.json` | un an, immuable | par histoire : le début de chaque mot dit, en vingtièmes de seconde depuis le mot précédent ; demandé à la première écoute |
 | `kids/files/l/<langue>/<histoire>.<hash>.mp3` | un an, immuable | une voix (128 kbit/s, mono) |
 | `kids/files/s/<son>.<hash>.mp3` | un an, immuable | un son (112 kbit/s) |
 

@@ -1,5 +1,5 @@
 import { usePathname } from 'expo-router'
-import { useAtomValue } from 'jotai'
+import { useAtomValue, useSetAtom } from 'jotai'
 import { useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 
@@ -11,12 +11,13 @@ import { trackAnalyticsEvent } from '~helpers/analytics'
 
 import type { KidsStory } from '../kidsCatalog'
 import { KIDS_READER_PATH, kidsMedia } from '../kidsConfig'
-import { soundKey } from '../kidsFormat'
+import { soundKey, wordTimes } from '../kidsFormat'
 import { useKidsReading } from '../kidsReading'
-import { useKidsVoice } from '../useKidsCatalog'
+import { useKidsSpokenWords, useKidsVoice } from '../useKidsCatalog'
 import { createListening, type Listening, type ListeningStatus } from './player'
 import { perform } from './score'
 import { openSound, openVoice, takeSound } from './sound'
+import { toldAtom, toldWordsAtom } from './telling'
 
 /**
  * Strobi tells a story: the first one of each series for everyone, the others with Premium. Where
@@ -32,12 +33,19 @@ export const useKidsListening = (story: KidsStory) => {
   const [page, setPage] = useState<number>()
   const player = useRef<Listening | undefined>(undefined)
   const here = usePathname() === KIDS_READER_PATH
+  const setTold = useSetAtom(toldAtom)
+  const setToldWords = useSetAtom(toldWordsAtom)
+  const spoken = useKidsSpokenWords(story, status === 'idle' ? undefined : voice?.words)
+  useEffect(() => {
+    setToldWords(spoken && wordTimes(spoken))
+  }, [spoken, setToldWords])
 
   const close = () => {
     player.current?.close()
     player.current = undefined
     setStatus('idle')
     setPage(undefined)
+    setTold(undefined)
   }
   const withoutHard = !!settings.hideSensitive
   // Another choice of the hard sentences is another telling.
@@ -68,6 +76,7 @@ export const useKidsListening = (story: KidsStory) => {
         openVoice,
         onStatus: setStatus,
         onPage: setPage,
+        onTold: setTold,
       })
       void trackAnalyticsEvent('kids_story_listened', {
         story: story.id,

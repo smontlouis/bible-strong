@@ -4,8 +4,14 @@ import { localQueryOptions } from '~helpers/queryOptions'
 import useLanguage from '~helpers/useLanguage'
 import { buildCatalog, type KidsStory } from './kidsCatalog'
 import { kidsMedia } from './kidsConfig'
-import { soundKey } from './kidsFormat'
-import { loadKidsAudio, loadKidsCatalog, loadKidsWords, prefetchPath } from './kidsLibrary'
+import { soundKey, type KidsDocument } from './kidsFormat'
+import {
+  loadKidsAudio,
+  loadKidsCatalog,
+  loadKidsSpokenWords,
+  loadKidsWords,
+  prefetchPath,
+} from './kidsLibrary'
 
 // The copies of this device are read whatever the network, which the queries never wait for.
 const options = { ...localQueryOptions, staleTime: Infinity, gcTime: Infinity, retry: 1 }
@@ -23,6 +29,12 @@ const catalogQuery = (language: string) => ({
 const wordsQuery = (language: string) => ({
   queryKey: ['kids', 'words', language],
   queryFn: () => loadKidsWords(language),
+  ...options,
+})
+
+const audioQuery = (language: string) => ({
+  queryKey: ['kids', 'audio', language],
+  queryFn: () => loadKidsAudio(language),
   ...options,
 })
 
@@ -68,9 +80,7 @@ export function useKidsStoryText(story: KidsStory | undefined) {
 export function useKidsVoice(story: KidsStory) {
   const language = useLanguage()
   return useQuery({
-    queryKey: ['kids', 'audio', language],
-    queryFn: () => loadKidsAudio(language),
-    ...options,
+    ...audioQuery(language),
     select: audio => {
       const voice = audio?.stories[story.id]
       const score = audio?.scores[story.id]
@@ -80,9 +90,26 @@ export function useKidsVoice(story: KidsStory) {
             voice,
             score,
             sounds: audio.sounds,
+            words: audio.words,
           }
         : null
     },
+  }).data
+}
+
+/** Whether Strobi tells stories in the reader's language. */
+export const useKidsTold = () =>
+  useQuery({ ...audioQuery(useLanguage()), select: audio => !!audio }).data ?? false
+
+/** When each word of a story is said, asked for once the story is being told. */
+export function useKidsSpokenWords(story: KidsStory, document: KidsDocument | undefined) {
+  const language = useLanguage()
+  return useQuery({
+    queryKey: ['kids', 'spoken', language],
+    queryFn: () => loadKidsSpokenWords(language, document!),
+    ...options,
+    enabled: !!document,
+    select: ({ stories }) => stories[story.id],
   }).data
 }
 

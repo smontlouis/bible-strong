@@ -27,6 +27,9 @@ and `player.ts` plays them.
 - The voice is the clock while it speaks, and a timer replaces it while it waits.
 - One score serves every voice and language: only the marks are placed again in each text.
 - The voice turns the pages, and a page turned by hand moves the voice.
+- The words take a colour as they are said, and the bar of the page fills with the voice. The time of
+  each word is a file of its own, asked for with the first story told: without it, only the colour is
+  missing.
 - The hard sentences a reader hides are not said.
 
 Phones play it with `expo-audio`, already in the binary, so it can reach them over the air. The web

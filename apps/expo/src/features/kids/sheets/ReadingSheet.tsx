@@ -12,6 +12,7 @@ import {
 } from '../kidsReading'
 import { KIDS } from '../kidsTheme'
 import { KidsText } from '../KidsUi'
+import { useKidsTold } from '../useKidsCatalog'
 
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   <Box className="mt-[20px]">
@@ -95,6 +96,7 @@ const SizeButton = ({
 const ReadingSheet = ({ sensitive }: { sensitive: boolean }) => {
   const { t } = useTranslation()
   const { settings, change, scale, line, tone } = useKidsReading()
+  const told = useKidsTold()
   const last = TEXT_SCALES.length - 1
   return (
     <Box className="px-[22px] pt-[24px]">
@@ -165,6 +167,20 @@ const ReadingSheet = ({ sensitive }: { sensitive: boolean }) => {
           />
         ))}
       </Row>
+      {told && (
+        <Row label={t('kids.reading.told')}>
+          <Choice
+            label={t('kids.reading.told.coloured')}
+            selected={!settings.plainWhenTold}
+            onPress={() => change({ plainWhenTold: false })}
+          />
+          <Choice
+            label={t('kids.reading.told.plain')}
+            selected={!!settings.plainWhenTold}
+            onPress={() => change({ plainWhenTold: true })}
+          />
+        </Row>
+      )}
       {sensitive && (
         <Row label={t('kids.reading.sensitive')}>
           <Choice

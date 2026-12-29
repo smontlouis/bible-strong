@@ -160,6 +160,16 @@ def hard_ranges(pages, words):
     return ranges
 
 
+def word_steps(words):
+    """When each word begins, in twentieths of a second from the word before it: the application colours them."""
+    last, pages = 0, []
+    for page in words:
+        starts = [round(start * 20) for _, start, _ in page]
+        pages.append([start - before for before, start in zip([last, *starts], starts)])
+        last = starts[-1]
+    return pages
+
+
 def recordings(folder):
     return sorted(file for file in folder.glob('*') if file.suffix in ('.flac', '.mp3'))
 
@@ -275,7 +285,7 @@ def main():
             facts.write_text(json.dumps(make(file)))
         return file, json.loads(facts.read_text())
 
-    voices, told = {}, set()
+    voices, steps, told = {}, {}, set()
     with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(4) as pool:
         for language in sorted(path.name for path in (source / 'voices').iterdir()):
             app = app_pages(options.texts / language)
@@ -304,9 +314,11 @@ def main():
                     'pages': [[round(page[0][1], 2), round(page[-1][2], 2)] for page in words],
                 }
                 hard = hard_ranges(app[story], words)
-                return story, voice | ({'hard': hard} if hard else {})
+                return story, voice | ({'hard': hard} if hard else {}), word_steps(words)
 
-            voices[language] = dict(pool.map(tell, recordings(source / 'voices' / language)))
+            made = list(pool.map(tell, recordings(source / 'voices' / language)))
+            voices[language] = {story: voice for story, voice, _ in made}
+            steps[language] = {story: pages for story, _, pages in made}
             told |= voices[language].keys()
 
         scores = {story: json.loads((source / 'scores' / f'{story}.json').read_text()) for story in sorted(told)}
@@ -331,6 +343,7 @@ def main():
     pointer = HEAD | {
         'scores': document('scores', {'sounds': sounds, 'scores': scores}),
         'voices': {language: document(f'voices/{language}', {'stories': stories}) for language, stories in voices.items()},
+        'words': {language: document(f'words/{language}', {'stories': stories}) for language, stories in steps.items()},
     }
     (out / 'audio.json').write_text(json.dumps(pointer))
     weight = sum(file.stat().st_size for file in out.rglob('*') if file.is_file())

@@ -155,7 +155,13 @@ const RightFace = ({
         {words ? (
           <View style={{ width: '100%', maxWidth: size * LINE_LENGTH, alignSelf: 'center' }}>
             {opening === 0 && <StoryHeading story={story} size={(large ? 34 : 25) * grown} />}
-            <KidsPageText text={words} names={names} size={size * scale} line={line} />
+            <KidsPageText
+              page={opening}
+              text={words}
+              names={names}
+              size={size * scale}
+              line={line}
+            />
             <KidsText size={14} color={KIDS.soft} className="text-right mt-[14px]">
               {t('kids.pageOf', { page: opening + 1, total: pages.length })}
             </KidsText>

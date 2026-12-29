@@ -60,7 +60,7 @@ const EndPage = ({
   const insets = useSafeAreaInsets()
   const { isRead } = useKidsProgress()
   const { scale } = useKidsReading()
-  const scroll = usePageTop(shown)
+  const { attach } = usePageTop(shown)
   const large = width > 600
   const content = {
     flexGrow: 1,
@@ -69,7 +69,7 @@ const EndPage = ({
   } as const
   return (
     <Transition.ScrollView
-      ref={scroll}
+      ref={attach}
       style={{ width, height }}
       showsVerticalScrollIndicator={false}
       contentInsetAdjustmentBehavior="never"
@@ -184,6 +184,7 @@ const Pages = ({
                   <Box className={`pt-[22px] ${words}`} style={{ maxWidth: TEXT_MAX_WIDTH }}>
                     {index === 0 && <StoryHeading story={story} size={large ? 36 : 28} />}
                     <KidsPageText
+                      page={index}
                       text={pageText}
                       names={text.names}
                       size={(large ? 28 : 23) * scale}

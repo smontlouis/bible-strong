@@ -1,4 +1,11 @@
-import { buildCatalog, matchesSearch, splitNames, splitPage } from '../kidsCatalog'
+import {
+  buildCatalog,
+  matchesSearch,
+  saidLength,
+  splitNames,
+  splitPage,
+  splitSaid,
+} from '../kidsCatalog'
 import {
   BASE_PACK,
   fileKey,
@@ -8,6 +15,7 @@ import {
   type KidsFiles,
   type KidsIndex,
   type KidsTitles,
+  wordTimes,
 } from '../kidsFormat'
 import { layoutPath, SLICE_COUNT, walkTable } from '../kidsPathLayout'
 
@@ -105,6 +113,40 @@ describe('the catalogue of the children’s stories', () => {
     ])
     expect(show(true)).toEqual(['Il vient. Fin d’', '@Ève', '.'])
     expect(splitPage('Un <sensible>oubli', [])).toEqual([{ text: 'Un oubli', sensitive: false }])
+  })
+
+  it('counts the words said, those of a hidden passage too', () => {
+    const page =
+      'Il part<sensible>, il tombe</sensible>. Puis <sensible> « Aïe\u00a0! » </sensible> rien.'
+    const said = (hidden: boolean) =>
+      [0, 1, 2, 4, 5, 7, 9, 99].map(words => {
+        const parts = splitSaid(splitPage(page, [], hidden), saidLength(page, words, hidden))
+        return parts.flatMap(part => (part.said ? part.text : [])).join('')
+      })
+    expect(said(false)).toEqual([
+      '',
+      'Il',
+      'Il part,',
+      'Il part, il tombe.',
+      'Il part, il tombe. Puis',
+      'Il part, il tombe. Puis  « Aïe',
+      'Il part, il tombe. Puis  « Aïe\u00a0! »',
+      'Il part, il tombe. Puis  « Aïe\u00a0! »  rien.',
+    ])
+    expect(said(true)).toEqual([
+      '',
+      'Il',
+      'Il part',
+      'Il part.',
+      'Il part. Puis',
+      'Il part. Puis',
+      'Il part. Puis',
+      'Il part. Puis rien.',
+    ])
+  })
+
+  it('reads when each word is said', () => {
+    expect(wordTimes([[10, 7], [30]])).toEqual([[0.5, 0.85], [2.35]])
   })
 })
 
