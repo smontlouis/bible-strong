@@ -78,7 +78,7 @@ L’atelier vit dans les fichiers du projet (`reading-modes/audio/histoires`), h
 | `takes/<langue>/<histoire>.{flac,json}` | la voix telle que reçue, sans perte, et l’instant de chaque lettre |
 | `voices/<langue>/<histoire>.{flac,mp3,json}` | la même avec de plus longs silences, faite par `pauses.py` |
 | `voices/<langue>/<histoire>.heard.json` | ce que `hear.py` entend dans la voix, et quand |
-| `live.json` | les langues dont la voix est faite à la demande (ADR-0138) : `{"de": {"voice": …, "gain": …}}`, le gain en dB qui amène cette voix à −16,2 LUFS. Leurs textes annotés suffisent, sans `takes/` ni `voices/` |
+| `live.json` | les langues dont la voix est faite à la demande (ADR-0138) : `{"de": {"voice": …}}`. Le service amène lui-même chaque page à −16,2 LUFS. Leurs textes annotés suffisent, sans `takes/` ni `voices/` |
 | `raw/`, `sounds.json` | les sons tels que reçus, leur nom, leur demande, leurs bornes (`bounds`) s’il faut les couper, et de combien rabattre un choc qui écrase le reste (`clip`, en dB) |
 
 Un repère collé devant un mot tombe sur lui ; collé après, dans le silence qui suit. Une pause

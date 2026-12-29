@@ -4,8 +4,9 @@ import test from 'node:test'
 import { askedBy, pageKey, soundKey } from './address'
 import { joined } from './elevenlabs'
 import { describe } from './page'
+import { loudnessOf } from './loudness'
 import { asked, wordsOf } from './script'
-import { calmsOf, pageOf, RATE, realigned, type Letter } from './sound'
+import { calmsOf, LOUDNESS, pageOf, RATE, realigned, type Letter } from './sound'
 
 const near = (value: number, wanted: number, within = 0.06) =>
   assert.ok(Math.abs(value - wanted) <= within, `${value} is not about ${wanted}`)
@@ -67,7 +68,7 @@ test('letters told late come back to the words they belong to', () => {
 })
 
 test('a page waits after its sentences, and its marks follow', () => {
-  const made = pageOf(humming(0.5), 0)
+  const made = pageOf(humming(0.5))
   const told = describe(PAGE, made, ['croa'])
   // The first word comes at 0.6 s; each silence of 0.4 s after a sentence is brought to 0.8.
   assert.equal(told.said[0], 0.6)
@@ -80,10 +81,27 @@ test('a page waits after its sentences, and its marks follow', () => {
   near(told.words.reduce((sum, step) => sum + step, 0) / 20, 3 - 0.5 + 0.6 + 0.8)
 })
 
+test('a page read softly is as loud as the others, and its cries stay under the highest level', () => {
+  const { samples, letters } = humming()
+  // The reference of the measure: a pure sound of 997 Hz, at full scale, is at -3.01 LUFS.
+  const pure = Float32Array.from({ length: 5 * RATE }, (_, at) =>
+    Math.sin((at * 2 * Math.PI * 997) / RATE)
+  )
+  near(loudnessOf(pure), -3.01, 0.05)
+  for (const volume of [0.02, 0.2, 2]) {
+    const soft = samples.map(sample => sample * volume)
+    // A cry, thirty times louder than the rest.
+    for (let at = 0.9 * RATE; at < 0.92 * RATE; at += 1) soft[at] *= 30
+    const made = pageOf({ samples: soft, letters }).samples
+    near(loudnessOf(made), LOUDNESS, 0.3)
+    assert.ok(made.every(sample => Math.abs(sample) <= 1))
+  }
+})
+
 test('a sound added after the last word is left out', () => {
   const { samples, letters } = humming()
   for (let at = 3.85 * RATE; at < 3.95 * RATE; at += 1) samples[at] = 0.3 * Math.sin(at / 20)
-  near(describe(PAGE, pageOf({ samples, letters }, 0), []).seconds, 3.1 + 0.6 + 0.8 + 0.7, 0.1)
+  near(describe(PAGE, pageOf({ samples, letters }), []).seconds, 3.1 + 0.6 + 0.8 + 0.7, 0.1)
 })
 
 test('a hard passage goes from its first word to the next one', () => {
@@ -119,7 +137,6 @@ test('a page has an address, which changes with its own text only', async () => 
     assert.equal(askedBy(wrong), undefined, wrong)
   const script = (...pages: string[]) => ({
     voice: 'v',
-    gain: 0,
     stories: { a: { pages, waits: [] } },
   })
   const page = { language: 'de', story: 'a', page: 1 }

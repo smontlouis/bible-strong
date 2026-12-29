@@ -4,6 +4,8 @@
  * like a robot. The same rules as the workshop's `pauses.py`, for a voice that nobody checks.
  */
 
+import { loudnessOf } from './loudness'
+
 /** A character of the text sent, and when it is said, in seconds. */
 export type Letter = { text: string; start: number; end: number }
 /** A voice, in samples from -1 to 1. */
@@ -23,6 +25,8 @@ const FADE = 0.02
 export const LEAD = 0.6
 /** Kept of the take around its words. */
 const EDGE = 0.08
+/** The loudness of every page, in LUFS: that of the voices made ahead (`VOICE` in `build.py`). */
+export const LOUDNESS = -16.2
 /** No louder than this once brought to its level: an encoder goes a little over. */
 const PEAK = 0.94
 
@@ -199,11 +203,8 @@ const faded = (samples: Float32Array) => {
   return made
 }
 
-/**
- * Brings a voice to its level. Where a cry would go over the highest one, the volume goes down for
- * its few milliseconds: every page is heard as loud as the others.
- */
-const raise = (samples: Float32Array, volume: number) => {
+/** Raises a voice. Where a cry would go over the highest level, the volume goes down for its few milliseconds. */
+const raised = (samples: Float32Array, volume: number) => {
   const size = RATE / 1000
   const wanted = Array.from({ length: Math.ceil(samples.length / size) }, (_, block) => {
     let peak = 1e-6
@@ -218,15 +219,30 @@ const raise = (samples: Float32Array, volume: number) => {
     const near = around(held, at, 6)
     return near.reduce((total, one) => total + one, 0) / near.length
   })
-  for (let at = 0; at < samples.length; at += 1) {
+  return samples.map((sample, at) => {
     const block = Math.floor(at / size)
     const next = smooth[block + 1] ?? smooth[block]
-    samples[at] *= smooth[block] + ((next - smooth[block]) * (at % size)) / size
+    return sample * (smooth[block] + ((next - smooth[block]) * (at % size)) / size)
+  })
+}
+
+/**
+ * The same voice is read louder or softer from one page to the next: each one is measured, and
+ * brought to the loudness of them all. Holding its cries back makes it softer, so it is measured again.
+ */
+const levelled = (samples: Float32Array) => {
+  let made = samples
+  let missing = LOUDNESS - loudnessOf(samples)
+  for (let tries = 0, gain = 0; tries < 4 && Math.abs(missing) > 0.2; tries += 1) {
+    gain += missing
+    made = raised(samples, 10 ** (gain / 20))
+    missing = LOUDNESS - loudnessOf(made)
   }
+  return made
 }
 
 /** A page of the story: from its first word to the silence before the next page. */
-export const pageOf = ({ samples, letters: received }: Take, gain: number): Take => {
+export const pageOf = ({ samples, letters: received }: Take): Take => {
   const calms = calmsOf(samples)
   const { letters, stray } = realigned(received, calms)
   const { heard } = saidLetters(letters)
@@ -256,15 +272,13 @@ export const pageOf = ({ samples, letters: received }: Take, gain: number): Take
   const made = new Float32Array(at + last - from + Math.round((PAUSES.page - LEAD - EDGE) * RATE))
   for (const piece of pieces) made.set(faded(samples.subarray(piece.from, piece.to)), piece.at)
 
-  raise(made, 10 ** (gain / 20))
-
   const later = (seconds: number) => {
     const sample = Math.min(last, Math.max(first, seconds * RATE))
     const piece = pieces.findLast(one => one.from <= sample) ?? pieces[0]
     return (piece.at + sample - piece.from) / RATE
   }
   return {
-    samples: made,
+    samples: levelled(made),
     letters: letters.map(({ text, start, end: stop }) => ({
       text,
       start: later(start),

@@ -4,9 +4,8 @@
  * not said.
  */
 export type Script = {
-  /** The voice at ElevenLabs, and the decibels that bring it to the level of the other ones. */
+  /** The voice at ElevenLabs. */
   voice: string
-  gain: number
   stories: Record<string, StoryScript>
 }
 export type StoryScript = {

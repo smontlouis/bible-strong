@@ -1,7 +1,7 @@
 import type { PageVoice } from './page'
 import type { Script } from './script'
 
-/** Raised when the same text must be read again: another model, other silences. */
+/** Raised when the pages must be made again from what was read: other silences, another level. */
 const RECIPE = 1
 
 export type Asked = { language: string; story: string; page: number }
@@ -23,20 +23,24 @@ export const digest = async (content: string | Uint8Array<ArrayBuffer>) => {
  * Where a page told is described, or nothing when the story has no such page. A corrected text is
  * another address, for its page alone.
  */
-export const pageKey = async ({ voice, gain, stories }: Script, asked: Asked) => {
+export const pageKey = async ({ voice, stories }: Script, asked: Asked) => {
   const story = stories[asked.story]
   const text = story?.pages[asked.page - 1]
   if (!text) return undefined
-  const from = JSON.stringify([
-    RECIPE,
-    voice,
-    gain,
-    text,
-    story.waits,
-    story.hard?.[asked.page - 1],
-  ])
+  const from = JSON.stringify([RECIPE, voice, text, story.waits, story.hard?.[asked.page - 1]])
   return `kids/told/${asked.language}/${asked.story}-${asked.page}.${await digest(from)}.json`
 }
+
+/**
+ * Where what ElevenLabs read is kept, as it came: the page can be made again, better, without paying
+ * for it twice. Its sound ends in `.pcm`, its letters in `.json`.
+ */
+export const takeKey = async (
+  { language, story, page }: Asked,
+  model: string,
+  voice: string,
+  text: string
+) => `kids/takes/${language}/${story}-${page}.${await digest(JSON.stringify([model, voice, text]))}`
 
 /** Its sound, named as the voices made ahead (`soundKey` of the application). */
 export const soundKey = ({ language, story, page }: Asked, [hash]: PageVoice['file']) =>

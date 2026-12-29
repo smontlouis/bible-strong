@@ -3,13 +3,13 @@ import { DurableObject } from 'cloudflare:workers'
 // By its file: wrangler takes a module of WebAssembly only from an address that ends so.
 import lame from '../node_modules/wasm-media-encoders/wasm/mp3.wasm'
 
-import { askedBy, digest, pageKey, soundKey, type Asked } from './address'
+import { askedBy, digest, pageKey, soundKey, takeKey, type Asked } from './address'
 import { comesFromTheApp } from './appCheck'
-import { CREDITS, read } from './elevenlabs'
+import { CREDITS, MODEL, read } from './elevenlabs'
 import { encode } from './encode'
 import { describe, type PageVoice } from './page'
 import { asked as askedText, type Script } from './script'
-import { pageOf } from './sound'
+import { pageOf, type Take } from './sound'
 
 // A description names its own content, a sound its hash: neither ever changes.
 const FOREVER = 'public, max-age=31536000, immutable'
@@ -45,6 +45,26 @@ const scriptOf = async (env: Env, language: string) => {
   return one.script
 }
 
+const keptTake = async (env: Env, key: string): Promise<Take | undefined> => {
+  const [sound, letters] = await Promise.all([
+    env.MEDIA.get(`${key}.pcm`),
+    env.MEDIA.get(`${key}.json`),
+  ])
+  if (!sound || !letters) return undefined
+  return {
+    samples: Float32Array.from(new Int16Array(await sound.arrayBuffer()), sample => sample / 32768),
+    letters: await letters.json<Take['letters']>(),
+  }
+}
+
+const keepTake = async (env: Env, key: string, { samples, letters }: Take) => {
+  await env.MEDIA.put(
+    `${key}.pcm`,
+    Int16Array.from(samples, sample => sample * 32768)
+  )
+  await env.MEDIA.put(`${key}.json`, JSON.stringify(letters))
+}
+
 /** The credits spent today by all the pages together. */
 export class Spending extends DurableObject<Env> {
   async allow(credits: number) {
@@ -74,18 +94,24 @@ export class PageMaker extends DurableObject<Env> {
     const page = story?.pages[asked.page - 1]
     if (!script || !page) return undefined
     const text = askedText(page)
-    const spending = this.env.SPENDING.get(this.env.SPENDING.idFromName('all'))
-    if (!(await spending.allow(Math.ceil(text.length * CREDITS)))) return undefined
-
-    const take = await read({
-      text,
-      voice: script.voice,
-      language: asked.language,
-      key: this.env.ELEVENLABS_API_KEY,
-      address: this.env.ELEVENLABS_ADDRESS,
-    })
-    const made = pageOf(take, script.gain)
+    const takeAt = await takeKey(asked, MODEL, script.voice, text)
+    let take = await keptTake(this.env, takeAt)
+    const paid = !take
+    if (!take) {
+      const spending = this.env.SPENDING.get(this.env.SPENDING.idFromName('all'))
+      if (!(await spending.allow(Math.ceil(text.length * CREDITS)))) return undefined
+      take = await read({
+        text,
+        voice: script.voice,
+        language: asked.language,
+        key: this.env.ELEVENLABS_API_KEY,
+        address: this.env.ELEVENLABS_ADDRESS,
+      })
+    }
+    const made = pageOf(take)
     const told = describe(page, made, story.waits, story.hard?.[asked.page - 1])
+    // Only now: a voice that did not say the text must be read again.
+    if (paid) await keepTake(this.env, takeAt, take)
     const sound = await encode(made.samples, lame)
     const voice: PageVoice = { file: [await digest(sound), sound.length], ...told }
     await this.env.MEDIA.put(soundKey(asked, voice.file), sound, {

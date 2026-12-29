@@ -23,8 +23,8 @@ Three facts were measured on « Elijah and the ravens »:
 
 `packages/kids-voice-service` is a Cloudflare Worker that answers
 `GET /v1/<language>/<story>/<page>`. The first listener of a page has it made; it is then a file of the
-media host, as the voices made ahead, for everyone. Its address holds a digest of its text, voice and
-level: a corrected text makes its own page again and no other.
+media host, as the voices made ahead, for everyone. Its address holds a digest of its text and
+voice: a corrected text makes its own page again and no other.
 
 - A page begun is finished and kept, even when its listener leaves.
 - Two listeners at once share one request, through a Durable Object for each page.
@@ -34,6 +34,13 @@ level: a corrected text makes its own page again and no other.
 The service gives a page what the workshop gives a story: longer silences after the sentences (never a
 slower voice), the seconds of the marks and of the words, one level. It matches the silences of the
 sound with the punctuation, which puts the late letters back without listening again.
+
+A fixed gain for each voice was not enough: with the real voices, two pages of one story were up to
+4 dB apart, and some were 5 dB too soft. The service measures each page and brings it to the loudness
+of the voices made ahead.
+
+What ElevenLabs read is kept as it came, beside the page (`kids/takes/`, about 2 MB a page). Changing
+the silences or the level later makes the pages again without paying for them twice.
 
 ### The workshop still writes what is read
 

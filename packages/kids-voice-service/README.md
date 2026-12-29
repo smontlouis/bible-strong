@@ -12,7 +12,8 @@ the credits of the day are spent, or ElevenLabs failed.
 | `worker.ts` | the request, the page kept or made, one request at a time for a page, the credits of the day |
 | `script.ts` | what the workshop writes for a language (`build.py`, `live.json`) |
 | `elevenlabs.ts` | one page read by `eleven_v4_turbo`, over its WebSocket |
-| `sound.ts` | the silences lengthened, the times put back on the sound, the level |
+| `sound.ts` | the silences lengthened, the times put back on the sound, one loudness for every page |
+| `loudness.ts` | how loud a voice is heard, in LUFS |
 | `page.ts` | the seconds of the marks, words and hard sentences |
 | `encode.ts` | mp3, 128 kbit/s, mono |
 
@@ -21,6 +22,9 @@ yarn workspace @bible-strong/kids-voice-service test
 yarn workspace @bible-strong/kids-voice-service dev      # port 8798
 yarn kids-voices:worker:deploy
 ```
+
+What ElevenLabs read is kept as it came in `kids/takes/`: after a change in `sound.ts` or `page.ts`,
+raise `RECIPE` (`address.ts`), and the pages are made again without paying for them twice.
 
 Locally the bucket is empty: put `kids/audio.json` and `kids/scripts/<language>/<hash>.json` in it with
 `wrangler r2 object put --local`. `.dev.vars` holds `ELEVENLABS_API_KEY`; every page made is paid for,
