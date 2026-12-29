@@ -1,4 +1,4 @@
-import { bibleVerseInResource, commentaryResourceKey } from '~features/resources/resourceNumbering'
+import { bibleVersesInResource, commentaryResourceKey } from '~features/resources/resourceNumbering'
 import { parseCommentaryProjectionId } from '~features/commentaries/commentarySelection'
 import {
   bibleVersification,
@@ -230,21 +230,14 @@ const showPlace = (tab: TabItem, place: ReadingPlace): TabItem => {
       const { projectionId } = tab.data
       const resourceId = parseCommentaryProjectionId(projectionId)?.resourceId
       // The commentary may number these verses otherwise: LSG Malachi 3:23 is its Malachi 4:5.
-      const ownKeys = verseKeys.flatMap(
-        key => bibleVerseInResource(key, version, commentaryResourceKey(resourceId ?? '')) ?? []
-      )
-      const ownPlaces = ownKeys.map(key => key.split('-').map(Number))
-      const ownChapter = ownPlaces[0]?.[1] ?? chapter
-      const verses = ownPlaces.flatMap(([, ownKeyChapter, verse]) =>
-        ownKeyChapter === ownChapter ? verse : []
-      )
+      const own = bibleVersesInResource(verseKeys, version, commentaryResourceKey(resourceId ?? ''))
       return {
         ...tab,
         data: {
           projectionId,
           book,
-          chapter: ownChapter,
-          ...(verses.length && { verses: verses.sort((a, b) => a - b) }),
+          chapter: own?.chapter ?? chapter,
+          ...(verseKeys.length && { verseKeys: orderVerseKeys(verseKeys), version }),
         },
       }
     }

@@ -24,6 +24,12 @@ import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import { useBookAndVersionSelector } from '~features/bible/BookSelectorSheet/BookSelectorSheetProvider'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
+import type { CommentaryResourceSection } from '~features/resources/commentaryAccess'
+import {
+  bibleVersesInResource,
+  commentaryResourceKey,
+  resourceRangeInReaderChapter,
+} from '~features/resources/resourceNumbering'
 import { useResourceAccess } from '~features/resources/resourceAccess'
 import { resourceFailureFromAccessError } from '~features/resources/resourceFailure'
 import { getBook } from '~helpers/bibleBookCatalog'
@@ -33,6 +39,7 @@ import { resourceQueryKeys } from '~helpers/resourceQueryKeys'
 import { staticResourceQueryOptions } from '~helpers/queryOptions'
 import {
   activeGroupAtom,
+  leadPlaceAtom,
   getDefaultBibleTab,
   type CommentaryResourceTab,
   useBibleTabActions,
@@ -106,6 +113,7 @@ const CommentaryResourceTabScreen = ({
   )
   const isFollowing = useAtomValue(isFollowingAtom)
   const isBesideText = useIsLaidBesideText(tab.id)
+  const readPlace = useAtomValue(leadPlaceAtom)
   const location = parsed && `${parsed.book}-${parsed.chapter}`
   const lastLocation = React.useRef(location)
 
@@ -129,7 +137,8 @@ const CommentaryResourceTabScreen = ({
         draft.data.book = nextBook
         draft.data.chapter = nextChapter
         draft.data.sectionId = undefined
-        delete draft.data.verses
+        delete draft.data.verseKeys
+        delete draft.data.version
       })
     )
   }, [
@@ -160,7 +169,10 @@ const CommentaryResourceTabScreen = ({
     retry: false,
     ...staticResourceQueryOptions,
   })
-  const { verses } = tab.data
+  const { verseKeys } = tab.data
+  const version = tab.data.version ?? (isFollowing ? readPlace?.version : undefined)
+  const resource = commentaryResourceKey(parsed?.projection.resourceId ?? '')
+  const verses = verseKeys && (bibleVersesInResource(verseKeys, version, resource)?.verses ?? [])
   // Only what bears on the verses selected: its text when there is one section, else their list.
   const verseSections =
     verses && query.data
@@ -272,11 +284,17 @@ const CommentaryResourceTabScreen = ({
       ? query.data?.sections[sectionIndex + 1]
       : undefined
   const bookLabel = getCommentaryBookLabel(book)
-  const selectedPassage = verses?.length
-    ? verseToReference({ bookNum: book, chapterNum: chapter, verses })
-    : undefined
-  const passage = section
-    ? `${bookLabel} ${chapter}:${formatRange(section.rangeStartVerse, section.rangeEndVerse)}`
+  const selectedPassage = verseKeys?.length ? verseToReference([...verseKeys]) : undefined
+  const reader = { version, book, chapter: Number(verseKeys?.[0]?.split('-')[1] ?? chapter) }
+  // Beside a text, its verses are named as in that text (Psalm 51:3 there, 51:1 here).
+  const getRange = ({ rangeStartVerse: start, rangeEndVerse: end }: CommentaryResourceSection) => {
+    const read =
+      end > 0 ? resourceRangeInReaderChapter(reader, resource, chapter, { start, end }) : undefined
+    return read ? { chapter: reader.chapter, ...read } : { chapter, start, end }
+  }
+  const range = section && getRange(section)
+  const passage = range
+    ? `${bookLabel} ${range.chapter}:${formatRange(range.start, range.end)}`
     : undefined
   const listed = verseSections ?? query.data?.sections ?? []
   // Beside a text the commentary is gone through in its own Tab, which has a way back.
@@ -343,7 +361,8 @@ const CommentaryResourceTabScreen = ({
     <Empty
       iconElement={<CommentIcon size={36} />}
       message={t(
-        verses ? 'commentaries.resource.emptyVerses' : 'commentaries.resource.emptyChapter'
+        verses ? 'commentaries.resource.emptyVerses' : 'commentaries.resource.emptyChapter',
+        { count: verseKeys?.length }
       )}
     />
   ) : (
@@ -354,8 +373,8 @@ const CommentaryResourceTabScreen = ({
             key={candidate.id}
             rangeLabel={formatCommentarySectionRange(
               t,
-              candidate.rangeStartVerse,
-              candidate.rangeEndVerse,
+              getRange(candidate).start,
+              getRange(candidate).end,
               t('commentaries.resource.introduction')
             )}
             preview={candidate.preview}
@@ -448,6 +467,7 @@ const CommentaryResourceTabScreen = ({
                   book={book}
                   chapter={chapter}
                   section={section}
+                  reference={isBesideText && section.rangeEndVerse > 0 ? passage : undefined}
                   onResourcePress={() =>
                     pushRouteOnce({
                       pathname: '/commentary-chapter',

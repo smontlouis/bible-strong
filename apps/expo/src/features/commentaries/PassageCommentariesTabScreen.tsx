@@ -179,7 +179,8 @@ export default function PassageCommentariesTabScreen({
                 ? 'commentaries.selector.noneSelected'
                 : verseKeys.length
                   ? 'commentaries.resource.emptyVerses'
-                  : 'commentaries.resource.emptyChapter'
+                  : 'commentaries.resource.emptyChapter',
+              { count: verseKeys.length }
             )}
           />
         ) : null}

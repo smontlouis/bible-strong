@@ -49,7 +49,8 @@ group remembers which of its Tabs stand side by side.
 - The verses selected in it drive the commentaries. None selected, they show its whole chapter and
   the reader goes through them freely: scrolling the text changes nothing there. With one verse or
   several, they show only what bears on these, until the verses are deselected in the text or by the
-  cross beside their reference in the commentary. A chapter opened in the text brings them to it.
+  cross beside their reference in the commentary. Going to the next verse in the commentary
+  selects it in the text. A chapter opened in the text brings them to it.
   A comparison takes the verses selected and keeps the last ones.
 - A Strong tab follows the word pressed in it. Another Bible
   follows only on the same chapter displayed otherwise (version, interlinear, Strong, parallel): the

@@ -1,5 +1,6 @@
 import {
   bibleVerseInResource,
+  bibleVersesInResource,
   commentaryResourceKey,
   entitiesInReaderChapter,
   groupByResourceChapter,
@@ -180,5 +181,18 @@ describe('entities in the reader chapter', () => {
     expect(
       entitiesInReaderChapter({ ...lsg(MALACHI, 4), version: 'KJV' }, [{ chapter: 4, entities }])
     ).toEqual(entities)
+  })
+})
+
+describe('bibleVersesInResource', () => {
+  it('names the verses in the one chapter the resource opens on', () => {
+    expect(
+      bibleVersesInResource(['19-51-4', '19-51-3', '19-51-1'], 'LSG', 'commentary:barnes')
+    ).toEqual({ chapter: 51, verses: [1, 2] })
+    expect(bibleVersesInResource(['39-3-24', '39-3-23'], 'LSG', 'commentary:barnes')).toEqual({
+      chapter: 4,
+      verses: [5, 6],
+    })
+    expect(bibleVersesInResource([], 'LSG', 'commentary:barnes')).toBeUndefined()
   })
 })

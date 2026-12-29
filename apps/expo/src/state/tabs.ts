@@ -288,8 +288,9 @@ export interface CommentaryResourceTab extends TabBase {
     book: number
     chapter: number
     sectionId?: string
-    /** Only what bears on these verses of the chapter, in the commentary's numbering. */
-    verses?: number[]
+    /** Only what bears on these verses, in the numbering of `version`, the Bible they are from. */
+    verseKeys?: string[]
+    version?: VersionCode
   }
 }
 
@@ -960,36 +961,74 @@ export const updateActiveGroupAtom = atom(
   }
 )
 
+/** The texts whose selection counts: the one that leads, and those linked to it. */
+const isReadWith = (group: TabGroup, tab: TabItem, leadTabId: string): tab is BibleTab =>
+  tab.type === 'bible' && (tab.id === leadTabId || isLinkedBible(group, tab.id, leadTabId))
+
+const hasSelectedVerses = (tab: BibleTab) => Object.keys(tab.data.selectedVerses).length > 0
+
+const deselectVerses = (group: TabGroup, leadTabId: string): TabGroup => ({
+  ...group,
+  tabs: group.tabs.map(tab =>
+    isReadWith(group, tab, leadTabId) && hasSelectedVerses(tab)
+      ? produce(tab, draft => {
+          clearVerseSelection(draft.data)
+        })
+      : tab
+  ),
+})
+
+/** Deselects the verses of the text that leads, which the Tabs beside it follow. */
+export const deselectReadVersesAtom = atom(null, (get, set) => {
+  const leadTabId = get(leadTabIdAtom)
+  if (leadTabId) set(updateActiveGroupAtom, group => deselectVerses(group, leadTabId))
+})
+
+/** Goes to another verse from the commentaries: it is the one selected in the text they follow. */
+export const showCommentaryVerseAtom = atom(
+  null,
+  (get, set, { tabId, verse }: { tabId: string; verse: string }) => {
+    const leadTabId = get(leadTabIdAtom)
+    set(updateActiveGroupAtom, group => {
+      const texts =
+        leadTabId && getTabChain(group, tabId) === 'on'
+          ? group.tabs.filter(tab => isReadWith(group, tab, leadTabId))
+          : []
+      const text = texts.find(hasSelectedVerses) ?? texts.find(({ id }) => id === leadTabId)
+      return {
+        ...group,
+        tabs: group.tabs.map(tab =>
+          tab.id === tabId && tab.type === 'commentary'
+            ? { ...tab, data: { ...tab.data, verse } }
+            : tab.id === text?.id && tab.type === 'bible'
+              ? { ...tab, data: { ...tab.data, selectedVerses: { [verse]: true as const } } }
+              : tab
+        ),
+      }
+    })
+  }
+)
+
 /** Deselects the verses a commentary shows, and those of the text it follows. */
 export const showCommentaryChapterAtom = atom(null, (get, set, tabId: string) => {
   const leadTabId = get(leadTabIdAtom)
   set(updateActiveGroupAtom, group => {
     const isChained = getTabChain(group, tabId) === 'on'
+    const next = isChained && leadTabId ? deselectVerses(group, leadTabId) : group
     return {
-      ...group,
-      tabs: group.tabs.map(tab => {
-        if (tab.id === tabId && tab.type === 'commentary') {
+      ...next,
+      tabs: next.tabs.map(tab => {
+        if (tab.id !== tabId) return tab
+        if (tab.type === 'commentary') {
           const [book, chapter] = tab.data.verse.split('-').map(Number)
-          return {
-            ...tab,
-            data: { verse: `${book}-${chapter}-1`, verses: [], version: tab.data.version },
-          }
+          const { version } = tab.data
+          return { ...tab, data: { verse: `${book}-${chapter}-1`, verses: [], version } }
         }
-        if (tab.id === tabId && tab.type === 'commentary-resource') {
+        if (tab.type === 'commentary-resource') {
           const { projectionId, book, chapter } = tab.data
           return { ...tab, data: { projectionId, book, chapter } }
         }
-        const isRead =
-          isChained &&
-          leadTabId &&
-          tab.type === 'bible' &&
-          (tab.id === leadTabId || isLinkedBible(group, tab.id, leadTabId)) &&
-          Object.keys(tab.data.selectedVerses).length > 0
-        return isRead
-          ? produce(tab, draft => {
-              clearVerseSelection(draft.data)
-            })
-          : tab
+        return tab
       }),
     }
   })

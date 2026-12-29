@@ -18,11 +18,11 @@ import formatVerseContent from '~helpers/formatVerseContent'
 import { verseStringToObject } from '~features/resources/useBibleVerses'
 import { useTheme } from '~themes/ThemeProvider'
 import { produce } from 'immer'
-import { useAtom, useAtomValue } from 'jotai/react'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai/react'
 import { PrimitiveAtom } from 'jotai/vanilla'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Theme } from '~themes'
-import { CommentaryTab } from '../../state/tabs'
+import { showCommentaryVerseAtom, type CommentaryTab } from '../../state/tabs'
 import { useTabContext, useBottomBarHeightInTab } from '~features/app-switcher/context/TabContext'
 import { useResourceAccess } from '~features/resources/resourceAccess'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
@@ -141,6 +141,7 @@ const VerseCommentariesTabScreen = ({
 
   const [commentaryTab, setCommentaryTab] = useAtom(commentaryAtom)
   const isBesideText = useIsLaidBesideText(commentaryTab.id)
+  const showVerse = useSetAtom(showCommentaryVerseAtom)
 
   const pushRouteOnce = usePushRouteOnce()
   const localCommentarySelectorRef = React.useRef<SheetRef>(null)
@@ -202,7 +203,9 @@ const VerseCommentariesTabScreen = ({
   const updateVerse = (value: -1 | 1) => {
     const [b, c, v] = verse.split('-').map(Number)
     setNavigationDirection(value)
-    setVerse(`${b}-${c}-${v + value}`)
+    const next = `${b}-${c}-${v + value}`
+    if (isBesideText) showVerse({ tabId: commentaryTab.id, verse: next })
+    else setVerse(next)
   }
 
   const insets = useSafeAreaInsets()
@@ -218,6 +221,12 @@ const VerseCommentariesTabScreen = ({
   useEffect(() => {
     updateTitle(displayedContent.headerTitle)
   }, [displayedContent.headerTitle])
+  // Beside a text, only what is said of the verse selected in it.
+  const listed = isBesideText
+    ? displayedContent.commentaryAvailability.filter(
+        ({ state }) => state === 'verse' || state === 'unavailable'
+      )
+    : displayedContent.commentaryAvailability
   const passage = isBesideText ? (
     <CommentaryPassageChip tabId={commentaryTab.id} label={displayedContent.headerTitle} />
   ) : undefined
@@ -281,7 +290,7 @@ const VerseCommentariesTabScreen = ({
                 ) : (
                   <>
                     <CommentaryAvailabilityList
-                      items={displayedContent.commentaryAvailability}
+                      items={listed}
                       headerTitle={displayedContent.headerTitle}
                       passage={passage}
                       onManage={() => commentarySelectorRef.current?.present()}
@@ -333,7 +342,7 @@ const VerseCommentariesTabScreen = ({
             ) : (
               <>
                 <CommentaryAvailabilityList
-                  items={displayedContent.commentaryAvailability}
+                  items={listed}
                   headerTitle={displayedContent.headerTitle}
                   passage={passage}
                   onManage={() => commentarySelectorRef.current?.present()}

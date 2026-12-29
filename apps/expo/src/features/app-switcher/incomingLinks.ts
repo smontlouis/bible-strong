@@ -243,7 +243,7 @@ export const isSameTabContent = (left: TabItem, right: TabItem): boolean => {
       left.data.book === right.data.book &&
       left.data.chapter === right.data.chapter &&
       left.data.sectionId === right.data.sectionId &&
-      versesSignature(left.data.verses) === versesSignature(right.data.verses)
+      left.data.verseKeys?.join() === right.data.verseKeys?.join()
     )
   }
   if (left.type === 'commentary' && right.type === 'commentary') {

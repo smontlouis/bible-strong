@@ -24,6 +24,7 @@ export default function CommentarySectionCard({
   book,
   chapter,
   section,
+  reference,
   onPrevious,
   onNext,
   onResourcePress,
@@ -34,6 +35,8 @@ export default function CommentarySectionCard({
   book: number
   chapter: number
   section: { rangeStartVerse: number; rangeEndVerse: number; content: string }
+  /** Its passage as the Bible read names it, when it does so otherwise. */
+  reference?: string
   onPrevious?: () => void
   onNext?: () => void
   onResourcePress?: () => void
@@ -62,7 +65,8 @@ export default function CommentarySectionCard({
           reference={
             start === 0
               ? t('commentaries.resource.introduction')
-              : `${getCommentaryBookLabel(book)} ${chapter}:${start}${end !== start ? `–${end}` : ''}`
+              : (reference ??
+                `${getCommentaryBookLabel(book)} ${chapter}:${start}${end !== start ? `–${end}` : ''}`)
           }
           referenceDisabled={start === 0}
           onReferencePress={() => {

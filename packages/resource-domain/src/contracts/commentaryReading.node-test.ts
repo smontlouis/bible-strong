@@ -5,6 +5,7 @@ import {
   buildCommentaryResourceSections,
   buildCommentaryReadingSections,
   buildNormalizedCommentaryReadingSections,
+  createCommentaryPreview,
   createCommentaryReadingIndex,
 } from './commentarySections'
 import {
@@ -131,5 +132,12 @@ test('requires a revision for full content and bounds batch size', () => {
       chapter: 1,
       resources: Array.from({ length: 6 }, () => ({ resourceId: 'test', language: 'fr' })),
     })
+  )
+})
+
+test('a preview reads the entities a commentary encoded twice', () => {
+  assert.equal(
+    createCommentaryPreview('<p>Que de puissance&amp;nbsp;! Dieu &amp; l’homme</p>'),
+    'Que de puissance ! Dieu & l’homme'
   )
 })

@@ -8,10 +8,14 @@ import {
 } from '~features/bible/BibleDOM/biblePage'
 import { getDOMScrollTop, scrollDOMTo } from '~features/bible/BibleDOM/domScroll'
 import { findReadingAnchor, getReadingAnchorOffset } from '~features/bible/BibleDOM/readingAnchor'
+import { isEditingTarget } from '~features/keyboard-shortcuts/keyboardTargets'
+import { matchShortcut } from '~features/keyboard-shortcuts/keymap'
 import { convertPlace, followChanges, followPlace, isLinkedBible } from '~state/tabFollowing'
 import {
   activeGroupAtom,
+  activeTabIdAtom,
   activeTabTableAtom,
+  deselectReadVersesAtom,
   leadPlaceAtom,
   leadTabIdAtom,
   updateActiveGroupAtom,
@@ -143,6 +147,21 @@ export default function TabFollowing() {
       document.removeEventListener('pointerdown', forgetWheel, true)
       document.removeEventListener('keydown', forgetWheel, true)
     }
+  }, [])
+
+  // The menu of the selection answers Escape in its own text; beside it, nothing would.
+  const deselect = useSetAtom(deselectReadVersesAtom)
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || isEditingTarget(event.target)) return
+    if (!place?.selection || store.get(activeTabIdAtom) === leadTabId) return
+    if (!matchShortcut(event, 'deselect') || document.querySelector('[role="dialog"]')) return
+    event.preventDefault()
+    deselect()
+  })
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKeyDown(event)
+    window.addEventListener('keydown', listener)
+    return () => window.removeEventListener('keydown', listener)
   }, [])
 
   // Just linked, or just laid: level with the lead once its own text is on screen.
