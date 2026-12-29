@@ -2,6 +2,7 @@ import unittest
 
 from annotate import annotate, marks_wanted, score
 from build import hard_ranges, marks_of, retimed, spoken, words_said
+from pauses import additions, moved
 
 
 def alignment(text):
@@ -65,6 +66,21 @@ class TimesTest(unittest.TestCase):
         page = 'Il part. <sensible>Il tombe.</sensible> Puis rien.'
         words = words_said(['Il part. Il tombe. Puis rien.'], alignment('Il part. Il tombe. Puis rien.'))
         self.assertEqual(hard_ranges([page], words), [[0.9, 1.9]])
+
+
+class PausesTest(unittest.TestCase):
+    said = alignment('[calm] Il dort. Puis, rien.\n\n[sad] Fin')
+
+    def test_adds_silence_after_the_signs_of_the_text_only(self):
+        added = additions(self.said, [(0.9, 1.1), (1.4, 1.7), (2.0, 2.2)])
+        self.assertEqual([(calm, round(more, 2)) for calm, more in added], [((1.4, 1.7), 0.5), ((2.0, 2.2), 0.22)])
+
+    def test_a_page_waits_longer_than_a_sentence(self):
+        self.assertEqual([round(more, 2) for _, more in additions(self.said, [(2.8, 3.3)])], [0.8])
+
+    def test_the_letters_follow_the_silences(self):
+        starts = moved(self.said, [(1.55, 0.5)])[0]['character_start_times_seconds']
+        self.assertEqual((starts[15], starts[16]), (1.5, 2.1))
 
 
 if __name__ == '__main__':

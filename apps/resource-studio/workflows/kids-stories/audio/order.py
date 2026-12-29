@@ -2,11 +2,11 @@
 import argparse, json
 from pathlib import Path
 
-from build import MARKS
+from build import MARKS, recordings
 
 
 def missing_voices(source, language, voice):
-    done = {file.stem for file in (source / 'voices' / language).glob('*.mp3')}
+    done = {file.stem for kind in ('takes', 'voices') for file in recordings(source / kind / language)}
     return [
         {'file': f'{language}-{file.stem}', 'voice': voice, 'language': language, 'text': MARKS.sub('', file.read_text()).strip()}
         for file in sorted((source / 'texts' / language).glob('*.txt'))

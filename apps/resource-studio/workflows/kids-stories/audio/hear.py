@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 import onnxruntime
 
+from build import recordings
+
 RATE, SIZE, HOP, BANDS = 16000, 512, 160, 80
 STEP = 0.08  # seconds between two answers of the model
 PART, MARGIN = 30, 5  # seconds listened to at once, and heard around them
@@ -60,7 +62,7 @@ def main():
     lines = (options.model / 'tokens.txt').read_text().split('\n')
     pieces = [line.rsplit(' ', 1)[0] for line in lines if line]
     model = onnxruntime.InferenceSession(str(options.model / 'model.onnx'))
-    for voice in sorted(options.source.glob('voices/*/*.mp3')):
+    for voice in [voice for folder in sorted(options.source.glob('voices/*')) for voice in recordings(folder)]:
         note = voice.with_suffix('.heard.json')
         if not note.exists():
             note.write_text(json.dumps(hear(voice, model, pieces), ensure_ascii=False))

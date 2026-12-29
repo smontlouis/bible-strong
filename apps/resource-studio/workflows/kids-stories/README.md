@@ -75,12 +75,17 @@ L’atelier vit dans les fichiers du projet (`reading-modes/audio/histoires`), h
 | `annotations/partitions.txt` | par histoire, `m:` musiques et `a:` lieux (`son de à [dB]`), `n:` bruits (`son repère [attente] [dB]`) |
 | `annotations/sons-nouveaux.txt` | `son\|secondes\|nom\|demande`, les sons à fabriquer |
 | `texts/`, `scores/` | ce qu’`annotate.py` en fait |
-| `voices/<langue>/<histoire>.{mp3,json}` | la voix telle que reçue, et l’instant de chaque lettre |
+| `takes/<langue>/<histoire>.{flac,json}` | la voix telle que reçue, sans perte, et l’instant de chaque lettre |
+| `voices/<langue>/<histoire>.{flac,mp3,json}` | la même avec de plus longs silences, faite par `pauses.py` |
 | `voices/<langue>/<histoire>.heard.json` | ce que `hear.py` entend dans la voix, et quand |
 | `raw/`, `sounds.json` | les sons tels que reçus, leur nom, leur demande, leurs bornes (`bounds`) s’il faut les couper, et de combien rabattre un choc qui écrase le reste (`clip`, en dB) |
 
 Un repère collé devant un mot tombe sur lui ; collé après, dans le silence qui suit. Une pause
 (`attente`) se pose à la fin d’une phrase, ou au moins à une virgule : ailleurs, la voix paraît coupée.
+
+Le modèle `eleven_v4` lit bien, mais enchaîne vite. `pauses.py` allonge ses silences après une page
+(1,3 s), une phrase (0,8 s) et une virgule (0,42 s). Il n’ajoute que du silence : une voix ralentie sonne
+comme un robot. La voix est demandée sans compression (`pcm_48000`), et `build.py` l’encode une seule fois.
 
 L’heure des lettres donnée par ElevenLabs peut s’écarter de sa propre voix de plus de deux secondes, et
 la pause tombe alors au milieu d’un mot. `hear.py` réécoute donc chaque voix avec un modèle de
@@ -94,12 +99,13 @@ cd apps/resource-studio/workflows/kids-stories/audio
 python3 annotate.py fr --source <atelier> --texts <texts>
 python3 order.py fr <id de la voix> --source <atelier> > lot.json
 node --env-file=<.env> make.mjs lot.json <dossier>     # payant : annoncer le prix d’abord
+python3 pauses.py fr --source <atelier>                 # de takes/ à voices/
 python3 hear.py --source <atelier> --model <dossier du modèle>
 python3 build.py --source <atelier> --texts <texts> --out ../../../outputs/kids-stories/build/kids
 python3 -m unittest test_audio
 ```
 
-`hear.py` demande numpy, ffmpeg et onnxruntime, `build.py` numpy et ffmpeg. `build.py` refuse une voix
+`make.mjs` demande ffmpeg, `hear.py` numpy, ffmpeg et onnxruntime, `pauses.py` et `build.py` numpy et ffmpeg. `build.py` refuse une voix
 dont le texte n’est plus celui de l’application, et un repère absent. Il se lance après `resources:kids-stories:build`, qui refait le dossier. `upload` met
 ensuite les deux ensemble en ligne, `kids/catalog.json` et `kids/audio.json` en dernier.
 
@@ -108,7 +114,7 @@ ensuite les deux ensemble en ligne, `kids/catalog.json` et `kids/audio.json` en 
 | `kids/audio.json` | une heure | l’adresse des partitions et des voix courantes |
 | `kids/scores/<hash>.json` | un an, immuable | les partitions, et chaque son : fichier, durée, niveau |
 | `kids/voices/<langue>/<hash>.json` | un an, immuable | par histoire : la voix, ses repères, ses pages, ses passages difficiles |
-| `kids/files/l/<langue>/<histoire>.<hash>.mp3` | un an, immuable | une voix (80 kbit/s, mono) |
+| `kids/files/l/<langue>/<histoire>.<hash>.mp3` | un an, immuable | une voix (128 kbit/s, mono) |
 | `kids/files/s/<son>.<hash>.mp3` | un an, immuable | un son (112 kbit/s) |
 
 Pour écrire une partition : ni chuchotement ni suspense, de la musique par moments seulement, deux

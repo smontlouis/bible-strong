@@ -1,5 +1,6 @@
 // Sends a batch (order.py) to ElevenLabs: node --env-file=<.env> make.mjs <batch.json> <folder>
 // One paid request per missing file, never made twice. result.json keeps the hash and cost of each.
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -18,9 +19,16 @@ const keep = async (file, bytes, facts) => {
   await writeFile(resultFile, JSON.stringify(result, null, 1))
 }
 
-const post = async (path, body, file) => {
+// ElevenLabs sends the voice as bare samples: nothing is lost before the only encoding, the one of build.py.
+const flac = samples =>
+  execFileSync('ffmpeg', ['-v', 'error', '-f', 's16le', '-ar', '48000', '-ac', '1', '-i', '-', '-f', 'flac', '-'], {
+    input: samples,
+    maxBuffer: 1 << 28,
+  })
+
+const post = async (path, body, file, format = 'mp3_44100_128') => {
   for (let attempt = 1; ; attempt++) {
-    const answer = await fetch(`${API}/${path}?output_format=mp3_44100_128`, { method: 'POST', headers, body: JSON.stringify(body) })
+    const answer = await fetch(`${API}/${path}?output_format=${format}`, { method: 'POST', headers, body: JSON.stringify(body) })
     if (answer.ok) return answer
     const reason = (await answer.text()).slice(0, 300)
     if (answer.status !== 429 || attempt === 6) return void console.log(`${file}: FAILED ${answer.status} ${reason}`)
@@ -29,8 +37,8 @@ const post = async (path, body, file) => {
 }
 
 const makeVoice = async ({ file, voice, language, text }) => {
-  if (existsSync(`${out}/${file}.mp3`)) return
-  const answer = await post(`text-to-speech/${voice}/stream/with-timestamps`, { text, model_id: 'eleven_v3', language_code: language }, file)
+  if (existsSync(`${out}/${file}.flac`)) return
+  const answer = await post(`text-to-speech/${voice}/stream/with-timestamps`, { text, model_id: 'eleven_v4', language_code: language }, file, 'pcm_48000')
   if (!answer) return
   const lines = (await answer.text()).split('\n').map(line => line.replace(/^data:\s*/, '').trim())
   const chunks = lines.filter(line => line.startsWith('{')).map(line => JSON.parse(line))
@@ -38,7 +46,8 @@ const makeVoice = async ({ file, voice, language, text }) => {
   const same = alignment.flatMap(({ characters }) => characters).join('') === text
   const cost = Number(answer.headers.get('character-cost'))
   await keep(`${file}.json`, Buffer.from(JSON.stringify(alignment)), { same })
-  await keep(`${file}.mp3`, Buffer.concat(chunks.map(chunk => Buffer.from(chunk.audio_base64 ?? '', 'base64'))), { cost, same })
+  const sound = Buffer.concat(chunks.map(chunk => Buffer.from(chunk.audio_base64 ?? '', 'base64')))
+  await keep(`${file}.flac`, flac(sound), { cost, same })
   console.log(`${file}: made, ${cost} credits${same ? '' : ', ANOTHER TEXT'}`)
 }
 

@@ -159,6 +159,10 @@ def hard_ranges(pages, words):
     return ranges
 
 
+def recordings(folder):
+    return sorted(file for file in folder.glob('*') if file.suffix in ('.flac', '.mp3'))
+
+
 def ffmpeg(*arguments, **options):
     return subprocess.run(['ffmpeg', '-hide_banner', '-nostdin', '-y', *map(str, arguments)], capture_output=True, **options)
 
@@ -225,7 +229,7 @@ def levels_of(file):
 
 def make_voice(audio, out):
     lufs, _ = loudness(audio)
-    ffmpeg('-i', audio, '-af', f'volume={VOICE - lufs}dB,alimiter=limit=0.94:level=false', '-ac', '1', '-map_metadata', '-1', '-b:a', '80k', out, check=True)
+    ffmpeg('-i', audio, '-af', f'volume={VOICE - lufs}dB,alimiter=limit=0.94:level=false', '-ac', '1', '-map_metadata', '-1', '-b:a', '128k', out, check=True)
     return {'levels': levels_of(out)}
 
 
@@ -301,7 +305,7 @@ def main():
                 hard = hard_ranges(app[story], words)
                 return story, voice | ({'hard': hard} if hard else {})
 
-            voices[language] = dict(pool.map(tell, sorted((source / 'voices' / language).glob('*.mp3'))))
+            voices[language] = dict(pool.map(tell, recordings(source / 'voices' / language)))
             told |= voices[language].keys()
 
         scores = {story: json.loads((source / 'scores' / f'{story}.json').read_text()) for story in sorted(told)}
