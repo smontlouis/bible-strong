@@ -1,7 +1,7 @@
 import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
 import { MenuView, type MenuAction } from '~common/ui/MenuView'
-import { findTabTable, MIN_TAB_COLUMN_WIDTH } from '~state/tabTables'
+import { findTabTable, MIN_TAB_COLUMN_ROOM } from '~state/tabTables'
 import {
   placeTabBesideAtom,
   readerWidthAtom,
@@ -26,7 +26,7 @@ function TabMenu({ tabId, title, shown, onOpened, children }: SidebarTabMenuProp
   const placeBeside = useSetAtom(placeTabBesideAtom)
   const separate = useSetAtom(separateTabAtom)
   // Not measured yet, the reader is behind another page.
-  const hasRoom = !readerWidth || readerWidth >= 2 * MIN_TAB_COLUMN_WIDTH
+  const hasRoom = !readerWidth || readerWidth >= 2 * MIN_TAB_COLUMN_ROOM
   const canOpenBeside = hasRoom && !visibleTabIds.includes(tabId) && !!visibleTabIds[0]
 
   const actions: MenuAction[] = [

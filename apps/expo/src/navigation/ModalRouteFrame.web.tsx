@@ -12,13 +12,16 @@ import {
 import { useTranslation } from 'react-i18next'
 import Box, { TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
+import { twMerge } from '~common/ui/classNames'
 import { floatingShadow } from '~common/ui/surfaces'
 import { useWorkspaceRoutePanel, workspacePanelClosingAtom } from './useWorkspaceRoutePanel'
 import { WithoutWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
+import { useWorkspaceTiles } from '~features/app-switcher/workspaceTiles'
 import { incomingLinkPendingAtom } from '~features/app-switcher/IncomingLinkGate'
 
 const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
   const { enabled, open, panelWidth, reservedWidth, closeTarget } = useWorkspaceRoutePanel()
+  const isTile = useWorkspaceTiles()
   const isFocused = useIsFocused()
   const routeParams = useGlobalSearchParams()
   useLayoutEffect(() => {
@@ -92,10 +95,13 @@ const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
         )}
       <Box
         testID="workspace-route-panel"
-        className="flex-1 bg-reverse border-l border-border overflow-hidden"
+        className={twMerge(
+          'flex-1 bg-reverse border-l border-border overflow-hidden',
+          isTile && 'rounded-[12px] border'
+        )}
         style={{
           width: enabled ? reservedWidth : '100%',
-          borderLeftWidth: enabled ? 1 : 0,
+          ...(!isTile && { borderLeftWidth: enabled ? 1 : 0 }),
         }}
       >
         <Box className="flex-1 self-end" style={{ width: enabled ? panelWidth : '100%' }}>

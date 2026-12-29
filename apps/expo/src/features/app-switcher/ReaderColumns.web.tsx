@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
-import { MIN_TAB_COLUMN_WIDTH } from '~state/tabTables'
+import { MIN_TAB_COLUMN_ROOM, TAB_COLUMN_GAP } from '~state/tabTables'
 import {
   activeTabIdAtom,
   activeTabIndexAtom,
@@ -13,14 +13,14 @@ import {
   tabColumnWidthsAtom,
   tabsAtom,
 } from '~state/tabs'
+import { radii } from '~common/ui/surfaces'
 import { useTheme } from '~themes/ThemeProvider'
 
 /** Set on each Tab's surface by TabScreen. */
 const TAB_SURFACE = '[data-tab-surface]'
 const KEYBOARD_STEP = 0.05
-/** Where the edge is caught: more on the right, off the scrollbar of the column before it. */
-const EDGE_BEFORE = 3
-const EDGE_AFTER = 7
+/** The line shown in the gap while it is pointed at or dragged. */
+const GRIP_WIDTH = 3
 
 /**
  * The Tabs side by side in the web workspace's reader: measures the room they have, makes the one
@@ -77,7 +77,7 @@ function Columns() {
   )
 }
 
-/** The edge between two columns: dragged, moved with the arrows, or double-clicked to even them. */
+/** The gap between two columns: dragged, moved with the arrows, or double-clicked to even them. */
 function ColumnEdge({ index, position }: { index: number; position: number }) {
   const { t } = useTranslation()
   const theme = useTheme()
@@ -91,7 +91,7 @@ function ColumnEdge({ index, position }: { index: number; position: number }) {
   const widthsAt = (share: number) => {
     const columns = store.get(tabColumnsAtom)
     if (!columns) return undefined
-    const minimum = MIN_TAB_COLUMN_WIDTH / store.get(readerWidthAtom)
+    const minimum = MIN_TAB_COLUMN_ROOM / store.get(readerWidthAtom)
     const edge = Math.min(
       Math.max(share, columns[index].start + minimum),
       columns[index + 1].end - minimum
@@ -160,8 +160,8 @@ function ColumnEdge({ index, position }: { index: number; position: number }) {
         position: 'absolute',
         top: 0,
         bottom: 0,
-        left: `calc(${position * 100}% - ${EDGE_BEFORE}px)`,
-        width: EDGE_BEFORE + EDGE_AFTER,
+        left: `calc(${position * 100}% - ${TAB_COLUMN_GAP / 2}px)`,
+        width: TAB_COLUMN_GAP,
         cursor: 'col-resize',
         touchAction: 'none',
         pointerEvents: 'auto',
@@ -172,11 +172,12 @@ function ColumnEdge({ index, position }: { index: number; position: number }) {
       <div
         style={{
           position: 'absolute',
-          top: 0,
-          bottom: 0,
-          left: isHeld || isPointed ? EDGE_BEFORE - 1 : EDGE_BEFORE,
-          width: isHeld || isPointed ? 3 : 1,
-          background: isHeld || isPointed ? theme.colors.primary : theme.colors.border,
+          top: radii.control,
+          bottom: radii.control,
+          left: (TAB_COLUMN_GAP - GRIP_WIDTH) / 2,
+          width: GRIP_WIDTH,
+          borderRadius: radii.pill,
+          background: isHeld || isPointed ? theme.colors.primary : 'transparent',
         }}
       />
     </div>

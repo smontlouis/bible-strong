@@ -47,6 +47,7 @@ import NewTabScreen from './NewTab/NewTabScreen'
 import { useResponsiveWorkspace } from '../utils/useResponsiveWorkspace'
 import { useWorkspaceHeaderInset, WorkspaceHeaderInsetProvider } from '../workspaceHeaderInset'
 import { TabColumnWidthProvider } from '../tabColumnWidth'
+import { TAB_COLUMN_GAP } from '~state/tabTables'
 import useScrollToActiveTab from '../utils/useScrollToActiveTab'
 import TabScreenWrapper from './TabScreenWrapper'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
@@ -114,9 +115,12 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
   // Out of sight for a while (reading mode beside it), it keeps the width it had: its text laid out
   // again would lose the reader's place.
   const [lastFrame, setLastFrame] = useState<{ start: number; end: number }>()
+  // Two columns share the gap between them.
+  const gapBefore = column && column.start > 0 ? TAB_COLUMN_GAP / 2 : 0
+  const gapAfter = column && column.end < 1 ? TAB_COLUMN_GAP / 2 : 0
   const frame = column && {
-    start: Math.round(column.start * readerWidth),
-    end: Math.round(column.end * readerWidth),
+    start: Math.round(column.start * readerWidth) + gapBefore,
+    end: Math.round(column.end * readerWidth) - gapAfter,
   }
   if (frame && (frame.start !== lastFrame?.start || frame.end !== lastFrame?.end)) {
     setLastFrame(frame)
@@ -124,10 +128,14 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
   const hiddenFrame = isVisible ? undefined : lastFrame
   const left = hiddenFrame
     ? (`${hiddenFrame.start}px` as unknown as `${number}%`)
-    : (`${(column?.start ?? 0) * 100}%` as const)
+    : gapBefore
+      ? (`calc(${column!.start * 100}% + ${gapBefore}px)` as unknown as `${number}%`)
+      : 0
   const right = hiddenFrame
     ? (`calc(100% - ${hiddenFrame.end}px)` as unknown as `${number}%`)
-    : (`${(1 - (column?.end ?? 1)) * 100}%` as const)
+    : gapAfter
+      ? (`calc(${(1 - column!.end) * 100}% + ${gapAfter}px)` as unknown as `${number}%`)
+      : 0
   const columnFrame = frame ?? hiddenFrame
   // The sidebar's button stands over the first column only.
   const headerInset = useWorkspaceHeaderInset()

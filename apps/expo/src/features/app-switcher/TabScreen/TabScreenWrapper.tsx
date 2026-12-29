@@ -2,6 +2,8 @@ import React, { ComponentProps, ComponentType, Ref } from 'react'
 import { View, ViewStyle } from 'react-native'
 import { AnimatedStyle } from 'react-native-reanimated'
 import { AnimatedBox } from '~common/ui/Box'
+import { twMerge } from '~common/ui/classNames'
+import { useWorkspaceTiles } from '../workspaceTiles'
 
 interface TabScreenWrapperProps {
   children: React.ReactNode
@@ -24,9 +26,13 @@ const TabScreenWrapper = ({
   importantForAccessibility,
   dataSet,
 }: TabScreenWrapperProps) => {
+  const isTile = useWorkspaceTiles()
   return (
     <RefableAnimatedBox
-      className="bg-reverse overflow-hidden border-continuous"
+      className={twMerge(
+        'bg-reverse overflow-hidden border-continuous',
+        isTile && 'rounded-[12px] border border-border'
+      )}
       style={style}
       ref={ref}
       accessibilityElementsHidden={accessibilityElementsHidden}

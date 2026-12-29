@@ -166,14 +166,14 @@ describe('getTabColumns', () => {
 
   it('shows a tab alone when it is in no table, or when the reader is narrow', () => {
     expect(getTabColumns(pair, 'c', 1000)).toBeNull()
-    expect(getTabColumns(pair, 'a', 639)).toBeNull()
+    expect(getTabColumns(pair, 'a', 647)).toBeNull()
   })
 
   it('keeps each column readable, whatever its share', () => {
     const [sized] = resizeTabTable([pair], 't', [9, 1])
-    expect(getTabColumns(sized, 'a', 1000)![0].end).toBeCloseTo(0.68)
+    expect(getTabColumns(sized, 'a', 1000)![0].end).toBeCloseTo(0.676)
     expect(getTabColumns(resizeTabTable([pair], 't', [1, 9])[0], 'a', 1000)![0].end).toBeCloseTo(
-      0.32
+      0.324
     )
   })
 

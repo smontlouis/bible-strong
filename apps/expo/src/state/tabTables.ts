@@ -22,6 +22,10 @@ export interface TabTableColumn {
 export const MAX_TAB_COLUMNS = 2
 /** Under this width a column of text becomes hard to read. */
 export const MIN_TAB_COLUMN_WIDTH = 320
+/** Between two columns: the room the workspace leaves around its page. */
+export const TAB_COLUMN_GAP = 8
+/** What a column takes from the reader at least, its half of the gap included. */
+export const MIN_TAB_COLUMN_ROOM = MIN_TAB_COLUMN_WIDTH + TAB_COLUMN_GAP / 2
 
 export type TabSide = 'left' | 'right'
 
@@ -210,7 +214,7 @@ export const getTabColumns = (
   readerWidth: number,
   widths?: number[]
 ): TabColumn[] | null => {
-  const room = Math.min(MAX_TAB_COLUMNS, Math.floor(readerWidth / MIN_TAB_COLUMN_WIDTH))
+  const room = Math.min(MAX_TAB_COLUMNS, Math.floor(readerWidth / MIN_TAB_COLUMN_ROOM))
   const table = findTabTable(pruneTabTables(group), activeTabId)
   if (!table || room < 2) return null
   const sized = table.cols.map((column, i) => ({ ...column, w: widths?.[i] ?? column.w }))
@@ -220,7 +224,7 @@ export const getTabColumns = (
   )
   const total = shown.reduce((sum, column) => sum + (column.w > 0 ? column.w : 1), 0)
   // A narrower reader than the one the widths were chosen in still gives each column its minimum.
-  const minimum = MIN_TAB_COLUMN_WIDTH / readerWidth
+  const minimum = MIN_TAB_COLUMN_ROOM / readerWidth
   let start = 0
   return shown.map((column, i) => {
     const share = (column.w > 0 ? column.w : 1) / total

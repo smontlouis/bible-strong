@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import Color from 'color'
 import { radii } from '~common/ui/surfaces'
 import { webFontFamily } from '~helpers/webFontFamily'
-import { MIN_TAB_COLUMN_WIDTH, type TabSide } from '~state/tabTables'
+import { MIN_TAB_COLUMN_ROOM, type TabSide } from '~state/tabTables'
 import {
   placeTabBesideAtom,
   readerWidthAtom,
@@ -41,7 +41,7 @@ export default function ReaderDropZones({ tabId }: { tabId: string }) {
   if (
     !enabled ||
     !hasOther ||
-    readerWidth < 2 * MIN_TAB_COLUMN_WIDTH ||
+    readerWidth < 2 * MIN_TAB_COLUMN_ROOM ||
     // Another page covers it: nothing to lay the Tab beside.
     !reader?.offsetWidth
   )

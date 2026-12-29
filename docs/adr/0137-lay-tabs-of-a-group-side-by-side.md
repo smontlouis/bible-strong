@@ -32,6 +32,9 @@ group remembers which of its Tabs stand side by side.
   active Tab alone, and both again once it is wide enough.
 - In reading mode the active Tab fills the window as a book. The one beside it keeps its page and
   its width out of sight, and so its place.
+- Each Tab side by side is a tile of its own, with the canvas showing between them, rather than one
+  frame cut in two. With the setting on, the side panel beside a Tab is a tile too. A page alone
+  keeps the workspace's frame.
 - This version shows two columns with one Tab each. A table written by a later version keeps the
   columns it does not show.
 - A group whose last table goes writes an empty list, not a missing field: Firestore merges what it
