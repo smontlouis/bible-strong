@@ -61,8 +61,8 @@ group remembers which of its Tabs stand side by side.
   introduction of a book and a few verses taken out of a chapter do not follow. The rest
   (dictionary, Nave, notes, studies, plans, timeline, search) shows no chain.
 - `TabTable.off` lists the Tabs whose chain is cut: they stay where they are. A Tab laid there keeps
-  what it shows, so an exact copy, a commentary open elsewhere and a Tab set aside come with their
-  chain cut. A text that arrives on a chapter already open beside it leaves that one independent.
+  what it shows, so an exact copy and a commentary open elsewhere come with their chain cut. A page
+  set aside with « Garder » comes linked, by the same rules: its chain is there to cut. A text that arrives on a chapter already open beside it leaves that one independent.
 - `state/tabFollowing.ts` holds these rules, without React. `TabFollowing.web.tsx` applies them:
   linked Bibles align in the document at each frame, without going through the state.
 

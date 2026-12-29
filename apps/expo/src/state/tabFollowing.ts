@@ -319,14 +319,13 @@ export const followChanges = (
 
 /**
  * The chain of a Tab just laid in a table. Laying it there does not change what it shows: a copy,
- * or a commentary open on another passage, comes with its chain cut. `isKept`: it was set aside to
- * stay as it is.
+ * or a commentary open on another passage, comes with its chain cut.
  */
 export const linkPlacedTab = (
   group: TabGroup,
   tabId: string,
   leadTabId: string | undefined,
-  { place, isKept = false }: { place?: ReadingPlace; isKept?: boolean } = {}
+  place?: ReadingPlace
 ): TabGroup => {
   const table = findTabTable(group, tabId)
   const tab = getTab(group, tabId)
@@ -337,7 +336,11 @@ export const linkPlacedTab = (
   let next = table
 
   if (tab.type === 'bible') {
-    next = setOff(next, tabId, isKept || others.some(other => isCopy(other, tab)))
+    next = setOff(
+      next,
+      tabId,
+      others.some(other => isCopy(other, tab))
+    )
     // The first text of the table: what was laid there before keeps the passage it shows.
     if (!others.some(isBibleText)) {
       for (const other of others) {
@@ -355,7 +358,9 @@ export const linkPlacedTab = (
   }
   if (!followsVerses(tab) && tab.type !== 'strong') return group
   const isElsewhere = followsVerses(tab) && !!lead && !isSamePassage(passage, getPassage(lead))
-  next = setOff(next, tabId, isKept || isElsewhere || others.some(other => isCopy(other, tab)))
+  // One that already stays where it is leaves the place free to follow
+  const isFollowed = others.some(other => isCopy(other, tab) && !isOff(table, other.id))
+  next = setOff(next, tabId, isElsewhere || isFollowed)
   return updateTable(group, table, next)
 }
 
@@ -373,6 +378,12 @@ export const toggleTabChain = (
   const lead = getLeadTab(group, table, leadTabId)
   const tab = getTab(group, tabId)
   if (!willFollow || !lead || !tab) return updateTable(group, table, next)
+  // Two Strong tabs that follow would show the same word: the one just linked takes the place.
+  if (!isBibleText(tab)) {
+    for (const other of getTableTabs(group, table)) {
+      if (other.id !== tabId && isCopy(other, tab)) next = setOff(next, other.id, true)
+    }
+  }
   // A Bible is linked to the text that leads both ways: one chain is enough to link the two.
   if (isBibleText(tab) && tab.id !== lead.id) next = setOff(next, lead.id, false)
   if (isBibleText(tab) && tab.id === lead.id) {

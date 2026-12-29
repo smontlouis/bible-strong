@@ -108,6 +108,13 @@ html {
   scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
 }
 
+/* What scrolls down keeps the scroll bar's room even without one: a page that grows, or another
+   Tab, no longer moves its content sideways. The class is the one React Native Web gives the
+   `overflow-y: auto` of a ScrollView, the same from one build to the next. */
+[class*='1rnoaur'] {
+  scrollbar-gutter: stable;
+}
+
 /* One theme-colored focus ring, including React Native Web and portaled controls.
    !important intentionally replaces browser/third-party outlines and focus rings. */
 :focus,

@@ -10,4 +10,9 @@ describe('isRightToLeftText', () => {
     expect(isRightToLeftText('BHG', 40)).toBe(false)
     expect(isRightToLeftText('LSG', 12)).toBe(false)
   })
+
+  it('reads the transliteration alone from left to right', () => {
+    expect(isRightToLeftText('BHG', 12, 'transliteration')).toBe(false)
+    expect(isRightToLeftText('BHG', 12, 'interlinear')).toBe(true)
+  })
 })

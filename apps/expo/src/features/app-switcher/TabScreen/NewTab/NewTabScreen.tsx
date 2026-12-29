@@ -42,7 +42,6 @@ const NewTabScreen = ({ newAtom }: NewTabScreenProps) => {
         style={{
           flex: 1,
           backgroundColor: theme.colors.canvas,
-          ...(Platform.OS === 'web' ? { scrollbarGutter: 'stable' } : {}),
         }}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"

@@ -284,6 +284,7 @@
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   flex: 1;
   min-height: 0;

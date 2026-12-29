@@ -1044,14 +1044,7 @@ export const showTabsInStripAtom = atom(null, (get, set, tabIds: string[]) => {
 /** Lays a Tab beside one on screen, and selects it. */
 export const placeTabBesideAtom = atom(
   null,
-  (
-    get,
-    set,
-    {
-      isKept,
-      ...placement
-    }: { tabId: string; besideTabId: string; side: TabSide; isKept?: boolean }
-  ) => {
+  (get, set, { ...placement }: { tabId: string; besideTabId: string; side: TabSide }) => {
     const leadTabId = get(leadTabIdAtom) ?? placement.besideTabId
     const place = readPlace(get, leadTabId)
     const groups = placeTabBeside(get(tabGroupsAtom), placement)
@@ -1060,7 +1053,7 @@ export const placeTabBesideAtom = atom(
       tabGroupsAtom,
       groups.map(group =>
         group.tabs.some(tab => tab.id === placement.tabId)
-          ? linkPlacedTab(group, placement.tabId, leadTabId, { place, isKept })
+          ? linkPlacedTab(group, placement.tabId, leadTabId, place)
           : group
       )
     )
@@ -1080,7 +1073,7 @@ export const addTabBehindAtom = atom(null, (get, set, tab: TabItem) => {
 })
 
 /**
- * Sets a Tab aside to the right of those on screen: it no longer changes with the next press.
+ * Sets a Tab aside to the right of those on screen, linked to the text when it can follow it.
  * `isBehind`: the reader goes on with the Tab they were in.
  */
 export const keepTabAtom = atom(null, (get, set, tab: TabItem, isBehind = false) => {
@@ -1088,7 +1081,7 @@ export const keepTabAtom = atom(null, (get, set, tab: TabItem, isBehind = false)
   const table = get(activeTabTableAtom)
   const besideTabId = table ? getTableTabIds(table).at(-1)! : get(activeTabIdAtom)
   set(addTabBehindAtom, tab)
-  set(placeTabBesideAtom, { tabId: tab.id, besideTabId, side: 'right', isKept: true })
+  set(placeTabBesideAtom, { tabId: tab.id, besideTabId, side: 'right' })
   if (isBehind) set(selectTabAtom, activeTabId)
 })
 

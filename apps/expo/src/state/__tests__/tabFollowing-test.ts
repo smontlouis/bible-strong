@@ -225,10 +225,10 @@ describe('followChanges', () => {
 describe('linkPlacedTab', () => {
   const place = at(JOHN, 6, 16)
 
-  it('cuts the chain of a copy, of a commentary on another passage and of a tab set aside', () => {
-    const chainOf = (tab: TabItem, isKept = false) =>
+  it('cuts the chain of a copy, of a commentary on another passage', () => {
+    const chainOf = (tab: TabItem) =>
       getTabChain(
-        linkPlacedTab(group([bible('lead', JOHN, 6), tab]), tab.id, 'lead', { place, isKept }),
+        linkPlacedTab(group([bible('lead', JOHN, 6), tab]), tab.id, 'lead', place),
         tab.id
       )
     expect(chainOf(bible('x', JOHN, 6))).toBe('off')
@@ -236,7 +236,14 @@ describe('linkPlacedTab', () => {
     expect(chainOf(other('x', 'commentary', { verse: '40-4-7' }))).toBe('off')
     expect(chainOf(other('x', 'commentary', { verse: '43-6-2' }))).toBe('on')
     expect(chainOf(other('x', 'strong'))).toBe('on')
-    expect(chainOf(other('x', 'strong'), true)).toBe('off')
+  })
+
+  it('links a second Strong tab only when the first one stays where it is', () => {
+    const tabs = [bible('lead', JOHN, 6), other('first', 'strong'), other('x', 'strong')]
+    const chainOf = (off: string[]) =>
+      getTabChain(linkPlacedTab(group(tabs, off), 'x', 'lead', place), 'x')
+    expect(chainOf([])).toBe('off')
+    expect(chainOf(['first'])).toBe('on')
   })
 })
 
@@ -251,6 +258,14 @@ describe('toggleTabChain', () => {
     expect(data(next, 'commentary')).toEqual({ verse: '43-6-1', verses: [], version: 'LSG' })
     const again = toggleTabChain(next, 'commentary', 'lead', at(JOHN, 6, 16))
     expect(again.tables![0].off).toEqual(['commentary'])
+  })
+
+  it('leaves the other Strong tab where it is when a second one is linked', () => {
+    const cut = group(
+      [bible('lead', JOHN, 6), other('first', 'strong'), other('second', 'strong')],
+      ['second']
+    )
+    expect(toggleTabChain(cut, 'second', 'lead').tables![0].off).toEqual(['first'])
   })
 })
 

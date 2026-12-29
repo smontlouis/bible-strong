@@ -832,7 +832,7 @@ const LoadedBibleContent = ({
   // Book reading lays the text out in pages, annotating included; reading mode shows one version
   // (BibleDOMWrapper). Hebrew's pages read from right to left. The Book introduction lays out its
   // own two pages, and beside other versions each column keeps its own direction.
-  const isHebreu = isRightToLeftText(version, verses[0]?.Livre)
+  const isHebreu = isRightToLeftText(version, verses[0]?.Livre, interlinearMode)
   const bookRightToLeft = isHebreu && !bookIntroduction && !parallelVerses?.length
   const { colors: _colors, ...textSettings } = settings
   const bookContentKey = bookIntroduction
@@ -1928,7 +1928,12 @@ const LoadedBibleContent = ({
                       // Columns after the first open with a gap: each pill keeps to its text
                       // and stands where it starts, at the right of a Hebrew column
                       style={
-                        roomyColumns && isRightToLeftText(p.id, book.Numero)
+                        roomyColumns &&
+                        isRightToLeftText(
+                          p.id,
+                          book.Numero,
+                          i === 0 ? interlinearMode : parallelVerses?.[i - 1]?.interlinearMode
+                        )
                           ? { marginLeft: 'auto', marginRight: roomyColumns.padding }
                           : {
                               marginLeft:

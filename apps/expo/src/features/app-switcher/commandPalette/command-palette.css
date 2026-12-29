@@ -239,6 +239,7 @@
 .bs-tab-switcher [role='listbox'] {
   max-height: min(420px, 60vh);
   overflow-y: auto;
+  scrollbar-gutter: stable;
   outline: none;
 }
 /* The selected option identifies keyboard focus inside the switcher. */
@@ -337,6 +338,7 @@
 }
 .bs-command-help-body {
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   padding: 0 20px 20px;
   min-height: 0;

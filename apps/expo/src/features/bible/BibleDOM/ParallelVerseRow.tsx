@@ -259,7 +259,7 @@ const ParallelVerseRow = ({
     !cell.isLoading && !interlinearReadingVersions.includes(cell.version)
 
   const isRightToLeft = (cell: ParallelVerseCell) =>
-    isRightToLeftText(cell.version, cell.verse.Livre)
+    isRightToLeftText(cell.version, cell.verse.Livre, cell.interlinearMode)
   // Each version reads in its own direction, whatever the others beside it
   const directionStyle = (cell: ParallelVerseCell): React.CSSProperties | undefined =>
     isRightToLeft(cell) ? { direction: 'rtl', textAlign: 'right' } : undefined

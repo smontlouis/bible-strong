@@ -797,10 +797,12 @@ export const BibleDOMWrapper = ({
     Platform.OS === 'web'
       ? ({
           overflowY: 'auto',
+          scrollbarGutter: 'stable',
           overscrollBehaviorY: 'contain',
           WebkitOverflowScrolling: 'touch',
         } satisfies ViewStyle & {
           overflowY: 'auto'
+          scrollbarGutter: 'stable'
           overscrollBehaviorY: 'contain'
           WebkitOverflowScrolling: 'touch'
         })

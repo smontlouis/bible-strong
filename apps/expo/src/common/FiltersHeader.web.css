@@ -120,6 +120,7 @@
 .bs-filter-options {
   max-height: min(420px, 65vh);
   overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 /* Cancels the popover's padding; the bottom corners follow its radius, inside its border. */
 .bs-filter-options-flush {
