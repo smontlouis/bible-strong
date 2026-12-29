@@ -14,6 +14,9 @@ import { type ScreenInterpolationProps, useScreenAnimation } from 'react-native-
 import { type HeaderBarButtonItem, ScreenStack, ScreenStackItem } from 'react-native-screens'
 import { scheduleOnRN } from 'react-native-worklets'
 
+import LanguageFlag from '~features/bible/LanguageFlag'
+
+import { FLAG_IMAGES, FLAG_SIZE } from './flagImages'
 import PageBarRow, {
   buttonsOf,
   type PageBarButton,
@@ -41,9 +44,11 @@ const SYMBOLS = {
 } as const satisfies Record<PageBarIcon, string>
 
 const barItems = (buttons: PageBarProps['right']): HeaderBarButtonItem[] =>
-  buttonsOf(buttons).map(({ icon, label, onPress }) => ({
+  buttonsOf(buttons).map(({ icon, flag, label, onPress }) => ({
     type: 'button',
-    icon: { type: 'sfSymbol', name: SYMBOLS[icon] },
+    icon: flag
+      ? { type: 'imageSource', imageSource: FLAG_IMAGES[flag] }
+      : { type: 'sfSymbol', name: SYMBOLS[icon] },
     accessibilityLabel: label,
     onPress,
   }))
@@ -85,26 +90,42 @@ const useOpened = (nested: boolean) => {
 const GLASS_BUTTON = 48
 
 /** One of the system's glass buttons, for the pose where the header would hang too low. */
-const GlassButton = ({ icon, label, onPress, tone }: PageBarButton & { tone: PageBarTone }) => (
-  <Host
-    // The safe area of the window would push the button down in its own frame.
-    ignoreSafeArea="all"
-    colorScheme={tone.dark ? 'dark' : 'light'}
-    style={{ width: GLASS_BUTTON, height: GLASS_BUTTON }}
-  >
-    <Button onPress={onPress} modifiers={[buttonStyle('plain'), accessibilityLabel(label)]}>
-      <Image
-        systemName={SYMBOLS[icon]}
-        size={18}
-        color={tone.ink}
-        modifiers={[
-          frame({ width: GLASS_BUTTON, height: GLASS_BUTTON }),
-          contentShape(shapes.circle()),
-          glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'circle' }),
-        ]}
-      />
-    </Button>
-  </Host>
+const GlassButton = ({
+  icon,
+  flag,
+  label,
+  onPress,
+  tone,
+}: PageBarButton & { tone: PageBarTone }) => (
+  <View>
+    <Host
+      // The safe area of the window would push the button down in its own frame.
+      ignoreSafeArea="all"
+      colorScheme={tone.dark ? 'dark' : 'light'}
+      style={{ width: GLASS_BUTTON, height: GLASS_BUTTON }}
+    >
+      <Button onPress={onPress} modifiers={[buttonStyle('plain'), accessibilityLabel(label)]}>
+        <Image
+          systemName={SYMBOLS[icon]}
+          size={18}
+          color={flag ? 'transparent' : tone.ink}
+          modifiers={[
+            frame({ width: GLASS_BUTTON, height: GLASS_BUTTON }),
+            contentShape(shapes.circle()),
+            glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'circle' }),
+          ]}
+        />
+      </Button>
+    </Host>
+    {flag && (
+      <View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}
+      >
+        <LanguageFlag language={flag} size={FLAG_SIZE} />
+      </View>
+    )}
+  </View>
 )
 
 /**

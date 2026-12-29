@@ -32,6 +32,8 @@ jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View:
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: jest.fn() }))
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
+jest.mock('~helpers/languageUtils', () => ({ LANGUAGE_NAMES: {} }))
+jest.mock('~state/resourcesLanguage', () => ({ useKidsLanguage: () => ['fr'] }))
 jest.mock('../kidsTheme', () => ({ KIDS: {} }))
 jest.mock('../KidsUi', () => ({ RoundButton: () => null }))
 jest.mock('../sheets/LanguageSheet', () => () => null)

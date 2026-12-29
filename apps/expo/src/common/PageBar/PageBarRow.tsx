@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 
 import Box, { AnimatedBox } from '~common/ui/Box'
+import type { ActiveLanguage } from '~helpers/languageUtils'
 
 import { PAGE_BAR_BUTTON, usePageBarRoom } from './usePageBarRoom'
 
@@ -16,6 +17,8 @@ export type PageBarIcon =
 
 export type PageBarButton<Icon extends PageBarIcon = PageBarIcon> = {
   icon: Icon
+  /** A language: its round flag stands in for the icon. */
+  flag?: ActiveLanguage
   label: string
   onPress: () => void
 }

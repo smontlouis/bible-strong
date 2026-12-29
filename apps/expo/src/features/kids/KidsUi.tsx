@@ -8,6 +8,7 @@ import Svg, { Path } from 'react-native-svg'
 
 import Box from '~common/ui/Box'
 import Text, { type TextProps } from '~common/ui/Text'
+import LanguageFlag from '~features/bible/LanguageFlag'
 
 import type { KidsPerson, KidsStory } from './kidsCatalog'
 import { coverPicture, portraitPicture } from './kidsConfig'
@@ -94,12 +95,15 @@ export const KidsText = ({
 
 export const RoundButton = ({
   icon,
+  flag,
   label,
   onPress,
   size = 44,
   style,
 }: {
   icon: KidsIconName
+  /** A language: its round flag stands in for the icon. */
+  flag?: string
   label: string
   onPress: () => void
   size?: number
@@ -124,7 +128,11 @@ export const RoundButton = ({
       style,
     ]}
   >
-    <KidsIcon name={icon} size={Math.min(22, size / 2 + 1)} />
+    {flag ? (
+      <LanguageFlag language={flag} size={Math.round(size * 0.7)} />
+    ) : (
+      <KidsIcon name={icon} size={Math.min(22, size / 2 + 1)} />
+    )}
   </Pressable>
 )
 

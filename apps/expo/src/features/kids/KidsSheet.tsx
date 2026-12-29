@@ -15,7 +15,9 @@ import { scheduleOnRN } from 'react-native-worklets'
 
 import { trackAnalyticsEvent } from '~helpers/analytics'
 import { subscribeToHardwareBackPress } from '~helpers/hardwareBackPress'
+import { LANGUAGE_NAMES } from '~helpers/languageUtils'
 import { useWebKeys } from '~helpers/useWebKeys'
+import { useKidsLanguage } from '~state/resourcesLanguage'
 
 import type { KidsPerson } from './kidsCatalog'
 import { KIDS } from './kidsTheme'
@@ -46,13 +48,15 @@ const KidsSheetContext = createContext<KidsSheetApi>({
 
 export const useKidsSheet = () => use(KidsSheetContext)
 
-/** The button of a bar that changes the language of the stories. */
+/** The button of a bar that shows the language of the stories, and changes it. */
 export const useLanguageButton = () => {
   const { t } = useTranslation()
   const sheet = useKidsSheet()
+  const [language] = useKidsLanguage()
   return {
     icon: 'language',
-    label: t('kids.language.title'),
+    flag: language,
+    label: `${t('kids.language.title')}, ${LANGUAGE_NAMES[language]}`,
     onPress: () => sheet.open({ type: 'language' }),
   } as const
 }
