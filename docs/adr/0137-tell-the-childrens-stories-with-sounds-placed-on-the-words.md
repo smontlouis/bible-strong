@@ -40,6 +40,11 @@ then served by the media host with the stories. `kids/audio.json` is a pointer o
 get its voice without the pictures and texts being built again, and a language without voices simply
 offers none.
 
+ElevenLabs gives the time of each letter, but in one voice out of nine these times drift from the sound
+by up to two seconds: a noise then stopped the voice in the middle of a word. The workshop therefore
+listens to every voice again with an open speech recognition model, puts the words back where they are
+heard, and lets the voice wait only in a real silence.
+
 ### Who hears what
 
 The first story of each series is free for everyone. The others belong to Premium, and are not offered

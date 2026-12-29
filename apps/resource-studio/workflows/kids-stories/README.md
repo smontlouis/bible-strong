@@ -76,21 +76,31 @@ L’atelier vit dans les fichiers du projet (`reading-modes/audio/histoires`), h
 | `annotations/sons-nouveaux.txt` | `son\|secondes\|nom\|demande`, les sons à fabriquer |
 | `texts/`, `scores/` | ce qu’`annotate.py` en fait |
 | `voices/<langue>/<histoire>.{mp3,json}` | la voix telle que reçue, et l’instant de chaque lettre |
+| `voices/<langue>/<histoire>.heard.json` | ce que `hear.py` entend dans la voix, et quand |
 | `raw/`, `sounds.json` | les sons tels que reçus, leur nom, leur demande, leurs bornes (`bounds`) s’il faut les couper, et de combien rabattre un choc qui écrase le reste (`clip`, en dB) |
 
-Un repère collé devant un mot tombe sur lui ; collé après, dans le silence qui suit.
+Un repère collé devant un mot tombe sur lui ; collé après, dans le silence qui suit. Une pause
+(`attente`) se pose à la fin d’une phrase, ou au moins à une virgule : ailleurs, la voix paraît coupée.
+
+L’heure des lettres donnée par ElevenLabs peut s’écarter de sa propre voix de plus de deux secondes, et
+la pause tombe alors au milieu d’un mot. `hear.py` réécoute donc chaque voix avec un modèle de
+reconnaissance, `build.py` replace les mots là où ils s’entendent, met les pauses dans un vrai silence
+et signale celles qui risquent de couper un mot. Le modèle est `nemo-fast-conformer-ctc` multilingue
+(allemand, anglais, espagnol, français, italien ; ni portugais ni néerlandais), l’archive `sherpa-onnx-nemo-fast-conformer-ctc-be-de-en-es-fr-hr-it-pl-ru-uk-20k`
+des versions `asr-models` de `k2-fsa/sherpa-onnx` ; il tourne sans carte graphique, en 8 s par histoire.
 
 ```bash
 cd apps/resource-studio/workflows/kids-stories/audio
 python3 annotate.py fr --source <atelier> --texts <texts>
 python3 order.py fr <id de la voix> --source <atelier> > lot.json
 node --env-file=<.env> make.mjs lot.json <dossier>     # payant : annoncer le prix d’abord
+python3 hear.py --source <atelier> --model <dossier du modèle>
 python3 build.py --source <atelier> --texts <texts> --out ../../../outputs/kids-stories/build/kids
 python3 -m unittest test_audio
 ```
 
-`build.py` (numpy et ffmpeg) refuse une voix dont le texte n’est plus celui de l’application, et un
-repère absent. Il se lance après `resources:kids-stories:build`, qui refait le dossier. `upload` met
+`hear.py` demande numpy, ffmpeg et onnxruntime, `build.py` numpy et ffmpeg. `build.py` refuse une voix
+dont le texte n’est plus celui de l’application, et un repère absent. Il se lance après `resources:kids-stories:build`, qui refait le dossier. `upload` met
 ensuite les deux ensemble en ligne, `kids/catalog.json` et `kids/audio.json` en dernier.
 
 | Clé | Cache | Contenu |

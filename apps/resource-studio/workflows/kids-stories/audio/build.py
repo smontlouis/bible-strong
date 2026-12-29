@@ -1,5 +1,5 @@
 """Makes the files that tell the children's stories aloud (ADR-0137). See README.md."""
-import argparse, hashlib, json, re, subprocess, tempfile
+import argparse, difflib, hashlib, inspect, json, re, subprocess, tempfile, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -9,6 +9,7 @@ VOICE = -16.2  # LUFS: every voice is brought here, and the sounds are set under
 UNDER_VOICE = {'m': 5, 'a': 19.2, 'e': 11}  # music, ambience (place), effect (noise)
 HIGHEST = {'m': 0, 'a': -14.2, 'e': -13}  # peak in dB: a single drop or pebble must not startle
 FILE_PEAK = -1.5  # a player can only turn a file down, so each is written nearly as loud as it goes
+HEARD_LATE = 0.13  # hear.py notes a word a little after it begins
 TAGS = re.compile(r'\[[a-zA-Z ,]+\] ?')
 MARKS = re.compile(r'\{([a-z0-9-]+)\}')
 HARD = re.compile(r'</?sensible>')
@@ -52,21 +53,91 @@ def words_said(pages, alignment, story=''):
     return result
 
 
-def marks_of(pages, words, silences):
-    """`{name}` before a word falls on it; after a word, in the real silence that follows."""
-    marks = {}
-    for page, timed in zip(pages, words):
-        for index, raw in enumerate(TAGS.sub('', page).split()):
+def words_of(audio, pages):
+    """The words of a voice of the workshop, each at the time it is really heard."""
+    said = words_said(pages, json.loads(audio.with_suffix('.json').read_text()), audio.stem)
+    return retimed(said, json.loads(audio.with_suffix('.heard.json').read_text()))
+
+
+def letters(text):
+    plain = unicodedata.normalize('NFD', text.lower().replace('œ', 'oe').replace('æ', 'ae'))
+    return ''.join(one for one in plain if one.isascii() and one.isalpha())
+
+
+def retimed(pages, heard):
+    """The same words, moved where hear.py heard them: ElevenLabs is at times two seconds away from its own voice."""
+    words = [word for page in pages for word in page]
+    said = [(index, place, one) for index, word in enumerate(words) for place, one in enumerate(letters(word[0]))]
+    noted = [(at, place, one) for piece, at in heard for place, one in enumerate(letters(piece))]
+    same = difflib.SequenceMatcher(None, ''.join(one[2] for one in said), ''.join(one[2] for one in noted), autojunk=False)
+    gaps = {}
+    for block in same.get_matching_blocks():
+        for (index, place, _), (at, start, _) in zip(said[block.a:block.a + block.size], noted[block.b:block.b + block.size]):
+            if block.size > 3 and place == start == 0:
+                gaps[index] = at - HEARD_LATE - words[index][1]
+    known = sorted(gaps)
+    assert len(known) > 0.8 * len(words), f'{len(known)} words heard of {len(words)}: is it the same text?'
+    moved, last = [], 0
+    for index, (word, start, end) in enumerate(words):
+        near = sorted(known, key=lambda one: abs(one - index))[:5]
+        gap = float(np.median([gaps[one] for one in near]))
+        if abs(gap) < 0.12:  # within what hearing can tell, ElevenLabs is the more precise
+            gap = 0
+        start, end = start + gap, end + gap
+        if abs(gaps.get(index, gap) - gap) > 0.25:  # a word ElevenLabs misplaced alone, or stretched over a silence
+            start = words[index][1] + gaps[index]
+        start = max(last, start)
+        last, end = start, max(start + 0.05, end)
+        moved.append([word, start, end])
+    rest = iter(moved)
+    return [[next(rest) for _ in page] for page in pages]
+
+
+def quiet(levels, start, end):
+    """Just inside the longest calm between two moments: the voice can stop there without cutting a word."""
+    first, last = max(0, round(start * 100)), min(len(levels), max(round(end * 100), round(start * 100) + 10))
+    span = levels[first:last]
+    if not span:
+        return len(levels) / 100
+    calm, best, since = max(-38, min(span) + 4), (0, 0), None
+    for index, level in enumerate([*span, 0]):
+        if level <= calm and index < len(span):
+            since = index if since is None else since
+        elif since is not None:
+            best, since = max(best, (index - since, -since)), None
+    length, begin = best
+    return (first - begin + min(4, length // 2)) / 100
+
+
+def over(levels):
+    """The moment the voice has said everything."""
+    return min(len(levels) - 2, max(index for index, level in enumerate(levels) if level > -38) + 4) / 100
+
+
+def marks_of(pages, words, levels, pauses=()):
+    """`{name}` before a word falls on it; after a word, or where the voice waits, in the calm between the two."""
+    marks, flat, place = {}, [word for page in words for word in page], 0
+    spoken_words = [index for index, (word, _, _) in enumerate(flat) if re.search(r'\w', word)]
+
+    def between(place):
+        """The calm between the last word before `place` and the first one from it: « ! » and « » » are not words."""
+        before = max((one for one in spoken_words if one < place), default=None)
+        after = min((one for one in spoken_words if one >= place), default=None)
+        # From the last third of the word before: « Hi-han » has a calm of its own.
+        start = 0 if before is None else max((flat[before][1] + 2 * flat[before][2]) / 3, flat[before][2] - 0.25)
+        if after is None:
+            return over(levels)
+        return quiet(levels, start, flat[after][1] + 0.12)
+
+    for page in pages:
+        for raw in TAGS.sub('', page).split():
             for name in MARKS.findall(raw):
                 assert name not in marks, f'mark {name} twice'
-                if re.match(r'(\{[a-z0-9-]+\})*$', raw[:raw.index('{' + name + '}')]):
-                    marks[name] = timed[index][1]
-                    continue
-                # French sets « ! » and « » » apart: the silence has begun when they pass.
-                last = next(end for word, _, end in reversed(timed[:index + 1]) if re.search(r'\w', word))
-                end = timed[index][2]
-                quiet = next((a for a, b in silences if b > last + 0.1 and a >= last and a < end + 0.6), None)
-                marks[name] = end if quiet is None else quiet + 0.04
+                if not re.match(r'(\{[a-z0-9-]+\})*$', raw[:raw.index('{' + name + '}')]):
+                    marks[name] = between(place + 1)
+                else:
+                    marks[name] = between(place) if name in pauses else flat[place][1]
+            place += 1
     return {name: round(at, 2) for name, at in marks.items()}
 
 
@@ -90,12 +161,6 @@ def hard_ranges(pages, words):
 
 def ffmpeg(*arguments, **options):
     return subprocess.run(['ffmpeg', '-hide_banner', '-nostdin', '-y', *map(str, arguments)], capture_output=True, **options)
-
-
-def silences_of(file):
-    log = ffmpeg('-i', file, '-af', 'silencedetect=n=-38dB:d=0.18', '-f', 'null', '-', text=True).stderr
-    starts, ends = (re.findall(rf'silence_{x}: (-?[\d.]+)', log) for x in ('start', 'end'))
-    return [(float(a), float(b)) for a, b in zip(starts, ends)]
 
 
 def loudness(file, short=False):
@@ -151,6 +216,19 @@ def make_sound(name, raw, out, bounds, clip, folder):
     return {'seconds': round(end - start, 2), 'db': round(gain - raised, 1)}
 
 
+def levels_of(file):
+    """The level of a voice, in dB, every hundredth of a second."""
+    samples = wave(file)
+    power = (samples[:len(samples) // 441 * 441].reshape(-1, 441) ** 2).mean(1)
+    return [round(float(level)) for level in 10 * np.log10(power + 1e-9)]
+
+
+def make_voice(audio, out):
+    lufs, _ = loudness(audio)
+    ffmpeg('-i', audio, '-af', f'volume={VOICE - lufs}dB,alimiter=limit=0.94:level=false', '-ac', '1', '-map_metadata', '-1', '-b:a', '80k', out, check=True)
+    return {'levels': levels_of(out)}
+
+
 def digest(*parts):
     total = hashlib.sha256()
     for part in parts:
@@ -167,7 +245,7 @@ def main():
     source, out = options.source, options.out
     keep = out.parent / 'audio-encoded'
     keep.mkdir(parents=True, exist_ok=True)
-    recipe = Path(__file__).read_bytes()
+    recipe = [VOICE, UNDER_VOICE, HIGHEST, FILE_PEAK, *map(inspect.getsource, (ffmpeg, loudness, wave, levels_of, make_voice, make_sound))]
     names = json.loads((source / 'sounds.json').read_text())
 
     def publish(name, made):
@@ -204,17 +282,20 @@ def main():
                 read = [re.sub(r'\s+', ' ', spoken(page)).strip() for page in pages]
                 assert read == shown, (language, story, next(p for p in zip(read, shown) if p[0] != p[1]))
 
-                def level(file):
-                    lufs, _ = loudness(audio)
-                    ffmpeg('-i', audio, '-af', f'volume={VOICE - lufs}dB,alimiter=limit=0.94:level=false', '-ac', '1', '-map_metadata', '-1', '-b:a', '80k', file, check=True)
-                    return {'silences': silences_of(audio)}
-
-                file, facts = cached(f'{language}/{story}', [recipe, audio.read_bytes()], level)
-                words = words_said(pages, json.loads(audio.with_suffix('.json').read_text()), f'{language}/{story}')
+                file, facts = cached(f'{language}/{story}', [recipe, audio.read_bytes()], lambda made: make_voice(audio, made))
+                words = words_of(audio, pages)
+                score = json.loads((source / 'scores' / f'{story}.json').read_text())
+                pauses = {noise['at'] for noise in score['noises'] if noise.get('wait')}
+                marks = marks_of(pages, words, facts['levels'], pauses)
+                for name in sorted(pauses & marks.keys()):
+                    at = round(marks[name] * 100)
+                    loud = max(facts['levels'][max(0, at - 2):at + 3], default=-90)
+                    if loud > -32 and at < over(facts['levels']) * 100:
+                        print(f'  {language}/{story}: the pause {name} at {marks[name]} s may cut a word ({loud} dB)')
                 voice = {
                     'file': publish(f'l/{language}/{story}', file),
-                    'seconds': round(words[-1][-1][2] + 0.1, 2),
-                    'marks': marks_of(pages, words, facts['silences']),
+                    'seconds': round(over(facts['levels']) + 0.02, 2),
+                    'marks': marks,
                     'pages': [[round(page[0][1], 2), round(page[-1][2], 2)] for page in words],
                 }
                 hard = hard_ranges(app[story], words)

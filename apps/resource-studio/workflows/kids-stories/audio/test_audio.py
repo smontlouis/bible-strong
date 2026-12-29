@@ -1,7 +1,7 @@
 import unittest
 
 from annotate import annotate, marks_wanted, score
-from build import hard_ranges, marks_of, spoken, words_said
+from build import hard_ranges, marks_of, retimed, spoken, words_said
 
 
 def alignment(text):
@@ -43,7 +43,23 @@ class TimesTest(unittest.TestCase):
         page = '[calm] {on}Un mot.{after} Fin.'
         words = words_said([page], alignment('[calm] Un mot. Fin.'))
         self.assertEqual([word for word, _, _ in words[0]], ['Un', 'mot.', 'Fin.'])
-        self.assertEqual(marks_of([page], words, [(1.45, 1.7)]), {'on': 0.7, 'after': 1.49})
+        levels = [-20] * 135 + [-60] * 10 + [-20] * 60
+        self.assertEqual(marks_of([page], words, levels), {'on': 0.7, 'after': 1.39})
+
+    def test_a_pause_never_cuts_a_word(self):
+        """« ! » and « » » are not words, and a pause set before a word waits in the calm that comes first."""
+        page = '« Il est né{born} ! » Elle {ring}rit.'
+        words = [[['«', 0, 0.1], ['Il', 0.1, 0.3], ['est', 0.4, 0.6], ['né', 0.7, 0.9], ['!', 0.9, 1], ['»', 1, 1.1], ['Elle', 1.5, 1.8], ['rit.', 1.9, 2.2]]]
+        levels = [-20] * 100 + [-60] * 45 + [-20] * 37 + [-40] * 6 + [-20] * 40
+        marks = marks_of([page], words, levels, {'born', 'ring'})
+        self.assertEqual(marks, {'born': 1.04, 'ring': 1.85})
+
+    def test_puts_the_words_back_where_they_are_heard(self):
+        """ElevenLabs keeps the pace, then jumps ahead of its own voice by a second."""
+        words = [[[word, index / 2, index / 2 + 0.4] for index, word in enumerate('Anne pria longtemps puis un petit garçon arriva enfin !'.split())]]
+        heard = [['▁' + word.lower(), index / 2 + 0.13 + (index > 3)] for index, (word, _, _) in enumerate(words[0][:-1])]
+        moved = retimed(words, heard)[0]
+        self.assertEqual([round(start, 2) for _, start, _ in moved], [0, 0.5, 1, 1.5, 3, 3.5, 4, 4.5, 5, 5.5])
 
     def test_a_hard_passage_ends_where_the_next_words_begin(self):
         page = 'Il part. <sensible>Il tombe.</sensible> Puis rien.'
