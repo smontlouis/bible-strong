@@ -141,11 +141,15 @@ export const openVoice = (uri: string): SoundPlayer => {
     pausing = setTimeout(() => tag.pause(), EDGE * 1000)
   }
   return {
-    ready: () => {
+    ready: (from = tag.currentTime) => {
+      // Going there is what brings it.
+      if (!playing && Math.abs(tag.currentTime - from) > 0.25) tag.currentTime = from
       if (tag.readyState === HTMLMediaElement.HAVE_ENOUGH_DATA) return true
       const { buffered, currentTime: here } = tag
       return Array.from({ length: buffered.length }, (_, part) => part).some(
-        part => buffered.start(part) <= here && buffered.end(part) > here + IN_HAND
+        part =>
+          buffered.start(part) <= here &&
+          buffered.end(part) > Math.min(here + IN_HAND, tag.duration - 0.1)
       )
     },
     play: from => {

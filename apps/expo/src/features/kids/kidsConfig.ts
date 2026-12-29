@@ -6,6 +6,11 @@ const MEDIA_URL = (
   process.env.EXPO_PUBLIC_KIDS_MEDIA_URL || 'https://media.bible-strong.app/kids'
 ).replace(/\/$/, '')
 
+/** The service that makes the pages of a language as they are listened to (ADR-0138). */
+const VOICES_URL = (
+  process.env.EXPO_PUBLIC_KIDS_VOICES_URL || 'https://voices.bible-strong.app'
+).replace(/\/$/, '')
+
 export const KIDS_PATH = '/kids'
 export const KIDS_READER_PATH = '/kids/read'
 export const KIDS_SERIES_PATH = '/kids/series'
@@ -15,6 +20,9 @@ export const isKidsPath = (pathname: string) =>
   pathname === KIDS_PATH || pathname.startsWith(`${KIDS_PATH}/`)
 
 export const kidsMedia = (key: string) => `${MEDIA_URL}/${key}`
+/** A page of a story, from 0. */
+export const kidsPageVoice = (language: string, storyId: string, page: number) =>
+  `${VOICES_URL}/v1/${language}/${storyId}/${page + 1}`
 
 // The pictures by their names: `kidsFiles.ts` knows where each one is, here or on the media host.
 export const pagePicture = (storyId: string, page: number) => `p/${storyId}-${page}`

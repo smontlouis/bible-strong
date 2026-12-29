@@ -1,0 +1,28 @@
+# Voices of the children's stories, made on demand
+
+A Cloudflare Worker (ADR-0138): it has a page of a story read by ElevenLabs the first time someone
+listens to it, then keeps it on the media host.
+
+`GET /v1/<language>/<story>/<page>` (pages from 1) answers the address, length, marks and words of the
+page. `401`: this page must be made, ask again with an App Check token. `404`: no such page. `503`:
+the credits of the day are spent, or ElevenLabs failed.
+
+| File | What it does |
+| --- | --- |
+| `worker.ts` | the request, the page kept or made, one request at a time for a page, the credits of the day |
+| `script.ts` | what the workshop writes for a language (`build.py`, `live.json`) |
+| `elevenlabs.ts` | one page read by `eleven_v4_turbo`, over its WebSocket |
+| `sound.ts` | the silences lengthened, the times put back on the sound, the level |
+| `page.ts` | the seconds of the marks, words and hard sentences |
+| `encode.ts` | mp3, 128 kbit/s, mono |
+
+```sh
+yarn workspace @bible-strong/kids-voice-service test
+yarn workspace @bible-strong/kids-voice-service dev      # port 8798
+yarn kids-voices:worker:deploy
+```
+
+Locally the bucket is empty: put `kids/audio.json` and `kids/scripts/<language>/<hash>.json` in it with
+`wrangler r2 object put --local`. `.dev.vars` holds `ELEVENLABS_API_KEY`; every page made is paid for,
+0.22 credit a character. `ELEVENLABS_ADDRESS` may point to a stand-in that replays a recorded page. The
+application reads the service at `EXPO_PUBLIC_KIDS_VOICES_URL`.

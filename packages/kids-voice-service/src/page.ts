@@ -1,4 +1,4 @@
-import { levelsOf, RATE, type Letter, type Take } from './sound'
+import { LEAD, levelsOf, RATE, type Letter, type Take } from './sound'
 import { wordsOf } from './script'
 
 /** A page told: its file on the media host, and the seconds at which it says what. */
@@ -92,7 +92,7 @@ export const describe = (
   return {
     seconds: round(samples.length / RATE),
     marks: marksOf(page, words, levelsOf(samples), waits),
-    said: [round(words[0].start), round(last.end)],
+    said: [LEAD, round(last.end)],
     words: words.map(({ start }) => {
       const step = Math.round(start * 20) - before
       before += step

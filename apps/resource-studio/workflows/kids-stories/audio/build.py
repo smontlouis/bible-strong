@@ -170,6 +170,38 @@ def word_steps(words):
     return pages
 
 
+TURN, REST, LETTER = 0.6, 0.7, 0.08  # seconds before a page, after it, and for each character of it
+
+
+def guessed(page, hard):
+    """A page nobody has asked for yet, about as long as it will be: the player lays the sounds of a story whole."""
+    length, at, marks, starts = len(spoken(page)), 0, {}, []
+    for raw in TAGS.sub('', page).split():
+        starts.append(at)
+        for name in MARKS.findall(raw):
+            assert name not in marks, f'mark {name} twice'
+            ahead = re.match(r'(\{[a-z0-9-]+\})*$', raw[:raw.index('{' + name + '}')])
+            marks[name] = round(TURN + LETTER * (at if ahead else at + len(spoken(raw))), 2)
+        at += len(spoken(raw)) + 1
+    over = round(TURN + LETTER * length, 2)
+    seconds = [round(TURN + LETTER * start, 2) for start in starts] + [over]
+    found = {'seconds': round(over + REST, 2), 'marks': marks, 'said': [TURN, over]}
+    return found | ({'hard': [[seconds[start], seconds[end]] for start, end in hard]} if hard else {})
+
+
+def live_story(pages, app, pauses):
+    """A story told page by page as it is listened to (ADR-0138): what its maker reads, what the player plans."""
+    hard = []
+    for page, shown in zip(pages, app):
+        words = [[word, at, at + 1] for at, word in enumerate(spoken(page).split())]
+        hard.append([[int(start), int(end)] for start, end in hard_ranges([shown], [words])])
+    planned = [guessed(page, ranges) for page, ranges in zip(pages, hard)]
+    marks = [name for page in planned for name in page['marks']]
+    assert len(marks) == len(set(marks)), f'a mark twice in {marks}'
+    script = {'pages': pages, 'waits': sorted(pauses & set(marks))}
+    return script | ({'hard': hard} if any(hard) else {}), {'planned': planned}
+
+
 def recordings(folder):
     return sorted(file for file in folder.glob('*') if file.suffix in ('.flac', '.mp3'))
 
@@ -285,22 +317,29 @@ def main():
             facts.write_text(json.dumps(make(file)))
         return file, json.loads(facts.read_text())
 
-    voices, steps, told = {}, {}, set()
+    def annotated(language, story, app):
+        """The pages the voice reads: the very words of the app, with directions and marks."""
+        pages = (source / 'texts' / language / f'{story}.txt').read_text().strip().split('\n\n')
+        shown = [re.sub(r'\s+', ' ', HARD.sub('', page)) for page in app[story]]
+        read = [re.sub(r'\s+', ' ', spoken(page)).strip() for page in pages]
+        assert read == shown, (language, story, next((p for p in zip(read, shown) if p[0] != p[1]), 'pages'))
+        return pages
+
+    def waits_of(story):
+        score = json.loads((source / 'scores' / f'{story}.json').read_text())
+        return {noise['at'] for noise in score['noises'] if noise.get('wait')}
+
+    voices, steps, scripts, told = {}, {}, {}, set()
     with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(4) as pool:
         for language in sorted(path.name for path in (source / 'voices').iterdir()):
             app = app_pages(options.texts / language)
 
             def tell(audio):
                 story = audio.stem
-                pages = (source / 'texts' / language / f'{story}.txt').read_text().strip().split('\n\n')
-                shown = [re.sub(r'\s+', ' ', HARD.sub('', page)) for page in app[story]]
-                read = [re.sub(r'\s+', ' ', spoken(page)).strip() for page in pages]
-                assert read == shown, (language, story, next(p for p in zip(read, shown) if p[0] != p[1]))
-
+                pages = annotated(language, story, app)
                 file, facts = cached(f'{language}/{story}', [recipe, audio.read_bytes()], lambda made: make_voice(audio, made))
                 words = words_of(audio, pages)
-                score = json.loads((source / 'scores' / f'{story}.json').read_text())
-                pauses = {noise['at'] for noise in score['noises'] if noise.get('wait')}
+                pauses = waits_of(story)
                 marks = marks_of(pages, words, facts['levels'], pauses)
                 for name in sorted(pauses & marks.keys()):
                     at = round(marks[name] * 100)
@@ -321,6 +360,16 @@ def main():
             steps[language] = {story: pages for story, _, pages in made}
             told |= voices[language].keys()
 
+        # The languages whose voices are made on demand, for the stories that no file tells yet.
+        live = source / 'live.json'
+        for language, voice in (json.loads(live.read_text()) if live.exists() else {}).items():
+            app, known, stories = app_pages(options.texts / language), voices.setdefault(language, {}), {}
+            for story in sorted(file.stem for file in (source / 'texts' / language).glob('*.txt')):
+                if story not in known:
+                    stories[story], known[story] = live_story(annotated(language, story, app), app[story], waits_of(story))
+            scripts[language] = voice | {'stories': stories}
+            told |= stories.keys()
+
         scores = {story: json.loads((source / 'scores' / f'{story}.json').read_text()) for story in sorted(told)}
         used = set()
         for story, score in scores.items():
@@ -329,7 +378,8 @@ def main():
             wanted = {mark for one in layers for mark in (one['from'], one['to'])} | {one['at'] for one in noises}
             for language, stories in voices.items():
                 if story in stories:
-                    missing = {mark for mark in wanted if not FIXED_MARKS.fullmatch(mark)} - stories[story]['marks'].keys()
+                    parts = stories[story].get('planned', [stories[story]])
+                    missing = {mark for mark in wanted if not FIXED_MARKS.fullmatch(mark)} - {mark for part in parts for mark in part['marks']}
                     assert not missing, (language, story, missing)
 
         def sound(name):
@@ -344,7 +394,7 @@ def main():
         'scores': document('scores', {'sounds': sounds, 'scores': scores}),
         'voices': {language: document(f'voices/{language}', {'stories': stories}) for language, stories in voices.items()},
         'words': {language: document(f'words/{language}', {'stories': stories}) for language, stories in steps.items()},
-    }
+    } | ({'scripts': {language: document(f'scripts/{language}', script) for language, script in scripts.items()}} if scripts else {})
     (out / 'audio.json').write_text(json.dumps(pointer))
     weight = sum(file.stat().st_size for file in out.rglob('*') if file.is_file())
     print({language: len(stories) for language, stories in voices.items()}, len(sounds), 'sounds,', round(weight / 1e6, 1), 'MB')

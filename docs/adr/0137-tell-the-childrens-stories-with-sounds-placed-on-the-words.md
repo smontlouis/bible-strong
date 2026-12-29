@@ -37,13 +37,14 @@ uses Web Audio, whose loops leave no gap; there the voice comes through an audio
 heard before all of it has come. Until it can speak, only the sounds of the first second share the
 network with it: on a slow one the story starts after a few seconds rather than twenty.
 
-### Prepared, not generated live
+### Prepared in a workshop
 
 Voices and sounds are made ahead at ElevenLabs in the workshop
 (`apps/resource-studio/workflows/kids-stories/audio`), checked against the texts of the application,
 then served by the media host with the stories. `kids/audio.json` is a pointer of its own: a story can
 get its voice without the pictures and texts being built again, and a language without voices simply
-offers none.
+offers none. The voices of some languages are made on demand instead, from texts prepared the same way
+(ADR-0138).
 
 ElevenLabs gives the time of each letter, but in one voice out of seven these times drift from the sound
 by up to two and a half seconds: a noise then stopped the voice in the middle of a word. The workshop therefore

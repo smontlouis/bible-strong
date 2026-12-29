@@ -19,7 +19,9 @@ const SHORTEST = 0.2
 /** Seconds between a silence and its sign: the times are close, not exact. */
 const NEAR = 0.35
 const FADE = 0.02
-/** Kept before the first word and after the last. */
+/** Seconds from the beginning of a page to its first word: the page turns meanwhile. */
+export const LEAD = 0.6
+/** Kept of the take around its words. */
 const EDGE = 0.08
 /** No louder than this once brought to its level: an encoder goes a little over. */
 const PEAK = 0.94
@@ -197,6 +199,32 @@ const faded = (samples: Float32Array) => {
   return made
 }
 
+/**
+ * Brings a voice to its level. Where a cry would go over the highest one, the volume goes down for
+ * its few milliseconds: every page is heard as loud as the others.
+ */
+const raise = (samples: Float32Array, volume: number) => {
+  const size = RATE / 1000
+  const wanted = Array.from({ length: Math.ceil(samples.length / size) }, (_, block) => {
+    let peak = 1e-6
+    for (const sample of samples.subarray(block * size, (block + 1) * size))
+      peak = Math.max(peak, Math.abs(sample))
+    return Math.min(volume, PEAK / peak)
+  })
+  const around = (values: number[], at: number, reach: number) =>
+    values.slice(Math.max(0, at - reach), at + reach + 1)
+  const held = wanted.map((_, at) => Math.min(...around(wanted, at, 7)))
+  const smooth = held.map((_, at) => {
+    const near = around(held, at, 6)
+    return near.reduce((total, one) => total + one, 0) / near.length
+  })
+  for (let at = 0; at < samples.length; at += 1) {
+    const block = Math.floor(at / size)
+    const next = smooth[block + 1] ?? smooth[block]
+    samples[at] *= smooth[block] + ((next - smooth[block]) * (at % size)) / size
+  }
+}
+
 /** A page of the story: from its first word to the silence before the next page. */
 export const pageOf = ({ samples, letters: received }: Take, gain: number): Take => {
   const calms = calmsOf(samples)
@@ -206,16 +234,17 @@ export const pageOf = ({ samples, letters: received }: Take, gain: number): Take
   const limit = loudLevel(levels) + QUIET
   const lastWord = letters[heard[heard.length - 1]].start
   const extra = stray.find(([start]) => start > lastWord)
-  const begin = Math.max(0, levels.findIndex(level => level >= limit) / 100 - EDGE)
+  const first = Math.round((levels.findIndex(level => level >= limit) / 100) * RATE)
+  const begin = Math.max(0, first - EDGE * RATE)
   const end = Math.min(
     samples.length / RATE,
     extra ? extra[0] + EDGE : levels.findLastIndex(level => level >= limit) / 100 + 0.01 + EDGE
   )
 
   const pieces: { from: number; to: number; at: number }[] = []
-  let at = 0
-  let from = Math.round(begin * RATE)
-  const inside = calms.filter(calm => calm[0] > begin && calm[1] < end)
+  let at = LEAD * RATE - (first - begin)
+  let from = begin
+  const inside = calms.filter(calm => calm[0] * RATE > first && calm[1] < end)
   for (const { calm, more } of additions(letters, inside)) {
     const cut = quietest(samples, Math.round(calm[0] * RATE), Math.round(calm[1] * RATE))
     pieces.push({ from, to: cut, at })
@@ -224,16 +253,13 @@ export const pageOf = ({ samples, letters: received }: Take, gain: number): Take
   }
   const last = Math.round(end * RATE)
   pieces.push({ from, to: last, at })
-  const made = new Float32Array(at + last - from + Math.round((PAUSES.page - EDGE) * RATE))
+  const made = new Float32Array(at + last - from + Math.round((PAUSES.page - LEAD - EDGE) * RATE))
   for (const piece of pieces) made.set(faded(samples.subarray(piece.from, piece.to)), piece.at)
 
-  let peak = 0
-  for (const sample of made) peak = Math.max(peak, Math.abs(sample))
-  const volume = Math.min(10 ** (gain / 20), PEAK / Math.max(peak, 1e-6))
-  for (let index = 0; index < made.length; index += 1) made[index] *= volume
+  raise(made, 10 ** (gain / 20))
 
   const later = (seconds: number) => {
-    const sample = Math.min(last, Math.max(pieces[0].from, seconds * RATE))
+    const sample = Math.min(last, Math.max(first, seconds * RATE))
     const piece = pieces.findLast(one => one.from <= sample) ?? pieces[0]
     return (piece.at + sample - piece.from) / RATE
   }

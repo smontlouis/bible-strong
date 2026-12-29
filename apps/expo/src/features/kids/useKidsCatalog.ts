@@ -2,8 +2,7 @@ import { keepPreviousData, useQuery, type QueryClient } from '@tanstack/react-qu
 import { localQueryOptions } from '~helpers/queryOptions'
 import { getKidsLanguage, useKidsLanguage } from '~state/resourcesLanguage'
 import { buildCatalog, type KidsStory } from './kidsCatalog'
-import { kidsMedia } from './kidsConfig'
-import { soundKey, type KidsDocument } from './kidsFormat'
+import type { KidsDocument } from './kidsFormat'
 import {
   loadKidsAudio,
   loadKidsCatalog,
@@ -87,7 +86,6 @@ export function useKidsVoice(story: KidsStory) {
       const score = audio?.scores[story.id]
       return audio && voice && score
         ? {
-            uri: kidsMedia(soundKey(`l/${language}/${story.id}`, voice.file)),
             voice,
             score,
             sounds: audio.sounds,

@@ -3,7 +3,14 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
 
@@ -27,6 +34,7 @@ import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
 import ListenButton, { LISTEN_BUTTON } from './listen/ListenButton'
 import { useKidsListening } from './listen/useKidsListening'
 import { useKidsSheet } from './KidsSheet'
+import { KIDS } from './kidsTheme'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import StoryProgress from './StoryProgress'
 import { useFullScreenBars } from '~common/PageBar/useFullScreenBars'
@@ -225,6 +233,7 @@ const Reader = ({
   controls,
   onControls,
   opened,
+  changing,
 }: {
   story: KidsStory
   catalog: KidsCatalog
@@ -236,6 +245,8 @@ const Reader = ({
   onControls: (shown: boolean) => void
   /** The story the reader first tapped. */
   opened: string
+  /** Its words are on their way in another language. */
+  changing: boolean
 }) => {
   const router = useRouter()
   const window = useWindowDimensions()
@@ -296,6 +307,15 @@ const Reader = ({
               height={box.height}
             />
           )
+        )}
+        {changing && (
+          <View
+            pointerEvents="none"
+            className="absolute inset-0 items-center justify-center"
+            style={{ backgroundColor: `${tone.paper}99` }}
+          >
+            <ActivityIndicator size="large" color={KIDS.orange} />
+          </View>
         )}
         {listening.offered && box.width > 0 && page < story.pages && (
           <ListenButton
@@ -388,6 +408,7 @@ const KidsReaderScreen = () => {
         catalog={catalog.data}
         text={text.data}
         opened={from ?? story.id}
+        changing={catalog.isPlaceholderData || text.isPlaceholderData}
       />
     )
   }

@@ -69,21 +69,21 @@ test('letters told late come back to the words they belong to', () => {
 test('a page waits after its sentences, and its marks follow', () => {
   const made = pageOf(humming(0.5), 0)
   const told = describe(PAGE, made, ['croa'])
-  // Cut to 0.08 s before the first word; each silence of 0.4 s after a sentence is brought to 0.8.
-  near(told.said[0], 0.08)
-  near(told.said[1], 3.6 - 0.5 + 0.08 + 0.8)
-  near(told.seconds, told.said[1] + 1.3)
+  // The first word comes at 0.6 s; each silence of 0.4 s after a sentence is brought to 0.8.
+  assert.equal(told.said[0], 0.6)
+  near(told.said[1], 3.6 - 0.5 + 0.6 + 0.8)
+  near(told.seconds, told.said[1] + 0.7)
   // The voice stops in the silence, and the other mark falls on its word.
-  assert.ok(told.marks.croa > 0.98 && told.marks.croa < 1.78, String(told.marks.croa))
-  near(told.marks.rabe, 2.1 - 0.5 + 0.08 + 0.4)
+  assert.ok(told.marks.croa > 1.5 && told.marks.croa < 2.3, String(told.marks.croa))
+  near(told.marks.rabe, 2.1 - 0.5 + 0.6 + 0.4)
   assert.equal(told.words.length, 5)
-  near(told.words.reduce((sum, step) => sum + step, 0) / 20, 3 - 0.5 + 0.08 + 0.8)
+  near(told.words.reduce((sum, step) => sum + step, 0) / 20, 3 - 0.5 + 0.6 + 0.8)
 })
 
 test('a sound added after the last word is left out', () => {
   const { samples, letters } = humming()
   for (let at = 3.85 * RATE; at < 3.95 * RATE; at += 1) samples[at] = 0.3 * Math.sin(at / 20)
-  near(describe(PAGE, pageOf({ samples, letters }, 0), []).seconds, 3.1 + 0.08 + 0.8 + 1.3, 0.1)
+  near(describe(PAGE, pageOf({ samples, letters }, 0), []).seconds, 3.1 + 0.6 + 0.8 + 0.7, 0.1)
 })
 
 test('a hard passage goes from its first word to the next one', () => {

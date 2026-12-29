@@ -25,16 +25,20 @@ export type Score = {
   noises: Noise[]
 }
 
-/** One recording: every time is in seconds of its file. */
-export type Voice = {
-  file: [hash: string, bytes: number]
+/** What is said, and when: every time is in seconds of the recording. */
+export type Recording = {
   seconds: number
   marks: Record<string, number>
   /** From the first word of each page to the end of its last. */
   pages: [start: number, end: number][]
   /** The hard sentences, left out with those of the page. */
   hard?: [start: number, end: number][]
+  /** Where a file ends and the next begins, when it is made of several. */
+  joins?: number[]
 }
+
+/** A voice made ahead, in one file. */
+export type Voice = Recording & { file: [hash: string, bytes: number] }
 
 /** Its file on the media host, how long it lasts, and its usual level in decibels. */
 export type Sound = { file: [hash: string, bytes: number]; seconds: number; db: number }
@@ -114,7 +118,7 @@ type Rest = { from: number; to: number; wait: number; music?: boolean }
 /** Lays a score on a voice: when everything is heard, the silences of the voice included. */
 export const perform = (
   score: Score,
-  voice: Voice,
+  voice: Recording,
   sounds: Sounds,
   { withoutHard = false } = {}
 ): Performance => {
@@ -131,6 +135,7 @@ export const perform = (
         music,
       })),
     ...cuts.map(([from, to]) => ({ from, to, wait: 0 })),
+    ...(voice.joins ?? []).map(at => ({ from: at, to: at, wait: 0 })),
   ].sort((a, b) => a.from - b.from)
 
   const speech: Speech[] = []

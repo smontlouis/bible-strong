@@ -56,9 +56,9 @@ const setup = () => {
   const fakes: Record<string, ReturnType<typeof fakeSound>> = {}
   const listening = createListening({
     performance,
-    voiceUri: 'voice',
     soundUri: sound => sound,
     open: uri => (fakes[uri] = fakeSound(uri, log)).player,
+    openVoice: () => (fakes.voice = fakeSound('voice', log)).player,
     onStatus: status => statuses.push(status),
     onPage: page => pages.push(page),
   })
@@ -90,9 +90,9 @@ describe('listening to a story', () => {
     const told: { page: number; second: number }[] = []
     const listening = createListening({
       performance,
-      voiceUri: 'voice',
       soundUri: sound => sound,
       open: uri => fakeSound(uri, []).player,
+      openVoice: () => fakeSound('voice', []).player,
       onStatus: () => {},
       onPage: () => {},
       onTold: ({ page, second }) => told.push({ page, second }),
@@ -164,7 +164,6 @@ describe('listening to a story', () => {
     voiceSound.state.isReady = false
     const listening = createListening({
       performance,
-      voiceUri: 'voice',
       soundUri: sound => sound,
       open,
       openVoice: () => voiceSound.player,

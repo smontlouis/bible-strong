@@ -1,7 +1,7 @@
 import unittest
 
 from annotate import annotate, marks_wanted, score
-from build import hard_ranges, marks_of, retimed, spoken, word_steps, words_said
+from build import hard_ranges, live_story, marks_of, retimed, spoken, word_steps, words_said
 from pauses import additions, moved
 
 
@@ -76,6 +76,16 @@ class TimesTest(unittest.TestCase):
         page = 'Il part<sensible>, il tombe</sensible>. Puis rien.'
         words = words_said(['Il part, il tombe. Puis rien.'], alignment('Il part, il tombe. Puis rien.'))
         self.assertEqual(hard_ranges([page], words), [[0.9, 1.9]])
+
+    def test_a_story_made_on_demand_is_planned_with_its_marks_and_hard_words(self):
+        pages = ['[calm] Er ruft.{croa} Und {rabe}dann?', '[sad] Er fällt. Stille.']
+        app = ['Er ruft. Und dann?', '<sensible>Er fällt.</sensible> Stille.']
+        script, voice = live_story(pages, app, {'croa', 'other'})
+        self.assertEqual(script, {'pages': pages, 'waits': ['croa'], 'hard': [[], [[0, 2]]]})
+        first, second = voice['planned']
+        self.assertEqual(first['marks'], {'croa': 1.24, 'rabe': 1.64})
+        self.assertEqual((first['said'], first['seconds']), ([0.6, 2.04], 2.74))
+        self.assertEqual(second['hard'], [[0.6, 1.4]])
 
 
 class PausesTest(unittest.TestCase):

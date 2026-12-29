@@ -1,4 +1,5 @@
 import type { Atlas, PathObject, StripLoop } from './kidsCatalog'
+import type { LiveVoice } from './listen/pages'
 import type { Score, Sounds, Voice } from './listen/score'
 
 /**
@@ -78,7 +79,8 @@ export const wordTimes = (pages: number[][]) => {
   return pages.map(page => page.map(step => (at += step) / 20))
 }
 export type KidsScores = { sounds: Sounds; scores: Record<string, Score> }
-export type KidsVoices = { stories: Record<string, Voice> }
+/** A story is told by one file made ahead, or page by page as it is listened to (ADR-0138). */
+export type KidsVoices = { stories: Record<string, Voice | LiveVoice> }
 
 /** A file of this format, or nothing when it is another version or not one at all. */
 export const parseKids = <T>(text: string): T | undefined => {

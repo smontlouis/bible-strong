@@ -78,6 +78,7 @@ L’atelier vit dans les fichiers du projet (`reading-modes/audio/histoires`), h
 | `takes/<langue>/<histoire>.{flac,json}` | la voix telle que reçue, sans perte, et l’instant de chaque lettre |
 | `voices/<langue>/<histoire>.{flac,mp3,json}` | la même avec de plus longs silences, faite par `pauses.py` |
 | `voices/<langue>/<histoire>.heard.json` | ce que `hear.py` entend dans la voix, et quand |
+| `live.json` | les langues dont la voix est faite à la demande (ADR-0138) : `{"de": {"voice": …, "gain": …}}`, le gain en dB qui amène cette voix à −16,2 LUFS. Leurs textes annotés suffisent, sans `takes/` ni `voices/` |
 | `raw/`, `sounds.json` | les sons tels que reçus, leur nom, leur demande, leurs bornes (`bounds`) s’il faut les couper, et de combien rabattre un choc qui écrase le reste (`clip`, en dB) |
 
 Un repère collé devant un mot tombe sur lui ; collé après, dans le silence qui suit. Une pause
@@ -115,6 +116,7 @@ ensuite les deux ensemble en ligne, `kids/catalog.json` et `kids/audio.json` en 
 | `kids/scores/<hash>.json` | un an, immuable | les partitions, et chaque son : fichier, durée, niveau |
 | `kids/voices/<langue>/<hash>.json` | un an, immuable | par histoire : la voix, ses repères, ses pages, ses passages difficiles |
 | `kids/words/<langue>/<hash>.json` | un an, immuable | par histoire : le début de chaque mot dit, en vingtièmes de seconde depuis le mot précédent ; demandé à la première écoute |
+| `kids/scripts/<langue>/<hash>.json` | un an, immuable | ce que lit le service des voix à la demande : pages annotées, attentes, passages difficiles |
 | `kids/files/l/<langue>/<histoire>.<hash>.mp3` | un an, immuable | une voix (128 kbit/s, mono) |
 | `kids/files/s/<son>.<hash>.mp3` | un an, immuable | un son (112 kbit/s) |
 

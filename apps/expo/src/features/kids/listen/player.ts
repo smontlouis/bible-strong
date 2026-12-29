@@ -2,7 +2,8 @@ import { pageAt, pieceVolume, toldAt, type Performance, type Piece, type Told } 
 
 /** One sound file being played: the browser's and the phone's each have their own (sound.ts). */
 export type SoundPlayer = {
-  ready: () => boolean
+  /** Whether it can be heard, from a second of its file or from where it is. */
+  ready: (from?: number) => boolean
   /** From a second of its file; without one, from where it stopped. */
   play: (from?: number) => void
   stop: () => void
@@ -11,6 +12,12 @@ export type SoundPlayer = {
   /** Stopped by something else than this app: a call, another app taking the sound. */
   interrupted: () => boolean
   close: () => void
+}
+/** A voice made as it is listened to: what comes next may not be there yet. */
+export type VoicePlayer = SoundPlayer & {
+  missing?: (from: number) => boolean
+  /** More of it has come. */
+  renew?: () => void
 }
 
 export type ListeningStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'ended' | 'failed'
@@ -31,22 +38,19 @@ const VOICE_WAIT = 20_000
  * from its sounds; a timer is, while it keeps silent.
  */
 export const createListening = ({
-  performance,
-  voiceUri,
+  performance: planned,
   soundUri,
   open,
-  openVoice = open,
+  openVoice,
   now = Date.now,
   onStatus,
   onPage,
   onTold,
 }: {
   performance: Performance
-  voiceUri: string
   soundUri: (sound: string) => string
   open: (uri: string) => SoundPlayer
-  /** The voice is long: it can be heard before all of it has come. */
-  openVoice?: (uri: string) => SoundPlayer
+  openVoice: () => VoicePlayer
   now?: () => number
   onStatus: (status: ListeningStatus) => void
   /** The page the voice comes to; the number of pages once it is over. */
@@ -54,11 +58,11 @@ export const createListening = ({
   /** Where the voice is, as it goes. */
   onTold?: (told: Told) => void
 }) => {
-  const { speech, pieces, seconds: end } = performance
+  let performance = planned
   let status: ListeningStatus = 'idle'
   let time = 0
   let page = 0
-  let voice: SoundPlayer | undefined
+  let voice: VoicePlayer | undefined
   /** The stretch being spoken. */
   let speaking: number | undefined
   let last = 0
@@ -81,7 +85,7 @@ export const createListening = ({
   /** Opens what is heard soon, and lets go of the rest. */
   const prepare = () => {
     const ahead = status === 'playing' || voice?.ready() ? AHEAD : AT_ONCE
-    for (const piece of pieces) {
+    for (const piece of performance.pieces) {
       if (isOver(piece) || time <= piece.at - AHEAD) close(piece)
       else if (time > piece.at - ahead && !opened.has(piece))
         opened.set(piece, { player: open(soundUri(piece.sound)), playing: false })
@@ -98,13 +102,22 @@ export const createListening = ({
     }
   }
 
+  /** The second of the voice that is said now, or next. */
+  const nextWord = () => {
+    const next = performance.speech.find(({ at, from, to }) => time < at + to - from)
+    return next ? next.from + Math.max(0, time - next.at) : 0
+  }
+
+  const stretchAt = (seconds: number) =>
+    performance.speech.findIndex(({ at, from, to }) => seconds >= at && seconds < at + to - from)
+
   const speak = () => {
-    const index = speech.findIndex(({ at, from, to }) => time >= at && time < at + to - from)
+    const index = stretchAt(time)
     if (index === speaking) return
     speaking = index < 0 ? undefined : index
     if (speaking === undefined) voice?.stop()
     else {
-      const stretch = speech[speaking]
+      const stretch = performance.speech[speaking]
       const from = stretch.from + time - stretch.at
       // Going on from where it stopped is seamless, going to a place is not.
       const goesOn = Math.abs((voice?.seconds() ?? 0) - from) < 0.25
@@ -126,7 +139,7 @@ export const createListening = ({
     const clock = now()
     const elapsed = (clock - last) / 1000
     last = clock
-    const stretch = speaking === undefined ? undefined : speech[speaking]
+    const stretch = speaking === undefined ? undefined : performance.speech[speaking]
     if (!stretch) {
       time += elapsed
       return
@@ -142,6 +155,7 @@ export const createListening = ({
   const tick = () => {
     if (voice!.interrupted() && speaking !== undefined) return pause()
     move()
+    const { seconds: end } = performance
     if (time >= end) {
       stopAll()
       for (const piece of [...opened.keys()]) close(piece)
@@ -151,6 +165,9 @@ export const createListening = ({
       onPage(page)
       return
     }
+    // What it says next is still being made: everything waits for it.
+    const next = stretchAt(time)
+    if (next >= 0 && next !== speaking && voice!.missing?.(nextWord())) return wait()
     speak()
     prepare()
     playPieces()
@@ -160,9 +177,14 @@ export const createListening = ({
       onPage(page)
     }
     onTold?.(toldAt(performance, time))
-    const stretch = speaking === undefined ? undefined : speech[speaking]
+    const stretch = speaking === undefined ? undefined : performance.speech[speaking]
     const left = stretch ? (stretch.at + stretch.to - stretch.from - time) * 1000 : TICK
     timer = setTimeout(tick, Math.max(8, Math.min(TICK, left)))
+  }
+
+  const fail = () => {
+    stopAll()
+    tell('failed')
   }
 
   const start = () => {
@@ -171,14 +193,20 @@ export const createListening = ({
     const soundsReady = [...opened].every(
       ([piece, { player }]) => piece.at > time + AT_ONCE || player.ready()
     )
-    if (voice!.ready() && (soundsReady || waited > SOUNDS_WAIT)) {
+    if (voice!.ready(nextWord()) && (soundsReady || waited > SOUNDS_WAIT)) {
       last = now()
       tell('playing')
       tick()
-    } else if (waited > VOICE_WAIT) {
-      stopAll()
-      tell('failed')
-    } else timer = setTimeout(start, TICK)
+    } else if (waited > VOICE_WAIT) fail()
+    else timer = setTimeout(start, TICK)
+  }
+
+  function wait() {
+    stopAll()
+    loadingSince = now()
+    tell('loading')
+    onTold?.(toldAt(performance, time))
+    start()
   }
 
   const play = () => {
@@ -189,13 +217,10 @@ export const createListening = ({
     }
     if (status === 'ended') time = page = 0
     if (!voice) {
-      voice = openVoice(voiceUri)
+      voice = openVoice()
       voice.setVolume(LEVEL)
     }
-    loadingSince = now()
-    tell('loading')
-    onTold?.(toldAt(performance, time))
-    start()
+    wait()
   }
 
   function pause() {
@@ -216,6 +241,36 @@ export const createListening = ({
       onTold?.(toldAt(performance, time))
       if (status === 'ended' || goesOn) tell('paused')
       if (goesOn) play()
+    },
+    /** A piece of the voice will not come: it matters if it is the one being waited for. */
+    giveUp: (from: number, to: number) => {
+      const awaited = nextWord() + 0.1
+      if (status === 'loading' && awaited >= from && awaited < to) fail()
+    },
+    /**
+     * Goes on with times better known: a page made since. What is already heard keeps its sounds,
+     * at the same place of the same page.
+     */
+    update: (next: Performance) => {
+      const shift = next.pages[page] - performance.pages[page]
+      performance = next
+      time += shift
+      if (speaking !== undefined) speaking = stretchAt(time)
+      voice?.renew?.()
+      const free = new Set(next.pieces)
+      for (const [before, one] of [...opened]) {
+        const at = before.at + shift
+        const same = [...free]
+          .filter(({ sound }) => sound === before.sound)
+          .sort((a, b) => Math.abs(a.at - at) - Math.abs(b.at - at))[0]
+        opened.delete(before)
+        if (!same || (one.playing && Math.abs(same.at - at) > 0.5)) one.player.close()
+        else {
+          free.delete(same)
+          opened.set(same, one)
+        }
+      }
+      onTold?.(toldAt(performance, time))
     },
     /** The page the voice is on. */
     page: () => page,

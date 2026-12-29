@@ -15,8 +15,17 @@ import { KIDS_READER_PATH, kidsMedia } from '../kidsConfig'
 import { soundKey, wordTimes } from '../kidsFormat'
 import { useKidsReading } from '../kidsReading'
 import { useKidsSpokenWords, useKidsVoice } from '../useKidsCatalog'
+import {
+  joinPages,
+  openPages,
+  pageStarts,
+  pageWords,
+  type PageVoice,
+  type PlannedPage,
+} from './pages'
+import { loadPageVoice } from './pageVoice'
 import { createListening, type Listening, type ListeningStatus } from './player'
-import { perform } from './score'
+import { perform, type Recording } from './score'
 import { openSound, openVoice, takeSound } from './sound'
 import { toldAtom, toldWordsAtom } from './telling'
 
@@ -34,20 +43,24 @@ export const useKidsListening = (story: KidsStory) => {
   const [status, setStatus] = useState<ListeningStatus>('idle')
   const [page, setPage] = useState<number>()
   const player = useRef<Listening | undefined>(undefined)
+  /** Has the pages about to be told made, when they are made as they are listened to. */
+  const need = useRef<(page: number) => void>(undefined)
   const here = usePathname() === KIDS_READER_PATH
   const setTold = useSetAtom(toldAtom)
   const setToldWords = useSetAtom(toldWordsAtom)
   const spoken = useKidsSpokenWords(story, status === 'idle' ? undefined : voice?.words)
   useEffect(() => {
-    setToldWords(spoken && wordTimes(spoken))
+    if (spoken) setToldWords(wordTimes(spoken))
   }, [spoken, setToldWords])
 
   const close = () => {
     player.current?.close()
     player.current = undefined
+    need.current = undefined
     setStatus('idle')
     setPage(undefined)
     setTold(undefined)
+    setToldWords(undefined)
   }
   const withoutHard = !!settings.hideSensitive
   // Another choice of the hard sentences is another telling, and so is another language.
@@ -69,17 +82,55 @@ export const useKidsListening = (story: KidsStory) => {
     closeMusic()
     void takeSound()
     if (!player.current) {
-      const { uri, score, sounds } = voice
-      player.current = createListening({
-        performance: perform(score, voice.voice, sounds, { withoutHard }),
-        voiceUri: uri,
+      const { score, sounds, voice: told } = voice
+      const laid = (recording: Recording) => perform(score, recording, sounds, { withoutHard })
+      const uriOf = (name: string, file: [string, number]) =>
+        kidsMedia(soundKey(`l/${language}/${name}`, file))
+      const pages: (PlannedPage | PageVoice)[] = 'planned' in told ? [...told.planned] : []
+      const made: Listening = createListening({
+        performance: laid('planned' in told ? joinPages(pages) : told),
         soundUri: sound => kidsMedia(soundKey(`s/${sound}`, sounds[sound].file)),
         open: openSound,
-        openVoice,
-        onStatus: setStatus,
-        onPage: setPage,
+        openVoice: () =>
+          'planned' in told
+            ? openPages({
+                pages: () => pages,
+                uriOf: (page, { file }) => uriOf(`${story.id}-${page + 1}`, file),
+                open: openSound,
+              })
+            : openVoice(uriOf(story.id, told.file)),
+        onStatus: next => {
+          setStatus(next)
+          if (next === 'loading') need.current?.(player.current!.page())
+        },
+        onPage: next => {
+          setPage(next)
+          need.current?.(next)
+        },
         onTold: setTold,
       })
+      player.current = made
+      if ('planned' in told) {
+        const asked = new Set<number>()
+        const ask = async (page: number) => {
+          if (page >= pages.length || asked.has(page)) return
+          asked.add(page)
+          try {
+            const voiced = await loadPageVoice(language, story.id, page)
+            if (player.current !== made) return
+            pages[page] = voiced
+            made.update(laid(joinPages(pages)))
+            setToldWords(pageWords(pages))
+          } catch (error) {
+            asked.delete(page)
+            console.warn('[Kids] A page could not be told:', error)
+            const from = pageStarts(pages)[page]
+            if (player.current === made) made.giveUp(from, from + pages[page].seconds)
+          }
+        }
+        // One ahead: a story left in its middle has not been made to its end for nothing.
+        need.current = page => void Promise.all([ask(page), ask(page + 1)])
+      }
       void trackAnalyticsEvent('kids_story_listened', {
         story: story.id,
         series: story.series.key,
