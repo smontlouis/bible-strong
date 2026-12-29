@@ -441,27 +441,27 @@ const ReturnToSelectedVerseButton = styled('button')<
   }
 })
 
-const ErrorContainer = styled('div')<RootStyles & { headerHeight: number }>(
-  ({ settings: { theme, colors, fontFamily }, headerHeight }) => ({
-    position: 'fixed',
-    inset: 0,
-    height: '100vh',
-    width: '100vw',
-    boxSizing: 'border-box',
-    overflow: 'hidden',
-    padding: `${headerHeight + 200}px 24px 24px`,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    background: colors[theme].reverse,
-    color: colors[theme].default,
-    fontFamily,
-    textAlign: 'center',
-  })
-)
+const ErrorContainer = styled('div')<
+  RootStyles & { headerHeight: number; $sharesWindow?: boolean }
+>(({ settings: { theme, colors, fontFamily }, headerHeight, $sharesWindow }) => ({
+  // On the web the page is one tile of the window, and the message stays in it.
+  ...($sharesWindow
+    ? { position: 'absolute', height: '100%', width: '100%', overflow: 'auto' }
+    : { position: 'fixed', height: '100vh', width: '100vw', overflow: 'hidden' }),
+  inset: 0,
+  boxSizing: 'border-box',
+  padding: `${headerHeight + 200}px 24px 24px`,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  background: colors[theme].reverse,
+  color: colors[theme].default,
+  fontFamily,
+  textAlign: 'center',
+}))
 
 const ErrorContent = styled('div')({
-  width: 'calc(100vw - 48px)',
+  width: '100%',
   maxWidth: '360px',
   display: 'flex',
   flexDirection: 'column',
@@ -2328,7 +2328,7 @@ const BibleDOMErrorContent = ({
   return (
     <TranslationsProvider translations={translations}>
       <GlobalStyles />
-      <ErrorContainer settings={settings} headerHeight={headerHeight}>
+      <ErrorContainer settings={settings} headerHeight={headerHeight} $sharesWindow={onlineOnly}>
         <ErrorContent>
           <ErrorIcon settings={settings}>
             <Feather

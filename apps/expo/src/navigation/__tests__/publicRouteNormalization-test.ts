@@ -5,7 +5,8 @@ jest.mock('react-native-url-polyfill/auto', () => ({}))
 jest.mock('~i18n', () => ({ getLanguage: () => 'fr' }))
 
 jest.mock('~helpers/bibleVersions', () => ({
-  versions: { LSG: { id: 'LSG' }, NBS: { id: 'NBS' } },
+  versions: { LSG: { id: 'LSG' },
+    BHG: { id: 'BHG' }, NBS: { id: 'NBS' } },
 }))
 
 describe('public route normalization', () => {
@@ -52,6 +53,27 @@ describe('public route normalization', () => {
         'NBS'
       )
     ).toEqual({ pathname: '/bible/lsg/reverse-interlinear/john/3/16-18' })
+  })
+
+  it('opens BHG in its interlinear when the Strong codes are asked for', () => {
+    const route = {
+      pathname: '/bible-view',
+      params: {
+        book: '7',
+        chapter: '11',
+        verse: '16',
+        focusVerses: '[16]',
+        contextDisplayMode: 'focused',
+        version: 'BHG',
+        strongMode: 'visible',
+      },
+    }
+    expect(normalizePublicRoute(route, 'NBS', 'en')).toEqual({
+      pathname: '/bible/bhg/interlinear/en/judg/11/16',
+    })
+    expect(
+      normalizePublicRoute({ ...route, params: { ...route.params, version: 'LSG' } }, 'NBS', 'en')
+    ).toEqual({ pathname: '/bible/lsg/strong/judg/11/16' })
   })
 
   it('keeps legacy Bible routes whose state is not represented publicly', () => {
