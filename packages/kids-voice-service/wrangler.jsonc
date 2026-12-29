@@ -1,0 +1,43 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "bible-strong-kids-voices",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-08-19",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "voices.bible-strong.app",
+      "custom_domain": true,
+    },
+  ],
+  "vars": {
+    // What a day of new pages may cost at ElevenLabs, in credits (about 270 a story). 0 makes none:
+    // the pages already made are still served.
+    "DAILY_CREDITS": "20000",
+    "ELEVENLABS_ADDRESS": "wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input",
+    "WEB_ORIGINS": "https://web.bible-strong.app,http://localhost:9090,tauri://localhost,https://tauri.localhost",
+    "FIREBASE_APP_CHECK_PROJECT_NUMBER": "204116128917",
+    "FIREBASE_APP_CHECK_ALLOWED_APP_IDS": "1:204116128917:android:3ae4e716f079e5a002579c,1:204116128917:android:48985d9ab5229d3b02579c,1:204116128917:android:3fdbe48f9c6db8e702579c,1:204116128917:ios:116748d319a72c8c02579c,1:204116128917:ios:253ce7fa4e328e2702579c,1:204116128917:ios:db04ad99d1581a9e02579c,1:204116128917:web:6ec6a6562ad7957402579c",
+  },
+  "ratelimits": [
+    // The pages one address may have made: a listener needs one every twenty seconds.
+    {
+      "name": "MAKING_RATE_LIMITER",
+      "namespace_id": "2041161289178",
+      "simple": { "limit": 12, "period": 60 },
+    },
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "PAGES", "class_name": "PageMaker" },
+      { "name": "SPENDING", "class_name": "Spending" },
+    ],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PageMaker", "Spending"] }],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "bible-strong-media-prod",
+    },
+  ],
+}
