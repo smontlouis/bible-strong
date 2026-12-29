@@ -53,7 +53,8 @@ export const openSound = (uri: string): SoundPlayer => {
     error => closed || warn(error)
   )
   let playing:
-    { source: AudioBufferSourceNode; edge: GainNode; at: number; from: number } | undefined
+    | { source: AudioBufferSourceNode; edge: GainNode; at: number; from: number }
+    | undefined
   let stoppedAt = 0
   const seconds = () =>
     playing
