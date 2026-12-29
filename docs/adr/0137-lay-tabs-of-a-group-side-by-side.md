@@ -82,5 +82,4 @@ turns it on, on that browser alone. A web development server starts with it on.
   is separate work. Nothing changes on iOS and Android.
 - Following writes the Tabs that follow, so it synchronizes like any other change of a Tab. Where the
   reader is in a text (`readVersesAtom`) and the word pressed stay on the device.
-- An application that knows the first version of tables but not `off` keeps the field.
 - Next: « Garder » and following on phones, and two columns on iPad and iPhone Duo.

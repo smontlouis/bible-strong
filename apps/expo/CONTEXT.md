@@ -90,6 +90,10 @@ two versifications are converted through `org` (ADR-0120).
 
 **Tab table** — Tabs of one group laid side by side in the wide web workspace, with the width of each column. The Tabs stay ordinary Tabs of the group: one is active, the others are only visible, and a phone shows them one at a time. The interface never says « table » (ADR-0137).
 
+**Leading text** — The Bible text of a Tab table the reader last pressed, framed in blue. The Tabs whose chain is on follow it: commentaries and comparisons its verse, a Strong tab the word pressed, the same chapter in another version its scroll. Scrolling another text or pressing another kind of Tab does not change it (ADR-0137).
+
+**Side panel** — What is only passing by beside the Tabs of the web workspace: a word, a reference, a note. The next press reuses it, unless « Garder » makes a Tab of it (ADR-0137).
+
 **Incoming link** — The address a browser page of the workspace was opened on from elsewhere (another site, a message, the address bar), not by a reload. When it names a resource a Tab can show, it opens as a Tab, or selects the Tab already showing it, and leaves the address (ADR-0108).
 
 **Timeline stage** — The whole timeline drawn on one axis, as the public site draws it: the thirteen periods with their scenes, every dated event of the publication on a lane above the axis, and the strip of the periods to go anywhere. An event opens in its sheet, and the stage under the sheet follows the event it shows (ADR-0097).
