@@ -9,3 +9,7 @@ export const findTabPage = (tabId: string) =>
 
 /** Another page may cover the Tabs, which then have no size. */
 export const isTabOnScreen = (tabId: string) => !!findTabSurface(tabId)?.offsetWidth
+
+/** The Tab an element stands in. */
+export const findTabOfElement = (element: Element) =>
+  element.closest<HTMLElement>('[data-tab-surface]')?.dataset.tabSurface

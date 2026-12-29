@@ -44,12 +44,13 @@ group remembers which of its Tabs stand side by side.
 ### Following the text being read
 
 - One text of a table leads: the Bible text last pressed. It alone has a blue frame. Pressing a
-  commentary, a study or a Strong tab does not change it, and scrolling another text moves nothing.
+  commentary, a study or a Strong tab does not change it, and scrolling a text on another passage
+  moves nothing.
 - Commentaries and comparisons follow its verse, a Strong tab the word pressed in it. Another Bible
-  follows only on the same chapter displayed otherwise (version, interlinear, Strong, parallel): it
-  stays level while scrolling, and changes chapter with it. The introduction of a book and a few
-  verses taken out of a chapter do not follow. The rest (dictionary, Nave, notes, studies, plans,
-  timeline, search) shows no chain.
+  follows only on the same chapter displayed otherwise (version, interlinear, Strong, parallel): the
+  two stay level whichever one is scrolled, clicked or not, and change chapter together. The
+  introduction of a book and a few verses taken out of a chapter do not follow. The rest
+  (dictionary, Nave, notes, studies, plans, timeline, search) shows no chain.
 - `TabTable.off` lists the Tabs whose chain is cut: they stay where they are. A Tab laid there keeps
   what it shows, so an exact copy, a commentary open elsewhere and a Tab set aside come with their
   chain cut. A text that arrives on a chapter already open beside it leaves that one independent.

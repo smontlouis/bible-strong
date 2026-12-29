@@ -30,13 +30,15 @@ import {
   type CommentaryResourceTab,
 } from '~state/tabs'
 import ReadVerseMark from './ReadVerseMark.web'
-import { findTabPage } from './tabPages.web'
+import { findTabOfElement, findTabPage } from './tabPages.web'
 
 /** The commentaries change once the text stops, not at each verse going by. */
 const SCROLL_END_MS = 250
 /** A verse pressed stays the one followed until the text moves away from it. */
 const PRESSED_VERSE_HOLD_MS = 900
 const PRESSED_VERSE_HOLD_PX = 120
+/** A text goes on gliding a little after the last move of the wheel. */
+const WHEEL_HOLD_MS = 600
 /** A verse gone to stands a little under the header (BibleDOMComponent): it is the one read. */
 const VERSE_AIR = 16
 
@@ -52,7 +54,13 @@ export default function TabFollowing() {
   const place = useAtomValue(leadPlaceAtom)
   const visibleTabIds = useAtomValue(visibleTabIdsAtom)
   const updateGroup = useSetAtom(updateActiveGroupAtom)
+  const wheeledRef = useRef<{ tabId: string; at: number } | null>(null)
   const pressedRef = useRef<{ tabId: string; at: number; top: number } | null>(null)
+
+  const findBibleVersion = (tabId: string) => {
+    const tab = store.get(activeGroupAtom).tabs.find(candidate => candidate.id === tabId)
+    return tab?.type === 'bible' ? tab.data.selectedVersion : undefined
+  }
 
   // Bibles linked to the lead change chapter with it, a copy displayed otherwise is linked…
   const formerRef = useRef(group)
@@ -86,29 +94,41 @@ export default function TabFollowing() {
     ? visibleTabIds.filter(tabId => isLinkedBible(group, tabId, leadTabId))
     : []
 
-  const alignLinkedBibles = useEffectEvent(() => {
-    if (!leadTabId || !place) return
-    const lead = findTabPage(leadTabId)
-    if (!lead || !linkedTabIds.length) return
-    const line = getPageReadingLine(lead)
-    const isAtTop = getDOMScrollTop(getPageScroller(lead)) <= 0
-    const anchor = findReadingAnchor(findPageVerses(lead), line)
+  /** The text that takes the others along: the one under the wheel, clicked or not; else the lead. */
+  const getScrolledTabId = useEffectEvent(() => {
+    const wheeled = wheeledRef.current
+    return wheeled &&
+      performance.now() - wheeled.at < WHEEL_HOLD_MS &&
+      linkedTabIds.includes(wheeled.tabId)
+      ? wheeled.tabId
+      : leadTabId
+  })
+
+  const alignLinkedBibles = useEffectEvent((sourceTabId = leadTabId) => {
+    if (!sourceTabId || !leadTabId || !place || !linkedTabIds.length) return
+    const source = findTabPage(sourceTabId)
+    const sourceVersion = findBibleVersion(sourceTabId)
+    if (!source || !sourceVersion) return
+    const line = getPageReadingLine(source)
+    const isAtTop = getDOMScrollTop(getPageScroller(source)) <= 0
+    const anchor = findReadingAnchor(findPageVerses(source), line)
     if (!anchor) return
     // Between two verses, or above the first one: the space left above the verse is kept too.
-    const anchorTop = findPageVerse(lead, `verset-${anchor.verse}`)?.getBoundingClientRect().top
+    const anchorTop = findPageVerse(source, `verset-${anchor.verse}`)?.getBoundingClientRect().top
     const spaceAbove = Math.max(0, (anchorTop ?? line) - line)
-    for (const tabId of linkedTabIds) {
+    for (const tabId of [leadTabId, ...linkedTabIds]) {
+      if (tabId === sourceTabId) continue
       const page = findTabPage(tabId)
-      const tab = store.get(activeGroupAtom).tabs.find(candidate => candidate.id === tabId)
-      if (!page || tab?.type !== 'bible') continue
+      const version = findBibleVersion(tabId)
+      if (!page || !version) continue
       const target = getPageScroller(page)
       if (isAtTop) {
         scrollDOMTo(target, { top: 0 })
         continue
       }
       const { chapter, verse } = convertPlace(
-        { ...place, verse: anchor.verse },
-        tab.data.selectedVersion
+        { ...place, verse: anchor.verse, version: sourceVersion },
+        version
       )
       if (chapter !== place.chapter) continue
       const offset = getReadingAnchorOffset(
@@ -164,25 +184,40 @@ export default function TabFollowing() {
     let frame = 0
     let timer: ReturnType<typeof setTimeout> | undefined
     const onScroll = (event: Event) => {
-      const page = leadTabId && findTabPage(leadTabId)
+      const tabId = getScrolledTabId()
+      const page = tabId && findTabPage(tabId)
       if (!page || event.target !== getPageScroller(page)) return
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
-        alignLinkedBibles()
+        alignLinkedBibles(tabId)
         markPassingVerse()
       })
       clearTimeout(timer)
       timer = setTimeout(readVerseOnScreen, SCROLL_END_MS)
     }
+    const onWheel = (event: WheelEvent) => {
+      const tabId = event.target instanceof Element ? findTabOfElement(event.target) : undefined
+      wheeledRef.current = tabId ? { tabId, at: performance.now() } : null
+    }
+    // Pressing a text makes it lead, and the keys scroll that one.
+    const forgetWheel = () => {
+      wheeledRef.current = null
+    }
     const onClick = (event: MouseEvent) => {
       if (event.target instanceof Element) pressVerse(event.target)
     }
     document.addEventListener('scroll', onScroll, { capture: true, passive: true })
+    document.addEventListener('wheel', onWheel, { capture: true, passive: true })
+    document.addEventListener('pointerdown', forgetWheel, true)
+    document.addEventListener('keydown', forgetWheel, true)
     document.addEventListener('click', onClick, true)
     return () => {
       cancelAnimationFrame(frame)
       clearTimeout(timer)
       document.removeEventListener('scroll', onScroll, true)
+      document.removeEventListener('wheel', onWheel, true)
+      document.removeEventListener('pointerdown', forgetWheel, true)
+      document.removeEventListener('keydown', forgetWheel, true)
       document.removeEventListener('click', onClick, true)
     }
   }, [leadTabId])
@@ -194,7 +229,7 @@ export default function TabFollowing() {
   const linkedKey = linkedTabIds.join()
   useEffect(() => {
     if (!linkedKey) return
-    const timers = [100, 700].map(delay => setTimeout(alignLinkedBibles, delay))
+    const timers = [100, 700].map(delay => setTimeout(() => alignLinkedBibles(), delay))
     return () => timers.forEach(clearTimeout)
   }, [linkedKey, leadTabId, place?.chapter, place?.book])
 

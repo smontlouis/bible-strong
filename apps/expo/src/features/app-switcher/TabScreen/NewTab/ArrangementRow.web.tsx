@@ -15,12 +15,12 @@ import {
 } from '~state/tabs'
 import {
   ARRANGEMENT_TABS,
-  ARRANGEMENTS,
   createArrangement,
   getLastReadText,
   openArrangement,
   type Arrangement,
 } from '../../arrangements'
+import { useArrangements } from '../../useArrangements'
 
 /** Tabs that open side by side, ready to use, in the place of the new Tab. */
 export default function ArrangementRow({
@@ -31,6 +31,7 @@ export default function ArrangementRow({
   compact: boolean
 }) {
   const { t } = useTranslation()
+  const arrangements = useArrangements()
   const store = useStore()
   const newTab = useAtomValue(tabAtom)
   const updateGroup = useSetAtom(updateActiveGroupAtom)
@@ -46,7 +47,7 @@ export default function ArrangementRow({
 
   return (
     <Box className={compact ? undefined : 'flex-row'} style={{ gap: 14, marginBottom: 38 }}>
-      {ARRANGEMENTS.map(arrangement => (
+      {arrangements.map(arrangement => (
         <TouchableBox
           key={arrangement}
           testID={`new-tab-arrangement-${arrangement}`}

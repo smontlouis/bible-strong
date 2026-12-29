@@ -5,8 +5,9 @@ import { FeatherIcon } from '~common/ui/Icon'
 import { MenuView } from '~common/ui/MenuView'
 import Text from '~common/ui/Text'
 import { cachedTabIdsAtom, tabsAtom, updateActiveGroupAtom } from '~state/tabs'
-import { addArrangement, ARRANGEMENTS, createArrangement, getLastReadText } from './arrangements'
+import { addArrangement, createArrangement, getLastReadText } from './arrangements'
 import type { SidebarNewTabMenuProps } from './SidebarNewTabMenu'
+import { useArrangements } from './useArrangements'
 import { WORKSPACE_SIDEBAR_WIDTH } from './utils/useResponsiveWorkspace'
 
 /** The sidebar's margins, on both sides. */
@@ -26,6 +27,7 @@ export default function SidebarNewTabMenu({
   onOpened,
 }: SidebarNewTabMenuProps) {
   const { t } = useTranslation()
+  const arrangements = useArrangements()
   const store = useStore()
   const updateGroup = useSetAtom(updateActiveGroupAtom)
   return (
@@ -38,7 +40,7 @@ export default function SidebarNewTabMenu({
           id: 'arrangements',
           title: '',
           displayInline: true,
-          subactions: ARRANGEMENTS.map(id => ({ id, title: t(`tabs.${id}`), image: ICONS[id] })),
+          subactions: arrangements.map(id => ({ id, title: t(`tabs.${id}`), image: ICONS[id] })),
         },
         {
           id: 'groups',
@@ -55,7 +57,7 @@ export default function SidebarNewTabMenu({
         },
       ]}
       onPressAction={({ nativeEvent }) => {
-        const arrangement = ARRANGEMENTS.find(id => id === nativeEvent.event)
+        const arrangement = arrangements.find(id => id === nativeEvent.event)
         if (arrangement) {
           const read = getLastReadText(store.get(tabsAtom), store.get(cachedTabIdsAtom))
           updateGroup(group => addArrangement(group, createArrangement(arrangement, read)))

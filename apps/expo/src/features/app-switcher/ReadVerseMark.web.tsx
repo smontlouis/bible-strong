@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { findPageVerse, observeTextWidth } from '~features/bible/BibleDOM/biblePage'
+import { findPageVerse } from '~features/bible/BibleDOM/biblePage'
 import { radii } from '~common/ui/surfaces'
 import { useTheme } from '~themes/ThemeProvider'
 import { findTabPage } from './tabPages.web'
@@ -11,6 +11,14 @@ const GAP = 8
 /** The text settles after it is shown: its fonts, its titles, the chapter that replaces it. */
 const SETTLING_MS = [100, 500, 1500]
 
+const findBlock = (element: HTMLElement): HTMLElement => {
+  let block = element.parentElement ?? element
+  while (block.parentElement && /^(inline|contents)/.test(getComputedStyle(block).display)) {
+    block = block.parentElement
+  }
+  return block
+}
+
 /** The bar at the left of the verse read, in the text that leads and in those that follow it. */
 export default function ReadVerseMark({ tabId, verse }: { tabId: string; verse: number }) {
   const theme = useTheme()
@@ -18,6 +26,11 @@ export default function ReadVerseMark({ tabId, verse }: { tabId: string; verse: 
   const markRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
+    let frame = 0
+    const resizes = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(measure)
+    })
     const measure = () => {
       const current = findTabPage(tabId) ?? null
       setPage(current)
@@ -26,23 +39,29 @@ export default function ReadVerseMark({ tabId, verse }: { tabId: string; verse: 
       const element = current && findPageVerse(current, `verset-${verse}`)
       if (!mark || !ground) return
       mark.style.visibility = element?.offsetHeight ? 'visible' : 'hidden'
+      // Neither the page nor a verse has a box to watch: what scrolls, and the block of the text.
+      resizes.observe(ground)
       if (!element) return
-      const frame = ground.getBoundingClientRect()
-      const text = (element.parentElement ?? element).getBoundingClientRect()
+      const block = findBlock(element)
+      resizes.observe(block)
+      const { top: groundTop, left: groundLeft } = ground.getBoundingClientRect()
       const { top, height } = element.getBoundingClientRect()
-      mark.style.top = `${top - frame.top + ground.scrollTop}px`
-      mark.style.left = `${Math.max(3, text.left - frame.left - GAP - WIDTH)}px`
+      mark.style.top = `${top - groundTop + ground.scrollTop}px`
+      mark.style.left = `${Math.max(3, block.getBoundingClientRect().left - groundLeft - GAP - WIDTH)}px`
       mark.style.height = `${height}px`
     }
     measure()
-    const text = page && findPageVerse(page, `verset-${verse}`)?.parentElement
-    const stopWidth = observeTextWidth(page, measure)
-    const observer = new ResizeObserver(measure)
-    if (text) observer.observe(text)
+    // The text may come long after its page, and its verses be replaced.
+    const changes = new MutationObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(measure)
+    })
+    if (page) changes.observe(page, { childList: true, subtree: true })
     const timers = SETTLING_MS.map(delay => setTimeout(measure, delay))
     return () => {
-      stopWidth()
-      observer.disconnect()
+      cancelAnimationFrame(frame)
+      changes.disconnect()
+      resizes.disconnect()
       timers.forEach(clearTimeout)
     }
   }, [tabId, verse, page])
