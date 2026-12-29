@@ -72,7 +72,7 @@ group remembers which of its Tabs stand side by side.
   others. « Garder » lays what it shows beside the others as a Tab; already a Tab, « Voir l’onglet »
   goes to it. A page that no Tab can show has neither.
 - A word opens there too, unless a Strong tab follows the text. A verse of a chapter on screen is
-  shown in that text. ⌘ or Ctrl with a press opens a Tab behind. `tabRoutes.answer` is where the
+  shown in that text, unless it is asked in a version the text does not display. ⌘ or Ctrl with a press opens a Tab behind. `tabRoutes.answer` is where the
   workspace takes a route before it is pushed.
 - A note being written is never lost to the next press: it is saved and stays as a Tab.
 

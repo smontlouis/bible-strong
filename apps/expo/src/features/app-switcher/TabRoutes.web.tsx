@@ -21,18 +21,19 @@ import {
 import { isNewTabPress } from './newTabPress'
 import { createRouteTab, nameTab } from './routeTab'
 import { findTabPage, isTabOnScreen } from './tabPages.web'
-import { tabRoutes } from './tabRoutes'
+import { showsAskedVersion, tabRoutes } from './tabRoutes'
 
 /**
  * What the Tabs side by side do with a link before it opens in the side panel: pressed with ⌘ or
- * Ctrl it opens in a Tab behind, and a verse of a chapter on screen is shown there.
+ * Ctrl it opens in a Tab behind, and a verse of a chapter on screen, in the version it is asked in,
+ * is shown there.
  */
 export default function TabRoutes() {
   const store = useStore()
   const reduxStore = useReduxStore<RootState>()
   const { t } = useTranslation()
 
-  const showVerse = (tab: BibleTab, verse: number) => {
+  const showVerse = (tab: BibleTab, verse: number, route: NavigableRoute) => {
     const { selectedBook, selectedChapter, selectedVersion } = tab.data
     const asked = { book: selectedBook.Numero, chapter: selectedChapter, verse }
     const group = store.get(activeGroupAtom)
@@ -45,6 +46,7 @@ export default function TabRoutes() {
     for (const text of texts) {
       const place = convertPlace({ ...asked, version: selectedVersion }, text.data.selectedVersion)
       if (
+        !showsAskedVersion(text.data, route) ||
         getBibleContextDisplayMode(text.data) !== 'fullChapter' ||
         text.data.selectedBook.Numero !== place.book ||
         text.data.selectedChapter !== place.chapter
@@ -86,7 +88,7 @@ export default function TabRoutes() {
     }
     if (!isBibleText(tab)) return false
     const verse = Number(tab.data.focusVerses?.[0] ?? asked.params?.verse)
-    return verse > 0 && showVerse(tab, verse)
+    return verse > 0 && showVerse(tab, verse, asked)
   })
 
   useEffect(() => {
