@@ -828,7 +828,7 @@ export const activeAtomIdAtom = activeTabIdAtom
  */
 export const sideBySideTabsAtom = atomWithAsyncStorage<boolean>(
   'sideBySideTabs',
-  __DEV__ && typeof document !== 'undefined'
+  process.env.NODE_ENV === 'development' && typeof document !== 'undefined'
 )
 
 /** Width of the web workspace's reader (ReaderColumns); always 0 elsewhere: no columns there. */
