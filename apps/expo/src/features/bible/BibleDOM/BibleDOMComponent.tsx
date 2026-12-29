@@ -2235,6 +2235,8 @@ const LoadedBibleContent = ({
             )}
             onClick={() => scrollSelectedVerseToMiddle()}
             aria-label="Retourner au verset sélectionné"
+            // Not a tap away from the text, which would unselect the verse it goes back to
+            data-ignore-verse-touch
           >
             <Feather
               name={returnToSelectedVersePosition === 'top' ? 'chevron-up' : 'chevron-down'}
