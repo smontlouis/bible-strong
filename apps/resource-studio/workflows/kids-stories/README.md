@@ -106,6 +106,15 @@ python3 build.py --source <atelier> --texts <texts> --out ../../../outputs/kids-
 python3 -m unittest test_audio
 ```
 
+Une autre langue reprend les intentions et les repères du français. `carry.py` met les deux textes côte à
+côte, par lots ; chaque lot reçoit pour réponse les pages de cette langue avec les mêmes intentions et les
+mêmes repères, dans `<n>.<langue>.txt`. `check` refuse un mot changé ou un repère perdu, et range le reste :
+
+```bash
+python3 carry.py sheets de <dossier> --source <atelier> --texts <texts>
+python3 carry.py check de <dossier> --source <atelier> --texts <texts>
+```
+
 `make.mjs` demande ffmpeg, `hear.py` numpy, ffmpeg et onnxruntime, `pauses.py` et `build.py` numpy et ffmpeg. `build.py` refuse une voix
 dont le texte n’est plus celui de l’application, et un repère absent. Il se lance après `resources:kids-stories:build`, qui refait le dossier. `upload` met
 ensuite les deux ensemble en ligne, `kids/catalog.json` et `kids/audio.json` en dernier.

@@ -2,6 +2,7 @@ import unittest
 
 from annotate import annotate, marks_wanted, score
 from build import hard_ranges, live_story, marks_of, retimed, spoken, word_steps, words_said
+from carry import fault
 from pauses import additions, moved
 
 
@@ -86,6 +87,14 @@ class TimesTest(unittest.TestCase):
         self.assertEqual(first['marks'], {'croa': 1.24, 'rabe': 1.64})
         self.assertEqual((first['said'], first['seconds']), ([0.6, 2.04], 2.74))
         self.assertEqual(second['hard'], [[0.6, 1.4]])
+
+    def test_another_language_keeps_its_words_and_takes_the_marks(self):
+        french = ['[calm] Il dort.{nuit} [sad] Fin.']
+        shown = ['He <sensible>sleeps</sensible>. The end.']
+        self.assertIsNone(fault(french, shown, ['[calm] He sleeps.{nuit} [sad] The end.']))
+        self.assertIn('words', fault(french, shown, ['[calm] He slept.{nuit} [sad] The end.']))
+        self.assertIn('marks', fault(french, shown, ['[calm] He sleeps. [sad] The end.']))
+        self.assertIn('directions', fault(french, shown, ['[calm] He sleeps.{nuit} The end.']))
 
 
 class PausesTest(unittest.TestCase):
