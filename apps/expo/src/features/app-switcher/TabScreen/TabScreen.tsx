@@ -1,7 +1,7 @@
 import { TabCommandContext } from '~common/useTabCommands'
 import { PrimitiveAtom } from 'jotai/vanilla'
 import { useAtomValue } from 'jotai/react'
-import React, { memo, Ref } from 'react'
+import React, { memo, Ref, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useAnimatedReaction, useAnimatedStyle } from 'react-native-reanimated'
 import { runOnJS } from 'react-native-worklets'
@@ -23,7 +23,6 @@ import StudiesTabScreen from '~features/studies/StudiesTabScreen'
 import TimelineTabScreen from '~features/timeline/TimelineTabScreen'
 import {
   BibleTab,
-  activeTabIdAtom,
   appSwitcherModeAtom,
   CommentaryTab,
   CommentaryResourceTab,
@@ -33,15 +32,20 @@ import {
   NewTab,
   NotesTab,
   PlanTab,
+  readerWidthAtom,
   SearchTab,
   StrongTab,
   StudyTab,
   TabItem,
+  tabColumnsAtom,
   TimelineTab,
+  visibleTabIdsAtom,
 } from '../../../state/tabs'
 import { useAppSwitcherContext } from '../AppSwitcherContext'
 import NewTabScreen from './NewTab/NewTabScreen'
 import { useResponsiveWorkspace } from '../utils/useResponsiveWorkspace'
+import { useWorkspaceHeaderInset, WorkspaceHeaderInsetProvider } from '../workspaceHeaderInset'
+import { TabColumnWidthProvider } from '../tabColumnWidth'
 import useScrollToActiveTab from '../utils/useScrollToActiveTab'
 import TabScreenWrapper from './TabScreenWrapper'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
@@ -91,7 +95,9 @@ export type TabScreenProps = {
 
 const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
   const tab = useAtomValue(tabAtom)
-  const activeTabId = useAtomValue(activeTabIdAtom)
+  const visibleTabIds = useAtomValue(visibleTabIdsAtom)
+  const columns = useAtomValue(tabColumnsAtom)
+  const readerWidth = useAtomValue(readerWidthAtom)
   const appSwitcherMode = useAtomValue(appSwitcherModeAtom)
   const { height: HEIGHT } = useSafeAreaFrame()
   const { activeTabScreen } = useAppSwitcherContext()
@@ -99,7 +105,31 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
 
   const isWide = useResponsiveWorkspace()
   const tabId = tab.id
-  const isAccessibilityVisible = appSwitcherMode === 'view' && activeTabId === tabId
+  const isVisible = visibleTabIds.includes(tabId)
+  const isAccessibilityVisible = appSwitcherMode === 'view' && isVisible
+  // Side by side with others on the web (ADR-0137): the Tab only changes place, it stays mounted.
+  const column = columns?.find(candidate => candidate.tabId === tabId)
+  // Out of sight for a while (reading mode beside it), it keeps the width it had: its text laid out
+  // again would lose the reader's place.
+  const [lastFrame, setLastFrame] = useState<{ start: number; end: number }>()
+  const frame = column && {
+    start: Math.round(column.start * readerWidth),
+    end: Math.round(column.end * readerWidth),
+  }
+  if (frame && (frame.start !== lastFrame?.start || frame.end !== lastFrame?.end)) {
+    setLastFrame(frame)
+  }
+  const hiddenFrame = isVisible ? undefined : lastFrame
+  const left = hiddenFrame
+    ? (`${hiddenFrame.start}px` as unknown as `${number}%`)
+    : (`${(column?.start ?? 0) * 100}%` as const)
+  const right = hiddenFrame
+    ? (`calc(100% - ${hiddenFrame.end}px)` as unknown as `${number}%`)
+    : (`${(1 - (column?.end ?? 1)) * 100}%` as const)
+  const columnFrame = frame ?? hiddenFrame
+  // The sidebar's button stands over the first column only.
+  const headerInset = useWorkspaceHeaderInset()
+  const columnHeaderInset = columnFrame && columnFrame.start > 0 ? 0 : headerInset
 
   const tabComponent = renderTabComponent(tab, tabAtom)
 
@@ -117,16 +147,14 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
     return {
       position: 'absolute',
       top: 0,
-      left: 0,
-      right: 0,
+      left,
+      right,
       bottom: 0,
-      opacity: isWide ? (activeTabId === tabId ? 1 : 0) : activeTabScreen.opacity.get(),
-      pointerEvents: isWide && activeTabId !== tabId ? 'none' : 'auto',
+      opacity: isWide ? (isVisible ? 1 : 0) : activeTabScreen.opacity.get(),
+      pointerEvents: isWide && !isVisible ? 'none' : 'auto',
       transform: [
         {
-          translateY: (isWide ? activeTabId === tabId : activeTabScreen.tabId.get() === tabId)
-            ? 0
-            : HEIGHT,
+          translateY: (isWide ? isVisible : activeTabScreen.tabId.get() === tabId) ? 0 : HEIGHT,
         },
       ],
     }
@@ -137,10 +165,17 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
       <TabScreenWrapper
         style={imageStyles}
         ref={ref}
+        dataSet={{ tabSurface: tabId }}
         accessibilityElementsHidden={!isAccessibilityVisible}
         importantForAccessibility={isAccessibilityVisible ? 'auto' : 'no-hide-descendants'}
       >
-        <TabCommandContext.Provider value={tab.id}>{tabComponent}</TabCommandContext.Provider>
+        <TabCommandContext.Provider value={tab.id}>
+          <WorkspaceHeaderInsetProvider value={columnHeaderInset}>
+            <TabColumnWidthProvider value={columnFrame && columnFrame.end - columnFrame.start}>
+              {tabComponent}
+            </TabColumnWidthProvider>
+          </WorkspaceHeaderInsetProvider>
+        </TabCommandContext.Provider>
       </TabScreenWrapper>
     )
   }

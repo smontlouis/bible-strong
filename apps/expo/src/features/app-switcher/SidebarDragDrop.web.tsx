@@ -27,6 +27,7 @@ import Color from 'color'
 import { webFontFamily } from '~helpers/webFontFamily'
 import { floatingShadow, radii } from '~common/ui/surfaces'
 import TabIcon, { tabIconColorConfig } from './utils/getIconByTabType'
+import ReaderDropZones, { dropTabOnReader, getReaderZoneSide } from './ReaderDropZones.web'
 import type {
   SidebarDragGroupProps,
   SidebarDragProviderProps,
@@ -49,6 +50,9 @@ const sensors = [
   }),
   KeyboardSensor,
 ]
+
+const tabIdsByGroup = (groups: TabGroup[]) =>
+  Object.fromEntries(groups.map(group => [group.id, group.tabs.map(tab => tab.id)]))
 
 function PreviewTab({ tab }: { tab: TabItem }) {
   const theme = useTheme()
@@ -134,6 +138,7 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
   const reducedMotion = useReducedMotion()
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [foldGroups, setFoldGroups] = useState(false)
+  const [draggedTabId, setDraggedTabId] = useState<string | null>(null)
   const [draft, setDraft] = useState<Record<string, string[]> | null>(null)
   const [groupOrder, setGroupOrder] = useState<string[] | null>(null)
   const groupOrderRef = useRef<string[] | null>(null)
@@ -160,6 +165,7 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
     : orderedGroups
   const finish = () => {
     setFoldGroups(false)
+    setDraggedTabId(null)
     setGroupOrder(null)
     groupOrderRef.current = null
     setDraft(null)
@@ -179,15 +185,14 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
         sourceRef.current = drag
         // Moving a group folds them all, so the groups trade places as short headers.
         setFoldGroups(drag.kind === 'group')
+        setDraggedTabId(drag.kind === 'tab' ? drag.tabId : null)
         expandedDuringDrag.current.clear()
         groupOrderRef.current = store
           .get(tabGroupsAtom)
           .filter(group => !group.isDefault)
           .map(group => `sort-group:${group.id}`)
         setGroupOrder(groupOrderRef.current)
-        const next = Object.fromEntries(
-          store.get(tabGroupsAtom).map(group => [group.id, group.tabs.map(tab => tab.id)])
-        )
+        const next = tabIdsByGroup(store.get(tabGroupsAtom))
         draftRef.current = next
         setDraft(next)
         setSnapshot({
@@ -205,6 +210,12 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
         }
         if (sourceRef.current?.kind !== 'tab' || !draftRef.current) return
         const target = event.operation.target
+        // Over the reader, the tab goes beside the one on screen: the list takes its order back.
+        if (getReaderZoneSide(target?.id)) {
+          draftRef.current = tabIdsByGroup(store.get(tabGroupsAtom))
+          setDraft(draftRef.current)
+          return
+        }
         if (target?.type === 'container' && !expandedDuringDrag.current.has(String(target.id))) {
           expandedDuringDrag.current.add(String(target.id))
           onExpandGroup(String(target.id))
@@ -216,7 +227,9 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
       onDragEnd={event => {
         const drag = sourceRef.current
         const { source, target } = event.operation
-        if (!event.canceled && drag && source && target) {
+        const readerSide = event.canceled ? undefined : getReaderZoneSide(target?.id)
+        if (readerSide && drag?.kind === 'tab') dropTabOnReader(store, drag.tabId, readerSide)
+        else if (!event.canceled && drag && source && target) {
           const currentGroups = store.get(tabGroupsAtom)
           let destination: SidebarDrop | undefined
           if (drag.kind === 'tab' && draftRef.current) {
@@ -275,6 +288,7 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
         >
           {children(projectedGroups, foldGroups)}
         </div>
+        {draggedTabId && <ReaderDropZones tabId={draggedTabId} />}
         <DragOverlay
           dropAnimation={{ duration: reducedMotion ? 0 : 200, easing: 'ease-out' }}
           style={{ zIndex: 3000 }}

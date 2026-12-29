@@ -2,7 +2,7 @@ import type { SearchFilters } from './searchFilters'
 import { produce } from 'immer'
 import { useAtomValue, useSetAtom } from 'jotai/react'
 import { atom, getDefaultStore, PrimitiveAtom } from 'jotai/vanilla'
-import { splitAtom } from 'jotai/vanilla/utils'
+import { selectAtom, splitAtom } from 'jotai/vanilla/utils'
 import { shallowEqual } from 'react-redux'
 
 import books, { Book } from '~assets/bible_versions/books-desc'
@@ -20,6 +20,18 @@ import {
   updateTabGroupActiveIndex,
   updateTabGroupTabs,
 } from './tabWorkspace'
+import {
+  findTabTable,
+  getTabColumns,
+  isSameTabColumns,
+  placeTabBeside,
+  resizeTabTable,
+  separateTab,
+  type TabColumn,
+  type TabSide,
+  type TabTable,
+} from './tabTables'
+import { readingScreenOpenAtom } from './readingMode'
 import type { BibleVersionCoverage } from '~helpers/biblesDb'
 import { selectBibleTabVersion } from '~helpers/bibleTabVersionSelection'
 import { type StrongBibleVersionId, type StrongMode } from '~helpers/strongBiblePublications'
@@ -322,6 +334,8 @@ export interface TabGroup {
   isCollapsed?: boolean
   tabs: TabItem[]
   activeTabIndex: number
+  /** Tabs of this group laid side by side (ADR-0137). */
+  tables?: TabTable[]
   createdAt: number
   updatedAt: number
 }
@@ -804,6 +818,73 @@ export const activeTabIdAtom = atom(get => {
 // @deprecated Use activeTabIdAtom instead
 export const activeAtomIdAtom = activeTabIdAtom
 
+// ============================================================================
+// TABS SIDE BY SIDE (ADR-0137)
+// ============================================================================
+
+/** Hidden setting: laying Tabs side by side on the web, tried before everyone gets it. */
+export const sideBySideTabsAtom = atomWithAsyncStorage<boolean>('sideBySideTabs', false)
+
+/** Width of the web workspace's reader (ReaderColumns); always 0 elsewhere: no columns there. */
+export const readerWidthAtom = atom(0)
+
+/** Widths of the columns while their edge is being dragged: written to the table once let go of. */
+export const tabColumnWidthsAtom = atom<{ tableId: string; widths: number[] } | null>(null)
+
+/** The table of the active Tab, if it is laid beside others. */
+export const activeTabTableAtom = atom(get =>
+  findTabTable(get(activeGroupAtom), get(activeTabIdAtom))
+)
+
+/**
+ * The Tabs on screen side by side, the active one among them, or null when it stands alone. One Tab
+ * is active, the one the reader works in: shortcuts, Strobi and the reading journal follow it.
+ */
+export const tabColumnsAtom = selectAtom(
+  atom<TabColumn[] | null>(get => {
+    if (!get(sideBySideTabsAtom) || get(readingScreenOpenAtom)) return null
+    const table = get(activeTabTableAtom)
+    if (!table) return null
+    const dragged = get(tabColumnWidthsAtom)
+    return getTabColumns(
+      get(activeGroupAtom),
+      get(activeTabIdAtom),
+      get(readerWidthAtom),
+      dragged?.tableId === table.id ? dragged.widths : undefined
+    )
+  }),
+  columns => columns,
+  isSameTabColumns
+)
+
+/** Every Tab on screen: the active one, and those laid beside it. */
+export const visibleTabIdsAtom = selectAtom(
+  atom(get => get(tabColumnsAtom)?.map(column => column.tabId) ?? [get(activeTabIdAtom)]),
+  tabIds => tabIds,
+  shallowEqual
+)
+
+/** Lays a Tab beside one on screen, and selects it. */
+export const placeTabBesideAtom = atom(
+  null,
+  (get, set, placement: { tabId: string; besideTabId: string; side: TabSide }) => {
+    const groups = placeTabBeside(get(tabGroupsAtom), placement)
+    if (!groups) return false
+    set(tabGroupsAtom, groups)
+    return true
+  }
+)
+
+export const separateTabAtom = atom(null, (get, set, tabId: string) =>
+  set(tabGroupsAtom, separateTab(get(tabGroupsAtom), tabId))
+)
+
+export const resizeTabTableAtom = atom(
+  null,
+  (get, set, { tableId, widths }: { tableId: string; widths: number[] }) =>
+    set(tabGroupsAtom, resizeTabTable(get(tabGroupsAtom), tableId, widths))
+)
+
 /** The version of the active Bible tab, if a Bible tab is active: the version being read. */
 export const activeBibleTabVersionAtom = atom<VersionCode | undefined>(get => {
   const tabsAtoms = get(tabsAtomsAtom)
@@ -835,13 +916,20 @@ export const cachedTabIdsAtom = atom(
     const activeTab = get(tabsAtoms[safeIndex])
     const activeTabId = activeTab.id
 
-    // If active tab is already in cache, return as-is
-    if (storedCache.includes(activeTabId)) {
+    // The active tab and those beside it: already in cache, return as-is
+    const visibleTabIds = [
+      activeTabId,
+      ...get(visibleTabIdsAtom).filter(tabId => tabId !== activeTabId),
+    ]
+    if (visibleTabIds.every(tabId => storedCache.includes(tabId))) {
       return storedCache
     }
 
-    // Add active tab to front of cache (limit to maxCachedTabs)
-    return [activeTabId, ...storedCache].slice(0, maxCachedTabs)
+    // Add them to the front of the cache (limit to maxCachedTabs)
+    return [...visibleTabIds, ...storedCache.filter(tabId => !visibleTabIds.includes(tabId))].slice(
+      0,
+      maxCachedTabs
+    )
   },
   (get, set, value: string[]) => {
     set(cachedTabIdsStorageAtom, value)
@@ -1363,7 +1451,15 @@ export const closeAllTabsAtom = atom(null, (get, set, groupId?: string) => {
   set(
     tabGroupsAtom,
     groups.map(g =>
-      g.id === targetId ? { ...g, tabs: [], activeTabIndex: 0, updatedAt: Date.now() } : g
+      g.id === targetId
+        ? {
+            ...g,
+            tabs: [],
+            activeTabIndex: 0,
+            ...(g.tables && { tables: [] }),
+            updatedAt: Date.now(),
+          }
+        : g
     )
   )
   if (targetId === activeId) set(cachedTabIdsAtom, [])

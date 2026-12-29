@@ -197,6 +197,8 @@ export default function NewTabContent({
           newAtom={tabAtom}
           hero
           compact={compact}
+          // In a narrow column of the web, the large card leaves its text no room
+          variant={width > 0 && width < 420 ? 'tile' : undefined}
         />
         <Box
           className={compact ? undefined : 'flex-row'}

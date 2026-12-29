@@ -27,7 +27,7 @@ import { recentCommandTabIdsAtom, TAB_ACTIONS_SCOPE } from './state'
 import './command-palette.css'
 import { Command } from 'cmdk'
 import { useRouter } from 'expo-router'
-import { useAtomValue, useStore } from 'jotai/react'
+import { useAtom, useAtomValue, useStore } from 'jotai/react'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { createLandingTab, getToolLanding, type ToolLanding } from './landings'
 import type { PrimitiveAtom } from 'jotai/vanilla'
@@ -35,7 +35,7 @@ import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from '
 import { useTranslation } from 'react-i18next'
 import generateUUID from '~helpers/generateUUID'
 import { useSwitchGroup } from '~state/tabGroups'
-import { tabGroupsAtom, type TabItem } from '~state/tabs'
+import { sideBySideTabsAtom, tabGroupsAtom, type TabItem } from '~state/tabs'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import { useTheme } from '~themes/ThemeProvider'
 import { resolveFontFamily } from '~themes/styleValues'
@@ -171,6 +171,11 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
     onDone?.()
     pushRouteOnce(route)
   }
+  // A hidden setting (ADR-0137): it only answers to its whole name.
+  const [sideBySideTabs, setSideBySideTabs] = useAtom(sideBySideTabsAtom)
+  const sideBySideLabel = t('tabs.sideBySide')
+  const asksForSideBySide =
+    !tabAtom && query.trim().toLocaleLowerCase() === sideBySideLabel.toLocaleLowerCase()
   const scopeLanding = getToolLanding(scope?.type)
   const openSearch = (source?: SearchItemType) =>
     openTab({
@@ -347,6 +352,18 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
                   )
                 })}
               </Command.Group>
+            )}
+            {asksForSideBySide && (
+              <Command.Item
+                value="setting:side-by-side"
+                onSelect={() => {
+                  setSideBySideTabs(!sideBySideTabs)
+                  onDone?.()
+                }}
+              >
+                <span>{sideBySideLabel}</span>
+                <small>{t(sideBySideTabs ? 'tabs.turnOff' : 'tabs.turnOn')}</small>
+              </Command.Item>
             )}
             {(!scope || isPassageScope(scope)) &&
               (scopedPassages.length > 0 || introductions.length > 0) && (

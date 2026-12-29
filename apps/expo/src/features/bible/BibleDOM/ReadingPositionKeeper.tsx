@@ -1,6 +1,7 @@
 import { Component, type RefObject } from 'react'
 import type { Verse } from '~common/types'
 import { getDOMScrollTarget, getDOMScrollTop, scrollDOMTo } from './domScroll'
+import { findPageVerses } from './biblePage'
 import { findReadingAnchor, getReadingAnchorOffset, type ReadingAnchor } from './readingAnchor'
 
 type ReadingPositionKeeperProps = {
@@ -12,8 +13,6 @@ type ReadingPositionKeeperProps = {
   readingLine: number
   containerRef: RefObject<HTMLElement | null>
 }
-
-const getRenderedVerses = () => [...document.querySelectorAll('[id^="verset-"]')]
 
 const getFirstVerseText = (verses: Verse[]) => verses[0]?.Texte
 
@@ -29,7 +28,9 @@ export default class ReadingPositionKeeper extends Component<ReadingPositionKeep
     const { version, isDisabled, readingLine, containerRef } = this.props
     if (previous.version !== version && !isDisabled) {
       const isAtTop = getDOMScrollTop(getDOMScrollTarget(containerRef.current)) <= 0
-      const anchor = isAtTop ? null : findReadingAnchor(getRenderedVerses(), readingLine)
+      const anchor = isAtTop
+        ? null
+        : findReadingAnchor(findPageVerses(containerRef.current), readingLine)
       this.kept = anchor && { anchor, previousText: getFirstVerseText(previous.verses) }
     }
     return null
@@ -44,7 +45,11 @@ export default class ReadingPositionKeeper extends Component<ReadingPositionKeep
     }
     if (!verses.length || getFirstVerseText(verses) === this.kept.previousText) return
 
-    const offset = getReadingAnchorOffset(getRenderedVerses(), this.kept.anchor, readingLine)
+    const offset = getReadingAnchorOffset(
+      findPageVerses(containerRef.current),
+      this.kept.anchor,
+      readingLine
+    )
     this.kept = null
     if (offset === null) return
     const target = getDOMScrollTarget(containerRef.current)

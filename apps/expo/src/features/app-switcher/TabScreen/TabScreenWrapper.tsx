@@ -9,6 +9,7 @@ interface TabScreenWrapperProps {
   ref?: Ref<View>
   accessibilityElementsHidden?: boolean
   importantForAccessibility?: 'auto' | 'yes' | 'no' | 'no-hide-descendants'
+  dataSet?: Record<string, string>
 }
 
 const RefableAnimatedBox = AnimatedBox as ComponentType<
@@ -21,6 +22,7 @@ const TabScreenWrapper = ({
   ref,
   accessibilityElementsHidden,
   importantForAccessibility,
+  dataSet,
 }: TabScreenWrapperProps) => {
   return (
     <RefableAnimatedBox
@@ -29,6 +31,7 @@ const TabScreenWrapper = ({
       ref={ref}
       accessibilityElementsHidden={accessibilityElementsHidden}
       importantForAccessibility={importantForAccessibility}
+      dataSet={dataSet}
     >
       {children}
     </RefableAnimatedBox>

@@ -1,4 +1,5 @@
 import { Component, type RefObject } from 'react'
+import { findPageVerse, findPageVerses } from './biblePage'
 import type { BookGeometry } from './bookPages'
 import { getDOMScrollTarget, getDOMScrollTop, scrollDOMTo } from './domScroll'
 import { findReadingAnchor } from './readingAnchor'
@@ -17,11 +18,12 @@ type BookPositionKeeperProps = {
   onOpenAt: (verseId: string) => void
 }
 
-const getRenderedVerses = () => [...document.querySelectorAll<HTMLElement>('[id^="verset-"]')]
-
 /** The first verse of the spread on screen: the first one whose column is in the window. */
-const findSpreadVerse = ({ paddingLeft, columnWidth, gap, pages }: BookGeometry) =>
-  getRenderedVerses().find(element => {
+const findSpreadVerse = (
+  container: HTMLElement | null,
+  { paddingLeft, columnWidth, gap, pages }: BookGeometry
+) =>
+  findPageVerses(container).find(element => {
     const { left } = element.getBoundingClientRect()
     return left >= paddingLeft - 1 && left < paddingLeft + pages * columnWidth + (pages - 1) * gap
   })
@@ -37,16 +39,16 @@ export default class BookPositionKeeper extends Component<BookPositionKeeperProp
   private kept: string | null = null
 
   getSnapshotBeforeUpdate(previous: BookPositionKeeperProps) {
-    const { bookMode, readingLine } = this.props
+    const { bookMode, readingLine, containerRef } = this.props
     if (this.relaidOut(previous)) {
-      this.kept = findSpreadVerse(previous.geometry)?.id ?? null
+      this.kept = findSpreadVerse(containerRef.current, previous.geometry)?.id ?? null
       return null
     }
     if (previous.bookMode === bookMode) return null
     if (bookMode) {
-      const anchor = findReadingAnchor(getRenderedVerses(), readingLine)
+      const anchor = findReadingAnchor(findPageVerses(containerRef.current), readingLine)
       this.kept = anchor ? `verset-${anchor.verse}` : null
-    } else this.kept = findSpreadVerse(previous.geometry)?.id ?? null
+    } else this.kept = findSpreadVerse(containerRef.current, previous.geometry)?.id ?? null
     return null
   }
 
@@ -74,7 +76,7 @@ export default class BookPositionKeeper extends Component<BookPositionKeeperProp
     // The pages stand at the top of the page: nothing scrolls in reading mode.
     if (bookMode && container) scrollDOMTo(getDOMScrollTarget(container), { top: 0 })
     if (!this.kept) return
-    const element = document.getElementById(this.kept)
+    const element = findPageVerse(container, this.kept)
     this.kept = null
     if (!element || !container) return
     if (bookMode) {

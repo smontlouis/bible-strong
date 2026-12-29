@@ -42,10 +42,12 @@ import {
 import { useAudioVerse } from '~features/bible-audio/useAudioVerse'
 import { BOOK_BOTTOM_GAP, BOOK_HEADER_ROOM } from './bookPages'
 import {
+  activeTabIdAtom,
   appSwitcherModeAtom,
   BibleContextDisplayMode,
   ParallelColumnWidth,
   ParallelDisplayMode,
+  sideBySideTabsAtom,
   VersionCode,
 } from 'src/state/tabs'
 import BibleDOMComponent from './BibleDOMComponent'
@@ -731,7 +733,10 @@ export const BibleDOMWrapper = ({
   const TOP_INSET = isFormSheet ? 0 : topBar.top
   // Held like a book, the page reads two pages at a time, one on each side of the fold, which runs
   // down the window's middle.
-  const bookMode = useReaderBookPose() && !isFormSheet
+  // The Tab beside the one being read as a book stays as it was, and keeps its place (ADR-0137).
+  const activeTabId = useAtomValue(activeTabIdAtom)
+  const isBesideActive = useAtomValue(sideBySideTabsAtom) && !!tabId && tabId !== activeTabId
+  const bookMode = useReaderBookPose() && !isFormSheet && !isBesideActive
   const bookPageCurl = useBookPageCurl()
   const bookPageTurn = useAtomValue(bookPageTurnAtom)
   // The audio player floats over the fold, 12 pt above the home bar (WorkspaceLayout).

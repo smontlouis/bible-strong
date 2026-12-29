@@ -1,4 +1,7 @@
-import { useImperativeHandle, useState } from 'react'
+import { useContext, useImperativeHandle, useState } from 'react'
+import { useAtomValue } from 'jotai/react'
+import { TabCommandContext } from '~common/useTabCommands'
+import { activeTabIdAtom } from '~state/tabs'
 import type { SheetRef } from '~common/sheet'
 import type { SelectedVersesModalProps } from './SelectedVersesModal'
 import useVerseSelectionMenu from './SelectedVersesModal/useVerseSelectionMenu'
@@ -25,9 +28,14 @@ function SelectionMenu({
   annotation,
 }: BibleSelectionMenuProps & { verses: SelectedVersesModalProps }) {
   // A selection made before the window grew to the desktop width opens the menu at once
-  const [isRequested, setRequested] = useState(
+  const [isWanted, setRequested] = useState(
     () => isAnnotating || Object.keys(verses.selectedVerses).length > 0
   )
+
+  // Of two readers side by side, only the active one shows its menu and answers its keys.
+  const tabId = useContext(TabCommandContext)
+  const activeTabId = useAtomValue(activeTabIdAtom)
+  const isRequested = isWanted && (!tabId || tabId === activeTabId)
 
   // The reader presents the menu at each change of the selection and dismisses it once empty.
   useImperativeHandle(ref, (): SheetRef => {

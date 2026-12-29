@@ -4,7 +4,8 @@ import { SheetHeader, SheetScrollView, type SheetRef } from '~common/sheet'
 import Sheet from '~common/ContextualPanel/ContextualSheet'
 import { useAtom } from 'jotai/react'
 import React from 'react'
-import { Platform, ScrollView, useWindowDimensions } from 'react-native'
+import { Platform, ScrollView } from 'react-native'
+import { useTabColumnWidth } from '../../tabColumnWidth'
 import { useTranslation } from 'react-i18next'
 import Empty from '~common/Empty'
 import Box, { useLeftInsetToClear, useRightInsetToClear } from '~common/ui/Box'
@@ -27,7 +28,7 @@ const NewTabScreen = ({ newAtom }: NewTabScreenProps) => {
   const leftInset = useLeftInsetToClear()
   const rightInset = useRightInsetToClear()
   const topBar = useTopBarArea()
-  const { width } = useWindowDimensions()
+  const width = useTabColumnWidth()
   // Matches the phone layout of NewTabContent (available width under 660px, native only).
   const dense = Platform.OS !== 'web' && width < 660
   const { bottomBarHeight } = useBottomBarHeightInTab()

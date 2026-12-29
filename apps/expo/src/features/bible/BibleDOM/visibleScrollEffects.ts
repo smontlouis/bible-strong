@@ -17,14 +17,13 @@ let observer: IntersectionObserver | null = null
 let animationFrame: number | null = null
 let isListeningToScroll = false
 
-const readHeaderHeight = () =>
-  Number.parseFloat(document.documentElement.style.getPropertyValue('--header-height')) || 0
+const readHeaderHeight = (element: HTMLElement) =>
+  Number.parseFloat(getComputedStyle(element).getPropertyValue('--header-height')) || 0
 
 const updateVisibleEffects = () => {
   animationFrame = null
   const scrollY = window.scrollY
   const viewportHeight = window.innerHeight
-  const headerHeight = readHeaderHeight()
 
   visibleElements.forEach(element => {
     const effect = effects.get(element)
@@ -36,7 +35,7 @@ const updateVisibleEffects = () => {
       elementTop: rect.top,
       elementBottom: rect.bottom,
       viewportHeight,
-      headerHeight,
+      headerHeight: readHeaderHeight(element),
     })
   })
 }

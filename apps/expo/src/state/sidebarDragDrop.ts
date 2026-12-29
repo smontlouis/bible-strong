@@ -1,5 +1,6 @@
 import type { TabGroup } from './tabs'
 import { assignTabGroupOrder } from './tabWorkspace'
+import { followSidebarMove } from './tabTables'
 
 export type SidebarDrag =
   | { kind: 'tab'; groupId: string; tabId: string }
@@ -44,7 +45,7 @@ export function applySidebarDrop(
         ? moved.id
         : group.tabs[group.activeTabIndex]?.id
     const selectedIndex = tabs.findIndex(tab => tab.id === selectedId)
-    return {
+    const movedGroup = {
       ...group,
       tabs,
       activeTabIndex:
@@ -53,6 +54,7 @@ export function applySidebarDrop(
           : Math.max(0, Math.min(group.activeTabIndex, tabs.length - 1)),
       updatedAt: now,
     }
+    return group.tables ? followSidebarMove(movedGroup, moved.id) : movedGroup
   })
   return { groups: next, activeGroupId: movingActiveTab ? destination.id : activeGroupId }
 }

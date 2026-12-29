@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
+import { findPageVerse } from './biblePage'
 
 /**
  * Book reading: a foldable half open and held like a book shows the chapter two pages at a time,
@@ -388,7 +389,7 @@ export const useBookPages = ({
     setPageCount(placeNextChapterCard(element, geometry, rightToLeft))
     const count = spreadsOf(element)
     setSpreadCount(count)
-    const verse = openAt.current ? document.getElementById(openAt.current) : null
+    const verse = openAt.current ? findPageVerse(element, openAt.current) : null
     if (verse) {
       const column = columnOf(verse, element, geometry, rightToLeft)
       setSpread(Math.min(count - 1, Math.max(0, Math.floor(column / geometry.pages))))
@@ -516,7 +517,7 @@ export const useBookPages = ({
   /** The spread a verse starts on, or undefined when it is not on the page. */
   const spreadOfVerse = (verse: number) => {
     const element = containerRef.current
-    const target = document.getElementById(`verset-${verse}`)
+    const target = findPageVerse(element, `verset-${verse}`)
     if (!element || !target) return undefined
     const column = columnOf(target, element, geometry, rightToLeft)
     return Math.min(spreadCount - 1, Math.max(0, Math.floor(column / geometry.pages)))

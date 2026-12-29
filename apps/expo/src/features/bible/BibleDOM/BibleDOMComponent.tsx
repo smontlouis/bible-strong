@@ -70,6 +70,7 @@ import ChapterEntities from './ChapterEntities'
 import JourneyCelebration from './JourneyCelebration'
 import FocusVerseStudy from './FocusVerseStudy'
 import ReadingPositionKeeper from './ReadingPositionKeeper'
+import { findPageVerse, setPageHeaderHeight } from './biblePage'
 import ChapterReadingTracker from './ChapterReadingTracker'
 import type { ReadingDebugFeed } from './readingDebug'
 import ChapterOpening from './ChapterOpening'
@@ -1474,7 +1475,7 @@ const LoadedBibleContent = ({
   useEffect(() => {
     if (isFormSheet) return
     if (keepControlsVisible) {
-      document.documentElement.style.setProperty('--header-height', `${expandedHeaderHeight}px`)
+      setPageHeaderHeight(containerRef.current, expandedHeaderHeight)
       setReaderFooterHeight(true)
       return
     }
@@ -1512,7 +1513,7 @@ const LoadedBibleContent = ({
       if (currentScrollTop < 0 || currentScrollTop > totalHeight) {
         if (!reachedBoundaries) {
           sendControlsIntent('show-controls')
-          document.documentElement.style.setProperty('--header-height', `${expandedHeaderHeight}px`)
+          setPageHeaderHeight(containerRef.current, expandedHeaderHeight)
           setReaderFooterHeight(true)
         }
         reachedBoundaries = true
@@ -1528,13 +1529,13 @@ const LoadedBibleContent = ({
         if (scrollDiff > 0 && canSwipeDown && currentScrollTop > HIDE_CONTROLS_MIN_SCROLL_TOP) {
           if (window.disableSwipeDownEvent) return
           sendControlsIntent('hide-controls')
-          document.documentElement.style.setProperty('--header-height', `${HEADER_HEIGHT_MIN}px`)
+          setPageHeaderHeight(containerRef.current, HEADER_HEIGHT_MIN)
           setReaderFooterHeight(false)
           canSwipeDown = false
           canSwipeUp = true
         } else if (scrollDiff < 0 && canSwipeUp) {
           sendControlsIntent('show-controls')
-          document.documentElement.style.setProperty('--header-height', `${expandedHeaderHeight}px`)
+          setPageHeaderHeight(containerRef.current, expandedHeaderHeight)
           setReaderFooterHeight(true)
           canSwipeUp = false
           canSwipeDown = true
@@ -1580,7 +1581,7 @@ const LoadedBibleContent = ({
       : undefined
 
   const getSelectedVerseElement = () =>
-    selectedVerseElementId ? document.getElementById(selectedVerseElementId) : null
+    selectedVerseElementId ? findPageVerse(containerRef.current, selectedVerseElementId) : null
 
   const getReturnToSelectedVersePosition = (): 'top' | 'bottom' | null => {
     const element = getSelectedVerseElement()
@@ -1643,7 +1644,7 @@ const LoadedBibleContent = ({
     if (scrollTargetVerse === 1) return
 
     requestAnimationFrame(() => {
-      const element = document.querySelector(`#verset-${scrollTargetVerse}`)
+      const element = findPageVerse(containerRef.current, `verset-${scrollTargetVerse}`)
       if (element) {
         const scrollTarget = getDOMScrollTarget(containerRef.current)
         window.disableSwipeDownEvent = true
@@ -1972,6 +1973,7 @@ const LoadedBibleContent = ({
                 readingLine={headerHeight}
                 isActive={trackReading}
                 isDisabled={isContextFocused || Boolean(focusVerses?.length) || !!isSelectionMode}
+                containerRef={containerRef}
                 debug={readingDebug}
               />
               <BookChapterFinish
@@ -2063,6 +2065,7 @@ const LoadedBibleContent = ({
                   settings={columnSettings}
                   annotationMode={annotationMode}
                   contentKey={annotationInlineContentKey}
+                  containerRef={containerRef}
                 />
               </m.div>
             </ColumnsBlock>
@@ -2332,7 +2335,13 @@ const BibleDOMErrorContent = ({
   )
 }
 
-const VersesRendererContent = ({ settings, translations, verses, ...rest }: Props) => {
+const VersesRendererContent = ({
+  settings,
+  translations,
+  verses,
+  pageRef,
+  ...rest
+}: Props & { pageRef: React.RefObject<HTMLDivElement | null> }) => {
   const sendPageSignal = useReaderPageSignal()
   useFonts({
     'Literata Book': require('~assets/fonts/LiterataBook-Regular.otf'),
@@ -2371,12 +2380,12 @@ const VersesRendererContent = ({ settings, translations, verses, ...rest }: Prop
 
   useEffect(() => {
     const reverseColor = settings.colors[settings.theme].reverse
-    document.documentElement.style.setProperty('--header-height', `${headerHeight}px`)
+    setPageHeaderHeight(pageRef.current, headerHeight)
     setReaderFooterHeight(true)
     document.documentElement.style.setProperty('--safe-area-top', `${rest.safeAreaTop ?? 0}px`)
     document.documentElement.style.backgroundColor = reverseColor
     document.body.style.backgroundColor = reverseColor
-  }, [headerHeight, rest.safeAreaTop, settings.colors, settings.theme])
+  }, [headerHeight, pageRef, rest.safeAreaTop, settings.colors, settings.theme])
 
   // Folding or unfolding an iPhone Duo changes the page's content inset, which moves it at once.
   const contentInsetTop = rest.contentInsetTop ?? 0
@@ -2430,18 +2439,24 @@ const VersesRendererContent = ({ settings, translations, verses, ...rest }: Prop
   )
 }
 
-const VersesRenderer = (props: Props) => (
-  <ReaderIntentProvider
-    tabId={props.tabId}
-    onReaderIntent={props.onReaderIntent}
-    onPageSignal={props.onPageSignal}
-  >
-    <OverlayCloseRequestProvider value={props.closeOverlayTrigger ?? 0}>
-      <LazyMotion features={domMax} strict>
-        <VersesRendererContent {...props} />
-      </LazyMotion>
-    </OverlayCloseRequestProvider>
-  </ReaderIntentProvider>
-)
+const VersesRenderer = (props: Props) => {
+  const pageRef = useRef<HTMLDivElement>(null)
+  return (
+    <ReaderIntentProvider
+      tabId={props.tabId}
+      onReaderIntent={props.onReaderIntent}
+      onPageSignal={props.onPageSignal}
+    >
+      <OverlayCloseRequestProvider value={props.closeOverlayTrigger ?? 0}>
+        <LazyMotion features={domMax} strict>
+          {/* Marks this reader's page out: the web can show two of them (biblePage.ts) */}
+          <div ref={pageRef} data-bible-page style={{ display: 'contents' }}>
+            <VersesRendererContent {...props} pageRef={pageRef} />
+          </div>
+        </LazyMotion>
+      </OverlayCloseRequestProvider>
+    </ReaderIntentProvider>
+  )
+}
 
 export default VersesRenderer

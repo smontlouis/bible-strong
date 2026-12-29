@@ -1,10 +1,11 @@
 'use dom'
 
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { getWordAnnotationAnchorRange } from '~redux/modules/user/wordAnnotationRanges'
 import type { RootStyles, VerseRelationItem, WebViewProps } from './BibleDOMWrapper'
 import { getAnnotationInsertionPoint } from './AnnotationMode/annotationDomText'
+import { getBiblePage } from './biblePage'
 import { findVerseTextElement } from './AnnotationMode/verseTargets'
 import { useReaderIntent } from './useReaderIntent'
 import RelationsText from './RelationsText'
@@ -25,6 +26,8 @@ type Props = {
   settings: RootStyles['settings']
   annotationMode?: boolean
   contentKey: string
+  /** The page the verses are on: the web can show two readers at once. */
+  containerRef: RefObject<HTMLElement | null>
 }
 
 const AnnotationInlineItems = ({
@@ -34,6 +37,7 @@ const AnnotationInlineItems = ({
   settings,
   annotationMode,
   contentKey,
+  containerRef,
 }: Props) => {
   const sendReaderIntent = useReaderIntent()
   const [portalTargets, setPortalTargets] = useState<PortalTarget[]>([])
@@ -52,6 +56,7 @@ const AnnotationInlineItems = ({
   // laid in it must be back in the same frame, or the lines close up for a moment without them
   useLayoutEffect(() => {
     const targets: PortalTarget[] = []
+    const page = getBiblePage(containerRef.current)
 
     Object.entries(wordAnnotations).forEach(([annotationId, annotation]) => {
       if (!versions.includes(annotation.version)) return
@@ -62,7 +67,7 @@ const AnnotationInlineItems = ({
 
       const anchorRange = getWordAnnotationAnchorRange(annotation, 'end')
       if (!anchorRange) return
-      const verseElement = findVerseTextElement(annotation.version, anchorRange.verseKey)
+      const verseElement = findVerseTextElement(page, annotation.version, anchorRange.verseKey)
       if (!verseElement) return
 
       const insertionPoint = getAnnotationInsertionPoint(verseElement, anchorRange.endWordIndex)

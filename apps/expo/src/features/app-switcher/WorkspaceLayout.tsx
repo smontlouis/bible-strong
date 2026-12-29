@@ -24,6 +24,7 @@ import { isKidsPath, KIDS_READER_PATH } from '~features/kids/kidsConfig'
 import { cardShadow, KIDS } from '~features/kids/kidsTheme'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
+import ReaderColumns from './ReaderColumns'
 import { ReaderRelayoutProvider, WorkspaceReader } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
@@ -460,6 +461,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                     <CachedTabScreens />
                     <SharedBibleDOM />
                   </TabContextProvider>
+                  <ReaderColumns />
                 </Box>
               )}
               {/* The web has no route for reading mode: its buttons float over the reader here. */}

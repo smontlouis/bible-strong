@@ -88,6 +88,8 @@ two versifications are converted through `org` (ADR-0120).
 
 **Tab group** — A persisted collection of Tabs with one active Tab.
 
+**Tab table** — Tabs of one group laid side by side in the wide web workspace, with the width of each column. The Tabs stay ordinary Tabs of the group: one is active, the others are only visible, and a phone shows them one at a time. The interface never says « table » (ADR-0137).
+
 **Incoming link** — The address a browser page of the workspace was opened on from elsewhere (another site, a message, the address bar), not by a reload. When it names a resource a Tab can show, it opens as a Tab, or selects the Tab already showing it, and leaves the address (ADR-0108).
 
 **Timeline stage** — The whole timeline drawn on one axis, as the public site draws it: the thirteen periods with their scenes, every dated event of the publication on a lane above the axis, and the strip of the periods to go anywhere. An event opens in its sheet, and the stage under the sheet follows the event it shows (ADR-0097).

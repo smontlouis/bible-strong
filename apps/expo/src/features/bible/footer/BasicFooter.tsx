@@ -17,12 +17,15 @@ import { useFooterFullScreen } from './footerFullScreen'
 import {
   CHAPTER_NAV_ICON_SIZE,
   chapterNavButtonStyle,
+  chapterNavBesidePlayOffset,
   chapterNavSideOffset,
+  isTooNarrowForSideButtons,
 } from './chapterNavButton'
 import Box, { AnimatedBox, AnimatedHStack, AnimatedTouchableBox } from '~common/ui/Box'
 import { colorTransition, popIn } from '~common/ui/motion'
 import { FeatherIcon } from '~common/ui/Icon'
 import { useBottomBarHeightInTab } from '~features/app-switcher/context/TabContext'
+import { useSharedColumnWidth } from '~features/app-switcher/tabColumnWidth'
 import AudioButton from './AudioButton'
 import MusicButton, { MUSIC_BUTTON_SIZE } from '~features/bible-audio/ui/MusicButton'
 /** Past the chapter buttons' height, so that they leave nothing on screen when hidden. */
@@ -58,6 +61,12 @@ const BasicFooter = ({
   const isWide = useResponsiveWorkspace()
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
+  const columnWidth = useSharedColumnWidth()
+  // Native keeps the arrows down by the play button, wide or narrow; so does a narrow column of the
+  // web, where they would cover the text.
+  const isNarrowColumn = columnWidth !== undefined && isTooNarrowForSideButtons(columnWidth)
+  const arrowsDown = Platform.OS !== 'web' || isNarrowColumn
+  const sideOffset = isNarrowColumn ? chapterNavBesidePlayOffset : chapterNavSideOffset(isParallel)
   const isFullScreenBible = useFooterFullScreen()
   const isBibleOverlayOpen = useAtomValue(isBibleOverlayOpenAtom)
   // The reader can hide the play and music block in the Bible settings; the chapter arrows stay.
@@ -96,13 +105,12 @@ const BasicFooter = ({
         style={[
           chapterNavButtonStyle,
           {
-            left: chapterNavSideOffset(isParallel),
+            left: sideOffset,
             opacity: isDisabled || !onPrevChapter ? 0.6 : 1,
           },
           [
             {
-              // Native keeps the arrows down by the play button, wide or narrow.
-              bottom: Platform.OS === 'web' ? '50%' : bottomOffset,
+              bottom: arrowsDown ? bottomOffset : '50%',
               opacity: isDisabled || !onPrevChapter ? 0.6 : 1,
             },
             {
@@ -137,13 +145,12 @@ const BasicFooter = ({
         style={[
           chapterNavButtonStyle,
           {
-            right: chapterNavSideOffset(isParallel),
+            right: sideOffset,
             opacity: isDisabled || !onNextChapter ? 0.6 : 1,
           },
           [
             {
-              // Native keeps the arrows down by the play button, wide or narrow.
-              bottom: Platform.OS === 'web' ? '50%' : bottomOffset,
+              bottom: arrowsDown ? bottomOffset : '50%',
               opacity: isDisabled || !onNextChapter ? 0.6 : 1,
             },
             {

@@ -68,7 +68,7 @@ import { useBookIntroductionView } from '~features/bookIntroduction/useBookIntro
 import { useBookIntroductionsBetweenBooks } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { keepsBookOverviewsSmall } from '~features/bookIntroduction/bookIntroductionView'
 import { getAdjacentChapter, isBookIntroduction } from '~state/bibleTabRecipes'
-import { activeTabIdAtom } from '~state/tabs'
+import { activeTabIdAtom, visibleTabIdsAtom } from '~state/tabs'
 import {
   readingControlsShownAtom,
   readingSettingsRequestAtom,
@@ -1035,6 +1035,7 @@ const BibleViewer = ({
       : {}
 
   const activeBibleTabId = useAtomValue(activeBibleTabIdAtom)
+  const isTabShown = useAtomValue(visibleTabIdsAtom).includes(bible.id)
   // Under a verse in focus the reader gathers its study, one verse at a time (ADR-0088).
   const [studiedVerse, setStudiedVerse] = useState<number | null>(null)
   const studyVerses = [...new Set((focusVerses ?? []).map(Number))].sort(
@@ -1050,7 +1051,7 @@ const BibleViewer = ({
       isContextFocused &&
       currentStudyVerse !== undefined &&
       !planPassage &&
-      (isFormSheet || !isInTab || activeBibleTabId === bible.id),
+      (isFormSheet || !isInTab || isTabShown),
     verseKey: studyVerseKey,
     studyVerses,
     version,
@@ -1482,7 +1483,8 @@ const BibleViewer = ({
   const recordedHistoryKeyRef = useRef<string | undefined>(undefined)
   const isPassageLoaded =
     !mainReadingQuery.isPlaceholderData && Boolean(mainResult?.success && mainResult.data)
-  // Cached tabs stay mounted behind the active one: only the reader on screen is consulting.
+  // Cached tabs stay mounted behind the active one, and another can stand beside it: only the
+  // reader being worked in is consulting.
   const isViewerOnScreen = isFormSheet || !isInTab || isActiveBibleTab
   // A screen opened over the reader (a Strong page, an entity) is in front of it.
   const isScreenFocused = useIsFocused()

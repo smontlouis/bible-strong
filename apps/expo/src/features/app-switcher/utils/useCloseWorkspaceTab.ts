@@ -1,4 +1,5 @@
 import { useStore } from 'jotai/react'
+import { findTabTable, getTableTabIds } from '~state/tabTables'
 import { cachedTabIdsAtom, getGroupTabsAtomsAtom, tabGroupsAtom, type TabGroup } from '~state/tabs'
 
 export function useCloseWorkspaceTab() {
@@ -8,7 +9,11 @@ export function useCloseWorkspaceTab() {
     const tabAtom = store.get(groupAtoms).find(item => store.get(item).id === tabId)
     if (!tabAtom || !store.get(tabAtom).isRemovable) return
     // Closing an earlier row must not change the selected content.
-    const selectedId = group.tabs[group.activeTabIndex]?.id
+    const activeId = group.tabs[group.activeTabIndex]?.id
+    // Closing one of the tabs laid side by side leaves the other on screen.
+    const table = activeId === tabId ? findTabTable(group, tabId) : undefined
+    const besideId = table && getTableTabIds(table).find(id => id !== tabId)
+    const selectedId = besideId ?? activeId
     store.set(groupAtoms, { type: 'remove', atom: tabAtom })
     store.set(
       cachedTabIdsAtom,

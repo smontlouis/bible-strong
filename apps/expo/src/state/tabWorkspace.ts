@@ -1,4 +1,5 @@
 import type { TabGroup, TabItem } from './tabs'
+import { pruneTabTables } from './tabTables'
 
 export const compareTabGroupOrder = (a: TabGroup, b: TabGroup): number =>
   (a.sortOrder ?? a.createdAt) - (b.sortOrder ?? b.createdAt)
@@ -88,12 +89,12 @@ export const updateTabGroupTabs = (
 ): TabGroup[] =>
   groups.map(group =>
     group.id === groupId
-      ? {
+      ? pruneTabTables({
           ...group,
           tabs,
           activeTabIndex: clampTabIndex(group.activeTabIndex, tabs.length),
           updatedAt: Date.now(),
-        }
+        })
       : group
   )
 
@@ -243,12 +244,12 @@ export const moveTabToGroup = (
     groups: groups.map(group => {
       if (group.id === fromGroupId) {
         const tabs = group.tabs.filter(tab => tab.id !== tabId)
-        return {
+        return pruneTabTables({
           ...group,
           tabs,
           activeTabIndex: clampTabIndex(group.activeTabIndex, tabs.length),
           updatedAt,
-        }
+        })
       }
 
       if (group.id === toGroupId) {

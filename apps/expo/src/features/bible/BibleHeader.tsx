@@ -51,7 +51,6 @@ import generateUUID from '~helpers/generateUUID'
 import { getBookIntroductionShareUrl, getChapterShareUrl } from '~helpers/publicSiteLinks'
 import { SHARE_LINK_ACTION, shareResourceLink } from '~features/share/resourceShare'
 import truncate from '~helpers/truncate'
-import useDimensions from '~helpers/useDimensions'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import verseToReference from '~helpers/verseToReference'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
@@ -72,6 +71,7 @@ import InterlinearMark from './InterlinearMark'
 import type { BibleTextModeKind } from './BibleTextModeSheets'
 import type { BibleTextModeColumn } from '~helpers/bibleColumnTextModes'
 import type { BibleVersionCoverage } from '~helpers/biblesDb'
+import { useTabColumnWidth } from '~features/app-switcher/tabColumnWidth'
 import { useWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
 interface BibleHeaderProps {
@@ -108,8 +108,7 @@ const Header = ({
 }: BibleHeaderProps) => {
   const router = useRouter()
   const { t } = useTranslation()
-  const dimensions = useDimensions()
-  const isSmall = dimensions.window.width < 400
+  const isSmall = useTabColumnWidth() < 400
   const actions = useBibleTabActions(bibleAtom)
   const insets = useSafeAreaInsets()
   const workspaceHeaderInset = useWorkspaceHeaderInset()

@@ -1,10 +1,10 @@
-/** Typing in a field keeps its keys. */
+/** Typing in a field keeps its keys, and so does an edge moved with the arrows. */
 export function isEditingTarget(target: EventTarget | null) {
   return (
     target instanceof HTMLElement &&
     (target.isContentEditable ||
       !!target.closest(
-        'input, textarea, select, [role="textbox"], [contenteditable]:not([contenteditable="false"])'
+        'input, textarea, select, [role="textbox"], [role="separator"][tabindex], [contenteditable]:not([contenteditable="false"])'
       ))
   )
 }

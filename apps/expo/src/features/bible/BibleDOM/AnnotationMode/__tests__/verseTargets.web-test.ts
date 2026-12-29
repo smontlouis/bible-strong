@@ -45,8 +45,8 @@ describe('Bible DOM verse targets', () => {
   it('finds a version in every column, or in the one asked for', () => {
     const [firstColumn, , thirdColumn] = renderParallelVerse()
 
-    expect(findVerseTextElements('NKJV', '44-27-2')).toEqual([firstColumn, thirdColumn])
-    expect(findVerseTextElements('NKJV', '44-27-2', 2)).toEqual([thirdColumn])
+    expect(findVerseTextElements(document, 'NKJV', '44-27-2')).toEqual([firstColumn, thirdColumn])
+    expect(findVerseTextElements(document, 'NKJV', '44-27-2', 2)).toEqual([thirdColumn])
   })
 
   it('tells two columns of the same version apart', () => {

@@ -22,9 +22,13 @@ const getVerseTextSelector = (version: string, verseKey: string, column?: number
   `[data-verse-text][data-version="${version}"][data-verse-key="${verseKey}"]` +
   (column === undefined ? '' : `[data-column="${column}"]`)
 
-/** The text element of one verse in one version. */
-export function findVerseTextElement(version: string, verseKey: string): Element | null {
-  return document.querySelector(getVerseTextSelector(version, verseKey))
+/** The text element of one verse in one version, in the page given (`getBiblePage`). */
+export function findVerseTextElement(
+  page: ParentNode,
+  version: string,
+  verseKey: string
+): Element | null {
+  return page.querySelector(getVerseTextSelector(version, verseKey))
 }
 
 /**
@@ -32,11 +36,12 @@ export function findVerseTextElement(version: string, verseKey: string): Element
  * With a column, only the one shown in that column.
  */
 export function findVerseTextElements(
+  page: ParentNode,
   version: string,
   verseKey: string,
   column?: number
 ): Element[] {
-  return Array.from(document.querySelectorAll(getVerseTextSelector(version, verseKey, column)))
+  return Array.from(page.querySelectorAll(getVerseTextSelector(version, verseKey, column)))
 }
 
 /** The verse, version and parallel column a verse text element shows. */

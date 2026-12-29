@@ -11,7 +11,7 @@ import {
 import type { BibleVersionCoverage } from '~helpers/biblesDb'
 import { getBibleVersionCanonId } from '~helpers/bibleVersions'
 import { isBookIntroduction } from '~state/bibleTabRecipes'
-import { BibleTab, useIsCurrentTab, VersionCode } from '~state/tabs'
+import { BibleTab, useIsCurrentTab, VersionCode, visibleTabIdsAtom } from '~state/tabs'
 import { canGoToNextPlanChapter, canGoToPreviousPlanChapter } from '../planPassage'
 import BasicFooter from './BasicFooter'
 import { useListenToShownPassage } from './useListenToShownPassage'
@@ -57,10 +57,15 @@ const BibleFooter = ({
   })
   const getIsCurrentTab = useIsCurrentTab()
   const isCurrentTab = getIsCurrentTab(bibleAtom)
+  const visibleTabIds = useAtomValue(visibleTabIdsAtom)
   const bookPose = useReaderBookPose()
   const setBookPageTurn = useSetAtom(bookPageTurnAtom)
 
-  if (isInTab && !isCurrentTab) {
+  // Beside the active Tab, a visible one keeps its arrows; the audio follows the active Tab.
+  const isShownBeside =
+    isInTab && !isCurrentTab && visibleTabIds.length > 1 && visibleTabIds.includes(bibleTab.id)
+
+  if (isInTab && !isCurrentTab && !isShownBeside) {
     return null
   }
 
@@ -92,7 +97,7 @@ const BibleFooter = ({
   return (
     <BasicFooter
       isParallel={Boolean(bibleTab.data.parallelVersions?.length)}
-      hidesAudio={isIntroduction}
+      hidesAudio={isIntroduction || isShownBeside}
       onPlay={onPlay}
       onPrevChapter={
         turnsPages ? () => turnPage('previous') : hasPreviousChapter ? goToPrevChapter : undefined
