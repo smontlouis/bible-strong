@@ -1749,8 +1749,13 @@ const LoadedBibleContent = ({
     }
   }, [selectedVerseElementId, headerHeight])
 
-  const navigateToPericope = () => {
-    void sendReaderIntent({ kind: 'open', origin: 'heading', target: { kind: 'pericopes' } })
+  const navigateToPericope = (headingVersion: string) => {
+    void sendReaderIntent({
+      kind: 'open',
+      origin: 'heading',
+      version: headingVersion,
+      target: { kind: 'pericopes' },
+    })
   }
 
   const chooseColumnVersion = (column: number) => {

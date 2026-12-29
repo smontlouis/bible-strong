@@ -400,6 +400,22 @@ describe('open intents on a native platform', () => {
     expect(reader.studyObjects).toEqual([study, linkEndpoint])
   })
 
+  it('opens the pericopes of the column pressed, in its version', async () => {
+    const reader = setup({ reader: { parallelColumnVersions: ['KJV'] } })
+    const open = (version?: string) =>
+      reader.send({ kind: 'open', origin: 'heading', version, target: { kind: 'pericopes' } })
+
+    await open('KJV')
+    await open('LSG')
+    await open('BDS')
+    expect(reader.routes).toEqual(
+      ['KJV', 'LSG', 'LSG'].map(version => ({
+        pathname: '/pericope',
+        params: { book: '1', version },
+      }))
+    )
+  })
+
   it('opens the verses of a heading reference, focused, in the version of the reading', async () => {
     const reader = setup()
 

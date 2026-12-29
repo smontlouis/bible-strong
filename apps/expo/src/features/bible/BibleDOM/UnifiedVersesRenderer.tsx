@@ -81,7 +81,7 @@ export interface UnifiedVersesRendererProps {
   relationItemsCount: { [key: string]: number }
   relationItemsText: { [key: string]: VerseRelationItem[] }
   versesWithAnnotationNotes?: Record<string, boolean>
-  navigateToPericope: () => void
+  navigateToPericope: (version: string) => void
   // Annotation mode props
   annotationMode?: boolean
   // Currently touched verse, in its version (for visual feedback)
@@ -318,6 +318,7 @@ export function UnifiedVersesRenderer({
           return (
             <Span key={verseKey}>
               <PericopeHeaders
+                version={version}
                 pericope={pericope}
                 headings={verse.Headings}
                 settings={settings}
@@ -368,6 +369,7 @@ export function UnifiedVersesRenderer({
         return (
           <Span key={verseKey}>
             <PericopeHeaders
+              version={version}
               pericope={pericope}
               headings={verse.Headings}
               settings={settings}

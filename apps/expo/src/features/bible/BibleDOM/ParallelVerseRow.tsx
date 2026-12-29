@@ -210,7 +210,7 @@ export interface ParallelVerseRowProps {
   isFocused?: boolean
   fadePosition?: FadePosition
   pericopeByVersion: Record<string, PericopeChapter | undefined>
-  navigateToPericope: () => void
+  navigateToPericope: (version: string) => void
   redWordsByVersion: Record<string, RedWords>
   // Verse-level content: shown once for the verse, whatever the number of versions
   verseContent: VerseContentProps
@@ -264,6 +264,7 @@ const ParallelVerseRow = ({
 
   const renderHeadings = (cell: ParallelVerseCell) => (
     <PericopeHeaders
+      version={cell.version}
       pericope={getCellPericope(cell)}
       headings={cell.verse.Headings}
       settings={settings}

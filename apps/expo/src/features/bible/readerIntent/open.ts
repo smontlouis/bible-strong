@@ -605,7 +605,11 @@ export const applyOpenIntent = async (intent: OpenIntent, context: OpenContext) 
     case 'pericopes':
       world.navigate({
         pathname: '/pericope',
-        params: { book: String(data.selectedBook.Numero), version: data.selectedVersion },
+        params: {
+          book: String(data.selectedBook.Numero),
+          // In parallel reading, the version of the column the heading was pressed in.
+          version: getVersionOnScreen(snapshot, data.selectedVersion, intent.version),
+        },
       })
       return
     case 'commentary-section':
