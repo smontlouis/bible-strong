@@ -69,7 +69,7 @@ both.
 - Making one also needs Premium, except for the first story of each series: the service reads the uid in
   the account's ID token and asks RevenueCat (ADR-0110). The application never decides it alone, so nobody
   without Premium can spend credits beyond those first stories.
-- A Durable Object counts the credits of the day and stops at `DAILY_CREDITS`; an address is limited to
+- A Durable Object counts the credits of the day and stops at `DAILY_CREDITS` (no limit since 2026-12-30); an address is limited to
   twelve pages a minute.
 - What fails is counted too, since it may be paid for: after a failure a page rests for a minute, it is read
   three times a day at most, and never again after four voices that said something else.
