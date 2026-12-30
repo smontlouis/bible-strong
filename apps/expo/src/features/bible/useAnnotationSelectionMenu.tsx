@@ -109,6 +109,8 @@ export default function useAnnotationSelectionMenu(
   const applyColor = (color: string) => {
     if (!tools.disabled) tools.apply(color, tools.activeAnnotationType)
   }
+  const addColor = () =>
+    setColorPickerModal({ selectedColor: tools.selectedColor, onSelectColor: applyColor })
   const chooseType = (type: AnnotationType) => {
     tools.setActiveAnnotationType(type)
     // An open annotation takes the mark at once, in its own color
@@ -193,11 +195,7 @@ export default function useAnnotationSelectionMenu(
         items: colorItems,
         selected: tools.selectedColor,
         onSelect: applyColor,
-        onAdd: () =>
-          setColorPickerModal({
-            selectedColor: tools.selectedColor,
-            onSelectColor: applyColor,
-          }),
+        onAdd: addColor,
       },
       actions: [
         {
@@ -282,6 +280,11 @@ export default function useAnnotationSelectionMenu(
                     label={t('Partager')}
                     onPress={run(wordActions.share)}
                     disabled={!hasWords}
+                  />
+                  <ActionItem
+                    name="droplet"
+                    label={t('Ajouter une couleur')}
+                    onPress={run(addColor)}
                   />
                   {!selectedAnnotation && (
                     <ActionItem

@@ -152,6 +152,11 @@ export default function useVerseSelectionMenu(
     if (color === selectedVerseHighlightColor) removeHighlight()
     else addHighlight(color)
   }
+  const addColor = () =>
+    setColorPickerModal({
+      selectedColor: selectedVerseHighlightColor ?? undefined,
+      onSelectColor: addHighlight,
+    })
   const studyShortcuts = Object.fromEntries(
     studyActions.map(({ id, disabled, onPress }) => [id, disabled ? undefined : onPress])
   )
@@ -211,11 +216,7 @@ export default function useVerseSelectionMenu(
         selected: selectedVerseHighlightColor ?? undefined,
         onSelect: chooseColor,
         onEdit: editColor,
-        onAdd: () =>
-          setColorPickerModal({
-            selectedColor: selectedVerseHighlightColor ?? undefined,
-            onSelectColor: addHighlight,
-          }),
+        onAdd: addColor,
       },
       actions: [
         {
@@ -281,6 +282,11 @@ export default function useVerseSelectionMenu(
                     onPress={run(onAddToStudy)}
                     onSelect={onSelectStudy}
                     reference={reference}
+                  />
+                  <ActionItem
+                    name="droplet"
+                    label={t('Ajouter une couleur')}
+                    onPress={run(addColor)}
                   />
                   <MoreSeparator />
                   <ActionItem
