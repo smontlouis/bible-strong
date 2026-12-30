@@ -24,6 +24,8 @@ const LEAVING = 420
 /** The paper makes room for the player, and she rises behind it: nearer things move more. */
 const RISING = { paper: 400, her: 480 }
 const DEPTH = { her: 0.8, scene: 0.16 }
+/** The circle ends out of the page: its corners are not the last to be seen, slowly. */
+const BEYOND = 1.2
 /** The paper around her small picture. */
 const RIM = 4
 /** Of a sky without a cloud: what is behind her small picture. */
@@ -153,9 +155,11 @@ const Teller = ({
   }, [open])
 
   const inner = small.size - 2 * RIM
+  // A circle all along: open, it goes round the whole page, its middle in the page's middle.
+  const across = open ? Math.hypot(box.width, box.height) * BEYOND : inner
   const window = open
-    ? { left: 0, top: 0, ...box }
-    : { left: small.left + RIM, top: small.top + RIM, width: inner, height: inner }
+    ? { left: (box.width - across) / 2, top: (box.height - across) / 2 }
+    : { left: small.left + RIM, top: small.top + RIM }
   const { her, paper } = stage
   // Small, only her face is seen: the same portrait, shrunk around it.
   const share = (inner * PORTRAIT) / (FACE.size * her.size)
@@ -219,7 +223,9 @@ const Teller = ({
         style={{
           position: 'absolute',
           ...window,
-          borderRadius: open ? 0 : inner / 2,
+          width: across,
+          height: across,
+          borderRadius: across / 2,
           overflow: 'hidden',
           backgroundColor: SKY,
           transitionProperty: ['left', 'top', 'width', 'height', 'borderRadius'],
