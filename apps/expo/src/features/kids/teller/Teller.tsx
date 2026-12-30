@@ -1,8 +1,15 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
-import { use, useEffect, useState, type RefObject } from 'react'
+import { use, useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BackHandler, Platform, Pressable, type ViewStyle } from 'react-native'
-import Animated, { cubicBezier } from 'react-native-reanimated'
+import Animated, {
+  cubicBezier,
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated'
 
 import { saidLength, saidSentence, splitPage, type KidsStory } from '../kidsCatalog'
 import { PageToneContext, useKidsReading } from '../kidsReading'
@@ -14,6 +21,7 @@ import TellerPortrait, { FACE, PORTRAIT } from './TellerPortrait'
 import { LINE, type Box, type TellerStage } from './stage'
 import TellerScene from './TellerScene'
 import type { TellerLine } from './line'
+import { useOpeningProbe } from './openingProbe'
 import { useTellerPose } from './useTellerPose'
 
 const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1)
@@ -21,6 +29,9 @@ const EASE_SHEET = cubicBezier(0.32, 0.72, 0, 1)
 /** She comes to the front of the page, and leaves it a little faster. */
 const COMING = 540
 const LEAVING = 420
+const OPENS = Easing.bezier(0.32, 0.72, 0, 1)
+/** Her picture is prepared once she has come, while nothing moves: not under a finger. */
+const STAGED_AFTER = 700
 /** The paper makes room for the player, and she rises behind it: nearer things move more. */
 const RISING = { paper: 400, her: 480 }
 const DEPTH = { her: 0.8, scene: 0.16 }
@@ -120,15 +131,35 @@ const Teller = ({
   // She grows out of nothing with the first word, and into nothing after the last.
   const [here, setHere] = useState(false)
   useEffect(() => setHere(live), [live])
-  // Its pictures are asked for once she has been touched.
   const [staged, setStaged] = useState(open)
   if (open && !staged) setStaged(true)
-  const { pose, still } = useTellerPose({
+  useEffect(() => {
+    if (!live) return
+    const timer = setTimeout(() => setStaged(true), STAGED_AFTER)
+    return () => clearTimeout(timer)
+  }, [live])
+  const still = useReducedMotion()
+  // From 0, her small picture, to 1, the whole page. It moves transforms alone: a circle whose
+  // width changed would have the page laid out again at each frame.
+  const opened = useSharedValue(open ? 1 : 0)
+  useOpeningProbe(opened)
+  const goal = useRef(open)
+  /** Under the finger, before the page is rendered again with what the opening changes. */
+  const go = (to: boolean) => {
+    if (goal.current === to) return
+    goal.current = to
+    const end = to ? 1 : 0
+    opened.set(still ? end : withTiming(end, { duration: to ? COMING : LEAVING, easing: OPENS }))
+  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => go(open), [open])
+  const pose = useTellerPose({
     line,
     speaking,
     page,
     glance: stage.scene.melts === 'side' || !open ? [0.85, -0.5] : [0.25, -0.95],
     active: live || here,
+    opened,
   })
 
   useEffect(() => {
@@ -155,19 +186,54 @@ const Teller = ({
   }, [open])
 
   const inner = small.size - 2 * RIM
-  // A circle all along: open, it goes round the whole page, its middle in the page's middle.
-  const across = open ? Math.hypot(box.width, box.height) * BEYOND : inner
-  const window = open
-    ? { left: (box.width - across) / 2, top: (box.height - across) / 2 }
-    : { left: small.left + RIM, top: small.top + RIM }
+  // A circle all along: open, it goes round the whole page, its middle in the page's middle. It has
+  // that size from the start, shrunk to her small picture.
+  const across = Math.hypot(box.width, box.height) * BEYOND
+  const shrunk = inner / across
+  const aside = {
+    x: small.left + small.size / 2 - box.width / 2,
+    y: small.top + small.size / 2 - box.height / 2,
+  }
+  const circle = useAnimatedStyle(() => {
+    const away = 1 - opened.get()
+    return {
+      transform: [
+        { translateX: aside.x * away },
+        { translateY: aside.y * away },
+        { scale: 1 - (1 - shrunk) * away },
+      ],
+    }
+  })
+  /** The opposite, exactly: the page inside stays still and as large as it is. */
+  const inside = useAnimatedStyle(() => {
+    const away = 1 - opened.get()
+    return {
+      transform: [
+        { scale: 1 / (1 - (1 - shrunk) * away) },
+        { translateX: -aside.x * away },
+        { translateY: -aside.y * away },
+      ],
+    }
+  })
   const { her, paper } = stage
   // Small, only her face is seen: the same portrait, shrunk around it.
   const share = (inner * PORTRAIT) / (FACE.size * her.size)
   const seen = (edge: number) => (edge / PORTRAIT) * her.size * share
-  const moves = {
-    transitionDuration: still ? 0 : open ? COMING : LEAVING,
-    transitionTimingFunction: EASE_SHEET,
+  const from = {
+    x: small.left + RIM - her.left - seen(FACE.left),
+    y: small.top + RIM - her.top - seen(FACE.top),
   }
+  const bust = useAnimatedStyle(() => {
+    const away = 1 - opened.get()
+    return {
+      transform: [
+        { translateX: from.x * away },
+        { translateY: from.y * away },
+        { scale: 1 - (1 - share) * away },
+      ],
+    }
+  })
+  const scenery = useAnimatedStyle(() => ({ opacity: Math.min(1, opened.get() * 1.15) }))
   const alone = !controls
   const rise = open && controls ? stage.rise : 0
   // Beside the paper, she and the picture have nothing to leave room for.
@@ -177,14 +243,6 @@ const Teller = ({
     transitionDuration: still ? 0 : time,
     transitionTimingFunction: EASE_SHEET,
   })
-  // Once she is there, she only rises and comes down again.
-  const [arrived, setArrived] = useState(false)
-  useEffect(() => {
-    if (!open) return setArrived(false)
-    const timer = setTimeout(() => setArrived(true), COMING)
-    return () => clearTimeout(timer)
-  }, [open])
-
   return (
     <Animated.View
       pointerEvents={live ? 'box-none' : 'none'}
@@ -220,40 +278,33 @@ const Teller = ({
       <Animated.View
         // A mouse that moves asks for the buttons.
         onPointerMove={open && !controls ? () => onControls(true) : undefined}
-        style={{
-          position: 'absolute',
-          ...window,
-          width: across,
-          height: across,
-          borderRadius: across / 2,
-          overflow: 'hidden',
-          backgroundColor: SKY,
-          transitionProperty: ['left', 'top', 'width', 'height', 'borderRadius'],
-          ...moves,
-        }}
+        style={[
+          {
+            position: 'absolute',
+            left: (box.width - across) / 2,
+            top: (box.height - across) / 2,
+            width: across,
+            height: across,
+            borderRadius: across / 2,
+            overflow: 'hidden',
+            backgroundColor: SKY,
+          },
+          circle,
+        ]}
       >
         {/* As large as the page all along: the window opens on it. */}
         <Animated.View
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            ...box,
-            transform: [{ translateX: -window.left }, { translateY: -window.top }],
-            transitionProperty: 'transform',
-            ...moves,
-          }}
+          style={[
+            {
+              position: 'absolute',
+              left: (across - box.width) / 2,
+              top: (across - box.height) / 2,
+              ...box,
+            },
+            inside,
+          ]}
         >
-          <Animated.View
-            style={{
-              ...fill,
-              opacity: open ? 1 : 0,
-              transitionProperty: 'opacity',
-              transitionDuration: open ? 380 : 260,
-              transitionDelay: open ? 40 : 60,
-              transitionTimingFunction: EASE_OUT,
-            }}
-          >
+          <Animated.View style={[fill, scenery]}>
             <Animated.View
               style={{
                 ...fill,
@@ -271,18 +322,13 @@ const Teller = ({
               position: 'absolute',
               left: her.left,
               top: her.top,
-              transformOrigin: 'top left',
-              transform: open
-                ? [{ translateX: 0 }, { translateY: -risen * DEPTH.her }, { scale: 1 }]
-                : [
-                    { translateX: small.left + RIM - her.left - seen(FACE.left) },
-                    { translateY: small.top + RIM - her.top - seen(FACE.top) },
-                    { scale: share },
-                  ],
-              ...(arrived ? rising(RISING.her) : { transitionProperty: 'transform', ...moves }),
+              transform: [{ translateY: -risen * DEPTH.her }],
+              ...rising(RISING.her),
             }}
           >
-            <TellerPortrait pose={pose} still={still} size={her.size} />
+            <Animated.View style={[{ transformOrigin: 'top left' }, bust]}>
+              <TellerPortrait pose={pose} still={still} size={her.size} />
+            </Animated.View>
           </Animated.View>
           <Animated.View
             style={{
@@ -341,7 +387,10 @@ const Teller = ({
               <RoundButton
                 icon="minimize"
                 label={t('kids.teller.book')}
-                onPress={() => onOpen(false)}
+                onPress={() => {
+                  go(false)
+                  onOpen(false)
+                }}
               />
             </Animated.View>
           </Animated.View>
@@ -351,6 +400,7 @@ const Teller = ({
             accessibilityRole="button"
             accessibilityLabel={t('kids.teller.open')}
             onPress={() => {
+              go(true)
               onControls(true)
               onOpen(true)
             }}

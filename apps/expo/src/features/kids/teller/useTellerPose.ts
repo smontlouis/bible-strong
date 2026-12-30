@@ -1,6 +1,6 @@
 import { useStore } from 'jotai'
 import { useEffect } from 'react'
-import { useFrameCallback, useReducedMotion, useSharedValue } from 'react-native-reanimated'
+import { useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated'
 
 import { toldAtom } from '../listen/telling'
 import { CALM_FACE, CURIOUS, FACE_LIST, LAUGHING, SAD, type Face } from './faces'
@@ -178,6 +178,7 @@ export const useTellerPose = ({
   page,
   glance,
   active,
+  opened,
 }: {
   line: TellerLine
   speaking: boolean
@@ -185,6 +186,8 @@ export const useTellerPose = ({
   /** Where the picture of the page is, from her: she looks at it as it comes. */
   glance: readonly [x: number, y: number]
   active: boolean
+  /** From her small picture, 0, to the whole page, 1. */
+  opened: SharedValue<number>
 }) => {
   const pose = useSharedValue(START)
   const told = useSharedValue<number | undefined>(undefined)
@@ -206,13 +209,21 @@ export const useTellerPose = ({
       return { ...now, lookX: x, lookY: y, nextLook: now.clock + 1.5 }
     })
   }, [picture, pose, x, y, page])
+  const held = useSharedValue(0)
   const frame = useFrameCallback(({ timeSincePreviousFrame }) => {
     const elapsed = Math.min(0.05, (timeSincePreviousFrame ?? 16) / 1000)
-    pose.set(moved(pose.get(), elapsed, told.get(), lines.get(), picture.get()))
+    // While the circle travels, about a quarter of a second, the frames are all for it: her face
+    // is drawn again as it arrives, where it would have been.
+    const way = opened.get()
+    if (way > 0.02 && way < 0.9) {
+      held.set(held.get() + elapsed)
+      return
+    }
+    pose.set(moved(pose.get(), elapsed + held.get(), told.get(), lines.get(), picture.get()))
+    held.set(0)
   }, false)
   useEffect(() => {
     frame.setActive(active)
   }, [frame, active])
-  const still = useReducedMotion()
-  return { pose, still }
+  return pose
 }
