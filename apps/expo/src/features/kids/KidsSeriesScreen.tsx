@@ -6,6 +6,7 @@ import { useWindowDimensions, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
+import Svg, { Path } from 'react-native-svg'
 
 import Box from '~common/ui/Box'
 import { useWebKeys } from '~helpers/useWebKeys'
@@ -109,6 +110,25 @@ const Stories = ({ series }: { series: KidsSeries }) => {
   )
 }
 
+/** How high the paper rises over the foot of the land: the same curve on every width. */
+const hillOf = (width: number) => Math.round(width * 0.075)
+
+/** The arc of a circle, from one edge of the page to the other. */
+const PaperHill = ({ width }: { width: number }) => {
+  const rise = hillOf(width)
+  const radius = (width * width) / (8 * rise) + rise / 2
+  return (
+    <Svg
+      width={width}
+      height={rise + 1}
+      pointerEvents="none"
+      style={{ position: 'absolute', left: 0, bottom: 0 }}
+    >
+      <Path d={`M0 ${rise}A${radius} ${radius} 0 0 1 ${width} ${rise}v1H0z`} fill={KIDS.paper} />
+    </Svg>
+  )
+}
+
 /**
  * A series: its painted land, how far it is read, and its stories along a dotted thread. Held
  * upright all of it scrolls; in landscape the land stays on the left, and the stories scroll
@@ -176,31 +196,24 @@ const Series = ({ series, changing }: { series: KidsSeries; changing: boolean })
           {!beside && (
             <Box
               className="overflow-hidden"
-              style={{ height: header.top + 268, backgroundColor: series.color }}
+              style={{
+                height: header.top + 244 + hillOf(page.width),
+                backgroundColor: series.color,
+              }}
             >
               <Land series={series} />
               <View
                 className="flex-1 items-center justify-center"
                 style={{
                   paddingTop: header.top + 24,
-                  paddingBottom: 52,
+                  paddingBottom: 28 + hillOf(page.width),
                   paddingLeft: header.left,
                   paddingRight: header.right,
                 }}
               >
                 <WoodenSign title={series.title} size={27} maxWidth={Math.min(width * 0.72, 320)} />
               </View>
-              <View
-                style={{
-                  position: 'absolute',
-                  left: '-6%',
-                  right: '-6%',
-                  bottom: -92,
-                  height: 116,
-                  borderRadius: '50%',
-                  backgroundColor: KIDS.paper,
-                }}
-              />
+              <PaperHill width={page.width} />
             </Box>
           )}
           <Box className="items-center" style={{ paddingLeft: left, paddingRight: header.right }}>
