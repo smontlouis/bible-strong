@@ -30,6 +30,8 @@
   pointer-events: none;
 }
 .bs-selection-bar-row {
+  position: relative;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 1px;
@@ -168,6 +170,10 @@
   height: 16px;
   margin: 0 5px;
   background: var(--color-border);
+}
+/* The bar of a narrow tile: the ways to mark and the colors just fit in 320 px */
+.bs-selection-bar-row[data-mode='colors'] .bs-bar-separator {
+  margin: 0 2px;
 }
 .bs-selection-bar .bs-bar-word {
   gap: 6px;

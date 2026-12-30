@@ -124,12 +124,11 @@ export default function SelectionBar({ ref, content, isRequested, panel }: Selec
   const room = (readerWidth ?? 0) - BAR_MARGIN * 2
   const updateCut = () => {
     const row = rowRef.current
-    // Items coming in reach a little past a row that holds them all
-    const isFull = !!row && row.offsetWidth >= room - 1
-    row?.toggleAttribute(
-      'data-cut',
-      isFull && row.scrollLeft + row.clientWidth < row.scrollWidth - 3
-    )
+    const last = row?.lastElementChild
+    if (!row || !(last instanceof HTMLElement)) return
+    // Where the last item ends at rest: `scrollWidth` also counts how far the items come in from
+    const end = last.offsetLeft + last.offsetWidth
+    row.toggleAttribute('data-cut', row.scrollLeft + row.clientWidth < end - 3)
   }
   useLayoutEffect(() => {
     const bar = ref.current
@@ -361,7 +360,7 @@ export default function SelectionBar({ ref, content, isRequested, panel }: Selec
         onFocus={event => event.target.matches(':focus-visible') && showTip(event.target)}
         onBlur={() => setTip(null)}
       >
-        <div ref={rowRef} className="bs-selection-bar-row" onScroll={updateCut}>
+        <div ref={rowRef} className="bs-selection-bar-row" data-mode={mode} onScroll={updateCut}>
           {row}
         </div>
       </div>
