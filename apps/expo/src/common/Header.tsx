@@ -12,6 +12,7 @@ import {
   useHeaderRowPadding,
   useWorkspaceHeaderInset,
 } from '~features/app-switcher/workspaceHeaderInset'
+import { useTabList } from '~features/app-switcher/useTabList'
 import WindowHeader, { useWindowHeader } from '~features/app-switcher/WindowHeader'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
 interface Props {
@@ -57,6 +58,9 @@ const Header = ({
   const pageWidth = usePageHeaderWidth()
   const maxWidth = ownMaxWidth ?? pageWidth
   const isWindowHeader = useWindowHeader()
+  // A Tab on an entry of a list goes back to that list.
+  const list = useTabList()
+  const showsBack = hasBackButton || !!list
   if (isWindowHeader) {
     return (
       <WindowHeader
@@ -91,14 +95,14 @@ const Header = ({
           className="overflow-hidden border-continuous flex-row items-center"
           style={{ minHeight: 54 }}
         >
-          {hasBackButton && (
-            <Back onCustomPress={onCustomBackPress} padding>
+          {showsBack && (
+            <Back onCustomPress={list?.show ?? onCustomBackPress} padding>
               <FeatherIcon name={isModal ? 'x' : 'arrow-left'} size={20} />
             </Back>
           )}
           <VStack
             className="overflow-hidden border-continuous flex-[1]"
-            style={{ paddingLeft: hasBackButton ? 0 : 20 }}
+            style={{ paddingLeft: showsBack ? 0 : 20 }}
           >
             <HStack className="overflow-hidden border-continuous">
               <Text

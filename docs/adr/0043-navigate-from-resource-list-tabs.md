@@ -1,6 +1,7 @@
 # ADR-0043: Navigate from resource list tabs
 
-- Status: Partially superseded by ADR-0045 (new-tab creation only)
+- Status: Partially superseded by ADR-0045 (new-tab creation only) and by ADR-0137 (lists in the
+  Tabs of the web workspace)
 - Date: 2026-09-07
 
 Creating a lexicon, dictionary, Nave, notes or studies tab opens its list directly.

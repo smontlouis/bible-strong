@@ -52,6 +52,7 @@ import { HeaderSurfaceProvider, type HeaderSurface } from '../headerSurface'
 import { TabColumnWidthProvider } from '../tabColumnWidth'
 import { TAB_COLUMN_GAP, TAB_STRIP_HEIGHT } from '~state/tabTables'
 import useScrollToActiveTab from '../utils/useScrollToActiveTab'
+import TabPages from './TabPages'
 import TabScreenWrapper from './TabScreenWrapper'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
 const renderTabComponent = (tab: TabItem, tabAtom: PrimitiveAtom<TabItem>) => {
@@ -207,7 +208,11 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
         <TabCommandContext.Provider value={tab.id}>
           <WorkspaceHeaderInsetProvider value={columnHeaderInset}>
             <TabColumnWidthProvider value={columnFrame && columnFrame.end - columnFrame.start}>
-              <HeaderSurfaceProvider value={surface}>{tabComponent}</HeaderSurfaceProvider>
+              <HeaderSurfaceProvider value={surface}>
+                <TabPages tab={tab} tabAtom={tabAtom} renderTab={renderTabComponent}>
+                  {tabComponent}
+                </TabPages>
+              </HeaderSurfaceProvider>
             </TabColumnWidthProvider>
           </WorkspaceHeaderInsetProvider>
         </TabCommandContext.Provider>

@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next'
 import { Platform, ScrollView, Share, StyleSheet } from 'react-native'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch, useSelector, useStore as useReduxStore } from 'react-redux'
 import EntityChipList from '~common/EntityChipList'
 import Header from '~common/Header'
 import { VerseIds } from '~common/types'
@@ -58,6 +58,7 @@ import { isFullScreenBibleAtom, unifiedTagsModalAtom } from '~state/app'
 import { hasReaderColumnsAtom, keepTabAtom, NotesTab, tabsAtom, useIsCurrentTab } from '~state/tabs'
 import { PassingPaneContext } from '~features/app-switcher/passingPane'
 import { createRouteTab, findSameTab } from '~features/app-switcher/routeTab'
+import { useHeaderSurface } from '~features/app-switcher/headerSurface'
 import { useRecordHistory } from '~features/history/useRecordHistory'
 const IPAD_FORM_SHEET_KEYBOARD_OFFSET = -54
 
@@ -88,6 +89,7 @@ const NoteDetailTabScreen = ({
 }: NoteDetailTabScreenProps) => {
   const navigation = useNavigation()
   const store = useStore()
+  const reduxStore = useReduxStore<RootState>()
   const pushRouteOnce = usePushRouteOnce()
   const insets = useSafeAreaInsets()
   const { t } = useTranslation()
@@ -327,6 +329,17 @@ const NoteDetailTabScreen = ({
     return () => stopWatching.forEach(stop => stop())
   }, [navigation])
 
+  // In a Tab, going back to the list or closing it does not lose what is being written.
+  const isInTab = useHeaderSurface()?.kind === 'tab'
+  const saveDraft = useEffectEvent(() => {
+    const isUnsaved =
+      title !== (currentNote?.title ?? '') || description !== (currentNote?.description ?? '')
+    // Deleted meanwhile, a note is not written again.
+    const isKept = !!currentNote && !!reduxStore.getState().user.bible.notes[currentNote.id!]
+    if (isInTab && isEditing && isUnsaved && isKept && description) onSaveNote()
+  })
+  useEffect(() => () => saveDraft(), [])
+
   const deleteNoteFunc = () => {
     if (!noteId) return
 
@@ -452,6 +465,7 @@ ${currentNote.description}
     <Box className="overflow-hidden border-continuous flex-[1]">
       <Header
         title={isAnnotationNote ? t("Note d'annotation") : t('Note')}
+        windowTitle={getNoteTitle(currentNote, '') || undefined}
         subTitle={reference}
         hasBackButton={hasBackButton}
         onCustomBackPress={goBack}

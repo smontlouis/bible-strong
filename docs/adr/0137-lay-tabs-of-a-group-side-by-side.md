@@ -82,6 +82,17 @@ group remembers which of its Tabs stand side by side.
   workspace takes a route before it is pushed.
 - A note being written is never lost to the next press: it is saved and stays as a Tab.
 
+### A list gives up its place, a text keeps its own
+
+- What is chosen in the list of a Tab (lexicon, dictionary, Nave, studies, notes, commentaries) takes
+  the place of the list in that Tab (`state/tabLists.ts`), a study just made as well. A link in a text
+  still opens beside it. This replaces ADR-0043 on the web with the setting on; elsewhere an entry
+  still opens over the list, with the way back of the system.
+- The list stays mounted under the entry (`TabPages.web.tsx`): search, letter and scroll are found
+  again as they were, which is what ADR-0043 was made for.
+- The way back is the name of the list before the title, « Lexique › Logos ». Without the setting and
+  in the application, where such a Tab arrives by sync, the header has its back arrow.
+
 ### Headers and the list of Tabs
 
 - With the setting on, every page header is a window's (`WindowHeader.web.tsx`): the icon of what it

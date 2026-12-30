@@ -11,7 +11,7 @@ export type WindowHeaderRowProps = {
   universe?: UniverseItem
   /** The page can be left: a cross, on a page that is neither a Tab nor in the side panel. */
   canClose?: boolean
-  /** In a Tab, goes back to its list, from the icon. On a page, leaves it. */
+  /** In a Tab, goes back from the icon, where no list stands before the title. On a page, leaves it. */
   onBack?: () => void
 }
 

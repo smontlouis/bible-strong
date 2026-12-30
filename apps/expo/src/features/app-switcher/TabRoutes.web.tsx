@@ -9,11 +9,14 @@ import type { NavigableRoute } from '~navigation/publicRouteNormalization'
 import { useWorkspaceRoutePanel } from '~navigation/useWorkspaceRoutePanel'
 import { getBibleContextDisplayMode } from '~state/bibleTabRecipes'
 import { convertPlace, isBibleText } from '~state/tabFollowing'
+import { chooseInList } from '~state/tabLists'
 import {
   activeGroupAtom,
   addTabBehindAtom,
+  chooseInListAtom,
   leadTabIdAtom,
   pressedWordAtom,
+  tabsAtom,
   updateActiveGroupAtom,
   visibleTabIdsAtom,
   type BibleTab,
@@ -24,9 +27,9 @@ import { findTabPage, isTabOnScreen } from './tabPages.web'
 import { showsAskedVersion, tabRoutes } from './tabRoutes'
 
 /**
- * What the Tabs side by side do with a link before it opens in the side panel: pressed with ⌘ or
- * Ctrl it opens in a Tab behind, and a verse of a chapter on screen, in the version it is asked in,
- * is shown there.
+ * What the Tabs do with a link before it opens in the side panel: pressed with ⌘ or Ctrl it opens in
+ * a Tab behind, what is chosen in a list takes its place in the Tab, and a verse of a chapter on
+ * screen, in the version it is asked in, is shown there.
  */
 export default function TabRoutes() {
   const store = useStore()
@@ -78,21 +81,30 @@ export default function TabRoutes() {
     return false
   }
 
-  const answer = useEffectEvent((route: NavigableRoute, asked: NavigableRoute) => {
-    const tab = createRouteTab(route)
-    if (!tab) return false
-    if (isNewTabPress()) {
-      store.set(addTabBehindAtom, nameTab(tab, reduxStore.getState().user.bible))
-      toast.success(t('tabs.openedInNewTab'))
-      return true
+  const answer = useEffectEvent(
+    (route: NavigableRoute, asked: NavigableRoute, listTabId?: string) => {
+      const tab = createRouteTab(route)
+      if (!tab) return false
+      if (isNewTabPress()) {
+        store.set(addTabBehindAtom, nameTab(tab, reduxStore.getState().user.bible))
+        toast.success(t('tabs.openedInNewTab'))
+        return true
+      }
+      const list = store.get(tabsAtom).find(({ id }) => id === listTabId)
+      const { sectionId, focusVerse } = asked.params ?? {}
+      const chosen = list && chooseInList(list, tab, !!(sectionId || focusVerse))
+      if (chosen) {
+        store.set(chooseInListAtom, nameTab(chosen, reduxStore.getState().user.bible))
+        return true
+      }
+      if (!isBibleText(tab)) return false
+      const verse = Number(tab.data.focusVerses?.[0] ?? asked.params?.verse)
+      return verse > 0 && showVerse(tab, verse, asked)
     }
-    if (!isBibleText(tab)) return false
-    const verse = Number(tab.data.focusVerses?.[0] ?? asked.params?.verse)
-    return verse > 0 && showVerse(tab, verse, asked)
-  })
+  )
 
   useEffect(() => {
-    tabRoutes.answer = (route, asked) => answer(route, asked)
+    tabRoutes.answer = (route, asked, listTabId) => answer(route, asked, listTabId)
     return () => {
       tabRoutes.answer = undefined
     }

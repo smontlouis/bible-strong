@@ -308,6 +308,7 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
       <Header
         hasBackButton={hasBackButton}
         title={t('Thématique Nave')}
+        windowTitle={naveItem.name}
         rightComponent={
           <MenuView
             tabActions

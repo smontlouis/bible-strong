@@ -25,6 +25,8 @@ import { useTheme } from '~themes/ThemeProvider'
 import { resolveUniverseColors, type UniverseItem } from '~themes/universeColors'
 import { useHeaderSurface } from './headerSurface'
 import HeaderTabActions from './HeaderTabActions'
+import { useSharedColumnWidth } from './tabColumnWidth'
+import { useTabList } from './useTabList'
 import { createRouteTab, findSameTab, nameTab } from './routeTab'
 import TabIcon from './utils/getIconByTabType'
 import { useResponsiveWorkspace } from './utils/useResponsiveWorkspace'
@@ -167,6 +169,39 @@ function LeaveTableButton({ tabId }: { tabId: string }) {
   return <CloseButton label={t('tabs.leaveScreen')} onPress={() => leave(tabId)} />
 }
 
+/** Narrower, a header names the list before its title by the icon alone. */
+const LIST_NAME_ROOM = 420
+
+/** The list a Tab shows an entry of, before its title: « Lexique › Logos ». Pressed, it comes back. */
+function ListTrail({
+  list,
+  mark,
+}: {
+  list: NonNullable<ReturnType<typeof useTabList>>
+  mark: PageMark
+}) {
+  const width = useSharedColumnWidth()
+  return (
+    <>
+      <TouchableBox
+        testID="tab-list-trail"
+        className="flex-row items-center shrink-0 h-[32px] gap-[8px] px-[6px] ml-[-6px] rounded-[8px] hover:bg-light-grey"
+        accessibilityRole="button"
+        accessibilityLabel={list.title}
+        onPress={list.show}
+      >
+        <Mark mark={mark} />
+        {(width === undefined || width >= LIST_NAME_ROOM) && (
+          <Text className="text-[14px] text-grey" numberOfLines={1}>
+            {list.title}
+          </Text>
+        )}
+      </TouchableBox>
+      <FeatherIcon name="chevron-right" size={14} color="grey" />
+    </>
+  )
+}
+
 /**
  * The row of a header laid out as a window's: what it shows at the left, the chain, the « … » and
  * the cross at the right. The web has the browser's own way back: no arrow.
@@ -182,6 +217,7 @@ export function WindowHeaderRow({
   const surface = useHeaderSurface()
   const inset = useWorkspaceHeaderInset()
   const goBack = useGoBack()
+  const list = useTabList()
   const tabs = useAtomValue(tabsAtom)
   // The page under the side panel keeps the icon it opened with.
   const pathname = usePathname()
@@ -201,7 +237,9 @@ export function WindowHeaderRow({
         dataSet={{ windowHeader: surface?.kind ?? 'page' }}
       >
         {mark &&
-          (tab && onBack ? (
+          (list ? (
+            <ListTrail list={list} mark={mark} />
+          ) : tab && onBack ? (
             <TouchableBox
               className={twMerge(HEADER_BUTTON, 'ml-[-6px] mr-[-2px] hover:bg-light-grey')}
               accessibilityRole="button"

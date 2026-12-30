@@ -287,6 +287,13 @@ html[data-page-transition-direction='back']::view-transition-new(workspace-page)
   [data-testid='workspace-panel-close'] {
     transition: right 240ms cubic-bezier(0.2, 0, 0, 1);
   }
+  /* A list and the entry chosen in it take each other's place in a tab, as two pages do. */
+  [data-tab-page='entry'] {
+    animation: workspace-page-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  [data-tab-page='list'] {
+    animation: workspace-page-back-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
 }
 
 [data-testid='workspace-panel-close'] {

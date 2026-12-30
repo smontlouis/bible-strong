@@ -64,6 +64,7 @@ import { omitSessionTabPreview, withTabPreviewUri, withoutLegacyTabPreview } fro
 import { appLogger } from '~helpers/agentObservability'
 import { useBibleRouteNavigation } from './bibleRouteNavigation'
 import { setSelectedVersesVersion } from './bibleSelectionVersion'
+import { showList } from './tabLists'
 import {
   clearVerseSelection,
   getAdjacentChapter,
@@ -1086,6 +1087,38 @@ export const keepTabAtom = atom(null, (get, set, tab: TabItem, isBehind = false)
 export const selectTabAtom = atom(null, (get, set, tabId: string) => {
   const index = get(tabsAtom).findIndex(tab => tab.id === tabId)
   if (index >= 0) set(activeTabIndexAtom, index)
+})
+
+/** The lists left for one of their entries, by Tab, to be found again as they were. */
+const leftListsAtom = atom<Record<string, TabItem>>({})
+
+/** In a Tab that shows a list, puts what is chosen in it. */
+export const chooseInListAtom = atom(null, (get, set, chosen: TabItem) => {
+  const list = get(tabsAtom).find(({ id }) => id === chosen.id)
+  if (!list) return
+  set(leftListsAtom, lists => ({ ...lists, [list.id]: list }))
+  set(updateActiveGroupAtom, group => ({
+    ...group,
+    tabs: group.tabs.map(tab => (tab.id === chosen.id ? chosen : tab)),
+  }))
+})
+
+/** Goes back from an entry to its list, in the same Tab. */
+export const showTabListAtom = atom(null, (get, set, tabId: string) => {
+  const place = get(leadPlaceAtom)
+  const left = get(leftListsAtom)[tabId]
+  set(updateActiveGroupAtom, group => ({
+    ...group,
+    tabs: group.tabs.map(tab => {
+      if (tab.id !== tabId) return tab
+      const isFollowing = getTabChain(group, tabId) === 'on'
+      const list = showList(tab, isFollowing ? place : undefined)
+      // The commentaries go with the passage; any other list is as it was left.
+      return left?.type === list.type && list.type !== 'commentary'
+        ? ({ ...list, data: left.data } as TabItem)
+        : list
+    }),
+  }))
 })
 
 /** Cuts the chain of a Tab, or lets it follow again. */

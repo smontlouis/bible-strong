@@ -472,6 +472,7 @@ const DictionnaryDetailScreen = ({
       <Header
         hasBackButton={hasBackButton}
         title={t('Dictionnaire')}
+        windowTitle={dictionnaireItem?.word || word}
         subTitle={capitalizeFirst(resolvedDictionaryTitle)}
         rightComponent={
           <MenuView
