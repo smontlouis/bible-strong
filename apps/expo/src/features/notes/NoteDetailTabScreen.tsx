@@ -59,6 +59,7 @@ import { hasReaderColumnsAtom, keepTabAtom, NotesTab, tabsAtom, useIsCurrentTab 
 import { PassingPaneContext } from '~features/app-switcher/passingPane'
 import { createRouteTab, findSameTab } from '~features/app-switcher/routeTab'
 import { useHeaderSurface } from '~features/app-switcher/headerSurface'
+import { useCornerLift } from '~features/app-switcher/useCornerLift'
 import { useRecordHistory } from '~features/history/useRecordHistory'
 const IPAD_FORM_SHEET_KEYBOARD_OFFSET = -54
 
@@ -114,6 +115,7 @@ const NoteDetailTabScreen = ({
   const editorLayoutYRef = useRef(0)
   const cursorBottomRef = useRef(0)
   const { bottomBarHeight } = useBottomBarHeightInTab()
+  const cornerLift = useCornerLift()
   const bottomInset = usePageBottomInset()
   const { colorScheme } = useCurrentThemeSelector()
   const fontSizeScale = useSelector((state: RootState) => state.user.bible.settings.fontSizeScale)
@@ -647,7 +649,7 @@ ${currentNote.description}
       {!isEditing && (
         <Box
           className="overflow-visible border-continuous absolute right-[20px]"
-          style={{ bottom: (isFormSheet ? insets.bottom : bottomBarHeight) + 20 }}
+          style={{ bottom: (isFormSheet ? insets.bottom : bottomBarHeight) + 20 + cornerLift }}
         >
           <Fab
             accessibilityLabel={t('accessibility.editNote')}

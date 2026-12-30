@@ -10,6 +10,7 @@ import { floatingShadow } from './surfaces'
 
 import Link from '~common/Link'
 import { useBottomBarHeightInTab } from '~features/app-switcher/context/TabContext'
+import { useCornerLift } from '~features/app-switcher/useCornerLift'
 import { MainStackProps } from '~navigation/type'
 
 const StyledLink = (
@@ -69,12 +70,13 @@ const Fab = ({
   component: Component,
 }: FabProps) => {
   const { bottomBarHeight } = useBottomBarHeightInTab()
+  const cornerLift = useCornerLift()
   return (
     // The wrappers stay unclipped so the button's floating shadow shows.
     <Box
       className="overflow-visible border-continuous absolute left-[0px] right-[0px]"
       pointerEvents="box-none"
-      style={{ bottom: bottomBarHeight + 30 }}
+      style={{ bottom: bottomBarHeight + 30 + cornerLift }}
     >
       <PageContent className="h-[50px] overflow-visible" pointerEvents="box-none">
         <StyledLink

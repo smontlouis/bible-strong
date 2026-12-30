@@ -169,8 +169,12 @@ function LeaveTableButton({ tabId }: { tabId: string }) {
   return <CloseButton label={t('tabs.leaveScreen')} onPress={() => leave(tabId)} />
 }
 
-/** Narrower, a header names the list before its title by the icon alone. */
-const LIST_NAME_ROOM = 420
+/**
+ * Whether the name of a list leaves the title after it room to be read, beside the buttons of the
+ * header. Otherwise the icon alone stands for it.
+ */
+const hasListNameRoom = (name: string, width: number, hasChain: boolean) =>
+  width >= (hasChain ? 257 : 225) + name.length * 7.5
 
 /** The list a Tab shows an entry of, before its title: « Lexique › Logos ». Pressed, it comes back. */
 function ListTrail({
@@ -181,6 +185,7 @@ function ListTrail({
   mark: PageMark
 }) {
   const width = useSharedColumnWidth()
+  const hasChain = mark.tab === 'strong' || mark.tab === 'commentary-resource'
   return (
     <>
       <TouchableBox
@@ -191,7 +196,7 @@ function ListTrail({
         onPress={list.show}
       >
         <Mark mark={mark} />
-        {(width === undefined || width >= LIST_NAME_ROOM) && (
+        {(width === undefined || hasListNameRoom(list.title, width, hasChain)) && (
           <Text className="text-[14px] text-grey" numberOfLines={1}>
             {list.title}
           </Text>
@@ -273,32 +278,38 @@ export function WindowHeaderRow({
   )
 }
 
+const TITLE_LINE = 26
+
 const HeaderTitle = ({
   title,
   titleStyle,
   subTitle,
   onTitlePress,
 }: Pick<WindowHeaderProps, 'title' | 'titleStyle' | 'subTitle' | 'onTitlePress'>): ReactNode => (
-  <>
+  // On one line: what is said beside the title leaves first, whole, for want of room.
+  <HStack
+    className="flex-1 min-w-0 flex-wrap overflow-hidden"
+    style={{ height: TITLE_LINE, alignContent: 'flex-start' }}
+  >
     <Text
       className="font-bold text-[14px]"
       accessibilityRole={onTitlePress ? 'button' : 'header'}
       numberOfLines={1}
       onPress={onTitlePress}
-      style={[{ flexShrink: 1 }, titleStyle]}
+      style={[{ flexShrink: 1, maxWidth: '100%' }, titleStyle, { lineHeight: TITLE_LINE }]}
     >
       {title}
     </Text>
     {!!subTitle && (
       <Text
-        className="text-[12.5px] text-grey ml-[8px]"
+        className="text-[12.5px] text-grey ml-[8px] min-w-0"
         numberOfLines={1}
-        style={{ flexShrink: 1 }}
+        style={{ flexGrow: 1, flexShrink: 1, flexBasis: 60, lineHeight: TITLE_LINE }}
       >
         {subTitle}
       </Text>
     )}
-  </>
+  </HStack>
 )
 
 /** A whole page header: the row, its line, and what the page sets under it. */
