@@ -96,6 +96,8 @@ const CreateTile = ({ width }: { width?: number }) => {
       <Image
         source={require('~assets/images/home/create-plan.webp')}
         contentFit="cover"
+        // On a wide home it is cut from below: Strobi and the flag stay whole.
+        contentPosition="top"
         accessible={false}
         style={{ width: '100%', height: '100%' }}
       />
