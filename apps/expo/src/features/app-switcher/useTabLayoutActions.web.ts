@@ -1,13 +1,23 @@
 import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
 import type { MenuAction } from '~common/ui/MenuView'
-import { findTabTable, getTableTabIds, MIN_TAB_COLUMN_ROOM } from '~state/tabTables'
+import {
+  findTabTable,
+  getLaidColumns,
+  getSmallTabIds,
+  getTabFloats,
+  getTableTabIds,
+  hasFloatRoom,
+} from '~state/tabTables'
 import {
   activeTabIdAtom,
   activeTabTableAtom,
   enlargedTabIdAtom,
+  floatTabAtom,
   leaveTabTableAtom,
   placeTabBesideAtom,
+  putTabAwayAtom,
+  putTabBackAtom,
   readerWidthAtom,
   selectTabAtom,
   sideBySideTabsAtom,
@@ -38,6 +48,9 @@ export const useTabLayoutActions = (ownTabId?: string) => {
   const placeBeside = useSetAtom(placeTabBesideAtom)
   const leaveTable = useSetAtom(leaveTabTableAtom)
   const select = useSetAtom(selectTabAtom)
+  const float = useSetAtom(floatTabAtom)
+  const putBack = useSetAtom(putTabBackAtom)
+  const putAway = useSetAtom(putTabAwayAtom)
   const enlarge = useSetAtom(enlargedTabIdAtom)
   const closeTab = useCloseWorkspaceTab()
   const isWide = useResponsiveWorkspace()
@@ -51,16 +64,22 @@ export const useTabLayoutActions = (ownTabId?: string) => {
   if (!isOn || !group || !tab || !tabId) return { actions: [], run: () => false }
 
   // Not measured yet, the reader is behind another page.
-  const hasRoom = !readerWidth || readerWidth >= 2 * MIN_TAB_COLUMN_ROOM
+  const hasRoom = !readerWidth || hasFloatRoom(readerWidth)
   const isVisible = visibleTabIds.includes(tabId)
   const isEnlarged = enlargedTabId === tabId && isVisible
-  const cols = activeTable?.cols ?? []
+  const cols = activeTable ? getLaidColumns(activeTable) : []
+  const isInTable = !!activeTable && getTableTabIds(activeTable).includes(tabId)
+  const isFloating =
+    isInTable && getTabFloats(activeTable).some(candidate => candidate.tabId === tabId)
+  const isSmall = isInTable && getSmallTabIds(activeTable).includes(tabId)
+  // One Tab at least stays under the windows.
+  const canBeLifted = cols.flatMap(column => column.tabs).length > 1
   const at = cols.findIndex(column => column.tabs.includes(tabId))
   const isAlone = cols[at]?.tabs.length === 1
   const neighbour = cols[at - 1] ?? cols[at + 1]
 
   const actions: MenuAction[] = [
-    ...(!isVisible && hasRoom && at < 0 && visibleTabIds[0]
+    ...(!isVisible && hasRoom && !isInTable && visibleTabIds[0]
       ? [
           {
             id: `${PREFIX}beside`,
@@ -81,7 +100,16 @@ export const useTabLayoutActions = (ownTabId?: string) => {
           },
         ]
       : []),
-    ...(at >= 0 && (isEnlarged || visibleTabIds.length > 1)
+    ...(hasRoom && !isEnlarged && (isInTable ? at >= 0 && canBeLifted : visibleTabIds[0])
+      ? [{ id: `${PREFIX}float`, title: t('tabs.float'), image: 'square.stack.3d.up' as const }]
+      : []),
+    ...(hasRoom && !isEnlarged && (isFloating || isSmall)
+      ? [{ id: `${PREFIX}back`, title: t('tabs.putBack'), image: 'rectangle.split.2x1' as const }]
+      : []),
+    ...(hasRoom && !isEnlarged && isVisible && (isFloating || (at >= 0 && canBeLifted))
+      ? [{ id: `${PREFIX}away`, title: t('tabs.putAway'), image: 'minus' as const }]
+      : []),
+    ...(isInTable && (isEnlarged || visibleTabIds.length > 1)
       ? [
           {
             id: `${PREFIX}enlarge`,
@@ -104,9 +132,7 @@ export const useTabLayoutActions = (ownTabId?: string) => {
     if (!id?.startsWith(PREFIX)) return false
     switch (id.slice(PREFIX.length)) {
       case 'beside': {
-        const besideTabId = activeTable
-          ? getTableTabIds(activeTable).at(-1)!
-          : store.get(activeTabIdAtom)
+        const besideTabId = activeTable ? cols.at(-1)!.tabs.at(-1)! : store.get(activeTabIdAtom)
         placeBeside({ tabId, besideTabId, side: 'right' })
         break
       }
@@ -117,6 +143,15 @@ export const useTabLayoutActions = (ownTabId?: string) => {
       }
       case 'below':
         placeBeside({ tabId, besideTabId: neighbour.tabs.at(-1)!, side: 'below' })
+        break
+      case 'float':
+        float(tabId)
+        break
+      case 'back':
+        putBack(tabId)
+        break
+      case 'away':
+        putAway(tabId)
         break
       case 'enlarge':
         if (!isEnlarged) select(tabId)

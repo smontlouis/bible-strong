@@ -41,6 +41,21 @@ group remembers which of its Tabs stand side by side.
   is sent, and a missing field would leave the former tables.
 - « Table » is a word of the code. The interface says « Ouvrir à côté » and « Séparer ».
 
+### Tabs that float, Tabs put away
+
+- A Tab may leave the columns for a window above them, moved by its header and resized by its edges.
+  The others take its room. It is still a Tab of the table, in `cols`: `floats` only gives its window,
+  as shares of the reader, so « Remettre en place » finds its column again. It leads or follows as before.
+- « Réduire » puts a Tab away, floating or not (`small`): its name waits at the bottom of the reader and
+  brings it back where it was. It keeps its page and its width, and goes on following. A Tab selected
+  any other way comes back too: the active Tab is always on screen.
+- One Tab at least stays laid under the windows, whatever is stored (`getLaidColumns`).
+- The last window worked in is in front. That order stays on the device; the place of a window does not.
+- Under the width of two columns there are no windows: these Tabs take their turn like the others. A
+  phone ignores both fields.
+- A Tab glides from its column to its window, and shrinks into its name (`useTabMotion.web.ts`). Only
+  the transform and the opacity move, so the text is laid out once.
+
 ### Following the text being read
 
 - One text of a table leads: the Bible text last pressed. It alone has a blue frame. Pressing a

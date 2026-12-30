@@ -12,7 +12,9 @@ const ICONS: Record<string, ComponentProps<typeof FeatherIcon>['name']> = {
   'arrow.up.left.and.arrow.down.right': 'maximize-2',
   'arrow.down.right.and.arrow.up.left': 'minimize-2',
   link: 'link',
+  minus: 'minus',
   'minus.square': 'minus-square',
+  'square.stack.3d.up': 'layers',
   xmark: 'x',
 }
 

@@ -375,6 +375,16 @@ a {
   cursor: grab;
   user-select: none;
 }
+/* A window goes with the finger too (TabWindows.web.tsx). */
+[data-tab-window] [data-window-header] {
+  touch-action: none;
+}
+[data-small-tab] {
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-small-tab]:active {
+  transform: scale(0.97);
+}
 html[data-tab-dragging] * {
   cursor: grabbing !important;
   user-select: none !important;

@@ -9,6 +9,7 @@ import Color from 'color'
 import { radii } from '~common/ui/surfaces'
 import { webFontFamily } from '~helpers/webFontFamily'
 import {
+  getReaderColumns,
   MAX_TAB_COLUMNS,
   MIN_TAB_COLUMN_ROOM,
   MIN_TAB_ROW_HEIGHT,
@@ -76,7 +77,8 @@ export const getReaderZones = (store: Store, tabId: string): ZonePlace[] => {
   // The dragged Tab leaves the column it had alone.
   const own = columns.find(column => column.tabId === tabId)
   const freed = own && own.top === 0 && own.bottom === 1 && !own.strip ? 1 : 0
-  const count = Math.max(starts.size, table?.cols.length ?? 1) - freed
+  const count =
+    Math.max(starts.size, table ? getReaderColumns(table, readerWidth).length : 1) - freed
   const hasColumn = count < MAX_TAB_COLUMNS && readerWidth >= (count + 1) * MIN_TAB_COLUMN_ROOM
   return others.flatMap(column => {
     const rows = columns.filter(({ start }) => start === column.start).length

@@ -1,15 +1,23 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useAtom, useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
-import { MIN_TAB_COLUMN_ROOM, TAB_COLUMN_GAP, type TabColumn } from '~state/tabTables'
+import {
+  getReaderColumns,
+  getSmallTabIds,
+  MIN_TAB_COLUMN_ROOM,
+  TAB_COLUMN_GAP,
+  type TabColumn,
+} from '~state/tabTables'
 import TabDrag from './TabDrag.web'
 import TabFollowing from './TabFollowing.web'
 import TabRoutes from './TabRoutes.web'
 import TabStrip from './TabStrip.web'
+import TabWindows from './TabWindows.web'
 import {
   activeTabIdAtom,
   activeTabIndexAtom,
   activeTabTableAtom,
+  bringTabBackAtom,
   enlargedTabIdAtom,
   leadTabIdAtom,
   readerHeightAtom,
@@ -114,14 +122,23 @@ function Columns() {
   }, [store])
 
   const table = useAtomValue(activeTabTableAtom)
-  const columnCount = table?.cols.length ?? 1
+  // Selected by any other way than its name, a Tab put away is back for good.
+  const bringBack = useSetAtom(bringTabBackAtom)
+  const isActiveSmall = !!table && getSmallTabIds(table).includes(activeTabId)
+  useEffect(() => {
+    if (isActiveSmall) bringBack(activeTabId)
+  }, [activeTabId, bringBack, isActiveSmall])
+
+  const readerWidth = useAtomValue(readerWidthAtom)
+  const laidCount = table ? getReaderColumns(table, readerWidth).length : 0
+  const columnCount = Math.max(1, laidCount)
   const setColumnCount = useSetAtom(workspaceReaderColumnsAtom)
   useEffect(() => {
     setColumnCount(columnCount)
     return () => setColumnCount(0)
   }, [columnCount, setColumnCount])
   const places = getPlaces(columns)
-  const isFolded = places.length < (table?.cols.length ?? 0)
+  const isFolded = places.length < laidCount
   return (
     <div ref={frameRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
       <TabRoutes />
@@ -136,6 +153,7 @@ function Columns() {
       {/* Columns that take turns have no width of their own to change. */}
       {!isFolded &&
         places.slice(1).map((place, i) => <ColumnEdge key={i} index={i} position={place.start} />)}
+      <TabWindows frame={frameRef} />
     </div>
   )
 }

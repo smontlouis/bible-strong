@@ -1,5 +1,5 @@
 import { useStore } from 'jotai/react'
-import { findTabTable, getTableTabIds } from '~state/tabTables'
+import { findTabTable, getSmallTabIds, getTableTabIds } from '~state/tabTables'
 import { cachedTabIdsAtom, getGroupTabsAtomsAtom, tabGroupsAtom, type TabGroup } from '~state/tabs'
 
 export function useCloseWorkspaceTab() {
@@ -12,7 +12,9 @@ export function useCloseWorkspaceTab() {
     const activeId = group.tabs[group.activeTabIndex]?.id
     // Closing one of the tabs laid side by side leaves the other on screen.
     const table = activeId === tabId ? findTabTable(group, tabId) : undefined
-    const besideId = table && getTableTabIds(table).find(id => id !== tabId)
+    const others = table ? getTableTabIds(table).filter(id => id !== tabId) : []
+    const smallIds = table ? getSmallTabIds(table) : []
+    const besideId = others.find(id => !smallIds.includes(id)) ?? others[0]
     const selectedId = besideId ?? activeId
     store.set(groupAtoms, { type: 'remove', atom: tabAtom })
     store.set(

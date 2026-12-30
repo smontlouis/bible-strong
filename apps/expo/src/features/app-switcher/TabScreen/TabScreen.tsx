@@ -41,16 +41,22 @@ import {
   StudyTab,
   TabItem,
   tabColumnsAtom,
+  tabWindowsAtom,
   TimelineTab,
   visibleTabIdsAtom,
 } from '../../../state/tabs'
 import { useAppSwitcherContext } from '../AppSwitcherContext'
 import NewTabScreen from './NewTab/NewTabScreen'
 import { useResponsiveWorkspace } from '../utils/useResponsiveWorkspace'
-import { useWorkspaceHeaderInset, WorkspaceHeaderInsetProvider } from '../workspaceHeaderInset'
+import {
+  useWorkspaceHeaderInset,
+  WORKSPACE_SIDEBAR_BUTTON_HEIGHT,
+  WorkspaceHeaderInsetProvider,
+} from '../workspaceHeaderInset'
 import { HeaderSurfaceProvider, type HeaderSurface } from '../headerSurface'
 import { TabColumnWidthProvider } from '../tabColumnWidth'
-import { TAB_COLUMN_GAP, TAB_STRIP_HEIGHT } from '~state/tabTables'
+import { TAB_COLUMN_GAP } from '~state/tabTables'
+import { getColumnFrame, type TabFrame } from '~state/tabWindows'
 import useScrollToActiveTab from '../utils/useScrollToActiveTab'
 import TabPages from './TabPages'
 import TabScreenWrapper from './TabScreenWrapper'
@@ -99,16 +105,17 @@ export type TabScreenProps = {
   ref?: Ref<View>
 }
 
-/** In pixels: `start` and `end` from the reader's left edge, the others from their own. */
-type Frame = { start: number; end: number; top: number; bottom: number }
+const isSameFrame = (a: TabFrame, b: TabFrame | undefined) =>
+  a.left === b?.left && a.top === b.top && a.width === b.width && a.height === b.height
 
-const isSameFrame = (a: Frame, b: Frame | undefined) =>
-  a.start === b?.start && a.end === b.end && a.top === b.top && a.bottom === b.bottom
+/** Under what the workspace floats over the reader, above the columns and their edges. */
+export const TAB_WINDOW_LEVEL = 6
 
 const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
   const tab = useAtomValue(tabAtom)
   const visibleTabIds = useAtomValue(visibleTabIdsAtom)
   const columns = useAtomValue(tabColumnsAtom)
+  const windows = useAtomValue(tabWindowsAtom)
   const readerWidth = useAtomValue(readerWidthAtom)
   const readerHeight = useAtomValue(readerHeightAtom)
   const leadTabId = useAtomValue(leadTabIdAtom)
@@ -124,44 +131,43 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
   const isAccessibilityVisible = appSwitcherMode === 'view' && isVisible
   // Side by side with others on the web (ADR-0137): the Tab only changes place, it stays mounted.
   const column = columns?.find(candidate => candidate.tabId === tabId)
-  // Out of sight for a while (reading mode beside it), it keeps the width it had: its text laid out
-  // again would lose the reader's place.
-  const [lastFrame, setLastFrame] = useState<Frame>()
-  // Two columns share the gap between them.
-  const gapBefore = column && column.start > 0 ? TAB_COLUMN_GAP / 2 : 0
-  const gapAfter = column && column.end < 1 ? TAB_COLUMN_GAP / 2 : 0
-  // The names of the Tabs that take turns in this place stand above it.
-  const roomAbove = column?.strip
-    ? TAB_STRIP_HEIGHT
-    : column && column.top > 0
-      ? TAB_COLUMN_GAP / 2
-      : 0
-  const roomBelow = column && column.bottom < 1 ? TAB_COLUMN_GAP / 2 : 0
-  const frame: Frame | undefined = column && {
-    start: Math.round(column.start * readerWidth) + gapBefore,
-    end: Math.round(column.end * readerWidth) - gapAfter,
-    top: Math.round(column.top * readerHeight) + roomAbove,
-    bottom: Math.round((1 - column.bottom) * readerHeight) + roomBelow,
-  }
+  const tabWindow = windows.find(candidate => candidate.tabId === tabId)
+  // Out of sight for a while (reading mode beside it, put away), it keeps the width it had: its
+  // text laid out again would lose the reader's place.
+  const [lastFrame, setLastFrame] = useState<TabFrame>()
+  const reader = { width: readerWidth, height: readerHeight }
+  const frame = tabWindow?.frame ?? (column && getColumnFrame(column, reader))
   if (frame && !isSameFrame(frame, lastFrame)) setLastFrame(frame)
   const hiddenFrame = isVisible ? undefined : lastFrame
-  const left = hiddenFrame
-    ? (`${hiddenFrame.start}px` as unknown as `${number}%`)
-    : gapBefore
-      ? (`calc(${column!.start * 100}% + ${gapBefore}px)` as unknown as `${number}%`)
+  const place = frame ?? hiddenFrame
+  // A column follows the reader's width without waiting for it to be measured again.
+  const isLaid = !!column && !tabWindow
+  const pixels = (left: number) => `${left}px` as unknown as `${number}%`
+  const share = (value: number, gap: number) =>
+    `calc(${value * 100}% + ${gap}px)` as unknown as `${number}%`
+  const left = isLaid
+    ? column.start > 0
+      ? share(column.start, TAB_COLUMN_GAP / 2)
       : 0
-  const right = hiddenFrame
-    ? (`calc(100% - ${hiddenFrame.end}px)` as unknown as `${number}%`)
-    : gapAfter
-      ? (`calc(${(1 - column!.end) * 100}% + ${gapAfter}px)` as unknown as `${number}%`)
+    : place
+      ? pixels(place.left)
       : 0
-  const columnFrame = frame ?? hiddenFrame
-  const top = columnFrame?.top ?? 0
-  const bottom = columnFrame?.bottom ?? 0
-  // The sidebar's button stands over the first column only.
+  const right = isLaid
+    ? column.end < 1
+      ? share(1 - column.end, TAB_COLUMN_GAP / 2)
+      : 0
+    : place
+      ? (`calc(100% - ${place.left + place.width}px)` as unknown as `${number}%`)
+      : 0
+  const top = place?.top ?? 0
+  const bottom = place ? readerHeight - place.top - place.height : 0
+  const zIndex = tabWindow ? TAB_WINDOW_LEVEL + 2 * tabWindow.level : 0
+  // The sidebar's button stands over the first column only, and over a window in its corner.
   const headerInset = useWorkspaceHeaderInset()
   const columnHeaderInset =
-    columnFrame && (columnFrame.start > 0 || columnFrame.top > 0) ? 0 : headerInset
+    place && place.top >= (tabWindow ? WORKSPACE_SIDEBAR_BUTTON_HEIGHT : 1)
+      ? 0
+      : Math.max(0, headerInset - (place?.left ?? 0))
 
   const tabComponent = renderTabComponent(tab, tabAtom)
   const surface: HeaderSurface = { kind: 'tab', tabId }
@@ -183,6 +189,8 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
       left,
       right,
       bottom,
+      // Given back to 0 on the way down: a style left out keeps its last value.
+      ...(readerWidth > 0 && { zIndex }),
       opacity: isWide ? (isVisible ? 1 : 0) : activeTabScreen.opacity.get(),
       pointerEvents: isWide && !isVisible ? 'none' : 'auto',
       transform: [
@@ -199,7 +207,12 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
         style={imageStyles}
         ref={ref}
         // Printing takes the active Tab, not the one shown beside it (markForPrint.ts)
-        dataSet={{ tabSurface: tabId, ...(isVisible && !isActive && { tabBeside: 'true' }) }}
+        dataSet={{
+          tabSurface: tabId,
+          ...(isVisible && !isActive && { tabBeside: 'true' }),
+          ...(tabWindow && { tabWindow: 'true' }),
+        }}
+        isWindow={!!tabWindow}
         // Alone on screen, it needs no frame to be told from others.
         isLead={leadTabId === tabId && visibleTabIds.length > 1}
         accessibilityElementsHidden={!isAccessibilityVisible}
@@ -207,7 +220,7 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
       >
         <TabCommandContext.Provider value={tab.id}>
           <WorkspaceHeaderInsetProvider value={columnHeaderInset}>
-            <TabColumnWidthProvider value={columnFrame && columnFrame.end - columnFrame.start}>
+            <TabColumnWidthProvider value={place?.width}>
               <HeaderSurfaceProvider value={surface}>
                 <TabPages tab={tab} tabAtom={tabAtom} renderTab={renderTabComponent}>
                   {tabComponent}

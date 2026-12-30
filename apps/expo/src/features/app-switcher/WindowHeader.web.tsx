@@ -15,9 +15,11 @@ import {
   activeTabTableAtom,
   keepTabAtom,
   leaveTabTableAtom,
+  putTabAwayAtom,
   selectTabAtom,
   sideBySideTabsAtom,
   tabsAtom,
+  tabWindowsAtom,
   type TabItem,
 } from '~state/tabs'
 import { getTableTabIds } from '~state/tabTables'
@@ -169,6 +171,24 @@ function LeaveTableButton({ tabId }: { tabId: string }) {
   return <CloseButton label={t('tabs.leaveScreen')} onPress={() => leave(tabId)} />
 }
 
+/** Puts a Tab that floats away, down to its name at the bottom of the reader. */
+function PutAwayButton({ tabId }: { tabId: string }) {
+  const { t } = useTranslation()
+  const isWindow = useAtomValue(tabWindowsAtom).some(candidate => candidate.tabId === tabId)
+  const putAway = useSetAtom(putTabAwayAtom)
+  if (!isWindow) return null
+  return (
+    <TouchableBox
+      className={twMerge(HEADER_BUTTON, 'hover:bg-light-grey')}
+      accessibilityRole="button"
+      accessibilityLabel={t('tabs.putAway')}
+      onPress={() => putAway(tabId)}
+    >
+      <FeatherIcon name="minus" size={18} color="grey" />
+    </TouchableBox>
+  )
+}
+
 /**
  * Whether the name of a list leaves the title after it room to be read, beside the buttons of the
  * header. Otherwise the icon alone stands for it.
@@ -273,7 +293,12 @@ export function WindowHeaderRow({
         {surface?.kind === 'page' && canClose && (
           <CloseButton label={t('Fermer')} onPress={onBack ?? goBack} />
         )}
-        {surface?.kind === 'tab' && <LeaveTableButton tabId={surface.tabId} />}
+        {surface?.kind === 'tab' && (
+          <>
+            <PutAwayButton tabId={surface.tabId} />
+            <LeaveTableButton tabId={surface.tabId} />
+          </>
+        )}
       </HStack>
     </WindowHeaderContext.Provider>
   )

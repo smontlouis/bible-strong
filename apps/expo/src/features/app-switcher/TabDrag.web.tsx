@@ -9,9 +9,9 @@ import { dropTabOnReader, findZoneAt, getReaderZones, ZoneFrame } from './Reader
 import { PreviewTab } from './SidebarDragDrop.web'
 
 /** The pointer goes this far before a press on a header becomes a move. */
-const DRAG_DISTANCE = 7
+export const DRAG_DISTANCE = 7
 /** What keeps its own answer to a press held and moved. */
-const NOT_A_HANDLE =
+export const NOT_A_HANDLE =
   'input, textarea, select, [contenteditable="true"], [data-window-header-actions]'
 
 type Drag = { tabId: string; x: number; y: number }
@@ -20,7 +20,9 @@ const findDraggedTab = (target: EventTarget | null) => {
   if (!(target instanceof Element) || target.closest(NOT_A_HANDLE)) return undefined
   const strip = target.closest<HTMLElement>('[data-tab-drag]')
   if (strip) return strip.dataset.tabDrag
-  if (!target.closest('[data-window-header="tab"]')) return undefined
+  // A window goes with the pointer instead (TabWindows)
+  if (!target.closest('[data-window-header="tab"]') || target.closest('[data-tab-window]'))
+    return undefined
   return target.closest<HTMLElement>('[data-tab-surface]')?.dataset.tabSurface
 }
 

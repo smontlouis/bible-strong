@@ -26,6 +26,7 @@ const icons: Record<string, React.ComponentProps<typeof Feather>['name']> = {
   'rectangle.split.2x1': 'columns',
   'rectangle.split.1x2': 'credit-card',
   'sidebar.left': 'sidebar',
+  minus: 'minus',
   'minus.square': 'minus-square',
   'clock.arrow.circlepath': 'clock',
   bookmark: 'bookmark',

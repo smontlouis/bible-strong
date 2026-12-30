@@ -11,7 +11,14 @@ export interface TabTable {
   cols: TabTableColumn[]
   /** Tabs that stay where they are, instead of following the text being read (tabFollowing.ts). */
   off?: string[]
+  /** Tabs lifted above the others in a window. They keep their place in `cols`, to go back to it. */
+  floats?: TabFloat[]
+  /** Tabs put away for a while, floating or not: only their name shows, at the bottom. */
+  small?: string[]
 }
+
+/** The window of a Tab, as shares of the reader's width and height. */
+export type TabFloat = { tabId: string; x: number; y: number; w: number; h: number }
 
 export interface TabTableColumn {
   /** Share of the width, relative to the other columns. */
@@ -48,6 +55,38 @@ export type TabColumn = {
 
 export const getTableTabIds = (table: TabTable) => table.cols.flatMap(column => column.tabs)
 
+/** The windows and the Tabs put away of a table. One Tab at least stays laid under them. */
+const getLiftedTabs = (table: TabTable) => {
+  const tabIds = getTableTabIds(table)
+  let floats = (table.floats ?? []).filter(({ tabId }) => tabIds.includes(tabId))
+  let small = (table.small ?? []).filter(tabId => tabIds.includes(tabId))
+  const isLifted = (tabId: string) =>
+    small.includes(tabId) || floats.some(float => float.tabId === tabId)
+  if (tabIds.every(isLifted)) {
+    const laidId = tabIds.find(tabId => !small.includes(tabId)) ?? tabIds[0]
+    floats = floats.filter(({ tabId }) => tabId !== laidId)
+    small = small.filter(tabId => tabId !== laidId)
+  }
+  return { floats, small, isLifted: (tabId: string) => isLifted(tabId) }
+}
+
+export const getTabFloats = (table: TabTable) => getLiftedTabs(table).floats
+export const getSmallTabIds = (table: TabTable) => getLiftedTabs(table).small
+
+/** The columns under the windows: without the Tabs that float or are put away. */
+export const getLaidColumns = (table: TabTable): TabTableColumn[] => {
+  const { isLifted } = getLiftedTabs(table)
+  return table.cols
+    .map(column => ({ ...column, tabs: column.tabs.filter(tabId => !isLifted(tabId)) }))
+    .filter(column => column.tabs.length > 0)
+}
+
+/** Too narrow for two columns, the reader has no windows either: every Tab takes its turn. */
+export const hasFloatRoom = (readerWidth: number) => readerWidth >= 2 * MIN_TAB_COLUMN_ROOM
+
+export const getReaderColumns = (table: TabTable, readerWidth: number) =>
+  hasFloatRoom(readerWidth) ? getLaidColumns(table) : table.cols
+
 export const findTabTable = (group: TabGroup, tabId: string): TabTable | undefined =>
   group.tables?.find(table => getTableTabIds(table).includes(tabId))
 
@@ -79,14 +118,18 @@ const withActiveTab = (group: TabGroup, activeTabId: string | undefined): TabGro
 /** The tables that still lay several Tabs side by side, without what they no longer hold. */
 const cleanTables = (tables: TabTable[], isKept: (tabId: string) => boolean): TabTable[] =>
   tables
-    .map(({ off, ...table }) => {
+    .map(({ off, floats, small, ...table }) => {
       const stillOff = off?.filter(isKept)
+      const stillFloating = floats?.filter(({ tabId }) => isKept(tabId))
+      const stillSmall = small?.filter(isKept)
       return {
         ...table,
         cols: table.cols
           .map(column => ({ ...column, tabs: column.tabs.filter(isKept) }))
           .filter(column => column.tabs.length > 0),
         ...(stillOff?.length && { off: stillOff }),
+        ...(stillFloating?.length && { floats: stillFloating }),
+        ...(stillSmall?.length && { small: stillSmall }),
       }
     })
     .filter(table => getTableTabIds(table).length > 1)
@@ -181,7 +224,13 @@ export const placeTabBeside = (
       : [{ w: 1, tabs: [besideTabId] }]
     const besideIndex = cols.findIndex(column => column.tabs.includes(besideTabId))
     const isBeside = side === 'left' || side === 'right'
-    if (isBeside && cols.length < MAX_TAB_COLUMNS) {
+    // Laid somewhere, a Tab no longer floats
+    const lifted = former && {
+      floats: former.floats?.filter(float => float.tabId !== tabId),
+      small: former.small?.filter(id => id !== tabId),
+    }
+    const laidCount = former ? getLaidColumns({ ...former, ...lifted, cols }).length : cols.length
+    if (isBeside && laidCount < MAX_TAB_COLUMNS) {
       const column = { w: width ?? cols[besideIndex].w, tabs: [tabId] }
       cols.splice(besideIndex + (side === 'right' ? 1 : 0), 0, column)
     } else {
@@ -190,6 +239,8 @@ export const placeTabBeside = (
     }
     const table: TabTable = {
       ...former,
+      ...(lifted?.floats && { floats: lifted.floats }),
+      ...(lifted?.small && { small: lifted.small }),
       id: former?.id ?? `table-${generateUUID()}`,
       cols,
     }
@@ -215,6 +266,21 @@ export const separateTab = (groups: TabGroup[], tabId: string, now = Date.now())
     findTabTable(group, tabId) ? { ...withoutTableTab(group, tabId), updatedAt: now } : group
   )
 
+/** Gives their widths to the columns laid. The columns out of sight keep theirs in proportion. */
+const resizeColumns = (table: TabTable, widths: number[]): TabTable => {
+  const laid = getLaidColumns(table)
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
+  const scale = sum(widths) / (sum(laid.map(({ w }) => w)) || 1)
+  let at = 0
+  return {
+    ...table,
+    cols: table.cols.map(column => {
+      const isLaid = laid.some(({ tabs }) => column.tabs.includes(tabs[0]))
+      return { ...column, w: isLaid ? (widths[at++] ?? column.w) : column.w * scale }
+    }),
+  }
+}
+
 export const resizeTabTable = (
   groups: TabGroup[],
   tableId: string,
@@ -224,16 +290,8 @@ export const resizeTabTable = (
   groups.map(group =>
     group.tables?.some(table => table.id === tableId)
       ? {
-          ...group,
+          ...updateTabTable(group, tableId, table => resizeColumns(table, widths)),
           updatedAt: now,
-          tables: group.tables.map(table =>
-            table.id === tableId
-              ? {
-                  ...table,
-                  cols: table.cols.map((column, i) => ({ ...column, w: widths[i] ?? column.w })),
-                }
-              : table
-          ),
         }
       : group
   )
@@ -247,6 +305,37 @@ export const updateTabTable = (
   ...group,
   tables: group.tables?.map(table => (table.id === tableId ? update(table) : table)),
 })
+
+const updateTabOfTable = (
+  group: TabGroup,
+  tabId: string,
+  update: (table: TabTable) => TabTable
+): TabGroup => {
+  const table = findTabTable(group, tabId)
+  return table ? updateTabTable(group, table.id, update) : group
+}
+
+/** Lifts a Tab above the others in a window, or moves the window it has. */
+export const floatTab = (group: TabGroup, float: TabFloat): TabGroup =>
+  updateTabOfTable(group, float.tabId, table => ({
+    ...table,
+    floats: [...getTabFloats(table).filter(({ tabId }) => tabId !== float.tabId), float],
+  }))
+
+/** Puts a Tab that floats back in its place among the columns. */
+export const putTabBack = (group: TabGroup, tabId: string): TabGroup =>
+  updateTabOfTable(group, tabId, table => ({
+    ...table,
+    floats: getTabFloats(table).filter(float => float.tabId !== tabId),
+    small: getSmallTabIds(table).filter(id => id !== tabId),
+  }))
+
+/** Puts a Tab away for a while, or shows it again where it was. */
+export const setTabSmall = (group: TabGroup, tabId: string, isSmall: boolean): TabGroup =>
+  updateTabOfTable(group, tabId, table => {
+    const others = getSmallTabIds(table).filter(id => id !== tabId)
+    return { ...table, small: isSmall ? [...others, tabId] : others }
+  })
 
 /** One table for several Tabs of a group: a ready-made arrangement. */
 export const layTabColumns = (group: TabGroup, cols: TabTableColumn[]): TabGroup =>
@@ -281,7 +370,10 @@ export const getTabColumns = (
   const table = findTabTable(pruneTabTables(group), activeTabId)
   if (!table || readerWidth <= 0) return null
   const room = Math.max(1, Math.min(MAX_TAB_COLUMNS, Math.floor(readerWidth / MIN_TAB_COLUMN_ROOM)))
-  const sized = table.cols.map((column, i) => ({ ...column, w: widths?.[i] ?? column.w }))
+  const sized = getReaderColumns(table, readerWidth).map((column, i) => ({
+    ...column,
+    w: widths?.[i] ?? column.w,
+  }))
   const isFolded = sized.length > room
   const places = isFolded
     ? [

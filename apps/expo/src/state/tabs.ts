@@ -35,16 +35,30 @@ import {
 import type { StrongSelection } from '~helpers/strongSelection'
 import {
   findTabTable,
+  floatTab,
+  getLaidColumns,
+  getSmallTabIds,
   getTabColumns,
+  getTabFloats,
   getTableTabIds,
+  hasFloatRoom,
   isSameTabColumns,
   placeTabBeside,
+  putTabBack,
   resizeTabTable,
   separateTab,
+  setTabSmall,
   type TabColumn,
   type TabSide,
   type TabTable,
 } from './tabTables'
+import {
+  getColumnFrame,
+  getFirstWindow,
+  getFloatFrame,
+  toTabFloat,
+  type TabFrame,
+} from './tabWindows'
 import { readingScreenOpenAtom } from './readingMode'
 import type { BibleVersionCoverage } from '~helpers/biblesDb'
 import { selectBibleTabVersion } from '~helpers/bibleTabVersionSelection'
@@ -878,6 +892,57 @@ export const activeTabTableAtom = atom(get =>
   findTabTable(get(activeGroupAtom), get(activeTabIdAtom))
 )
 
+/** A window being moved or resized: written to the table once let go of. */
+export const heldTabWindowAtom = atom<{ tabId: string; frame: TabFrame } | null>(null)
+
+/** The Tabs above the columns, or put away. `level`: the last one worked in is in front. */
+export type TabWindow = { tabId: string; frame: TabFrame; level: number }
+
+const isSameValue = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b)
+
+const liftedTableAtom = atom(get => {
+  if (!get(sideBySideTabsAtom) || get(readingScreenOpenAtom)) return undefined
+  if (!hasFloatRoom(get(readerWidthAtom)) || !get(readerHeightAtom)) return undefined
+  if (get(enlargedTabIdAtom) === get(activeTabIdAtom)) return undefined
+  return get(activeTabTableAtom)
+})
+
+/** The Tabs put away, whose names stand at the bottom of the reader. Never the active one. */
+export const smallTabIdsAtom = selectAtom(
+  atom(get => {
+    const table = get(liftedTableAtom)
+    const activeTabId = get(activeTabIdAtom)
+    return table ? getSmallTabIds(table).filter(tabId => tabId !== activeTabId) : []
+  }),
+  tabIds => tabIds,
+  shallowEqual
+)
+
+/** The windows on screen, above the columns. */
+export const tabWindowsAtom = selectAtom(
+  atom<TabWindow[]>(get => {
+    const table = get(liftedTableAtom)
+    if (!table) return []
+    const reader = { width: get(readerWidthAtom), height: get(readerHeightAtom) }
+    const small = get(smallTabIdsAtom)
+    const held = get(heldTabWindowAtom)
+    const recentTabIds = [get(activeTabIdAtom), ...get(cachedTabIdsStorageAtom)]
+    const getAge = (tabId: string) => {
+      const age = recentTabIds.indexOf(tabId)
+      return age < 0 ? recentTabIds.length : age
+    }
+    const floats = getTabFloats(table).filter(({ tabId }) => !small.includes(tabId))
+    const byAge = floats.map(({ tabId }) => tabId).sort((a, b) => getAge(b) - getAge(a))
+    return floats.map(float => ({
+      tabId: float.tabId,
+      frame: held?.tabId === float.tabId ? held.frame : getFloatFrame(float, reader),
+      level: byAge.indexOf(float.tabId),
+    }))
+  }),
+  windows => windows,
+  isSameValue
+)
+
 /**
  * The Tabs on screen side by side, the active one among them, or null when it stands alone. One Tab
  * is active, the one the reader works in: shortcuts, Strobi and the reading journal follow it.
@@ -888,7 +953,9 @@ export const tabColumnsAtom = selectAtom(
     const table = get(activeTabTableAtom)
     if (!table || get(enlargedTabIdAtom) === get(activeTabIdAtom)) return null
     const dragged = get(tabColumnWidthsAtom)
-    return getTabColumns(get(activeGroupAtom), get(activeTabIdAtom), {
+    const activeTabId = get(activeTabIdAtom)
+    // Put away, a Tab selected by any other way than its name is shown all the same.
+    return getTabColumns(setTabSmall(get(activeGroupAtom), activeTabId, false), activeTabId, {
       width: get(readerWidthAtom),
       height: get(readerHeightAtom),
       widths: dragged?.tableId === table.id ? dragged.widths : undefined,
@@ -899,9 +966,13 @@ export const tabColumnsAtom = selectAtom(
   isSameTabColumns
 )
 
-/** Every Tab on screen: the active one, and those laid beside it. */
+/** Every Tab on screen: the active one, those laid beside it and those that float above. */
 export const visibleTabIdsAtom = selectAtom(
-  atom(get => get(tabColumnsAtom)?.map(column => column.tabId) ?? [get(activeTabIdAtom)]),
+  atom(get => {
+    const columns = get(tabColumnsAtom)
+    if (!columns) return [get(activeTabIdAtom)]
+    return [...columns, ...get(tabWindowsAtom)].map(({ tabId }) => tabId)
+  }),
   tabIds => tabIds,
   shallowEqual
 )
@@ -1083,7 +1154,7 @@ export const addTabBehindAtom = atom(null, (get, set, tab: TabItem) => {
 export const keepTabAtom = atom(null, (get, set, tab: TabItem, isBehind = false) => {
   const activeTabId = get(activeTabIdAtom)
   const table = get(activeTabTableAtom)
-  const besideTabId = table ? getTableTabIds(table).at(-1)! : get(activeTabIdAtom)
+  const besideTabId = table ? getLaidColumns(table).at(-1)!.tabs.at(-1)! : get(activeTabIdAtom)
   set(addTabBehindAtom, tab)
   set(placeTabBesideAtom, { tabId: tab.id, besideTabId, side: 'right' })
   if (isBehind) set(selectTabAtom, activeTabId)
@@ -1228,18 +1299,66 @@ export const separateTabAtom = atom(null, (get, set, tabId: string) =>
   set(tabGroupsAtom, separateTab(get(tabGroupsAtom), tabId))
 )
 
+/** Selects another Tab of the table than this one, about to leave: the text that leads, if any. */
+const selectBesideAtom = atom(null, (get, set, tabId: string) => {
+  const table = findTabTable(get(activeGroupAtom), tabId)
+  if (!table) return
+  const others = getTableTabIds(table).filter(id => id !== tabId)
+  const visibleTabIds = get(visibleTabIdsAtom).filter(id => others.includes(id))
+  const leadTabId = visibleTabIds.find(id => id === get(leadTabIdAtom))
+  const nextTabId = leadTabId ?? visibleTabIds[0] ?? others[0]
+  if (nextTabId) set(selectTabAtom, nextTabId)
+})
+
 /** Takes a Tab off the screen, away from those beside it, which stay there. It stays in the list. */
 export const leaveTabTableAtom = atom(null, (get, set, tabId: string) => {
-  const table = findTabTable(get(activeGroupAtom), tabId)
-  if (table && get(activeTabIdAtom) === tabId) {
-    const others = getTableTabIds(table).filter(id => id !== tabId)
-    const leadTabId = get(leadTabIdAtom)
-    const nextTabId = [leadTabId, ...get(visibleTabIdsAtom), ...others].find(
-      id => id && others.includes(id)
-    )
-    if (nextTabId) set(selectTabAtom, nextTabId)
-  }
+  if (get(activeTabIdAtom) === tabId) set(selectBesideAtom, tabId)
   set(separateTabAtom, tabId)
+})
+
+/** Lifts a Tab above the others in a window. One that is not on screen joins those that are. */
+export const floatTabAtom = atom(null, (get, set, tabId: string) => {
+  const reader = { width: get(readerWidthAtom), height: get(readerHeightAtom) }
+  const column = get(tabColumnsAtom)?.find(candidate => candidate.tabId === tabId)
+  const table = get(activeTabTableAtom)
+  if (!table || !getTableTabIds(table).includes(tabId)) {
+    const besideTabId = table ? getLaidColumns(table).at(-1)!.tabs.at(-1)! : get(activeTabIdAtom)
+    if (!set(placeTabBesideAtom, { tabId, besideTabId, side: 'right' })) return
+  }
+  const frame = getFirstWindow(
+    column && getColumnFrame(column, reader),
+    get(tabWindowsAtom).map(tabWindow => tabWindow.frame),
+    reader
+  )
+  set(updateActiveGroupAtom, group => floatTab(group, toTabFloat(tabId, frame, reader)))
+  set(selectTabAtom, tabId)
+})
+
+/** Moves or resizes the window of a Tab. */
+export const setTabWindowAtom = atom(
+  null,
+  (get, set, { tabId, frame }: { tabId: string; frame: TabFrame }) => {
+    const reader = { width: get(readerWidthAtom), height: get(readerHeightAtom) }
+    set(updateActiveGroupAtom, group => floatTab(group, toTabFloat(tabId, frame, reader)))
+  }
+)
+
+/** Puts a Tab that floats back in its place among the columns. */
+export const putTabBackAtom = atom(null, (_get, set, tabId: string) => {
+  set(updateActiveGroupAtom, group => putTabBack(group, tabId))
+  set(selectTabAtom, tabId)
+})
+
+/** Puts a Tab away: only its name shows, until it is pressed. The Tabs it follows go on. */
+export const putTabAwayAtom = atom(null, (get, set, tabId: string) => {
+  if (get(activeTabIdAtom) === tabId) set(selectBesideAtom, tabId)
+  set(updateActiveGroupAtom, group => setTabSmall(group, tabId, true))
+})
+
+/** Shows a Tab again where it was before it was put away. */
+export const bringTabBackAtom = atom(null, (_get, set, tabId: string) => {
+  set(selectTabAtom, tabId)
+  set(updateActiveGroupAtom, group => setTabSmall(group, tabId, false))
 })
 
 export const resizeTabTableAtom = atom(

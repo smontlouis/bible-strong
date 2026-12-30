@@ -3,6 +3,7 @@ import { View, ViewStyle } from 'react-native'
 import { AnimatedStyle } from 'react-native-reanimated'
 import Box, { AnimatedBox } from '~common/ui/Box'
 import { twMerge } from '~common/ui/classNames'
+import { windowShadow } from '~common/ui/surfaces'
 import { useWorkspaceTiles } from '../workspaceTiles'
 
 interface TabScreenWrapperProps {
@@ -14,6 +15,8 @@ interface TabScreenWrapperProps {
   dataSet?: Record<string, string>
   /** The text the Tabs beside it follow. */
   isLead?: boolean
+  /** Above the others, in a window. */
+  isWindow?: boolean
 }
 
 const RefableAnimatedBox = AnimatedBox as ComponentType<
@@ -28,6 +31,7 @@ const TabScreenWrapper = ({
   importantForAccessibility,
   dataSet,
   isLead,
+  isWindow,
 }: TabScreenWrapperProps) => {
   const isTile = useWorkspaceTiles()
   return (
@@ -36,7 +40,7 @@ const TabScreenWrapper = ({
         'bg-reverse overflow-hidden border-continuous',
         isTile && 'rounded-[12px]'
       )}
-      style={style}
+      style={[style, isWindow && windowShadow]}
       ref={ref}
       accessibilityElementsHidden={accessibilityElementsHidden}
       importantForAccessibility={importantForAccessibility}
@@ -47,7 +51,8 @@ const TabScreenWrapper = ({
         <Box
           className={twMerge(
             'absolute inset-0 rounded-[12px]',
-            isLead ? 'border-2 border-primary' : 'border border-border'
+            isLead ? 'border-2 border-primary' : 'border border-border',
+            isWindow && !isLead && 'border-grey/40'
           )}
           style={{ zIndex: 20, pointerEvents: 'none' }}
         />
