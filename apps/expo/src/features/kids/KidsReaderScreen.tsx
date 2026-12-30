@@ -48,6 +48,8 @@ const buttonsTop = (width: number, height: number) =>
 /** While Strobi tells a page held upright, its words rise over the foot of the picture. */
 const lift = (width: number) => (width > 600 ? 100 : 56)
 const words = 'w-full px-[22px]'
+/** How long the buttons stay when a story opens. */
+const GREETING = 4000
 /** The storyteller's small picture. */
 const tellerSize = (width: number, height: number) =>
   Math.min(width, height) < 560 ? (width > height ? 88 : 104) : 136
@@ -412,7 +414,14 @@ const Reader = ({
         )}
         {listening.offered && !changing && box.width > 0 && (
           <ListenPlayer
-            listening={listening}
+            listening={{
+              ...listening,
+              play: from => {
+                // Asked for by hand, the player stays.
+                onControls(true)
+                listening.play(from)
+              },
+            }}
             page={page}
             // Called with the other buttons; a voice awaited, or that failed, says so by itself.
             shown={
@@ -476,7 +485,13 @@ const KidsReaderScreen = () => {
   // The hard story an adult was told about, and chose to read.
   const [warned, setWarned] = useState<string>()
   const warning = !!story?.warning && warned !== story.id
-  const [called, setCalled] = useState(false)
+  // The page opens with its buttons, so that one knows of them; they leave by themselves, once.
+  const [called, setCalled] = useState(true)
+  const [greeted, setGreeted] = useState(false)
+  const callControls = (shown: boolean) => {
+    setGreeted(true)
+    setCalled(shown)
+  }
   const sheet = useKidsSheet()
   const close = () => goBackOrHome(router)
   const { t } = useTranslation()
@@ -518,7 +533,7 @@ const KidsReaderScreen = () => {
         page={read}
         onPage={page => setPlace({ id: story.id, page })}
         controls={controls}
-        onControls={setCalled}
+        onControls={callControls}
         story={story}
         catalog={catalog.data}
         text={text.data}
@@ -531,6 +546,15 @@ const KidsReaderScreen = () => {
   }
   const told = !waiting && !!text.data
   const reading = told && !warning
+  const greeting = reading && here && !sheet.covered && !greeted
+  useEffect(() => {
+    if (!greeting) return
+    const timer = setTimeout(() => {
+      setGreeted(true)
+      setCalled(false)
+    }, GREETING)
+    return () => clearTimeout(timer)
+  }, [greeting])
   const language = useLanguageButton()
   return (
     // Around every state of the page: moved in or out of it, a story would start again.

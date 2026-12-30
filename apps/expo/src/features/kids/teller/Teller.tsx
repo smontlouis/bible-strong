@@ -77,8 +77,8 @@ const Sentence = ({ page, text, size }: { page: number; text: string; size: numb
 
 /**
  * The storyteller. Beside the page she is a small round picture that speaks; touched, she comes to
- * the front: the circle opens over the whole page, onto her, the picture and her sentence. Touched
- * again, she goes back to her place and the book is there.
+ * the front: the circle opens over the whole page, onto her, the picture and her sentence. A button
+ * among the others sends her back to her place, and the book is there.
  */
 const Teller = ({
   story,
@@ -278,19 +278,6 @@ const Teller = ({
           >
             <TellerPortrait pose={pose} still={still} size={her.size} />
           </Animated.View>
-          {/* All of her but the air around her hair. */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('kids.teller.book')}
-            onPress={() => onOpen(false)}
-            style={{
-              position: 'absolute',
-              left: her.left + her.size * 0.18,
-              top: her.top + her.size * 0.08 - risen * DEPTH.her,
-              width: her.size * 0.64,
-              height: her.size * 0.92,
-            }}
-          />
           <Animated.View
             style={{
               position: 'absolute',
@@ -346,7 +333,7 @@ const Teller = ({
               }}
             >
               <RoundButton
-                icon="book"
+                icon="minimize"
                 label={t('kids.teller.book')}
                 onPress={() => onOpen(false)}
               />
