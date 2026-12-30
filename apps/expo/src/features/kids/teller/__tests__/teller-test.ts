@@ -51,7 +51,7 @@ describe('the storyteller', () => {
     expect(faceOf('never seen')).toBe(CALM_FACE)
   })
 
-  it('stands behind her sentence on every page', () => {
+  it('keeps her, her sentence and the player on every page', () => {
     for (const [width, height] of [
       [390, 844],
       [820, 1180],
@@ -59,13 +59,16 @@ describe('the storyteller', () => {
       [844, 390],
       [1440, 860],
     ]) {
-      const { her, paper, said } = tellerStage(
+      // With the volumes out.
+      const player = height < 560 ? 218 : 240
+      const { her, paper, said, rise, bar } = tellerStage(
         { width, height },
-        { bottom: 0, right: 0, room: 130 }
+        { bottom: 0, right: 0, under: 12, player }
       )
-      expect(her.top).toBeGreaterThan(0)
+      expect(her.top - (paper.floats ? 0 : rise * 0.8)).toBeGreaterThan(0)
       expect(paper.left + paper.width).toBeLessThanOrEqual(width)
-      expect(paper.top + said).toBeLessThanOrEqual(height - 130)
+      expect(paper.top - rise).toBeGreaterThan(0)
+      expect(paper.top - rise + said).toBeLessThanOrEqual(height - bar.bottom - player)
     }
   })
 })

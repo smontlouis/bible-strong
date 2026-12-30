@@ -387,9 +387,9 @@ def main():
             told |= stories.keys()
 
         for language, stories in voices.items():
-            names, app = [], app_pages(options.texts / language)
-            said = {story: moods_of(annotated(language, story, app), names) for story in sorted(stories)}
-            moods[language] = {'names': names, 'stories': said}
+            tones, app = [], app_pages(options.texts / language)
+            said = {story: moods_of(annotated(language, story, app), tones) for story in sorted(stories)}
+            moods[language] = {'names': tones, 'stories': said}
 
         scores = {story: json.loads((source / 'scores' / f'{story}.json').read_text()) for story in sorted(told)}
         used = set()

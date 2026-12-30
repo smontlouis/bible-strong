@@ -18,28 +18,36 @@ const icons = {
 } as const
 
 /** The player's own marks, full and with rounded corners. */
-export const PlayerIcon = ({ name, size }: { name: keyof typeof icons; size: number }) => (
+export const PlayerIcon = ({
+  name,
+  size,
+  color = KIDS.ink,
+}: {
+  name: keyof typeof icons
+  size: number
+  color?: string
+}) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     {!!icons[name].full && (
       <Path
         d={icons[name].full}
-        fill={KIDS.ink}
-        stroke={KIDS.ink}
+        fill={color}
+        stroke={color}
         strokeWidth={2.8}
         strokeLinejoin="round"
       />
     )}
     <Path
       d={icons[name].line}
-      stroke={KIDS.ink}
+      stroke={color}
       strokeWidth={2.8}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     {name === 'background' && (
       <>
-        <Circle cx={7} cy={17} r={3.4} fill={KIDS.ink} />
-        <Circle cx={16} cy={15} r={3.4} fill={KIDS.ink} />
+        <Circle cx={7} cy={17} r={3.4} fill={color} />
+        <Circle cx={16} cy={15} r={3.4} fill={color} />
       </>
     )}
   </Svg>

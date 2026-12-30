@@ -20,7 +20,19 @@ export type Box = { width: number; height: number }
  */
 export const tellerStage = (
   { width, height }: Box,
-  { bottom, right, room }: { bottom: number; right: number; room: number }
+  {
+    bottom,
+    right,
+    under,
+    player,
+  }: {
+    /** What the device keeps at the foot of the page, and at its right. */
+    bottom: number
+    right: number
+    /** Where the player stands on a page held upright, and its height. */
+    under: number
+    player: number
+  }
 ) => {
   if (width <= height) {
     const letters = Math.max(22, Math.min(40, width * 0.069))
@@ -29,13 +41,13 @@ export const tellerStage = (
     const foot = said + Math.max(bottom, 12)
     return {
       her: { left: Math.round((width - size) / 2), top: height - foot + 14 - size, size },
-      /** The paper her sentence is on, whole with the buttons, and how far it goes down alone. */
-      paper: { left: 0, width, top: height - said - room, height: said + room, floats: false },
-      alone: room - Math.max(bottom, 12),
+      /** The paper her sentence is on, and how far it rises to make room for the player. */
+      paper: { left: 0, width, top: height - foot, height: foot, floats: false },
+      rise: player + under - (foot - said),
       said,
       letters,
       scene: { left: 0, width, height: width, melts: 'foot', melt: width * 0.13 } as ScenePlace,
-      bar: { left: 10, width: width - 20 },
+      bar: { left: 10, width: width - 20, bottom: under },
     }
   }
   const letters = Math.max(18, Math.min(40, height * 0.042))
@@ -44,17 +56,18 @@ export const tellerStage = (
   const left = Math.round(-size * 0.11)
   const picture = Math.round(Math.min(width - size * 0.62, height * 1.08))
   const margin = height < 560 ? 12 : 24
+  const foot = Math.max(margin, bottom)
   const paper = {
     left: Math.round(left + size * 0.85),
     width: Math.round(width - left - size * 0.85 - margin - right),
-    top: height - said - room - 10,
+    top: height - foot - said,
     height: said,
     floats: true,
   }
   return {
     her: { left, top: height + 8 - size, size },
     paper,
-    alone: room + 10 - margin,
+    rise: player,
     said,
     letters,
     scene: {
@@ -64,7 +77,7 @@ export const tellerStage = (
       melts: 'side',
       melt: picture * 0.2,
     } as ScenePlace,
-    bar: { left: paper.left, width: paper.width },
+    bar: { left: paper.left, width: paper.width, bottom: foot },
   }
 }
 

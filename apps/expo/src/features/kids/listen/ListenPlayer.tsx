@@ -1,6 +1,6 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { useAtomValue } from 'jotai'
-import { useState, type ReactNode } from 'react'
+import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Pressable, View, type ViewStyle } from 'react-native'
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated'
@@ -8,6 +8,7 @@ import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated
 import { AnimatedBox } from '~common/ui/Box'
 import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 
+import { PageToneContext } from '../kidsReading'
 import { KIDS } from '../kidsTheme'
 import { KidsIcon, KidsText, PremiumStar, ROUND_BUTTON } from '../KidsUi'
 import { PlayerIcon, StruckIcon } from './PlayerIcon'
@@ -33,8 +34,9 @@ const BAR = { usual: 122, low: 100 }
 const VOLUMES = 118
 const WIDEST = 520
 
-export const playerRoom = ({ low, bottom }: { low: boolean; bottom: number }) =>
-  (low ? BAR.low : BAR.usual) + bottom
+/** The height of the player, with its volumes or not. */
+export const playerHeight = ({ low, mixing }: { low: boolean; mixing: boolean }) =>
+  (low ? BAR.low : BAR.usual) + (mixing ? VOLUMES : 0)
 
 const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1)
 /** For a surface that opens from the foot of the page. */
@@ -94,10 +96,13 @@ const BarButton = ({
 const PageTrack = ({
   page,
   seek,
+  paper,
   style,
 }: {
   page: number
   seek: (progress: number) => void
+  /** What the notches let through. */
+  paper: string
   style: ViewStyle
 }) => {
   const { t } = useTranslation()
@@ -127,7 +132,7 @@ const PageTrack = ({
             left: `${at * 100}%`,
             width: 3,
             marginLeft: -1.5,
-            backgroundColor: KIDS.paper,
+            backgroundColor: paper,
           }}
         />
       ))}
@@ -194,6 +199,9 @@ const ListenPlayer = ({
   low,
   offer,
   bar,
+  blended,
+  mixing,
+  onMixing,
 }: {
   listening: ReturnType<typeof useKidsListening>
   /** The page the reader is on. */
@@ -205,6 +213,11 @@ const ListenPlayer = ({
   offer: { left: number; centred?: boolean; bottom: number }
   /** What the player takes the middle of. */
   bar: { left: number; width: number; bottom: number }
+  /** On the paper of the storyteller's sentence: it has no paper of its own. */
+  blended: boolean
+  /** The volumes are out. */
+  mixing: boolean
+  onMixing: (mixing: boolean) => void
 }) => {
   const { status, locked, play, pause, close, skip, seek, volumes, setVolumes, tryVolumes } =
     listening
@@ -213,14 +226,14 @@ const ListenPlayer = ({
   const live = status === 'loading' || status === 'playing' || status === 'paused'
   const [offerWidth, setOfferWidth] = useState(0)
   const [pressed, setPressed] = useState(false)
-  const [mixing, setMixing] = useState(false)
+  const tone = use(PageToneContext)
   const loud = live && mixing
   // Only what fades and changes colour is left to someone who asked for less movement.
   const still = useReducedMotion()
 
   const width = Math.min(WIDEST, bar.width)
   const usual = low ? BAR.low : BAR.usual
-  const height = live ? usual + (loud ? VOLUMES : 0) : ROUND_BUTTON
+  const height = live ? playerHeight({ low, mixing: loud }) : ROUND_BUTTON
   const left = live
     ? bar.left + (bar.width - width) / 2
     : offer.left - (offer.centred ? offerWidth / 2 : 0)
@@ -297,7 +310,8 @@ const ListenPlayer = ({
             boxShadow: live
               ? '0px 8px 26px rgba(58, 35, 11, 0.32)'
               : '0px 2px 8px rgba(58, 35, 11, 0.2)',
-            transitionProperty: ['borderRadius', 'boxShadow'],
+            opacity: blended ? 0 : 1,
+            transitionProperty: ['borderRadius', 'boxShadow', 'opacity'],
             ...moves,
           }}
         />
@@ -360,6 +374,7 @@ const ListenPlayer = ({
             <PageTrack
               page={page}
               seek={seek}
+              paper={blended ? tone.paper : KIDS.paper}
               style={{
                 position: 'absolute',
                 left: 22,
@@ -388,12 +403,16 @@ const ListenPlayer = ({
                     left: width / 2 - EDGE - BUTTON / 2 + step * 66,
                   }}
                 >
-                  <PlayerIcon name={step < 0 ? 'back' : 'next'} size={30} />
+                  <PlayerIcon
+                    name={step < 0 ? 'back' : 'next'}
+                    size={30}
+                    color={blended ? tone.ink : KIDS.ink}
+                  />
                 </BarButton>
               ))}
               <BarButton
                 label={t('kids.listen.sound')}
-                onPress={() => setMixing(!mixing)}
+                onPress={() => onMixing(!mixing)}
                 expanded={loud}
                 background={loud ? KIDS.gold : KIDS.cream}
                 style={{ position: 'absolute', right: 0 }}

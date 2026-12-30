@@ -1,7 +1,7 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
-import { use, useEffect, useState } from 'react'
+import { use, useEffect, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BackHandler, Pressable, View, type ViewStyle } from 'react-native'
+import { BackHandler, Platform, Pressable, type ViewStyle } from 'react-native'
 import Animated, { cubicBezier } from 'react-native-reanimated'
 
 import { saidLength, saidSentence, splitPage, type KidsStory } from '../kidsCatalog'
@@ -21,6 +21,9 @@ const EASE_SHEET = cubicBezier(0.32, 0.72, 0, 1)
 /** She comes to the front of the page, and leaves it a little faster. */
 const COMING = 540
 const LEAVING = 420
+/** The paper makes room for the player, and she rises behind it: nearer things move more. */
+const RISING = { paper: 400, her: 480 }
+const DEPTH = { her: 0.8, scene: 0.16 }
 /** The paper around her small picture. */
 const RIM = 4
 /** Of a sky without a cloud: what is behind her small picture. */
@@ -90,6 +93,7 @@ const Teller = ({
   onControls,
   open,
   onOpen,
+  touchedAt,
 }: {
   story: KidsStory
   page: number
@@ -104,6 +108,8 @@ const Teller = ({
   onControls: (shown: boolean) => void
   open: boolean
   onOpen: (open: boolean) => void
+  /** When the page was last touched, the player included. */
+  touchedAt: RefObject<number>
 }) => {
   const { t } = useTranslation()
   const tone = use(PageToneContext)
@@ -123,15 +129,21 @@ const Teller = ({
     active: live || here,
   })
 
-  const [touches, setTouches] = useState(0)
   useEffect(() => {
     if (!open || !controls || !speaking) return
-    const timer = setTimeout(() => onControls(false), ALONE_AFTER)
+    const since = Date.now()
+    let timer: ReturnType<typeof setTimeout>
+    const wait = () => {
+      const left = Math.max(since, touchedAt.current) + ALONE_AFTER - Date.now()
+      if (left > 0) timer = setTimeout(wait, left)
+      else onControls(false)
+    }
+    wait()
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, controls, speaking, touches])
+  }, [open, controls, speaking])
   useEffect(() => {
-    if (!open) return
+    if (!open || Platform.OS === 'web') return
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       onOpen(false)
       return true
@@ -153,6 +165,21 @@ const Teller = ({
     transitionTimingFunction: EASE_SHEET,
   }
   const alone = !controls
+  const rise = open && controls ? stage.rise : 0
+  // Beside the paper, she and the picture have nothing to leave room for.
+  const risen = paper.floats ? 0 : rise
+  const rising = (time: number) => ({
+    transitionProperty: 'transform' as const,
+    transitionDuration: still ? 0 : time,
+    transitionTimingFunction: EASE_SHEET,
+  })
+  // Once she is there, she only rises and comes down again.
+  const [arrived, setArrived] = useState(false)
+  useEffect(() => {
+    if (!open) return setArrived(false)
+    const timer = setTimeout(() => setArrived(true), COMING)
+    return () => clearTimeout(timer)
+  }, [open])
 
   return (
     <Animated.View
@@ -189,7 +216,6 @@ const Teller = ({
       <Animated.View
         // A mouse that moves asks for the buttons.
         onPointerMove={open && !controls ? () => onControls(true) : undefined}
-        onTouchStart={() => setTouches(count => count + 1)}
         style={{
           position: 'absolute',
           ...window,
@@ -222,7 +248,15 @@ const Teller = ({
               transitionTimingFunction: EASE_OUT,
             }}
           >
-            {staged && <TellerScene story={story} page={page} place={stage.scene} />}
+            <Animated.View
+              style={{
+                ...fill,
+                transform: [{ translateY: -risen * DEPTH.scene }],
+                ...rising(RISING.her),
+              }}
+            >
+              {staged && <TellerScene story={story} page={page} place={stage.scene} />}
+            </Animated.View>
           </Animated.View>
           <Pressable accessible={false} onPress={() => onControls(!controls)} style={fill} />
           <Animated.View
@@ -233,14 +267,13 @@ const Teller = ({
               top: her.top,
               transformOrigin: 'top left',
               transform: open
-                ? [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }]
+                ? [{ translateX: 0 }, { translateY: -risen * DEPTH.her }, { scale: 1 }]
                 : [
                     { translateX: small.left + RIM - her.left - seen(FACE.left) },
                     { translateY: small.top + RIM - her.top - seen(FACE.top) },
                     { scale: share },
                   ],
-              transitionProperty: 'transform',
-              ...moves,
+              ...(arrived ? rising(RISING.her) : { transitionProperty: 'transform', ...moves }),
             }}
           >
             <TellerPortrait pose={pose} still={still} size={her.size} />
@@ -253,7 +286,7 @@ const Teller = ({
             style={{
               position: 'absolute',
               left: her.left + her.size * 0.18,
-              top: her.top + her.size * 0.08,
+              top: her.top + her.size * 0.08 - risen * DEPTH.her,
               width: her.size * 0.64,
               height: her.size * 0.92,
             }}
@@ -265,18 +298,21 @@ const Teller = ({
               top: paper.top,
               width: paper.width,
               height: paper.height,
-              transform: [
-                { translateY: open ? (alone ? stage.alone : 0) : box.height - paper.top + 40 },
-              ],
-              transitionProperty: 'transform',
-              transitionDuration: still ? 0 : open ? 460 : 300,
-              transitionDelay: open && !staged ? 90 : 0,
-              transitionTimingFunction: EASE_SHEET,
+              transform: [{ translateY: open ? -rise : box.height - paper.top + 40 }],
+              ...rising(open ? RISING.paper : 300),
             }}
           >
-            <View
+            <Animated.View
               style={{
-                ...fill,
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: 0,
+                // Its foot stays where it is while it rises.
+                height: paper.floats ? paper.height + rise : box.height,
+                transitionProperty: 'height',
+                transitionDuration: still ? 0 : RISING.paper,
+                transitionTimingFunction: EASE_SHEET,
                 backgroundColor: tone.paper,
                 borderTopLeftRadius: 34,
                 borderTopRightRadius: 34,

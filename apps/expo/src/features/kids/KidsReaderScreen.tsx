@@ -25,7 +25,7 @@ import { useKidsStoryVisit } from './kidsStats'
 import { ChangingLanguage, Waiting } from './KidsWaiting'
 import KidsWarning from './KidsWarning'
 import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
-import ListenPlayer, { EASE_SHEET, OPENING, playerRoom } from './listen/ListenPlayer'
+import ListenPlayer, { EASE_SHEET, OPENING, playerHeight } from './listen/ListenPlayer'
 import { useKidsListening } from './listen/useKidsListening'
 import { useKidsSheet, useLanguageButton } from './KidsSheet'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
@@ -309,8 +309,17 @@ const Reader = ({
   // Over the bar a phone keeps at its foot, close to it.
   const under = Math.max(12, insets.bottom - 8)
   const line = useTellerLine(story, text.pages, listening.moods)
-  const room = playerRoom({ low, bottom: under })
-  const stage = tellerStage(box, { bottom: insets.bottom, right: insets.right, room })
+  const touchedAt = useRef(0)
+  const touched = () => {
+    touchedAt.current = Date.now()
+  }
+  const [mixing, setMixing] = useState(false)
+  const stage = tellerStage(box, {
+    bottom: insets.bottom,
+    right: insets.right,
+    under,
+    player: playerHeight({ low, mixing }),
+  })
   const front = immersed && live && page < story.pages
   // Silent, she has nothing to do there.
   useEffect(() => {
@@ -336,7 +345,7 @@ const Reader = ({
     story,
     page,
     told: listening.page,
-    foot: live ? room : book && listening.offered ? 52 : 0,
+    foot: live ? playerHeight({ low, mixing: false }) + under : book && listening.offered ? 52 : 0,
     onPage: goToPage,
     onTap: toggle,
     before,
@@ -361,6 +370,8 @@ const Reader = ({
     <PageToneContext value={tone}>
       <View
         style={{ flex: 1, backgroundColor: tone.paper, overflow: 'hidden' }}
+        onTouchStart={touched}
+        onPointerMove={touched}
         onLayout={({ nativeEvent: { layout } }) =>
           setBox({ width: layout.width, height: layout.height })
         }
@@ -396,6 +407,7 @@ const Reader = ({
             onControls={onControls}
             open={front}
             onOpen={onImmersed}
+            touchedAt={touchedAt}
           />
         )}
         {listening.offered && !changing && box.width > 0 && (
@@ -408,6 +420,9 @@ const Reader = ({
               (controls || listening.status === 'loading' || listening.status === 'failed')
             }
             low={low}
+            blended={front}
+            mixing={mixing}
+            onMixing={setMixing}
             offer={
               book
                 ? { left: box.width * 0.75, centred: true, bottom: Math.max(14, insets.bottom) }
@@ -419,7 +434,7 @@ const Reader = ({
             }
             bar={
               front
-                ? { ...stage.bar, bottom: under }
+                ? stage.bar
                 : book
                   ? // Under the words, so the picture stays whole.
                     { left: box.width / 2 + 24, width: box.width / 2 - 48, bottom: under }

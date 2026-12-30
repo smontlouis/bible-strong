@@ -1,6 +1,6 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { useState } from 'react'
-import { Platform, View, type ViewStyle } from 'react-native'
+import { Platform, View } from 'react-native'
 import Animated, { cubicBezier } from 'react-native-reanimated'
 
 import { pagePicture } from '../kidsConfig'
@@ -10,7 +10,7 @@ import { KidsPicture } from '../KidsUi'
 
 import type { ScenePlace } from './stage'
 
-const fill: ViewStyle = { position: 'absolute', inset: 0 }
+const fill = { position: 'absolute', inset: 0 } as const
 /** Android counts it in the points of the picture, and blurs more for as much. */
 const BLUR = Platform.OS === 'android' ? 6 : 16
 /** What a browser's blur takes from around a picture. */
@@ -28,6 +28,11 @@ const appears = {
 const Picture = ({ name, place }: { name: string; place: ScenePlace }) => {
   const { left, width, height, melts, melt } = place
   const size = { width, height }
+  // The blur takes from the edges of what it is given: it is given more than the page shows.
+  const wide =
+    melts === 'foot'
+      ? { left, top: MARGIN, width: width + 2 * MARGIN, height }
+      : { left: left + MARGIN, top: 0, width: width + MARGIN, height: height + 2 * MARGIN }
   const blurred = Platform.OS === 'web' ? undefined : BLUR
   const foot = melts === 'foot'
   return (
@@ -44,17 +49,15 @@ const Picture = ({ name, place }: { name: string; place: ScenePlace }) => {
         <View
           style={{
             position: 'absolute',
-            left: left + MARGIN,
-            top: MARGIN,
-            ...size,
+            ...wide,
             transformOrigin: foot ? 'bottom' : 'left',
             transform: [foot ? { scaleY: -STRETCH.foot } : { scaleX: -STRETCH.side }],
           }}
         >
-          <KidsPicture name={name} blurRadius={blurred} style={size} />
+          <KidsPicture name={name} blurRadius={blurred} style={fill} />
         </View>
-        <View style={{ position: 'absolute', left: left + MARGIN, top: MARGIN, ...size }}>
-          <KidsPicture name={name} blurRadius={blurred} style={size} />
+        <View style={{ position: 'absolute', ...wide }}>
+          <KidsPicture name={name} blurRadius={blurred} style={fill} />
         </View>
       </View>
       <View style={{ position: 'absolute', left, top: 0, ...size, overflow: 'hidden' }}>
