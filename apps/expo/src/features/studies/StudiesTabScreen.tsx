@@ -1,11 +1,13 @@
-import React, { useCallback } from 'react'
-
-import withLoginModal from '~common/withLoginModal'
+import React, { useCallback, useState } from 'react'
 
 import { produce } from 'immer'
-import { useAtom } from 'jotai/react'
+import { useAtom, useAtomValue } from 'jotai/react'
+import { useIsFocused } from 'expo-router'
 import { PrimitiveAtom } from 'jotai/vanilla'
-import { StudyTab } from '../../state/tabs'
+import useLogin from '~helpers/useLogin'
+import { useTabContext } from '~features/app-switcher/context/TabContext'
+import SignInView from '~features/sign-in/SignInView'
+import { activeTabIdAtom, StudyTab } from '../../state/tabs'
 import AllStudiesTabScreen from './AllStudiesTabScreen'
 import EditStudyScreen from './EditStudyScreen'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
@@ -25,6 +27,13 @@ const StudiesTabScreen = ({
 }: StudiesTabScreenProps) => {
   const pushRouteOnce = usePushRouteOnce()
   const [studyTab, setStudyTab] = useAtom(studyAtom)
+  const { isLogged } = useLogin()
+  // Studies are kept by an account: a visitor signs in here, and the page plays its success
+  // before the studies take its place.
+  const [entered, setEntered] = useState(isLogged)
+  const isFocused = useIsFocused()
+  const { isInTab } = useTabContext()
+  const activeTabId = useAtomValue(activeTabIdAtom)
 
   const {
     data: { studyId },
@@ -43,6 +52,17 @@ const StudiesTabScreen = ({
       })
     )
   }, [setStudyTab])
+
+  if (!isLogged || !entered) {
+    return (
+      <SignInView
+        origin="studies"
+        hasBackButton={hasBackButton || isFormSheet}
+        takesHardwareBack={isFocused && (!isInTab || activeTabId === studyTab.id)}
+        onDone={() => setEntered(true)}
+      />
+    )
+  }
 
   if (!studyId) {
     return (
@@ -68,4 +88,4 @@ const StudiesTabScreen = ({
   )
 }
 
-export default withLoginModal(StudiesTabScreen)
+export default StudiesTabScreen

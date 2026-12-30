@@ -21,7 +21,7 @@ import {
 const TEXT = {
   fr: {
     eyebrow: 'Bible Strong pour ordinateur',
-    title: 'Connexion',
+    title: 'Se connecter',
     body: 'Connectez-vous ici, puis revenez dans l’application : elle ouvrira votre compte.',
     google: 'Continuer avec Google',
     apple: 'Continuer avec Apple',
@@ -60,7 +60,10 @@ for (const element of document.querySelectorAll('[data-text]')) {
 const continueButton = document.getElementById('continue')
 const cancelButton = document.getElementById('cancel')
 const status = document.getElementById('status')
-continueButton.textContent = providerId === 'apple.com' ? text.apple : text.google
+const isApple = providerId === 'apple.com'
+document.getElementById('continue-label').textContent = isApple ? text.apple : text.google
+document.getElementById(isApple ? 'apple-mark' : 'google-mark').removeAttribute('hidden')
+continueButton.classList.toggle('apple', isApple)
 
 const valid =
   (providerId === 'google.com' || providerId === 'apple.com') &&

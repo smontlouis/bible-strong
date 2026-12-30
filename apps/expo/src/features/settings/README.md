@@ -50,8 +50,6 @@ settings/
 │   ├── TagsScreen              # Gestion des tags
 │   ├── TagScreen               # Détail d'un tag
 │   ├── ImportExportScreen      # Import/Export données
-│   ├── LoginScreen             # Connexion
-│   ├── RegisterScreen          # Inscription
 │   ├── BibleShareOptionsScreen # Options de partage
 │   ├── FAQScreen               # Questions fréquentes
 │   └── SupportScreen           # Page de support

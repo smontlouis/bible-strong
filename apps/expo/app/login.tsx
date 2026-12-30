@@ -1,1 +1,1 @@
-export { default } from '~features/settings/LoginScreen'
+export { default } from '~features/sign-in/SignInScreen'
