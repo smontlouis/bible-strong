@@ -126,6 +126,8 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
         onTold: setTold,
       })
       player.current = made
+      // Already here when a story was told before; otherwise they come in a moment.
+      if (spoken) learn(wordTimes(spoken))
       if ('planned' in told) {
         const asked = new Set<number>()
         const ask = async (page: number) => {
