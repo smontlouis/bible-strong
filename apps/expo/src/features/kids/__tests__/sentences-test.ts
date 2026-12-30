@@ -18,7 +18,7 @@ describe('the sentences a listener goes to', () => {
   })
   it('opens on a quotation', () => {
     expect(
-      sentences('Dieu parle à Élie. « Pars vite, cache-toi ! » Élie part tout de suite.')
-    ).toEqual(['Dieu parle à Élie.', '« Pars vite, cache-toi ! »', 'Élie part tout de suite.'])
+      sentences('Dieu parle à Élie. « Pars vite, et cache-toi ! » Élie part tout de suite.')
+    ).toEqual(['Dieu parle à Élie.', '« Pars vite, et cache-toi ! »', 'Élie part tout de suite.'])
   })
 })
