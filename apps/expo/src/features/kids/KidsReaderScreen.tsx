@@ -28,6 +28,8 @@ import { ChangingLanguage, Waiting } from './KidsWaiting'
 import KidsWarning from './KidsWarning'
 import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
 import ListenPlayer, { EASE_SHEET, OPENING, playerHeight } from './listen/ListenPlayer'
+import { takeSound } from './listen/sound'
+import { useGoingOn, type Telling } from './listen/useGoingOn'
 import { useKidsListening } from './listen/useKidsListening'
 import { useKidsSheet, useLanguageButton } from './KidsSheet'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
@@ -314,12 +316,16 @@ const Reader = ({
   const mouse = useHoverPointer()
 
   const listening = useKidsListening(story, text.pages)
+  const goingOn = useGoingOn(listening.status, immersed)
   // Opened to be heard: told once its voice is known, and only that time.
-  const { listen } = useLocalSearchParams<{ listen?: string }>()
+  const { listen } = useLocalSearchParams<{ listen?: Telling }>()
   const toTell = !!listen && listening.offered && !listening.locked
+  // The storyteller is at the front from the first image: the page is not seen before her.
+  const arriving = toTell && listen === 'teller'
   useEffect(() => {
     if (!toTell) return
     listening.play(page)
+    onImmersed(arriving)
     // The player shows itself once, for who wants to stop.
     onControls(true)
     router.setParams({ listen: undefined })
@@ -347,7 +353,7 @@ const Reader = ({
   const front = immersed && live && page < story.pages
   // Silent, she has nothing to do there.
   useEffect(() => {
-    if (live) return
+    if (live || toTell) return
     onImmersed(false)
     onMixing(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -365,7 +371,12 @@ const Reader = ({
   const after = catalog.stories[story.index + 1]
   const toPath = () => router.dismissTo(KIDS_PATH)
   // The same page goes on with the other story, and still closes into the picture it came from.
-  const toStory = (other: KidsStory) => router.setParams({ from: opened, id: other.id })
+  const toStory = (other: KidsStory) => {
+    const telling = goingOn.telling()
+    // Within the tap: a browser may refuse a sound that starts after it.
+    if (telling) void takeSound()
+    router.setParams({ from: opened, id: other.id, listen: telling })
+  }
 
   const shared = {
     story,
@@ -431,7 +442,7 @@ const Reader = ({
             stage={stage}
             controls={controls}
             onControls={onControls}
-            open={front}
+            open={front || arriving}
             onOpen={onImmersed}
             touchedAt={touchedAt}
           />
@@ -444,6 +455,10 @@ const Reader = ({
                 // Asked for by hand, the player stays.
                 onControls(true)
                 listening.play(from)
+              },
+              pause: () => {
+                goingOn.stopped()
+                listening.pause()
               },
             }}
             page={page}
