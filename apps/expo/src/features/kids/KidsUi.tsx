@@ -3,7 +3,7 @@ import type { ImageProps } from 'expo-image'
 import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
-import Animated, { FadeIn } from 'react-native-reanimated'
+import Animated, { cubicBezier } from 'react-native-reanimated'
 import Transition from 'react-native-screen-transitions'
 import Svg, { Path } from 'react-native-svg'
 
@@ -544,20 +544,43 @@ const PlayStory = ({ story, onPlay }: { story: KidsStory; onPlay: () => void }) 
   )
 }
 
-/** What is free in a series, for who does not have Premium: every story to read, one to hear. */
+const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1)
+
+/**
+ * What is free in a series, for who does not have Premium: every story to read, one to hear. Known
+ * after the stories are there, it opens its place among them instead of pushing them at once.
+ */
 export const FreeToRead = ({ story }: { story: KidsStory }) => {
   const { t } = useTranslation()
   const { offered, locked } = useKidsVoiceAccess(story)
-  if (!offered || !locked) return null
+  const shown = offered && locked
+  const [atOnce] = useState(shown)
+  const [height, setHeight] = useState(0)
   return (
-    <Animated.View entering={FadeIn.duration(220)}>
-      <KidsText
-        size={14}
-        color={KIDS.soft}
-        style={{ textAlign: 'center', paddingHorizontal: 28, paddingBottom: 6 }}
-      >
-        {t('kids.listen.free')}
-      </KidsText>
+    <Animated.View
+      style={{
+        height: !shown ? 0 : atOnce ? undefined : height,
+        opacity: shown && (atOnce || height) ? 1 : 0,
+        overflow: 'hidden',
+        transitionProperty: ['height', 'opacity'],
+        transitionDuration: 240,
+        transitionTimingFunction: EASE_OUT,
+      }}
+    >
+      {shown && (
+        <Box
+          className={atOnce ? '' : 'absolute left-0 right-0'}
+          onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}
+        >
+          <KidsText
+            size={14}
+            color={KIDS.soft}
+            style={{ textAlign: 'center', paddingHorizontal: 28, paddingBottom: 6 }}
+          >
+            {t('kids.listen.free')}
+          </KidsText>
+        </Box>
+      )}
     </Animated.View>
   )
 }
