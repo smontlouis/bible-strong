@@ -11,6 +11,7 @@ import { Sheet, SheetHeader, SheetRef } from '~common/sheet'
 import Box, { TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
+import { useTabLayoutActions } from '~features/app-switcher/useTabLayoutActions'
 export type { MenuAction, MenuComponentRef }
 export type AccessibleMenuComponentProps = MenuComponentProps & {
   tabActions?: boolean
@@ -49,6 +50,7 @@ const iconMap = {
   'info.circle': 'info',
   link: 'link',
   'list.bullet': 'list',
+  'minus.square': 'minus-square',
   magnifyingglass: 'search',
   number: 'hash',
   pencil: 'edit-2',
@@ -91,7 +93,8 @@ const makeEvent = (action: MenuAction): NativeActionEvent => ({
 export const MenuView = forwardRef<MenuComponentRef, AccessibleMenuComponentProps>(
   (
     {
-      actions,
+      actions: ownActions,
+      tabActions,
       children,
       onCloseMenu,
       onOpenMenu,
@@ -104,6 +107,8 @@ export const MenuView = forwardRef<MenuComponentRef, AccessibleMenuComponentProp
     ref
   ) => {
     const stylingTheme = useStylingTheme()
+    const layout = useTabLayoutActions()
+    const actions = tabActions ? [...ownActions, ...layout.actions] : ownActions
 
     const sheetRef = useRef<SheetRef>(null)
     const [levels, setLevels] = useState<MenuLevel[]>([])
@@ -135,7 +140,7 @@ export const MenuView = forwardRef<MenuComponentRef, AccessibleMenuComponentProp
         return
       }
 
-      onPressAction?.(makeEvent(action))
+      if (!layout.run(action.id)) onPressAction?.(makeEvent(action))
     }
 
     useImperativeHandle(ref, () => ({ show: openMenu }))

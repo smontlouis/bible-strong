@@ -4,7 +4,8 @@ import type { BibleTab } from '~state/tabs'
 /**
  * Tabs side by side answer some links themselves: a verse of a text already on screen moves that
  * text, and what is chosen in the list of a Tab (`listTabId`) takes the place of that list. Set by
- * the web workspace (TabRoutes.web.tsx); `true` when the link is answered.
+ * the web workspace (TabRoutes.web.tsx) and by the phone's (PhoneTabFollowing.tsx); `true` when the
+ * link is answered and nothing has to open.
  */
 export const tabRoutes: {
   answer?: (route: NavigableRoute, asked: NavigableRoute, listTabId?: string) => boolean

@@ -12,6 +12,8 @@ import {
   useHeaderRowPadding,
   useWorkspaceHeaderInset,
 } from '~features/app-switcher/workspaceHeaderInset'
+import HeaderTabActions from '~features/app-switcher/HeaderTabActions'
+import RouteKeepButton from '~features/app-switcher/KeepTabButton'
 import { useTabList } from '~features/app-switcher/useTabList'
 import WindowHeader, { useWindowHeader } from '~features/app-switcher/WindowHeader'
 import { windowDragRegion } from '~features/app-switcher/windowChrome'
@@ -130,6 +132,8 @@ const Header = ({
               </Text>
             )}
           </VStack>
+          <HeaderTabActions />
+          <RouteKeepButton />
           {rightComponent && (
             <Box className="border-continuous overflow-visible justify-center items-end">
               {rightComponent}

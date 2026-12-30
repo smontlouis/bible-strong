@@ -10,7 +10,7 @@ import SheetWell from '~common/ui/SheetWell'
 import { useTheme as useStylingTheme, useTheme } from '~themes/ThemeProvider'
 import StrongPreviewFade from './StrongPreviewFade'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useAtomValue } from 'jotai/react'
+import { useAtomValue, useSetAtom } from 'jotai/react'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   Platform,
@@ -27,6 +27,9 @@ import StylizedHTMLView from '~common/StylizedHTMLView'
 import Box, { FadingBox, HStack, VStack } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
+import { useHeaderSurface } from '~features/app-switcher/headerSurface'
+import { KeepTabButton } from '~features/app-switcher/KeepTabButton'
+import { createRouteTab } from '~features/app-switcher/routeTab'
 import { useResourceAccess } from '~features/resources/resourceAccess'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
 import {
@@ -43,6 +46,7 @@ import { createOfflineCopyId } from '~helpers/offlineCopyId'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { staticResourceQueryOptions } from '~helpers/queryOptions'
 import { resourcesLanguageAtom } from '~state/resourcesLanguage'
+import { followingStrongTabIdAtom, followWordBehindAtom } from '~state/tabs'
 import { createStrongSelectionPreviewCard } from './strongSelectionPreviewCard'
 import {
   getStrongSelectionPreviewIndex,
@@ -94,6 +98,10 @@ const StrongSelectionSheet = ({
   const { width: viewportWidth } = useWindowDimensions()
   const windowWidth = Platform.OS === 'web' ? Math.min(440, viewportWidth - 32) : viewportWidth
   const pushRouteOnce = usePushRouteOnce()
+  // The sheet stands outside the Tab it opens over.
+  const surface = useHeaderSurface()
+  const followingTabId = useAtomValue(followingStrongTabIdAtom)
+  const followWordBehind = useSetAtom(followWordBehindAtom)
   const resources = useResourceAccess()
   const previewPagerRef = useRef<ScrollView>(null)
   const programmaticPreviewScrollRef = useRef(false)
@@ -167,9 +175,13 @@ const StrongSelectionSheet = ({
     previewPagerRef.current?.scrollTo({ x: 0, animated: false })
   }, [selectionKey])
 
-  const openEntry = (stepCode: string, language: 'greek' | 'hebrew', morphologyCodes: string[]) => {
+  const createEntryRoute = (
+    stepCode: string,
+    language: 'greek' | 'hebrew',
+    morphologyCodes: string[]
+  ) => {
     const identity = createStrongIdentity(stepCode, language)
-    pushRouteOnce({
+    return {
       pathname: '/strong',
       params: {
         identityKind: identity.kind,
@@ -182,8 +194,22 @@ const StrongSelectionSheet = ({
         bibleVerse: verse == null ? undefined : String(verse),
         morphologyCodes: morphologyCodes.length ? JSON.stringify(morphologyCodes) : undefined,
       },
-    })
+    } as const
   }
+
+  const getPreviewMorphologyCodes = (preview: { selectedIdentity: StrongIdentity }) =>
+    getStrongSelectionMorphologyCodes(displayedMorphologies, preview.selectedIdentity)
+
+  const selectedPreview = displayedPreviews?.[selectedPreviewIndex]
+  const selectedTab =
+    selectedPreview &&
+    createRouteTab(
+      createEntryRoute(
+        selectedPreview.stepCode,
+        selectedPreview.language,
+        getPreviewMorphologyCodes(selectedPreview)
+      )
+    )
 
   const selectPreview = (index: number) => {
     programmaticPreviewScrollRef.current = true
@@ -224,7 +250,22 @@ const StrongSelectionSheet = ({
     <StrongSelectionContainer
       backdrop={false}
       ref={sheetRef}
-      header={<SheetHeader title={sheetTitle} />}
+      header={
+        <SheetHeader
+          title={sheetTitle}
+          rightComponent={
+            surface?.kind === 'tab' && selectedTab?.type === 'strong' ? (
+              <KeepTabButton
+                tab={selectedTab}
+                keptTabId={followingTabId}
+                leave={then => sheetRef.current?.dismissThen(then)}
+                // Another entry of the word may have been chosen since it was pressed.
+                onSee={() => followWordBehind(selectedTab.data)}
+              />
+            ) : undefined
+          }
+        />
+      }
       onDismissStart={onDismissStart}
       onDismiss={onClose}
     >
@@ -503,10 +544,7 @@ const StrongSelectionSheet = ({
                 const descriptionHtml = preview.definitionHtml
                   ? truncHTML(preview.definitionHtml, 360).html
                   : undefined
-                const morphologyCodes = getStrongSelectionMorphologyCodes(
-                  displayedMorphologies,
-                  preview.selectedIdentity
-                )
+                const morphologyCodes = getPreviewMorphologyCodes(preview)
                 const card = createStrongSelectionPreviewCard(preview, morphologyCodes)
 
                 return (
@@ -517,7 +555,11 @@ const StrongSelectionSheet = ({
                   >
                     <TouchableOpacity
                       accessibilityRole="button"
-                      onPress={() => openEntry(preview.stepCode, preview.language, morphologyCodes)}
+                      onPress={() =>
+                        pushRouteOnce(
+                          createEntryRoute(preview.stepCode, preview.language, morphologyCodes)
+                        )
+                      }
                       activeOpacity={0.7}
                     >
                       <VStack

@@ -1,6 +1,7 @@
 import React, { createContext, useContext } from 'react'
 import { TabContextType } from './type'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useTabStripRoom } from '../BottomTabBar/useTabStripHeight'
 import { useResponsiveWorkspace } from '../utils/useResponsiveWorkspace'
 import { TAB_ICON_SIZE } from '../utils/constants'
 import { useBibleAudioMiniPlayerHeight } from '~features/bible-audio/ui/useBibleAudioMiniPlayerHeight'
@@ -25,8 +26,9 @@ export const useBottomBarHeightInTab = () => {
   // The small audio player sits in the tab bar, which grows by its height.
   const audioMiniPlayerHeight = useBibleAudioMiniPlayerHeight()
   const miniPlayerHeight = hasTabBar ? audioMiniPlayerHeight : 0
+  const tabStripRoom = useTabStripRoom()
   const bottomBarHeight = hasTabBar
-    ? TAB_ICON_SIZE + miniPlayerHeight + insets.bottom
+    ? TAB_ICON_SIZE + tabStripRoom + miniPlayerHeight + insets.bottom
     : insets.bottom
 
   return { bottomBarHeight, miniPlayerHeight }

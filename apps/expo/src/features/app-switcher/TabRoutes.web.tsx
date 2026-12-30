@@ -7,8 +7,7 @@ import { findPageVerse } from '~features/bible/BibleDOM/biblePage'
 import { toast } from '~helpers/toast'
 import type { NavigableRoute } from '~navigation/publicRouteNormalization'
 import { useWorkspaceRoutePanel } from '~navigation/useWorkspaceRoutePanel'
-import { getBibleContextDisplayMode } from '~state/bibleTabRecipes'
-import { convertPlace, isBibleText } from '~state/tabFollowing'
+import { isBibleText } from '~state/tabFollowing'
 import { chooseInList } from '~state/tabLists'
 import {
   activeGroupAtom,
@@ -16,15 +15,16 @@ import {
   chooseInListAtom,
   leadTabIdAtom,
   pressedWordAtom,
+  showTextVerseAtom,
   tabsAtom,
-  updateActiveGroupAtom,
   visibleTabIdsAtom,
   type BibleTab,
 } from '~state/tabs'
 import { isNewTabPress } from './newTabPress'
 import { createRouteTab, nameTab } from './routeTab'
 import { findTabPage, isTabOnScreen } from './tabPages.web'
-import { showsAskedVersion, tabRoutes } from './tabRoutes'
+import { tabRoutes } from './tabRoutes'
+import { findTextShowing, getAskedVerse } from './textShowing'
 
 /**
  * What the Tabs do with a link before it opens in the side panel: pressed with ⌘ or Ctrl it opens in
@@ -36,49 +36,23 @@ export default function TabRoutes() {
   const reduxStore = useReduxStore<RootState>()
   const { t } = useTranslation()
 
-  const showVerse = (tab: BibleTab, verse: number, route: NavigableRoute) => {
-    const { selectedBook, selectedChapter, selectedVersion } = tab.data
-    const asked = { book: selectedBook.Numero, chapter: selectedChapter, verse }
-    const group = store.get(activeGroupAtom)
+  const showVerse = (asked: BibleTab, verse: number, route: NavigableRoute) => {
     const leadTabId = store.get(leadTabIdAtom)
     const visibleTabIds = store.get(visibleTabIdsAtom)
-    const texts = group.tabs
-      .filter(isBibleText)
+    const texts = store
+      .get(activeGroupAtom)
+      .tabs.filter(isBibleText)
       .filter(({ id }) => visibleTabIds.includes(id) && isTabOnScreen(id))
       .sort((a, b) => Number(b.id === leadTabId) - Number(a.id === leadTabId))
-    for (const text of texts) {
-      const place = convertPlace({ ...asked, version: selectedVersion }, text.data.selectedVersion)
-      if (
-        !showsAskedVersion(text.data, route) ||
-        getBibleContextDisplayMode(text.data) !== 'fullChapter' ||
-        text.data.selectedBook.Numero !== place.book ||
-        text.data.selectedChapter !== place.chapter
-      ) {
-        continue
-      }
-      if (text.data.selectedVerse === place.verse) {
-        const element = findPageVerse(findTabPage(text.id), `verset-${place.verse}`)
-        element?.scrollIntoView({ block: 'center' })
-        return true
-      }
-      store.set(updateActiveGroupAtom, current => ({
-        ...current,
-        tabs: current.tabs.map(candidate =>
-          candidate.id === text.id && candidate.type === 'bible'
-            ? {
-                ...candidate,
-                data: {
-                  ...candidate.data,
-                  selectedVerse: place.verse,
-                  temp: { ...candidate.data.temp, selectedVerse: place.verse },
-                },
-              }
-            : candidate
-        ),
-      }))
-      return true
+    const shown = findTextShowing(texts, asked, verse, route)
+    if (!shown) return false
+    if (shown.text.data.selectedVerse === shown.verse) {
+      const element = findPageVerse(findTabPage(shown.text.id), `verset-${shown.verse}`)
+      element?.scrollIntoView({ block: 'center' })
+    } else {
+      store.set(showTextVerseAtom, { tabId: shown.text.id, verse: shown.verse })
     }
-    return false
+    return true
   }
 
   const answer = useEffectEvent(
@@ -98,7 +72,7 @@ export default function TabRoutes() {
         return true
       }
       if (!isBibleText(tab)) return false
-      const verse = Number(tab.data.focusVerses?.[0] ?? asked.params?.verse)
+      const verse = getAskedVerse(tab, asked)
       return verse > 0 && showVerse(tab, verse, asked)
     }
   )

@@ -2,7 +2,6 @@ import { resolveThemeColor } from '~themes/colorValues'
 import { useTheme as useStylingTheme, useTheme } from '~themes/ThemeProvider'
 import { FlashList, FlashListRef, ListRenderItemInfo, ViewToken } from '@shopify/flash-list'
 import { useAtom } from 'jotai/react'
-import { getDefaultStore, PrimitiveAtom } from 'jotai/vanilla'
 import React, { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TouchableOpacity, useWindowDimensions, ViewStyle } from 'react-native'
@@ -17,12 +16,14 @@ import { useBibleAudioMiniPlayerHeight } from '~features/bible-audio/ui/useBible
 import { getContrastTextColor } from '~helpers/highlightUtils'
 import useCurrentThemeSelector from '~helpers/useCurrentThemeSelector'
 import { useAddTabToGroup } from '../../../state/tabGroups'
-import { getGroupTabsAtomsAtom, TabGroup, TabItem } from '../../../state/tabs'
+import { getGroupTabsAtomsAtom, TabGroup } from '../../../state/tabs'
 import { useAppSwitcherContext } from '../AppSwitcherContext'
 import { useExpandNewTab } from '../utils/useExpandNewTab'
 import useTabConstants from '../utils/useTabConstants'
 import StaticTabPreview from './StaticTabPreview'
 import TabPreview from './TabPreview'
+import type { GridCell } from './gridCells'
+import { EmptyCell, useGridCells } from './TabSetFrame'
 import useAppSwitcher from './useAppSwitcher'
 import { useAutoFontSize } from '~helpers/useAutoFontSize'
 import { useViewportPercent } from '~helpers/utils'
@@ -106,15 +107,15 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
 
   // Track visible indices for virtualization detection
   const onViewableItemsChanged = useCallback(
-    ({ viewableItems }: { viewableItems: ViewToken<PrimitiveAtom<TabItem>>[] }) => {
-      const indices = viewableItems.map(item => item.index).filter((i): i is number => i !== null)
+    ({ viewableItems }: { viewableItems: ViewToken<GridCell>[] }) => {
+      const indices = viewableItems.flatMap(({ item }) => item?.tabIndex ?? [])
       tabPreviews.setVisibleIndices(indices)
     },
     [tabPreviews]
   )
 
   // Create and register FlashList ref for this group
-  const flashListRef = useRef<FlashListRef<PrimitiveAtom<TabItem>>>(null)
+  const flashListRef = useRef<FlashListRef<GridCell>>(null)
   useEffect(() => {
     if (isBuffered) {
       flashListRefs.registerRef(group.id, flashListRef)
@@ -166,30 +167,45 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
     paddingBottom: TAB_ICON_SIZE + miniPlayerHeight + 60,
   }
 
+  const cells = useGridCells(group)
+
   const renderActiveItem = ({
-    item: tabAtom,
+    item: { tabIndex, frame },
     index: i,
-  }: ListRenderItemInfo<PrimitiveAtom<TabItem>>) => (
-    <TabPreview
-      index={i}
-      tabAtom={tabAtom}
-      groupId={group.id}
-      style={{ marginRight: (i + 1) % TABS_PER_ROW ? GAP : 0 }}
-    />
-  )
+  }: ListRenderItemInfo<GridCell>) => {
+    const tabAtom = tabIndex === undefined ? undefined : tabsAtoms[tabIndex]
+    if (tabIndex === undefined || !tabAtom) return <EmptyCell part={frame} />
+    return (
+      <TabPreview
+        index={tabIndex}
+        tabAtom={tabAtom}
+        groupId={group.id}
+        frame={frame}
+        firstTabAtom={frame && tabsAtoms[frame.firstTabIndex]}
+        style={{ marginRight: (i + 1) % TABS_PER_ROW ? GAP : 0 }}
+      />
+    )
+  }
 
-  const renderStaticItem = ({ item: tab, index: i }: ListRenderItemInfo<TabItem>) => (
-    <StaticTabPreview
-      tab={tab}
-      index={i}
-      style={{ marginRight: (i + 1) % TABS_PER_ROW ? GAP : 0 }}
-    />
-  )
+  const renderStaticItem = ({
+    item: { tabIndex, frame },
+    index: i,
+  }: ListRenderItemInfo<GridCell>) => {
+    const tab = tabIndex === undefined ? undefined : group.tabs[tabIndex]
+    if (tabIndex === undefined || !tab) return <EmptyCell part={frame} />
+    return (
+      <StaticTabPreview
+        tab={tab}
+        index={tabIndex}
+        frame={frame}
+        frameTitle={frame && group.tabs[frame.firstTabIndex]?.title}
+        style={{ marginRight: (i + 1) % TABS_PER_ROW ? GAP : 0 }}
+      />
+    )
+  }
 
-  // Use stable tab.id instead of atom.toString()
-  const keyExtractorActive = (item: PrimitiveAtom<TabItem>) => getDefaultStore().get(item).id
-
-  const keyExtractorStatic = (item: TabItem) => item.id
+  const keyExtractor = ({ key }: GridCell) => key
+  const getItemType = ({ tabIndex }: GridCell) => (tabIndex === undefined ? 'empty' : 'tab')
 
   const ListHeaderComponentActive = <GroupHeader group={group} />
 
@@ -239,9 +255,11 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
         style={[{ width }, opacityStyle]}
       >
         <FlashList
-          data={group.tabs}
+          data={cells}
+          extraData={group.tabs}
           numColumns={TABS_PER_ROW}
-          keyExtractor={keyExtractorStatic}
+          keyExtractor={keyExtractor}
+          getItemType={getItemType}
           renderItem={renderStaticItem}
           ListHeaderComponent={ListHeaderComponentStatic}
           contentContainerStyle={contentContainerStyle}
@@ -259,10 +277,11 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
     >
       <FlashList
         ref={flashListRef}
-        data={tabsAtoms}
-        extraData={tabsAtoms.length}
+        data={cells}
+        extraData={tabsAtoms}
         numColumns={TABS_PER_ROW}
-        keyExtractor={keyExtractorActive}
+        keyExtractor={keyExtractor}
+        getItemType={getItemType}
         renderItem={renderActiveItem}
         ListHeaderComponent={ListHeaderComponentActive}
         contentContainerStyle={contentContainerStyle}

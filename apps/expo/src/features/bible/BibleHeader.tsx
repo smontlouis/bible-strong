@@ -45,6 +45,7 @@ import {
   BIBLE_FORM_SHEET_HEADER_HEIGHT,
   HEADER_HEIGHT,
 } from '~features/app-switcher/utils/constants'
+import RouteKeepButton from '~features/app-switcher/KeepTabButton'
 import { useWindowHeader, WindowHeaderRow } from '~features/app-switcher/WindowHeader'
 import { useHeaderSurface } from '~features/app-switcher/headerSurface'
 import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
@@ -615,6 +616,7 @@ const Header = ({
 
   const optionsMenu = (
     <BibleOptionsMenu
+      tabActions
       bookNumber={bookNumber}
       chapter={chapter}
       version={version}
@@ -884,6 +886,7 @@ const Header = ({
                 </HStack>
               )}
             </HStack>
+            <RouteKeepButton isShort />
             {paramsButton}
             <BibleOptionsMenu
               bookNumber={bookNumber}
@@ -932,6 +935,7 @@ const Header = ({
             </VerseSelectorPopup>
             {!isSelectionMode && (
               <HStack className="overflow-hidden border-continuous ml-auto items-center">
+                <RouteKeepButton isShort />
                 {parallelButtons}
                 {paramsButton}
                 {optionsMenu}

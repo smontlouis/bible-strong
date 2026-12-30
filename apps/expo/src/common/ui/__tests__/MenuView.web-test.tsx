@@ -3,6 +3,9 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { MenuView, type MenuComponentRef } from '../MenuView.web'
 
 jest.mock('../MenuView.web.css', () => ({}))
+jest.mock('~features/app-switcher/useTabLayoutActions', () => ({
+  useTabLayoutActions: () => ({ actions: [], run: () => false }),
+}))
 jest.mock('react-native', () => ({ View: 'View' }))
 jest.mock('@expo/vector-icons/Feather', () => 'MenuIcon')
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))

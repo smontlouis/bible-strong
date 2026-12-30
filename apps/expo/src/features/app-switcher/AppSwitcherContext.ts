@@ -1,9 +1,8 @@
 import type { FlashListRef } from '@shopify/flash-list'
-import type { PrimitiveAtom } from 'jotai'
 import { createContext, useContext, type RefObject } from 'react'
 import type { ScrollView, View } from 'react-native'
 import type { AnimatedRef, SharedValue } from 'react-native-reanimated'
-import type { TabItem } from '~state/tabs'
+import type { GridCell } from './AppSwitcherScreen/gridCells'
 
 export type AppSwitcherContextValue = {
   activeTabPreview: {
@@ -33,11 +32,8 @@ export type AppSwitcherContextValue = {
     isFullyVisible: SharedValue<boolean>
   }
   flashListRefs: {
-    registerRef: (
-      groupId: string,
-      ref: RefObject<FlashListRef<PrimitiveAtom<TabItem>> | null>
-    ) => void
-    getActiveRef: () => RefObject<FlashListRef<PrimitiveAtom<TabItem>> | null>
+    registerRef: (groupId: string, ref: RefObject<FlashListRef<GridCell> | null>) => void
+    getActiveRef: () => RefObject<FlashListRef<GridCell> | null>
   }
   scrollView: {
     y: SharedValue<number>

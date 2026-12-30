@@ -302,13 +302,16 @@ const hasSelection = (place: ReadingPlace) => Object.keys(place.selection ?? {})
 
 /**
  * The commentaries and comparisons of a table go with the reader from one place to another. In a
- * chapter without a selection they are free: the reader goes through them at will.
+ * chapter without a selection they are free: the reader goes through them at will. `isAlone`: Tabs
+ * are read one at a time, and leaving the text for one of them deselects its verses. It keeps those
+ * the reader comes from.
  */
 export const followPlace = (
   group: TabGroup,
   tableId: string,
   place: ReadingPlace,
-  former: ReadingPlace
+  former: ReadingPlace,
+  isAlone = false
 ): TabGroup => {
   const table = group.tables?.find(candidate => candidate.id === tableId)
   const isSameRead =
@@ -317,7 +320,7 @@ export const followPlace = (
     place.selection === former.selection
   if (!table || isSameRead) return group
   const tabIds = getTableTabIds(table)
-  const isFree = !hasSelection(place) && !hasSelection(former)
+  const isFree = !hasSelection(place) && (isAlone || !hasSelection(former))
   return updateTabs(group, tab => {
     if (!tabIds.includes(tab.id) || isOff(table, tab.id)) return tab
     return isFree && isSamePassage(getPassage(tab), place) ? tab : showPlace(tab, place)
@@ -436,6 +439,17 @@ export const linkPlacedTab = (
   const isFollowed = others.some(other => isCopy(other, tab) && !isOff(table, other.id))
   next = setOff(next, tabId, isElsewhere || isFollowed)
   return updateTable(group, table, next)
+}
+
+/** The texts linked to one, out of sight behind it, wait at the verse the reader is at in it. */
+export const bringLinkedTexts = (group: TabGroup, leadTabId: string, verse: number): TabGroup => {
+  const lead = getTab(group, leadTabId)
+  if (!isBibleText(lead)) return group
+  return updateTabs(group, tab => {
+    if (!isBibleText(tab) || !isLinkedBible(group, tab.id, leadTabId)) return tab
+    const moved = moveBible(tab, lead, verse)
+    return moved.data.selectedVerse === tab.data.selectedVerse ? tab : moved
+  })
 }
 
 /** Cuts or restores the chain of a Tab. Restored, it joins the text that leads. */

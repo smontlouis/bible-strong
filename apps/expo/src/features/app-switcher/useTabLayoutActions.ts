@@ -1,9 +1,10 @@
 import type { MenuAction } from '~common/ui/MenuView'
+import { usePhoneTabActions } from './usePhoneTabActions'
 
-/** Web only: what the « … » of a Tab offers to lay it beside others. None elsewhere. */
+/**
+ * What the « … » of a Tab offers about those kept with it. The web's wide layout also lays them
+ * side by side (useTabLayoutActions.web).
+ */
 export const useTabLayoutActions = (
   _tabId?: string
-): { actions: MenuAction[]; run: (id: string | undefined) => boolean } => ({
-  actions: [],
-  run: () => false,
-})
+): { actions: MenuAction[]; run: (id: string | undefined) => boolean } => usePhoneTabActions()

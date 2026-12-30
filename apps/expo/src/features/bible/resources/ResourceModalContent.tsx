@@ -21,6 +21,9 @@ import { BibleResource, StudyNavigateBibleType, VerseIds } from '~common/types'
 import Box from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import { Slide, Slides } from '~common/ui/Slider'
+import { useHeaderSurface } from '~features/app-switcher/headerSurface'
+import { KeepTabButton } from '~features/app-switcher/KeepTabButton'
+import { createRouteTab } from '~features/app-switcher/routeTab'
 import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
 import CommentariesCard from '~features/commentaries/CommentariesCard'
 import CommentarySelectorSheet from '~features/commentaries/CommentarySelectorSheet'
@@ -105,6 +108,8 @@ const ResourcesModal = ({
   const [isOpen, setIsOpen] = useState(inline)
   const [compareStrongMode, setCompareStrongMode] = useState(false)
   const openInNewTab = useOpenInNewTab()
+  // The sheet stands outside the Tab it opens over.
+  const surface = useHeaderSurface()
   const bible = useAtomValue(bibleAtom)
   const [strongLanguage, setStrongLanguage] = useResourceLanguage('STRONG')
   const [dictionaryLanguage, setDictionaryLanguage] = useResourceLanguage('DICTIONNAIRE')
@@ -276,6 +281,19 @@ const ResourcesModal = ({
             onPress={() => strongBibleSourceSheetRef.current?.present()}
           />
         ) : null}
+        {!inline && surface?.kind === 'tab' && (
+          <KeepTabButton
+            tab={createRouteTab({
+              pathname: '/passage-resources',
+              params: {
+                resourceType: resourceType ?? undefined,
+                selectedVerses: JSON.stringify(selectedVerses),
+                version: effectiveSelectedVersion,
+              },
+            })}
+            leave={then => resourceModalRef.current?.dismissThen(then)}
+          />
+        )}
         {menuActions.length ? (
           <MenuView
             actions={menuActions}

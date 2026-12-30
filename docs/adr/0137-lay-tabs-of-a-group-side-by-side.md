@@ -133,6 +133,25 @@ button of the sidebar only opens a new Tab. A small screen shows no arrangement.
 It stays off until the reader types « Côte à côte » (or its translation) in the command palette and
 turns it on, on that browser alone. A web development server starts with it on.
 
+### On a phone, one Tab at a time
+
+- The same Tabs, tables and chains, with no column. Everything here is behind the same setting, on by
+  default in development only.
+- « Garder » stands in the header of a sheet opened from a Tab: a page, the commentaries or versions of
+  a verse, the entry of a word. The sheet closes, the reader stays on the text, and the Tab waits
+  behind it. Already kept, or followed by a linked Tab: « Voir l'onglet ». A page opened from the home
+  or from a page of its own cannot be kept beside anything, and only opens in a new Tab.
+- The names of the Tabs kept with the active one form a row above the tab bar. The bar grows and
+  folds with it, as it does for the small audio player.
+- A word pressed always opens its preview; the Strong tab that follows goes to the word behind it. A
+  verse pressed in a Tab that follows opens too, and the text goes to it behind the sheet.
+- A linked Bible waits at the verse last selected in the one read. The commentaries stay on the last
+  verse selected once it no longer is: on a phone a selection ends with its sheet.
+- « Suivre le texte » and « Séparer » are in the « … » of the Tab.
+- In the list of Tabs, those kept together stand in a pale frame named after the first of them, on
+  whole rows. The cells left empty are items of the list without a Tab: the place of a Tab in the
+  group and in the list differ (`gridCells.ts`).
+
 ## Consequences
 
 - An application that does not know tables shows their Tabs one at a time, and keeps the field when
@@ -143,4 +162,4 @@ turns it on, on that browser alone. A web development server starts with it on.
   is separate work. Nothing changes on iOS and Android.
 - Following writes the Tabs that follow, so it synchronizes like any other change of a Tab. The
   word pressed stays on the device.
-- Next: « Garder » and following on phones, and two columns on iPad and iPhone Duo.
+- Next: two columns on iPad and iPhone Duo.

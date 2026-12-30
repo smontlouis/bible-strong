@@ -11,6 +11,7 @@ const ICONS: Record<string, ComponentProps<typeof FeatherIcon>['name']> = {
   'rectangle.split.1x2': 'credit-card',
   'arrow.up.left.and.arrow.down.right': 'maximize-2',
   'arrow.down.right.and.arrow.up.left': 'minimize-2',
+  link: 'link',
   'minus.square': 'minus-square',
   xmark: 'x',
 }
@@ -27,6 +28,7 @@ export function TabLayoutPanelActions({ navigation }: { navigation: PanelNavigat
           key={action.id}
           label={action.title}
           icon={ICONS[String(action.image)]}
+          selected={action.state === 'on'}
           onPress={() => {
             navigation.close()
             run(action.id)

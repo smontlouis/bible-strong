@@ -3,6 +3,7 @@ import { useAtomValue, useSetAtom } from 'jotai/react'
 import type { StyleProp, ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { isFullScreenBibleAtom } from 'src/state/app'
+import { useTabStripHeight } from '~features/app-switcher/BottomTabBar/useTabStripHeight'
 import { TAB_ICON_SIZE } from '~features/app-switcher/utils/constants'
 import { useBibleAudioMiniPlayerHeight } from '~features/bible-audio/ui/useBibleAudioMiniPlayerHeight'
 import { useTranslation } from 'react-i18next'
@@ -92,13 +93,14 @@ export default function NewsMessagePeek({
 export function TabBarNewsMessagePeek() {
   const insets = useSafeAreaInsets()
   const miniPlayerHeight = useBibleAudioMiniPlayerHeight()
+  const tabStripHeight = useTabStripHeight()
   const isFullScreenBible = useAtomValue(isFullScreenBibleAtom)
   if (isFullScreenBible) return null
   return (
     <Box
       // Strobi's bubble keeps the right corner above the bar.
       className="absolute left-[12px] right-[72px] items-start"
-      style={{ bottom: TAB_ICON_SIZE + miniPlayerHeight + insets.bottom + 10 }}
+      style={{ bottom: TAB_ICON_SIZE + tabStripHeight + miniPlayerHeight + insets.bottom + 10 }}
       pointerEvents="box-none"
     >
       <NewsMessagePeek floating style={{ width: '100%', maxWidth: 440 }} />

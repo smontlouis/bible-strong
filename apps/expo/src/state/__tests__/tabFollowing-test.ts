@@ -1,4 +1,5 @@
 import {
+  bringLinkedTexts,
   convertPlace,
   followChanges,
   followPlace,
@@ -362,5 +363,34 @@ describe('followChanges with a selection', () => {
   it('leaves a selection alone when another text is deselected', () => {
     const next = followChanges(texts(former, verses(9)), texts(former, {}), 't', 'b')
     expect(data(next, 'a').selectedVerses).toBe(former)
+  })
+})
+
+describe('read one at a time, on a phone', () => {
+  const place = at(JOHN, 6, 1)
+  const selected = { ...place, verse: 16, selection: { '43-6-16': true as const } }
+
+  it('leaves the commentaries on the verse once it is no longer selected', () => {
+    const value = group([bible('lead', JOHN, 6), other('com', 'commentary', { verse: '43-6-1' })])
+    const next = followPlace(value, 't', selected, place, true)
+    expect(data(next, 'com')).toMatchObject({ verse: '43-6-16' })
+    expect(followPlace(next, 't', place, selected, true)).toBe(next)
+  })
+
+  it('brings the linked texts to the verse read, and leaves the others', () => {
+    const value = group(
+      [
+        bible('lead', JOHN, 6),
+        bible('kjv', JOHN, 6),
+        bible('off', JOHN, 6),
+        bible('mt', MATTHEW, 4),
+      ],
+      ['off']
+    )
+    const next = bringLinkedTexts(value, 'lead', 16)
+    expect(data(next, 'kjv')).toMatchObject({ selectedVerse: 16 })
+    expect(data(next, 'off')).toMatchObject({ selectedVerse: 1 })
+    expect(data(next, 'mt')).toMatchObject({ selectedVerse: 1 })
+    expect(data(next, 'lead')).toMatchObject({ selectedVerse: 1 })
   })
 })

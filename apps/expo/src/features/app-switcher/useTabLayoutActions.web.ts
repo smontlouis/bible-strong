@@ -15,7 +15,9 @@ import {
   visibleTabIdsAtom,
 } from '~state/tabs'
 import { useHeaderSurface } from './headerSurface'
+import { usePhoneTabActions } from './usePhoneTabActions'
 import { useCloseWorkspaceTab } from './utils/useCloseWorkspaceTab'
+import { useResponsiveWorkspace } from './utils/useResponsiveWorkspace'
 
 const PREFIX = 'tab-layout-'
 
@@ -38,6 +40,10 @@ export const useTabLayoutActions = (ownTabId?: string) => {
   const select = useSetAtom(selectTabAtom)
   const enlarge = useSetAtom(enlargedTabIdAtom)
   const closeTab = useCloseWorkspaceTab()
+  const isWide = useResponsiveWorkspace()
+  const phoneActions = usePhoneTabActions()
+
+  if (!isWide) return phoneActions
 
   const tabId = ownTabId ?? (surface?.kind === 'tab' ? surface.tabId : undefined)
   const group = groups.find(candidate => candidate.tabs.some(tab => tab.id === tabId))

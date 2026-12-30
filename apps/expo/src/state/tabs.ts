@@ -846,12 +846,12 @@ export const activeAtomIdAtom = activeTabIdAtom
 // ============================================================================
 
 /**
- * Hidden setting: laying Tabs side by side on the web, tried before everyone gets it. On from the
- * start on a development server of the web.
+ * Hidden setting: Tabs kept together, side by side where the web has room for it and one at a time
+ * on a phone, tried before everyone gets it. On from the start in development.
  */
 export const sideBySideTabsAtom = atomWithAsyncStorage<boolean>(
   'sideBySideTabs',
-  process.env.NODE_ENV === 'development' && typeof document !== 'undefined'
+  process.env.NODE_ENV === 'development'
 )
 
 /** Width of the web workspace's reader (ReaderColumns); always 0 elsewhere: no columns there. */
@@ -860,6 +860,12 @@ export const readerHeightAtom = atom(0)
 
 /** Whether Tabs can stand side by side here: the setting is on, in the web workspace. */
 export const hasReaderColumnsAtom = atom(get => get(readerWidthAtom) > 0)
+
+/** The Tabs kept together with the active one, where they are read one at a time. */
+export const keptTogetherAtom = atom(get => {
+  if (!get(sideBySideTabsAtom) || get(hasReaderColumnsAtom)) return undefined
+  return get(activeTabTableAtom)
+})
 
 /** Widths of the columns while their edge is being dragged: written to the table once let go of. */
 export const tabColumnWidthsAtom = atom<{ tableId: string; widths: number[] } | null>(null)
@@ -1166,6 +1172,51 @@ export const pressWordAtom = atom(
     })
     return isFollowed
   }
+)
+
+/** Where Tabs are read one at a time, the Strong tab that follows the text being read. */
+export const followingStrongTabIdAtom = atom(get => {
+  const table = get(keptTogetherAtom)
+  const group = get(activeGroupAtom)
+  return (
+    table &&
+    getTableTabIds(table).find(
+      tabId =>
+        getTabChain(group, tabId) === 'on' &&
+        group.tabs.some(tab => tab.id === tabId && tab.type === 'strong')
+    )
+  )
+})
+
+/** On a phone: the linked Strong tab goes to the word pressed, behind the sheet that shows it. */
+export const followWordBehindAtom = atom(null, (get, set, word: StrongTab['data']) => {
+  const table = get(keptTogetherAtom)
+  const followed = table && followWord(get(activeGroupAtom), table.id, word)
+  if (!followed) return
+  set(updateActiveGroupAtom, () => followed.group)
+  // Kept at hand, its entry is ready when the reader goes to it.
+  set(showTabsInStripAtom, followed.tabIds)
+})
+
+/** Brings a Bible text to one of its verses. */
+export const showTextVerseAtom = atom(
+  null,
+  (_get, set, { tabId, verse }: { tabId: string; verse: number }) =>
+    set(updateActiveGroupAtom, group => ({
+      ...group,
+      tabs: group.tabs.map(tab =>
+        tab.id === tabId && tab.type === 'bible'
+          ? {
+              ...tab,
+              data: {
+                ...tab.data,
+                selectedVerse: verse,
+                temp: { ...tab.data.temp, selectedVerse: verse },
+              },
+            }
+          : tab
+      ),
+    }))
 )
 
 export const separateTabAtom = atom(null, (get, set, tabId: string) =>

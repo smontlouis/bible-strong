@@ -817,7 +817,8 @@
 @media (max-width: 600px) {
   .bs-assistant-anchor {
     right: 14px;
-    bottom: calc(64px + env(safe-area-inset-bottom));
+    bottom: calc(64px + var(--bs-assistant-raise, 0px) + env(safe-area-inset-bottom));
+    transition: bottom 300ms ease-out;
   }
   .bs-assistant-avatar {
     --bs-assistant-avatar-size: 52px;

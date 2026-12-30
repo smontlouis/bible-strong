@@ -73,6 +73,7 @@ import {
   hasReaderColumnsAtom,
   pressedWordAtom,
   pressWordAtom,
+  followWordBehindAtom,
   visibleTabIdsAtom,
 } from '~state/tabs'
 import { isNewTabPress } from '~features/app-switcher/newTabPress'
@@ -332,6 +333,7 @@ const BibleViewer = ({
   const hasReaderColumns = useAtomValue(hasReaderColumnsAtom)
   const pressedWord = useAtomValue(pressedWordAtom)
   const pressWord = useSetAtom(pressWordAtom)
+  const followWordBehind = useSetAtom(followWordBehindAtom)
   const bookmarkModalRef = useRef<SheetRef>(null)
   const textModeSheetsRef = useRef<BibleTextModeSheetsHandle>(null)
   const [selectedVerseForBookmark, setSelectedVerseForBookmark] = useState<{
@@ -1759,6 +1761,9 @@ const BibleViewer = ({
     setSelectedCodeState(selection)
     setStrongSelectionData(selection)
     strongSelectionModal.open()
+    // On a phone, the Strong tab that follows this text goes to the word behind the sheet.
+    const word = isInTab ? getStrongSelectionEntry(selection) : undefined
+    if (word) followWordBehind(word)
   }
 
   // Pressed in a text beside this one, the word is marked here too, in the same chapter.

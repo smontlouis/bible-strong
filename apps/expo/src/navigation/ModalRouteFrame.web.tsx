@@ -14,6 +14,7 @@ import Box, { TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import { twMerge } from '~common/ui/classNames'
 import { floatingShadow } from '~common/ui/surfaces'
+import { useOpenedFromTab } from './useOpenedFromTab'
 import { useWorkspaceRoutePanel, workspacePanelClosingAtom } from './useWorkspaceRoutePanel'
 import { WithoutWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
 import { PassingPaneContext } from '~features/app-switcher/passingPane'
@@ -30,6 +31,8 @@ const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
   const { enabled, open, panelWidth, reservedWidth, closeTarget, showsStudy } =
     useWorkspaceRoutePanel()
   const isTile = useWorkspaceTiles()
+  // On a narrow window, a page opened from a Tab can be kept with it.
+  const isFromTab = useOpenedFromTab()
   // Laid out as windows, the panel is closed by the cross of its header (WindowHeader.web).
   const hasWindowHeader = useAtomValue(sideBySideTabsAtom) && enabled
   const isFocused = useIsFocused()
@@ -134,7 +137,15 @@ const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
             <PassingPaneContext.Provider value={!!showsStudy}>
               <WithoutWorkspaceHeaderInset>
                 <HeaderSurfaceProvider
-                  value={open && enabled ? { kind: 'panel', isPassing: !!showsStudy, close } : null}
+                  value={
+                    enabled
+                      ? open
+                        ? { kind: 'panel', isPassing: !!showsStudy, close }
+                        : null
+                      : isFromTab
+                        ? { kind: 'panel', isPassing: true, close }
+                        : null
+                  }
                 >
                   {children}
                 </HeaderSurfaceProvider>

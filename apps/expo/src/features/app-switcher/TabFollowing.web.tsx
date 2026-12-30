@@ -7,19 +7,15 @@ import { matchShortcut } from '~features/keyboard-shortcuts/keymap'
 import {
   convertPlace,
   findSelectingText,
-  followChanges,
-  followPlace,
   getLinkedSelection,
   isLinkedBible,
 } from '~state/tabFollowing'
 import {
   activeGroupAtom,
   activeTabIdAtom,
-  activeTabTableAtom,
   deselectReadVersesAtom,
   leadPlaceAtom,
   leadTabIdAtom,
-  updateActiveGroupAtom,
   visibleTabIdsAtom,
 } from '~state/tabs'
 import {
@@ -31,6 +27,7 @@ import {
 import { getVersePlace, measurePageText, type PageText } from './linkedText.web'
 import SelectedVersesMark from './SelectedVersesMark.web'
 import { findTabOfElement, findTabPage } from './tabPages.web'
+import { useTabFollowing } from './useTabFollowing'
 
 /** A text goes on gliding a little after the last move of the wheel. */
 const WHEEL_HOLD_MS = 600
@@ -61,11 +58,9 @@ type Gaps = {
 export default function TabFollowing() {
   const store = useStore()
   const group = useAtomValue(activeGroupAtom)
-  const table = useAtomValue(activeTabTableAtom)
   const leadTabId = useAtomValue(leadTabIdAtom)
   const place = useAtomValue(leadPlaceAtom)
   const visibleTabIds = useAtomValue(visibleTabIdsAtom)
-  const updateGroup = useSetAtom(updateActiveGroupAtom)
   const wheeledRef = useRef<{ tabId: string; at: number } | null>(null)
   const gapsRef = useRef<Gaps | null>(null)
   const glideRef = useRef(0)
@@ -75,27 +70,7 @@ export default function TabFollowing() {
     return tab?.type === 'bible' ? tab.data.selectedVersion : undefined
   }
 
-  // Bibles linked to the lead change chapter with it, a copy displayed otherwise is linked…
-  const formerRef = useRef(group)
-  useEffect(() => {
-    const former = formerRef.current
-    formerRef.current = group
-    if (former !== group && table) {
-      updateGroup(current => followChanges(former, current, table.id, leadTabId))
-    }
-  }, [group, table, leadTabId, updateGroup])
-
-  // The commentaries and comparisons beside it go with the lead: its chapter, the verses selected.
-  const tableId = table?.id
-  const formerPlaceRef = useRef({ tableId, place })
-  useEffect(() => {
-    const former = formerPlaceRef.current
-    formerPlaceRef.current = { tableId, place }
-    // Back on Tabs side by side, or just laid there: they show what they showed.
-    if (!tableId || !place || !former.place || former.tableId !== tableId) return
-    const { place: formerPlace } = former
-    updateGroup(current => followPlace(current, tableId, place, formerPlace))
-  }, [tableId, place, updateGroup])
+  useTabFollowing()
 
   const linkedTabIds = leadTabId
     ? visibleTabIds.filter(tabId => isLinkedBible(group, tabId, leadTabId))

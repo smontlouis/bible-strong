@@ -25,6 +25,7 @@ import { isKidsPath, KIDS_READER_PATH } from '~features/kids/kidsConfig'
 import { cardShadow, KIDS } from '~features/kids/kidsTheme'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
+import PhoneTabFollowing from './PhoneTabFollowing'
 import ReaderColumns from './ReaderColumns'
 import { ReaderRelayoutProvider, WorkspaceReader } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
@@ -304,6 +305,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
       className="flex-1 bg-canvas overflow-hidden"
       style={windowMaterial ? { backgroundColor: 'transparent' } : undefined}
     >
+      {(Platform.OS !== 'web' || !isWide) && <PhoneTabFollowing />}
       <GlobalCommandPalette />
       <ButtonTitles />
       <WorkspaceKeyboardShortcuts
