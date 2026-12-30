@@ -383,7 +383,7 @@ const Teller = ({
               {staged && <TellerScene story={story} page={page} place={stage.scene} />}
             </Animated.View>
           </Animated.View>
-          <Pressable accessible={false} focusable={false} onPress={tapped} style={fill} />
+          <Pressable accessible={false} tabIndex={-1} onPress={tapped} style={fill} />
           <Animated.View
             pointerEvents="none"
             style={{
@@ -439,7 +439,7 @@ const Teller = ({
               />
               <Pressable
                 accessible={false}
-                focusable={false}
+                tabIndex={-1}
                 onPress={tapped}
                 style={{
                   height: stage.said,

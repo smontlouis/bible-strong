@@ -100,7 +100,7 @@ const KidsPageScroll = ({
         <Pressable
           ref={content}
           accessible={label ? undefined : false}
-          focusable={!!label}
+          tabIndex={label ? 0 : -1}
           accessibilityLabel={label}
           onPress={onPress}
           style={[{ flexGrow: 1 }, style]}
