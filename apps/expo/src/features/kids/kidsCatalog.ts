@@ -213,16 +213,42 @@ export function sentenceStarts(marked: string) {
   return starts
 }
 
-/** The same parts, cut where the voice is. */
-export const splitSaid = (parts: PagePart[], length: number) => {
+/** The characters the sentence of the last word said takes on the page; none before the first. */
+export const saidSentence = (
+  marked: string,
+  words: number,
+  hideSensitive = false
+): [from: number, to: number] => {
+  if (words <= 0) return [0, 0]
+  const starts = sentenceStarts(marked)
+  const current = starts.findLastIndex(start => start < words)
+  const from = saidLength(marked, starts[current], hideSensitive)
+  return [
+    // The space before it is not lit.
+    from && from + 1,
+    saidLength(marked, starts[current + 1] ?? Infinity, hideSensitive),
+  ]
+}
+
+/** The same parts, cut where the voice is and around the sentence it says. */
+export const splitSaid = (
+  parts: PagePart[],
+  length: number,
+  [from, to]: [from: number, to: number] = [0, 0]
+) => {
   let start = 0
   return parts.flatMap(part => {
-    const cut = Math.max(0, Math.min(part.text.length, length - start))
-    start += part.text.length
-    return [
-      { ...part, text: part.text.slice(0, cut), said: true },
-      { ...part, text: part.text.slice(cut), said: false },
-    ].filter(({ text }) => text)
+    const end = start + part.text.length
+    const cuts = [from, length, to].filter(cut => cut > start && cut < end).sort((a, b) => a - b)
+    const edges = [start, ...new Set(cuts), end]
+    const first = start
+    start = end
+    return edges.slice(1).map((edge, index) => ({
+      ...part,
+      text: part.text.slice(edges[index] - first, edge - first),
+      said: edge <= length,
+      current: edges[index] >= from && edge <= to,
+    }))
   })
 }
 

@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient'
-import { createContext, use, useCallback, useRef, type ReactNode } from 'react'
+import { createContext, use, useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { Pressable, View, type GestureResponderEvent, type ViewStyle } from 'react-native'
 import Animated, { useReducedMotion } from 'react-native-reanimated'
 import Transition from 'react-native-screen-transitions'
@@ -64,6 +64,11 @@ const KidsPageScroll = ({
     },
     [shown, scroll, foot]
   )
+  // The voice had brought its line up; without it, the page shows its first words again.
+  const covered = foot > 0
+  useEffect(() => {
+    if (shown && covered) return () => scroll.current?.scrollTo({ y: 0, animated: true })
+  }, [shown, covered, scroll])
   return (
     <View ref={frame} collapsable={false} style={{ flex: 1, backgroundColor: paper }}>
       <Transition.ScrollView

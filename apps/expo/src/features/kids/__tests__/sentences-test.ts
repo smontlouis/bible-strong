@@ -1,4 +1,4 @@
-import { sentenceStarts } from '../kidsCatalog'
+import { saidLength, saidSentence, sentenceStarts, splitPage, splitSaid } from '../kidsCatalog'
 
 const sentences = (text: string) => {
   const words = text.match(/\S+/g)!
@@ -20,5 +20,16 @@ describe('the sentences a listener goes to', () => {
     expect(
       sentences('Dieu parle à Élie. « Pars vite, et cache-toi ! » Élie part tout de suite.')
     ).toEqual(['Dieu parle à Élie.', '« Pars vite, et cache-toi ! »', 'Élie part tout de suite.'])
+  })
+  it('lights the one being said', () => {
+    const text = 'Il est tout seul ici. Un corbeau arrive, avec du pain.'
+    const lit = (words: number) =>
+      splitSaid(splitPage(text, []), saidLength(text, words), saidSentence(text, words))
+        .filter(({ current }) => current)
+        .map(part => (part.said ? `*${part.text}*` : part.text))
+    expect(lit(0)).toEqual([])
+    expect(lit(2)).toEqual(['*Il est*', ' tout seul ici.'])
+    expect(lit(5)).toEqual(['*Il est tout seul ici.*'])
+    expect(lit(6)).toEqual(['*Un*', ' corbeau arrive, avec du pain.'])
   })
 })
