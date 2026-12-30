@@ -1,10 +1,10 @@
 import { useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
-import { useAtomValue } from 'jotai/react'
+import { useAtomValue, useStore } from 'jotai/react'
 import ContextualPanel from '~common/ContextualPanel'
 import type { PanelController, PanelNavigation, PanelScreen } from '~common/ContextualPanel/types'
 import type { SheetRef } from '~common/sheet'
 import { TabCommandContext } from '~common/useTabCommands'
-import { activeTabIdAtom } from '~state/tabs'
+import { activeTabIdAtom, activeTabIndexAtom, tabsAtom, visibleTabIdsAtom } from '~state/tabs'
 import type { SelectedVersesModalProps } from './SelectedVersesModal'
 import useVerseSelectionMenu from './SelectedVersesModal/useVerseSelectionMenu'
 import type { BibleSelectionMenuProps } from './BibleSelectionMenu'
@@ -34,10 +34,20 @@ function SelectionMenu({
     () => isAnnotating || Object.keys(verses.selectedVerses).length > 0
   )
 
-  // Of two readers side by side, only the active one shows its menu and answers its keys.
+  // Every reader on screen shows the bar of its selection; only the active one answers the keys.
   const tabId = useContext(TabCommandContext)
+  const store = useStore()
   const activeTabId = useAtomValue(activeTabIdAtom)
-  const isRequested = isWanted && (!tabId || tabId === activeTabId)
+  const visibleTabIds = useAtomValue(visibleTabIdsAtom)
+  const isActive = !tabId || tabId === activeTabId
+  const isRequested = isWanted && (!tabId || visibleTabIds.includes(tabId))
+  const answersKeys = isRequested && isActive
+  // The bar is not in its tile, whose press makes it the active one
+  const activate = () => {
+    if (isActive) return
+    const index = store.get(tabsAtom).findIndex(tab => tab.id === tabId)
+    if (index >= 0) store.set(activeTabIndexAtom, index)
+  }
 
   // The reader presents the menu at each change of the selection and dismisses it once empty.
   useImperativeHandle(ref, (): SheetRef => {
@@ -82,22 +92,22 @@ function SelectionMenu({
     }
   }, [])
 
-  const versesMenu = useVerseSelectionMenu(verses, isRequested && !isAnnotating, controls)
+  const versesMenu = useVerseSelectionMenu(verses, answersKeys && !isAnnotating, controls)
   const annotationMenu = useAnnotationSelectionMenu(
     annotation,
-    isRequested && isAnnotating,
+    answersKeys && isAnnotating,
     controls
   )
   const { bar, panel, extra } = isAnnotating ? annotationMenu : versesMenu
 
   // The verse was pressed while writing: the field lets go of the keys, which now act on it.
   useEffect(() => {
-    if (!isRequested) return controls.close()
+    if (!answersKeys) return controls.close()
     const { activeElement } = document
     if (activeElement instanceof HTMLElement && activeElement.isContentEditable) {
       activeElement.blur()
     }
-  }, [isRequested, bar.id, controls])
+  }, [answersKeys, bar.id, controls])
 
   const screens = Object.fromEntries(
     Object.entries(panel.screens).map(([name, { content, ...rest }]): [string, PanelScreen] => [
@@ -114,7 +124,14 @@ function SelectionMenu({
 
   return (
     <>
-      <SelectionBar ref={barRef} content={bar} isRequested={isRequested} panel={controls} />
+      <SelectionBar
+        ref={barRef}
+        content={bar}
+        isRequested={isRequested}
+        isActive={isActive}
+        onActivate={activate}
+        panel={controls}
+      />
       <ContextualPanel
         controllerRef={controller}
         anchorRef={anchorRef}

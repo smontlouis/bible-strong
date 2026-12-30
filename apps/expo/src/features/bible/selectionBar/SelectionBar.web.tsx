@@ -50,6 +50,10 @@ type SelectionBarProps = {
   ref: RefObject<HTMLDivElement | null>
   content: SelectionBarContent
   isRequested: boolean
+  /** Of two readers side by side, the one that answers the keys. */
+  isActive: boolean
+  /** Pressed in the other one, the bar makes it the active one before its button acts. */
+  onActivate: () => void
   panel: SelectionBarPanelControls
 }
 
@@ -58,7 +62,14 @@ type SelectionBarProps = {
  * text stays pressed, read and written about under it. What a button hides behind a chevron takes
  * the place of the bar, whose title it becomes; « … » and the forms open the panel.
  */
-export default function SelectionBar({ ref, content, isRequested, panel }: SelectionBarProps) {
+export default function SelectionBar({
+  ref,
+  content,
+  isRequested,
+  isActive,
+  onActivate,
+  panel,
+}: SelectionBarProps) {
   const { t } = useTranslation()
   const theme = useTheme()
   const rowRef = useRef<HTMLDivElement>(null)
@@ -162,11 +173,11 @@ export default function SelectionBar({ ref, content, isRequested, panel }: Selec
     goTo('main')
   })
   useEffect(() => {
-    if (!isShown) return
+    if (!isShown || !isActive) return
     const onKeyDown = (event: KeyboardEvent) => goBack(event)
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [isShown])
+  }, [isShown, isActive])
 
   const [tip, setTip] = useState<Tip | null>(null)
   // A button just pressed is known: no tooltip comes back until the pointer goes elsewhere, though
@@ -351,6 +362,7 @@ export default function SelectionBar({ ref, content, isRequested, panel }: Selec
         }}
         // The focus and the text the reader selected by hand stay where they are
         onMouseDown={event => event.preventDefault()}
+        onPointerDownCapture={onActivate}
         onPointerOver={pointAt}
         onPointerLeave={() => setTip(null)}
         onClick={event => {

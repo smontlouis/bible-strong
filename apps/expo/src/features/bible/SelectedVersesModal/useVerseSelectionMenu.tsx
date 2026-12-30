@@ -76,7 +76,7 @@ const sortVerseKeys = (verseKeys: string[]) =>
 
 /**
  * The selected verses in the desktop selection menu: what the sheet holds, in a bar above the
- * first verse. Its keys act on the selection while it shows. Escape ends the selection; closing
+ * first verse. Its keys act on the selection while its reader is the active one. Escape ends the selection; closing
  * the bar's panel does not, since the selection also leads the tabs beside the reader.
  */
 export default function useVerseSelectionMenu(
@@ -101,7 +101,7 @@ export default function useVerseSelectionMenu(
     onExportPassage,
     focusVerses,
   }: SelectedVersesModalProps,
-  isShown: boolean,
+  answersKeys: boolean,
   controls: SelectionBarPanelControls
 ): SelectionMenuContent {
   const { t } = useTranslation()
@@ -178,7 +178,7 @@ export default function useVerseSelectionMenu(
   }
 
   useEffect(() => {
-    if (!isShown) return
+    if (!answersKeys) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || isEditingTarget(event.target)) return
       const screen = controls.current()

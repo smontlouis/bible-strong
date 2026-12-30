@@ -93,7 +93,7 @@ export default function useBarPlacement(
           height: bar.offsetHeight,
           isRightToLeft: place.isRightToLeft,
         })
-      const isVisible = !!position?.isVisible && !isDragging.current
+      const isVisible = !!position && !isDragging.current
       bar.toggleAttribute('data-away', !isVisible)
       bar.inert = !isVisible
       if (!position) return

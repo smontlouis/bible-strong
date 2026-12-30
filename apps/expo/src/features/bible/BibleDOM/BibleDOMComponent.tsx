@@ -347,6 +347,8 @@ const fadeIn = keyframes`
 const RETURN_TO_SELECTED_VERSE_BOTTOM_OFFSET = 250
 // Under the last verse, so that it scrolls clear of the sheet of a selection
 const SHEET_END_ROOM = 300
+// On a computer, the selection bar held at the top of the reader (selectionBar/layout.ts)
+const SELECTION_BAR_ROOM = 54
 // The room a version title leaves at the end of its column before the next title
 const TITLE_EDGE_MARGIN = 10
 // The chapter footer and the tab bar drawn over the bottom of the reader, hidden in full screen
@@ -416,15 +418,22 @@ const RightDirection = styled('div')<RootStyles>(({ settings: { theme, colors } 
 }))
 
 const ReturnToSelectedVerseButton = styled('button')<
-  RootStyles & { $position: 'top' | 'bottom' | null; $passageHeaderHeight: number }
->(({ settings: { theme, colors, fontFamily }, $position, $passageHeaderHeight }) => {
+  RootStyles & {
+    $position: 'top' | 'bottom' | null
+    $passageHeaderHeight: number
+    $clearsBar?: boolean
+  }
+>(({ settings: { theme, colors, fontFamily }, $position, $passageHeaderHeight, $clearsBar }) => {
   const isVisible = Boolean($position)
 
   return {
     position: 'fixed',
     left: '50%',
     // Under the pill of the passage, « Revenir au passage », which would cover it.
-    top: $position === 'top' ? `${HEADER_HEIGHT + $passageHeaderHeight + 12}px` : undefined,
+    top:
+      $position === 'top'
+        ? `${HEADER_HEIGHT + $passageHeaderHeight + ($clearsBar ? SELECTION_BAR_ROOM : 12)}px`
+        : undefined,
     bottom: $position === 'bottom' ? `${RETURN_TO_SELECTED_VERSE_BOTTOM_OFFSET + 16}px` : undefined,
     transform: `translateX(-50%) scale(${isVisible ? 1 : 0.95})`,
     opacity: isVisible ? 1 : 0,
@@ -2282,6 +2291,7 @@ const LoadedBibleContent = ({
             type="button"
             settings={settings}
             $position={returnToSelectedVersePosition}
+            $clearsBar={keepsPlaceOnSelection}
             $passageHeaderHeight={getPassageContextHeaderHeight(
               focusVerses,
               annotationMode,

@@ -110,6 +110,9 @@ group remembers which of its Tabs stand side by side.
   that a note is written and a commentary read with the verses still selected. A chevron on a button
   means another bar behind it, which replaces the first and bears its name; « … » and the forms open
   a panel. Words being annotated have the same bar. A narrow Tab keeps the colors behind one button.
+  It is there as long as the selection: in each Tab beside another, though only the active one answers
+  the keys, and at the edge of its Tab once the verse is scrolled out of view. It only goes away while
+  the selection is being drawn.
   A resource that already follows the text beside it is marked with a dot, and a press points it out
   rather than opening it again.
 - A verse pressed stays where it is on a computer: the text only scrolls to a selected verse that is

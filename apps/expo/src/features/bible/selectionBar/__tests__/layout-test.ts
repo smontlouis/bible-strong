@@ -37,7 +37,6 @@ describe('placeBar', () => {
       left: 300,
       top: 356,
       side: 'above',
-      isVisible: true,
     })
   })
 
@@ -56,12 +55,10 @@ describe('placeBar', () => {
     expect(placeBar({ ...bar, selection: { start: 300, top: -200, bottom: 400 } })).toMatchObject({
       top: 58,
       side: 'over',
-      isVisible: true,
     })
     expect(placeBar({ ...bar, selection: { start: 300, top: -200, bottom: 120 } })).toMatchObject({
       top: 140,
       side: 'below',
-      isVisible: true,
     })
   })
 
@@ -72,12 +69,11 @@ describe('placeBar', () => {
     })
   })
 
-  it('leaves with the selection', () => {
-    expect(placeBar({ ...bar, selection: { start: 300, top: -200, bottom: 40 } }).isVisible).toBe(
-      false
-    )
-    expect(placeBar({ ...bar, selection: { start: 300, top: 860, bottom: 900 } }).isVisible).toBe(
-      false
-    )
+  it('waits at the edge of the reader the selection went by', () => {
+    expect(placeBar({ ...bar, selection: { start: 300, top: -200, bottom: -20 } }).top).toBe(58)
+    expect(placeBar({ ...bar, selection: { start: 300, top: 1860, bottom: 1900 } })).toMatchObject({
+      top: 740,
+      side: 'above',
+    })
   })
 })

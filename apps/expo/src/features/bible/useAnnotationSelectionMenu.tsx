@@ -53,7 +53,7 @@ const TAGS_SCREEN = 'annotation-tags'
  */
 export default function useAnnotationSelectionMenu(
   props: Omit<AnnotationToolbarProps, 'ref'>,
-  isShown: boolean,
+  answersKeys: boolean,
   controls: SelectionBarPanelControls
 ): SelectionMenuContent {
   const {
@@ -118,7 +118,7 @@ export default function useAnnotationSelectionMenu(
   }
 
   useEffect(() => {
-    if (!isShown) return
+    if (!answersKeys) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || isEditingTarget(event.target)) return
       const screen = controls.current()

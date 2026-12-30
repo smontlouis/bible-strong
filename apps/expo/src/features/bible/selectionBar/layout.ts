@@ -15,6 +15,8 @@ export const BAR_MARGIN = 8
 const BAR_GAP = 10
 /** Under the last line, clear of the handle that hangs from it. */
 const BAR_GAP_BELOW = 20
+/** At the bottom of the reader, the chapter arrows and the play button. */
+const CONTROLS_ROOM = 76
 /** Of a long selection, what stays readable under a bar held at the top of the reader. */
 const READABLE = 100
 
@@ -60,12 +62,12 @@ export type BarPlace = {
   top: number
   /** The bar stands above the selection, over the top of a long one, or under a short one. */
   side: 'above' | 'over' | 'below'
-  isVisible: boolean
 }
 
 /**
  * Above the first line of the selection, from where that line starts. Without room there, the bar
- * goes under the last line, or stays at the top of the reader while a long selection is read.
+ * goes under the last line, or stays at the top of the reader while a long selection is read. A
+ * selection scrolled out of the reader leaves the bar at the edge it went by.
  */
 export const placeBar = ({
   bounds,
@@ -93,13 +95,10 @@ export const placeBar = ({
   const room = inColumn.right - inColumn.left >= width ? inColumn : inReader
   const left = Math.max(room.left, Math.min(start, room.right - width))
   const highest = bounds.top + BAR_MARGIN
+  const lowest = Math.max(highest, bounds.bottom - CONTROLS_ROOM - height)
   const above = selection.top - BAR_GAP - height
   const side =
     above >= highest ? 'above' : selection.bottom > highest + height + READABLE ? 'over' : 'below'
-  return {
-    left,
-    top: { above, over: highest, below: selection.bottom + BAR_GAP_BELOW }[side],
-    side,
-    isVisible: selection.top < bounds.bottom && selection.bottom > bounds.top,
-  }
+  const top = { above, over: highest, below: selection.bottom + BAR_GAP_BELOW }[side]
+  return { left, top: Math.max(highest, Math.min(top, lowest)), side }
 }

@@ -52,14 +52,17 @@ const makeContent = (id = 'verse-4'): SelectionBarContent => ({
 describe('SelectionBar', () => {
   let root: Root
   const ref = React.createRef<HTMLDivElement>()
+  const onActivate = jest.fn()
 
-  const render = (content: SelectionBarContent) =>
+  const render = (content: SelectionBarContent, isActive = true) =>
     act(() =>
       root.render(
         <SelectionBar
           ref={ref as React.RefObject<HTMLDivElement | null>}
           content={content}
           isRequested
+          isActive={isActive}
+          onActivate={onActivate}
           panel={panel}
         />
       )
@@ -123,6 +126,22 @@ describe('SelectionBar', () => {
     expect(labels()).toContain('note')
     expect(deselect).not.toHaveBeenCalled()
     window.removeEventListener('keydown', deselect)
+  })
+
+  it('beside the active reader, leaves it the keys and asks to take over when pressed', () => {
+    render(makeContent())
+    press('tabs.study')
+    render(makeContent(), false)
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    act(() => {
+      document.body.dispatchEvent(escape)
+    })
+    expect(escape.defaultPrevented).toBe(false)
+    expect(labels()).toEqual(['tabs.study', 'focus', 'lexicon'])
+    act(() => {
+      ref.current?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
+    })
+    expect(onActivate).toHaveBeenCalled()
   })
 
   it('shows the first actions again on another verse', () => {
