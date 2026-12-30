@@ -1,5 +1,5 @@
 import { Image } from 'expo-image'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { View } from 'react-native'
 import Animated, {
   useAnimatedProps,
@@ -8,43 +8,15 @@ import Animated, {
 } from 'react-native-reanimated'
 import Svg, { Path } from 'react-native-svg'
 
+import type { TellerLook } from './tellers'
 import { BLINK, type TellerPose } from './useTellerPose'
 
 /** Her portrait is painted once, in a square this wide; its parts are laid over it. */
 export const PORTRAIT = 1200
-/** The part of it a round bubble shows: from its left, from its top, and how wide. */
-export const FACE = { left: 235, top: 235, size: 740 }
-
-const BODY: number = require('~assets/images/kids/teller/body.webp')
-const HEAD: number = require('~assets/images/kids/teller/head.webp')
-const NOSE: number = require('~assets/images/kids/teller/nose.webp')
-const BROWS = [
-  {
-    source: require('~assets/images/kids/teller/brow-left.webp') as number,
-    x: 433,
-    y: 455,
-    size: [126, 74],
-    middle: [496, 492],
-    side: -1,
-  },
-  {
-    source: require('~assets/images/kids/teller/brow-right.webp') as number,
-    x: 640,
-    y: 455,
-    size: [124, 75],
-    middle: [702, 492],
-    side: 1,
-  },
-] as const
-const EYES = [504, 695]
-const EYE_Y = 580
-const NECK = [605, 870]
-const MOUTH = [605, 722]
 /** The room the widest mouth takes around its middle. */
 const MOUTH_BOX = { left: 96, top: 62, width: 192, height: 148 }
 
 const INK = '#18100a'
-const LIP = '#5e2c18'
 const fill = { position: 'absolute', inset: 0 } as const
 const APath = Animated.createAnimatedComponent(Path)
 
@@ -52,6 +24,7 @@ type Part = {
   pose: SharedValue<TellerPose>
   /** The size of a point of the portrait. */
   unit: number
+  look: TellerLook
 }
 
 /** What the nearer parts of a face do when it turns: they go further than it does. */
@@ -63,8 +36,8 @@ const turned = ({ headX, headY, voice }: TellerPose, depth: number, unit: number
   }
 }
 
-const Brow = ({ pose, unit, brow }: Part & { brow: (typeof BROWS)[number] }) => {
-  const { x, y, size, middle, side } = brow
+const Brow = ({ pose, unit, look, side, onLoad }: Part & { side: -1 | 1; onLoad: () => void }) => {
+  const { source, x, y, size, middle } = look.brows[side < 0 ? 0 : 1]
   const style = useAnimatedStyle(() => {
     const now = pose.get()
     const place = turned(now, 8, unit)
@@ -91,14 +64,12 @@ const Brow = ({ pose, unit, brow }: Part & { brow: (typeof BROWS)[number] }) => 
         style,
       ]}
     >
-      <Image source={brow.source} style={fill} />
+      <Image source={source} style={fill} onLoad={onLoad} />
     </Animated.View>
   )
 }
 
-const RADIUS = [17.5, 27] as const
-
-const Eye = ({ pose, unit, x }: Part & { x: number }) => {
+const Eye = ({ pose, unit, look, x }: Part & { x: number }) => {
   const place = useAnimatedStyle(() => {
     const now = pose.get()
     const { x: aside, y } = turned(now, 8, unit)
@@ -131,11 +102,12 @@ const Eye = ({ pose, unit, x }: Part & { x: number }) => {
       transform: [{ scaleY: now.laugh > 0.4 ? -1.7 : 1 }],
     }
   })
-  const [across, down] = RADIUS
+  const { y: middle, radius, shine } = look.eyes
+  const [across, down] = radius
   const width = 60 * unit
   const height = 40 * unit
   return (
-    <Animated.View style={[{ position: 'absolute', left: x * unit, top: EYE_Y * unit }, place]}>
+    <Animated.View style={[{ position: 'absolute', left: x * unit, top: middle * unit }, place]}>
       <Animated.View
         style={[
           {
@@ -153,8 +125,8 @@ const Eye = ({ pose, unit, x }: Part & { x: number }) => {
         <View
           style={{
             position: 'absolute',
-            left: (across + 6.5 - 4.6) * unit,
-            top: (down - 12.5 - 4.6) * unit,
+            left: (across + shine[0] - 4.6) * unit,
+            top: (down + shine[1] - 4.6) * unit,
             width: 9.2 * unit,
             height: 9.2 * unit,
             borderRadius: '50%',
@@ -201,7 +173,7 @@ const mouthOf = ({ width, open, round, teeth, smile: wanted }: TellerPose) => {
   }
 }
 
-const Mouth = ({ pose, unit }: Part) => {
+const Mouth = ({ pose, unit, look }: Part) => {
   const place = useAnimatedStyle(() => {
     const { x, y } = turned(pose.get(), 10, unit)
     return { transform: [{ translateX: x }, { translateY: y }] }
@@ -219,8 +191,8 @@ const Mouth = ({ pose, unit }: Part) => {
       style={[
         {
           position: 'absolute',
-          left: (MOUTH[0] - left) * unit,
-          top: (MOUTH[1] - top) * unit,
+          left: (look.mouth[0] - left) * unit,
+          top: (look.mouth[1] - top) * unit,
         },
         place,
       ]}
@@ -234,13 +206,19 @@ const Mouth = ({ pose, unit }: Part) => {
         <APath animatedProps={inside} fill="#4a1712" />
         <APath animatedProps={tongue} fill="#d9614c" />
         <APath animatedProps={teeth} fill="#fff3e0" />
-        <APath animatedProps={lips} stroke={LIP} strokeLinejoin="round" strokeLinecap="round" />
+        <APath
+          animatedProps={lips}
+          stroke={look.lip}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
       </Svg>
     </Animated.View>
   )
 }
 
-const Nose = ({ pose, unit }: Part) => {
+const Nose = ({ pose, unit, look, onLoad }: Part & { onLoad: () => void }) => {
+  const { source, x, y, size } = look.nose
   const style = useAnimatedStyle(() => {
     const now = pose.get()
     return {
@@ -252,30 +230,39 @@ const Nose = ({ pose, unit }: Part) => {
       style={[
         {
           position: 'absolute',
-          left: 555 * unit,
-          top: 510 * unit,
-          width: 107 * unit,
-          height: 183 * unit,
+          left: x * unit,
+          top: y * unit,
+          width: size[0] * unit,
+          height: size[1] * unit,
         },
         style,
       ]}
     >
-      <Image source={NOSE} style={fill} />
+      <Image source={source} style={fill} onLoad={onLoad} />
     </Animated.View>
   )
 }
 
 /** The storyteller, down to her bust. */
 const TellerPortrait = ({
+  look,
   pose,
   still,
   size,
+  onLoaded,
 }: {
+  look: TellerLook
   pose: SharedValue<TellerPose>
   /** Someone asked for less movement: her face lives, her head stays. */
   still: boolean
   size: number
+  /** All her pictures are there. Her eyes and mouth, which are drawn, would come before them. */
+  onLoaded: () => void
 }): ReactNode => {
+  const missing = useRef(new Set(['body', 'head', 'nose', 'left', 'right']))
+  const came = (part: string) => () => {
+    if (missing.current.delete(part) && missing.current.size === 0) onLoaded()
+  }
   const unit = size / PORTRAIT
   const moves = still ? 0 : 1
   const breath = useAnimatedStyle(() => {
@@ -295,22 +282,23 @@ const TellerPortrait = ({
       ],
     }
   })
-  const part = { pose, unit }
+  const part = { pose, unit, look }
   return (
     <View style={{ width: size, height: size }} pointerEvents="none">
       <Animated.View style={[fill, { transformOrigin: 'bottom' }, breath]}>
-        <Image source={BODY} style={fill} />
+        <Image source={look.body} style={fill} onLoad={came('body')} />
       </Animated.View>
-      <Animated.View style={[fill, { transformOrigin: [NECK[0] * unit, NECK[1] * unit, 0] }, head]}>
-        <Image source={HEAD} style={fill} />
-        {BROWS.map(brow => (
-          <Brow key={brow.side} brow={brow} {...part} />
-        ))}
-        {EYES.map(x => (
+      <Animated.View
+        style={[fill, { transformOrigin: [look.neck[0] * unit, look.neck[1] * unit, 0] }, head]}
+      >
+        <Image source={look.head} style={fill} onLoad={came('head')} />
+        <Brow side={-1} onLoad={came('left')} {...part} />
+        <Brow side={1} onLoad={came('right')} {...part} />
+        {look.eyes.x.map(x => (
           <Eye key={x} x={x} {...part} />
         ))}
         <Mouth {...part} />
-        <Nose {...part} />
+        <Nose onLoad={came('nose')} {...part} />
       </Animated.View>
     </View>
   )

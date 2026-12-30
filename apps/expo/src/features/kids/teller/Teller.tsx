@@ -1,7 +1,7 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
-import { use, useEffect, useRef, useState, type RefObject } from 'react'
+import { use, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BackHandler, Platform, Pressable, type ViewStyle } from 'react-native'
+import { ActivityIndicator, BackHandler, Platform, Pressable, type ViewStyle } from 'react-native'
 import Animated, {
   cubicBezier,
   Easing,
@@ -17,11 +17,13 @@ import { KIDS } from '../kidsTheme'
 import { KidsText, RoundButton, ROUND_BUTTON } from '../KidsUi'
 import { useSaidWords } from '../listen/telling'
 import type { ListeningStatus } from '../listen/player'
-import TellerPortrait, { FACE, PORTRAIT } from './TellerPortrait'
+import TellerCast from './TellerCast'
+import TellerChange from './TellerChange'
+import { PORTRAIT } from './TellerPortrait'
 import { LINE, type Box, type TellerStage } from './stage'
 import TellerScene from './TellerScene'
 import type { TellerLine } from './line'
-import { useOpeningProbe } from './openingProbe'
+import { TELLERS, useTellerChoice, type TellerId } from './tellers'
 import { useTellerPose } from './useTellerPose'
 
 const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1)
@@ -88,6 +90,35 @@ const Sentence = ({ page, text, size }: { page: number; text: string; size: numb
   )
 }
 
+/** A button on a corner of the paper of her sentence, which comes and goes with the others. */
+const Corner = ({
+  side,
+  away,
+  still,
+  children,
+}: {
+  side: 'left' | 'right'
+  away: boolean
+  still: boolean
+  children: ReactNode
+}) => (
+  <Animated.View
+    pointerEvents={away ? 'none' : 'auto'}
+    style={{
+      position: 'absolute',
+      [side]: 18,
+      top: -ROUND_BUTTON / 2,
+      opacity: away ? 0 : 1,
+      transform: [{ scale: away && !still ? 0.8 : 1 }],
+      transitionProperty: ['opacity', 'transform'],
+      transitionDuration: 180,
+      transitionTimingFunction: EASE_OUT,
+    }}
+  >
+    {children}
+  </Animated.View>
+)
+
 /**
  * The storyteller. Beside the page she is a small round picture that speaks; touched, she comes to
  * the front: the circle opens over the whole page, onto her, the picture and her sentence. A button
@@ -128,6 +159,10 @@ const Teller = ({
   const tone = use(PageToneContext)
   const live = status === 'loading' || status === 'playing' || status === 'paused'
   const speaking = status === 'playing'
+  const [teller, choose] = useTellerChoice()
+  /** Who is seen: nobody until her pictures are there, then the one before while the next come. */
+  const [front, setFront] = useState<TellerId>()
+  const { face } = TELLERS[front ?? teller]
   // She grows out of nothing with the first word, and into nothing after the last.
   const [here, setHere] = useState(false)
   useEffect(() => setHere(live), [live])
@@ -142,7 +177,6 @@ const Teller = ({
   // From 0, her small picture, to 1, the whole page. It moves transforms alone: a circle whose
   // width changed would have the page laid out again at each frame.
   const opened = useSharedValue(open ? 1 : 0)
-  useOpeningProbe(opened)
   const goal = useRef(open)
   /** Under the finger, before the page is rendered again with what the opening changes. */
   const go = (to: boolean) => {
@@ -215,13 +249,17 @@ const Teller = ({
       ],
     }
   })
+  /** In the middle of the circle, whatever its size. */
+  const kept = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 / (1 - (1 - shrunk) * (1 - opened.get())) }],
+  }))
   const { her, paper } = stage
   // Small, only her face is seen: the same portrait, shrunk around it.
-  const share = (inner * PORTRAIT) / (FACE.size * her.size)
+  const share = (inner * PORTRAIT) / (face.size * her.size)
   const seen = (edge: number) => (edge / PORTRAIT) * her.size * share
   const from = {
-    x: small.left + RIM - her.left - seen(FACE.left),
-    y: small.top + RIM - her.top - seen(FACE.top),
+    x: small.left + RIM - her.left - seen(face.left),
+    y: small.top + RIM - her.top - seen(face.top),
   }
   const bust = useAnimatedStyle(() => {
     const away = 1 - opened.get()
@@ -337,7 +375,14 @@ const Teller = ({
             }}
           >
             <Animated.View style={[{ transformOrigin: 'top left' }, bust]}>
-              <TellerPortrait pose={pose} still={still} size={her.size} />
+              <TellerCast
+                teller={teller}
+                front={front}
+                onFront={setFront}
+                pose={pose}
+                still={still}
+                size={her.size}
+              />
             </Animated.View>
           </Animated.View>
           <Animated.View
@@ -394,19 +439,10 @@ const Teller = ({
                   <Sentence page={page} text={text} size={stage.letters} />
                 </Animated.View>
               </Pressable>
-              <Animated.View
-                pointerEvents={away ? 'none' : 'auto'}
-                style={{
-                  position: 'absolute',
-                  right: 18,
-                  top: -ROUND_BUTTON / 2,
-                  opacity: away ? 0 : 1,
-                  transform: [{ scale: away && !still ? 0.8 : 1 }],
-                  transitionProperty: ['opacity', 'transform'],
-                  transitionDuration: 180,
-                  transitionTimingFunction: EASE_OUT,
-                }}
-              >
+              <Corner side="left" away={away} still={still}>
+                <TellerChange teller={teller} waiting={front !== teller} onChange={choose} />
+              </Corner>
+              <Corner side="right" away={away} still={still}>
                 <RoundButton
                   icon="minimize"
                   label={t('kids.teller.book')}
@@ -415,10 +451,29 @@ const Teller = ({
                     onOpen(false)
                   }}
                 />
-              </Animated.View>
+              </Corner>
             </Animated.View>
           </Animated.View>
         </Animated.View>
+        {/* A moment is not a wait: it shows only once it lasts. */}
+        {!front && (
+          <Animated.View
+            pointerEvents="none"
+            style={{
+              ...fill,
+              alignItems: 'center',
+              justifyContent: 'center',
+              animationName: { from: { opacity: 0 }, to: { opacity: 1 } },
+              animationDuration: 200,
+              animationDelay: 250,
+              animationFillMode: 'backwards',
+            }}
+          >
+            <Animated.View style={kept}>
+              <ActivityIndicator color={KIDS.white} size={open ? 'large' : 'small'} />
+            </Animated.View>
+          </Animated.View>
+        )}
         {!open && (
           <Pressable
             accessibilityRole="button"
