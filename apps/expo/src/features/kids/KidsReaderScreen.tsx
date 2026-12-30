@@ -288,6 +288,8 @@ const Reader = ({
   onImmersed,
   mixing,
   onMixing,
+  box,
+  onBox,
 }: {
   story: KidsStory
   catalog: KidsCatalog
@@ -307,12 +309,14 @@ const Reader = ({
   /** The volumes are out. */
   mixing: boolean
   onMixing: (mixing: boolean) => void
+  /** The page's size, known already when another story takes the place of the last. */
+  box: { width: number; height: number }
+  onBox: (box: { width: number; height: number }) => void
 }) => {
   const router = useRouter()
   const window = useWindowDimensions()
   const { isRead, markRead } = useKidsProgress()
   const { tone } = useKidsReading()
-  const [box, setBox] = useState({ width: 0, height: 0 })
   const mouse = useHoverPointer()
 
   const listening = useKidsListening(story, text.pages)
@@ -331,6 +335,12 @@ const Reader = ({
     router.setParams({ listen: undefined })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toTell])
+  // Locked, it is only read: it must not start by itself once Premium is there.
+  const refused = !!listen && listening.offered && listening.locked
+  useEffect(() => {
+    if (refused) router.setParams({ listen: undefined })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refused])
   // Held upright, the picture then its words; in landscape, a book lying open.
   const book = window.width > window.height
   const live = ['loading', 'playing', 'paused'].includes(listening.status)
@@ -410,7 +420,7 @@ const Reader = ({
         onTouchStart={touched}
         onPointerMove={touched}
         onLayout={({ nativeEvent: { layout } }) =>
-          setBox({ width: layout.width, height: layout.height })
+          onBox({ width: layout.width, height: layout.height })
         }
       >
         {!book ? (
@@ -465,6 +475,7 @@ const Reader = ({
             // Called with the other buttons; a voice awaited, or that failed, says so by itself.
             shown={
               page < story.pages &&
+              !arriving &&
               (controls || listening.status === 'loading' || listening.status === 'failed')
             }
             low={low}
@@ -547,6 +558,7 @@ const KidsReaderScreen = () => {
   const mouse = useHoverPointer()
   const [immersed, setImmersed] = useState(false)
   const [mixing, setMixing] = useState(false)
+  const [box, setBox] = useState({ width: 0, height: 0 })
   const controls = called || screenReader || (mouse && !immersed)
   // The story alone, without the status bar, which comes back as soon as the page starts to close.
   const here = usePathname() === KIDS_READER_PATH
@@ -593,6 +605,8 @@ const KidsReaderScreen = () => {
         onImmersed={setImmersed}
         mixing={mixing}
         onMixing={setMixing}
+        box={box}
+        onBox={setBox}
       />
     )
   }
