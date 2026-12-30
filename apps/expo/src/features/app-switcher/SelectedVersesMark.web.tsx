@@ -9,15 +9,32 @@ import { findTabPage } from './tabPages.web'
 const WIDTH = 3
 /** Between the bar and the text. */
 const GAP = 7
-/** The text settles after it is shown: its fonts, its titles, the chapter that replaces it. */
-const SETTLING_MS = [100, 500, 1500]
-
 const findBlock = (element: HTMLElement): HTMLElement => {
   let block = element.parentElement ?? element
   while (block.parentElement && /^(inline|contents)/.test(getComputedStyle(block).display)) {
     block = block.parentElement
   }
   return block
+}
+
+/**
+ * Top and bottom of the lines of the verses. The number may stand alone at the end of the line
+ * before, and the box of a verse ignores the words of an interlinear stacked in its lines.
+ */
+const measureLines = (verses: HTMLElement[]) => {
+  let top = Infinity
+  let bottom = -Infinity
+  const texts = verses.flatMap(verse => [
+    ...verse.querySelectorAll('[data-verse-text], [data-verse-text] *'),
+  ])
+  for (const element of texts.length ? texts : verses) {
+    for (const box of element.getClientRects()) {
+      if (box.width < 2) continue
+      top = Math.min(top, box.top)
+      bottom = Math.max(bottom, box.bottom)
+    }
+  }
+  return { top, bottom }
 }
 
 /**
@@ -29,16 +46,18 @@ export default function SelectedVersesMark({ tabId, start, end }: VerseRun) {
   const [page, setPage] = useState<HTMLElement | null>(null)
   const markRef = useRef<HTMLDivElement>(null)
 
+  // Each frame checks where the verses are: what stands above them, the size of the text or the
+  // width of the tile moves them without a sign the bar could wait for.
   useLayoutEffect(() => {
     let frame = 0
-    const measure = () => {
+    let lastVerses: HTMLElement[] = []
+    let lastPlace = ''
+    const place = () => {
       const current = findTabPage(tabId) ?? null
       setPage(current)
       const mark = markRef.current
       const ground = mark?.offsetParent
       if (!mark || !ground) return
-      // Neither the page nor a verse has a box to watch: what scrolls, and the block of the text.
-      resizes.observe(ground)
       const verses = []
       for (let verse = start; verse <= end; verse++) {
         const element = findPageVerse(current, `verset-${verse}`)
@@ -47,41 +66,46 @@ export default function SelectedVersesMark({ tabId, start, end }: VerseRun) {
       mark.style.visibility = verses.length ? 'visible' : 'hidden'
       if (!verses.length) return
       const block = findBlock(verses[0])
-      resizes.observe(block)
-      const { top: groundTop, left: groundLeft } = ground.getBoundingClientRect()
-      const boxes = verses.map(verse => verse.getBoundingClientRect())
-      const top = Math.min(...boxes.map(box => box.top))
-      const bottom = Math.max(...boxes.map(box => box.bottom))
-      const { left, right } = block.getBoundingClientRect()
+      const blockBox = block.getBoundingClientRect()
+      const groundBox = ground.getBoundingClientRect()
+      const originTop = groundBox.top - ground.scrollTop
+      const boxes = [verses[0], verses[verses.length - 1]].map(verse =>
+        verse.getBoundingClientRect()
+      )
+      const newPlace = [
+        ...boxes.flatMap(box => [box.top - originTop, box.height]),
+        blockBox.left - groundBox.left,
+        blockBox.width,
+        blockBox.height,
+        ground.clientWidth,
+      ]
+        .map(Math.round)
+        .join()
+      const isSameText =
+        verses.length === lastVerses.length && verses.every((verse, i) => verse === lastVerses[i])
+      if (isSameText && newPlace === lastPlace) return
+      lastVerses = verses
+      lastPlace = newPlace
+      const { top, bottom } = measureLines(verses)
       const { direction, paddingLeft, paddingRight } = getComputedStyle(block)
-      const x =
+      const left =
         direction === 'rtl'
           ? Math.min(
               ground.clientWidth - WIDTH,
-              right - groundLeft - parseFloat(paddingRight) + GAP
+              blockBox.right - groundBox.left - parseFloat(paddingRight) + GAP
             )
-          : Math.max(0, left - groundLeft + parseFloat(paddingLeft) - GAP - WIDTH)
-      mark.style.top = `${top - groundTop + ground.scrollTop}px`
-      mark.style.left = `${x}px`
+          : Math.max(0, blockBox.left - groundBox.left + parseFloat(paddingLeft) - GAP - WIDTH)
+      mark.style.top = `${top - originTop}px`
+      mark.style.left = `${left}px`
       mark.style.height = `${bottom - top}px`
     }
-    const measureSoon = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(measure)
+    const follow = () => {
+      place()
+      frame = requestAnimationFrame(follow)
     }
-    const resizes = new ResizeObserver(measureSoon)
-    // The text may come long after its page, and its verses be replaced.
-    const changes = new MutationObserver(measureSoon)
-    measure()
-    if (page) changes.observe(page, { childList: true, subtree: true })
-    const timers = SETTLING_MS.map(delay => setTimeout(measure, delay))
-    return () => {
-      cancelAnimationFrame(frame)
-      changes.disconnect()
-      resizes.disconnect()
-      timers.forEach(clearTimeout)
-    }
-  }, [tabId, start, end, page])
+    follow()
+    return () => cancelAnimationFrame(frame)
+  }, [tabId, start, end])
 
   if (!page) return null
   return createPortal(
