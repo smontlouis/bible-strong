@@ -327,7 +327,8 @@ export const followPlace = (
 /**
  * What follows from a change of the Tabs of a table: the Bibles linked to the one that leads change
  * chapter with it. One that was already there keeps its place, its chain cut. A copy displayed
- * otherwise becomes worth following, and the other way round.
+ * otherwise becomes worth following, and the other way round. Verses selected in a text replace
+ * those selected in the texts linked to it.
  */
 export const followChanges = (
   before: TabGroup,
@@ -354,6 +355,27 @@ export const followChanges = (
     }
     group = updateTabs(group, tab =>
       linkedIds.includes(tab.id) ? moveBible(tab as BibleTab, lead, lead.data.selectedVerse) : tab
+    )
+  }
+
+  // Texts linked to each other have one selection: verses selected in one replace the others'.
+  const selecting = getTableTabs(after, table).find(tab => {
+    const former = getTab(before, tab.id)
+    return (
+      isBibleText(tab) &&
+      former?.type === 'bible' &&
+      hasSelectedVerses(tab) &&
+      tab.data.selectedVerses !== former.data.selectedVerses
+    )
+  })
+  if (selecting) {
+    group = updateTabs(group, tab =>
+      tab.id !== selecting.id &&
+      isBibleText(tab) &&
+      hasSelectedVerses(tab) &&
+      isLinkedBible(after, tab.id, selecting.id)
+        ? { ...tab, data: { ...tab.data, selectedVerses: {} } }
+        : tab
     )
   }
 

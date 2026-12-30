@@ -333,3 +333,34 @@ describe('getLinkedSelection', () => {
     expect(getLinkedSelection(group(tabs), 'a')).toEqual([])
   })
 })
+
+describe('followChanges with a selection', () => {
+  const verses = (verse: number) => ({ [`${JOHN}-6-${verse}`]: true as const })
+  const texts = (a: object, b: object, off?: string[]) =>
+    group(
+      [
+        bible('a', JOHN, 6, { selectedVerses: a } as Partial<BibleTab['data']>),
+        bible('b', JOHN, 6, { selectedVersion: 'BHG', selectedVerses: b } as Partial<
+          BibleTab['data']
+        >),
+      ],
+      off
+    )
+  const former = verses(3)
+
+  it('replaces the verses selected in a linked text', () => {
+    const next = followChanges(texts(former, {}), texts(former, verses(9)), 't', 'b')
+    expect(data(next, 'a').selectedVerses).toEqual({})
+    expect(data(next, 'b').selectedVerses).toEqual(verses(9))
+  })
+
+  it('keeps those of a text whose chain is cut', () => {
+    const next = followChanges(texts(former, {}, ['b']), texts(former, verses(9), ['b']), 't', 'b')
+    expect(data(next, 'a').selectedVerses).toBe(former)
+  })
+
+  it('leaves a selection alone when another text is deselected', () => {
+    const next = followChanges(texts(former, verses(9)), texts(former, {}), 't', 'b')
+    expect(data(next, 'a').selectedVerses).toBe(former)
+  })
+})
