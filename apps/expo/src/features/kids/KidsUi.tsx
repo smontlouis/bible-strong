@@ -407,6 +407,22 @@ export const KidsPicture = ({
   )
 }
 
+/** On the corner of a story's picture: Strobi tells it with Premium. */
+const PremiumBadge = ({ story }: { story: KidsStory }) => {
+  const { t } = useTranslation()
+  const { offered, locked } = useKidsVoiceAccess(story)
+  if (!offered || !locked) return null
+  return (
+    <Box
+      accessibilityLabel={t('kids.listen.premium')}
+      className="absolute w-[32px] h-[32px] rounded-full items-center justify-center"
+      style={{ right: -7, top: -7, backgroundColor: KIDS.paper, zIndex: 1 }}
+    >
+      <PremiumStar size={21} />
+    </Box>
+  )
+}
+
 /** A story's picture with its number, and a tick once it is read. */
 export const StoryPicture = ({
   story,
@@ -423,6 +439,7 @@ export const StoryPicture = ({
       style={{ width: size, height: size, borderRadius: 26 }}
     />
     <EpisodeBadge story={story} read={read} style={{ top: -9, left: -9 }} />
+    <PremiumBadge story={story} />
     {read && <ReadTick />}
   </Box>
 )
@@ -529,11 +546,6 @@ const PlayStory = ({ story, onPlay }: { story: KidsStory; onPlay: () => void }) 
       })}
     >
       <KidsIcon name="play" size={22} color={KIDS.white} />
-      {locked && (
-        <Box className="absolute -top-[5px] -right-[6px]">
-          <PremiumStar size={18} />
-        </Box>
-      )}
     </Pressable>
   )
 }
@@ -586,6 +598,7 @@ export const NextStoryCard = ({
           style={{ position: 'absolute', inset: 0, borderRadius: 24 }}
         />
         <EpisodeBadge story={story} read={false} size={42} style={{ left: -10, top: -10 }} />
+        <PremiumBadge story={story} />
       </Transition.Boundary>
       <Box className="flex-1 justify-center py-[2px]" pointerEvents="box-none">
         <Box pointerEvents="none">
