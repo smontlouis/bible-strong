@@ -1,5 +1,7 @@
 import {
+  getGapShare,
   getLinkedScroll,
+  getPressedVerseScroll,
   LINKED_LINE_SHARE,
   type LinkedText,
   type SharedPlace,
@@ -77,5 +79,43 @@ describe('getLinkedScroll', () => {
     const { places, texts } = psalm
     const shared = [...places.slice(0, 120), places[places.length - 1]]
     expect(getLinkedScroll(texts[0].maxScroll, shared, texts)).toBeCloseTo(texts[1].maxScroll)
+  })
+})
+
+describe('getPressedVerseScroll', () => {
+  const tile = { top: 60, bottom: 1060 }
+  const pressed = { ...tile, scrollTop: 5000, verse: { start: 5560, end: 5600 } }
+  const linked = { ...tile, maxScroll: 40000, verse: { start: 20000, end: 20200 } }
+
+  it('brings the verse as far down its tile as where it was pressed', () => {
+    expect(getPressedVerseScroll(pressed, linked)).toBe(20000 - 560)
+    expect(getPressedVerseScroll(pressed, { ...linked, bottom: 560 })).toBe(20000 - 310)
+  })
+
+  it('shows the whole verse, or its start when the tile is too small', () => {
+    const low = { ...pressed, verse: { start: 6040, end: 6100 } }
+    expect(getPressedVerseScroll(low, linked)).toBe(20000 - (1060 - 200 - 16))
+    const high = { ...pressed, verse: { start: 4900, end: 5100 } }
+    expect(getPressedVerseScroll(high, linked)).toBe(20000 - 76)
+    expect(getPressedVerseScroll(low, { ...linked, bottom: 200 })).toBe(20000 - 76)
+  })
+
+  it('stays within the text', () => {
+    expect(getPressedVerseScroll(pressed, { ...linked, verse: { start: 100, end: 300 } })).toBe(0)
+    expect(getPressedVerseScroll(pressed, { ...linked, maxScroll: 19000 })).toBe(19000)
+  })
+
+  it('goes back to the common line little by little', () => {
+    const text = { ...tile, maxScroll: 10000 }
+    expect(getGapShare(5000, 5000, text)).toBe(1)
+    expect(getGapShare(5000, 4250, text)).toBe(0.5)
+    expect(getGapShare(5000, 9000, text)).toBe(0)
+  })
+
+  it('leaves no gap at the start and the end of the chapter', () => {
+    const text = { ...tile, maxScroll: 10000 }
+    expect(getGapShare(9800, 9900, text)).toBe(0.5)
+    expect(getGapShare(9800, 10000, text)).toBe(0)
+    expect(getGapShare(200, 0, text)).toBe(0)
   })
 })

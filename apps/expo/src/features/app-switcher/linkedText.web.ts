@@ -9,17 +9,18 @@ import {
   getDOMViewportHeight,
   getDOMViewportTop,
 } from '~features/bible/BibleDOM/domScroll'
-import { LINKED_LINE_SHARE, type LinkedText } from './linkedScroll'
+import { LINKED_LINE_SHARE, type LinkedText, type TextView, type VersePlace } from './linkedScroll'
 
-type PageText = LinkedText & {
-  scroller: ReturnType<typeof getPageScroller>
-  scrollTop: number
-  /** Where the first verse starts and where the last one ends. */
-  start: number
-  end: number
-  /** Where each verse starts, by its number. */
-  verses: Map<number, number>
-}
+export type PageText = LinkedText &
+  TextView & {
+    scroller: ReturnType<typeof getPageScroller>
+    scrollTop: number
+    /** Where the first verse starts and where the last one ends. */
+    start: number
+    end: number
+    /** Where each verse starts, by its number. */
+    verses: Map<number, number>
+  }
 
 /**
  * Where a verse starts in the height of its text. Several verses can start on one line: each
@@ -51,6 +52,8 @@ export const measurePageText = (page: HTMLElement): PageText | null => {
     scroller,
     scrollTop,
     maxScroll: Math.max(0, getDOMScrollHeight(scroller) - viewportHeight),
+    top: headerHeight,
+    bottom: viewportHeight,
     line: headerHeight + (viewportHeight - headerHeight) * LINKED_LINE_SHARE,
     start: toContent(boxes[0].top),
     end: toContent(Math.max(...boxes.map(box => box.bottom))),
@@ -61,4 +64,12 @@ export const measurePageText = (page: HTMLElement): PageText | null => {
       ])
     ),
   }
+}
+
+/** Where a verse of a measured page starts and ends: it ends where the next one starts. */
+export const getVersePlace = (text: PageText, verse: number): VersePlace | undefined => {
+  const start = text.verses.get(verse)
+  if (start === undefined) return undefined
+  const following = [...text.verses.values()].filter(top => top > start)
+  return { start, end: Math.min(text.end, ...following) }
 }

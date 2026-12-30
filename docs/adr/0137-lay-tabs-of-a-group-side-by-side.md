@@ -61,7 +61,9 @@ group remembers which of its Tabs stand side by side.
   two stay level whichever one is scrolled, clicked or not, and change chapter together. A verse
   stands at the same place in both, a third down each tile, whatever its height; towards the start and the end of
   the chapter that height moves little by little, so that both open and end together however long
-  each one is (`linkedScroll.ts`). The
+  each one is (`linkedScroll.ts`). A verse pressed in one brings the others to it, as far down their
+  tile as in the one pressed, which stays still. The next scroll goes on from there: the gap with
+  the common place closes little by little, and is gone at both ends of the chapter. The
   introduction of a book and a few verses taken out of a chapter do not follow. The rest
   (dictionary, Nave, notes, studies, plans, timeline, search) shows no chain.
 - `TabTable.off` lists the Tabs whose chain is cut: they stay where they are. A Tab laid there keeps

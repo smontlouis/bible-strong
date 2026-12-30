@@ -116,3 +116,52 @@ export const getLinkedScroll = (
     ((scrollTop - fromFirst) / Math.max(1e-6, toFirst - fromFirst)) * (toSecond - fromSecond)
   )
 }
+
+/** What the reader sees of a text, from the top of what scrolls: its header covers the first part. */
+export type TextView = {
+  top: number
+  bottom: number
+}
+
+/** Where a verse starts and ends in what scrolls. */
+export type VersePlace = {
+  start: number
+  end: number
+}
+
+/** Kept clear above and below a verse brought into view. */
+const VERSE_MARGIN = 16
+
+/**
+ * Where to scroll a text for a verse pressed in the other one: the verse comes as far down its tile
+ * as it stands in the one it was pressed in, whole if the tile can hold it.
+ */
+export const getPressedVerseScroll = (
+  pressed: TextView & { scrollTop: number; verse: VersePlace },
+  linked: TextView & { maxScroll: number; verse: VersePlace }
+) => {
+  const share =
+    (pressed.verse.start - pressed.scrollTop - pressed.top) /
+    Math.max(1, pressed.bottom - pressed.top)
+  const height = linked.verse.end - linked.verse.start
+  const highest = linked.top + VERSE_MARGIN
+  const lowest = Math.max(highest, linked.bottom - height - VERSE_MARGIN)
+  const stand = clamp(linked.top + share * (linked.bottom - linked.top), highest, lowest)
+  return clamp(linked.verse.start - stand, 0, linked.maxScroll)
+}
+
+/**
+ * How much of the gap left by a pressed verse remains once the text has scrolled on from there. The
+ * texts go back to their common line little by little, over a height and a half of tile, or by the
+ * end of the chapter if it comes first: they still open and end together.
+ */
+export const getGapShare = (
+  from: number,
+  scrollTop: number,
+  { top, bottom, maxScroll }: TextView & { maxScroll: number }
+) => {
+  const scrolled = Math.abs(scrollTop - from)
+  const room = scrollTop > from ? maxScroll - from : from
+  const way = Math.min(1.5 * (bottom - top), room)
+  return scrolled ? 1 - clamp(scrolled / Math.max(1, way), 0, 1) : 1
+}
