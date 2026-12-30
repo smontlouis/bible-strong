@@ -6,8 +6,9 @@ import { PixelRatio, Platform, Pressable, View, type GestureResponderEvent } fro
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { useReducedMotion } from 'react-native-reanimated'
 
-import { CurlBook } from '~features/bible/pageCurl/curlBook'
+import { CurlBook, type TurnOutcome } from '~features/bible/pageCurl/curlBook'
 import { useHoverPointer } from '~helpers/useHoverPointer'
+import { setInert } from '~helpers/useInert'
 import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
 
 import CurlSurface, { canCurl, type PageCapture } from './curl/CurlSurface'
@@ -122,6 +123,7 @@ const RightFace = ({
   arrow,
   clear,
   tap,
+  foot,
   links,
 }: Pages & {
   opening: number
@@ -133,6 +135,8 @@ const RightFace = ({
   /** What a notch hides of the page, on its right. */
   clear: number
   tap: Tap
+  /** What stands over the foot of its words. */
+  foot: number
   links: StoryEndLinks
 }) => {
   const { t } = useTranslation()
@@ -142,12 +146,16 @@ const RightFace = ({
   return (
     <View style={{ flex: 1 }}>
       <KidsPageScroll
+        turned
         shown={shown}
         label={tap.label}
         onPress={tap.onPress}
+        foot={words ? foot : 0}
         style={{
           justifyContent: 'center',
-          paddingVertical: large ? 44 : 30,
+          // Under the bar of the pages, when it is called.
+          paddingTop: 44,
+          paddingBottom: large ? 44 : 30,
           paddingLeft: large ? 46 : 34,
           paddingRight: Math.max(arrow ? ARROW_ROOM : large ? 40 : 26, clear + 4),
         }}
@@ -155,7 +163,13 @@ const RightFace = ({
         {words ? (
           <View style={{ width: '100%', maxWidth: size * LINE_LENGTH, alignSelf: 'center' }}>
             {opening === 0 && <StoryHeading story={story} size={(large ? 34 : 25) * grown} />}
-            <KidsPageText text={words} names={names} size={size * scale} line={line} />
+            <KidsPageText
+              page={opening}
+              text={words}
+              names={names}
+              size={size * scale}
+              line={line}
+            />
             <KidsText size={14} color={KIDS.soft} className="text-right mt-[14px]">
               {t('kids.pageOf', { page: opening + 1, total: pages.length })}
             </KidsText>
@@ -175,6 +189,12 @@ const RightFace = ({
 const TAP_AFTER_DRAG = 0.4
 /** The part of a page, from its outer edge, where a tap turns it. */
 const TURN_EDGE = 0.4
+/** Frames after which what React has just changed is surely on the screen. */
+const PAINTED_AFTER = 3
+const afterFrames = (frames: number, then: () => void) => {
+  if (frames === 0) then()
+  else requestAnimationFrame(() => afterFrames(frames - 1, then))
+}
 /** A picture slower than this comes in once the page has turned. */
 const PICTURE_WAIT = 2500
 
@@ -187,6 +207,8 @@ const KidsBook = ({
   width,
   height,
   page,
+  told,
+  foot,
   onTap,
   onPage,
   ...links
@@ -194,6 +216,10 @@ const KidsBook = ({
   width: number
   height: number
   page: number
+  /** The page the voice is on, which the book turns to. */
+  told: number | undefined
+  /** What stands over the foot of the words. */
+  foot: number
   /** A tap that turns no page. */
   onTap: () => void
   onPage: (page: number) => void
@@ -249,10 +275,31 @@ const KidsBook = ({
     setOpening(next)
     return true
   }
-  // Read by the curl as it goes: always this render's.
-  const steps = useRef({ picture, move, onPage, paper })
+  // A page let go of falls back flat over the opening it was uncovering. The book turns back under
+  // it, and the page lifts away only once that is on the screen: the surface clears by itself, not
+  // with the views, and the wrong opening would flash.
+  const underPage = useRef(false)
+  const turnedBack = useRef<() => void>(undefined)
+  // The pages behind the open one are only there to be turned to.
   useEffect(() => {
-    steps.current = { picture, move, onPage, paper }
+    views.current.forEach((view, index) => setInert(view, index !== opening))
+  })
+  useEffect(() => {
+    const done = turnedBack.current
+    turnedBack.current = undefined
+    if (done) afterFrames(PAINTED_AFTER, done)
+  }, [opening])
+  const turnUnder = async (forward: boolean): Promise<TurnOutcome> => {
+    const back = underPage.current
+    if (!move(forward)) return 'refused'
+    underPage.current = true
+    if (back) await new Promise<void>(resolve => (turnedBack.current = resolve))
+    return 'turned'
+  }
+  // Read by the curl as it goes: always this render's.
+  const steps = useRef({ picture, turnUnder, onPage, paper })
+  useEffect(() => {
+    steps.current = { picture, turnUnder, onPage, paper }
   })
 
   useEffect(() => {
@@ -260,13 +307,15 @@ const KidsBook = ({
     const made = new CurlBook<PageCapture>({
       capture: () => steps.current.picture(),
       captureTurned: () => steps.current.picture(),
-      turnReader: async forward => (steps.current.move(forward) ? 'turned' : 'refused'),
+      turnReader: forward => steps.current.turnUnder(forward),
       release: capture => surface.current?.release(capture),
       paper: () => steps.current.paper,
       draw: scene => {
         surface.current?.draw(scene)
+        if (scene) return
         // The page has landed.
-        if (!scene) steps.current.onPage(current.current)
+        underPage.current = false
+        steps.current.onPage(current.current)
       },
     })
     made.setLayout(bookWidth, bookHeight, PixelRatio.get(), true)
@@ -284,6 +333,12 @@ const KidsBook = ({
   const previous = opening > 0 ? () => turnPage(false) : undefined
   const next = opening < last ? () => turnPage(true) : undefined
   usePageKeys(previous, next)
+  useEffect(() => {
+    if (told === undefined || told === current.current) return
+    turnPage(told > current.current)
+    // The voice turns the page, not the finger that is turning one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [told])
   // By its outer edge a page turns; anywhere else a tap calls the buttons, or sends them back. The
   // buttons stay for a mouse, which turns a page from anywhere on it.
   const tapPage = (x: number, forward: boolean) => {
@@ -363,6 +418,7 @@ const KidsBook = ({
                     grown={grown}
                     arrow={mouse}
                     clear={clear.right}
+                    foot={foot}
                     links={links}
                     tap={{
                       label: t('kids.nextPage'),

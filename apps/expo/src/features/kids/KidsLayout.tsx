@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useFonts } from 'expo-font'
 import { useNavigation, usePathname } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
@@ -12,6 +13,7 @@ import { KidsSheetProvider } from './KidsSheet'
 import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
 import { growOptions, pullToClose } from './kidsTransition'
 import KidsWaiting from './KidsWaiting'
+import { readAgain, readVoicesAgain } from './useKidsCatalog'
 
 const KidsLayout = () => {
   const [ready, error] = useFonts(KIDS_FONT_FILES)
@@ -28,13 +30,20 @@ const KidsLayout = () => {
   // The pictures that could not come are asked again, and the downloads go on.
   const connection = useConnectionStatus()
   const wasOffline = useRef(false)
+  const client = useQueryClient()
   useEffect(() => {
     if (connection === 'offline') wasOffline.current = true
     else if (connection === 'internet' && wasOffline.current) {
       wasOffline.current = false
       networkReturned()
+      void readAgain(client)
     }
-  }, [connection])
+  }, [connection, client])
+  // The media host can fail while the network holds.
+  useEffect(() => {
+    const timer = setInterval(() => void readVoicesAgain(client), 20_000)
+    return () => clearInterval(timer)
+  }, [client])
   // Without its letters the section still reads, in the phone's own.
   if (!ready && !error) return <KidsWaiting failed={false} onRetry={() => {}} />
   return (

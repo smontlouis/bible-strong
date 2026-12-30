@@ -176,6 +176,84 @@ const SENSITIVE = /<sensible>([\s\S]*?)<\/sensible>/g
 /** A mark left alone by a slip in the stories' files: it never shows. */
 const STRAY_MARK = /<\/?sensible>/g
 
+/** How many characters of the page shown its first words take: the voice's words, hidden or not. */
+export function saidLength(marked: string, words: number, hideSensitive = false) {
+  if (words <= 0) return 0
+  const all = [...marked.matchAll(/\S+/g)].filter(([word]) => word.replace(STRAY_MARK, ''))
+  const last = all[Math.min(words, all.length) - 1]
+  if (!last) return 0
+  const said = marked.slice(0, last.index + last[0].length)
+  // A passage begun is hidden as well as one that is over.
+  const shown = hideSensitive ? said.replace(/\s*<sensible>[\s\S]*?(<\/sensible>|$)/g, '') : said
+  return shown.replace(STRAY_MARK, '').length
+}
+
+/** The words of a page as the voice says them, what stands between two spaces, hard ones too. */
+export const spokenWords = (marked: string) =>
+  (marked.match(/\S+/g) ?? []).map(word => word.replace(STRAY_MARK, '')).filter(word => word)
+
+/** As they are told: too short to be worth going to alone. */
+const SHORT_SENTENCE = 4
+
+/** The words of a page its sentences begin at; the shortest go with the one before them. */
+export function sentenceStarts(marked: string) {
+  const words = spokenWords(marked)
+  const starts = [0]
+  /** The real words since the last beginning: a mark alone, after a space as in French, is none. */
+  let said = 0
+  words.forEach((word, index) => {
+    const real = /[\p{L}\p{N}]/u.test(word)
+    const begins = real || /^[«“„¿¡—–]/.test(word)
+    if (begins && said >= SHORT_SENTENCE) {
+      if (/[.!?…][\s"'’»”“)]*$/.test(words.slice(0, index).join(' '))) {
+        starts.push(index)
+        said = 0
+      }
+    }
+    if (real) said += 1
+  })
+  return starts
+}
+
+/** The characters the sentence of the last word said takes on the page; none before the first. */
+export const saidSentence = (
+  marked: string,
+  words: number,
+  hideSensitive = false
+): [from: number, to: number] => {
+  if (words <= 0) return [0, 0]
+  const starts = sentenceStarts(marked)
+  const current = starts.findLastIndex(start => start < words)
+  const from = saidLength(marked, starts[current], hideSensitive)
+  return [
+    // The space before it is not lit.
+    from && from + 1,
+    saidLength(marked, starts[current + 1] ?? Infinity, hideSensitive),
+  ]
+}
+
+/** The same parts, cut where the voice is and around the sentence it says. */
+export const splitSaid = (
+  parts: PagePart[],
+  length: number,
+  [from, to]: [from: number, to: number] = [0, 0]
+) => {
+  let start = 0
+  return parts.flatMap(part => {
+    const end = start + part.text.length
+    const cuts = [from, length, to].filter(cut => cut > start && cut < end).sort((a, b) => a - b)
+    const edges = [start, ...new Set(cuts), end]
+    const first = start
+    start = end
+    return edges.slice(1).map((edge, index) => ({
+      ...part,
+      text: part.text.slice(edges[index] - first, edge - first),
+      said: edge <= length,
+      current: edges[index] >= from && edge <= to,
+    }))
+  })
+}
+
 /**
  * A page's words, cut around the names to tap and around the hard sentences. The stories' files
  * put those between `<sensible>` marks, so a parent sees them coming or leaves them out.

@@ -31,7 +31,7 @@ const KidsWarning = ({
   const insets = useSafeAreaInsets()
   const { width, height } = useWindowDimensions()
   const { tone } = useKidsReading()
-  const scroll = usePageTop(true)
+  const { attach } = usePageTop(true)
   const beside = width > height
   const size = Math.min(width, height) > 600 ? 34 : 27
   // The size it opened at, so it does not move when this page comes.
@@ -44,7 +44,7 @@ const KidsWarning = ({
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: tone.paper }}>
         {beside && <KidsPicture name={coverPicture(story.id)} transition={0} style={picture} />}
         <Transition.ScrollView
-          ref={scroll}
+          ref={attach}
           style={{ flex: 1 }}
           showsVerticalScrollIndicator={false}
           contentInsetAdjustmentBehavior="never"

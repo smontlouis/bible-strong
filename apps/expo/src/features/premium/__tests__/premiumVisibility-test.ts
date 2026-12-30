@@ -1,6 +1,6 @@
 import type { AssistantOpening } from '~helpers/assistantOpening'
 
-import { premiumVisible } from '../premiumVisibility'
+import { premiumOffered, premiumVisible } from '../premiumVisibility'
 
 let mockChannel = 'app_store'
 let mockAvailable = true
@@ -35,4 +35,12 @@ it('shows Premium only where this surface sells it', () => {
   mockChannel = 'play_store'
   mockAvailable = false
   expect(premiumVisible(open, tester)).toBe(false)
+})
+
+it('offers Premium to a reader without an account too, where it is sold and open', () => {
+  expect(premiumOffered(open, null)).toBe(true)
+  expect(premiumOffered(closed, null)).toBe(false)
+  expect(premiumOffered(closed, tester)).toBe(true)
+  mockChannel = 'none'
+  expect(premiumOffered(open, null)).toBe(false)
 })
