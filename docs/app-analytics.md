@@ -111,6 +111,8 @@ sonore; `dby-bpc` for BPC).
 | `meditation_closed` | The stories left | `format`, `kind`, `seen`, `total`, `completed`, `prayed`, `deeper`, `seconds` |
 | `kids_story_opened` | A story of « Bible Strong Kids » opened | `story`, `series` (ids), `again` (read to its end before) |
 | `kids_story_closed` | That story left, for another one or for good | `story`, `series`, `seen`, `total`, `completed` (the page of the question reached), `again`, `book` (in landscape), `seconds` |
+| `kids_story_listened` | A story told aloud, once per opening | `story`, `series` (ids) |
+| `kids_listening_failed` | Its voice did not come | `story`, `language`, `reason` (`offline`, `limit` of the day, `other`) |
 | `kids_person_opened` | The card of someone met in the stories | `person` (id) |
 | `kids_pictures_kept` | Pictures asked for offline | `series` (id, or `all`) |
 | `chapter_reading_measured` | A visit of a chapter on the Bible page left (another chapter, version or Tab, or the app in the background), or a chapter becoming read during a visit, for calibrating reading detection (ADR-0128). Measures cumulate over the visits of the last 7 days; `visit_seconds` counts since the last summary of the visit (one every 30 s of reading) | `words`, `coverage` (percent), `seconds`, `visit_seconds`, `visits`, `read` |

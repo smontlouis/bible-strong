@@ -1,15 +1,38 @@
 import { Fragment, type ReactNode } from 'react'
 
 import Box, { AnimatedBox } from '~common/ui/Box'
+import type { ActiveLanguage } from '~helpers/languageUtils'
 
 import { PAGE_BAR_BUTTON, usePageBarRoom } from './usePageBarRoom'
 
-export type PageBarIcon = 'back' | 'close' | 'search' | 'letters' | 'music' | 'share' | 'page'
+export type PageBarIcon =
+  | 'back'
+  | 'close'
+  | 'search'
+  | 'letters'
+  | 'language'
+  | 'music'
+  | 'share'
+  | 'page'
+  | 'path'
+  | 'list'
 
 export type PageBarButton<Icon extends PageBarIcon = PageBarIcon> = {
   icon: Icon
+  /** A language: its round flag stands in for the icon. */
+  flag?: ActiveLanguage
   label: string
-  onPress: () => void
+} & (
+  | { onPress: () => void; choices?: undefined }
+  /** The button opens a menu, which ticks the choice that holds. */
+  | { choices: PageBarChoice<Icon>[]; onPress?: undefined }
+)
+
+export type PageBarChoice<Icon extends PageBarIcon = PageBarIcon> = {
+  icon: Icon
+  label: string
+  selected: boolean
+  onSelect: () => void
 }
 
 /** The colours the bar stands on. */
@@ -65,7 +88,7 @@ const PageBarRow = <Icon extends PageBarIcon>({
         style={{ width: count * buttonSize + (count - 1) * GAP, gap: GAP }}
       >
         {all.map(button => (
-          <Fragment key={button.icon}>{renderButton(button)}</Fragment>
+          <Fragment key={button.choices ? 'choices' : button.icon}>{renderButton(button)}</Fragment>
         ))}
       </Box>
     )

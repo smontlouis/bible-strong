@@ -48,6 +48,8 @@ import { Route as SitemapsNameRouteImport } from './routes/sitemaps.$name'
 import { Route as StrongCodeRouteImport } from './routes/strong.$code'
 import { Route as StudiesIdRouteImport } from './routes/studies.$id'
 import { Route as TimelineLanguageRouteImport } from './routes/timeline.$language'
+import { Route as TraditionsIndexRouteImport } from './routes/traditions.index'
+import { Route as TraditionsLanguageRouteImport } from './routes/traditions.$language'
 import { Route as AtlasLanguageNameRouteImport } from './routes/atlas.$language_.$name'
 import { Route as AtlasLanguageCardsRouteImport } from './routes/atlas.$language_.cards'
 import { Route as CommentaryLanguageResourceRouteImport } from './routes/commentary.$language_.$resource'
@@ -59,6 +61,8 @@ import { Route as KidsLanguageSlugRouteImport } from './routes/kids.$language_.$
 import { Route as NaveLanguageTopicRouteImport } from './routes/nave.$language_.$topic'
 import { Route as StrongLanguageCodeRouteImport } from './routes/strong.$language.$code'
 import { Route as TimelineLanguageSlugRouteImport } from './routes/timeline.$language_.$slug'
+import { Route as TraditionsLanguageSlugRouteImport } from './routes/traditions.$language_.$slug'
+import { Route as TraditionsLanguageCompareRouteImport } from './routes/traditions.$language_.compare'
 import { Route as AtlasLanguageCardsIndexRouteImport } from './routes/atlas.$language_.cards.index'
 import { Route as AtlasLanguageCardsCardRouteImport } from './routes/atlas.$language_.cards.$card'
 import { Route as AtlasLanguageCardsStandRouteImport } from './routes/atlas.$language_.cards_.stand'
@@ -70,6 +74,7 @@ import { Route as KidsLanguageSeriesSlugRouteImport } from './routes/kids.$langu
 import { Route as NaveLanguageIndexLetterRouteImport } from './routes/nave.$language_.index.$letter'
 import { Route as StrongLanguageCodeConcordanceRouteImport } from './routes/strong.$language.$code_.concordance'
 import { Route as StrongLanguageLexiconLetterRouteImport } from './routes/strong.$language.$lexicon.$letter'
+import { Route as TraditionsLanguageDoctrinesSlugRouteImport } from './routes/traditions.$language_.doctrines.$slug'
 import { Route as CommentaryLanguageResourceBookChapterRouteImport } from './routes/commentary.$language_.$resource_.$book.$chapter'
 import { Route as DictionaryLanguageWorkEntryIdSlugRouteImport } from './routes/dictionary.$language_.$work_.$entryId.$slug'
 import { Route as NaveLanguageIndexLetterPageRouteImport } from './routes/nave.$language_.index.$letter_.$page'
@@ -275,6 +280,16 @@ const TimelineLanguageRoute = TimelineLanguageRouteImport.update({
   path: '/timeline/$language',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TraditionsIndexRoute = TraditionsIndexRouteImport.update({
+  id: '/traditions/',
+  path: '/traditions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TraditionsLanguageRoute = TraditionsLanguageRouteImport.update({
+  id: '/traditions/$language',
+  path: '/traditions/$language',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AtlasLanguageNameRoute = AtlasLanguageNameRouteImport.update({
   id: '/atlas/$language_/$name',
   path: '/atlas/$language/$name',
@@ -331,6 +346,17 @@ const TimelineLanguageSlugRoute = TimelineLanguageSlugRouteImport.update({
   path: '/timeline/$language/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TraditionsLanguageSlugRoute = TraditionsLanguageSlugRouteImport.update({
+  id: '/traditions/$language_/$slug',
+  path: '/traditions/$language/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TraditionsLanguageCompareRoute =
+  TraditionsLanguageCompareRouteImport.update({
+    id: '/traditions/$language_/compare',
+    path: '/traditions/$language/compare',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AtlasLanguageCardsIndexRoute = AtlasLanguageCardsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -388,6 +414,12 @@ const StrongLanguageLexiconLetterRoute =
   StrongLanguageLexiconLetterRouteImport.update({
     id: '/strong/$language/$lexicon/$letter',
     path: '/strong/$language/$lexicon/$letter',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const TraditionsLanguageDoctrinesSlugRoute =
+  TraditionsLanguageDoctrinesSlugRouteImport.update({
+    id: '/traditions/$language_/doctrines/$slug',
+    path: '/traditions/$language/doctrines/$slug',
     getParentRoute: () => rootRouteImport,
   } as any)
 const CommentaryLanguageResourceBookChapterRoute =
@@ -458,9 +490,11 @@ export interface FileRoutesByFullPath {
   '/strong/$code': typeof StrongCodeRoute
   '/studies/$id': typeof StudiesIdRoute
   '/timeline/$language': typeof TimelineLanguageRoute
+  '/traditions/$language': typeof TraditionsLanguageRoute
   '/bible/': typeof BibleIndexRoute
   '/fr/': typeof FrIndexRoute
   '/kids/': typeof KidsIndexRoute
+  '/traditions/': typeof TraditionsIndexRoute
   '/atlas/$language/$name': typeof AtlasLanguageNameRoute
   '/atlas/$language/cards': typeof AtlasLanguageCardsRouteWithChildren
   '/commentary/$language/$resource': typeof CommentaryLanguageResourceRoute
@@ -472,6 +506,8 @@ export interface FileRoutesByFullPath {
   '/nave/$language/$topic': typeof NaveLanguageTopicRoute
   '/strong/$language/$code': typeof StrongLanguageCodeRoute
   '/timeline/$language/$slug': typeof TimelineLanguageSlugRoute
+  '/traditions/$language/$slug': typeof TraditionsLanguageSlugRoute
+  '/traditions/$language/compare': typeof TraditionsLanguageCompareRoute
   '/atlas/$language/cards/$card': typeof AtlasLanguageCardsCardRoute
   '/atlas/$language/cards/stand': typeof AtlasLanguageCardsStandRoute
   '/dictionary/$language/$work/$letter': typeof DictionaryLanguageWorkLetterRoute
@@ -481,6 +517,7 @@ export interface FileRoutesByFullPath {
   '/kids/$language/series/$slug': typeof KidsLanguageSeriesSlugRoute
   '/strong/$language/$code/concordance': typeof StrongLanguageCodeConcordanceRoute
   '/strong/$language/$lexicon/$letter': typeof StrongLanguageLexiconLetterRoute
+  '/traditions/$language/doctrines/$slug': typeof TraditionsLanguageDoctrinesSlugRoute
   '/atlas/$language/cards/': typeof AtlasLanguageCardsIndexRoute
   '/nave/$language/index/$letter': typeof NaveLanguageIndexLetterRoute
   '/commentary/$language/$resource/$book/$chapter': typeof CommentaryLanguageResourceBookChapterRoute
@@ -526,9 +563,11 @@ export interface FileRoutesByTo {
   '/strong/$code': typeof StrongCodeRoute
   '/studies/$id': typeof StudiesIdRoute
   '/timeline/$language': typeof TimelineLanguageRoute
+  '/traditions/$language': typeof TraditionsLanguageRoute
   '/bible': typeof BibleIndexRoute
   '/fr': typeof FrIndexRoute
   '/kids': typeof KidsIndexRoute
+  '/traditions': typeof TraditionsIndexRoute
   '/atlas/$language/$name': typeof AtlasLanguageNameRoute
   '/commentary/$language/$resource': typeof CommentaryLanguageResourceRoute
   '/dictionary/$language/$work': typeof DictionaryLanguageWorkRoute
@@ -539,6 +578,8 @@ export interface FileRoutesByTo {
   '/nave/$language/$topic': typeof NaveLanguageTopicRoute
   '/strong/$language/$code': typeof StrongLanguageCodeRoute
   '/timeline/$language/$slug': typeof TimelineLanguageSlugRoute
+  '/traditions/$language/$slug': typeof TraditionsLanguageSlugRoute
+  '/traditions/$language/compare': typeof TraditionsLanguageCompareRoute
   '/atlas/$language/cards/$card': typeof AtlasLanguageCardsCardRoute
   '/atlas/$language/cards/stand': typeof AtlasLanguageCardsStandRoute
   '/dictionary/$language/$work/$letter': typeof DictionaryLanguageWorkLetterRoute
@@ -548,6 +589,7 @@ export interface FileRoutesByTo {
   '/kids/$language/series/$slug': typeof KidsLanguageSeriesSlugRoute
   '/strong/$language/$code/concordance': typeof StrongLanguageCodeConcordanceRoute
   '/strong/$language/$lexicon/$letter': typeof StrongLanguageLexiconLetterRoute
+  '/traditions/$language/doctrines/$slug': typeof TraditionsLanguageDoctrinesSlugRoute
   '/atlas/$language/cards': typeof AtlasLanguageCardsIndexRoute
   '/nave/$language/index/$letter': typeof NaveLanguageIndexLetterRoute
   '/commentary/$language/$resource/$book/$chapter': typeof CommentaryLanguageResourceBookChapterRoute
@@ -594,9 +636,11 @@ export interface FileRoutesById {
   '/strong/$code': typeof StrongCodeRoute
   '/studies/$id': typeof StudiesIdRoute
   '/timeline/$language': typeof TimelineLanguageRoute
+  '/traditions/$language': typeof TraditionsLanguageRoute
   '/bible/': typeof BibleIndexRoute
   '/fr/': typeof FrIndexRoute
   '/kids/': typeof KidsIndexRoute
+  '/traditions/': typeof TraditionsIndexRoute
   '/atlas/$language_/$name': typeof AtlasLanguageNameRoute
   '/atlas/$language_/cards': typeof AtlasLanguageCardsRouteWithChildren
   '/commentary/$language_/$resource': typeof CommentaryLanguageResourceRoute
@@ -608,6 +652,8 @@ export interface FileRoutesById {
   '/nave/$language_/$topic': typeof NaveLanguageTopicRoute
   '/strong/$language/$code': typeof StrongLanguageCodeRoute
   '/timeline/$language_/$slug': typeof TimelineLanguageSlugRoute
+  '/traditions/$language_/$slug': typeof TraditionsLanguageSlugRoute
+  '/traditions/$language_/compare': typeof TraditionsLanguageCompareRoute
   '/atlas/$language_/cards/$card': typeof AtlasLanguageCardsCardRoute
   '/atlas/$language_/cards_/stand': typeof AtlasLanguageCardsStandRoute
   '/dictionary/$language_/$work_/$letter': typeof DictionaryLanguageWorkLetterRoute
@@ -617,6 +663,7 @@ export interface FileRoutesById {
   '/kids/$language_/series/$slug': typeof KidsLanguageSeriesSlugRoute
   '/strong/$language/$code_/concordance': typeof StrongLanguageCodeConcordanceRoute
   '/strong/$language/$lexicon/$letter': typeof StrongLanguageLexiconLetterRoute
+  '/traditions/$language_/doctrines/$slug': typeof TraditionsLanguageDoctrinesSlugRoute
   '/atlas/$language_/cards/': typeof AtlasLanguageCardsIndexRoute
   '/nave/$language_/index/$letter': typeof NaveLanguageIndexLetterRoute
   '/commentary/$language_/$resource_/$book/$chapter': typeof CommentaryLanguageResourceBookChapterRoute
@@ -664,9 +711,11 @@ export interface FileRouteTypes {
     | '/strong/$code'
     | '/studies/$id'
     | '/timeline/$language'
+    | '/traditions/$language'
     | '/bible/'
     | '/fr/'
     | '/kids/'
+    | '/traditions/'
     | '/atlas/$language/$name'
     | '/atlas/$language/cards'
     | '/commentary/$language/$resource'
@@ -678,6 +727,8 @@ export interface FileRouteTypes {
     | '/nave/$language/$topic'
     | '/strong/$language/$code'
     | '/timeline/$language/$slug'
+    | '/traditions/$language/$slug'
+    | '/traditions/$language/compare'
     | '/atlas/$language/cards/$card'
     | '/atlas/$language/cards/stand'
     | '/dictionary/$language/$work/$letter'
@@ -687,6 +738,7 @@ export interface FileRouteTypes {
     | '/kids/$language/series/$slug'
     | '/strong/$language/$code/concordance'
     | '/strong/$language/$lexicon/$letter'
+    | '/traditions/$language/doctrines/$slug'
     | '/atlas/$language/cards/'
     | '/nave/$language/index/$letter'
     | '/commentary/$language/$resource/$book/$chapter'
@@ -732,9 +784,11 @@ export interface FileRouteTypes {
     | '/strong/$code'
     | '/studies/$id'
     | '/timeline/$language'
+    | '/traditions/$language'
     | '/bible'
     | '/fr'
     | '/kids'
+    | '/traditions'
     | '/atlas/$language/$name'
     | '/commentary/$language/$resource'
     | '/dictionary/$language/$work'
@@ -745,6 +799,8 @@ export interface FileRouteTypes {
     | '/nave/$language/$topic'
     | '/strong/$language/$code'
     | '/timeline/$language/$slug'
+    | '/traditions/$language/$slug'
+    | '/traditions/$language/compare'
     | '/atlas/$language/cards/$card'
     | '/atlas/$language/cards/stand'
     | '/dictionary/$language/$work/$letter'
@@ -754,6 +810,7 @@ export interface FileRouteTypes {
     | '/kids/$language/series/$slug'
     | '/strong/$language/$code/concordance'
     | '/strong/$language/$lexicon/$letter'
+    | '/traditions/$language/doctrines/$slug'
     | '/atlas/$language/cards'
     | '/nave/$language/index/$letter'
     | '/commentary/$language/$resource/$book/$chapter'
@@ -799,9 +856,11 @@ export interface FileRouteTypes {
     | '/strong/$code'
     | '/studies/$id'
     | '/timeline/$language'
+    | '/traditions/$language'
     | '/bible/'
     | '/fr/'
     | '/kids/'
+    | '/traditions/'
     | '/atlas/$language_/$name'
     | '/atlas/$language_/cards'
     | '/commentary/$language_/$resource'
@@ -813,6 +872,8 @@ export interface FileRouteTypes {
     | '/nave/$language_/$topic'
     | '/strong/$language/$code'
     | '/timeline/$language_/$slug'
+    | '/traditions/$language_/$slug'
+    | '/traditions/$language_/compare'
     | '/atlas/$language_/cards/$card'
     | '/atlas/$language_/cards_/stand'
     | '/dictionary/$language_/$work_/$letter'
@@ -822,6 +883,7 @@ export interface FileRouteTypes {
     | '/kids/$language_/series/$slug'
     | '/strong/$language/$code_/concordance'
     | '/strong/$language/$lexicon/$letter'
+    | '/traditions/$language_/doctrines/$slug'
     | '/atlas/$language_/cards/'
     | '/nave/$language_/index/$letter'
     | '/commentary/$language_/$resource_/$book/$chapter'
@@ -868,9 +930,11 @@ export interface RootRouteChildren {
   StrongCodeRoute: typeof StrongCodeRoute
   StudiesIdRoute: typeof StudiesIdRoute
   TimelineLanguageRoute: typeof TimelineLanguageRoute
+  TraditionsLanguageRoute: typeof TraditionsLanguageRoute
   BibleIndexRoute: typeof BibleIndexRoute
   FrIndexRoute: typeof FrIndexRoute
   KidsIndexRoute: typeof KidsIndexRoute
+  TraditionsIndexRoute: typeof TraditionsIndexRoute
   AtlasLanguageNameRoute: typeof AtlasLanguageNameRoute
   AtlasLanguageCardsRoute: typeof AtlasLanguageCardsRouteWithChildren
   CommentaryLanguageResourceRoute: typeof CommentaryLanguageResourceRoute
@@ -882,6 +946,8 @@ export interface RootRouteChildren {
   NaveLanguageTopicRoute: typeof NaveLanguageTopicRoute
   StrongLanguageCodeRoute: typeof StrongLanguageCodeRoute
   TimelineLanguageSlugRoute: typeof TimelineLanguageSlugRoute
+  TraditionsLanguageSlugRoute: typeof TraditionsLanguageSlugRoute
+  TraditionsLanguageCompareRoute: typeof TraditionsLanguageCompareRoute
   AtlasLanguageCardsStandRoute: typeof AtlasLanguageCardsStandRoute
   DictionaryLanguageWorkLetterRoute: typeof DictionaryLanguageWorkLetterRoute
   DictionaryLanguageTermSlugRoute: typeof DictionaryLanguageTermSlugRoute
@@ -890,6 +956,7 @@ export interface RootRouteChildren {
   KidsLanguageSeriesSlugRoute: typeof KidsLanguageSeriesSlugRoute
   StrongLanguageCodeConcordanceRoute: typeof StrongLanguageCodeConcordanceRoute
   StrongLanguageLexiconLetterRoute: typeof StrongLanguageLexiconLetterRoute
+  TraditionsLanguageDoctrinesSlugRoute: typeof TraditionsLanguageDoctrinesSlugRoute
   NaveLanguageIndexLetterRoute: typeof NaveLanguageIndexLetterRoute
   CommentaryLanguageResourceBookChapterRoute: typeof CommentaryLanguageResourceBookChapterRoute
   DictionaryLanguageWorkEntryIdSlugRoute: typeof DictionaryLanguageWorkEntryIdSlugRoute
@@ -1173,6 +1240,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TimelineLanguageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/traditions/': {
+      id: '/traditions/'
+      path: '/traditions'
+      fullPath: '/traditions/'
+      preLoaderRoute: typeof TraditionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/traditions/$language': {
+      id: '/traditions/$language'
+      path: '/traditions/$language'
+      fullPath: '/traditions/$language'
+      preLoaderRoute: typeof TraditionsLanguageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/atlas/$language_/$name': {
       id: '/atlas/$language_/$name'
       path: '/atlas/$language/$name'
@@ -1250,6 +1331,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TimelineLanguageSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/traditions/$language_/$slug': {
+      id: '/traditions/$language_/$slug'
+      path: '/traditions/$language/$slug'
+      fullPath: '/traditions/$language/$slug'
+      preLoaderRoute: typeof TraditionsLanguageSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/traditions/$language_/compare': {
+      id: '/traditions/$language_/compare'
+      path: '/traditions/$language/compare'
+      fullPath: '/traditions/$language/compare'
+      preLoaderRoute: typeof TraditionsLanguageCompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/atlas/$language_/cards/': {
       id: '/atlas/$language_/cards/'
       path: '/'
@@ -1325,6 +1420,13 @@ declare module '@tanstack/react-router' {
       path: '/strong/$language/$lexicon/$letter'
       fullPath: '/strong/$language/$lexicon/$letter'
       preLoaderRoute: typeof StrongLanguageLexiconLetterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/traditions/$language_/doctrines/$slug': {
+      id: '/traditions/$language_/doctrines/$slug'
+      path: '/traditions/$language/doctrines/$slug'
+      fullPath: '/traditions/$language/doctrines/$slug'
+      preLoaderRoute: typeof TraditionsLanguageDoctrinesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/commentary/$language_/$resource_/$book/$chapter': {
@@ -1416,9 +1518,11 @@ const rootRouteChildren: RootRouteChildren = {
   StrongCodeRoute: StrongCodeRoute,
   StudiesIdRoute: StudiesIdRoute,
   TimelineLanguageRoute: TimelineLanguageRoute,
+  TraditionsLanguageRoute: TraditionsLanguageRoute,
   BibleIndexRoute: BibleIndexRoute,
   FrIndexRoute: FrIndexRoute,
   KidsIndexRoute: KidsIndexRoute,
+  TraditionsIndexRoute: TraditionsIndexRoute,
   AtlasLanguageNameRoute: AtlasLanguageNameRoute,
   AtlasLanguageCardsRoute: AtlasLanguageCardsRouteWithChildren,
   CommentaryLanguageResourceRoute: CommentaryLanguageResourceRoute,
@@ -1430,6 +1534,8 @@ const rootRouteChildren: RootRouteChildren = {
   NaveLanguageTopicRoute: NaveLanguageTopicRoute,
   StrongLanguageCodeRoute: StrongLanguageCodeRoute,
   TimelineLanguageSlugRoute: TimelineLanguageSlugRoute,
+  TraditionsLanguageSlugRoute: TraditionsLanguageSlugRoute,
+  TraditionsLanguageCompareRoute: TraditionsLanguageCompareRoute,
   AtlasLanguageCardsStandRoute: AtlasLanguageCardsStandRoute,
   DictionaryLanguageWorkLetterRoute: DictionaryLanguageWorkLetterRoute,
   DictionaryLanguageTermSlugRoute: DictionaryLanguageTermSlugRoute,
@@ -1438,6 +1544,7 @@ const rootRouteChildren: RootRouteChildren = {
   KidsLanguageSeriesSlugRoute: KidsLanguageSeriesSlugRoute,
   StrongLanguageCodeConcordanceRoute: StrongLanguageCodeConcordanceRoute,
   StrongLanguageLexiconLetterRoute: StrongLanguageLexiconLetterRoute,
+  TraditionsLanguageDoctrinesSlugRoute: TraditionsLanguageDoctrinesSlugRoute,
   NaveLanguageIndexLetterRoute: NaveLanguageIndexLetterRoute,
   CommentaryLanguageResourceBookChapterRoute:
     CommentaryLanguageResourceBookChapterRoute,

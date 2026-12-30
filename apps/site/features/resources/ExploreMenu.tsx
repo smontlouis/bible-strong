@@ -9,6 +9,7 @@ import {
   Map,
   MessageSquareText,
   Tags,
+  Users,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
@@ -25,6 +26,7 @@ const SECTION_ICONS: Record<ResourceSectionKey, LucideIcon> = {
   commentary: MessageSquareText,
   timeline: History,
   atlas: Map,
+  confessions: Users,
   kids: Baby,
 }
 
@@ -69,7 +71,7 @@ function MenuEntry({
 
 /**
  * The sections of the site and Bible Strong World, in the header of every public page, the landing
- * page included: a grid of nine equal cells. It opens on a click, closes outside it and with
+ * page included: a grid of equal cells. It opens on a click, closes outside it and with
  * Escape, and works without the script.
  */
 export default function ExploreMenu({ section }: { section?: ResourceSectionKey }) {

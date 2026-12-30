@@ -8,6 +8,7 @@ import { goBackOrHome } from '~navigation/goBackOrHome'
 import { useConnectionStatus } from '~helpers/useConnection'
 import AtlasLoop from './AtlasLoop'
 import KidsBar from './KidsBar'
+import { useLanguageButton } from './KidsSheet'
 import { BANNER, DOVE, DOVE_ATLAS } from './kidsBundled'
 import { cardShadow, KIDS } from './kidsTheme'
 import { BigButton, KidsText } from './KidsUi'
@@ -103,12 +104,27 @@ export const Waiting = ({ failed, onRetry }: WaitingProps) => (
   </View>
 )
 
-/** The same for a whole page, with its way out. */
+/** Over a page whose words are on their way in another language. */
+export const ChangingLanguage = ({ paper = KIDS.paper }: { paper?: string }) => (
+  <View
+    pointerEvents="none"
+    className="absolute inset-0 items-center justify-center"
+    style={{ backgroundColor: `${paper}99` }}
+  >
+    <ActivityIndicator size="large" color={KIDS.orange} />
+  </View>
+)
+
+/** The same for a whole page, with its way out, or back to a language that is here. */
 const KidsWaiting = (props: WaitingProps) => {
   const { t } = useTranslation()
   const router = useRouter()
+  const language = useLanguageButton()
   return (
-    <KidsBar left={{ icon: 'back', label: t('kids.back'), onPress: () => goBackOrHome(router) }}>
+    <KidsBar
+      left={{ icon: 'back', label: t('kids.back'), onPress: () => goBackOrHome(router) }}
+      right={language}
+    >
       <Waiting {...props} />
     </KidsBar>
   )

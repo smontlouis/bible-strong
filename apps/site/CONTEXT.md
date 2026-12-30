@@ -17,7 +17,7 @@ The indexable, server-rendered page of one editorial resource entry, such as a S
 _Avoid_: App page, landing page
 
 **Public section**:
-A resource family offered on the site (Bible, lexicon, dictionary, topics, commentaries, timeline, atlas, children's stories) with its entry page, its lists and its public resource pages.
+A resource family offered on the site (Bible, lexicon, dictionary, topics, commentaries, timeline, atlas, Christian traditions, children's stories) with its entry page, its lists and its public resource pages.
 _Avoid_: Tab, module
 
 **Strong sense**:
@@ -44,8 +44,16 @@ _Avoid_: Annotation, footnote
 The public resource page of one story of « Bible Strong Kids », read in full with its pictures, in one of the seven languages of the stories.
 _Avoid_: Tale, episode page
 
+**Doctrine page**:
+The public resource page of one question on which Christians differ, with the position of each tradition, its official text, and the passages with their readings.
+_Avoid_: Debate page, confession page
+
+**Tradition page**:
+The public resource page of one Christian tradition, told as it tells itself, with every position it holds.
+_Avoid_: Denomination page, Church page
+
 **Indexed language**:
-A language of the children's stories offered to search engines, once someone who speaks it has read it; the pages of the others exist and ask not to be indexed.
+A language of the children's stories or of the traditions offered to search engines, once someone who speaks it has read it; the pages of the others exist and ask not to be indexed.
 _Avoid_: Supported language
 
 **App invitation**:

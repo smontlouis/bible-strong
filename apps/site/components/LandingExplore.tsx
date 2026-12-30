@@ -85,6 +85,13 @@ export default function LandingExplore() {
       <Tile {...section('commentary')} body={t('home.explore.commentary')}>
         <Picture src={`${IMAGES}/commentaries-universe-v2.webp`} width={1000} height={667} />
       </Tile>
+      <Tile
+        {...section('confessions')}
+        title={t('home.explore.confessions.title')}
+        body={t('home.explore.confessions')}
+      >
+        <Picture src="/images/confessions/table.webp" width={720} height={720} />
+      </Tile>
       <Tile {...section('kids')} title="Bible Strong Kids" body={t('home.explore.kids')}>
         <Picture src="/images/kids/banner.webp" width={1200} height={800} />
       </Tile>

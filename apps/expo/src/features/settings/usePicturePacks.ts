@@ -1,9 +1,10 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { IS_DESKTOP } from '~desktop/isDesktop'
 import {
   keepAllSeries,
+  keptSoundBytes,
   removeAllSeries,
   syncKidsFiles,
   useAllDownloads,
@@ -89,6 +90,11 @@ const useKidsPack = (downloadsDisabled: boolean): PicturePack | undefined => {
   // The index says which pictures there are.
   const { data: catalog } = useKidsCatalog()
   const { state, asked, done, total, bytes, keptBytes } = useAllDownloads()
+  // The voices come with each series, or as they are heard: they go with the rest.
+  const [voiceBytes, setVoiceBytes] = useState(0)
+  useEffect(() => {
+    keptSoundBytes().then(setVoiceBytes, () => undefined)
+  }, [keptBytes])
 
   useEffect(() => {
     if (catalog && asked && !downloadsDisabled) void syncKidsFiles()
@@ -107,10 +113,10 @@ const useKidsPack = (downloadsDisabled: boolean): PicturePack | undefined => {
         : keptBytes
           ? t('downloads.kidsPack.partial', { done: megabytes(keptBytes), total: megabytes(bytes) })
           : t('downloads.kidsPack.offer', { size: megabytes(bytes) }),
-    keptBytes,
+    keptBytes: keptBytes + voiceBytes,
     isDownloaded,
     canDownload: !asked && !isDownloaded,
-    canDelete: asked || keptBytes > 0,
+    canDelete: asked || keptBytes + voiceBytes > 0,
     progress: asked && !isDownloaded ? done / total : undefined,
     download: keepAllSeries,
     remove: removeAllSeries,

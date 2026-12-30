@@ -229,9 +229,9 @@ Flows:
 
 | Flow | Route | Description |
 |---|---|---|
-| Connexion | `/login` | Formulaire commun `Login`, message de bénéfice cloud, retour automatique si connecté. |
-| Inscription | `/register` | Création de compte email/mot de passe et providers supportés par le composant commun. |
-| Mot de passe oublié | `/forgot-password` | Envoi d'une réinitialisation par email. |
+| Connexion | `/login` | Page commune `SignInView` : Google, Apple (sauf Android) ou e-mail, marque « Dernière fois » sur le moyen utilisé la dernière fois, erreurs sous le champ, retour automatique si connecté. |
+| Inscription | `/register` | La même page, ouverte sur « Créer un compte » (bascule sur le formulaire e-mail). |
+| Mot de passe oublié | `/forgot-password` | La même page, ouverte sur l'envoi du lien, puis confirmation d'envoi. |
 | Profil | `/profile` | En-tête utilisateur, statistiques, actions compte. Redirige vers `/login` si non connecté. |
 | Déconnexion | Depuis `/more` | Confirmation puis logout. |
 | Suppression compte | Depuis Plus/Profile | Confirmation dédiée, action destructive. |
@@ -686,9 +686,9 @@ Routes: `/faq`, `/support`, `/changelog`.
 | `/home` | `HomeScreen` | Drawer/écran d'accueil. |
 | `/more` | `MoreScreen` | Menu paramètres et ressources. |
 | `/profile` | `ProfileScreen` | Profil utilisateur connecté. |
-| `/login` | `LoginScreen` | Connexion. |
-| `/register` | `RegisterScreen` | Création de compte. |
-| `/forgot-password` | `ForgotPasswordScreen` | Réinitialisation mot de passe. |
+| `/login` | `SignInScreen` | Connexion. |
+| `/register` | `SignInScreen` | Création de compte. |
+| `/forgot-password` | `SignInScreen` | Réinitialisation mot de passe. |
 | `/version-selector` | `VersionSelector` | Sélection version principale ou parallèle. |
 | `/bible-view` | `BibleScreen` | Lecture Bible. |
 | `/bible-verse-detail` | `BibleVerseDetailScreen` | Détail d'un verset biblique. |

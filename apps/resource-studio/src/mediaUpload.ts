@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
@@ -17,6 +18,8 @@ const RESOURCE_SERVICE_DIR = path.resolve(
   "../../../packages/resource-service"
 );
 const UPLOADS_IN_FLIGHT = 6;
+// Cloudflare refuses one put in some hundreds for a moment: the others must not stop for it.
+const WAITS_BEFORE_RETRY = [2_000, 10_000, 30_000];
 
 // A picture never changes under its address: a new one gets a new hash.
 export const IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable";
@@ -55,6 +58,17 @@ export const wranglerPut = (
     ],
     { cwd: RESOURCE_SERVICE_DIR, maxBuffer: 16 * 1024 * 1024 }
   );
+
+const retried = async <T>(run: () => Promise<T>): Promise<T> => {
+  for (const wait of WAITS_BEFORE_RETRY) {
+    try {
+      return await run();
+    } catch {
+      await setTimeout(wait);
+    }
+  }
+  return run();
+};
 
 const inParallel = async <T>(items: T[], run: (item: T) => Promise<void>) => {
   const queue = [...items];
@@ -97,12 +111,14 @@ export const putImmutableCopies = async (
   const left = () => uploads.length - done;
   try {
     await inParallel(uploads, async (next) => {
-      await wranglerPut(
-        bucket,
-        next.key,
-        next.file,
-        mediaType,
-        IMMUTABLE_CACHE_CONTROL
+      await retried(() =>
+        wranglerPut(
+          bucket,
+          next.key,
+          next.file,
+          mediaType,
+          IMMUTABLE_CACHE_CONTROL
+        )
       );
       ledger[next.key] = next.sha256;
       done += 1;

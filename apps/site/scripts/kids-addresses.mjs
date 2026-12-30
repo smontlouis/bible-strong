@@ -8,6 +8,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { slugOf } from './addressWords.mjs'
 
 const FILE = fileURLToPath(new URL('../features/kids/kidsAddresses.json', import.meta.url))
 const { values } = parseArgs({
@@ -19,24 +20,6 @@ const read = async path => {
   if (!response.ok) throw new Error(`${path}: ${response.status}`)
   return response.json()
 }
-
-/** What a language writes its own way in an address: `David’s harp` is `davids-harp`. */
-const SPELLINGS = {
-  de: text => text.replace(/[äöü]/giu, letter => `${letter}e`),
-  en: text => text.replace(/[’']/gu, ''),
-}
-
-/** Lowercase words joined by hyphens. */
-const slugOf = (text, language) =>
-  (SPELLINGS[language]?.(text) ?? text)
-    .replace(/ß/gu, 'ss')
-    .replace(/œ/giu, 'oe')
-    .replace(/æ/giu, 'ae')
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/gu, '-')
-    .replace(/^-|-$/gu, '')
 
 const written = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : {}
 const { index, texts } = await read('catalog.json')

@@ -12,6 +12,8 @@ This repository is the shared Yarn workspace for Bible Strong products and suppo
 
 Before designing or restyling a public page, a video or a share image, read `design-system/project/README.md` and take every value from `design-system/project/tokens.json`. Before designing or restyling an app screen, read the chapter « The app » of the same README and build with its shared surface pieces.
 
+Every interaction is designed with its motion, from the start and not as a finish: use the `animate-expo` skill for the app and `emil-design-eng` for the site, World and other web pages (copied from github.com/emilkowalski/skills, MIT). The rule is in « Animations » of `apps/expo/AGENTS.md`.
+
 ## Workspace layout
 
 - `apps/expo` — multiplatform Expo application for iOS, Android, and Web (`@bible-strong/expo`).
