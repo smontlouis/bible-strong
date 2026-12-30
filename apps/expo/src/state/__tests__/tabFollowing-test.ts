@@ -3,6 +3,7 @@ import {
   followChanges,
   followPlace,
   followWord,
+  getLinkedSelection,
   getTabChain,
   isLinkedBible,
   linkPlacedTab,
@@ -291,5 +292,44 @@ describe('convertPlace', () => {
       chapter: 51,
       verse: 1,
     })
+  })
+})
+
+describe('getLinkedSelection', () => {
+  const select = (...verses: number[]) =>
+    Object.fromEntries(verses.map(verse => [`${JOHN}-6-${verse}`, true as const]))
+
+  it('marks the verses selected in the other texts linked to theirs, run by run', () => {
+    const tabs = [
+      bible('a', JOHN, 6, { selectedVerses: select(12, 3, 4) }),
+      bible('b', JOHN, 6, { selectedVersion: 'BHG' }),
+      bible('elsewhere', MATTHEW, 4),
+      bible('cut', JOHN, 6, { selectedVersion: 'KJV' }),
+    ]
+    expect(getLinkedSelection(group(tabs, ['cut']), 'a')).toEqual([
+      { tabId: 'b', start: 3, end: 4 },
+      { tabId: 'b', start: 12, end: 12 },
+    ])
+  })
+
+  it('marks the text that leads when the verses are selected in one linked to it', () => {
+    const tabs = [
+      bible('a', JOHN, 6),
+      bible('b', JOHN, 6, { selectedVersion: 'BHG', selectedVerses: select(3) }),
+    ]
+    expect(getLinkedSelection(group(tabs), 'a')).toEqual([{ tabId: 'a', start: 3, end: 3 }])
+  })
+
+  it('names the verses in the numbering of each text', () => {
+    const tabs = [
+      bible('a', 19, 51, { selectedVerses: { '19-51-3': true, '19-51-4': true } }),
+      bible('b', 19, 51, { selectedVersion: 'KJV' }),
+    ]
+    expect(getLinkedSelection(group(tabs), 'a')).toEqual([{ tabId: 'b', start: 1, end: 2 }])
+  })
+
+  it('marks nothing without a selection', () => {
+    const tabs = [bible('a', JOHN, 6), bible('b', JOHN, 6, { selectedVersion: 'BHG' })]
+    expect(getLinkedSelection(group(tabs), 'a')).toEqual([])
   })
 })

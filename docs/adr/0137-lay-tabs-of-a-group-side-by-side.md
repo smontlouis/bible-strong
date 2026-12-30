@@ -52,6 +52,9 @@ group remembers which of its Tabs stand side by side.
   cross beside their reference in the commentary. Going to the next verse in the commentary
   selects it in the text. A chapter opened in the text brings them to it.
   A comparison takes the verses selected and keeps the last ones.
+- The other Bibles linked to the text show where the verses selected stand in them: a blue bar beside
+  each run of verses, in the numbering of that Bible, at the left of its lines or at the right of
+  Hebrew. Without a selection there is no bar, and scrolling moves none.
 - A Strong tab follows the word pressed in it. Another Bible
   follows only on the same chapter displayed otherwise (version, interlinear, Strong, parallel): the
   two stay level whichever one is scrolled, clicked or not, and change chapter together. A verse

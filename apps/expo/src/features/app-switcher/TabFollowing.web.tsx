@@ -4,7 +4,13 @@ import { getPageScroller } from '~features/bible/BibleDOM/biblePage'
 import { scrollDOMTo } from '~features/bible/BibleDOM/domScroll'
 import { isEditingTarget } from '~features/keyboard-shortcuts/keyboardTargets'
 import { matchShortcut } from '~features/keyboard-shortcuts/keymap'
-import { convertPlace, followChanges, followPlace, isLinkedBible } from '~state/tabFollowing'
+import {
+  convertPlace,
+  followChanges,
+  followPlace,
+  getLinkedSelection,
+  isLinkedBible,
+} from '~state/tabFollowing'
 import {
   activeGroupAtom,
   activeTabIdAtom,
@@ -17,6 +23,7 @@ import {
 } from '~state/tabs'
 import { getLinkedScroll, type SharedPlace } from './linkedScroll'
 import { measurePageText } from './linkedText.web'
+import SelectedVersesMark from './SelectedVersesMark.web'
 import { findTabOfElement, findTabPage } from './tabPages.web'
 
 /** A text goes on gliding a little after the last move of the wheel. */
@@ -169,5 +176,10 @@ export default function TabFollowing() {
     return () => timers.forEach(clearTimeout)
   }, [linkedKey, leadTabId, place?.chapter, place?.book])
 
-  return null
+  if (!leadTabId) return null
+  return getLinkedSelection(group, leadTabId)
+    .filter(({ tabId }) => visibleTabIds.includes(tabId))
+    .map(({ tabId, start, end }) => (
+      <SelectedVersesMark key={`${tabId}-${start}`} tabId={tabId} start={start} end={end} />
+    ))
 }

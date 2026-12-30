@@ -161,6 +161,58 @@ export const convertPlace = (place: ReadingPlace, version: VersionCode): Reading
     : { ...place, version }
 }
 
+export const hasSelectedVerses = (tab: BibleTab) => Object.keys(tab.data.selectedVerses).length > 0
+
+/**
+ * The text whose selection counts for a text and those linked to it: its own, else the one still
+ * shown selected in a text linked to it.
+ */
+export const findSelectingText = (group: TabGroup, leadTabId: string): BibleTab | undefined => {
+  const texts = group.tabs.filter(isBibleText)
+  return [
+    ...texts.filter(({ id }) => id === leadTabId),
+    ...texts.filter(({ id }) => isLinkedBible(group, id, leadTabId)),
+  ].find(hasSelectedVerses)
+}
+
+/** Verses that follow each other, in a text that shows them beside the one they are selected in. */
+export type VerseRun = { tabId: string; start: number; end: number }
+
+/**
+ * Where the verses selected in a text stand in those linked to it, in the numbering of each. The
+ * text they are selected in already shows them selected.
+ */
+export const getLinkedSelection = (group: TabGroup, leadTabId: string): VerseRun[] => {
+  const source = findSelectingText(group, leadTabId)
+  if (!source) return []
+  const { selectedVerses, selectedVersesVersion, selectedVersion } = source.data
+  const from = bibleVersification(selectedVersesVersion ?? selectedVersion) as
+    | VersificationId
+    | undefined
+  const selection = Object.keys(selectedVerses).map(key => {
+    const [book, chapter, verse] = key.split('-').map(Number)
+    return { book, chapter, verse }
+  })
+  return group.tabs.flatMap(tab => {
+    if (!isBibleText(tab) || tab.id === source.id) return []
+    if (tab.id !== leadTabId && !isLinkedBible(group, tab.id, leadTabId)) return []
+    const to = bibleVersification(tab.data.selectedVersion) as VersificationId | undefined
+    const passage = getPassage(tab)
+    const verses = selection
+      .flatMap(verse => (from && to && from !== to ? convertVerse(from, to, verse).verses : verse))
+      .filter(verse => isSamePassage(verse, passage))
+      .map(({ verse }) => verse)
+      .sort((a, b) => a - b)
+    const runs: VerseRun[] = []
+    for (const verse of verses) {
+      const last = runs[runs.length - 1]
+      if (last && verse <= last.end + 1) last.end = verse
+      else runs.push({ tabId: tab.id, start: verse, end: verse })
+    }
+    return runs
+  })
+}
+
 const moveBible = (tab: BibleTab, lead: BibleTab, verse: number): BibleTab => {
   const place = convertPlace(
     {

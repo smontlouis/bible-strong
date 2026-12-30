@@ -21,9 +21,11 @@ import {
   updateTabGroupTabs,
 } from './tabWorkspace'
 import {
+  findSelectingText,
   followWord,
   getLeadTab,
   getTabChain,
+  hasSelectedVerses,
   isBibleText,
   isLinkedBible,
   linkPlacedTab,
@@ -924,10 +926,7 @@ const readPlace = (get: Getter, tabId: string | undefined): ReadingPlace | undef
   const tab = group.tabs.find(candidate => candidate.id === tabId)
   if (!isBibleText(tab)) return undefined
   // Verses selected in a text linked to this one are still shown selected: they count as well.
-  const selected = [
-    tab,
-    ...group.tabs.filter(isBibleText).filter(({ id }) => isLinkedBible(group, id, tab.id)),
-  ].find(({ data }) => Object.keys(data.selectedVerses).length)?.data
+  const selected = findSelectingText(group, tab.id)?.data
   return {
     book: tab.data.selectedBook.Numero,
     chapter: tab.data.selectedChapter,
@@ -964,8 +963,6 @@ export const updateActiveGroupAtom = atom(
 /** The texts whose selection counts: the one that leads, and those linked to it. */
 const isReadWith = (group: TabGroup, tab: TabItem, leadTabId: string): tab is BibleTab =>
   tab.type === 'bible' && (tab.id === leadTabId || isLinkedBible(group, tab.id, leadTabId))
-
-const hasSelectedVerses = (tab: BibleTab) => Object.keys(tab.data.selectedVerses).length > 0
 
 const deselectVerses = (group: TabGroup, leadTabId: string): TabGroup => ({
   ...group,
