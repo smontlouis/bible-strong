@@ -4119,6 +4119,7 @@
   "journey.prototype.markerCases_plural": "DEV · {{scenario}} · {{count}} cas choisis",
   "kids.pathEnd": "Et l’histoire continue",
   "kids.tileSubtitle": "{{count}} histoires de la Bible à raconter",
+  "kids.view": "Affichage",
   "kids.view.path": "Chemin",
   "kids.view.list": "Liste",
   "kids.back": "Retour",

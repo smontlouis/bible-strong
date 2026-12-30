@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, type TextInput, useWindowDimensions, View } from 'react-native'
+import { Pressable, type TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
 
@@ -19,46 +19,13 @@ import KidsList from './KidsList'
 import KidsPath, { type KidsPathHandle } from './KidsPath'
 import { useKidsProgress } from './kidsProgress'
 import { useKidsSheet, useLanguageButton } from './KidsSheet'
-import { PAGE_BAR_BUTTON } from '~common/PageBar/usePageBarRoom'
 import KidsWaiting, { ChangingLanguage } from './KidsWaiting'
-import { cardShadow, KIDS } from './kidsTheme'
+import { KIDS } from './kidsTheme'
 import { storyBoundary } from './kidsTransition'
 import { KidsPicture, KidsText, RoundButton } from './KidsUi'
 import { useKidsCatalog, warmKidsWords } from './useKidsCatalog'
 
 type KidsView = 'path' | 'list'
-
-const ViewSwitch = ({ view, onChange }: { view: KidsView; onChange: (view: KidsView) => void }) => {
-  const { t } = useTranslation()
-  // On a narrow phone the three buttons beside it leave less room.
-  const { width } = useWindowDimensions()
-  const paddingHorizontal = Math.max(8, Math.min(16, (width - 310) / 4))
-  return (
-    <Box
-      className="flex-row rounded-full p-[3px]"
-      style={{ height: PAGE_BAR_BUTTON, backgroundColor: KIDS.paper, boxShadow: cardShadow }}
-    >
-      {(['path', 'list'] as const).map(name => {
-        const selected = name === view
-        return (
-          <Pressable
-            key={name}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(name)}
-            hitSlop={{ top: 10, bottom: 10 }}
-            className="rounded-full justify-center"
-            style={{ paddingHorizontal, backgroundColor: selected ? KIDS.ink : 'transparent' }}
-          >
-            <KidsText face="title" size={15} color={selected ? KIDS.white : KIDS.ink}>
-              {t(`kids.view.${name}`)}
-            </KidsText>
-          </Pressable>
-        )
-      })}
-    </Box>
-  )
-}
 
 const KidsHome = ({
   catalog,
@@ -92,8 +59,17 @@ const KidsHome = ({
   return (
     <KidsBar
       left={{ icon: 'back', label: t('kids.back'), onPress: () => goBackOrHome(router) }}
-      center={<ViewSwitch view={view} onChange={setView} />}
       right={[
+        {
+          icon: view,
+          label: `${t('kids.view')}, ${t(`kids.view.${view}`)}`,
+          choices: (['path', 'list'] as const).map(name => ({
+            icon: name,
+            label: t(`kids.view.${name}`),
+            selected: name === view,
+            onSelect: () => setView(name),
+          })),
+        },
         language,
         {
           icon: 'search',

@@ -11,6 +11,8 @@ export type { MenuAction, MenuComponentRef }
 export type AccessibleMenuComponentProps = MenuComponentProps & {
   tabActions?: boolean
   accessibilityLabel?: string
+  /** On Android and the web, for an icon neither knows by its symbol. */
+  renderActionIcon?: (action: MenuAction) => React.ReactNode
 }
 
 const menuIcons = {
@@ -158,7 +160,17 @@ const withAndroidMenuIcons = (actions: MenuAction[]): MenuAction[] =>
   }))
 
 export const MenuView = React.forwardRef<MenuComponentRef, AccessibleMenuComponentProps>(
-  ({ accessibilityLabel, tabActions: _tabActions, actions, children, ...props }, ref) => {
+  (
+    {
+      accessibilityLabel,
+      tabActions: _tabActions,
+      renderActionIcon: _icon,
+      actions,
+      children,
+      ...props
+    },
+    ref
+  ) => {
     const trigger =
       accessibilityLabel && React.isValidElement<Record<string, unknown>>(children)
         ? React.cloneElement(children, {

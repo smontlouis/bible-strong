@@ -35,6 +35,8 @@ const ICONS = {
   language:
     'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3.5 9h17M3.5 15h17M12 3c-5 5-5 13 0 18 5-5 5-13 0-18',
   play: 'M8 5.5v13l11-6.5z',
+  path: 'M6 16a3 3 0 1 0 0 6 3 3 0 0 0 0-6M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15M18 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
   pause: 'M8.5 5.5v13M15.5 5.5v13',
   warning: 'M12 4 2.5 20h19L12 4m0 6v4m0 3v.01',
 } as const
@@ -93,6 +95,17 @@ export const KidsText = ({
   )
 }
 
+export const roundBox = (size: number): ViewStyle => ({
+  width: size,
+  height: size,
+  borderRadius: size / 2,
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: KIDS.paper,
+  boxShadow: cardShadow,
+})
+export const roundIconSize = (size: number) => Math.min(22, size / 2 + 1)
+
 export const RoundButton = ({
   icon,
   flag,
@@ -114,24 +127,12 @@ export const RoundButton = ({
     accessibilityLabel={label}
     onPress={onPress}
     hitSlop={Math.max(6, (48 - size) / 2)}
-    style={({ pressed }) => [
-      {
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: KIDS.paper,
-        boxShadow: cardShadow,
-        transform: [{ scale: pressed ? 0.93 : 1 }],
-      },
-      style,
-    ]}
+    style={({ pressed }) => [roundBox(size), { transform: [{ scale: pressed ? 0.93 : 1 }] }, style]}
   >
     {flag ? (
       <LanguageFlag language={flag} size={Math.round(size * 0.7)} />
     ) : (
-      <KidsIcon name={icon} size={Math.min(22, size / 2 + 1)} />
+      <KidsIcon name={icon} size={roundIconSize(size)} />
     )}
   </Pressable>
 )

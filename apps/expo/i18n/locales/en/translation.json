@@ -4091,6 +4091,7 @@
   "journey.prototype.markerCases_plural": "DEV · {{scenario}} · {{count}} cases chosen",
   "kids.pathEnd": "And the story goes on",
   "kids.tileSubtitle": "{{count}} Bible stories to tell",
+  "kids.view": "View",
   "kids.view.path": "Path",
   "kids.view.list": "List",
   "kids.back": "Back",

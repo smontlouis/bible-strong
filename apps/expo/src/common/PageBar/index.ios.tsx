@@ -1,4 +1,4 @@
-import { Button, Host, Image } from '@expo/ui/swift-ui'
+import { Button, Host, Image, Menu, Toggle } from '@expo/ui/swift-ui'
 import {
   accessibilityLabel,
   buttonStyle,
@@ -11,7 +11,12 @@ import { useEffect, useState } from 'react'
 import { Platform, StyleSheet, View } from 'react-native'
 import { useAnimatedReaction } from 'react-native-reanimated'
 import { type ScreenInterpolationProps, useScreenAnimation } from 'react-native-screen-transitions'
-import { type HeaderBarButtonItem, ScreenStack, ScreenStackItem } from 'react-native-screens'
+import {
+  type HeaderBarButtonItem,
+  type HeaderBarButtonItemWithMenu,
+  ScreenStack,
+  ScreenStackItem,
+} from 'react-native-screens'
 import { scheduleOnRN } from 'react-native-worklets'
 
 import LanguageFlag from '~features/bible/LanguageFlag'
@@ -41,17 +46,34 @@ const SYMBOLS = {
   music: 'music.note',
   share: 'square.and.arrow.up',
   page: 'doc.plaintext',
+  path: 'point.topleft.down.curvedto.point.bottomright.up',
+  list: 'list.bullet',
 } as const satisfies Record<PageBarIcon, string>
 
-const barItems = (buttons: PageBarProps['right']): HeaderBarButtonItem[] =>
-  buttonsOf(buttons).map(({ icon, flag, label, onPress }) => ({
-    type: 'button',
-    icon: flag
-      ? { type: 'imageSource', imageSource: FLAG_IMAGES[flag] }
-      : { type: 'sfSymbol', name: SYMBOLS[icon] },
-    accessibilityLabel: label,
-    onPress,
-  }))
+const barItems = (buttons: PageBarProps['right']) =>
+  buttonsOf(buttons).map(({ icon, flag, label, choices, onPress }): HeaderBarButtonItem => {
+    const shared: Pick<HeaderBarButtonItemWithMenu, 'icon' | 'accessibilityLabel'> = {
+      icon: flag
+        ? { type: 'imageSource', imageSource: FLAG_IMAGES[flag] }
+        : { type: 'sfSymbol', name: SYMBOLS[icon] },
+      accessibilityLabel: label,
+    }
+    if (!choices) return { ...shared, type: 'button', onPress }
+    return {
+      ...shared,
+      type: 'menu',
+      menu: {
+        singleSelection: true,
+        items: choices.map(choice => ({
+          type: 'action',
+          title: choice.label,
+          icon: { type: 'sfSymbol', name: SYMBOLS[choice.icon] },
+          state: choice.selected ? 'on' : 'off',
+          onPress: choice.onSelect,
+        })),
+      },
+    }
+  })
 
 /** The longest a page takes to open: past that its bar comes whatever the transition says. */
 const OPENING_LIMIT = 1200
@@ -94,39 +116,60 @@ const GlassButton = ({
   icon,
   flag,
   label,
+  choices,
   onPress,
   tone,
-}: PageBarButton & { tone: PageBarTone }) => (
-  <View>
-    <Host
-      // The safe area of the window would push the button down in its own frame.
-      ignoreSafeArea="all"
-      colorScheme={tone.dark ? 'dark' : 'light'}
-      style={{ width: GLASS_BUTTON, height: GLASS_BUTTON }}
-    >
-      <Button onPress={onPress} modifiers={[buttonStyle('plain'), accessibilityLabel(label)]}>
-        <Image
-          systemName={SYMBOLS[icon]}
-          size={18}
-          color={flag ? 'transparent' : tone.ink}
-          modifiers={[
-            frame({ width: GLASS_BUTTON, height: GLASS_BUTTON }),
-            contentShape(shapes.circle()),
-            glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'circle' }),
-          ]}
-        />
-      </Button>
-    </Host>
-    {flag && (
-      <View
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}
+}: PageBarButton & { tone: PageBarTone }) => {
+  const modifiers = [buttonStyle('plain'), accessibilityLabel(label)]
+  const face = (
+    <Image
+      systemName={SYMBOLS[icon]}
+      size={18}
+      color={flag ? 'transparent' : tone.ink}
+      modifiers={[
+        frame({ width: GLASS_BUTTON, height: GLASS_BUTTON }),
+        contentShape(shapes.circle()),
+        glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'circle' }),
+      ]}
+    />
+  )
+  return (
+    <View>
+      <Host
+        // The safe area of the window would push the button down in its own frame.
+        ignoreSafeArea="all"
+        colorScheme={tone.dark ? 'dark' : 'light'}
+        style={{ width: GLASS_BUTTON, height: GLASS_BUTTON }}
       >
-        <LanguageFlag language={flag} size={FLAG_SIZE} />
-      </View>
-    )}
-  </View>
-)
+        {choices ? (
+          <Menu label={face} modifiers={modifiers}>
+            {choices.map(choice => (
+              <Toggle
+                key={choice.icon}
+                label={choice.label}
+                systemImage={SYMBOLS[choice.icon]}
+                isOn={choice.selected}
+                onIsOnChange={choice.onSelect}
+              />
+            ))}
+          </Menu>
+        ) : (
+          <Button onPress={onPress} modifiers={modifiers}>
+            {face}
+          </Button>
+        )}
+      </Host>
+      {flag && (
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}
+        >
+          <LanguageFlag language={flag} size={FLAG_SIZE} />
+        </View>
+      )}
+    </View>
+  )
+}
 
 /**
  * A page read full screen under a native header, as in reading mode: iOS places the buttons itself,
