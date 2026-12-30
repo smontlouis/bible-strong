@@ -42,7 +42,7 @@ jest.mock('~helpers/firebase', () => ({ doc: () => {}, getDoc: () => {}, firebas
 jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: mockCovers }) }))
 jest.mock('expo-asset', () => ({ Asset: { loadAsync: () => new Promise(() => {}) } }))
 jest.mock('expo-image', () => ({ Image: () => null }))
-jest.mock('~assets/images/new-tab/notes-writer.webp', () => 1)
+jest.mock('~assets/images/home/create-plan.webp', () => 1)
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: () => {} }) }))
 jest.mock('~redux/modules/plan', () => ({ addPlan: () => ({ type: 'add' }) }))
 jest.mock('~features/plans/plan.hooks', () => ({
