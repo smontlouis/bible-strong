@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import { createContext, use, useCallback, useEffect, useRef, type ReactNode } from 'react'
-import { Pressable, View, type GestureResponderEvent, type ViewStyle } from 'react-native'
+import { Platform, Pressable, View, type GestureResponderEvent, type ViewStyle } from 'react-native'
 import Animated, { useReducedMotion } from 'react-native-reanimated'
 import Transition from 'react-native-screen-transitions'
 
@@ -9,6 +9,7 @@ import { EASE_SHEET, OPENING } from './listen/ListenPlayer'
 import { usePageTop } from './usePageTop'
 
 const FADE = 34
+const UP_AND_DOWN = Platform.OS === 'web' ? { touchAction: 'pan-y' } : {}
 /** Where the voice's line is brought back to when it comes near the foot, in shares of the page. */
 const NEAR_FOOT = 0.75
 const NEAR_HEAD = 0.25
@@ -32,6 +33,7 @@ const KidsPageScroll = ({
   onPress,
   style,
   foot = 0,
+  turned = false,
   children,
 }: {
   /** Whether the page is the one read: left half read, it opens on its first words the next time. */
@@ -41,6 +43,8 @@ const KidsPageScroll = ({
   style: ViewStyle
   /** What stands over the foot of the page: the words rise over it. */
   foot?: number
+  /** A finger across the page turns it, as in a book. */
+  turned?: boolean
   children: ReactNode
 }) => {
   const { paper } = use(PageToneContext)
@@ -73,7 +77,9 @@ const KidsPageScroll = ({
     <View ref={frame} collapsable={false} style={{ flex: 1, backgroundColor: paper }}>
       <Transition.ScrollView
         ref={attach}
-        style={{ flex: 1 }}
+        // A browser lets what scrolls take back every direction of a finger, and the page would slip
+        // out of it: here only up and down are its own.
+        style={[{ flex: 1 }, turned && (UP_AND_DOWN as ViewStyle)]}
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ flexGrow: 1 }}

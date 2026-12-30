@@ -145,6 +145,7 @@ const RightFace = ({
   return (
     <View style={{ flex: 1 }}>
       <KidsPageScroll
+        turned
         shown={shown}
         label={tap.label}
         onPress={tap.onPress}
