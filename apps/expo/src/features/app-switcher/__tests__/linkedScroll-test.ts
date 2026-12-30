@@ -1,9 +1,14 @@
-import { getLinkedScroll, type LinkedText, type SharedPlace } from '../linkedScroll'
+import {
+  getLinkedScroll,
+  LINKED_LINE_SHARE,
+  type LinkedText,
+  type SharedPlace,
+} from '../linkedScroll'
 
 const SCREEN = 900
 const HEADER = 60
 const PADDING = 300
-const line = 620
+const line = HEADER + (SCREEN - HEADER) * LINKED_LINE_SHARE
 
 /** A chapter in two texts, given the height of each of its verses in both. */
 const link = (heights: [number, number][]) => {
@@ -32,7 +37,7 @@ const psalm = link(
 )
 
 describe('getLinkedScroll', () => {
-  it('shows a verse at the same height in both texts, two thirds down the screen', () => {
+  it('shows a verse at the same height in both texts, a third down the screen', () => {
     for (const verse of [30, 70, 120, 150]) {
       const [first, second] = psalm.places[verse]
       expect(psalm.follow(first - line)).toBeCloseTo(second - line, 0)

@@ -11,8 +11,11 @@ export type SharedPlace = [first: number, second: number]
 
 /** The line comes down from the first verse, and goes to the last one, over this many times its way. */
 const LINE_TRAVEL = 2.5
-/** The line settles at two thirds of what the reader sees: where the eye is while scrolling. */
-export const LINKED_LINE_SHARE = 2 / 3
+/**
+ * The line settles at a third of what the reader sees, where the eye reads: a small tile beside a
+ * tall one shows what is read at the top of it, with a few verses before.
+ */
+export const LINKED_LINE_SHARE = 1 / 3
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
@@ -36,7 +39,7 @@ const isBefore = (place: SharedPlace, other: SharedPlace) =>
 
 /**
  * How far each text is scrolled when it shows each shared place. A place stands at the same height
- * in both, two thirds down the screen. At the ends of the chapter that height moves, little by
+ * in both, a third down the screen. At the ends of the chapter that height moves, little by
  * little, to the first verse as the unscrolled text shows it, and to the last one as the text
  * scrolled to its end does: the two texts open and end together, however long each one is.
  *

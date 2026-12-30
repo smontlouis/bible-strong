@@ -59,7 +59,7 @@ group remembers which of its Tabs stand side by side.
 - A Strong tab follows the word pressed in it. Another Bible
   follows only on the same chapter displayed otherwise (version, interlinear, Strong, parallel): the
   two stay level whichever one is scrolled, clicked or not, and change chapter together. A verse
-  stands at the same height in both, two thirds down the screen; towards the start and the end of
+  stands at the same place in both, a third down each tile, whatever its height; towards the start and the end of
   the chapter that height moves little by little, so that both open and end together however long
   each one is (`linkedScroll.ts`). The
   introduction of a book and a few verses taken out of a chapter do not follow. The rest
