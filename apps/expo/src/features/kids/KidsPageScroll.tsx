@@ -1,6 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import { createContext, use, useCallback, useEffect, useRef, type ReactNode } from 'react'
-import { Platform, Pressable, View, type GestureResponderEvent, type ViewStyle } from 'react-native'
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  type GestureResponderEvent,
+  type ViewStyle,
+} from 'react-native'
 import Animated, { useReducedMotion } from 'react-native-reanimated'
 import Transition from 'react-native-screen-transitions'
 
@@ -9,6 +16,12 @@ import { EASE_SHEET, OPENING } from './listen/ListenPlayer'
 import { usePageTop } from './usePageTop'
 
 const FADE = 34
+/**
+ * In a book on the web, the browser alone scrolls the words, and only up and down. The gesture that
+ * `Transition.ScrollView` adds would take a quick finger across them before the page does, and give
+ * the browser every direction back.
+ */
+const BookWords = Platform.OS === 'web' ? ScrollView : Transition.ScrollView
 const UP_AND_DOWN = Platform.OS === 'web' ? { touchAction: 'pan-y' } : {}
 /** Where the voice's line is brought back to when it comes near the foot, in shares of the page. */
 const NEAR_FOOT = 0.75
@@ -50,6 +63,7 @@ const KidsPageScroll = ({
   const { paper } = use(PageToneContext)
   const { scroll, attach } = usePageTop(shown)
   const still = useReducedMotion()
+  const Scroll = turned ? BookWords : Transition.ScrollView
   const frame = useRef<View>(null)
   const content = useRef<View>(null)
   const follow = useCallback(
@@ -75,10 +89,8 @@ const KidsPageScroll = ({
   }, [shown, covered, scroll])
   return (
     <View ref={frame} collapsable={false} style={{ flex: 1, backgroundColor: paper }}>
-      <Transition.ScrollView
+      <Scroll
         ref={attach}
-        // A browser lets what scrolls take back every direction of a finger, and the page would slip
-        // out of it: here only up and down are its own.
         style={[{ flex: 1 }, turned && (UP_AND_DOWN as ViewStyle)]}
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never"
@@ -102,7 +114,7 @@ const KidsPageScroll = ({
             }}
           />
         </Pressable>
-      </Transition.ScrollView>
+      </Scroll>
       <LinearGradient
         pointerEvents="none"
         colors={[`${paper}00`, paper]}
