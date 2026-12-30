@@ -99,6 +99,12 @@ const CreateTile = ({ width }: { width?: number }) => {
         accessible={false}
         style={{ width: '100%', height: '100%' }}
       />
+      <Box
+        className="absolute bottom-[8px] right-[8px] w-[32px] h-[32px] rounded-full items-center justify-center"
+        style={{ backgroundColor: '#ffffff', boxShadow: '0px 2px 6px rgba(0, 40, 30, 0.28)' }}
+      >
+        <FeatherIcon name="plus" size={21} color="primary" />
+      </Box>
     </PlanTile>
   )
 }
