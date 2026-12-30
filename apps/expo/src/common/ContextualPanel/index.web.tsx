@@ -12,6 +12,9 @@ import { usePanelNavigation } from './usePanelNavigation'
 import PanelTransition from './PanelTransition'
 import { PanelNavigationContext } from './NavigationContext'
 import '../FiltersHeader.web.css'
+/** The padding and the border of the panel, around the width its content asks for. */
+const PANEL_EDGES = 18
+
 export default function ContextualPanel(props: ContextualPanelProps) {
   const theme = useTheme()
   const panel = usePanelNavigation(props)
@@ -69,7 +72,7 @@ export default function ContextualPanel(props: ContextualPanelProps) {
         }
         style={{
           ...webThemeVariables(theme.colors),
-          width: panel.screen.width ?? props.width ?? 340,
+          width: (panel.screen.width ?? props.width ?? 340) + PANEL_EDGES,
           background: theme.colors.reverse,
           color: theme.colors.default,
           borderColor: theme.colors.border,
@@ -123,7 +126,7 @@ function PanelFrameLayout({
   const [actionTarget, setActionTarget] = useState<HTMLDivElement | null>(null)
   const [contentTarget, setContentTarget] = useState<HTMLDivElement | null>(null)
   return (
-    <div hidden={!active}>
+    <div className="bs-panel-frame" hidden={!active}>
       <PanelNavigationContext.Provider value={navigation}>
         <HeaderActionContext.Provider value={active ? actionTarget : null}>
           <HeaderContentContext.Provider value={active ? contentTarget : null}>

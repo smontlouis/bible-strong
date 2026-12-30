@@ -92,6 +92,7 @@ import { useDownloadItemStatus } from '~helpers/useDownloadQueue'
 import type { ResolvedPassageMediaChapter } from '../passageMedia'
 import type { BookIntroductionView } from '~features/bookIntroduction/bookIntroductionView'
 import useConnection from '~helpers/useConnection'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import { getOriginalBookTitle } from '~helpers/originalBookTitles'
 import {
   getReadingBookName,
@@ -228,6 +229,8 @@ const getTextLanguages = (versionIds: string[]) =>
 
 /** Reading mode's parallel versions: none, and the same list every render. */
 const NO_PARALLEL_VERSES: ParallelVerse[] = []
+/** Wide on the web: the last verse stops above the chapter's floating buttons. */
+const CHAPTER_CONTROLS_ROOM = 96
 const DOM_WEBVIEW_BACKGROUND_COLOR = 'transparent'
 const DOM_WEBVIEW_INITIAL_SCRIPT =
   "document.documentElement.style.backgroundColor='transparent';document.body.style.backgroundColor='transparent';document.body.style.margin='0';true;"
@@ -465,6 +468,9 @@ export const BibleDOMWrapper = ({
   const insets = useSafeAreaInsets()
   const isWideWindow = useResponsiveWorkspace()
   const keepsPlaceOnSelection = Platform.OS === 'web' && isWideWindow
+  const passageEndRoom = usePageEndRoom(CHAPTER_CONTROLS_ROOM)
+  // Verses read alone have neither chapter arrows nor play button under them.
+  const endRoom = contextDisplayMode === 'focused' ? passageEndRoom : CHAPTER_CONTROLS_ROOM
   const { t } = useTranslation()
   const focusedEndpoint =
     personalBibleDataEnabled && focusVerses?.length
@@ -825,6 +831,7 @@ export const BibleDOMWrapper = ({
         <BibleDOMComponent
           tabId={tabId}
           keepsPlaceOnSelection={keepsPlaceOnSelection}
+          endRoom={keepsPlaceOnSelection ? endRoom : undefined}
           onReaderIntent={onReaderIntent}
           focusedMetadataItems={focusedMetadataItems}
           onFocusedMetadataPress={async (type, id) => {

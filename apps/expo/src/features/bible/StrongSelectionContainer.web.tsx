@@ -90,7 +90,7 @@ export default function StrongSelectionContainer({
         data-strong-selection-panel
         style={{
           ...webThemeVariables(theme.colors),
-          width: 440,
+          width: 458,
           background: theme.colors.reverse,
           color: theme.colors.default,
           borderColor: theme.colors.border,

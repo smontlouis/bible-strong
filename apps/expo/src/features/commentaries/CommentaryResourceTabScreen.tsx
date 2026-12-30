@@ -19,6 +19,7 @@ import Header from '~common/Header'
 import Loading from '~common/Loading'
 import ScrollView from '~common/ui/ScrollView'
 import Box, { TouchableBox, usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import FormSheetScreen from '~common/ui/FormSheetScreen'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
@@ -74,6 +75,7 @@ const CommentaryResourceTabScreen = ({
   const [tab, setTab] = useAtom(commentaryAtom)
   const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(32)
   const parsed = parseCommentaryResourceParams({
     projectionId: tab.data?.projectionId,
     book: String(tab.data?.book ?? ''),
@@ -433,7 +435,7 @@ const CommentaryResourceTabScreen = ({
                 contentContainerStyle={{
                   maxWidth: 600,
                   padding: 18,
-                  paddingBottom: 32 + bottomInset,
+                  paddingBottom: endRoom + bottomInset,
                 }}
               >
                 {isBesideText ? (
@@ -484,7 +486,7 @@ const CommentaryResourceTabScreen = ({
               contentContainerStyle={{
                 maxWidth: page.wide ? splitPageWidth(600) : 600,
                 padding: 18,
-                paddingBottom: 32 + bottomInset,
+                paddingBottom: endRoom + bottomInset,
               }}
             >
               {page.wide ? (

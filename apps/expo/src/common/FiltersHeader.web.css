@@ -30,7 +30,9 @@
 }
 .bs-filter-popover {
   transition: width 180ms ease;
-  width: 340px;
+  /* The room the window leaves is measured with the padding and the border */
+  box-sizing: border-box;
+  width: 358px;
   max-width: calc(100vw - 24px);
   border: 1px solid;
   border-radius: 14px;
@@ -42,6 +44,16 @@
   .bs-filter-popover {
     transition: none;
   }
+}
+/* Where the window leaves less room than the list asks for, the list shortens and scrolls: the
+   popover keeps its heading and never spills out of its frame. */
+.bs-filter-popover,
+.bs-filter-popover > [role='dialog'],
+.bs-filter-popover .bs-panel-frame:not([hidden]),
+.bs-filter-popover .bs-panel-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 /* Centred in the window: `translate` adds to the transform of the opening animation. */
 .bs-filter-popover--centered {
@@ -118,6 +130,8 @@
   flex-shrink: 0;
 }
 .bs-filter-options {
+  flex: 0 1 auto;
+  min-height: 0;
   max-height: min(420px, 65vh);
   overflow-y: auto;
   scrollbar-gutter: stable;
@@ -126,6 +140,8 @@
 .bs-filter-options-flush {
   /* The list it holds scrolls on its own and keeps the room itself */
   scrollbar-gutter: auto;
+  display: flex;
+  flex-direction: column;
   margin: 0 -8px -8px;
   border-radius: 0 0 13px 13px;
 }

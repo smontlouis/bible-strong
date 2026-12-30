@@ -7,6 +7,11 @@ export const workspacePagePath = { home: '/home', settings: '/more' } as const
  */
 export const isSidebarPage = (routeName: string, isWide: boolean) =>
   isWide && (routeName === 'home' || routeName === 'more')
+const signInPaths = new Set(['/login', '/register', '/forgot-password'])
+
+/** The sign-in page, whichever step it opens on: Strobi stands there already, without its bubble. */
+export const isSignInPath = (path: string) => signInPaths.has(path)
+
 const settingsPaths = new Set([
   '/more',
   '/theme',
@@ -16,9 +21,7 @@ const settingsPaths = new Set([
   '/bible-defaults',
   '/bible-share-options',
   '/profile',
-  '/login',
-  '/register',
-  '/forgot-password',
+  ...signInPaths,
   '/faq',
   '/news',
   '/manifesto',

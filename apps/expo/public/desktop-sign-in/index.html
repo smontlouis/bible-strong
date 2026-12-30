@@ -5,35 +5,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>Connexion – Bible Strong pour ordinateur</title>
-    <!-- Sign-in for the desktop app (ADR-0107). Values come from design-system/project/tokens.json. -->
+    <!--
+      Sign-in for the desktop app (ADR-0107), drawn as the app's own sign-in page: Strobi in a
+      tinted scene above the way in. Values come from design-system/project/tokens.json.
+    -->
     <style>
+      @font-face {
+        font-family: 'Pulp Display';
+        font-weight: 400;
+        font-display: swap;
+        src: url('/fonts/PulpDisplay-Regular.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Pulp Display';
+        font-weight: 500;
+        font-display: swap;
+        src: url('/fonts/PulpDisplay-Medium.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Pulp Display';
+        font-weight: 600;
+        font-display: swap;
+        src: url('/fonts/PulpDisplay-SemiBold.woff2') format('woff2');
+      }
       :root {
         --canvas: #f4f7ff;
         --surface: #ffffff;
         --ink: #101b35;
         --muted: #58657a;
-        --line: rgba(16, 27, 53, 0.12);
-        --cta: #3f63cf;
-        --cta-ink: #f9fbff;
-        --accent-ink: #173a8a;
+        --line: rgba(16, 27, 53, 0.14);
+        --tint: #dfe9ff;
+        --ring: rgba(89, 131, 240, 0.34);
+        --quiet: rgba(16, 27, 53, 0.05);
+        --link: #3f63cf;
+        --apple: #000000;
+        --apple-ink: #ffffff;
         --sans: 'Pulp Display', ui-sans-serif, system-ui, sans-serif;
-        --serif: 'Literata', ui-serif, Georgia, serif;
+        --ease: cubic-bezier(0.23, 1, 0.32, 1);
         color-scheme: light dark;
       }
       @media (prefers-color-scheme: dark) {
         :root {
           --canvas: #0e1521;
-          --surface: #121b2a;
-          --ink: #edf2ff;
+          --surface: #172235;
+          --ink: #d6deeb;
           --muted: #abb7c9;
           --line: rgba(170, 192, 232, 0.16);
-          --cta: #7e9cf2;
-          --cta-ink: #0e1521;
-          --accent-ink: #b9c9fa;
+          --tint: #17294c;
+          --ring: rgba(126, 156, 242, 0.38);
+          --quiet: rgba(214, 222, 235, 0.08);
+          --link: #7e9cf2;
+          --apple: #ffffff;
+          --apple-ink: #000000;
         }
       }
       * {
         box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
       }
       body {
         margin: 0;
@@ -43,91 +73,207 @@
         padding: 20px;
         background: var(--canvas);
         color: var(--ink);
-        font: 400 16px/24px var(--sans);
+        font: 400 16px/23px var(--sans);
       }
       main {
         width: 100%;
         max-width: 440px;
-        padding: 24px;
-        border: 1px solid var(--line);
-        border-radius: 20px;
+        border-radius: 24px;
         background: var(--surface);
+        overflow: hidden;
+        animation: rise 320ms var(--ease) backwards;
+      }
+      .scene {
+        position: relative;
+        height: 200px;
+        background: var(--tint);
+        overflow: hidden;
+      }
+      .scene > * {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        translate: -50% -50%;
+      }
+      .ring {
+        width: 172px;
+        height: 172px;
+        border: 1.5px solid var(--ring);
+        border-radius: 50%;
+      }
+      .ring + .ring {
+        width: 270px;
+        height: 270px;
+        opacity: 0.5;
+      }
+      .strobi {
+        width: 96px;
+        height: 96px;
+        animation: float 5s ease-in-out infinite;
+      }
+      .strobi .eye {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: blink 5s infinite;
+      }
+      .form {
+        padding: 24px 24px 20px;
         text-align: center;
       }
-      .mark {
-        width: 56px;
-        height: 56px;
-        margin: 4px auto 16px;
-      }
       .eyebrow {
-        margin: 0 0 8px;
+        margin: 0 0 6px;
         color: var(--muted);
         font: 500 14px/20px var(--sans);
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
       }
       h1 {
-        margin: 0 0 12px;
-        font: 400 36px/1.25 var(--serif);
+        margin: 0;
+        font: 600 28px/34px var(--sans);
       }
-      p {
-        margin: 0 0 24px;
+      .body {
+        margin: 10px 0 22px;
+        color: var(--muted);
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        transition:
+          transform 160ms var(--ease),
+          opacity 160ms ease-out;
+      }
+      button:active {
+        transform: scale(0.975);
       }
       button.cta {
         width: 100%;
-        min-height: 48px;
+        min-height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
         padding: 0 20px;
-        border: 0;
+        border: 1px solid var(--line);
         border-radius: 999px;
-        background: var(--cta);
-        color: var(--cta-ink);
-        font: 600 0.9rem/20px var(--sans);
-        cursor: pointer;
-        transition: opacity 180ms ease-out;
+        background: var(--surface);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      button.cta.apple {
+        border-color: transparent;
+        background: var(--apple);
+        color: var(--apple-ink);
       }
       button.cta:disabled {
         opacity: 0.6;
         cursor: progress;
       }
       button.link {
-        margin-top: 16px;
-        padding: 8px 12px;
+        margin-top: 8px;
+        min-height: 44px;
+        padding: 0 12px;
         border: 0;
         background: none;
-        color: var(--accent-ink);
-        font: 400 16px/24px var(--sans);
-        cursor: pointer;
+        color: var(--link);
+        font-weight: 500;
       }
       button:focus-visible {
         outline: 2px solid #5983f0;
         outline-offset: 3px;
       }
       .status {
-        min-height: 24px;
-        margin: 16px 0 0;
+        min-height: 23px;
+        margin: 8px 0 0;
         color: var(--muted);
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      }
+      @keyframes float {
+        50% {
+          transform: translateY(-5px);
+        }
+      }
+      @keyframes blink {
+        0%,
+        94%,
+        100% {
+          transform: scaleY(1);
+        }
+        97% {
+          transform: scaleY(0.1);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
       }
     </style>
   </head>
   <body>
     <main>
-      <svg class="mark" viewBox="0 0 102 102" role="img" aria-label="Bible Strong">
-        <defs>
-          <radialGradient id="bs-ring" cx="50%" cy="0%" r="100%">
-            <stop offset="0%" stop-color="#000000" stop-opacity="0.2" />
-            <stop offset="100%" stop-color="#000000" stop-opacity="0.5" />
-          </radialGradient>
-        </defs>
-        <circle cx="51" cy="51" r="51" fill="#ffffff" />
-        <circle cx="51" cy="51" r="47.13" fill="none" stroke="url(#bs-ring)" stroke-width="7.74" />
-        <circle cx="51" cy="51" r="23.5" fill="#5983f0" />
-      </svg>
-      <p class="eyebrow" data-text="eyebrow"></p>
-      <h1 data-text="title"></h1>
-      <p data-text="body"></p>
-      <button class="cta" type="button" id="continue" disabled></button>
-      <button class="link" type="button" id="cancel" data-text="cancel"></button>
-      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="scene" aria-hidden="true">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <svg class="strobi" viewBox="-124 -124 248 248">
+          <!-- One frame of Strobi's own engine (docs/design/strobi.md). -->
+          <circle r="122.3" fill="#5b7fe5" />
+          <g fill="#111316">
+            <path
+              class="eye"
+              d="M9.5 37.1C9.5 35.6 9.2 35.7 9.1 35C9 34.3 8.9 33.5 8.8 32.8C8.7 32.1 8.6 31.4 8.4 30.7C8.3 29.9 8.2 29.2 8.1 28.5C8 27.8 7.9 27 7.8 26.3C7.6 25.6 7.5 24.8 7.4 24.1C7.3 23.4 7.2 22.6 7.1 21.9C7 21.1 6.8 20.4 6.7 19.6C6.6 18.9 6.5 18.1 6.4 17.4C6.3 16.6 6.2 15.9 6 15.1C5.9 14.4 5.8 13.6 5.7 12.9C5.6 12.1 5.5 11.4 5.3 10.6C5.2 9.9 5.1 9.1 5 8.3C4.9 7.6 4.8 6.8 4.7 6.1C4.6 5.3 4.5 4.5 4.3 3.8C4.2 3 4.1 2.2 4 1.5C3.9 0.7 3.8 -0 3.7 -0.8C3.5 -1.6 3.4 -2.3 3.3 -3.1C3.2 -3.9 3.1 -4.6 3 -5.4C2.9 -6.2 3.1 -6.1 2.7 -7.7C2.2 -9.3 1.4 -12.7 0.2 -14.9C-1.1 -17 -2.9 -19 -4.8 -20.6C-6.8 -22.1 -9.2 -23.2 -11.5 -23.9C-13.8 -24.6 -16.5 -24.7 -18.9 -24.4C-21.3 -24.1 -23.8 -23.3 -25.8 -22.1C-27.9 -20.9 -29.9 -19.2 -31.4 -17.2C-32.8 -15.3 -34 -12.9 -34.6 -10.6C-35.2 -8.2 -35 -4.7 -35.1 -3.1C-35.1 -1.4 -34.9 -1.5 -34.8 -0.8C-34.7 -0 -34.6 0.8 -34.5 1.5C-34.4 2.3 -34.3 3 -34.2 3.8C-34.1 4.6 -34 5.3 -33.9 6.1C-33.7 6.8 -33.6 7.6 -33.5 8.4C-33.4 9.1 -33.3 9.9 -33.2 10.6C-33.1 11.4 -33 12.2 -32.9 12.9C-32.7 13.7 -32.6 14.4 -32.5 15.2C-32.4 15.9 -32.3 16.7 -32.2 17.4C-32 18.2 -31.9 18.9 -31.8 19.7C-31.7 20.4 -31.6 21.1 -31.4 21.9C-31.3 22.6 -31.2 23.4 -31.1 24.1C-31 24.9 -30.8 25.6 -30.7 26.3C-30.6 27.1 -30.5 27.8 -30.3 28.5C-30.2 29.3 -30.1 30 -29.9 30.7C-29.8 31.5 -29.7 32.2 -29.6 32.9C-29.4 33.6 -29.3 34.4 -29.2 35.1C-29 35.8 -28.9 36.5 -28.8 37.2C-28.6 37.9 -28.5 38.6 -28.4 39.4C-28.2 40.1 -28.5 40 -28 41.5C-27.4 42.9 -26.6 46.1 -25.2 48C-23.9 50 -22.1 51.8 -20.2 53.2C-18.2 54.6 -15.8 55.7 -13.5 56.3C-11.1 56.9 -8.5 57 -6.2 56.8C-3.8 56.5 -1.4 55.8 0.7 54.7C2.7 53.6 4.6 52 6 50.2C7.5 48.4 8.6 46.2 9.2 44.1C9.7 41.9 9.5 38.6 9.5 37.1Z"
+            />
+            <path
+              class="eye"
+              d="M61.3 27.2C61 25.8 61.2 25.8 61.1 25.1C61.1 24.4 61 23.7 61 23C60.9 22.2 60.9 21.5 60.8 20.8C60.8 20.1 60.7 19.4 60.6 18.6C60.6 17.9 60.5 17.2 60.4 16.5C60.4 15.7 60.3 15 60.2 14.3C60.1 13.5 60.1 12.8 60 12.1C59.9 11.3 59.8 10.6 59.7 9.9C59.6 9.1 59.5 8.4 59.4 7.7C59.3 6.9 59.2 6.2 59.1 5.5C59 4.7 58.9 4 58.8 3.2C58.7 2.5 58.6 1.8 58.5 1C58.3 0.3 58.2 -0.5 58.1 -1.2C58 -2 57.8 -2.7 57.7 -3.4C57.6 -4.2 57.4 -4.9 57.3 -5.7C57.1 -6.4 57 -7.2 56.9 -7.9C56.7 -8.6 56.6 -9.4 56.4 -10.1C56.3 -10.9 56.1 -11.6 56 -12.4C55.8 -13.1 55.6 -13.8 55.5 -14.6C55.3 -15.3 55.1 -15.2 55 -16.8C54.8 -18.4 54.2 -21.8 54.5 -24.2C54.7 -26.5 55.3 -28.9 56.3 -30.9C57.2 -32.8 58.6 -34.6 60.1 -35.9C61.6 -37.2 63.5 -38.1 65.3 -38.5C67.2 -38.9 69.2 -38.8 71.1 -38.3C73 -37.8 75 -36.8 76.7 -35.5C78.4 -34.1 80 -32.3 81.2 -30.3C82.4 -28.4 83.4 -25.2 84 -23.7C84.5 -22.2 84.3 -22.3 84.5 -21.6C84.6 -20.8 84.8 -20.1 85 -19.4C85.1 -18.7 85.3 -18 85.4 -17.2C85.6 -16.5 85.7 -15.8 85.9 -15.1C86 -14.4 86.2 -13.6 86.3 -12.9C86.5 -12.2 86.6 -11.5 86.7 -10.8C86.8 -10 87 -9.3 87.1 -8.6C87.2 -7.9 87.3 -7.2 87.5 -6.4C87.6 -5.7 87.7 -5 87.8 -4.3C87.9 -3.6 88 -2.8 88.1 -2.1C88.2 -1.4 88.3 -0.7 88.4 0C88.5 0.8 88.6 1.5 88.7 2.2C88.7 2.9 88.8 3.6 88.9 4.3C89 5 89 5.8 89.1 6.5C89.2 7.2 89.2 7.9 89.3 8.6C89.4 9.3 89.4 10 89.5 10.7C89.5 11.4 89.6 12.1 89.6 12.8C89.7 13.5 89.7 14.2 89.8 14.9C89.8 15.6 89.8 16.3 89.8 17C89.9 17.7 90 17.6 89.9 19.1C89.8 20.6 89.7 23.8 89.1 26.1C88.5 28.3 87.5 30.6 86.3 32.5C85 34.5 83.5 36.3 81.9 37.6C80.2 38.9 78.3 40 76.5 40.5C74.7 41.1 72.8 41.2 71 40.9C69.3 40.5 67.5 39.7 66.2 38.5C64.8 37.3 63.5 35.6 62.7 33.7C61.9 31.8 61.5 28.7 61.3 27.2Z"
+            />
+          </g>
+        </svg>
+      </div>
+      <div class="form">
+        <p class="eyebrow" data-text="eyebrow"></p>
+        <h1 data-text="title"></h1>
+        <p class="body" data-text="body"></p>
+        <button class="cta" type="button" id="continue" disabled>
+          <svg
+            id="google-mark"
+            width="20"
+            height="20"
+            viewBox="0 0 48 48"
+            aria-hidden="true"
+            hidden
+          >
+            <path
+              fill="#EA4335"
+              d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+            />
+            <path
+              fill="#4285F4"
+              d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+            />
+            <path
+              fill="#34A853"
+              d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+            />
+          </svg>
+          <svg id="apple-mark" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <path
+              fill="currentColor"
+              d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
+            />
+          </svg>
+          <span id="continue-label"></span>
+        </button>
+        <button class="link" type="button" id="cancel" data-text="cancel"></button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
     </main>
     <script type="module" src="./sign-in.js"></script>
   </body>

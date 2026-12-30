@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import React from 'react'
-import { useWindowDimensions } from 'react-native'
+import { Platform, useWindowDimensions } from 'react-native'
 import { shallowEqual, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import countLsgChapters from '~assets/bible_versions/countLsgChapters'
@@ -9,6 +9,7 @@ import Box from '~common/ui/Box'
 import Button from '~common/ui/Button'
 import { FeatherIcon } from '~common/ui/Icon'
 import { VerseIds } from '~common/types'
+import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import BibleCompareVerseItem from '~features/bible/BibleCompareVerseItem'
 import BibleVerseDetailFooter from '~features/bible/BibleVerseDetailFooter'
 import { versions } from '~helpers/bibleVersions'
@@ -37,6 +38,7 @@ const CompareCard = ({
 }: CompareCardProps) => {
   const { t } = useTranslation()
   const { height: viewportHeight } = useWindowDimensions()
+  const isWide = useResponsiveWorkspace()
   const versionsToCompare = useSelector(selectCompareVersions, shallowEqual)
   const strongSelectionSheet = useSheet()
   const [strongSelection, setStrongSelection] = React.useState<StrongSelection | null>(null)
@@ -132,10 +134,13 @@ const CompareCard = ({
             versesInCurrentChapter={prevNextItems.versesInCurrentChapter}
           />
         )}
-        <Box
-          className="overflow-hidden border-continuous"
-          style={{ height: viewportHeight * 0.55 }}
-        />
+        {/* The verses scroll clear of a Strong word's sheet; wide on the web, it opens beside the word. */}
+        {!(Platform.OS === 'web' && isWide) && (
+          <Box
+            className="overflow-hidden border-continuous"
+            style={{ height: viewportHeight * 0.55 }}
+          />
+        )}
       </Box>
       <StrongSelectionSheet
         sheetRef={strongSelectionSheet.getRef()}

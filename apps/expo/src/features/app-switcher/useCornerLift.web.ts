@@ -1,4 +1,5 @@
 import { useAtomValue } from 'jotai/react'
+import { useWorkspaceRoutePanel } from '~navigation/useWorkspaceRoutePanel'
 import { tabColumnsAtom } from '~state/tabs'
 import { useHeaderSurface } from './headerSurface'
 import { useResponsiveWorkspace } from './utils/useResponsiveWorkspace'
@@ -13,6 +14,8 @@ export const useCornerLift = () => {
   const columns = useAtomValue(tabColumnsAtom)
   const tabId = surface?.kind === 'tab' ? surface.tabId : undefined
   const column = columns?.find(candidate => candidate.tabId === tabId)
-  const isInCorner = !column || (column.end > 0.99 && column.bottom > 0.99)
+  // Beside the tabs, the side panel has the corner.
+  const isBesidePanel = useWorkspaceRoutePanel().open && surface?.kind === 'tab'
+  const isInCorner = !isBesidePanel && (!column || (column.end > 0.99 && column.bottom > 0.99))
   return isWide && isInCorner ? BUBBLE_ROOM : 0
 }

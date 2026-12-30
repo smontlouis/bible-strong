@@ -9,6 +9,7 @@ import Header from '~common/Header'
 import HorizontalControlScrollView from '~common/HorizontalControlScrollView'
 import Link from '~common/Link'
 import Box, { HStack, SafeAreaBox, TouchableBox, usePageBottomInset, VStack } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import ListSection, { ListRow, ListSectionTitle } from '~common/ui/ListSection'
 import SegmentedControl from '~common/ui/SegmentedControl'
 import Text from '~common/ui/Text'
@@ -39,6 +40,7 @@ const PassageMediaLibraryScreen = () => {
   const language = useLanguage()
   const { width: windowWidth } = useWindowDimensions()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(48)
   const plans = useComputedPlanItems()
   const [testament, setTestament] = useState<'old' | 'new'>('old')
 
@@ -127,7 +129,7 @@ const PassageMediaLibraryScreen = () => {
           maxWidth: contentWidth,
           alignSelf: 'center',
           paddingTop: 24,
-          paddingBottom: 48 + bottomInset,
+          paddingBottom: endRoom + bottomInset,
         }}
       >
         <VStack className="mb-[26px] gap-[5px]" style={{ paddingHorizontal: GUTTER }}>

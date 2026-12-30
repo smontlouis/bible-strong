@@ -105,6 +105,7 @@ const CompareVersesTabScreen = ({ compareAtom }: CompareVersesTabScreenProps) =>
                 'choose-versions': {
                   title: t('Sélectionner les versions'),
                   width: 500,
+                  flush: true,
                   content: () => (
                     <CompareVersionSelectorSheet inline sheetRef={compareVersionSelectorRef} />
                   ),
