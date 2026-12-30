@@ -635,7 +635,11 @@ ${currentNote.description}
         {isEditing && (
           <HStack
             className="border-separator px-[20px] py-[10px] justify-end gap-[10px] bg-reverse"
-            style={{ borderTopWidth: StyleSheet.hairlineWidth }}
+            style={{
+              borderTopWidth: StyleSheet.hairlineWidth,
+              // On a computer, clear of the bubble
+              paddingRight: 20 + cornerLift,
+            }}
           >
             <Button reverse onPress={cancelEditing}>
               {t('Annuler')}
