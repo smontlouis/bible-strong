@@ -249,11 +249,22 @@ const Teller = ({
       ],
     }
   })
-  /** In the middle of the circle, whatever its size. */
-  const kept = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 / (1 - (1 - shrunk) * (1 - opened.get())) }],
-  }))
   const { her, paper } = stage
+  /** In the middle of the circle, whatever its size, then where she is about to stand. */
+  const place = {
+    x: her.left + her.size / 2 - box.width / 2,
+    y: her.top + her.size / 2 - box.height / 2,
+  }
+  const kept = useAnimatedStyle(() => {
+    const way = opened.get()
+    return {
+      transform: [
+        { scale: 1 / (1 - (1 - shrunk) * (1 - way)) },
+        { translateX: place.x * way },
+        { translateY: place.y * way },
+      ],
+    }
+  })
   // Small, only her face is seen: the same portrait, shrunk around it.
   const share = (inner * PORTRAIT) / (face.size * her.size)
   const seen = (edge: number) => (edge / PORTRAIT) * her.size * share

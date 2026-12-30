@@ -43,7 +43,8 @@ const Member = ({
         transform: [{ translateY: shown || still ? 0 : size * (gone ? 0.5 : 0.22) }],
         transitionProperty: ['opacity', 'transform'],
         transitionDuration: gone ? [LEAVES, LEAVES] : [200, COMES],
-        transitionDelay: gone ? [still ? 0 : 60, 0] : 0,
+        // The one before is out of the way first: their hair would mix.
+        transitionDelay: gone ? [still ? 0 : 60, 0] : shown && !still ? 90 : 0,
         transitionTimingFunction: [EASE_OUT, gone ? EASE_IN_OUT : EASE_OUT],
       }}
     >

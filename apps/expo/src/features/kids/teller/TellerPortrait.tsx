@@ -64,7 +64,7 @@ const Brow = ({ pose, unit, look, side, onLoad }: Part & { side: -1 | 1; onLoad:
         style,
       ]}
     >
-      <Image source={source} style={fill} onLoad={onLoad} />
+      <Image source={source} style={fill} onLoad={onLoad} onError={onLoad} />
     </Animated.View>
   )
 }
@@ -238,7 +238,7 @@ const Nose = ({ pose, unit, look, onLoad }: Part & { onLoad: () => void }) => {
         style,
       ]}
     >
-      <Image source={source} style={fill} onLoad={onLoad} />
+      <Image source={source} style={fill} onLoad={onLoad} onError={onLoad} />
     </Animated.View>
   )
 }
