@@ -67,7 +67,7 @@ const ListenButton = ({
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: KIDS.paper,
+            backgroundColor: idle ? KIDS.paper : KIDS.orange,
             boxShadow: cardShadow,
             transform: [{ scale: pressed ? 0.95 : 1 }],
           },
@@ -86,14 +86,9 @@ const ListenButton = ({
             {locked && <PremiumStar size={18} />}
           </>
         ) : status === 'loading' ? (
-          <ActivityIndicator color={KIDS.orange} />
+          <ActivityIndicator color={KIDS.white} />
         ) : (
-          <KidsIcon
-            name={status === 'paused' ? 'play' : 'pause'}
-            size={22}
-            color={KIDS.orange}
-            weight={3}
-          />
+          <KidsIcon name={status === 'paused' ? 'play' : 'pause'} size={26} color={KIDS.white} />
         )}
       </Pressable>
     </AnimatedBox>

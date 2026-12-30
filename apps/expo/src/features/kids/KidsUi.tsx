@@ -22,7 +22,7 @@ import { useKidsVoiceAccess, useListenOffer } from './listen/useKidsVoiceAccess'
 const ICONS = {
   close: 'M6 6l12 12M18 6 6 18',
   back: 'M15 5l-7 7 7 7',
-  talk: 'M4 5.5h16v11h-8l-4.5 4v-4H4z',
+  talk: 'M7 5h10a3.5 3.5 0 0 1 3.5 3.5v4.5a3.5 3.5 0 0 1-3.5 3.5h-4.5l-4 3.5v-3.5H7A3.5 3.5 0 0 1 3.5 13V8.5A3.5 3.5 0 0 1 7 5z',
   next: 'M9 5l7 7-7 7',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14m9 16-4-4',
   map: 'M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4v13m6-10v13',
@@ -35,13 +35,17 @@ const ICONS = {
   letters: 'M2.5 18.5 8 5.5l5.5 13M4.5 14h7M21.5 11.5v7M21.5 15a3 3.2 0 1 0-6 0 3 3.2 0 0 0 6 0',
   language:
     'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3.5 9h17M3.5 15h17M12 3c-5 5-5 13 0 18 5-5 5-13 0-18',
-  play: 'M8 5.5v13l11-6.5z',
+  play: 'M9.2 7v10l7.8-5z',
   path: 'M6 16a3 3 0 1 0 0 6 3 3 0 0 0 0-6M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15M18 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
   list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
-  pause: 'M8.5 5.5v13M15.5 5.5v13',
-  warning: 'M12 4 2.5 20h19L12 4m0 6v4m0 3v.01',
+  pause: 'M8.4 7.2v9.6M15.6 7.2v9.6',
+  warning:
+    'M10.2 4.8 2.9 17a2.1 2.1 0 0 0 1.8 3.2h14.6a2.1 2.1 0 0 0 1.8-3.2L13.8 4.8a2.1 2.1 0 0 0-3.6 0M12 9.5v3.8m0 3.2v.01',
 } as const
 export type KidsIconName = keyof typeof ICONS
+
+/** Drawn full: their thick round stroke gives them soft corners. */
+const FULL: Partial<Record<KidsIconName, number>> = { play: 5, pause: 4.6 }
 
 export const KidsIcon = ({
   name,
@@ -57,8 +61,9 @@ export const KidsIcon = ({
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Path
       d={ICONS[name]}
+      fill={FULL[name] ? color : 'none'}
       stroke={color}
-      strokeWidth={weight}
+      strokeWidth={FULL[name] ?? weight}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -519,11 +524,11 @@ const PlayStory = ({ story, onPlay }: { story: KidsStory; onPlay: () => void }) 
         borderRadius: 19,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: KIDS.cream,
+        backgroundColor: KIDS.orange,
         transform: [{ scale: pressed ? 0.93 : 1 }],
       })}
     >
-      <KidsIcon name="play" size={20} color={KIDS.orange} weight={3} />
+      <KidsIcon name="play" size={22} color={KIDS.white} />
       {locked && (
         <Box className="absolute -top-[5px] -right-[6px]">
           <PremiumStar size={18} />
