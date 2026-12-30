@@ -267,6 +267,8 @@ const Reader = ({
   changing,
   immersed,
   onImmersed,
+  mixing,
+  onMixing,
 }: {
   story: KidsStory
   catalog: KidsCatalog
@@ -283,6 +285,9 @@ const Reader = ({
   /** The storyteller is at the front of the page. */
   immersed: boolean
   onImmersed: (immersed: boolean) => void
+  /** The volumes are out. */
+  mixing: boolean
+  onMixing: (mixing: boolean) => void
 }) => {
   const router = useRouter()
   const window = useWindowDimensions()
@@ -315,7 +320,6 @@ const Reader = ({
   const touched = () => {
     touchedAt.current = Date.now()
   }
-  const [mixing, setMixing] = useState(false)
   const stage = tellerStage(box, {
     bottom: insets.bottom,
     right: insets.right,
@@ -325,7 +329,9 @@ const Reader = ({
   const front = immersed && live && page < story.pages
   // Silent, she has nothing to do there.
   useEffect(() => {
-    if (!live) onImmersed(false)
+    if (live) return
+    onImmersed(false)
+    onMixing(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live])
   const goToPage = (next: number) => {
@@ -431,7 +437,7 @@ const Reader = ({
             low={low}
             blended={front}
             mixing={mixing}
-            onMixing={setMixing}
+            onMixing={onMixing}
             offer={
               book
                 ? { left: box.width * 0.75, centred: true, bottom: Math.max(14, insets.bottom) }
@@ -503,11 +509,18 @@ const KidsReaderScreen = () => {
   const screenReader = useScreenReaderEnabled() && Platform.OS !== 'web'
   const mouse = useHoverPointer()
   const [immersed, setImmersed] = useState(false)
+  const [mixing, setMixing] = useState(false)
   const controls = called || screenReader || (mouse && !immersed)
   // The story alone, without the status bar, which comes back as soon as the page starts to close.
   const here = usePathname() === KIDS_READER_PATH
   useFullScreenBars(here && !!story && !text.isError && !warning && !controls)
-  useWebKeys({ Escape: immersed ? () => setImmersed(false) : close }, here && !sheet.covered)
+  // What opened last closes first.
+  const back = () => {
+    if (mixing) setMixing(false)
+    else if (immersed) setImmersed(false)
+    else close()
+  }
+  useWebKeys({ Escape: back }, here && !sheet.covered)
   const waiting = !story || text.isError
   const read = story?.id === place.id ? place.page : 0
   const changing = catalog.isPlaceholderData || text.isPlaceholderData
@@ -541,6 +554,8 @@ const KidsReaderScreen = () => {
         changing={changing}
         immersed={immersed}
         onImmersed={setImmersed}
+        mixing={mixing}
+        onMixing={setMixing}
       />
     )
   }

@@ -61,6 +61,8 @@ const BREATH = 0.3
 const JOINS = 1.5
 const SHORT = 6
 const VOICE_WAIT = 20_000
+/** Without a network it will not come: a short cut alone is worth a wait. */
+const OFFLINE_WAIT = 6_000
 /** A page still being made takes longer: whoever asks for it says when it will not come. */
 const PAGE_WAIT = 45_000
 /** Told to speak, a voice that says nothing for so long is waiting for its file. */
@@ -81,6 +83,7 @@ export const createListening = ({
   openVoice,
   isSlow = () => false,
   hurry,
+  isOffline = () => false,
   volumes: wanted = { voice: 1, background: 1 },
   now = Date.now,
   onStatus,
@@ -96,6 +99,7 @@ export const createListening = ({
   isSlow?: () => boolean
   /** The voice makes the story wait: whether a lighter one can be opened in its place. */
   hurry?: () => boolean
+  isOffline?: () => boolean
   volumes?: Volumes
   now?: () => number
   onStatus: (status: ListeningStatus) => void
@@ -256,7 +260,7 @@ export const createListening = ({
     if (voice!.failed(nextWord())) return recover()
     const silent = speaking === undefined ? 0 : last - heardAt
     if (silent > SILENT && lighten()) return wait()
-    if (silent > VOICE_WAIT) return fail()
+    if (silent > (isOffline() ? OFFLINE_WAIT : VOICE_WAIT)) return fail()
     // It goes on by itself once more of its file has come.
     tell(silent > SILENT ? 'loading' : 'playing')
     const { seconds: end } = performance
@@ -353,7 +357,8 @@ export const createListening = ({
       last = now()
       tell('playing')
       tick()
-    } else if (waited > (voice!.missing ? PAGE_WAIT : VOICE_WAIT)) fail()
+    } else if (waited > (isOffline() ? OFFLINE_WAIT : voice!.missing ? PAGE_WAIT : VOICE_WAIT))
+      fail()
     else if (isLate(voiceReady) && lighten()) wait()
     else timer = setTimeout(start, TICK)
   }

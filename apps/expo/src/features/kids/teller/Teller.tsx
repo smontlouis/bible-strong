@@ -12,6 +12,7 @@ import Animated, {
 } from 'react-native-reanimated'
 
 import { useHoverPointer } from '~helpers/useHoverPointer'
+import { useInert } from '~helpers/useInert'
 
 import { saidLength, saidSentence, splitPage, type KidsStory } from '../kidsCatalog'
 import { PageToneContext, useKidsReading } from '../kidsReading'
@@ -105,6 +106,7 @@ const Corner = ({
   children: ReactNode
 }) => (
   <Animated.View
+    ref={useInert(away)}
     pointerEvents={away ? 'none' : 'auto'}
     style={{
       position: 'absolute',
@@ -161,6 +163,7 @@ const Teller = ({
   const tone = use(PageToneContext)
   const live = status === 'loading' || status === 'playing' || status === 'paused'
   const speaking = status === 'playing'
+  const whole = useInert(!live)
   const mouse = useHoverPointer()
   // Its move has just called the buttons: the click that follows leaves them.
   const tapped = () => onControls(mouse || !controls)
@@ -309,6 +312,7 @@ const Teller = ({
   })
   return (
     <Animated.View
+      ref={whole}
       pointerEvents={live ? 'box-none' : 'none'}
       accessibilityElementsHidden={!live}
       importantForAccessibility={live ? 'auto' : 'no-hide-descendants'}

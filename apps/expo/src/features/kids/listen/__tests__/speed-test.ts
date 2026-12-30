@@ -66,9 +66,9 @@ describe('the speed of the network', () => {
 
   it('is corrected by the small files that follow each other', () => {
     Object.assign(globalThis.navigator, { connection: { effectiveType: '3g' } })
-    for (const _ of [1, 2, 3]) {
+    for (const bytes of [40_000, 60_000, 60_000]) {
       expect(speed.isSlow()).toBe(true)
-      bring(60_000, 40)
+      bring(bytes, 40)
       jest.advanceTimersByTime(5_000)
     }
     expect(speed.isSlow()).toBe(false)

@@ -146,6 +146,7 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
         performance: laid('planned' in told ? joinPages(pages) : told),
         open: (sound, again) => openSource(soundSource(`s/${sound}`, sounds[sound], { again })),
         isSlow,
+        isOffline,
         hurry: () => {
           if (isLight || !canLighten || isOffline()) return false
           madeWait()

@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, View, type ViewStyle } from 'react-native
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated'
 
 import { AnimatedBox } from '~common/ui/Box'
+import { useInert } from '~helpers/useInert'
 import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 
 import { PageToneContext } from '../kidsReading'
@@ -302,6 +303,9 @@ const ListenPlayer = ({
   const [pressed, setPressed] = useState(false)
   const tone = use(PageToneContext)
   const loud = live && mixing
+  const whole = useInert(!shown)
+  const controls = useInert(!live)
+  const levels = useInert(!loud)
   // Only what fades and changes colour is left to someone who asked for less movement.
   const still = useReducedMotion()
 
@@ -348,6 +352,7 @@ const ListenPlayer = ({
 
   return (
     <AnimatedBox
+      ref={whole}
       pointerEvents={shown ? 'box-none' : 'none'}
       accessibilityElementsHidden={!shown}
       importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
@@ -420,6 +425,7 @@ const ListenPlayer = ({
           }}
         >
           <Animated.View
+            ref={controls}
             pointerEvents={live ? 'auto' : 'none'}
             accessibilityElementsHidden={!live}
             importantForAccessibility={live ? 'auto' : 'no-hide-descendants'}
@@ -438,6 +444,7 @@ const ListenPlayer = ({
             }}
           >
             <Animated.View
+              ref={levels}
               pointerEvents={loud ? 'auto' : 'none'}
               accessibilityElementsHidden={!loud}
               importantForAccessibility={loud ? 'auto' : 'no-hide-descendants'}

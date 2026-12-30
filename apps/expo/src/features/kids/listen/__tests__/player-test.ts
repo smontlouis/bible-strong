@@ -429,4 +429,23 @@ describe('listening to a story', () => {
     expect(calls).toBe(2)
     listening.close()
   })
+
+  it('does not wait long for a voice cut by a lost network', () => {
+    const voiceSound = fakeSound('voice', [])
+    const statuses: ListeningStatus[] = []
+    createListening({
+      performance,
+      open: uri => fakeSound(uri, []).player,
+      openVoice: () => voiceSound.player,
+      isOffline: () => voiceSound.state.isStuck,
+      onStatus: status => statuses.push(status),
+      onPage: () => {},
+    }).play()
+    wait(3)
+    voiceSound.state.isStuck = true
+    wait(5)
+    expect(statuses.at(-1)).toBe('loading')
+    wait(1.5)
+    expect(statuses.at(-1)).toBe('failed')
+  })
 })
