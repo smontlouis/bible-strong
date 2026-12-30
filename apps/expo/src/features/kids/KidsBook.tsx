@@ -152,7 +152,9 @@ const RightFace = ({
         foot={words ? foot : 0}
         style={{
           justifyContent: 'center',
-          paddingVertical: large ? 44 : 30,
+          // Under the bar of the pages, when it is called.
+          paddingTop: 44,
+          paddingBottom: large ? 44 : 30,
           paddingLeft: large ? 46 : 34,
           paddingRight: Math.max(arrow ? ARROW_ROOM : large ? 40 : 26, clear + 4),
         }}
