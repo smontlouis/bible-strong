@@ -205,17 +205,19 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   useReadingModeRoom(bookPose)
   // A child's story, open like a book, takes the whole window: no sidebar, no frame, no button.
   const storyFillsWindow = (panel.basePath ?? pathname) === KIDS_READER_PATH
-  // The sidebar's button stands where iOS places the native back button of the children's pages.
   // Laid out as windows, the sidebar holds its own button while it shows (WorkspaceSidebar).
   const hasSideBySideTabs = useAtomValue(sideBySideTabsAtom)
-  const overlayMode = !panel.sidebarDocked || bookPose || storyFillsWindow
+  // The children's section opens without the sidebar, which comes back as it was after it.
+  const overlayMode = !panel.sidebarDocked || bookPose || inKids
+  // What the width allows, whatever the page: it decides whether the sidebar docks again after it.
   useLayoutEffect(() => {
-    setSidebarDocked(!overlayMode)
-  }, [overlayMode, setSidebarDocked])
+    setSidebarDocked(panel.sidebarDocked)
+  }, [panel.sidebarDocked, setSidebarDocked])
   const sidebarVisible = isWide && (overlayMode ? overlayOpen : !sidebarHidden)
   const sidebarBesideContent = isWide && !overlayMode && !sidebarHidden
   const sidebarHoldsButton =
     Platform.OS === 'web' && hasSideBySideTabs && !IS_DESKTOP && sidebarVisible
+  // The sidebar's button stands where iOS places the native back button of the children's pages.
   const hidesSidebarButton =
     bookPose || storyFillsWindow || (Platform.OS === 'ios' && inKids) || sidebarHoldsButton
   // Reading mode on the web: the reader fills the window, over the panel. Its pages are laid out
@@ -348,6 +350,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
             }}
           >
             <WorkspaceSidebar
+              docked={!overlayMode}
               openHome={() => visitPage('home')}
               openMenu={() => visitPage('settings')}
               activePage={getWorkspacePageForPath(basePath)}

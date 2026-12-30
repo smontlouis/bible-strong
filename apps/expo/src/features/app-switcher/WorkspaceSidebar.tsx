@@ -13,7 +13,6 @@ import { resolveThemeColor, colorWithOpacity } from '~themes/colorValues'
 import { useTheme as useStylingTheme } from '~themes/ThemeProvider'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai/react'
 import { collapsedWorkspaceGroupsAtom } from '~state/workspacePreferences'
-import { workspaceSidebarDockedAtom } from '~navigation/useWorkspaceRoutePanel'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, ScrollView, StyleSheet } from 'react-native'
@@ -60,6 +59,8 @@ const sidebarFrameClassName = {
   sidebar: 'bg-canvas border-separator',
 }[workspaceSidebarVariant]
 interface WorkspaceSidebarProps {
+  /** Beside the page, not over it. */
+  docked: boolean
   onSelectContent?: () => void
   /** Runs before the sidebar opens a page of its own, such as one from the account menu. */
   onNavigate?: () => void
@@ -148,6 +149,7 @@ const SidebarPageRow = ({
 }
 
 const WorkspaceSidebar = ({
+  docked,
   openHome,
   openMenu,
   activePage,
@@ -165,8 +167,7 @@ const WorkspaceSidebar = ({
   // The desktop app on macOS sets its window buttons over the sidebar's top.
   const windowControlsStripHeight = useWindowControlsStripHeight()
   // Docked, the sidebar lets the shell's tinted material through; over the page it stays opaque.
-  const sidebarDocked = useAtomValue(workspaceSidebarDockedAtom)
-  const seeThrough = useWindowMaterial() && sidebarDocked
+  const seeThrough = useWindowMaterial() && docked
   const sidebarWidth = useWorkspaceSidebarWidth()
   const { colorScheme } = useCurrentThemeSelector()
   const labelStyle = { color: getLabelColor(colorScheme) }

@@ -11,9 +11,10 @@
     },
   ],
   "vars": {
-    // What a day of new pages may cost at ElevenLabs, in credits (about 270 a story). 0 makes none:
-    // the pages already made are still served.
-    "DAILY_CREDITS": "5000",
+    // What a day of new pages may cost at ElevenLabs, in credits (about 410 a story). No limit since
+    // 2026-12-30: a page is paid for once, by listeners with Premium. A number sets one again, and 0
+    // makes no page: those already made are still served.
+    "DAILY_CREDITS": "Infinity",
     "ELEVENLABS_ADDRESS": "wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input",
     "WEB_ORIGINS": "https://web.bible-strong.app,http://localhost:9090,tauri://localhost,https://tauri.localhost",
     "FIREBASE_PROJECT": "bible-strong-app",

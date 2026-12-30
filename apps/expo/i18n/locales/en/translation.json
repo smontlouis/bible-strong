@@ -4200,6 +4200,7 @@
   "kids.listen.pause": "Pause",
   "kids.listen.resume": "Go on",
   "kids.listen.premium": "Listen with Premium",
+  "kids.listen.free": "Every story is free to read. Strobi tells the first one aloud, and the others with Premium.",
   "kids.listen.failed": "Try again",
   "kids.listen.trouble.offline": "No Internet: the voice cannot come.",
   "kids.listen.trouble.limit": "This page has no voice yet. It can have one tomorrow.",

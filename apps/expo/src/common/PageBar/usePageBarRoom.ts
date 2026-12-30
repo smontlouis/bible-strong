@@ -1,5 +1,6 @@
+import { useHinge } from 'expo-hinge'
 import { useEffect } from 'react'
-import { useWindowDimensions } from 'react-native'
+import { Platform, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useLeftInsetToClear, useRightInsetToClear } from '~common/ui/Box'
@@ -54,26 +55,34 @@ const useRoom = (): Room => {
   return room
 }
 
-// The least the sides of the safe area ever took in each window size: with no status bar.
-const bareSides = new Map<string, { left: number; right: number }>()
+type Bare = { left: number; right: number; bottom: number }
+
+// The least the safe area ever took in each window size: with no status bar.
+const bareRooms = new Map<string, Bare>()
 
 /**
- * What the screen itself hides on its sides: a notch, whether the status bar shows or not. A page
- * under the status bar keeps only this free, and does not move when the bar comes back.
+ * What the screen itself hides: a notch, the line at its foot, whether the status bar shows or not.
+ * A page under the status bar keeps only this free, and does not move when the bar comes back.
  */
-export const useBareInsets = () => {
-  const { left, right } = useSafeAreaInsets()
+export const useBareInsets = (): Bare => {
+  const { left, right, bottom } = useSafeAreaInsets()
   const { width, height } = useWindowDimensions()
+  const hinge = useHinge()
+  // Open, an iPhone Duo hides nothing on its sides but its status bar: known before it ever goes.
+  const open =
+    Platform.OS === 'ios' && (hinge?.status === 'fullyOpen' || hinge?.status === 'partiallyOpen')
   const pose = `${width}x${height}`
-  const known = bareSides.get(pose)
+  const known = bareRooms.get(pose)
   const least = {
-    left: Math.min(left, known?.left ?? left),
-    right: Math.min(right, known?.right ?? right),
+    left: open ? 0 : Math.min(left, known?.left ?? left),
+    right: open ? 0 : Math.min(right, known?.right ?? right),
+    // Android's own buttons come and go by themselves: only there the foot follows them.
+    bottom: Platform.OS === 'android' ? bottom : Math.min(bottom, known?.bottom ?? bottom),
   }
   useEffect(() => {
-    bareSides.set(pose, least)
+    bareRooms.set(pose, least)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pose, least.left, least.right])
+  }, [pose, least.left, least.right, least.bottom])
   return least
 }
 

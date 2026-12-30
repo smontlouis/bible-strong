@@ -21,6 +21,7 @@ import { useKidsSheet, useLanguageButton } from './KidsSheet'
 import { KIDS } from './kidsTheme'
 import {
   Chip,
+  FreeToRead,
   KidsPicture,
   KidsText,
   NextStoryCard,
@@ -31,6 +32,7 @@ import {
 import SeriesDownload from './KidsSeriesDownload'
 import KidsWaiting, { ChangingLanguage } from './KidsWaiting'
 import { takeSound } from './listen/sound'
+import type { Telling } from './listen/useGoingOn'
 import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
 import { useArrived } from './useArrived'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
@@ -59,7 +61,7 @@ const Stories = ({ series }: { series: KidsSeries }) => {
   const { isRead } = useKidsProgress()
   const [count, setCount] = useState(BATCH)
   const next = series.stories.find(story => !isRead(story))
-  const open = (story: KidsStory, listen?: '1') =>
+  const open = (story: KidsStory, listen?: Telling) =>
     push({ pathname: KIDS_READER_PATH, params: { id: story.id, ...(listen && { listen }) } })
   // The words of the series are there before a story opens.
   useKidsStoryText(series.stories[0])
@@ -98,7 +100,7 @@ const Stories = ({ series }: { series: KidsSeries }) => {
               onPlay={() => {
                 // Within the tap: a browser may refuse a sound that starts after the page opened.
                 void takeSound()
-                open(story, '1')
+                open(story, 'told')
               }}
             />
           ) : (
@@ -238,6 +240,8 @@ const Series = ({ series, changing }: { series: KidsSeries; changing: boolean })
               </Box>
               {arrived && (
                 <>
+                  {/* The second story: the first one is told for everyone. */}
+                  {total > 1 && <FreeToRead story={series.stories[1]} />}
                   <Stories series={series} />
                   {/* Last, for the parent who prepares a trip: the page is first the child's. */}
                   <SeriesDownload seriesKey={series.key} />

@@ -224,6 +224,27 @@ it('leaves a page grown from a card before opening the home', () => {
   mockRouterPush.mockReset()
 })
 
+// The children's section opens on its own paintings, and gives the sidebar back.
+it("closes the sidebar over the children's section, and shows it again after", () => {
+  mockPlatform.OS = 'ios'
+  mockShowsStudy = false
+  mockIsWide = true
+  const hiddenOn = (path: string) => {
+    mockPath = path
+    mockBasePath = path
+    const { view, cleanup } = renderLayout()
+    const hidden = view.root.findByProps({ testID: 'workspace-sidebar-motion' }).props[
+      'aria-hidden'
+    ]
+    cleanup()
+    return hidden
+  }
+  expect(hiddenOn('/home')).toBe(false)
+  expect(hiddenOn('/kids')).toBe(true)
+  expect(hiddenOn('/kids/series')).toBe(true)
+  expect(hiddenOn('/home')).toBe(false)
+})
+
 // An iPhone Duo folding or unfolding crosses the wide layout's width: the reader must be moved
 // between the layouts' hosts, not rebuilt.
 it('keeps one native reader mounted when the layout switches between wide and compact', () => {
