@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { useReducedMotion } from 'react-native-reanimated'
 import Transition from 'react-native-screen-transitions'
 
+import { useBareInsets } from '~common/PageBar/usePageBarRoom'
 import Box from '~common/ui/Box'
 import { useHoverPointer } from '~helpers/useHoverPointer'
 import { setInert } from '~helpers/useInert'
@@ -327,7 +328,8 @@ const Reader = ({
   // Held upright, the picture then its words; in landscape, a book lying open.
   const book = window.width > window.height
   const live = ['loading', 'playing', 'paused'].includes(listening.status)
-  const insets = useSafeAreaInsets()
+  // The player and the storyteller stay where they are when the status bar comes.
+  const insets = useBareInsets()
   const low = box.height < 560
   // Over the bar a phone keeps at its foot: close to an iPhone's line, clear of Android's buttons.
   const under = Math.max(12, insets.bottom + (Platform.OS === 'android' ? 6 : -8))
