@@ -201,9 +201,10 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const hidesSidebarButton = bookPose || storyFillsWindow || (Platform.OS === 'ios' && inKids)
   // The children's section opens without the sidebar, which comes back as it was after it.
   const overlayMode = !panel.sidebarDocked || bookPose || inKids
+  // What the width allows, whatever the page: it decides whether the sidebar docks again after it.
   useLayoutEffect(() => {
-    setSidebarDocked(!overlayMode)
-  }, [overlayMode, setSidebarDocked])
+    setSidebarDocked(panel.sidebarDocked)
+  }, [panel.sidebarDocked, setSidebarDocked])
   const sidebarVisible = isWide && (overlayMode ? overlayOpen : !sidebarHidden)
   const sidebarBesideContent = isWide && !overlayMode && !sidebarHidden
   // Reading mode on the web: the reader fills the window, over the panel. Its pages are laid out
@@ -328,6 +329,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
             }}
           >
             <WorkspaceSidebar
+              docked={!overlayMode}
               openHome={() => visitPage('home')}
               openMenu={() => visitPage('settings')}
               activePage={getWorkspacePageForPath(basePath)}
