@@ -456,7 +456,11 @@ const Reader = ({
             onMixing={onMixing}
             offer={
               book
-                ? { left: box.width * 0.75, centred: true, bottom: Math.max(14, insets.bottom) }
+                ? {
+                    left: box.width * 0.75,
+                    centred: true,
+                    bottom: Math.max(14, insets.bottom, under),
+                  }
                 : {
                     // A mouse has its arrow to the page before in that corner.
                     left: mouse && page > 0 ? 14 + ROUND_BUTTON + 10 : 14,
