@@ -1,12 +1,10 @@
 import { usePathname } from 'expo-router'
-import { useAtomValue, useSetAtom } from 'jotai'
+import { useSetAtom } from 'jotai'
 import { useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 
 import { closeMusic } from '~features/bible-audio/backgroundMusic'
 import { interruptBibleAudio } from '~features/bible-audio/bibleAudioPlayer'
-import { premiumStatusAtom } from '~features/premium/premiumStatus'
-import { usePremiumOffered } from '~features/premium/premiumVisibility'
 import { trackAnalyticsEvent } from '~helpers/analytics'
 import { useKidsLanguage } from '~state/resourcesLanguage'
 
@@ -14,7 +12,7 @@ import type { KidsStory } from '../kidsCatalog'
 import { KIDS_READER_PATH, kidsMedia } from '../kidsConfig'
 import { soundKey, wordTimes } from '../kidsFormat'
 import { useKidsReading } from '../kidsReading'
-import { useKidsSpokenWords, useKidsVoice } from '../useKidsCatalog'
+import { useKidsSpokenWords } from '../useKidsCatalog'
 import {
   joinPages,
   openPages,
@@ -28,18 +26,13 @@ import { createListening, type Listening, type ListeningStatus } from './player'
 import { perform, type Recording } from './score'
 import { openSound, openVoice, takeSound } from './sound'
 import { toldAtom, toldWordsAtom } from './telling'
+import { useKidsVoiceAccess } from './useKidsVoiceAccess'
 
-/**
- * Strobi tells a story: the first one of each series for everyone, the others with Premium. Where
- * Premium is not sold yet, these stay silent rather than offer what cannot be had.
- */
+/** Strobi tells a story. */
 export const useKidsListening = (story: KidsStory) => {
-  const voice = useKidsVoice(story)
+  const { voice, offered, locked } = useKidsVoiceAccess(story)
   const [language] = useKidsLanguage()
   const { settings } = useKidsReading()
-  const premium = useAtomValue(premiumStatusAtom).kind === 'active'
-  const sold = usePremiumOffered()
-  const free = premium || story.episode === 1
   const [status, setStatus] = useState<ListeningStatus>('idle')
   const [page, setPage] = useState<number>()
   const player = useRef<Listening | undefined>(undefined)
@@ -142,9 +135,8 @@ export const useKidsListening = (story: KidsStory) => {
   }
 
   return {
-    offered: !!voice && (free || sold),
-    /** Heard only with Premium, which this reader does not have. */
-    locked: !free,
+    offered,
+    locked,
     status,
     /** The page the voice is on, once it has spoken. */
     page,

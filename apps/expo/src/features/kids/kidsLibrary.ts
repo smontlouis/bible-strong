@@ -139,10 +139,10 @@ export const loadKidsWords = async (language: string) => {
 
 const fetchAudioPointer = async () => parseKids<KidsAudioPointer>(await fetchText('audio.json'))
 
-/** The languages with a voice, and how many stories it tells. */
+/** The languages with a voice. */
 export const loadKidsToldLanguages = async () => {
   const voices = (await fetchAudioPointer())?.voices ?? {}
-  return new Map(Object.entries(voices).map(([language, { stories }]) => [language, stories]))
+  return new Set(Object.keys(voices))
 }
 
 /**

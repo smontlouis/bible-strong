@@ -96,7 +96,7 @@ export function useKidsVoice(story: KidsStory) {
   }).data
 }
 
-/** The languages Strobi tells stories in, and how many of them. */
+/** The languages Strobi tells stories in. */
 export const useKidsToldLanguages = () =>
   useQuery({ queryKey: ['kids', 'told'], queryFn: loadKidsToldLanguages, ...options }).data
 

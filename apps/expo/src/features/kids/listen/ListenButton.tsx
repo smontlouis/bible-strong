@@ -1,5 +1,4 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
-import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Pressable, type ViewStyle } from 'react-native'
 
@@ -9,6 +8,7 @@ import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 import { cardShadow, KIDS } from '../kidsTheme'
 import { KidsIcon, KidsText, PremiumStar, ROUND_BUTTON } from '../KidsUi'
 import type { useKidsListening } from './useKidsListening'
+import { useListenOffer } from './useKidsVoiceAccess'
 
 /** Over the picture: Strobi offers to tell the story, then a round button to stop and go on. */
 const ListenButton = ({
@@ -26,7 +26,7 @@ const ListenButton = ({
   style: ViewStyle
 }) => {
   const { t } = useTranslation()
-  const router = useRouter()
+  const toOffer = useListenOffer()
   const idle = status === 'idle' || status === 'ended' || status === 'failed'
   const label = t(
     status === 'failed'
@@ -38,7 +38,7 @@ const ListenButton = ({
           : 'kids.listen.pause'
   )
   const press = () => {
-    if (locked) router.push({ pathname: '/premium', params: { from: 'kids', door: 'kids_listen' } })
+    if (locked) toOffer()
     else if (idle || status === 'paused') play(page)
     else pause()
   }

@@ -1,6 +1,6 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import type { ImageProps } from 'expo-image'
-import { use, type ReactNode } from 'react'
+import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
 import Transition from 'react-native-screen-transitions'
@@ -17,6 +17,7 @@ import { AGE_COLORS, cardShadow, KIDS, KIDS_FONTS } from './kidsTheme'
 import { previewOf, useKidsUri } from './kidsFiles'
 import KidsImage from './KidsImage'
 import { storyBoundary } from './kidsTransition'
+import { useKidsVoiceAccess, useListenOffer } from './listen/useKidsVoiceAccess'
 
 const ICONS = {
   close: 'M6 6l12 12M18 6 6 18',
@@ -277,7 +278,7 @@ export const useDuration = () => {
         })
 }
 
-export const StoryChips = ({ story, warning = false }: { story: KidsStory; warning?: boolean }) => {
+export const StoryChips = ({ story }: { story: KidsStory }) => {
   const { t } = useTranslation()
   const duration = useDuration()
   return (
@@ -286,10 +287,22 @@ export const StoryChips = ({ story, warning = false }: { story: KidsStory; warni
         {t('kids.fromAge', { age: story.age })}
       </Chip>
       <Chip icon="time">{duration(story.minutes)}</Chip>
-      {warning && !!story.warning && (
-        <Chip icon="warning" background="#fbd5c0" color="#87300e">
-          {t('kids.sensitive')}
-        </Chip>
+    </Box>
+  )
+}
+
+/** Where the Bible tells a story, and a sign beside the few hard ones. */
+const StoryReference = ({ story }: { story: KidsStory }) => {
+  const { t } = useTranslation()
+  return (
+    <Box className="flex-row items-center gap-[6px] mt-[2px] mb-[7px]">
+      <KidsText size={14} color={KIDS.soft} className="shrink">
+        {story.reference}
+      </KidsText>
+      {!!story.warning && (
+        <Box accessible accessibilityRole="image" accessibilityLabel={t('kids.sensitive')}>
+          <KidsIcon name="warning" size={18} color={KIDS.rust} weight={2.6} />
+        </Box>
       )}
     </Box>
   )
@@ -460,52 +473,82 @@ export const StoryRow = ({
   story: KidsStory
   read: boolean
   onPress: () => void
-}) => {
+}) => (
+  <Pressable
+    accessibilityRole="button"
+    onPress={onPress}
+    style={({ pressed }) => ({
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 18,
+      paddingVertical: 11,
+      paddingLeft: 26,
+      paddingRight: 18,
+      opacity: pressed ? 0.75 : 1,
+    })}
+  >
+    {/* Lists hand their rows over: a view of its own keeps no size from another story. */}
+    <Transition.Boundary key={story.id} id={storyBoundary(story)} style={{ borderRadius: 26 }}>
+      <StoryPicture story={story} read={read} size={112} />
+    </Transition.Boundary>
+    <Box className="flex-1">
+      <KidsText face="title" size={19}>
+        {story.title}
+      </KidsText>
+      <StoryReference story={story} />
+      <StoryChips story={story} />
+    </Box>
+  </Pressable>
+)
+
+/** Has Strobi tell a story as it opens, or shows what Premium opens. */
+const PlayStory = ({ story, onPlay }: { story: KidsStory; onPlay: () => void }) => {
   const { t } = useTranslation()
+  const { offered, locked } = useKidsVoiceAccess(story)
+  const toOffer = useListenOffer()
+  if (!offered) return null
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPress}
+      accessibilityLabel={t(locked ? 'kids.listen.premium' : 'kids.listen')}
+      hitSlop={6}
+      onPress={locked ? toOffer : onPlay}
       style={({ pressed }) => ({
-        flexDirection: 'row',
+        width: 38,
+        height: 38,
+        borderRadius: 19,
         alignItems: 'center',
-        gap: 18,
-        paddingVertical: 11,
-        paddingLeft: 26,
-        paddingRight: 18,
-        opacity: pressed ? 0.75 : 1,
+        justifyContent: 'center',
+        backgroundColor: KIDS.cream,
+        transform: [{ scale: pressed ? 0.93 : 1 }],
       })}
     >
-      {/* Lists hand their rows over: a view of its own keeps no size from another story. */}
-      <Transition.Boundary key={story.id} id={storyBoundary(story)} style={{ borderRadius: 26 }}>
-        <StoryPicture story={story} read={read} size={112} />
-      </Transition.Boundary>
-      <Box className="flex-1">
-        <KidsText face="title" size={19}>
-          {story.title}
-        </KidsText>
-        <KidsText size={14} color={KIDS.soft} className="mt-[2px] mb-[7px]">
-          {story.reference}
-          {!!story.warning && (
-            <KidsText face="bold" size={14} color={KIDS.rust}>
-              {` · ${t('kids.sensitive')}`}
-            </KidsText>
-          )}
-        </KidsText>
-        <StoryChips story={story} />
-      </Box>
+      <KidsIcon name="play" size={20} color={KIDS.orange} weight={3} />
+      {locked && (
+        <Box className="absolute -top-[5px] -right-[6px]">
+          <PremiumStar size={18} />
+        </Box>
+      )}
     </Pressable>
   )
 }
 
 /** The next story to read: a row like the others, on a card of its own that says so. */
-export const NextStoryCard = ({ story, onPress }: { story: KidsStory; onPress: () => void }) => {
+export const NextStoryCard = ({
+  story,
+  onPress,
+  onPlay,
+}: {
+  story: KidsStory
+  onPress: () => void
+  /** Opens the story, which Strobi tells at once. */
+  onPlay: () => void
+}) => {
   const { t } = useTranslation()
+  const [pressed, setPressed] = useState(false)
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => ({
+    <Box
+      style={{
         flexDirection: 'row',
         marginHorizontal: 14,
         marginVertical: 12,
@@ -515,11 +558,21 @@ export const NextStoryCard = ({ story, onPress }: { story: KidsStory; onPress: (
         backgroundColor: KIDS.white,
         boxShadow: `0px 4px 0px ${KIDS.line}, 0px 6px 18px rgba(58, 35, 11, 0.1)`,
         transform: [{ scale: pressed ? 0.98 : 1 }],
-      })}
+      }}
     >
+      {/* Under what it holds, not around it: a button cannot stand in another one. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t('kids.readStory')}, ${story.title}`}
+        onPress={onPress}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+        style={{ position: 'absolute', inset: 0, borderRadius: 34 }}
+      />
       <Transition.Boundary
         key={story.id}
         id={storyBoundary(story)}
+        pointerEvents="none"
         style={{ width: 112, minHeight: 144, borderRadius: 24 }}
       >
         <KidsPicture
@@ -529,24 +582,28 @@ export const NextStoryCard = ({ story, onPress }: { story: KidsStory; onPress: (
         />
         <EpisodeBadge story={story} read={false} size={42} style={{ left: -10, top: -10 }} />
       </Transition.Boundary>
-      <Box className="flex-1 justify-center py-[2px]">
-        <KidsText face="heavy" size={20} line={1.2}>
-          {story.title}
-        </KidsText>
-        <KidsText size={14} color={KIDS.soft} className="mt-[2px] mb-[8px]">
-          {story.reference}
-        </KidsText>
-        <StoryChips story={story} warning />
-        <Box
-          className="self-start justify-center rounded-full px-[18px] py-[7px] min-h-[38px] mt-[11px]"
-          style={{ backgroundColor: KIDS.orange }}
-        >
-          <KidsText face="title" size={16} line={1.2} color={KIDS.white}>
-            {t('kids.readStory')}
+      <Box className="flex-1 justify-center py-[2px]" pointerEvents="box-none">
+        <Box pointerEvents="none">
+          <KidsText face="heavy" size={20} line={1.2}>
+            {story.title}
           </KidsText>
+          <StoryReference story={story} />
+          <StoryChips story={story} />
+        </Box>
+        <Box className="flex-row items-center gap-[10px] mt-[11px]" pointerEvents="box-none">
+          <Box
+            pointerEvents="none"
+            className="shrink justify-center rounded-full px-[18px] py-[7px] min-h-[38px]"
+            style={{ backgroundColor: KIDS.orange }}
+          >
+            <KidsText face="title" size={16} line={1.2} color={KIDS.white}>
+              {t('kids.readStory')}
+            </KidsText>
+          </Box>
+          <PlayStory story={story} onPlay={onPlay} />
         </Box>
       </Box>
-    </Pressable>
+    </Box>
   )
 }
 

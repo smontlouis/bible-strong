@@ -29,6 +29,7 @@ import {
 } from './KidsUi'
 import SeriesDownload from './KidsSeriesDownload'
 import KidsWaiting, { ChangingLanguage } from './KidsWaiting'
+import { takeSound } from './listen/sound'
 import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
 import { useArrived } from './useArrived'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
@@ -57,7 +58,8 @@ const Stories = ({ series }: { series: KidsSeries }) => {
   const { isRead } = useKidsProgress()
   const [count, setCount] = useState(BATCH)
   const next = series.stories.find(story => !isRead(story))
-  const open = (story: KidsStory) => push({ pathname: KIDS_READER_PATH, params: { id: story.id } })
+  const open = (story: KidsStory, listen?: '1') =>
+    push({ pathname: KIDS_READER_PATH, params: { id: story.id, ...(listen && { listen }) } })
   // The words of the series are there before a story opens.
   useKidsStoryText(series.stories[0])
   useEffect(() => {
@@ -89,7 +91,15 @@ const Stories = ({ series }: { series: KidsSeries }) => {
       {series.stories.slice(0, count).map(story => (
         <Fragment key={story.id}>
           {story === next ? (
-            <NextStoryCard story={story} onPress={() => open(story)} />
+            <NextStoryCard
+              story={story}
+              onPress={() => open(story)}
+              onPlay={() => {
+                // Within the tap: a browser may refuse a sound that starts after the page opened.
+                void takeSound()
+                open(story, '1')
+              }}
+            />
           ) : (
             <StoryRow story={story} read={isRead(story)} onPress={() => open(story)} />
           )}

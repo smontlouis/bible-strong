@@ -251,6 +251,15 @@ const Reader = ({
   const mouse = useHoverPointer()
 
   const listening = useKidsListening(story)
+  // Opened to be heard: told once its voice is known, and only that time.
+  const { listen } = useLocalSearchParams<{ listen?: string }>()
+  const toTell = !!listen && listening.offered && !listening.locked
+  useEffect(() => {
+    if (!toTell) return
+    listening.play(page)
+    router.setParams({ listen: undefined })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toTell])
   const goToPage = (next: number) => {
     onPage(next)
     onControls(false)
@@ -308,8 +317,8 @@ const Reader = ({
           <ListenButton
             {...listening}
             page={page}
-            // Called with the other buttons; a reading that failed says so by itself.
-            shown={controls || listening.status === 'failed'}
+            // Called with the other buttons; a voice awaited, or that failed, says so by itself.
+            shown={controls || listening.status === 'loading' || listening.status === 'failed'}
             style={
               book
                 ? { left: 14, bottom: 14 }
