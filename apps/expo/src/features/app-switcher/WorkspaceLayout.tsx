@@ -199,7 +199,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const storyFillsWindow = (panel.basePath ?? pathname) === KIDS_READER_PATH
   // The sidebar's button stands where iOS places the native back button of the children's pages.
   const hidesSidebarButton = bookPose || storyFillsWindow || (Platform.OS === 'ios' && inKids)
-  const overlayMode = !panel.sidebarDocked || bookPose || storyFillsWindow
+  // The children's section opens without the sidebar, which comes back as it was after it.
+  const overlayMode = !panel.sidebarDocked || bookPose || inKids
   useLayoutEffect(() => {
     setSidebarDocked(!overlayMode)
   }, [overlayMode, setSidebarDocked])
