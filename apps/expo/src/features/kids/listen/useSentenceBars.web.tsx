@@ -23,18 +23,23 @@ export const useSentenceBars = ({ words, sentence, size, line }: SentenceBarsPro
     const element = words.current as unknown as HTMLElement | null
     if (!element) return
     const measure = () => {
-      const start = placeIn(element, from)
-      const end = placeIn(element, to)
-      if (!start || !end || from >= to) return setBars([])
-      const range = document.createRange()
-      range.setStart(...start)
-      range.setEnd(...end)
+      // Word by word: the space a line is broken at would make it longer.
+      const said = (element.textContent ?? '').slice(from, to)
+      const rects = [...said.matchAll(/\S+/g)].flatMap(({ 0: word, index }) => {
+        const start = placeIn(element, from + index)
+        const end = placeIn(element, from + index + word.length)
+        if (!start || !end) return []
+        const range = document.createRange()
+        range.setStart(...start)
+        range.setEnd(...end)
+        return [...range.getClientRects()]
+      })
       const all = element.getBoundingClientRect()
       // The page may be growing out of its picture.
       const scale = all.width / element.offsetWidth || 1
       const height = size * line
       const rows: Bar[] = []
-      for (const rect of range.getClientRects()) {
+      for (const rect of rects) {
         if (rect.width < 1) continue
         const left = (rect.left - all.left) / scale
         const top = (rect.top + rect.height / 2 - all.top) / scale - height / 2
