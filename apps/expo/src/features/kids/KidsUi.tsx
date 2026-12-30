@@ -119,12 +119,15 @@ export const roundBox = (size: number): ViewStyle => ({
 })
 export const roundIconSize = (size: number) => Math.min(22, size / 2 + 1)
 
+/** The size of a round button over a page. */
+export const ROUND_BUTTON = 44
+
 export const RoundButton = ({
   icon,
   flag,
   label,
   onPress,
-  size = 44,
+  size = ROUND_BUTTON,
   style,
 }: {
   icon: KidsIconName
@@ -151,9 +154,22 @@ export const RoundButton = ({
 )
 
 /** For a mouse, which does not swipe: an arrow on each side of a story, while it has a page there. */
-export const PageArrows = ({ previous, next }: { previous?: () => void; next?: () => void }) => {
+export const PageArrows = ({
+  previous,
+  next,
+  top,
+}: {
+  previous?: () => void
+  next?: () => void
+  /** Halfway down the page otherwise. */
+  top?: number
+}) => {
   const { t } = useTranslation()
-  const place = { position: 'absolute', top: '50%', marginTop: -22 } as const
+  const place = {
+    position: 'absolute',
+    top: top ?? '50%',
+    marginTop: top === undefined ? -22 : 0,
+  } as const
   return (
     <>
       {previous && (

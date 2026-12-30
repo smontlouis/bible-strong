@@ -24,13 +24,13 @@ import { useKidsStoryVisit } from './kidsStats'
 import { ChangingLanguage, Waiting } from './KidsWaiting'
 import KidsWarning from './KidsWarning'
 import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
-import ListenButton, { LISTEN_BUTTON } from './listen/ListenButton'
+import ListenButton from './listen/ListenButton'
 import { useKidsListening } from './listen/useKidsListening'
 import { useKidsSheet, useLanguageButton } from './KidsSheet'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import StoryProgress from './StoryProgress'
 import { useFullScreenBars } from '~common/PageBar/useFullScreenBars'
-import { KidsPicture, PageArrows, StoryHeading } from './KidsUi'
+import { KidsPicture, PageArrows, ROUND_BUTTON, StoryHeading } from './KidsUi'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
 import { usePageKeys } from './usePageKeys'
 import { usePageTop } from './usePageTop'
@@ -38,6 +38,9 @@ import { usePageTop } from './usePageTop'
 type StoryText = NonNullable<ReturnType<typeof useKidsStoryText>['data']>
 
 const TEXT_MAX_WIDTH = 720
+/** Held upright: the line of the buttons over the bottom of the picture. */
+const buttonsTop = (width: number, height: number) =>
+  pictureHeight(width, height) - ROUND_BUTTON - 14
 const words = 'w-full px-[22px]'
 
 /** After the last words: the question to talk about, and where to go on. */
@@ -211,7 +214,7 @@ const Pages = ({
           />
         </ScrollView>
       )}
-      {mouse && <PageArrows previous={previous} next={next} />}
+      {mouse && <PageArrows previous={previous} next={next} top={buttonsTop(width, height)} />}
     </View>
   )
 }
@@ -305,16 +308,15 @@ const Reader = ({
           <ListenButton
             {...listening}
             page={page}
-            // Read alone, a story keeps nothing over it past its first page until a tap.
-            shown={controls || page === 0 || listening.status !== 'idle'}
-            // At the left of the picture, over the title.
+            // Called with the other buttons; a reading that failed says so by itself.
+            shown={controls || listening.status === 'failed'}
             style={
               book
-                ? { left: 18, bottom: 18 }
+                ? { left: 14, bottom: 14 }
                 : {
                     // A mouse has its arrow to the page before in that corner.
-                    left: mouse && page > 0 ? 70 : 22,
-                    top: pictureHeight(box.width, box.height) - LISTEN_BUTTON - 14,
+                    left: mouse && page > 0 ? 14 + ROUND_BUTTON + 10 : 14,
+                    top: buttonsTop(box.width, box.height),
                   }
             }
           />

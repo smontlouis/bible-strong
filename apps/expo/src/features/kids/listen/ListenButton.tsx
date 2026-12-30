@@ -1,15 +1,14 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, Pressable, type ViewStyle, View } from 'react-native'
+import { ActivityIndicator, Pressable, type ViewStyle } from 'react-native'
 
+import { AnimatedBox } from '~common/ui/Box'
 import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 
 import { cardShadow, KIDS } from '../kidsTheme'
-import { KidsIcon, KidsText, PremiumStar } from '../KidsUi'
+import { KidsIcon, KidsText, PremiumStar, ROUND_BUTTON } from '../KidsUi'
 import type { useKidsListening } from './useKidsListening'
-
-export const LISTEN_BUTTON = 52
 
 /** Over the picture: Strobi offers to tell the story, then a round button to stop and go on. */
 const ListenButton = ({
@@ -44,56 +43,60 @@ const ListenButton = ({
     else pause()
   }
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={locked ? t('kids.listen.premium') : label}
+    <AnimatedBox
+      pointerEvents={shown ? 'auto' : 'none'}
       accessibilityElementsHidden={!shown}
       importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
-      pointerEvents={shown ? 'auto' : 'none'}
-      onPress={press}
-      style={({ pressed }) => [
-        {
-          position: 'absolute',
-          height: LISTEN_BUTTON,
-          minWidth: LISTEN_BUTTON,
-          borderRadius: LISTEN_BUTTON / 2,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-          backgroundColor: KIDS.paper,
-          boxShadow: cardShadow,
-          opacity: shown ? 1 : 0,
-          transform: [{ scale: pressed ? 0.95 : 1 }],
-        },
-        idle && { paddingLeft: 8, paddingRight: locked ? 16 : 20 },
+      style={[
+        { position: 'absolute' },
+        // As the bar at the top comes and goes.
+        { opacity: shown ? 1 : 0, transitionProperty: 'opacity', transitionDuration: 200 },
         style,
       ]}
     >
-      {idle ? (
-        <>
-          {/* He looks up at the picture he is about to tell, from its lower left. */}
-          <View style={{ margin: -4 }}>
-            {/* Curious, he looks further to the right than at rest, and draws back: larger, he
-                fills the button the same. */}
-            <StrobiAvatar animation="curious" size={46} face="neutral" lookAt={[1, 0.7]} still />
-          </View>
-          <KidsText face="title" size={18}>
-            {label}
-          </KidsText>
-          {locked && <PremiumStar />}
-        </>
-      ) : status === 'loading' ? (
-        <ActivityIndicator color={KIDS.orange} />
-      ) : (
-        <KidsIcon
-          name={status === 'paused' ? 'play' : 'pause'}
-          size={26}
-          color={KIDS.orange}
-          weight={3}
-        />
-      )}
-    </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={locked ? t('kids.listen.premium') : label}
+        hitSlop={6}
+        onPress={press}
+        style={({ pressed }) => [
+          {
+            height: ROUND_BUTTON,
+            minWidth: ROUND_BUTTON,
+            borderRadius: ROUND_BUTTON / 2,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: KIDS.paper,
+            boxShadow: cardShadow,
+            transform: [{ scale: pressed ? 0.95 : 1 }],
+          },
+          idle && { gap: 5, paddingRight: locked ? 12 : 17 },
+        ]}
+      >
+        {idle ? (
+          <>
+            {/* He looks up at the picture he is about to tell, from its lower left: curious, he
+                looks further to the right than at rest. His drawing has air around him, which
+                stands for the padding. */}
+            <StrobiAvatar animation="curious" size={42} face="neutral" lookAt={[1, 0.7]} still />
+            <KidsText face="title" size={16}>
+              {label}
+            </KidsText>
+            {locked && <PremiumStar size={18} />}
+          </>
+        ) : status === 'loading' ? (
+          <ActivityIndicator color={KIDS.orange} />
+        ) : (
+          <KidsIcon
+            name={status === 'paused' ? 'play' : 'pause'}
+            size={22}
+            color={KIDS.orange}
+            weight={3}
+          />
+        )}
+      </Pressable>
+    </AnimatedBox>
   )
 }
 
