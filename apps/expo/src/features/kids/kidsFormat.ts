@@ -67,6 +67,8 @@ export type KidsAudioPointer = {
   /** With how many stories each language has. */
   voices: Record<string, KidsDocument & { stories: number }>
   words?: Record<string, KidsDocument>
+  /** How the storyteller says them. */
+  moods?: Record<string, KidsDocument>
 }
 /**
  * When each word of a story is said, page by page, a word being what stands between two spaces: in
@@ -79,6 +81,12 @@ export const wordTimes = (pages: number[][]) => {
   let at = 0
   return pages.map(page => page.map(step => (at += step) / 20))
 }
+/**
+ * The directions of the voice, page by page: the place of a word, then the place in `names` of the
+ * mood it is said in from there on, and so on.
+ */
+export type KidsMoods = { names: string[]; stories: Record<string, number[][]> }
+
 export type KidsScores = { sounds: Sounds; scores: Record<string, Score> }
 /** A story is told by one file made ahead, or page by page as it is listened to (ADR-0138). */
 export type KidsVoices = { stories: Record<string, Voice | LiveVoice> }

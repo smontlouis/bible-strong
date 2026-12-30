@@ -125,6 +125,7 @@ ensuite les deux ensemble en ligne, `kids/catalog.json` et `kids/audio.json` en 
 | `kids/scores/<hash>.json` | un an, immuable | les partitions, et chaque son : fichier, durée, niveau |
 | `kids/voices/<langue>/<hash>.json` | un an, immuable | par histoire : la voix, ses repères, ses pages, ses passages difficiles |
 | `kids/words/<langue>/<hash>.json` | un an, immuable | par histoire : le début de chaque mot dit, en vingtièmes de seconde depuis le mot précédent ; demandé à la première écoute |
+| `kids/moods/<langue>/<hash>.json` | un an, immuable | par histoire et par page : à partir de quel mot vaut chaque indication de jeu, que suit le visage de la conteuse ; demandé à la première écoute |
 | `kids/scripts/<langue>/<hash>.json` | un an, immuable | ce que lit le service des voix à la demande : pages annotées, attentes, passages difficiles |
 | `kids/files/l/<langue>/<histoire>.<hash>.mp3` | un an, immuable | une voix (128 kbit/s, mono) |
 | `kids/files/s/<son>.<hash>.mp3` | un an, immuable | un son (112 kbit/s) |

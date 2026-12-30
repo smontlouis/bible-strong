@@ -1,7 +1,7 @@
 import unittest
 
 from annotate import annotate, marks_wanted, score
-from build import hard_ranges, live_story, marks_of, retimed, spoken, word_steps, words_said
+from build import hard_ranges, live_story, marks_of, moods_of, retimed, spoken, word_steps, words_said
 from carry import fault
 from pauses import additions, moved
 
@@ -13,6 +13,14 @@ def alignment(text):
         'character_start_times_seconds': [index / 10 for index in range(len(text))],
         'character_end_times_seconds': [(index + 1) / 10 for index in range(len(text))],
     }]
+
+
+class MoodsTest(unittest.TestCase):
+    def test_counts_the_words_before_each_direction(self):
+        names = ['calm']
+        pages = ['[calm] Jonas dort.{sleep} [excited] « {hey}Debout ! »', '[sad] Il pleure.']
+        self.assertEqual(moods_of(pages, names), [[0, 0, 2, 1], [0, 2]])
+        self.assertEqual(names, ['calm', 'excited', 'sad'])
 
 
 class AnnotateTest(unittest.TestCase):

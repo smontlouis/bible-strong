@@ -30,6 +30,9 @@ import { useKidsListening } from './listen/useKidsListening'
 import { useKidsSheet, useLanguageButton } from './KidsSheet'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
 import StoryProgress from './StoryProgress'
+import { tellerStage } from './teller/stage'
+import Teller from './teller/Teller'
+import { useTellerLine } from './teller/useTellerLine'
 import { useFullScreenBars } from '~common/PageBar/useFullScreenBars'
 import { KidsPicture, PageArrows, ROUND_BUTTON, StoryHeading } from './KidsUi'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
@@ -45,6 +48,9 @@ const buttonsTop = (width: number, height: number) =>
 /** While Strobi tells a page held upright, its words rise over the foot of the picture. */
 const lift = (width: number) => (width > 600 ? 100 : 56)
 const words = 'w-full px-[22px]'
+/** The storyteller's small picture. */
+const tellerSize = (width: number, height: number) =>
+  Math.min(width, height) < 560 ? (width > height ? 88 : 104) : 136
 
 /** After the last words: the question to talk about, and where to go on. */
 const EndPage = ({
@@ -257,6 +263,8 @@ const Reader = ({
   onControls,
   opened,
   changing,
+  immersed,
+  onImmersed,
 }: {
   story: KidsStory
   catalog: KidsCatalog
@@ -270,6 +278,9 @@ const Reader = ({
   opened: string
   /** Its words are on their way in another language. */
   changing: boolean
+  /** The storyteller is at the front of the page. */
+  immersed: boolean
+  onImmersed: (immersed: boolean) => void
 }) => {
   const router = useRouter()
   const window = useWindowDimensions()
@@ -297,6 +308,15 @@ const Reader = ({
   const low = box.height < 560
   // Over the bar a phone keeps at its foot, close to it.
   const under = Math.max(12, insets.bottom - 8)
+  const line = useTellerLine(story, text.pages, listening.moods)
+  const room = playerRoom({ low, bottom: under })
+  const stage = tellerStage(box, { bottom: insets.bottom, right: insets.right, room })
+  const front = immersed && live && page < story.pages
+  // Silent, she has nothing to do there.
+  useEffect(() => {
+    if (!live) onImmersed(false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live])
   const goToPage = (next: number) => {
     onPage(next)
     // The player stays, or not, as the listener left it.
@@ -316,13 +336,25 @@ const Reader = ({
     story,
     page,
     told: listening.page,
-    foot: live ? playerRoom({ low, bottom: under }) : book && listening.offered ? 52 : 0,
+    foot: live ? room : book && listening.offered ? 52 : 0,
     onPage: goToPage,
     onTap: toggle,
     before,
     after,
     onStory: toStory,
     onPath: toPath,
+  }
+
+  /** On the foot of the picture, where the words begin; in the book, against its binding. */
+  const smallTeller = () => {
+    const size = tellerSize(box.width, box.height)
+    return book
+      ? { size, left: box.width / 2 - size - 16, top: box.height - under - size }
+      : {
+          size,
+          left: mouse && page > 0 ? 14 + ROUND_BUTTON + 10 : 14,
+          top: pictureHeight(box.width, box.height) - lift(box.width) - size + 12,
+        }
   }
 
   return (
@@ -350,6 +382,22 @@ const Reader = ({
           )
         )}
         {changing && <ChangingLanguage paper={tone.paper} />}
+        {listening.offered && !listening.locked && !changing && box.width > 0 && (
+          <Teller
+            story={story}
+            page={Math.min(page, story.pages - 1)}
+            text={text.pages[Math.min(page, story.pages - 1)]}
+            line={line}
+            status={page < story.pages ? listening.status : 'ended'}
+            box={box}
+            small={smallTeller()}
+            stage={stage}
+            controls={controls}
+            onControls={onControls}
+            open={front}
+            onOpen={onImmersed}
+          />
+        )}
         {listening.offered && !changing && box.width > 0 && (
           <ListenPlayer
             listening={listening}
@@ -370,10 +418,12 @@ const Reader = ({
                   }
             }
             bar={
-              book
-                ? // Under the words, so the picture stays whole.
-                  { left: box.width / 2 + 24, width: box.width / 2 - 48, bottom: under }
-                : { left: 10, width: box.width - 20, bottom: under }
+              front
+                ? { ...stage.bar, bottom: under }
+                : book
+                  ? // Under the words, so the picture stays whole.
+                    { left: box.width / 2 + 24, width: box.width / 2 - 48, bottom: under }
+                  : { left: 10, width: box.width - 20, bottom: under }
             }
           />
         )}
@@ -422,11 +472,12 @@ const KidsReaderScreen = () => {
   // does a mouse, which has none to tap for on a page it cannot swipe.
   const screenReader = useScreenReaderEnabled() && Platform.OS !== 'web'
   const mouse = useHoverPointer()
-  const controls = called || screenReader || mouse
+  const [immersed, setImmersed] = useState(false)
+  const controls = called || screenReader || (mouse && !immersed)
   // The story alone, without the status bar, which comes back as soon as the page starts to close.
   const here = usePathname() === KIDS_READER_PATH
   useFullScreenBars(here && !!story && !text.isError && !warning && !controls)
-  useWebKeys({ Escape: close }, here && !sheet.covered)
+  useWebKeys({ Escape: immersed ? () => setImmersed(false) : close }, here && !sheet.covered)
   const waiting = !story || text.isError
   const read = story?.id === place.id ? place.page : 0
   const changing = catalog.isPlaceholderData || text.isPlaceholderData
@@ -458,6 +509,8 @@ const KidsReaderScreen = () => {
         text={text.data}
         opened={from ?? story.id}
         changing={changing}
+        immersed={immersed}
+        onImmersed={setImmersed}
       />
     )
   }

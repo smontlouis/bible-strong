@@ -12,23 +12,33 @@ export type KidsMeltProps = {
   left?: number
   width: number
   height: number
+  /** Only its foot melts. */
+  foot?: boolean
   children: ReactNode
 }
 
-/** A piece of the painting that melts, near the left and right edges, into what lies behind it. */
-const KidsMelt = ({ melt, painting, left = 0, width, height, children }: KidsMeltProps) => (
+/** A piece of the painting that melts, near the left and right edges or at its foot, into what lies behind it. */
+const KidsMelt = ({ melt, painting, left = 0, width, height, foot, children }: KidsMeltProps) => (
   <MaskedView
     pointerEvents="none"
     style={{ width, height }}
     maskElement={
       <View style={{ width, height, overflow: 'hidden' }}>
-        <LinearGradient
-          colors={['transparent', '#000', '#000', 'transparent']}
-          locations={[0, melt / painting, 1 - melt / painting, 1]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={{ position: 'absolute', left: -left, top: 0, bottom: 0, width: painting }}
-        />
+        {foot ? (
+          <LinearGradient
+            colors={['#000', '#000', 'transparent']}
+            locations={[0, 1 - melt / height, 1]}
+            style={{ flex: 1 }}
+          />
+        ) : (
+          <LinearGradient
+            colors={['transparent', '#000', '#000', 'transparent']}
+            locations={[0, melt / painting, 1 - melt / painting, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={{ position: 'absolute', left: -left, top: 0, bottom: 0, width: painting }}
+          />
+        )}
       </View>
     }
   >

@@ -188,14 +188,16 @@ export function saidLength(marked: string, words: number, hideSensitive = false)
   return shown.replace(STRAY_MARK, '').length
 }
 
+/** The words of a page as the voice says them, what stands between two spaces, hard ones too. */
+export const spokenWords = (marked: string) =>
+  (marked.match(/\S+/g) ?? []).map(word => word.replace(STRAY_MARK, '')).filter(word => word)
+
 /** As they are told: too short to be worth going to alone. */
 const SHORT_SENTENCE = 4
 
 /** The words of a page its sentences begin at; the shortest go with the one before them. */
 export function sentenceStarts(marked: string) {
-  const words = (marked.match(/\S+/g) ?? [])
-    .map(word => word.replace(STRAY_MARK, ''))
-    .filter(word => word)
+  const words = spokenWords(marked)
   const starts = [0]
   /** The real words since the last beginning: a mark alone, after a space as in French, is none. */
   let said = 0

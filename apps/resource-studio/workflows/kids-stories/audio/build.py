@@ -170,6 +170,20 @@ def word_steps(words):
     return pages
 
 
+def moods_of(pages, names):
+    """[place of a word, place of the direction it begins] of each page, flat: the storyteller's face follows them."""
+    said = []
+    for page in pages:
+        changes = []
+        for tag in TAGS.finditer(page):
+            name = tag.group().strip(' []')
+            if name not in names:
+                names.append(name)
+            changes += [len(spoken(page[:tag.start()]).split()), names.index(name)]
+        said.append(changes)
+    return said
+
+
 TURN, REST, LETTER = 0.6, 0.7, 0.08  # seconds before a page, after it, and for each character of it
 
 
@@ -331,7 +345,7 @@ def main():
         score = json.loads((source / 'scores' / f'{story}.json').read_text())
         return {noise['at'] for noise in score['noises'] if noise.get('wait')}
 
-    voices, steps, scripts, told = {}, {}, {}, set()
+    voices, steps, moods, scripts, told = {}, {}, {}, {}, set()
     with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(4) as pool:
         for language in sorted(path.name for path in (source / 'voices').iterdir()):
             app = app_pages(options.texts / language)
@@ -372,6 +386,11 @@ def main():
             scripts[language] = voice | {'stories': stories}
             told |= stories.keys()
 
+        for language, stories in voices.items():
+            names, app = [], app_pages(options.texts / language)
+            said = {story: moods_of(annotated(language, story, app), names) for story in sorted(stories)}
+            moods[language] = {'names': names, 'stories': said}
+
         scores = {story: json.loads((source / 'scores' / f'{story}.json').read_text()) for story in sorted(told)}
         used = set()
         for story, score in scores.items():
@@ -396,6 +415,7 @@ def main():
         'scores': document('scores', {'sounds': sounds, 'scores': scores}),
         'voices': {language: document(f'voices/{language}', {'stories': stories}) | {'stories': len(stories)} for language, stories in voices.items()},
         'words': {language: document(f'words/{language}', {'stories': stories}) for language, stories in steps.items()},
+        'moods': {language: document(f'moods/{language}', said) for language, said in moods.items()},
     } | ({'scripts': {language: document(f'scripts/{language}', script) for language, script in scripts.items()}} if scripts else {})
     (out / 'audio.json').write_text(json.dumps(pointer))
     weight = sum(file.stat().st_size for file in out.rglob('*') if file.is_file())

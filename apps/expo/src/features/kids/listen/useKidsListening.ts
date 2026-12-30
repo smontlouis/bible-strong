@@ -163,6 +163,8 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
     offered,
     locked,
     status,
+    /** The moods it is told in, once it is. */
+    moods: status === 'idle' ? undefined : voice?.moods,
     /** The page the voice is on, once it has spoken. */
     page,
     play,

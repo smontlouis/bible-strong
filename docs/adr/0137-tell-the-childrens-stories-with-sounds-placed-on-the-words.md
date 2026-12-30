@@ -53,6 +53,11 @@ heard, and lets the voice wait only in a real silence.
 
 ### Who hears what
 
+The storyteller on the page is one drawing moved by the application. Her mouth is read from the letters
+of each word, spread over the time the word is said in, by rules for each language: no letter's time is
+kept. Her face follows the directions the voice was given, published by language in `moods`. Without that
+document she speaks with a calm face.
+
 The first story of each series is free for everyone. The others belong to Premium, and are not offered
 where Premium is not sold.
 

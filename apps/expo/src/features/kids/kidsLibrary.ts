@@ -5,6 +5,7 @@ import {
   type KidsAudioPointer,
   type KidsDocument,
   type KidsIndex,
+  type KidsMoods,
   type KidsPointer,
   type KidsScores,
   type KidsSpokenWords,
@@ -157,12 +158,16 @@ export const loadKidsAudio = async (language: string) => {
     loadDocument<KidsVoices>(`voices/${language}`, voices),
     loadDocument<KidsScores>('scores', audio.scores),
   ])
-  return { stories, sounds, scores, words: audio.words?.[language] }
+  return { stories, sounds, scores, words: audio.words?.[language], moods: audio.moods?.[language] }
 }
 
 /** When the words of a language are said: only a story being told needs it. */
 export const loadKidsSpokenWords = (language: string, document: KidsDocument) =>
   loadDocument<KidsSpokenWords>(`words/${language}`, document)
+
+/** The moods a language is told in, for the face of the storyteller. */
+export const loadKidsMoods = (language: string, document: KidsDocument) =>
+  loadDocument<KidsMoods>(`moods/${language}`, document)
 
 /** The small version of the path, 160 kB in all, so it is painted as soon as it opens. */
 export const prefetchPath = () =>

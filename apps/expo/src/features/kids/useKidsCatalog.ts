@@ -6,6 +6,7 @@ import type { KidsDocument } from './kidsFormat'
 import {
   loadKidsAudio,
   loadKidsCatalog,
+  loadKidsMoods,
   loadKidsSpokenWords,
   loadKidsToldLanguages,
   loadKidsWords,
@@ -90,6 +91,7 @@ export function useKidsVoice(story: KidsStory) {
             score,
             sounds: audio.sounds,
             words: audio.words,
+            moods: audio.moods,
           }
         : null
     },
@@ -109,6 +111,18 @@ export function useKidsSpokenWords(story: KidsStory, document: KidsDocument | un
     ...options,
     enabled: !!document,
     select: ({ stories }) => stories[story.id],
+  }).data
+}
+
+/** The moods a story is told in, page by page, with their names. */
+export function useKidsMoods(story: KidsStory, document: KidsDocument | undefined) {
+  const [language] = useKidsLanguage()
+  return useQuery({
+    queryKey: ['kids', 'moods', language],
+    queryFn: () => loadKidsMoods(language, document!),
+    ...options,
+    enabled: !!document,
+    select: ({ names, stories }) => ({ names, pages: stories[story.id] ?? [] }),
   }).data
 }
 
