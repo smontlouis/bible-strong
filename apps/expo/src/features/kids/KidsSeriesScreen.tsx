@@ -21,6 +21,7 @@ import { useKidsSheet, useLanguageButton } from './KidsSheet'
 import { KIDS } from './kidsTheme'
 import {
   Chip,
+  FreeToRead,
   KidsPicture,
   KidsText,
   NextStoryCard,
@@ -238,6 +239,8 @@ const Series = ({ series, changing }: { series: KidsSeries; changing: boolean })
               </Box>
               {arrived && (
                 <>
+                  {/* The second story: the first one is told for everyone. */}
+                  {total > 1 && <FreeToRead story={series.stories[1]} />}
                   <Stories series={series} />
                   {/* Last, for the parent who prepares a trip: the page is first the child's. */}
                   <SeriesDownload seriesKey={series.key} />

@@ -4186,6 +4186,7 @@
   "kids.listen.pause": "Mettre en pause",
   "kids.listen.resume": "Reprendre",
   "kids.listen.premium": "Écouter avec Premium",
+  "kids.listen.free": "Toutes les histoires se lisent gratuitement. Strobi raconte la première, et les suivantes avec Premium.",
   "kids.listen.failed": "Réessayer",
   "kids.listen.trouble.offline": "Pas d’Internet : la voix ne peut pas venir.",
   "kids.listen.trouble.limit": "Cette page n’a pas encore de voix. Elle en aura une demain.",
