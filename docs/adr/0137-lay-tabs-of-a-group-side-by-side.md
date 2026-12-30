@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. On the web, behind a hidden setting.
+Accepted. Behind a hidden setting: on the web, and in the applications on in development only.
 
 ## Context
 
@@ -159,7 +159,7 @@ turns it on, on that browser alone. A web development server starts with it on.
 - Two devices with windows of different sizes share the same table and its widths.
 - Code that asks « is this Tab on screen? » must choose between active and visible.
 - The native applications share one Bible page between Tabs on Android: showing two at once there
-  is separate work. Nothing changes on iOS and Android.
+  is separate work. On a phone they show one Tab at a time.
 - Following writes the Tabs that follow, so it synchronizes like any other change of a Tab. The
   word pressed stays on the device.
 - Next: two columns on iPad and iPhone Duo.
