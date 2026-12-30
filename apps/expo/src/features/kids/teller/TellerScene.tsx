@@ -10,7 +10,8 @@ import type { KidsStory } from '../kidsCatalog'
 import { previewOf } from '../kidsFiles'
 import KidsMelt from '../KidsMelt'
 import { KidsPicture } from '../KidsUi'
-
+import { KIDS } from '../kidsTheme'
+import { edgeColors } from './edgeColors'
 import type { ScenePlace } from './stage'
 
 const fill = { position: 'absolute', inset: 0 } as const
@@ -33,27 +34,27 @@ const Picture = ({ name, place }: { name: string; place: ScenePlace }) => {
   const { left, width, height, melts, melt } = place
   const size = { width, height }
   const foot = melts === 'foot'
+  const preview = previewOf(name)
   return (
     <>
-      <View
-        style={
-          foot
-            ? { ...fill, top: height - melt, overflow: 'hidden' }
-            : { ...fill, right: undefined, width: left + melt, overflow: 'hidden' }
-        }
-      >
-        <Image
-          source={previewOf(name)}
-          contentFit="fill"
-          accessible={false}
-          style={{
-            ...fill,
-            transformOrigin: foot ? 'bottom' : 'left',
-            transform: [foot ? { scaleY: GROUND } : { scaleX: GROUND }],
-          }}
+      {foot ? (
+        <View style={{ ...fill, top: height - melt, overflow: 'hidden' }}>
+          <Image
+            source={preview}
+            contentFit="fill"
+            accessible={false}
+            style={{ ...fill, transformOrigin: 'bottom', transform: [{ scaleY: GROUND }] }}
+          />
+          <LinearGradient colors={DEEPER} locations={[0.3, 1]} style={fill} />
+        </View>
+      ) : (
+        // Its edge from top to bottom would be stripes: two colours of it are enough.
+        <LinearGradient
+          colors={preview ? edgeColors(preview.thumbhash) : [KIDS.cream, KIDS.cream]}
+          locations={[0.15, 0.85]}
+          style={fill}
         />
-        {foot && <LinearGradient colors={DEEPER} locations={[0.3, 1]} style={fill} />}
-      </View>
+      )}
       <View style={{ position: 'absolute', left, top: 0, ...size, overflow: 'hidden' }}>
         <KidsMelt
           melt={melt}

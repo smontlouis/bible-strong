@@ -1,3 +1,4 @@
+import { edgeColors } from '../edgeColors'
 import { CALM_FACE, faceOf } from '../faces'
 import { lipsOf, shapesOf } from '../lips'
 import { tellerStage } from '../stage'
@@ -70,5 +71,18 @@ describe('the storyteller', () => {
       expect(paper.top - rise).toBeGreaterThan(0)
       expect(paper.top - rise + said).toBeLessThanOrEqual(height - bar.bottom - player)
     }
+  })
+
+  it('finds the two colours of a painting behind her', () => {
+    // As thumbhash's own decoder gives them, but for a few shades.
+    for (const [hash, above, below] of [
+      ['YhkGHwY/hZnOaIbEbXeph3VoJgyEhIAJ', [151, 169, 148], [165, 147, 88]],
+      ['ohkKJwQzeIlfhnZ0eDeXSJeIhwZInGIA', [131, 115, 100], [139, 99, 47]],
+    ] as const)
+      edgeColors(hash).forEach((color, index) =>
+        color.match(/\d+/g)!.forEach((value, channel) => {
+          expect(Math.abs(Number(value) - [above, below][index][channel])).toBeLessThan(8)
+        })
+      )
   })
 })
