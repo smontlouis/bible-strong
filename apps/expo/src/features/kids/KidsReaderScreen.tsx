@@ -28,6 +28,8 @@ import { ChangingLanguage, Waiting } from './KidsWaiting'
 import KidsWarning from './KidsWarning'
 import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
 import ListenPlayer, { EASE_SHEET, OPENING, playerHeight } from './listen/ListenPlayer'
+import { takeSound } from './listen/sound'
+import { useGoingOn, type Telling } from './listen/useGoingOn'
 import { useKidsListening } from './listen/useKidsListening'
 import { useKidsSheet, useLanguageButton } from './KidsSheet'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
@@ -286,6 +288,8 @@ const Reader = ({
   onImmersed,
   mixing,
   onMixing,
+  box,
+  onBox,
 }: {
   story: KidsStory
   catalog: KidsCatalog
@@ -305,26 +309,38 @@ const Reader = ({
   /** The volumes are out. */
   mixing: boolean
   onMixing: (mixing: boolean) => void
+  /** The page's size, known already when another story takes the place of the last. */
+  box: { width: number; height: number }
+  onBox: (box: { width: number; height: number }) => void
 }) => {
   const router = useRouter()
   const window = useWindowDimensions()
   const { isRead, markRead } = useKidsProgress()
   const { tone } = useKidsReading()
-  const [box, setBox] = useState({ width: 0, height: 0 })
   const mouse = useHoverPointer()
 
   const listening = useKidsListening(story, text.pages)
+  const goingOn = useGoingOn(listening.status, immersed)
   // Opened to be heard: told once its voice is known, and only that time.
-  const { listen } = useLocalSearchParams<{ listen?: string }>()
+  const { listen } = useLocalSearchParams<{ listen?: Telling }>()
   const toTell = !!listen && listening.offered && !listening.locked
+  // The storyteller is at the front from the first image: the page is not seen before her.
+  const arriving = toTell && listen === 'teller'
   useEffect(() => {
     if (!toTell) return
     listening.play(page)
+    onImmersed(arriving)
     // The player shows itself once, for who wants to stop.
     onControls(true)
     router.setParams({ listen: undefined })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toTell])
+  // Locked, it is only read: it must not start by itself once Premium is there.
+  const refused = !!listen && listening.offered && listening.locked
+  useEffect(() => {
+    if (refused) router.setParams({ listen: undefined })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refused])
   // Held upright, the picture then its words; in landscape, a book lying open.
   const book = window.width > window.height
   const live = ['loading', 'playing', 'paused'].includes(listening.status)
@@ -347,7 +363,7 @@ const Reader = ({
   const front = immersed && live && page < story.pages
   // Silent, she has nothing to do there.
   useEffect(() => {
-    if (live) return
+    if (live || toTell) return
     onImmersed(false)
     onMixing(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -365,7 +381,12 @@ const Reader = ({
   const after = catalog.stories[story.index + 1]
   const toPath = () => router.dismissTo(KIDS_PATH)
   // The same page goes on with the other story, and still closes into the picture it came from.
-  const toStory = (other: KidsStory) => router.setParams({ from: opened, id: other.id })
+  const toStory = (other: KidsStory) => {
+    const telling = goingOn.telling()
+    // Within the tap: a browser may refuse a sound that starts after it.
+    if (telling) void takeSound()
+    router.setParams({ from: opened, id: other.id, listen: telling })
+  }
 
   const shared = {
     story,
@@ -399,7 +420,7 @@ const Reader = ({
         onTouchStart={touched}
         onPointerMove={touched}
         onLayout={({ nativeEvent: { layout } }) =>
-          setBox({ width: layout.width, height: layout.height })
+          onBox({ width: layout.width, height: layout.height })
         }
       >
         {!book ? (
@@ -431,7 +452,7 @@ const Reader = ({
             stage={stage}
             controls={controls}
             onControls={onControls}
-            open={front}
+            open={front || arriving}
             onOpen={onImmersed}
             touchedAt={touchedAt}
           />
@@ -445,11 +466,16 @@ const Reader = ({
                 onControls(true)
                 listening.play(from)
               },
+              pause: () => {
+                goingOn.stopped()
+                listening.pause()
+              },
             }}
             page={page}
             // Called with the other buttons; a voice awaited, or that failed, says so by itself.
             shown={
               page < story.pages &&
+              !arriving &&
               (controls || listening.status === 'loading' || listening.status === 'failed')
             }
             low={low}
@@ -532,6 +558,7 @@ const KidsReaderScreen = () => {
   const mouse = useHoverPointer()
   const [immersed, setImmersed] = useState(false)
   const [mixing, setMixing] = useState(false)
+  const [box, setBox] = useState({ width: 0, height: 0 })
   const controls = called || screenReader || (mouse && !immersed)
   // The story alone, without the status bar, which comes back as soon as the page starts to close.
   const here = usePathname() === KIDS_READER_PATH
@@ -578,6 +605,8 @@ const KidsReaderScreen = () => {
         onImmersed={setImmersed}
         mixing={mixing}
         onMixing={setMixing}
+        box={box}
+        onBox={setBox}
       />
     )
   }

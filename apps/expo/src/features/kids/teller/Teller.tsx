@@ -171,9 +171,11 @@ const Teller = ({
   /** Who is seen: nobody until her pictures are there, then the one before while the next come. */
   const [front, setFront] = useState<TellerId>()
   const { face } = TELLERS[front ?? teller]
-  // She grows out of nothing with the first word, and into nothing after the last.
-  const [here, setHere] = useState(false)
-  useEffect(() => setHere(live), [live])
+  // She grows out of nothing with the first word, and into nothing after the last. At the front with
+  // a story that opens, she is there before its page is seen.
+  const present = live || open
+  const [here, setHere] = useState(open)
+  useEffect(() => setHere(present), [present])
   const [staged, setStaged] = useState(open)
   if (open && !staged) setStaged(true)
   useEffect(() => {
@@ -320,7 +322,8 @@ const Teller = ({
         ...fill,
         opacity: here ? 1 : 0,
         transformOrigin: [small.left + small.size / 2, small.top + small.size / 2, 0],
-        transform: [{ scale: here || still ? 1 : 0.5 }],
+        // Come to the front with the story, she fills the page already.
+        transform: [{ scale: here || still || open ? 1 : 0.5 }],
         transitionProperty: ['opacity', 'transform'],
         transitionDuration: here ? [180, 320] : [140, 200],
         transitionTimingFunction: EASE_OUT,
