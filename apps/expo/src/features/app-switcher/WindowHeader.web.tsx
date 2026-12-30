@@ -8,6 +8,7 @@ import { useGoBack } from '~common/Back'
 import Box, { HStack, TouchableBox } from '~common/ui/Box'
 import { twMerge } from '~common/ui/classNames'
 import { FeatherIcon } from '~common/ui/Icon'
+import { MenuView } from '~common/ui/MenuView'
 import Text from '~common/ui/Text'
 import { WindowHeaderContext } from '~common/ui/windowHeaderContext'
 import type { RootState } from '~redux/modules/reducer'
@@ -28,6 +29,7 @@ import { resolveUniverseColors, type UniverseItem } from '~themes/universeColors
 import { useHeaderSurface } from './headerSurface'
 import HeaderTabActions from './HeaderTabActions'
 import { useSharedColumnWidth } from './tabColumnWidth'
+import { useTabLayoutActions } from './useTabLayoutActions'
 import { useTabList } from './useTabList'
 import { createRouteTab, createShownTextTab, findSameTab, nameTab } from './routeTab'
 import TabIcon from './utils/getIconByTabType'
@@ -171,6 +173,24 @@ function LeaveTableButton({ tabId }: { tabId: string }) {
   return <CloseButton label={t('tabs.leaveScreen')} onPress={() => leave(tabId)} />
 }
 
+/** The « … » of a Tab whose page has none of its own: what lays it on screen stays in reach. */
+function TabMenuButton() {
+  const { t } = useTranslation()
+  const { actions, run } = useTabLayoutActions()
+  if (!actions.length) return null
+  return (
+    <MenuView
+      actions={actions}
+      accessibilityLabel={t('accessibility.options')}
+      onPressAction={({ nativeEvent }) => run(nativeEvent.event)}
+    >
+      <Box className={twMerge(HEADER_BUTTON, 'hover:bg-light-grey')}>
+        <FeatherIcon name="more-vertical" size={18} />
+      </Box>
+    </MenuView>
+  )
+}
+
 /** Puts a Tab that floats away, down to its name at the bottom of the reader. */
 function PutAwayButton({ tabId }: { tabId: string }) {
   const { t } = useTranslation()
@@ -279,9 +299,9 @@ export function WindowHeaderRow({
           ))}
         <HStack className="flex-1 min-w-0 items-center overflow-hidden pl-[4px]">{children}</HStack>
         <HeaderTabActions />
-        {!!actions && (
+        {(!!actions || (actions === undefined && surface?.kind === 'tab')) && (
           <HStack className="items-center shrink-0" dataSet={{ windowHeaderActions: 'true' }}>
-            {actions}
+            {actions ?? <TabMenuButton />}
           </HStack>
         )}
         {surface?.kind === 'panel' && (

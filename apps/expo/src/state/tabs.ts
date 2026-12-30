@@ -892,9 +892,6 @@ export const activeTabTableAtom = atom(get =>
   findTabTable(get(activeGroupAtom), get(activeTabIdAtom))
 )
 
-/** A window being moved or resized: written to the table once let go of. */
-export const heldTabWindowAtom = atom<{ tabId: string; frame: TabFrame } | null>(null)
-
 /** The Tabs above the columns, or put away. `level`: the last one worked in is in front. */
 export type TabWindow = { tabId: string; frame: TabFrame; level: number }
 
@@ -925,7 +922,6 @@ export const tabWindowsAtom = selectAtom(
     if (!table) return []
     const reader = { width: get(readerWidthAtom), height: get(readerHeightAtom) }
     const small = get(smallTabIdsAtom)
-    const held = get(heldTabWindowAtom)
     const recentTabIds = [get(activeTabIdAtom), ...get(cachedTabIdsStorageAtom)]
     const getAge = (tabId: string) => {
       const age = recentTabIds.indexOf(tabId)
@@ -935,7 +931,7 @@ export const tabWindowsAtom = selectAtom(
     const byAge = floats.map(({ tabId }) => tabId).sort((a, b) => getAge(b) - getAge(a))
     return floats.map(float => ({
       tabId: float.tabId,
-      frame: held?.tabId === float.tabId ? held.frame : getFloatFrame(float, reader),
+      frame: getFloatFrame(float, reader),
       level: byAge.indexOf(float.tabId),
     }))
   }),

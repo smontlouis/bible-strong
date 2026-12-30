@@ -6,7 +6,6 @@ import Text from '~common/ui/Text'
 import { useWorkspaceRoutePanel } from '~navigation/useWorkspaceRoutePanel'
 import {
   bringTabBackAtom,
-  heldTabWindowAtom,
   readerHeightAtom,
   readerWidthAtom,
   setTabWindowAtom,
@@ -17,6 +16,7 @@ import {
 } from '~state/tabs'
 import { keepInReader, resizeWindow, type TabFrame, type WindowEdges } from '~state/tabWindows'
 import { useTheme } from '~themes/ThemeProvider'
+import { findTabSurface } from './tabPages.web'
 import { DRAG_DISTANCE, NOT_A_HANDLE } from './TabDrag.web'
 import { TAB_WINDOW_LEVEL } from './TabScreen/TabScreen'
 import { useTabMotion } from './useTabMotion.web'
@@ -54,6 +54,33 @@ const useReaderSize = () => {
   return () => ({ width: store.get(readerWidthAtom), height: store.get(readerHeightAtom) })
 }
 
+/**
+ * Shows a window at another place while it is held. The state learns of it once it is let go of:
+ * drawing the Tabs again at each move would make the window lag behind the pointer.
+ */
+const showWindowAt = (
+  tabId: string,
+  { left, top, width, height }: TabFrame,
+  readerHeight: number
+) => {
+  // As TabScreen and WindowFrame write them: the state then finds nothing left to change
+  Object.assign(findTabSurface(tabId)?.style ?? {}, {
+    left: `${left}px`,
+    right: `calc(100% - ${left + width}px)`,
+    top: `${top}px`,
+    bottom: `${readerHeight - top - height}px`,
+  })
+  const edges = document.querySelector<HTMLElement>(
+    `[data-tab-window-edges="${CSS.escape(tabId)}"]`
+  )
+  Object.assign(edges?.style ?? {}, {
+    left: `${left}px`,
+    top: `${top}px`,
+    width: `${width}px`,
+    height: `${height}px`,
+  })
+}
+
 /** A window follows the pointer, or the finger, held on its header. */
 const useHeaderMove = (reader: { current: HTMLElement | null }) => {
   const store = useStore()
@@ -67,6 +94,7 @@ const useHeaderMove = (reader: { current: HTMLElement | null }) => {
     if (!tabId || !from) return
     const { clientX, clientY, pointerId } = event
     let isMoving = false
+    let held = from
 
     const onMove = (move: globalThis.PointerEvent) => {
       if (move.pointerId !== pointerId) return
@@ -82,7 +110,9 @@ const useHeaderMove = (reader: { current: HTMLElement | null }) => {
       // The buttons of the header must not answer a move that starts on them.
       move.stopPropagation()
       const moved = { ...from, left: from.left + x, top: from.top + y }
-      store.set(heldTabWindowAtom, { tabId, frame: keepInReader(moved, getReaderSize()) })
+      const reader = getReaderSize()
+      held = keepInReader(moved, reader)
+      showWindowAt(tabId, held, reader.height)
     }
     const release = (isKept: boolean) => {
       window.removeEventListener('pointermove', onMove, true)
@@ -91,10 +121,10 @@ const useHeaderMove = (reader: { current: HTMLElement | null }) => {
       window.removeEventListener('keydown', onKeyDown, true)
       document.removeEventListener('selectstart', noSelection)
       delete document.documentElement.dataset.tabDragging
-      if (isMoving) skipNextClick()
-      const held = store.get(heldTabWindowAtom)
-      if (held && isKept) store.set(setTabWindowAtom, held)
-      store.set(heldTabWindowAtom, null)
+      if (!isMoving) return
+      skipNextClick()
+      if (isKept) store.set(setTabWindowAtom, { tabId, frame: held })
+      else showWindowAt(tabId, from, getReaderSize().height)
     }
     const onUp = (up: globalThis.PointerEvent) => {
       if (up.pointerId === pointerId) release(true)
@@ -181,28 +211,28 @@ const getCornerClip = ({ x, y }: WindowEdges) => {
 function WindowFrame({ tabWindow: { tabId, frame, level } }: { tabWindow: TabWindow }) {
   const { t } = useTranslation()
   const store = useStore()
-  const hold = useSetAtom(heldTabWindowAtom)
   const setWindow = useSetAtom(setTabWindowAtom)
   const getReaderSize = useReaderSize()
-  const pressRef = useRef<{ x: number; y: number; frame: TabFrame } | null>(null)
+  const pressRef = useRef<{ x: number; y: number; from: TabFrame; held?: TabFrame } | null>(null)
 
   const onPointerDown = (event: PointerEvent) => {
     if (event.button !== 0) return
     event.preventDefault()
     event.currentTarget.setPointerCapture(event.pointerId)
-    pressRef.current = { x: event.clientX, y: event.clientY, frame }
+    pressRef.current = { x: event.clientX, y: event.clientY, from: frame }
   }
   const onPointerMove = (event: PointerEvent, edges: WindowEdges) => {
     const press = pressRef.current
     if (!press) return
     const move = { x: event.clientX - press.x, y: event.clientY - press.y }
-    hold({ tabId, frame: resizeWindow(press.frame, edges, move, getReaderSize()) })
+    const reader = getReaderSize()
+    press.held = resizeWindow(press.from, edges, move, reader)
+    showWindowAt(tabId, press.held, reader.height)
   }
   const onRelease = () => {
+    const held = pressRef.current?.held
     pressRef.current = null
-    const held = store.get(heldTabWindowAtom)
-    if (held) setWindow(held)
-    hold(null)
+    if (held) setWindow({ tabId, frame: held })
   }
   const onKeyDown = (event: KeyboardEvent) => {
     const x = { ArrowLeft: -KEYBOARD_STEP, ArrowRight: KEYBOARD_STEP }[event.key] ?? 0
@@ -312,7 +342,8 @@ function SmallTabs() {
           >
             <TabMark type={tab.type} />
             <Text className="shrink min-w-0 text-[13px] font-bold" numberOfLines={1}>
-              {tab.title}
+              {/* Named after its verse, it would read as one more text. */}
+              {tab.type === 'commentary' ? t('Commentaires') : tab.title}
             </Text>
           </button>
         )
