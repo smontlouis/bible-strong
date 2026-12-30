@@ -356,4 +356,46 @@ describe('listening to a story', () => {
     expect(statuses.at(-1)).toBe('playing')
     listening.close()
   })
+
+  it('on a slow network, brings the sounds one at a time, once the voice has enough in hand', () => {
+    const opened: string[] = []
+    const fakes: Record<string, ReturnType<typeof fakeSound>> = {}
+    let inHand = 5
+    const listening = createListening({
+      performance: perform(
+        {
+          lead: 1,
+          tail: 1,
+          music: [{ sound: 'music', from: 'start', to: 'end' }],
+          places: [{ sound: 'place', from: 'start', to: 'end' }],
+          noises: [],
+        },
+        voice,
+        {
+          music: { file: ['m', 1], seconds: 40, db: -20 },
+          place: { file: ['p', 1], seconds: 40, db: -20 },
+        }
+      ),
+      open: uri => {
+        opened.push(uri)
+        fakes[uri] = fakeSound(uri, [])
+        fakes[uri].state.isReady = false
+        return fakes[uri].player
+      },
+      openVoice: () => ({ ...fakeSound('voice', []).player, inHand: () => inHand }),
+      isSlow: () => true,
+      onStatus: () => {},
+      onPage: () => {},
+    })
+    listening.play()
+    wait(1)
+    expect(opened).toEqual([])
+    inHand = 12
+    wait(1)
+    expect(opened).toHaveLength(1)
+    fakes[opened[0]].state.isReady = true
+    wait(0.2)
+    expect(opened).toHaveLength(2)
+    listening.close()
+  })
 })

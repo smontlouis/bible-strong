@@ -56,6 +56,14 @@ describe('the speed of the network', () => {
     expect(speed.isSlow()).toBe(false)
   })
 
+  it('counts the voice that comes beside a download', () => {
+    const ended = speed.downloading()
+    jest.advanceTimersByTime(1_000)
+    speed.alsoCame(300_000)
+    ended(160_000)
+    expect(speed.isSlow()).toBe(false)
+  })
+
   it('learns nothing from a cache', () => {
     bring(300_000, 3_000)
     bring(800_000, 1)

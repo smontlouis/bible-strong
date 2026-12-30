@@ -47,6 +47,11 @@ export const downloading = () => {
   }
 }
 
+/** What a voice heard while it comes brought meanwhile: it shares the network with the downloads. */
+export const alsoCame = (bytes: number) => {
+  if (running) came += bytes
+}
+
 /** The voice made the story wait. */
 export const madeWait = () => void learn(true)
 

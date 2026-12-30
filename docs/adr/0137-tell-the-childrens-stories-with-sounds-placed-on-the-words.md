@@ -44,7 +44,8 @@ sound. The application chooses (`listen/speed.ts`): light under about 1.5 Mbit/s
 really downloads, or before that from what the device says of its network. When a voice makes the story
 wait for a second and a half, at its beginning or in its middle, the light one goes on at the same
 place. On a slow network the voice comes first: the story begins without waiting for the music, which
-fades in once it is here. A file kept on the device always comes before the network.
+fades in once it is here. The sounds come one at a time there, while the voice has
+ten seconds in hand. A file kept on the device always comes before the network.
 
 HLS does this for one stream cut in segments of a few seconds. Here the 386 stories are short, and
 fifteen sounds start on given words over each: cut in segments, they would be hundreds of thousands of

@@ -27,6 +27,8 @@ export type SoundPlayer = {
 /** A voice made as it is listened to: what comes next may not be there yet. */
 export type VoicePlayer = SoundPlayer & {
   missing?: (from: number) => boolean
+  /** The seconds of it already here after the one being said, where it is known. */
+  inHand?: () => number
   /** More of it has come. */
   renew?: () => void
 }
@@ -47,6 +49,8 @@ const TICK = 40
 const SOUNDS_WAIT = 3_000
 /** On a slow network they come after the voice, and only those already here are waited for. */
 const SOUNDS_HERE = 400
+/** There, they come one at a time, and only while the voice has so many seconds in hand. */
+const VOICE_FIRST = 10
 /** A voice that makes the story wait so long at its beginning is asked in its light version. */
 const HURRY = 1_500
 /** Before the first word, when no music comes with the silence. */
@@ -143,11 +147,19 @@ export const createListening = ({
   /** Opens what is heard soon, and lets go of the rest. */
   const prepare = () => {
     const told = status === 'playing' || voice?.ready()
-    const ahead = told ? AHEAD : isSlow() ? -Infinity : AT_ONCE
-    for (const piece of performance.pieces) {
+    const slow = isSlow()
+    const ahead = told ? AHEAD : slow ? -Infinity : AT_ONCE
+    for (const piece of performance.pieces)
       if (isOver(piece) || time <= piece.at - AHEAD) close(piece)
-      else if (time > piece.at - ahead && !opened.has(piece))
-        opened.set(piece, { player: open(piece.sound, false), playing: false, tries: 1 })
+    const wanted = performance.pieces
+      .filter(piece => time > piece.at - ahead && !isOver(piece) && !opened.has(piece))
+      .sort((a, b) => a.at - b.at)
+    const isBusy = () =>
+      (voice?.inHand?.() ?? Infinity) < VOICE_FIRST ||
+      [...opened.values()].some(({ player }) => !player.ready() && !player.failed())
+    for (const piece of wanted) {
+      if (slow && isBusy()) break
+      opened.set(piece, { player: open(piece.sound, false), playing: false, tries: 1 })
     }
     // The story never waits for a sound that failed: it joins in if it comes at last.
     for (const [piece, one] of opened) {

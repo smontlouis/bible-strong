@@ -1,5 +1,5 @@
-import type { SoundPlayer } from './player'
-import { downloading } from './speed'
+import type { SoundPlayer, VoicePlayer } from './player'
+import { alsoCame, downloading } from './speed'
 
 /**
  * The browser's own mixer rather than its audio tags: Safari on an iPhone does not let a page
@@ -128,16 +128,33 @@ export const openSound = (uri: string): SoundPlayer => {
  * The voice, heard while it still comes: it lasts minutes, and a slow network would take long to
  * bring it whole. A tag knows how to do that; its sound goes through the mixer like the others.
  */
-export const openVoice = (uri: string): SoundPlayer => {
+export const openVoice = (uri: string): VoicePlayer => {
   const mixer = getContext()
   const gain = mixer.createGain()
   const edge = mixer.createGain()
   const tag = new Audio()
+  const parts = () =>
+    Array.from({ length: tag.buffered.length }, (_, part) => [
+      tag.buffered.start(part),
+      tag.buffered.end(part),
+    ])
+  /** The second up to which it can go on from where it is. */
+  const comeUntil = () =>
+    parts().find(([start, end]) => start <= tag.currentTime && end > tag.currentTime)?.[1] ??
+    tag.currentTime
   tag.crossOrigin = 'anonymous'
   tag.preload = 'auto'
   tag.src = uri
   mixer.createMediaElementSource(tag).connect(edge).connect(gain).connect(mixer.destination)
   tag.onerror = () => warn(tag.error)
+  // A tag tells the seconds that came, not their bytes: 128 kbit/s, or 48 for a light voice.
+  const bytesASecond = uri.includes('/low/') ? 6_000 : 16_000
+  let had = 0
+  tag.onprogress = () => {
+    const has = parts().reduce((sum, [start, end]) => sum + end - start, 0)
+    if (has > had) alsoCame((has - had) * bytesASecond)
+    had = has
+  }
   let playing = false
   // Safari brings a tag its file, and lets it play later, only once it was started in a tap: it is
   // started now, unheard, and waits at its beginning.
@@ -166,12 +183,11 @@ export const openVoice = (uri: string): SoundPlayer => {
       // Going there is what brings it.
       if (!playing && Math.abs(tag.currentTime - from) > 0.25) tag.currentTime = from
       if (tag.readyState === HTMLMediaElement.HAVE_ENOUGH_DATA) return true
-      const { buffered, currentTime: here } = tag
-      return Array.from({ length: buffered.length }, (_, part) => part).some(
-        part =>
-          buffered.start(part) <= here &&
-          buffered.end(part) > Math.min(here + IN_HAND, tag.duration - 0.1)
-      )
+      return comeUntil() > Math.min(tag.currentTime + IN_HAND, tag.duration - 0.1)
+    },
+    inHand: () => {
+      const until = comeUntil()
+      return until > tag.duration - 0.5 ? Infinity : until - tag.currentTime
     },
     play: from => {
       clearTimeout(pausing)
@@ -191,7 +207,7 @@ export const openVoice = (uri: string): SoundPlayer => {
     close: () => {
       stop()
       clearTimeout(pausing)
-      tag.onerror = tag.onplaying = null
+      tag.onerror = tag.onplaying = tag.onprogress = null
       setTimeout(() => {
         tag.pause()
         // Without an address, the rest of the file is no longer asked for.
