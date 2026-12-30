@@ -45,6 +45,12 @@ export const useTabAnimations = () => {
     activeTabPreview.zIndex.set(1)
   }
 
+  /** Whether the carousel was brought up again since. */
+  const isPast = (turn: number | undefined) => {
+    'worklet'
+    return turn !== undefined && tabPreviewCarousel.turn.get() !== turn
+  }
+
   /**
    * Expand completion: fade in the already-mounted tab screen, then move
    * the enlarged preview behind it so stale preview pixels cannot leak.
@@ -63,12 +69,15 @@ export const useTabAnimations = () => {
    * Swipe path: fade in the tab screen FIRST (behind the carousel),
    * then hide the carousel only once the tab screen is fully opaque.
    * This prevents the grid from flashing through two semi-transparent layers.
+   * Dragged again meanwhile, the carousel stays: it belongs to the new drag.
    */
-  const fadeInThenHideCarousel = () => {
+  const fadeInThenHideCarousel = (turn: number | undefined) => {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
+        if (isPast(turn)) return
         activeTabScreen.opacity.set(
           withTiming(1, undefined, () => {
+            if (isPast(turn)) return
             // Tab screen fully visible — safe to hide carousel
             tabPreviewCarousel.opacity.set(0)
             tabPreviewCarousel.translateY.set(HEIGHT)
@@ -81,6 +90,14 @@ export const useTabAnimations = () => {
         )
       })
     })
+  }
+
+  /** Brings the carousel up, over the grid, whatever an earlier move was still doing with it. */
+  const showCarousel = () => {
+    'worklet'
+    tabPreviewCarousel.turn.set(tabPreviewCarousel.turn.get() + 1)
+    tabPreviewCarousel.opacity.set(1)
+    tabPreviewCarousel.translateY.set(0)
   }
 
   /**
@@ -178,6 +195,8 @@ export const useTabAnimations = () => {
    * Common logic for completing a tab switch via the carousel.
    * Used by both slideToIndex (programmatic slide) and finishSwipe (gesture swipe).
    *
+   * @param options.turn - The turn of the carousel a swipe ends: dragged again since, a later end
+   *   replaces this one.
    * @param options.setTabIdImmediately - If true, sets tabId before animation (swipe).
    *   If false, sets tabId after animation completes (slide).
    * @param options.duration - Animation duration in ms (swipe=300, slide=400).
@@ -185,9 +204,15 @@ export const useTabAnimations = () => {
    */
   const completeTabSwitch = (
     targetIndex: number,
-    options?: { setTabIdImmediately?: boolean; duration?: number; carouselFadeDelay?: number }
+    options: {
+      turn?: number
+      setTabIdImmediately?: boolean
+      duration?: number
+      carouselFadeDelay?: number
+    }
   ) => {
-    const { setTabIdImmediately = false, duration = 400, carouselFadeDelay = 200 } = options || {}
+    const { turn, setTabIdImmediately = false, duration = 400, carouselFadeDelay = 200 } = options
+    if (isPast(turn)) return
 
     setActiveTabIndex(targetIndex)
     if (setTabIdImmediately) {
@@ -202,7 +227,7 @@ export const useTabAnimations = () => {
           // Swipe path: fade in tab screen FIRST, then hide carousel.
           // The carousel stays at opacity=1 covering the grid while the
           // tab screen fades in behind it.
-          runOnJS(fadeInThenHideCarousel)()
+          runOnJS(fadeInThenHideCarousel)(turn)
         } else {
           // Slide path: tab screen is already opaque, just fade carousel out.
           runOnJS(slideSetTabId)(targetIndex)
@@ -269,12 +294,23 @@ export const useTabAnimations = () => {
       return
     }
 
-    tabPreviewCarousel.opacity.set(1)
-    tabPreviewCarousel.translateY.set(0)
+    showCarousel()
     activeTabScreen.tabId.set(null)
+    // A swipe cut short may have left it half transparent.
+    activeTabScreen.opacity.set(1)
 
-    completeTabSwitch(index, { duration: 400, carouselFadeDelay: 200 })
+    completeTabSwitch(index, {
+      duration: 400,
+      carouselFadeDelay: 200,
+    })
   }
 
-  return { minimizeTab, expandTab, expandTabWithMeasure, slideToIndex, completeTabSwitch }
+  return {
+    minimizeTab,
+    expandTab,
+    expandTabWithMeasure,
+    slideToIndex,
+    showCarousel,
+    completeTabSwitch,
+  }
 }

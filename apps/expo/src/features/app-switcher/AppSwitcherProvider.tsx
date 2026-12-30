@@ -94,6 +94,7 @@ export const AppSwitcherProvider = ({ children }: AppSwitcherProviderProps) => {
     // No need to mount/unmount the carousel, just visually hide it
     translateY: useSharedValue(HEIGHT),
     opacity: useSharedValue(0),
+    turn: useSharedValue(0),
   }
 
   // Tab groups pagination

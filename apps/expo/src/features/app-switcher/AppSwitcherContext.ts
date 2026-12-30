@@ -20,6 +20,8 @@ export type AppSwitcherContextValue = {
   tabPreviewCarousel: {
     translateY: SharedValue<number>
     opacity: SharedValue<number>
+    /** Goes up each time the carousel is brought up: what an earlier move left to do then stops. */
+    turn: SharedValue<number>
   }
   activeGroupIndex: SharedValue<number>
   groupPager: {
