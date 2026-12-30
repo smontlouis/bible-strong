@@ -165,15 +165,27 @@ SILENCE = -38  # dB: under it nothing is said
 
 def voiced(starts, levels):
     """The same moments, but for those that fall in a silence before the voice is heard: they wait for it."""
+    def end_of(first, is_silent):
+        return next((one for one in range(first, len(levels)) if (levels[one] <= SILENCE) != is_silent), len(levels))
+
+    def silence_from(first):
+        """The next one long enough to be heard as such: a consonant can close the mouth for a moment."""
+        begin = end_of(first, False)
+        while begin < len(levels) and end_of(begin, True) - begin < 15:
+            begin = end_of(end_of(begin, True), False)
+        return begin
+
     moved = list(starts)
     index = 0
     while index < len(starts):
         at = round(starts[index] * 100)
-        end = next((one for one in range(at, len(levels)) if levels[one] > SILENCE), at) / 100
+        # The last breath of the word before can still sound there.
+        near = silence_from(at) if at < len(levels) else at
+        end = max(starts[index], (end_of(near if near - at < 6 else at, True) if at < len(levels) else at) / 100)
         # Several words can be there: they share the time up to the first one that is heard at its own.
         after = next((one for one in range(index + 1, len(starts)) if starts[one] >= end), len(starts))
-        if end - starts[index] >= 0.1:
-            until = starts[after] if after < len(starts) else end + 0.3 * (after - index)
+        if 0.1 <= end - starts[index] and end < len(levels) / 100:
+            until = min(starts[after] if after < len(starts) else end + 0.3 * (after - index), silence_from(round(end * 100)) / 100)
             for place in range(index, after):
                 moved[place] = end + (until - end) * (place - index) / (after - index)
             index = after
