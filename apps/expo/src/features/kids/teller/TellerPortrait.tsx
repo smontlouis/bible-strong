@@ -145,16 +145,24 @@ const Eye = ({ pose, unit, look, x }: Part & { x: number }) => {
   )
 }
 
-/** The lines of a mouth around its middle, from how it is held. */
-const mouthOf = ({ width, open, round, teeth, smile: wanted }: TellerPose) => {
+/**
+ * The lines of a mouth around its middle, from how it is held. At rest a smile is an arc. A mouth
+ * that speaks keeps of it raised corners and some width: its lips are left to the sound, or all
+ * the small ones would be the same arc.
+ */
+const mouthOf = ({ width, open, round, teeth, smile, talk }: TellerPose) => {
   'worklet'
-  const smile = wanted * (1 - round * 0.75) * (1 - Math.min(0.45, open / 110))
-  const half = 66 * width
-  const corner = -13 * smile
-  const middle = 20 * smile
-  const bend = half * (0.52 + 0.7 * round)
-  const upper = corner + (middle - open * (0.42 + 0.24 * round) - corner) * 1.34
-  const lower = corner + (middle + open * (0.8 - 0.1 * round) - corner) * 1.34
+  const arc = 1 - talk
+  const joy = Math.max(0, smile) * (1 - round) * talk
+  const half = 66 * width * (1 + 0.12 * joy)
+  const corner = -(13 * arc + 12 * talk) * smile * (1 - 0.8 * round)
+  const middle = corner + (33 * arc + 10 * talk) * smile * (1 - 0.75 * round)
+  const bend = half * (0.52 + 0.7 * round + 0.1 * joy)
+  // Happy, the upper lip is flatter and the jaw goes lower.
+  const above = open * (0.42 + 0.24 * round) * (1 - 0.45 * joy)
+  const below = open * (0.8 - 0.1 * round) * (1 + 0.12 * joy)
+  const upper = corner + (middle - above - corner) * 1.34
+  const lower = corner + (middle + below - corner) * 1.34
   const outline = `M${-half} ${corner}C${-bend} ${upper} ${bend} ${upper} ${half} ${corner}C${bend} ${lower} ${-bend} ${lower} ${-half} ${corner}Z`
   /** A crescent that lies on one of the lips, inside. */
   const along = (lip: number, share: number, thickness: number) => {

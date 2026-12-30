@@ -19,6 +19,8 @@ export type TellerPose = Face & {
   open: number
   round: number
   teeth: number
+  /** Whether she is saying something, from 0 to 1: a smile comes back whole in her silences. */
+  talk: number
   /** How far her mouth has been open of late: her head nods with it. */
   voice: number
   blinkAt: number
@@ -46,6 +48,7 @@ const START: TellerPose = {
   open: 0,
   round: 0,
   teeth: 0,
+  talk: 0,
   voice: 0,
   blinkAt: -9,
   nextBlink: 1.5,
@@ -126,7 +129,9 @@ const moved = (
   next.near = towards(pose.near, face.near, elapsed, 0.13)
 
   const key = speaks ? lastBefore(line.at, next.second + AHEAD) : -1
-  const [width, open, round, teeth] = SHAPE_LIST[line.shape[key] ?? 0]
+  const shape = line.shape[key] ?? 0
+  const [width, open, round, teeth] = SHAPE_LIST[shape]
+  next.talk = towards(pose.talk, shape ? 1 : 0, elapsed, shape ? 0.06 : 0.22)
   // Two words are never said quite alike.
   const strength = 0.82 + 0.16 * Math.sin(key * 1.7)
   next.width = towards(pose.width, width, elapsed, 0.045)
