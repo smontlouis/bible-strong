@@ -20,6 +20,9 @@ export type PageText = LinkedText &
     end: number
     /** Where each verse starts, by its number. */
     verses: Map<number, number>
+    elements: Map<number, HTMLElement>
+    /** Where what scrolls starts on the screen, once scrolled. */
+    contentTop: number
   }
 
 /**
@@ -33,6 +36,8 @@ const getVerseStart = (element: HTMLElement, left: number, right: number, isRtl:
   const along = isRtl ? right - line.right : line.left - left
   return line.top + Math.min(1, Math.max(0, along / (right - left))) * line.height
 }
+
+const getVerseNumber = (element: HTMLElement) => Number(element.id.replace('verset-', ''))
 
 /** Where each verse of a reader's page stands in what it scrolls. */
 export const measurePageText = (page: HTMLElement): PageText | null => {
@@ -57,19 +62,42 @@ export const measurePageText = (page: HTMLElement): PageText | null => {
     line: headerHeight + (viewportHeight - headerHeight) * LINKED_LINE_SHARE,
     start: toContent(boxes[0].top),
     end: toContent(Math.max(...boxes.map(box => box.bottom))),
+    contentTop: viewportTop - scrollTop,
+    elements: new Map(elements.map(element => [getVerseNumber(element), element])),
     verses: new Map(
       elements.map(element => [
-        Number(element.id.replace('verset-', '')),
+        getVerseNumber(element),
         toContent(getVerseStart(element, left, right, isRtl)),
       ])
     ),
   }
 }
 
-/** Where a verse of a measured page starts and ends: it ends where the next one starts. */
+/**
+ * Top and bottom of the lines of the verses. The number may stand alone at the end of the line
+ * before, and the box of a verse ignores the words of an interlinear stacked in its lines.
+ */
+export const measureVerseLines = (verses: HTMLElement[]) => {
+  let top = Infinity
+  let bottom = -Infinity
+  const texts = verses.flatMap(verse => [
+    ...verse.querySelectorAll('[data-verse-text], [data-verse-text] *'),
+  ])
+  for (const element of texts.length ? texts : verses) {
+    for (const box of element.getClientRects()) {
+      if (box.width < 2) continue
+      top = Math.min(top, box.top)
+      bottom = Math.max(bottom, box.bottom)
+    }
+  }
+  return { top, bottom }
+}
+
+/** Where a verse of a measured page starts and ends, down to the bottom of its last line. */
 export const getVersePlace = (text: PageText, verse: number): VersePlace | undefined => {
   const start = text.verses.get(verse)
-  if (start === undefined) return undefined
-  const following = [...text.verses.values()].filter(top => top > start)
-  return { start, end: Math.min(text.end, ...following) }
+  const element = text.elements.get(verse)
+  if (start === undefined || !element) return undefined
+  const { bottom } = measureVerseLines([element])
+  return { start, end: Math.max(start, bottom - text.contentTop) }
 }

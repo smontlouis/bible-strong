@@ -4,6 +4,7 @@ import { radii } from '~common/ui/surfaces'
 import { findPageVerse } from '~features/bible/BibleDOM/biblePage'
 import type { VerseRun } from '~state/tabFollowing'
 import { useTheme } from '~themes/ThemeProvider'
+import { measureVerseLines } from './linkedText.web'
 import { findTabPage } from './tabPages.web'
 
 const WIDTH = 3
@@ -15,26 +16,6 @@ const findBlock = (element: HTMLElement): HTMLElement => {
     block = block.parentElement
   }
   return block
-}
-
-/**
- * Top and bottom of the lines of the verses. The number may stand alone at the end of the line
- * before, and the box of a verse ignores the words of an interlinear stacked in its lines.
- */
-const measureLines = (verses: HTMLElement[]) => {
-  let top = Infinity
-  let bottom = -Infinity
-  const texts = verses.flatMap(verse => [
-    ...verse.querySelectorAll('[data-verse-text], [data-verse-text] *'),
-  ])
-  for (const element of texts.length ? texts : verses) {
-    for (const box of element.getClientRects()) {
-      if (box.width < 2) continue
-      top = Math.min(top, box.top)
-      bottom = Math.max(bottom, box.bottom)
-    }
-  }
-  return { top, bottom }
 }
 
 /**
@@ -86,7 +67,7 @@ export default function SelectedVersesMark({ tabId, start, end }: VerseRun) {
       if (isSameText && newPlace === lastPlace) return
       lastVerses = verses
       lastPlace = newPlace
-      const { top, bottom } = measureLines(verses)
+      const { top, bottom } = measureVerseLines(verses)
       const { direction, paddingLeft, paddingRight } = getComputedStyle(block)
       const left =
         direction === 'rtl'
