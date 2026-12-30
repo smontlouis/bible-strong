@@ -37,8 +37,8 @@ const PAGE_READS = [
   { sitemaps: /^bible-.+-verses\.xml$/u, reads: 13 },
   { sitemaps: /^bible-(?!versions\.xml$).+\.xml$/u, reads: 3 },
   { sitemaps: /^strong-(?:hebrew|greek)\.xml$/u, reads: 6 },
-  // The children's stories are files of the media host: their pages read nothing of the API.
-  { sitemaps: /^kids\.xml$/u, reads: 0 },
+  // These two are files of the media host: their pages read nothing of the API.
+  { sitemaps: /^(?:kids|traditions)\.xml$/u, reads: 0 },
 ]
 /** A page of a kind nobody measured is taken to cost as much as the dearest one. */
 const UNMEASURED_PAGE_READS = 13
@@ -117,6 +117,7 @@ export const PRESETS = {
       'nave-*.xml',
       'commentary-*.xml',
       'timeline.xml',
+      'traditions.xml',
       'kids.xml',
     ],
     // The term sitemaps list no entry page and no list.
@@ -133,8 +134,15 @@ export const PRESETS = {
   },
   study: {
     about:
-      'dictionary articles and terms, topics, commentary chapters, timeline events and children’s stories',
-    sitemaps: ['dictionary-*.xml', 'nave-*.xml', 'commentary-*.xml', 'timeline.xml', 'kids.xml'],
+      'dictionary articles and terms, topics, commentary chapters, timeline events, Christian traditions and children’s stories',
+    sitemaps: [
+      'dictionary-*.xml',
+      'nave-*.xml',
+      'commentary-*.xml',
+      'timeline.xml',
+      'traditions.xml',
+      'kids.xml',
+    ],
   },
   bibles: {
     about: 'the chapters of every Bible in every reading mode',
@@ -210,11 +218,12 @@ const LIST_PATHS = [
   /^\/(?:fr)?$/u,
   /^\/(?:fr\/)?bible$/u,
   /^\/bible\/[^/]+$/u,
-  /^\/(?:strong|dictionary|nave|commentary|timeline)\/[^/]+$/u,
+  /^\/(?:strong|dictionary|nave|commentary|timeline|traditions)\/[^/]+$/u,
   /^\/strong\/[^/]+\/(?:hebrew|greek)\/[^/]+$/u,
   /^\/dictionary\/[^/]+\/(?!term\/)[^/]+(?:\/[^/]+)?$/u,
   /^\/nave\/[^/]+\/index\/[^/]+(?:\/\d+)?$/u,
   /^\/commentary\/[^/]+\/[^/]+$/u,
+  /^\/traditions\/[^/]+\/compare$/u,
   /^\/kids\/[^/]+(?:\/(?:series|ages)\/[^/]+)?$/u,
 ]
 

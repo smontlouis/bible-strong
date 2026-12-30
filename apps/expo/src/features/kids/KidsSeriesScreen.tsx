@@ -6,6 +6,7 @@ import { useWindowDimensions, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Transition from 'react-native-screen-transitions'
+import Svg, { Path } from 'react-native-svg'
 
 import Box from '~common/ui/Box'
 import { useWebKeys } from '~helpers/useWebKeys'
@@ -16,10 +17,11 @@ import KidsBar from './KidsBar'
 import type { KidsSeries, KidsStory } from './kidsCatalog'
 import { decorPicture, KIDS_READER_PATH, KIDS_SERIES_PATH } from './kidsConfig'
 import { useKidsProgress } from './kidsProgress'
-import { useKidsSheet } from './KidsSheet'
+import { useKidsSheet, useLanguageButton } from './KidsSheet'
 import { KIDS } from './kidsTheme'
 import {
   Chip,
+  FreeToRead,
   KidsPicture,
   KidsText,
   NextStoryCard,
@@ -28,7 +30,8 @@ import {
   WoodenSign,
 } from './KidsUi'
 import SeriesDownload from './KidsSeriesDownload'
-import KidsWaiting from './KidsWaiting'
+import KidsWaiting, { ChangingLanguage } from './KidsWaiting'
+import { takeSound } from './listen/sound'
 import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
 import { useArrived } from './useArrived'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
@@ -57,7 +60,8 @@ const Stories = ({ series }: { series: KidsSeries }) => {
   const { isRead } = useKidsProgress()
   const [count, setCount] = useState(BATCH)
   const next = series.stories.find(story => !isRead(story))
-  const open = (story: KidsStory) => push({ pathname: KIDS_READER_PATH, params: { id: story.id } })
+  const open = (story: KidsStory, listen?: '1') =>
+    push({ pathname: KIDS_READER_PATH, params: { id: story.id, ...(listen && { listen }) } })
   // The words of the series are there before a story opens.
   useKidsStoryText(series.stories[0])
   useEffect(() => {
@@ -89,7 +93,15 @@ const Stories = ({ series }: { series: KidsSeries }) => {
       {series.stories.slice(0, count).map(story => (
         <Fragment key={story.id}>
           {story === next ? (
-            <NextStoryCard story={story} onPress={() => open(story)} />
+            <NextStoryCard
+              story={story}
+              onPress={() => open(story)}
+              onPlay={() => {
+                // Within the tap: a browser may refuse a sound that starts after the page opened.
+                void takeSound()
+                open(story, '1')
+              }}
+            />
           ) : (
             <StoryRow story={story} read={isRead(story)} onPress={() => open(story)} />
           )}
@@ -99,12 +111,31 @@ const Stories = ({ series }: { series: KidsSeries }) => {
   )
 }
 
+/** How high the paper rises over the foot of the land: the same curve on every width. */
+const hillOf = (width: number) => Math.round(width * 0.075)
+
+/** The arc of a circle, from one edge of the page to the other. */
+const PaperHill = ({ width }: { width: number }) => {
+  const rise = hillOf(width)
+  const radius = (width * width) / (8 * rise) + rise / 2
+  return (
+    <Svg
+      width={width}
+      height={rise + 1}
+      pointerEvents="none"
+      style={{ position: 'absolute', left: 0, bottom: 0 }}
+    >
+      <Path d={`M0 ${rise}A${radius} ${radius} 0 0 1 ${width} ${rise}v1H0z`} fill={KIDS.paper} />
+    </Svg>
+  )
+}
+
 /**
  * A series: its painted land, how far it is read, and its stories along a dotted thread. Held
  * upright all of it scrolls; in landscape the land stays on the left, and the stories scroll
  * beside it. The land comes first, and the stories once the page has opened.
  */
-const Series = ({ series }: { series: KidsSeries }) => {
+const Series = ({ series, changing }: { series: KidsSeries; changing: boolean }) => {
   const { t } = useTranslation()
   const router = useRouter()
   const insets = useSafeAreaInsets()
@@ -123,11 +154,15 @@ const Series = ({ series }: { series: KidsSeries }) => {
   const room = (beside ? page.width - landWidth : page.width) - left - header.right
   const width = Math.min(room, MAX_WIDTH)
   const { covered } = useKidsSheet()
+  const language = useLanguageButton()
   useWebKeys({ Escape: () => goBackOrHome(router) }, usePathname() === KIDS_SERIES_PATH && !covered)
   const total = series.stories.length
   const done = readCount(series)
   return (
-    <KidsBar left={{ icon: 'close', label: t('kids.close'), onPress: () => goBackOrHome(router) }}>
+    <KidsBar
+      left={{ icon: 'close', label: t('kids.close'), onPress: () => goBackOrHome(router) }}
+      right={language}
+    >
       <View
         style={{ flex: 1, flexDirection: 'row', backgroundColor: KIDS.paper }}
         onLayout={({ nativeEvent: { layout } }) =>
@@ -162,31 +197,24 @@ const Series = ({ series }: { series: KidsSeries }) => {
           {!beside && (
             <Box
               className="overflow-hidden"
-              style={{ height: header.top + 268, backgroundColor: series.color }}
+              style={{
+                height: header.top + 244 + hillOf(page.width),
+                backgroundColor: series.color,
+              }}
             >
               <Land series={series} />
               <View
                 className="flex-1 items-center justify-center"
                 style={{
                   paddingTop: header.top + 24,
-                  paddingBottom: 52,
+                  paddingBottom: 28 + hillOf(page.width),
                   paddingLeft: header.left,
                   paddingRight: header.right,
                 }}
               >
                 <WoodenSign title={series.title} size={27} maxWidth={Math.min(width * 0.72, 320)} />
               </View>
-              <View
-                style={{
-                  position: 'absolute',
-                  left: '-6%',
-                  right: '-6%',
-                  bottom: -92,
-                  height: 116,
-                  borderRadius: '50%',
-                  backgroundColor: KIDS.paper,
-                }}
-              />
+              <PaperHill width={page.width} />
             </Box>
           )}
           <Box className="items-center" style={{ paddingLeft: left, paddingRight: header.right }}>
@@ -211,6 +239,8 @@ const Series = ({ series }: { series: KidsSeries }) => {
               </Box>
               {arrived && (
                 <>
+                  {/* The second story: the first one is told for everyone. */}
+                  {total > 1 && <FreeToRead story={series.stories[1]} />}
                   <Stories series={series} />
                   {/* Last, for the parent who prepares a trip: the page is first the child's. */}
                   <SeriesDownload seriesKey={series.key} />
@@ -219,6 +249,7 @@ const Series = ({ series }: { series: KidsSeries }) => {
             </Box>
           </Box>
         </Transition.ScrollView>
+        {changing && <ChangingLanguage />}
       </View>
     </KidsBar>
   )
@@ -226,9 +257,10 @@ const Series = ({ series }: { series: KidsSeries }) => {
 
 const KidsSeriesScreen = () => {
   const { key } = useLocalSearchParams<{ key?: string }>()
-  const { data: catalog, isError, refetch } = useKidsCatalog()
+  const { data: catalog, isError, isPlaceholderData, refetch } = useKidsCatalog()
   if (!catalog) return <KidsWaiting failed={isError} onRetry={refetch} />
-  return <Series series={catalog.series.find(series => series.key === key) ?? catalog.series[0]} />
+  const series = catalog.series.find(series => series.key === key) ?? catalog.series[0]
+  return <Series series={series} changing={isPlaceholderData} />
 }
 
 export default KidsSeriesScreen

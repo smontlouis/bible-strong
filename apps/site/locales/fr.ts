@@ -113,6 +113,8 @@ export default {
   'home.explore.dictionary': 'Éclairez une personne, un lieu ou une notion.',
   'home.explore.nave': 'Parcourez les grands sujets bibliques et les textes qui les composent.',
   'home.explore.commentary': 'Confrontez votre lecture au regard de théologiens et de traditions variées.',
+  'home.explore.confessions.title': 'Une foi, des traditions',
+  'home.explore.confessions': 'Ce que croit chaque tradition chrétienne, d’après ses propres textes.',
   'home.explore.kids': 'Les histoires de la Bible racontées aux enfants, illustrées page après page.',
   'home.explore.world': 'Un monde illustré à parcourir, avec des rencontres et des jeux bibliques.',
   'home.relations.title': 'Vos découvertes restent reliées.',

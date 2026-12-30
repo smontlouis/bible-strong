@@ -123,6 +123,9 @@
 .explore-tile--commentary {
   background: #d9f1eb;
 }
+.explore-tile--confessions {
+  background: #ffe0dd;
+}
 .explore-tile--kids {
   background: #fdeccb;
 }
@@ -142,8 +145,11 @@
   grid-column: span 7;
 }
 .explore-tile--timeline,
-.explore-tile--world {
+.explore-tile--confessions {
   grid-column: span 5;
+}
+.explore-tile--world {
+  grid-column: 1 / -1;
 }
 
 /* The Bible and the lexicon: the picture beside the text. */
@@ -218,10 +224,12 @@
 }
 
 /* The scenes run to the edges of their tile, and fade into its ground under the text. */
+.explore-tile--confessions .explore-tile__picture,
 .explore-tile--kids .explore-tile__picture,
 .explore-tile--world .explore-tile__picture {
   margin: 8px -32px 0;
 }
+.explore-tile--confessions .explore-tile__picture img,
 .explore-tile--kids .explore-tile__picture img,
 .explore-tile--world .explore-tile__picture img {
   width: 100%;
@@ -231,6 +239,10 @@
 }
 .explore-tile--world .explore-tile__picture img {
   object-position: center;
+}
+/* The faces, under the fade of the top. */
+.explore-tile--confessions .explore-tile__picture img {
+  object-position: center 28%;
 }
 
 /* ---------- The end of the page ---------- */
@@ -359,6 +371,7 @@
   .explore-tile--atlas,
   .explore-tile--timeline,
   .explore-tile--commentary,
+  .explore-tile--confessions,
   .explore-tile--kids,
   .explore-tile--world {
     grid-column: 1 / -1;
@@ -418,6 +431,7 @@
   }
   .explore-tile--atlas .explore-tile__picture,
   .explore-tile--timeline .explore-tile__picture,
+  .explore-tile--confessions .explore-tile__picture,
   .explore-tile--kids .explore-tile__picture,
   .explore-tile--world .explore-tile__picture {
     margin-inline: -24px;

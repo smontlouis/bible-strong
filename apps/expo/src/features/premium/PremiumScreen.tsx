@@ -37,8 +37,9 @@ import {
   type PremiumOfferPlan,
   type PremiumTrial,
 } from './premiumOffer'
+import { premiumPitch } from './premiumPitch'
 import { premiumStatusAtom, type PremiumStore } from './premiumStatus'
-import { usePremiumVisible } from './premiumVisibility'
+import { usePremiumOffered } from './premiumVisibility'
 import {
   buyPremium,
   isPurchasesAvailable,
@@ -80,6 +81,7 @@ const PremiumScreen = () => {
   const { from, door } = useLocalSearchParams<{ from?: string; door?: string }>()
   // Which door brought the reader here: the funnel to Premium is read by door.
   const paywallSource = door || from || 'other'
+  const pitch = premiumPitch(paywallSource)
   const { isLogged, user } = useLogin()
   const status = useAtomValue(premiumStatusAtom)
   const channel = salesChannel()
@@ -275,6 +277,12 @@ const PremiumScreen = () => {
         hasChevron={false}
       />
       <ListRow
+        icon={<FeatherIcon name="headphones" size={18} color="color3" />}
+        iconTint="color3"
+        label={t('premiumPlan.benefit.stories')}
+        hasChevron={false}
+      />
+      <ListRow
         icon={<FeatherIcon name="smartphone" size={18} color="quint" />}
         iconTint="quint"
         label={t('premiumPlan.benefit.everywhere')}
@@ -425,8 +433,8 @@ const PremiumScreen = () => {
       >
         <PremiumHero
           animation={strobi}
-          title={t('premiumPlan.headline')}
-          pitch={t(active ? 'premiumPlan.activePitch' : 'premiumPlan.pitch')}
+          title={t(active ? 'premiumPlan.headline' : pitch.title)}
+          pitch={t(active ? 'premiumPlan.activePitch' : pitch.pitch)}
           onPet={() => react('laughing')}
         />
 
@@ -514,7 +522,8 @@ const PremiumScreen = () => {
             : undefined
         }
         onAsk={
-          canAsk
+          // Who came for a story goes back to it, not to the assistant.
+          canAsk && from !== 'kids'
             ? () => {
                 setWelcome(false)
                 returnToAssistant(router, from)
@@ -543,6 +552,6 @@ const PremiumPage = ({
   )
 
 /** Until sales open, the page exists only for the beta list; a link to it leads home. */
-const PremiumRoute = () => (usePremiumVisible() ? <PremiumScreen /> : <Redirect href="/" />)
+const PremiumRoute = () => (usePremiumOffered() ? <PremiumScreen /> : <Redirect href="/" />)
 
 export default PremiumRoute

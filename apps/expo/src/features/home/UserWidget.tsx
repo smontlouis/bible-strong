@@ -1,7 +1,5 @@
-import * as Icon from '@expo/vector-icons'
 import type { ComponentPropsWithRef as UIComponentProps } from 'react'
 import React from 'react'
-import { useTranslation } from 'react-i18next'
 import { useWindowDimensions, View } from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
 import { Carousel } from 'react-native-reanimated-carousel'
@@ -9,12 +7,8 @@ import { configureCarouselPan } from '~helpers/configureCarouselPan'
 import { twMerge } from '~common/ui/classNames'
 
 import Box, { AnimatedBox } from '~common/ui/Box'
-import Button from '~common/ui/Button'
-import Paragraph from '~common/ui/Paragraph'
 import { runAfterInteractions } from '~helpers/runAfterInteractions'
-import useLogin from '~helpers/useLogin'
 import type { Theme as AppTheme } from '~themes'
-import { useTheme } from '~themes/ThemeProvider'
 import OfflineNotice from './OfflineNotice'
 import VerseOfTheDay from './VerseOfTheDay'
 import { VERSE_CARD_HEIGHT } from './verseCardLayout'
@@ -145,43 +139,6 @@ const UserWidget = () => {
         )}
       </AnimatedBox>
     </Container>
-  )
-}
-
-export const LoginPrompt = ({ className }: { className?: string }) => {
-  const { isLogged } = useLogin()
-  const { t } = useTranslation()
-  const theme = useTheme()
-
-  if (isLogged) return null
-
-  return (
-    <Box
-      className={twMerge(
-        'overflow-hidden border-continuous px-[20px] rounded-[16px] mx-[20px] bg-primary py-[20px]',
-        className
-      )}
-    >
-      <Paragraph className="font-bold text-reverse mb-[20px]" scale={-1}>
-        {t('Connectez-vous pour profiter de toutes les fonctionnalités de la Bible Strong !')}
-      </Paragraph>
-      {/* On the primary card the button is the page's light ground with dark text. */}
-      <Button
-        reverse
-        route="Login"
-        style={{ backgroundColor: theme.colors.reverse }}
-        rightIcon={
-          <Icon.Feather
-            name="arrow-right"
-            size={20}
-            color={theme.colors.default}
-            style={{ marginLeft: 10 }}
-          />
-        }
-      >
-        {t('Je me connecte')}
-      </Button>
-    </Box>
   )
 }
 

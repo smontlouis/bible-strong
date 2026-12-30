@@ -290,7 +290,7 @@ const FireAuth = class {
           })
 
           console.log(`[Auth] Firebase authenticated via Apple, UID: ${userCredential.user.uid}`)
-          resolve(false)
+          resolve(true)
         } else {
           accountEntryAttempt.fail()
           resolve(false)
@@ -337,6 +337,11 @@ const FireAuth = class {
       try {
         await GoogleSignin.hasPlayServices()
         const signInResult = await GoogleSignin.signIn()
+        // The reader closed Google's window: nothing went wrong, so nothing is said.
+        if (signInResult.type === 'cancelled') {
+          accountEntryAttempt.fail()
+          return resolve(false)
+        }
         const idToken = signInResult.data?.idToken
 
         if (!idToken) {
@@ -366,7 +371,6 @@ const FireAuth = class {
       })
 
       console.log('[Auth] User signed in', user)
-      toast.success(i18n.t('Connexion réussie'))
       return resolve(true)
     } catch (e) {
       accountEntryAttempt.fail()
@@ -379,8 +383,13 @@ const FireAuth = class {
     }
   }
 
-  login = (email: string, password: string): Promise<boolean> =>
+  /**
+   * The ways in answer true once the reader is known, while the account opens. `onError` takes the
+   * error in place of the app's own message: the sign-in page says it under the field.
+   */
+  login = (email: string, password: string, onError?: AuthErrorCallback): Promise<boolean> =>
     new Promise(resolve => {
+      const report = (error: unknown) => (onError ?? this.onError)?.(error)
       const accountEntryAttempt = this.beginAccountEntryAttempt('email-login', 'password')
       try {
         signInWithEmailAndPassword(getAuth(), email.trim(), password.trim())
@@ -393,16 +402,12 @@ const FireAuth = class {
           })
           .catch(err => {
             accountEntryAttempt.fail()
-            if (this.onError) {
-              this.onError(err)
-            }
+            report(err)
             resolve(false)
           })
       } catch (e) {
         accountEntryAttempt.fail()
-        if (this.onError) {
-          this.onError(e)
-        }
+        report(e)
         resolve(false)
       }
     })
@@ -424,30 +429,33 @@ const FireAuth = class {
     }
   }
 
-  resetPassword = (email: string): Promise<boolean> =>
+  /** Says whether the link left. `onError` takes the error in place of the app's own message. */
+  resetPassword = (email: string, onError?: AuthErrorCallback): Promise<boolean> =>
     new Promise(resolve => {
+      const report = (error: unknown) => (onError ?? this.onError)?.(error)
       try {
         sendPasswordResetEmail(getAuth(), email)
           .then(() => {
-            toast.success(i18n.t('Email envoyé.'))
-            resolve(false)
+            resolve(true)
           })
           .catch(err => {
-            if (this.onError) {
-              this.onError(err)
-            }
+            report(err)
             resolve(false)
           })
       } catch (e) {
-        if (this.onError) {
-          this.onError(e)
-        }
+        report(e)
         resolve(false)
       }
     })
 
-  register = (username: string, email: string, password: string): Promise<boolean> =>
+  register = (
+    username: string,
+    email: string,
+    password: string,
+    onError?: AuthErrorCallback
+  ): Promise<boolean> =>
     new Promise(resolve => {
+      const report = (error: unknown) => (onError ?? this.onError)?.(error)
       const accountEntryAttempt = this.beginAccountEntryAttempt('email-registration', 'password')
       try {
         createUserWithEmailAndPassword(getAuth(), email, password)
@@ -464,16 +472,12 @@ const FireAuth = class {
           })
           .catch(err => {
             accountEntryAttempt.fail()
-            if (this.onError) {
-              this.onError(err)
-            }
+            report(err)
             return resolve(false)
           })
       } catch (e) {
         accountEntryAttempt.fail()
-        if (this.onError) {
-          this.onError(e)
-        }
+        report(e)
         return resolve(false)
       }
     })

@@ -21,3 +21,17 @@ export const usePremiumVisible = () => {
   const { isLogged, user } = useLogin()
   return premiumVisible(useAssistantOpening(), isLogged ? user.id : null)
 }
+
+/**
+ * Where a locked thing says that Premium opens it, and the offer behind it: a reader without an
+ * account sees them too, and the offer asks them to sign in. RevenueCat is still not called.
+ */
+export const premiumOffered = (opening: AssistantOpening, uid?: string | null) =>
+  salesChannel() !== 'none' &&
+  isPurchasesAvailable() &&
+  (opening.open || hasOpeningAccess(opening, uid))
+
+export const usePremiumOffered = () => {
+  const { isLogged, user } = useLogin()
+  return premiumOffered(useAssistantOpening(), isLogged ? user.id : null)
+}

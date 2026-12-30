@@ -4,10 +4,15 @@ import { useTranslation } from 'react-i18next'
 import Box from '~common/ui/Box'
 
 import { KIDS } from './kidsTheme'
+import { useToldProgress } from './listen/telling'
 
-/** How far the reader is in a story, between its buttons. */
+/**
+ * How far the reader is in a story, between its buttons. The page being read is full; told by
+ * Strobi, it fills with his voice.
+ */
 const StoryProgress = ({ page, pages }: { page: number; pages: number }) => {
   const { t } = useTranslation()
+  const told = useToldProgress(page) ?? 1
   return (
     <Box
       accessible
@@ -18,9 +23,17 @@ const StoryProgress = ({ page, pages }: { page: number; pages: number }) => {
       {Array.from({ length: pages }, (_, index) => (
         <Box
           key={index}
-          className="flex-1 h-[5px] rounded-[3px]"
-          style={{ backgroundColor: index <= page ? KIDS.white : 'rgba(255, 255, 255, 0.4)' }}
-        />
+          className="flex-1 h-[5px] rounded-[3px] overflow-hidden"
+          style={{ backgroundColor: 'rgba(255, 255, 255, 0.4)' }}
+        >
+          <Box
+            className="h-full rounded-[3px]"
+            style={{
+              width: `${index < page ? 100 : index === page ? told * 100 : 0}%`,
+              backgroundColor: KIDS.white,
+            }}
+          />
+        </Box>
       ))}
     </Box>
   )

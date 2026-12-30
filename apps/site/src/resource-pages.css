@@ -1194,7 +1194,7 @@ a.strong-letters__letter:hover,
   box-shadow: 0 24px 60px rgb(8 14 28 / 22%);
 }
 
-/* Nine equal cells: eight sections and World. */
+/* Equal cells: the nine sections, then World. */
 .resource-menu__grid {
   display: grid;
   gap: 4px;
@@ -1254,10 +1254,17 @@ a.strong-letters__letter:hover,
   .resource-menu__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  /* The ninth cell takes the last row alone. */
+/* In three columns, the tenth cell takes the last row alone. */
+@media (min-width: 561px) {
   .resource-menu__grid > :last-child {
     grid-column: 1 / -1;
+  }
+
+  .resource-menu__grid > :last-child .resource-menu__item {
+    flex-direction: row;
+    align-items: center;
   }
 }
 
@@ -1267,6 +1274,44 @@ a.strong-letters__letter:hover,
   .resource-menu .resource-menu__item {
     transition: none;
   }
+}
+
+/* The languages of a page that exists in more than French and English. */
+.language-menu {
+  position: relative;
+}
+
+.language-menu > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.language-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.language-menu__list {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 30;
+  min-width: 170px;
+  padding: 6px;
+  border: 1px solid var(--resource-line);
+  border-radius: 16px;
+  background: var(--resource-surface-raised);
+  box-shadow: 0 18px 44px rgb(58 35 11 / 22%);
+}
+
+.language-menu__list a {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+
+.language-menu__list a:is(:hover, :focus-visible, [aria-current]) {
+  background: var(--resource-accent-soft);
+  color: var(--resource-accent-ink);
 }
 
 /* The path leading to a page. */

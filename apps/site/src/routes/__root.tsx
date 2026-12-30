@@ -4,7 +4,7 @@ import { shareCardMeta } from '@/features/share/shareCardMeta'
 import { HeadContent, Scripts, createRootRouteWithContext } from '@tanstack/react-router'
 import NotFoundPage from '@/features/resources/NotFoundPage'
 import { usePageLanguage } from '@/locales'
-import { kidsPathLanguage } from '@/features/kids/kidsLanguages'
+import { contentPathLanguage } from '@/features/resources/contentLanguages'
 import { SITE_ORIGIN } from '@/features/resources/publicSite'
 import appCss from '../styles.css?url'
 
@@ -16,8 +16,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       // Safari's banner for the iOS app: its Open button hands this page to the app (ADR-0082).
-      // Not over the children's stories until the phones have them (ADR-0134).
-      ...(kidsPathLanguage(matches.at(-1)?.pathname ?? '/')
+      // Not over the sections the phones in readers' hands may not have (ADR-0134, ADR-0136).
+      ...(contentPathLanguage(matches.at(-1)?.pathname ?? '/')
         ? []
         : [
             {

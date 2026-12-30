@@ -15,11 +15,14 @@ import { scheduleOnRN } from 'react-native-worklets'
 
 import { trackAnalyticsEvent } from '~helpers/analytics'
 import { subscribeToHardwareBackPress } from '~helpers/hardwareBackPress'
+import { LANGUAGE_NAMES } from '~helpers/languageUtils'
 import { useWebKeys } from '~helpers/useWebKeys'
+import { useKidsLanguage } from '~state/resourcesLanguage'
 
 import type { KidsPerson } from './kidsCatalog'
 import { KIDS } from './kidsTheme'
 import { RoundButton } from './KidsUi'
+import LanguageSheet from './sheets/LanguageSheet'
 import PeriodsSheet from './sheets/PeriodsSheet'
 import PersonSheet from './sheets/PersonSheet'
 import ReadingSheet from './sheets/ReadingSheet'
@@ -28,6 +31,7 @@ export type KidsSheetContent =
   | { type: 'person'; person: KidsPerson }
   | { type: 'periods'; onSelect: (index: number) => void }
   | { type: 'reading'; sensitive: boolean }
+  | { type: 'language' }
 
 type KidsSheetApi = {
   /** Whether one stands over the page. */
@@ -43,6 +47,19 @@ const KidsSheetContext = createContext<KidsSheetApi>({
 })
 
 export const useKidsSheet = () => use(KidsSheetContext)
+
+/** The button of a bar that shows the language of the stories, and changes it. */
+export const useLanguageButton = () => {
+  const { t } = useTranslation()
+  const sheet = useKidsSheet()
+  const [language] = useKidsLanguage()
+  return {
+    icon: 'language',
+    flag: language,
+    label: `${t('kids.language.title')}, ${LANGUAGE_NAMES[language]}`,
+    onPress: () => sheet.open({ type: 'language' }),
+  } as const
+}
 
 /** How far down the sheet waits before it opens, whatever its height. */
 const AWAY = 1400
@@ -129,6 +146,7 @@ const SheetPanel = ({
           {content.type === 'person' && <PersonSheet person={content.person} wide={wide} />}
           {content.type === 'periods' && <PeriodsSheet onSelect={content.onSelect} />}
           {content.type === 'reading' && <ReadingSheet sensitive={content.sensitive} />}
+          {content.type === 'language' && <LanguageSheet />}
         </ScrollView>
         <GestureDetector gesture={drag}>
           <View

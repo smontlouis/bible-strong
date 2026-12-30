@@ -212,7 +212,7 @@ export class WebFireAuth {
     try {
       const result = await signInWithProvider(getAuth(firebaseApp), provider)
       attempt.complete({ userId: result.user.uid, credentialIsNewUser: result.isNewUser })
-      return false
+      return true
     } catch (error) {
       attempt.fail()
       if (getErrorCode(error) !== PROVIDER_SIGN_IN_CANCELLED) this.onError?.(error)
@@ -226,7 +226,11 @@ export class WebFireAuth {
   onCredentialSuccess = async (_credential: AuthCredential, resolve: (value: boolean) => void) =>
     resolve(false)
 
-  login = async (email: string, password: string): Promise<boolean> => {
+  /**
+   * The ways in answer true once the reader is known, while the account opens. `onError` takes the
+   * error in place of the app's own message: the sign-in page says it under the field.
+   */
+  login = async (email: string, password: string, onError = this.onError): Promise<boolean> => {
     const attempt = this.beginAccountEntryAttempt('email-login', 'password')
     try {
       const credential = await signInWithEmailAndPassword(
@@ -241,22 +245,28 @@ export class WebFireAuth {
       return true
     } catch (error) {
       attempt.fail()
-      this.onError?.(error)
+      onError?.(error)
       return false
     }
   }
 
-  resetPassword = async (email: string): Promise<boolean> => {
+  /** Says whether the link left. `onError` takes the error in place of the app's own message. */
+  resetPassword = async (email: string, onError = this.onError): Promise<boolean> => {
     try {
       await sendPasswordResetEmail(getAuth(firebaseApp), email)
-      toast.success(i18n.t('Email envoyé.'))
+      return true
     } catch (error) {
-      this.onError?.(error)
+      onError?.(error)
+      return false
     }
-    return false
   }
 
-  register = async (username: string, email: string, password: string): Promise<boolean> => {
+  register = async (
+    username: string,
+    email: string,
+    password: string,
+    onError = this.onError
+  ): Promise<boolean> => {
     const attempt = this.beginAccountEntryAttempt('email-registration', 'password')
     try {
       const credential = await createUserWithEmailAndPassword(getAuth(firebaseApp), email, password)
@@ -276,7 +286,7 @@ export class WebFireAuth {
       return true
     } catch (error) {
       attempt.fail()
-      this.onError?.(error)
+      onError?.(error)
       return false
     }
   }

@@ -2915,6 +2915,19 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@bible-strong/kids-voice-service@workspace:packages/kids-voice-service":
+  version: 0.0.0-use.local
+  resolution: "@bible-strong/kids-voice-service@workspace:packages/kids-voice-service"
+  dependencies:
+    "@types/node": "npm:^22.15.29"
+    jose: "npm:6.2.9"
+    tsx: "npm:4.20.6"
+    typescript: "npm:~6.0.3"
+    wasm-media-encoders: "npm:0.7.0"
+    wrangler: "npm:^4.124.0"
+  languageName: unknown
+  linkType: soft
+
 "@bible-strong/resource-catalog@workspace:*, @bible-strong/resource-catalog@workspace:packages/resource-catalog":
   version: 0.0.0-use.local
   resolution: "@bible-strong/resource-catalog@workspace:packages/resource-catalog"
@@ -13264,6 +13277,13 @@ __metadata:
   dependencies:
     tslib: "npm:^2.8.0"
   checksum: 10c0/02da7b4df465693933ecd4851cc193ec729c309939c8a84eccae5ec0010aafc3894e713b8ef8d13a6ba401759f0e900c88e2dcfef5872c27bb91e70f73275cce
+  languageName: node
+  linkType: hard
+
+"@swc/helpers@npm:^0.5.10":
+  version: 0.5.24
+  resolution: "@swc/helpers@npm:0.5.24"
+  checksum: 10c0/f982741dae2aa3bf0aad07d547d57bfca31beb2dae34c0008317c08ddf4e0e61fc6778d78b5e0f675e8be9a66520254aedadba75aede0953d720208b9b25e76c
   languageName: node
   linkType: hard
 
@@ -35655,6 +35675,15 @@ multer@emadalam/multer:
   version: 0.1.1
   resolution: "warn-once@npm:0.1.1"
   checksum: 10c0/f531e7b2382124f51e6d8f97b8c865246db8ab6ff4e53257a2d274e0f02b97d7201eb35db481843dc155815e154ad7afb53b01c4d4db15fb5aa073562496aff7
+  languageName: node
+  linkType: hard
+
+"wasm-media-encoders@npm:0.7.0":
+  version: 0.7.0
+  resolution: "wasm-media-encoders@npm:0.7.0"
+  dependencies:
+    "@swc/helpers": "npm:^0.5.10"
+  checksum: 10c0/65c970591eece7d038b1e21b12c8ec9754c6ddd988dda33e43a9df1ec515c5d70f83815ed4aaf476f2e000bafac711b5f7d7b257cd6084cf10d5921389dfec9f
   languageName: node
   linkType: hard
 
