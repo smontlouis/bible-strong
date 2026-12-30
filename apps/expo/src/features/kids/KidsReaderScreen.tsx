@@ -245,6 +245,7 @@ const Reader = ({
   const { isRead, markRead } = useKidsProgress()
   const { tone } = useKidsReading()
   const [box, setBox] = useState({ width: 0, height: 0 })
+  const mouse = useHoverPointer()
 
   const listening = useKidsListening(story)
   const goToPage = (next: number) => {
@@ -306,11 +307,15 @@ const Reader = ({
             page={page}
             // Read alone, a story keeps nothing over it past its first page until a tap.
             shown={controls || page === 0 || listening.status !== 'idle'}
-            // At the left of the picture, over the title: a mouse has its page arrow at the right.
+            // At the left of the picture, over the title.
             style={
               book
                 ? { left: 18, bottom: 18 }
-                : { left: 22, top: pictureHeight(box.width, box.height) - LISTEN_BUTTON - 14 }
+                : {
+                    // A mouse has its arrow to the page before in that corner.
+                    left: mouse && page > 0 ? 70 : 22,
+                    top: pictureHeight(box.width, box.height) - LISTEN_BUTTON - 14,
+                  }
             }
           />
         )}
