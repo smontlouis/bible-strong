@@ -136,3 +136,51 @@ describe('WebFireAuth verification mail', () => {
     expect(toast.error).toHaveBeenCalledWith("Impossible d'envoyer l'email")
   })
 })
+
+describe('WebFireAuth errors of the sign-in page', () => {
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const { WebFireAuth } = require('../FireAuth.web') as typeof import('../FireAuth.web')
+  const firebaseAuth = require('firebase/auth') as Record<string, jest.Mock>
+  /* eslint-enable @typescript-eslint/no-require-imports */
+  const refusal = { code: 'auth/invalid-credential' }
+
+  const signInPageOver = () => {
+    const fireAuth = new WebFireAuth()
+    const appMessage = jest.fn()
+    fireAuth.onError = appMessage
+    return { fireAuth, appMessage, pageMessage: jest.fn() }
+  }
+
+  beforeEach(() => jest.clearAllMocks())
+
+  it('hands them to the page in place of the app message', async () => {
+    firebaseAuth.signInWithEmailAndPassword.mockRejectedValueOnce(refusal)
+    firebaseAuth.createUserWithEmailAndPassword.mockRejectedValueOnce(refusal)
+    firebaseAuth.sendPasswordResetEmail.mockRejectedValueOnce(refusal)
+    const { fireAuth, appMessage, pageMessage } = signInPageOver()
+
+    await expect(fireAuth.login('a@b.fr', 'secret', pageMessage)).resolves.toBe(false)
+    await expect(fireAuth.register('A', 'a@b.fr', 'secret', pageMessage)).resolves.toBe(false)
+    await expect(fireAuth.resetPassword('a@b.fr', pageMessage)).resolves.toBe(false)
+
+    expect(pageMessage.mock.calls).toEqual([[refusal], [refusal], [refusal]])
+    expect(appMessage).not.toHaveBeenCalled()
+  })
+
+  it('keeps the app message for whoever does not take them', async () => {
+    firebaseAuth.sendPasswordResetEmail.mockRejectedValueOnce(refusal)
+    const { fireAuth, appMessage } = signInPageOver()
+
+    await expect(fireAuth.resetPassword('a@b.fr')).resolves.toBe(false)
+    expect(appMessage).toHaveBeenCalledWith(refusal)
+  })
+
+  it('says that the reset link left, without a message of its own', async () => {
+    firebaseAuth.sendPasswordResetEmail.mockResolvedValueOnce(undefined)
+    const { fireAuth, appMessage, pageMessage } = signInPageOver()
+
+    await expect(fireAuth.resetPassword('a@b.fr', pageMessage)).resolves.toBe(true)
+    expect(pageMessage).not.toHaveBeenCalled()
+    expect(appMessage).not.toHaveBeenCalled()
+  })
+})
