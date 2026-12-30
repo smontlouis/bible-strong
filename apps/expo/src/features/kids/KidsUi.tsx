@@ -642,13 +642,23 @@ export const NextStoryCard = ({
           <StoryReference story={story} />
           <StoryChips story={story} />
         </Box>
-        <Box className="flex-row items-center gap-[10px] mt-[11px]" pointerEvents="box-none">
+        <Box
+          className="flex-row flex-wrap items-center gap-[10px] mt-[11px]"
+          pointerEvents="box-none"
+        >
           <Box
             pointerEvents="none"
-            className="shrink justify-center rounded-full px-[18px] py-[7px] min-h-[38px]"
+            className="max-w-full justify-center rounded-full px-[18px] py-[7px] min-h-[38px]"
             style={{ backgroundColor: KIDS.orange }}
           >
-            <KidsText face="title" size={16} line={1.2} color={KIDS.white}>
+            <KidsText
+              face="title"
+              size={16}
+              line={1.2}
+              color={KIDS.white}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
               {t('kids.readStory')}
             </KidsText>
           </Box>
