@@ -9,7 +9,7 @@ import { AnimatedText } from '~common/ui/Text'
 import { toast } from '~helpers/toast'
 import type { NavigableRoute } from '~navigation/publicRouteNormalization'
 import type { RootState } from '~redux/modules/reducer'
-import { isBibleText } from '~state/tabFollowing'
+import { getTabChain, isBibleText } from '~state/tabFollowing'
 import {
   activeGroupAtom,
   hasReaderColumnsAtom,
@@ -133,7 +133,11 @@ function RouteKeep({ isShort, text }: RouteKeepProps) {
   const keptTogether = useAtomValue(keptTogetherAtom)
   const tab = text ? createShownTextTab(text) : createRouteTab(route)
   // The chapter may be open already in the text under the sheet, or in one kept with it.
-  const keptIds = keptTogether ? getTableTabIds(keptTogether) : []
+  // Those linked first: they are the ones read with it.
+  const isCut = (tabId: string) => Number(getTabChain(group, tabId) === 'off')
+  const keptIds = keptTogether
+    ? [...getTableTabIds(keptTogether)].sort((a, b) => isCut(a) - isCut(b))
+    : []
   const texts = [leadTabId, ...keptIds].flatMap(
     tabId => group.tabs.filter(isBibleText).find(({ id }) => id === tabId) ?? []
   )

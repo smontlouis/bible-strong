@@ -892,6 +892,7 @@ const Header = ({
             <RouteKeepButton isShort text={keptText} />
             {paramsButton}
             <BibleOptionsMenu
+              tabActions
               bookNumber={bookNumber}
               chapter={chapter}
               version={version}

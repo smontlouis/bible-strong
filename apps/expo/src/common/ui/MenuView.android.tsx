@@ -16,6 +16,7 @@ export type { MenuAction, MenuComponentRef }
 export type AccessibleMenuComponentProps = MenuComponentProps & {
   tabActions?: boolean
   accessibilityLabel?: string
+  renderActionIcon?: (action: MenuAction) => React.ReactNode
 }
 
 type FeatherIconName = ComponentProps<typeof FeatherIcon>['name']
@@ -100,6 +101,7 @@ export const MenuView = forwardRef<MenuComponentRef, AccessibleMenuComponentProp
       onOpenMenu,
       onPressAction,
       accessibilityLabel,
+      renderActionIcon,
       shouldOpenOnLongPress,
       style,
       testID,
@@ -140,6 +142,8 @@ export const MenuView = forwardRef<MenuComponentRef, AccessibleMenuComponentProp
         return
       }
 
+      // A menu closes on what was chosen.
+      sheetRef.current?.dismiss()
       if (!layout.run(action.id)) onPressAction?.(makeEvent(action))
     }
 
@@ -195,7 +199,9 @@ export const MenuView = forwardRef<MenuComponentRef, AccessibleMenuComponentProp
               >
                 <Box className="overflow-hidden border-continuous flex-row items-center flex-[1]">
                   <Box className="overflow-hidden border-continuous w-[20px] items-center">
-                    <FeatherIcon name={getActionIcon(action)} size={15} color={color} />
+                    {renderActionIcon?.(action) ?? (
+                      <FeatherIcon name={getActionIcon(action)} size={15} color={color} />
+                    )}
                   </Box>
                   <Text
                     className="ml-[10px]"

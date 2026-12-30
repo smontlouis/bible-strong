@@ -12,6 +12,8 @@ export type { MenuAction, MenuComponentRef }
 export type AccessibleMenuComponentProps = MenuComponentProps & {
   tabActions?: boolean
   accessibilityLabel?: string
+  /** On Android and the web, for an icon neither knows by its symbol. */
+  renderActionIcon?: (action: MenuAction) => React.ReactNode
 }
 
 const menuIcons = {
@@ -159,7 +161,18 @@ const withAndroidMenuIcons = (actions: MenuAction[]): MenuAction[] =>
   }))
 
 export const MenuView = React.forwardRef<MenuComponentRef, AccessibleMenuComponentProps>(
-  ({ accessibilityLabel, tabActions, actions, children, onPressAction, ...props }, ref) => {
+  (
+    {
+      accessibilityLabel,
+      tabActions,
+      renderActionIcon: _icon,
+      actions,
+      children,
+      onPressAction,
+      ...props
+    },
+    ref
+  ) => {
     const layout = useTabLayoutActions()
     const allActions =
       tabActions && layout.actions.length

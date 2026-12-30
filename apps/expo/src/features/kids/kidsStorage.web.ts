@@ -16,6 +16,10 @@ export const keepOnly = async (_key: string) => undefined
 
 export const listKept = async (): Promise<[string, string][]> => []
 
+export const soundBytes = async () => 0
+
+export const trimHeard = async () => undefined
+
 export const downloadFile = async (_key: string, _bytes: number) => undefined
 
 export const removeFile = async (_key: string) => undefined

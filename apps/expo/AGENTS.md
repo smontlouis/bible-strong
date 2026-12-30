@@ -80,6 +80,15 @@ Pages, cards, rows, radii and shadows follow the chapter « The app » of `../..
 
 The app runs Reanimated 4.
 
+**Every interaction is designed with its motion** (owner's rule, 30 December 2026): a state never swaps for another in one frame. Before writing one, follow the `animate-expo` skill (Emil Kowalski's method) and answer:
+
+- What does the person touch, and how does it answer at once? A press shrinks a little.
+- What does it become? The parts that stay (a disc, a label, an icon) stay mounted and move, resize or change colour; the others fade, first out, then in. Play turns into pause, a button into the player it starts.
+- How does it leave? By the way it came, a little faster.
+- What does someone who asked for less movement get? `useReducedMotion`: fades and colours only.
+
+What is seen a hundred times a day (tabs, scrolling, typing) stays still. `src/features/kids/listen/ListenPlayer.tsx` is an example.
+
 - Prefer Reanimated CSS transitions (`transitionProperty`, `transitionDuration` and `transitionTimingFunction` in `style`) for changes driven by state. Keep `useSharedValue` and `useAnimatedStyle` for gestures, scroll and multi-step interpolations.
 - Read and write shared values with `.get()` and `.set()`, never `.value`, and never during render.
 - Animate `transform` and `opacity` rather than layout properties, and clamp interpolations with `Extrapolation.CLAMP`.

@@ -93,8 +93,19 @@ const CreateTile = ({ width }: { width?: number }) => {
       width={width}
       onPress={() => router.push('/plan-create')}
     >
-      <Box className="flex-1 items-center justify-center bg-primary">
-        <FeatherIcon name="plus" size={34} color="white" />
+      <Image
+        source={require('~assets/images/home/create-plan.webp')}
+        contentFit="cover"
+        // On a wide home it is cut from below: Strobi and the flag stay whole.
+        contentPosition="top"
+        accessible={false}
+        style={{ width: '100%', height: '100%' }}
+      />
+      <Box
+        className="absolute bottom-[8px] right-[8px] w-[32px] h-[32px] rounded-full items-center justify-center"
+        style={{ backgroundColor: '#ffffff', boxShadow: '0px 2px 6px rgba(0, 40, 30, 0.28)' }}
+      >
+        <FeatherIcon name="plus" size={21} color="primary" />
       </Box>
     </PlanTile>
   )

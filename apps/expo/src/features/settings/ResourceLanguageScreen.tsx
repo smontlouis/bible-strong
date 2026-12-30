@@ -6,6 +6,7 @@ import { Pressable, type TextStyle, type ViewStyle } from 'react-native'
 import Animated, { type AnimatedStyle } from 'react-native-reanimated'
 import { useTheme } from '~themes/ThemeProvider'
 import { resolveUniverseColors, type Universe } from '~themes/universeColors'
+import DropdownMenu from '~common/DropdownMenu'
 import DictionnaryIcon from '~common/DictionnaryIcon'
 import Header from '~common/Header'
 import LexiqueIcon from '~common/LexiqueIcon'
@@ -26,8 +27,11 @@ import {
   setDefaultStrongBibleVersion,
 } from '~redux/modules/user'
 import { getLanguageDefaultStrongBibleVersionId } from '~helpers/strongBiblePublications'
+import { KIDS } from '~features/kids/kidsTheme'
+import { KidsIcon } from '~features/kids/KidsUi'
 import {
   resourcesLanguageAtom,
+  useKidsLanguage,
   resetAllResourcesLanguage,
   type ResourcesLanguageState,
 } from 'src/state/resourcesLanguage'
@@ -256,6 +260,46 @@ const ResourceRow = ({
   )
 }
 
+// The children's stories exist in every language of the interface: a menu instead of the toggle.
+const KidsRow = () => {
+  const { t, i18n } = useTranslation()
+  const [language, setLanguage] = useKidsLanguage()
+
+  return (
+    <HStack className="px-[14px] py-[10px] items-center gap-[12px]">
+      <IconTile bg={KIDS.cream}>
+        <KidsIcon name="book" size={18} color={KIDS.rust} />
+      </IconTile>
+
+      <VStack className="flex-[1]">
+        <Text className="text-[15px]" numberOfLines={2}>
+          Bible Strong Kids
+        </Text>
+        <Text className="text-[13px] text-grey mt-[2px]" numberOfLines={2}>
+          {t('resourceLanguage.kidsDesc')}
+        </Text>
+      </VStack>
+
+      <DropdownMenu
+        title={t('kids.language.title')}
+        currentValue={language}
+        setValue={setLanguage}
+        choices={ACTIVE_LANGUAGES.map(value => ({
+          value,
+          label: getVersionLanguageLabel(t, value, i18n.language),
+        }))}
+        customRender={
+          <HStack className="h-[36px] px-[12px] items-center gap-[8px] rounded-full bg-canvas">
+            <LanguageFlag language={language} size={20} />
+            <Text className="text-[13px] font-semibold">{language.toUpperCase()}</Text>
+            <FeatherIcon name="chevron-down" size={16} color="grey" />
+          </HStack>
+        }
+      />
+    </HStack>
+  )
+}
+
 const ResourceLanguageScreen = () => {
   const { t, i18n } = useTranslation()
   const dispatch = useDispatch()
@@ -320,6 +364,8 @@ const ResourceLanguageScreen = () => {
                 />
               </Fragment>
             ))}
+            <ListSeparator inset={RESOURCE_TEXT_INSET} />
+            <KidsRow />
           </Card>
           <Text className="text-[13px] text-grey mt-[8px] mx-[4px]">
             {t('resourceLanguage.availability')} {t('resourceLanguage.description')}

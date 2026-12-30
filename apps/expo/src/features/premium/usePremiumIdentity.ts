@@ -7,6 +7,7 @@ import { useAssistantOpening } from '~helpers/assistantOpening'
 import useLogin from '~helpers/useLogin'
 import { getLanguage } from '~i18n'
 
+import { heldPremiumAtom } from './heldPremium'
 import { premiumStatusAtom } from './premiumStatus'
 import { premiumVisible } from './premiumVisibility'
 import {
@@ -29,7 +30,13 @@ export const usePremiumIdentity = () => {
 
   useEffect(() => setPremiumListener(setStatus), [setStatus])
 
-  const kind = useAtomValue(premiumStatusAtom).kind
+  const status = useAtomValue(premiumStatusAtom)
+  const { kind } = status
+  const setHeld = useSetAtom(heldPremiumAtom)
+  useEffect(() => {
+    if (status.kind === 'active' && userId) setHeld({ userId, until: status.expiresAt })
+    else if (status.kind === 'none') setHeld(null)
+  }, [status, userId, setHeld])
   useEffect(() => {
     if (!userId || (kind !== 'active' && kind !== 'none')) return
     // Sent at most once a day for the same value (`setAnalyticsPerson`).
