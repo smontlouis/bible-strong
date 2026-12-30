@@ -7,6 +7,7 @@ import { LegendList } from '@legendapp/list'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Box, { HStack, TouchableBox, VStack, usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import { ListSeparator } from '~common/ui/ListSection'
 import Text from '~common/ui/Text'
 import ConcordanceVerse from '~features/bible/ConcordanceVerse'
@@ -89,6 +90,7 @@ const StrongConcordancePage = ({
   const { t, i18n } = useTranslation()
   const resources = useResourceAccess()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(90)
   const [selectedLemmaId, setSelectedLemmaId] = useState<number>()
   const request = {
     currentVersionId,
@@ -205,7 +207,7 @@ const StrongConcordancePage = ({
       recycleItems
       contentContainerStyle={[
         pageContentStyle,
-        { maxWidth: 600, paddingHorizontal: 20, paddingBottom: 90 + bottomInset },
+        { maxWidth: 600, paddingHorizontal: 20, paddingBottom: endRoom + bottomInset },
       ]}
       keyExtractor={verse => `${verse.Livre}-${verse.Chapitre}-${verse.Verset}`}
       onEndReached={() => {

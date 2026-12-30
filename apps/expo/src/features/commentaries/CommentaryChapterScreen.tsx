@@ -15,6 +15,7 @@ import Header from '~common/Header'
 import Loading from '~common/Loading'
 import ScrollView from '~common/ui/ScrollView'
 import Box, { TouchableBox, usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import FormSheetScreen from '~common/ui/FormSheetScreen'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
@@ -70,6 +71,7 @@ const CommentaryChapterScreen = ({
   const { t } = useTranslation()
   const canGoBackInStack = useCanGoBackInStack()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(40)
   const { openBookSelector } = useBookAndVersionSelector()
   const [selectorAtom] = React.useState(() => {
     const initial = getDefaultBibleTab()
@@ -236,7 +238,11 @@ const CommentaryChapterScreen = ({
         />
         <ScrollView
           backgroundColor="canvas"
-          contentContainerStyle={{ maxWidth: 600, padding: 18, paddingBottom: 40 + bottomInset }}
+          contentContainerStyle={{
+            maxWidth: 600,
+            padding: 18,
+            paddingBottom: endRoom + bottomInset,
+          }}
         >
           <CommentaryRoomIntro entry={entry} language={projection.language} />
 

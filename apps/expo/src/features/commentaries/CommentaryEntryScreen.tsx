@@ -16,6 +16,7 @@ import StylizedHTMLView from '~common/SwitchableHTMLView'
 import { getCommentaryShare } from './shareCommentary'
 import ScrollView from '~common/ui/ScrollView'
 import Box, { usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import Card from '~common/ui/Card'
 import FormSheetScreen from '~common/ui/FormSheetScreen'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
@@ -70,6 +71,7 @@ const CommentaryEntryScreen = ({
   const { t } = useTranslation()
   const canGoBackInStack = useCanGoBackInStack()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(44)
   const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
   const query = useQuery({
     queryKey: [
@@ -204,7 +206,11 @@ const CommentaryEntryScreen = ({
           <ScrollView
             ref={scrollRef}
             backgroundColor="canvas"
-            contentContainerStyle={{ maxWidth: 600, padding: 18, paddingBottom: 44 + bottomInset }}
+            contentContainerStyle={{
+              maxWidth: 600,
+              padding: 18,
+              paddingBottom: endRoom + bottomInset,
+            }}
           >
             <CommentaryRoomIntro
               compact

@@ -13,6 +13,7 @@ import { ScrollView, type ScrollView as ScrollViewType } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import Loading from '~common/Loading'
 import Box, { HStack, TouchableBox, VStack, usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import Text from '~common/ui/Text'
 import { FeatherIcon } from '~common/ui/Icon'
 import ConcordanceVerse from '~features/bible/ConcordanceVerse'
@@ -278,6 +279,7 @@ const StrongDetailMainPage = ({
   const { t, i18n } = useTranslation()
   const scrollRef = useRef<ScrollViewType>(null)
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(90)
   const [storedLevel, setStoredLevel] = useAtom(strongDefinitionLevelAtom)
   const [contextDisclosure, setContextDisclosure] = useState<{ key: string; expanded: boolean }>()
   const [anchorOffsets, setAnchorOffsets] = useState<Partial<Record<Anchor, number>>>({})
@@ -770,7 +772,7 @@ const StrongDetailMainPage = ({
           maxWidth: STRONG_WIDE_PAGE_WIDTH,
           alignSelf: 'center',
           paddingHorizontal: 20,
-          paddingBottom: 90 + bottomInset,
+          paddingBottom: endRoom + bottomInset,
         }}
       >
         <SplitColumns
@@ -796,7 +798,7 @@ const StrongDetailMainPage = ({
       contentContainerStyle={{
         paddingHorizontal: 20,
         paddingTop: 0,
-        paddingBottom: 90 + bottomInset,
+        paddingBottom: endRoom + bottomInset,
       }}
     >
       {header}

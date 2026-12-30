@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import Empty from '~common/Empty'
 import Loading from '~common/Loading'
 import { usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import type {
   StrongLexiconEntity,
   StrongLexiconEntityRelation,
@@ -60,6 +61,7 @@ const StrongEntityPage = ({
 }: Props) => {
   const { t, i18n } = useTranslation()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(90)
   const catalog = useEntityPortraitCatalog()
   if (loading) return <Loading message={t('Chargement...')} />
   if (!entity) {
@@ -105,7 +107,7 @@ const StrongEntityPage = ({
             : STUDY_COLUMN_MAX_WIDTH + 40,
           paddingHorizontal: 20,
           paddingTop: 22,
-          paddingBottom: 90 + bottomInset,
+          paddingBottom: endRoom + bottomInset,
         },
       ]}
     >

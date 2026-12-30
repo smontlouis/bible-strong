@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import Link from '~common/Link'
 import type { OnlinePlan } from '~common/types'
 import Box, { usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import Button from '~common/ui/Button'
 import ListSection from '~common/ui/ListSection'
 import Text from '~common/ui/Text'
@@ -96,6 +97,7 @@ const ReadingPlansScreen = ({
   const { t } = useTranslation()
   const dispatch = useDispatch<AppDispatch>()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(48)
   const today = useLocalReadingDate()
   const online = useSelector((state: RootState) => state.plan.onlinePlans)
   const local = useSelector((state: RootState) => state.plan.myPlans)
@@ -168,7 +170,7 @@ const ReadingPlansScreen = ({
       <ScrollView
         contentContainerStyle={[
           pageContentStyle,
-          { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 48 + bottomInset },
+          { paddingHorizontal: 20, paddingTop: 20, paddingBottom: endRoom + bottomInset },
         ]}
       >
         <CreatePlanCard className="mb-[24px]" />

@@ -14,6 +14,7 @@ import { pageContentStyle } from '~common/ui/PageContent'
 import ScrollView from '~common/ui/ScrollView'
 import { STUDY_CARD_INSET, StudyRowsCard } from '~common/ui/StudySection'
 import { useBottomBarHeightInTab } from '~features/app-switcher/context/TabContext'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
 import { commentaryCollectionContext } from '~features/study-assistant/resourceContext'
 import { useAssistantResourceContext } from '~features/study-assistant/useAssistantResourceContext'
@@ -48,6 +49,7 @@ export default function PassageCommentariesTabScreen({
   const pushRouteOnce = usePushRouteOnce()
   const defaultVersion = useDefaultBibleVersion()
   const { bottomBarHeight } = useBottomBarHeightInTab()
+  const endRoom = usePageEndRoom(32)
   const selectorRef = useRef<SheetRef>(null)
   const projectionIds = useSelector(
     (state: RootState) => state.user.bible.settings.commentarySelection
@@ -114,7 +116,7 @@ export default function PassageCommentariesTabScreen({
           ...pageContentStyle,
           maxWidth: COLUMN_WIDTH,
           paddingHorizontal: 18,
-          paddingBottom: 32 + bottomBarHeight,
+          paddingBottom: endRoom + bottomBarHeight,
         }}
       >
         <Box className="flex-row items-center justify-between min-h-[44px] mb-[8px]">

@@ -4,6 +4,7 @@ import { ScrollView } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import Empty from '~common/Empty'
 import { usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import type { StrongLexiconEntry } from '~features/resources/strongLexiconAccess'
 import { StrongEditorialHtml } from './StrongDetailUI'
 import { STUDY_COLUMN_MAX_WIDTH, StudySection } from '~common/ui/StudySection'
@@ -16,6 +17,7 @@ type Props = {
 const StrongDictionaryPage = ({ entry, onOpenBibleReference, onOpenStrong }: Props) => {
   const { t } = useTranslation()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(90)
   const resource = entry.resources[0]
   if (!resource) {
     return <Empty message={t('strongDetail.dictionary.unavailable')} />
@@ -30,7 +32,7 @@ const StrongDictionaryPage = ({ entry, onOpenBibleReference, onOpenStrong }: Pro
           maxWidth: STUDY_COLUMN_MAX_WIDTH + 40,
           paddingHorizontal: 20,
           paddingTop: 22,
-          paddingBottom: 90 + bottomInset,
+          paddingBottom: endRoom + bottomInset,
         },
       ]}
     >

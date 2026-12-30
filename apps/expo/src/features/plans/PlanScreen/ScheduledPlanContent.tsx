@@ -11,6 +11,7 @@ import Sheet from '~common/ModalSheet'
 import { SheetView, type SheetRef } from '~common/sheet'
 import Border from '~common/ui/Border'
 import Box, { usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import Button from '~common/ui/Button'
 import Card from '~common/ui/Card'
 import SheetWell from '~common/ui/SheetWell'
@@ -81,6 +82,7 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
   const today = useLocalReadingDate()
   const params = useLocalSearchParams<{ date?: string; continue?: string }>()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(48)
   const readings = plan.sections.flatMap(section => section.data)
   const journey = getPlanJourney(getDoneDays(readings), startDate, today, weekdays)
   const [chosenDay, setChosenDay] = useState<number | null>(
@@ -432,7 +434,7 @@ const ScheduledPlanContent = ({ plan, initialReadingSliceId }: Props) => {
           {
             maxWidth: wide ? MAX_WIDTH_WIDE : MAX_WIDTH,
             padding: wide ? 32 : 20,
-            paddingBottom: 48 + bottomInset,
+            paddingBottom: endRoom + bottomInset,
           },
         ]}
       >

@@ -251,6 +251,8 @@ type Props = Pick<
   onFocusedMetadataPress?: (type: EntityChip['type'], id: string) => Promise<void>
   /** On a computer the menu opens beside the verse pressed: the text stays where it is. */
   keepsPlaceOnSelection?: boolean
+  /** The room under the last verse; by default, enough to scroll it clear of a sheet. */
+  endRoom?: number
   /** What the page tells of itself: mounted, an overlay open, a message (ADR-0098). */
   onPageSignal: ReaderPageSignalHandler
   dom: import('expo/dom').DOMProps
@@ -343,6 +345,8 @@ const fadeIn = keyframes`
 `
 
 const RETURN_TO_SELECTED_VERSE_BOTTOM_OFFSET = 250
+// Under the last verse, so that it scrolls clear of the sheet of a selection
+const SHEET_END_ROOM = 300
 // The room a version title leaves at the end of its column before the next title
 const TITLE_EDGE_MARGIN = 10
 // The chapter footer and the tab bar drawn over the bottom of the reader, hidden in full screen
@@ -362,6 +366,7 @@ const Container = styled('div')<
     headerHeight: number
     $columnsScrollScope?: boolean
     $scrollsColumns?: boolean
+    $endRoom?: number
   }
 >(
   ({
@@ -371,6 +376,7 @@ const Container = styled('div')<
     headerHeight,
     $columnsScrollScope,
     $scrollsColumns,
+    $endRoom = SHEET_END_ROOM,
   }) => ({
     // The version titles, outside the columns' scroller, read its scroll timeline
     ...($columnsScrollScope ? { timelineScope: COLUMNS_SCROLL_TIMELINE } : {}),
@@ -385,7 +391,7 @@ const Container = styled('div')<
     padding: '10px 15px',
     // Scrolled columns keep their margin inside their scroller and run to the screen edges
     ...($scrollsColumns ? { paddingInline: 0 } : {}),
-    paddingBottom: '300px',
+    paddingBottom: `${$endRoom}px`,
     textAlign: alignContent,
     // Justified, the words are cut at their syllables (each verse carries its language), as in a
     // printed book: the spaces stay even instead of stretching across short lines.
@@ -768,6 +774,7 @@ const LoadedBibleContent = ({
   settings,
   verseToScroll,
   keepsPlaceOnSelection,
+  endRoom,
   verseNavigationRequest,
   contextDisplayMode,
   version,
@@ -1908,6 +1915,7 @@ const LoadedBibleContent = ({
             rtl={false}
             settings={settings}
             isParallelVerse={false}
+            $endRoom={endRoom}
             headerHeight={headerHeight}
           >
             {/* Each book's page starts afresh: its timeline, its scroll, its pressed target. */}
@@ -1946,6 +1954,7 @@ const LoadedBibleContent = ({
           }
           headerHeight={headerHeight}
           $columnsScrollScope={titlesFollowColumnsScroll}
+          $endRoom={endRoom}
           $scrollsColumns={isHorizontalParallelMode}
         >
           {/* Highlight layer for word annotations and selection */}

@@ -5,6 +5,7 @@ import Container from '~common/ui/Container'
 import Header from '~common/Header'
 import ScrollView from '~common/ui/ScrollView'
 import Box, { usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import useLogin from '~helpers/useLogin'
 import ProfileHeader from './components/ProfileHeader'
 import ProfileStats from './components/ProfileStats'
@@ -15,6 +16,7 @@ const ProfileScreen = () => {
   const router = useRouter()
   const { isLogged } = useLogin()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(40)
 
   useEffect(() => {
     if (!isLogged) {
@@ -32,7 +34,7 @@ const ProfileScreen = () => {
       <ScrollView
         backgroundColor="canvas"
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 40 + bottomInset }}
+        contentContainerStyle={{ paddingBottom: endRoom + bottomInset }}
       >
         <Box className="w-full max-w-[500px] self-center">
           <Box className="px-[24px] mb-[28px]">

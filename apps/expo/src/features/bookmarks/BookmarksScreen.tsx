@@ -10,6 +10,7 @@ import type { EntityListSort } from '~features/entityListQuery/entityListQuery'
 import Link from '~common/Link'
 import Border from '~common/ui/Border'
 import Box, { usePageBottomInset, VStack } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import FlatList from '~common/ui/FlatList'
 import FormSheetScreen from '~common/ui/FormSheetScreen'
 import { FeatherIcon } from '~common/ui/Icon'
@@ -80,6 +81,7 @@ const BookmarksScreen = ({ isFormSheet = false }: BookmarksScreenProps) => {
   const hasBackButton = isFormSheet ? canGoBackInStack : true
   const bookmarks = useSelector(selectSortedBookmarks)
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(70)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<EntityListSort>('newest')
   const queryFilters = useEntityListQueryFilters({
@@ -132,7 +134,7 @@ const BookmarksScreen = ({ isFormSheet = false }: BookmarksScreenProps) => {
               <BookmarkItem item={item} onNavigate={handleNavigate} />
             )}
             keyExtractor={(item: Bookmark) => item.id}
-            contentContainerStyle={{ paddingBottom: 70 + bottomInset }}
+            contentContainerStyle={{ paddingBottom: endRoom + bottomInset }}
           />
         ) : (
           <Empty
