@@ -1,7 +1,7 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, Pressable, type ViewStyle } from 'react-native'
+import { ActivityIndicator, Pressable, type ViewStyle, View } from 'react-native'
 
 import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 
@@ -73,7 +73,11 @@ const ListenButton = ({
       {idle ? (
         <>
           {/* He looks up at the picture he is about to tell, from its lower left. */}
-          <StrobiAvatar animation="curious" size={38} face="neutral" lookAt={[1, 0.7]} still />
+          <View style={{ margin: -4 }}>
+            {/* Curious, he looks further to the right than at rest, and draws back: larger, he
+                fills the button the same. */}
+            <StrobiAvatar animation="curious" size={46} face="neutral" lookAt={[1, 0.7]} still />
+          </View>
           <KidsText face="title" size={18}>
             {label}
           </KidsText>
