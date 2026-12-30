@@ -14,15 +14,18 @@ import {
   activeGroupAtom,
   hasReaderColumnsAtom,
   keepTabAtom,
+  keptTogetherAtom,
   leadTabIdAtom,
   showTextVerseAtom,
   sideBySideTabsAtom,
   tabsAtom,
+  type BibleTab,
   type TabItem,
 } from '~state/tabs'
+import { getTableTabIds } from '~state/tabTables'
 import { useHeaderSurface } from './headerSurface'
-import { createRouteTab, findSameTab, nameTab } from './routeTab'
-import { findTextShowing, getAskedVerse } from './textShowing'
+import { createRouteTab, createShownTextTab, findSameTab, nameTab } from './routeTab'
+import { findTextLike } from './textShowing'
 import { useSlideNewTab } from './utils/useSlideNewTab'
 
 /** Whether Tabs are kept together here, but read one at a time: on a phone. */
@@ -98,13 +101,16 @@ export function KeepTabButton({ tab, keptTabId, leave, onSee, isShort }: Props) 
   )
 }
 
+type RouteKeepProps = Pick<Props, 'isShort'> & {
+  /** The text a Bible shows, which may no longer be the one its page was opened on. */
+  text?: BibleTab
+}
+
 /** In the header of a page opened from a Tab: keeps that page. */
-export default function RouteKeepButton({ isShort }: Pick<Props, 'isShort'>) {
+export default function RouteKeepButton(props: RouteKeepProps) {
   const surface = useHeaderSurface()
   const isOn = useKeepsTabsAlone()
-  return isOn && surface?.kind === 'panel' && surface.isPassing ? (
-    <RouteKeep isShort={isShort} />
-  ) : null
+  return isOn && surface?.kind === 'panel' && surface.isPassing ? <RouteKeep {...props} /> : null
 }
 
 /** The page the header stands on, which stays the same while the sheet goes away. */
@@ -118,20 +124,20 @@ const useShownRoute = (): NavigableRoute => {
   return JSON.parse(shown) as NavigableRoute
 }
 
-function RouteKeep({ isShort }: Pick<Props, 'isShort'>) {
+function RouteKeep({ isShort, text }: RouteKeepProps) {
   const router = useRouter()
   const store = useStore()
   const route = useShownRoute()
   const group = useAtomValue(activeGroupAtom)
   const leadTabId = useAtomValue(leadTabIdAtom)
-  const tab = createRouteTab(route)
-  // A verse of the text kept with the Tab under the sheet is found in that text.
-  const lead = group.tabs.find(({ id }) => id === leadTabId)
-  const verse = isBibleText(tab) ? getAskedVerse(tab, route) : 0
-  const shown =
-    isBibleText(tab) && isBibleText(lead) && verse > 0
-      ? findTextShowing([lead], tab, verse, route)
-      : undefined
+  const keptTogether = useAtomValue(keptTogetherAtom)
+  const tab = text ? createShownTextTab(text) : createRouteTab(route)
+  // The chapter may be open already in the text under the sheet, or in one kept with it.
+  const keptIds = keptTogether ? getTableTabIds(keptTogether) : []
+  const texts = [leadTabId, ...keptIds].flatMap(
+    tabId => group.tabs.filter(isBibleText).find(({ id }) => id === tabId) ?? []
+  )
+  const shown = text ? findTextLike(texts, text) : undefined
   return (
     <KeepTabButton
       tab={tab}

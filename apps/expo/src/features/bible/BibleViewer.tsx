@@ -74,6 +74,7 @@ import {
   pressedWordAtom,
   pressWordAtom,
   followWordBehindAtom,
+  verseRequestsAtom,
   visibleTabIdsAtom,
 } from '~state/tabs'
 import { isNewTabPress } from '~features/app-switcher/newTabPress'
@@ -414,7 +415,8 @@ const BibleViewer = ({
   const readerWorld = useReaderWorld()
   // A wide screen keeps the controls of the reader visible.
   const keepControlsVisible = useWindowDimensions().width >= 768
-  const [verseNavigationRequest, setVerseNavigationRequest] = useState(0)
+  const [ownVerseRequests, setOwnVerseRequests] = useState(0)
+  const verseNavigationRequest = ownVerseRequests + (useAtomValue(verseRequestsAtom)[bible.id] ?? 0)
 
   const {
     data: {
@@ -2235,7 +2237,7 @@ const BibleViewer = ({
               if (isContextFocused && planPassage) actions.expandContext()
               else if (isContextFocused) actions.clearFocusVerses()
               actions.setSelectedVerse(destination)
-              setVerseNavigationRequest(request => request + 1)
+              setOwnVerseRequests(request => request + 1)
             }}
             bibleAtom={bibleAtom}
             onBibleParamsClick={bibleParamsModal.open}

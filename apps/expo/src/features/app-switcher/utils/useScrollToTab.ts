@@ -1,6 +1,6 @@
 import { useAtomValue } from 'jotai/react'
 import { activeGroupAtom } from '~state/tabs'
-import { useGridCells } from '../AppSwitcherScreen/TabSetFrame'
+import { useTabGrid } from '../AppSwitcherScreen/TabSetFrame'
 import { useAppSwitcherContext } from '../AppSwitcherContext'
 
 interface ScrollOptions {
@@ -12,7 +12,7 @@ interface ScrollOptions {
  */
 const useScrollToTab = () => {
   const { flashListRefs } = useAppSwitcherContext()
-  const cells = useGridCells(useAtomValue(activeGroupAtom))
+  const { cells } = useTabGrid(useAtomValue(activeGroupAtom))
 
   const scrollToTab = async (index: number, options: ScrollOptions = {}) => {
     const { animated = false } = options

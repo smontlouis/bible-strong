@@ -14,8 +14,7 @@ import Text from '~common/ui/Text'
 import { TabItem } from '../../../state/tabs'
 import TabIcon from '../utils/getIconByTabType'
 import useTabConstants from '../utils/useTabConstants'
-import type { FramePart } from './gridCells'
-import { FRAME_TOP, TabSetFrame } from './TabSetFrame'
+import { FRAME_TOP } from './TabSetFrame'
 import useTabPreview from './useTabPreview'
 import { LinearTransition, ZoomOut } from 'react-native-reanimated'
 // Styles statiques hors du composant pour éviter les re-créations
@@ -46,18 +45,15 @@ interface TabPreviewProps {
   index: number
   tabAtom: PrimitiveAtom<TabItem>
   groupId: string
-  /** The part of the frame drawn around the Tabs kept together. */
-  frame?: FramePart
-  /** The first of them, which names the frame. */
-  firstTabAtom?: PrimitiveAtom<TabItem>
+  /** In the first row of a frame. */
+  isUnderTitle?: boolean
 }
 
 const TabPreview = ({
   index,
   tabAtom,
   groupId,
-  frame,
-  firstTabAtom,
+  isUnderTitle,
   ...props
 }: TabPreviewProps & BoxProps) => {
   const theme = useTheme()
@@ -79,14 +75,13 @@ const TabPreview = ({
       className="border-continuous overflow-visible"
       style={[
         { marginBottom: GAP, width: TAB_PREVIEW_WIDTH, height: TAB_PREVIEW_HEIGHT },
-        frame?.isTop && { marginTop: FRAME_TOP },
+        isUnderTitle && { marginTop: FRAME_TOP },
         boxStyles,
       ]}
       layout={LinearTransition}
       // entering={ZoomIn}
       exiting={ZoomOut}
     >
-      {frame && firstTabAtom && <Frame part={frame} firstTabAtom={firstTabAtom} />}
       <AnimatedTouchableBox
         onPress={onOpen}
         activeOpacity={1}
@@ -147,14 +142,6 @@ const TabPreview = ({
     </AnimatedBox>
   )
 }
-
-const Frame = ({
-  part,
-  firstTabAtom,
-}: {
-  part: FramePart
-  firstTabAtom: PrimitiveAtom<TabItem>
-}) => <TabSetFrame part={part} title={useAtomValue(firstTabAtom).title} />
 
 const Title = ({ tabAtom }: { tabAtom: PrimitiveAtom<TabItem> }) => {
   const stylingTheme = useStylingTheme()

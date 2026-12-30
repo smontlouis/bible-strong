@@ -160,6 +160,8 @@ const Header = ({
     planPassage,
   } = bible.data
   const bookNumber = book.Numero
+  // Verses are chosen here for something else: nothing to keep.
+  const keptText = isSelectionMode ? undefined : bible
   // The frame of the reading speaks the main version's language
   const readingLanguage = getReadingLanguage(version)
   const bookName = getReadingBookName(book, version)
@@ -653,7 +655,7 @@ const Header = ({
         testID="workspace-page-header"
         dataSet={windowDragRegion(workspaceHeaderInset)}
       >
-        <WindowHeaderRow universe="bible" canClose>
+        <WindowHeaderRow universe="bible" canClose text={keptText}>
           <Text className="font-bold text-[14px]" numberOfLines={1}>
             {markedReference}
           </Text>
@@ -791,6 +793,7 @@ const Header = ({
         <WindowHeaderRow
           universe="bible"
           canClose
+          text={keptText}
           actions={
             !isSelectionMode && (
               <>
@@ -886,7 +889,7 @@ const Header = ({
                 </HStack>
               )}
             </HStack>
-            <RouteKeepButton isShort />
+            <RouteKeepButton isShort text={keptText} />
             {paramsButton}
             <BibleOptionsMenu
               bookNumber={bookNumber}
@@ -935,7 +938,7 @@ const Header = ({
             </VerseSelectorPopup>
             {!isSelectionMode && (
               <HStack className="overflow-hidden border-continuous ml-auto items-center">
-                <RouteKeepButton isShort />
+                <RouteKeepButton isShort text={keptText} />
                 {parallelButtons}
                 {paramsButton}
                 {optionsMenu}

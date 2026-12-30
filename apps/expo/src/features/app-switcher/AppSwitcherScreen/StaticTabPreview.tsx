@@ -12,14 +12,12 @@ import Text from '~common/ui/Text'
 import { TabItem } from '../../../state/tabs'
 import TabIcon from '../utils/getIconByTabType'
 import useTabConstants from '../utils/useTabConstants'
-import type { FramePart } from './gridCells'
-import { FRAME_TOP, TabSetFrame } from './TabSetFrame'
+import { FRAME_TOP } from './TabSetFrame'
 interface StaticTabPreviewProps {
   tab: TabItem
   index: number
-  frame?: FramePart
-  /** The first of the Tabs kept together, which names their frame. */
-  frameTitle?: string
+  /** In the first row of a frame. */
+  isUnderTitle?: boolean
 }
 
 /**
@@ -30,8 +28,7 @@ interface StaticTabPreviewProps {
 const StaticTabPreview = ({
   tab,
   index,
-  frame,
-  frameTitle,
+  isUnderTitle,
   style,
   ...props
 }: StaticTabPreviewProps & BoxProps) => {
@@ -44,7 +41,7 @@ const StaticTabPreview = ({
     <Box
       style={[
         { marginBottom: GAP, width: TAB_PREVIEW_WIDTH, height: TAB_PREVIEW_HEIGHT },
-        frame?.isTop && { marginTop: FRAME_TOP },
+        isUnderTitle && { marginTop: FRAME_TOP },
         style,
         { position: 'relative', zIndex: 2 },
       ]}
@@ -54,7 +51,6 @@ const StaticTabPreview = ({
         twMerge('border-continuous overflow-visible', props.className)
       )}
     >
-      {frame && <TabSetFrame part={frame} title={frameTitle} />}
       <Box
         className="border-continuous overflow-visible bg-surface items-center justify-center"
         style={[

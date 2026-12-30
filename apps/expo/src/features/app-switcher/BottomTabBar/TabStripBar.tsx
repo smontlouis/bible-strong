@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScrollView } from 'react-native'
 import { useAtomValue } from 'jotai/react'
+import { FadeIn, FadeOut } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AnimatedBox, AnimatedTouchableBox } from '~common/ui/Box'
 import { AnimatedText } from '~common/ui/Text'
-import { activeTabIdAtom, keptTogetherAtom, tabsAtom } from '~state/tabs'
+import { getTabChain } from '~state/tabFollowing'
+import { activeGroupAtom, activeTabIdAtom, keptTogetherAtom, tabsAtom } from '~state/tabs'
 import { getTableTabIds } from '~state/tabTables'
 import { useTheme } from '~themes/ThemeProvider'
+import { ChainIcon } from '../HeaderTabActions'
 import TabIcon from '../utils/getIconByTabType'
 import { useTabAnimations } from '../utils/useTabAnimations'
 import { TAB_STRIP_BAR_HEIGHT, useTabStripHeight } from './useTabStripHeight'
@@ -20,6 +23,7 @@ export default function TabStripBar() {
   const isShown = useTabStripHeight() > 0
   const table = useAtomValue(keptTogetherAtom)
   const tabs = useAtomValue(tabsAtom)
+  const group = useAtomValue(activeGroupAtom)
   const activeTabId = useAtomValue(activeTabIdAtom)
   const { slideToIndex } = useTabAnimations()
   // The names last shown stay while the bar folds.
@@ -102,6 +106,12 @@ export default function TabStripBar() {
               >
                 {tab.title}
               </AnimatedText>
+              {/* A Tab may lose its chain by itself: a text already open where the other one goes. */}
+              {getTabChain(group, tabId) === 'off' && (
+                <AnimatedBox entering={FadeIn.duration(200)} exiting={FadeOut.duration(150)}>
+                  <ChainIcon chain="off" size={12} />
+                </AnimatedBox>
+              )}
             </AnimatedTouchableBox>
           )
         })}

@@ -7,9 +7,10 @@ import { parseResourceSidebarParams } from '~features/bible/resources/resourceSi
 import type { RootState } from '~redux/modules/reducer'
 import { getNoteTitle } from '~helpers/getNoteTitle'
 import generateUUID from '~helpers/generateUUID'
+import verseToReference from '~helpers/verseToReference'
 import i18n from '~i18n'
 import type { NavigableRoute } from '~navigation/publicRouteNormalization'
-import type { TabItem, VersionCode } from '~state/tabs'
+import type { BibleTab, TabItem, VersionCode } from '~state/tabs'
 import { createIncomingLinkTab, isSameTabContent, parseIncomingLink } from './incomingLinks'
 
 const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined)
@@ -98,6 +99,24 @@ export const createRouteTab = ({ pathname, params = {} }: NavigableRoute): TabIt
     return createStrongTab(resolvePublicStrongContext(target.identity, context))
   }
   return createIncomingLinkTab(target)
+}
+
+/** A Tab of the text that a page shows, as it stands, whatever the page was opened on. */
+export const createShownTextTab = (text: BibleTab): BibleTab => {
+  const { selectedBook, selectedChapter, focusVerses, bookIntro } = text.data
+  return {
+    ...text,
+    id: `bible-${generateUUID()}`,
+    title: bookIntro
+      ? `${i18n.t(selectedBook.Nom)} · ${i18n.t('bookIntroduction.title')}`
+      : verseToReference({
+          bookNum: selectedBook.Numero,
+          chapterNum: selectedChapter,
+          ...(focusVerses?.length ? { verses: focusVerses } : {}),
+        }),
+    // A Tab reads freely: it does not stay bound to the passage of a plan.
+    data: { ...text.data, selectedVerses: {}, planPassage: undefined },
+  }
 }
 
 /** A note or a study is named as in the library, before its Tab is opened. */

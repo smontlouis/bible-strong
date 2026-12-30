@@ -255,13 +255,15 @@ const StrongSelectionSheet = ({
           title={sheetTitle}
           rightComponent={
             surface?.kind === 'tab' && selectedTab?.type === 'strong' ? (
-              <KeepTabButton
-                tab={selectedTab}
-                keptTabId={followingTabId}
-                leave={then => sheetRef.current?.dismissThen(then)}
-                // Another entry of the word may have been chosen since it was pressed.
-                onSee={() => followWordBehind(selectedTab.data)}
-              />
+              <Box className="mr-[12px]">
+                <KeepTabButton
+                  tab={selectedTab}
+                  keptTabId={followingTabId}
+                  leave={then => sheetRef.current?.dismissThen(then)}
+                  // Another entry of the word may have been chosen since it was pressed.
+                  onSee={() => followWordBehind(selectedTab.data)}
+                />
+              </Box>
             ) : undefined
           }
         />

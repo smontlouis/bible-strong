@@ -1,4 +1,4 @@
-import { findTextShowing, getAskedVerse } from '../textShowing'
+import { findTextLike, findTextShowing, getAskedVerse } from '../textShowing'
 import type { BibleTab } from '~state/tabs'
 
 jest.mock('~helpers/biblesDb', () => ({}))
@@ -35,5 +35,12 @@ describe('findTextShowing', () => {
     const link = john('link', 6, { focusVerses: [35] })
     expect(findTextShowing([john('six', 6)], link, 35, asked('KJV'))).toBeUndefined()
     expect(findTextShowing([john('five', 5)], link, 35, asked('LSG'))).toBeUndefined()
+  })
+
+  it('goes by the version a page shows, not the one it was opened in', () => {
+    const texts = [john('lsg', 6), john('s21', 6, { selectedVersion: 'S21' })]
+    const shown = john('sheet', 6, { selectedVersion: 'S21', focusVerses: [35] })
+    expect(findTextLike([texts[0]], shown)).toBeUndefined()
+    expect(findTextLike(texts, shown)).toEqual({ text: texts[1], verse: 35 })
   })
 })

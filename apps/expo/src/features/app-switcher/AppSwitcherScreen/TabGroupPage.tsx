@@ -23,7 +23,7 @@ import useTabConstants from '../utils/useTabConstants'
 import StaticTabPreview from './StaticTabPreview'
 import TabPreview from './TabPreview'
 import type { GridCell } from './gridCells'
-import { EmptyCell, useGridCells } from './TabSetFrame'
+import { TabSetFrames, useTabGrid } from './TabSetFrame'
 import useAppSwitcher from './useAppSwitcher'
 import { useAutoFontSize } from '~helpers/useAutoFontSize'
 import { useViewportPercent } from '~helpers/utils'
@@ -167,38 +167,36 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
     paddingBottom: TAB_ICON_SIZE + miniPlayerHeight + 60,
   }
 
-  const cells = useGridCells(group)
+  const { cells, frames } = useTabGrid(group)
 
   const renderActiveItem = ({
-    item: { tabIndex, frame },
+    item: { tabIndex, isUnderTitle },
     index: i,
   }: ListRenderItemInfo<GridCell>) => {
     const tabAtom = tabIndex === undefined ? undefined : tabsAtoms[tabIndex]
-    if (tabIndex === undefined || !tabAtom) return <EmptyCell part={frame} />
+    if (tabIndex === undefined || !tabAtom) return null
     return (
       <TabPreview
         index={tabIndex}
         tabAtom={tabAtom}
         groupId={group.id}
-        frame={frame}
-        firstTabAtom={frame && tabsAtoms[frame.firstTabIndex]}
+        isUnderTitle={isUnderTitle}
         style={{ marginRight: (i + 1) % TABS_PER_ROW ? GAP : 0 }}
       />
     )
   }
 
   const renderStaticItem = ({
-    item: { tabIndex, frame },
+    item: { tabIndex, isUnderTitle },
     index: i,
   }: ListRenderItemInfo<GridCell>) => {
     const tab = tabIndex === undefined ? undefined : group.tabs[tabIndex]
-    if (tabIndex === undefined || !tab) return <EmptyCell part={frame} />
+    if (tabIndex === undefined || !tab) return null
     return (
       <StaticTabPreview
         tab={tab}
         index={tabIndex}
-        frame={frame}
-        frameTitle={frame && group.tabs[frame.firstTabIndex]?.title}
+        isUnderTitle={isUnderTitle}
         style={{ marginRight: (i + 1) % TABS_PER_ROW ? GAP : 0 }}
       />
     )
@@ -207,9 +205,12 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
   const keyExtractor = ({ key }: GridCell) => key
   const getItemType = ({ tabIndex }: GridCell) => (tabIndex === undefined ? 'empty' : 'tab')
 
-  const ListHeaderComponentActive = <GroupHeader group={group} />
-
-  const ListHeaderComponentStatic = <GroupHeader group={group} skipExiting />
+  const renderListHeader = (skipExiting = false) => (
+    <>
+      <GroupHeader group={group} skipExiting={skipExiting} />
+      <TabSetFrames frames={frames} tabs={group.tabs} />
+    </>
+  )
 
   // Empty state for non-default groups with no tabs
   if (group.tabs?.length === 0) {
@@ -261,7 +262,7 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
           keyExtractor={keyExtractor}
           getItemType={getItemType}
           renderItem={renderStaticItem}
-          ListHeaderComponent={ListHeaderComponentStatic}
+          ListHeaderComponent={renderListHeader(true)}
           contentContainerStyle={contentContainerStyle}
           showsVerticalScrollIndicator={false}
         />
@@ -283,7 +284,7 @@ const TabGroupPage = ({ group, index, isBuffered, scrollX, groupCount }: TabGrou
         keyExtractor={keyExtractor}
         getItemType={getItemType}
         renderItem={renderActiveItem}
-        ListHeaderComponent={ListHeaderComponentActive}
+        ListHeaderComponent={renderListHeader()}
         contentContainerStyle={contentContainerStyle}
         showsVerticalScrollIndicator={false}
         onViewableItemsChanged={onViewableItemsChanged}

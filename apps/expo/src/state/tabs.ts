@@ -1198,10 +1198,14 @@ export const followWordBehindAtom = atom(null, (get, set, word: StrongTab['data'
   set(showTabsInStripAtom, followed.tabIds)
 })
 
+/** How many times each Bible text was brought to a verse: asked again, the same one is shown again. */
+export const verseRequestsAtom = atom<Record<string, number>>({})
+
 /** Brings a Bible text to one of its verses. */
 export const showTextVerseAtom = atom(
   null,
-  (_get, set, { tabId, verse }: { tabId: string; verse: number }) =>
+  (_get, set, { tabId, verse }: { tabId: string; verse: number }) => {
+    set(verseRequestsAtom, requests => ({ ...requests, [tabId]: (requests[tabId] ?? 0) + 1 }))
     set(updateActiveGroupAtom, group => ({
       ...group,
       tabs: group.tabs.map(tab =>
@@ -1217,6 +1221,7 @@ export const showTextVerseAtom = atom(
           : tab
       ),
     }))
+  }
 )
 
 export const separateTabAtom = atom(null, (get, set, tabId: string) =>

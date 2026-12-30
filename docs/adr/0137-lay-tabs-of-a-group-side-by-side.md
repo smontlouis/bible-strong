@@ -143,6 +143,10 @@ turns it on, on that browser alone. A web development server starts with it on.
   or from a page of its own cannot be kept beside anything, and only opens in a new Tab.
 - The names of the Tabs kept with the active one form a row above the tab bar. The bar grows and
   folds with it, as it does for the small audio player.
+- A cut chain shows beside the name in that row: a text already open on the chapter the other one goes
+  to keeps its place, and its chain is cut without a press.
+- « Garder » in the sheet of a Bible keeps what the sheet shows, in the version and at the chapter chosen
+  there, not what it was opened on.
 - A word pressed always opens its preview; the Strong tab that follows goes to the word behind it. A
   verse pressed in a Tab that follows opens too, and the text goes to it behind the sheet.
 - A linked Bible waits at the verse last selected in the one read. The commentaries stay on the last

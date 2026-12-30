@@ -27,7 +27,7 @@ import { useHeaderSurface } from './headerSurface'
 import HeaderTabActions from './HeaderTabActions'
 import { useSharedColumnWidth } from './tabColumnWidth'
 import { useTabList } from './useTabList'
-import { createRouteTab, findSameTab, nameTab } from './routeTab'
+import { createRouteTab, createShownTextTab, findSameTab, nameTab } from './routeTab'
 import TabIcon from './utils/getIconByTabType'
 import { useResponsiveWorkspace } from './utils/useResponsiveWorkspace'
 import type { WindowHeaderProps, WindowHeaderRowProps } from './WindowHeader'
@@ -134,7 +134,7 @@ function CloseButton({ label, onPress }: { label: string; onPress: () => void })
 }
 
 /** Makes a Tab of what the panel shows, beside the text. Already one, it goes to it. */
-function KeepButton() {
+function KeepButton({ text }: Pick<WindowHeaderRowProps, 'text'>) {
   const { t } = useTranslation()
   const router = useRouter()
   const store = useStore()
@@ -142,7 +142,7 @@ function KeepButton() {
   const pathname = usePathname()
   const params = useGlobalSearchParams()
   const tabs = useAtomValue(tabsAtom)
-  const tab = createRouteTab({ pathname, params })
+  const tab = text ? createShownTextTab(text) : createRouteTab({ pathname, params })
   if (!tab) return null
   const kept = findSameTab(tabs, tab)
   return (
@@ -217,6 +217,7 @@ export function WindowHeaderRow({
   universe,
   canClose,
   onBack,
+  text,
 }: WindowHeaderRowProps) {
   const { t } = useTranslation()
   const surface = useHeaderSurface()
@@ -265,7 +266,7 @@ export function WindowHeaderRow({
         )}
         {surface?.kind === 'panel' && (
           <>
-            {surface.isPassing && <KeepButton />}
+            {surface.isPassing && <KeepButton text={text} />}
             <CloseButton label={t('Fermer')} onPress={surface.close} />
           </>
         )}

@@ -1,6 +1,6 @@
 import { getDefaultBibleTab, type TabGroup } from '~state/tabs'
 import { createArrangement, openArrangement } from '../arrangements'
-import { createRouteTab, findSameTab } from '../routeTab'
+import { createRouteTab, createShownTextTab, findSameTab } from '../routeTab'
 
 jest.mock('~helpers/biblesDb', () => ({}))
 jest.mock('~helpers/bibleVersions', () => ({ versions: { LSG: {}, KJV: {} } }))
@@ -45,6 +45,19 @@ describe('createRouteTab', () => {
     const next = createRouteTab({ pathname: '/note', params: { noteId: 'n2' } })!
     expect(findSameTab([note], same)).toBe(note)
     expect(findSameTab([note], next)).toBeUndefined()
+  })
+})
+
+describe('createShownTextTab', () => {
+  it('keeps the text as it stands, named after its passage, free of any plan', () => {
+    const shown = getDefaultBibleTab('KJV')
+    shown.data.selectedChapter = 3
+    shown.data.selectedVerses = { '1-3-1': true }
+    const kept = createShownTextTab(shown)
+    expect(kept.id).not.toBe(shown.id)
+    expect(kept.data).toMatchObject({ selectedVersion: 'KJV', selectedChapter: 3 })
+    expect(kept.data.selectedVerses).toEqual({})
+    expect(kept.title).toContain('3')
   })
 })
 

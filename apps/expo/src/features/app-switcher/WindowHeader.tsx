@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { BibleTab } from '~state/tabs'
 import type { TextStyle } from 'react-native'
 import type { UniverseItem } from '~themes/universeColors'
 
@@ -13,6 +14,8 @@ export type WindowHeaderRowProps = {
   canClose?: boolean
   /** In a Tab, goes back from the icon, where no list stands before the title. On a page, leaves it. */
   onBack?: () => void
+  /** The text a Bible shows, kept as it stands from the side panel. */
+  text?: BibleTab
 }
 
 export type WindowHeaderProps = Omit<WindowHeaderRowProps, 'children'> & {

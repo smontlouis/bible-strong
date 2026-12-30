@@ -35,3 +35,13 @@ export const findTextShowing = (
   }
   return undefined
 }
+
+/** Among texts, the one that shows what another does: its version, its chapter, at its verse. */
+export const findTextLike = (texts: BibleTab[], text: BibleTab) => {
+  const { focusVerses, selectedVerse, selectedVersion, bookIntro } = text.data
+  if (bookIntro) return undefined
+  return findTextShowing(texts, text, Number(focusVerses?.[0] ?? selectedVerse), {
+    pathname: '',
+    params: { version: selectedVersion },
+  })
+}
