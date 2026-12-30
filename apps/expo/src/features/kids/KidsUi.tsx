@@ -3,6 +3,7 @@ import type { ImageProps } from 'expo-image'
 import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
+import Animated, { FadeIn } from 'react-native-reanimated'
 import Transition from 'react-native-screen-transitions'
 import Svg, { Path } from 'react-native-svg'
 
@@ -408,22 +409,6 @@ export const KidsPicture = ({
   )
 }
 
-/** On the corner of a story's picture: Strobi tells it with Premium. */
-const PremiumBadge = ({ story }: { story: KidsStory }) => {
-  const { t } = useTranslation()
-  const { offered, locked } = useKidsVoiceAccess(story)
-  if (!offered || !locked) return null
-  return (
-    <Box
-      accessibilityLabel={t('kids.listen.premium')}
-      className="absolute w-[32px] h-[32px] rounded-full items-center justify-center"
-      style={{ right: -7, top: -7, backgroundColor: KIDS.paper, zIndex: 1 }}
-    >
-      <PremiumStar size={21} />
-    </Box>
-  )
-}
-
 /** A story's picture with its number, and a tick once it is read. */
 export const StoryPicture = ({
   story,
@@ -440,7 +425,6 @@ export const StoryPicture = ({
       style={{ width: size, height: size, borderRadius: 26 }}
     />
     <EpisodeBadge story={story} read={read} style={{ top: -9, left: -9 }} />
-    <PremiumBadge story={story} />
     {read && <ReadTick />}
   </Box>
 )
@@ -547,7 +531,34 @@ const PlayStory = ({ story, onPlay }: { story: KidsStory; onPlay: () => void }) 
       })}
     >
       <KidsIcon name="play" size={22} color={KIDS.white} />
+      {/* On what starts the voice, never on the story: every story is free to read. */}
+      {locked && (
+        <Box
+          className="absolute w-[22px] h-[22px] rounded-full items-center justify-center"
+          style={{ right: -8, top: -8, backgroundColor: KIDS.white }}
+        >
+          <PremiumStar size={17} />
+        </Box>
+      )}
     </Pressable>
+  )
+}
+
+/** What is free in a series, for who does not have Premium: every story to read, one to hear. */
+export const FreeToRead = ({ story }: { story: KidsStory }) => {
+  const { t } = useTranslation()
+  const { offered, locked } = useKidsVoiceAccess(story)
+  if (!offered || !locked) return null
+  return (
+    <Animated.View entering={FadeIn.duration(220)}>
+      <KidsText
+        size={14}
+        color={KIDS.soft}
+        style={{ textAlign: 'center', paddingHorizontal: 28, paddingBottom: 6 }}
+      >
+        {t('kids.listen.free')}
+      </KidsText>
+    </Animated.View>
   )
 }
 
@@ -599,7 +610,6 @@ export const NextStoryCard = ({
           style={{ position: 'absolute', inset: 0, borderRadius: 24 }}
         />
         <EpisodeBadge story={story} read={false} size={42} style={{ left: -10, top: -10 }} />
-        <PremiumBadge story={story} />
       </Transition.Boundary>
       <Box className="flex-1 justify-center py-[2px]" pointerEvents="box-none">
         <Box pointerEvents="none">
