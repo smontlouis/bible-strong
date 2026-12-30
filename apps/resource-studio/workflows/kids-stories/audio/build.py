@@ -160,11 +160,34 @@ def hard_ranges(pages, words):
     return ranges
 
 
-def word_steps(words):
+SILENCE = -38  # dB: under it nothing is said
+
+
+def voiced(starts, levels):
+    """The same moments, but for those that fall in a silence before the voice is heard: they wait for it."""
+    moved = list(starts)
+    index = 0
+    while index < len(starts):
+        at = round(starts[index] * 100)
+        end = next((one for one in range(at, len(levels)) if levels[one] > SILENCE), at) / 100
+        # Several words can be there: they share the time up to the first one that is heard at its own.
+        after = next((one for one in range(index + 1, len(starts)) if starts[one] >= end), len(starts))
+        if end - starts[index] >= 0.1:
+            until = starts[after] if after < len(starts) else end + 0.3 * (after - index)
+            for place in range(index, after):
+                moved[place] = end + (until - end) * (place - index) / (after - index)
+            index = after
+        else:
+            index += 1
+    return moved
+
+
+def word_steps(words, levels=()):
     """When each word begins, in twentieths of a second from the word before it: the application colours them."""
     last, pages = 0, []
+    heard = iter(voiced([start for page in words for _, start, _ in page], levels))
     for page in words:
-        starts = [round(start * 20) for _, start, _ in page]
+        starts = [round(next(heard) * 20) for _ in page]
         pages.append([start - before for before, start in zip([last, *starts], starts)])
         last = starts[-1]
     return pages
@@ -383,7 +406,7 @@ def main():
                     'pages': [[round(page[0][1], 2), round(page[-1][2], 2)] for page in words],
                 }
                 hard = hard_ranges(app[story], words)
-                return story, voice | ({'hard': hard} if hard else {}), word_steps(words)
+                return story, voice | ({'hard': hard} if hard else {}), word_steps(words, facts['levels'])
 
             made = list(pool.map(tell, recordings(source / 'voices' / language)))
             voices[language] = {story: voice for story, voice, _ in made}

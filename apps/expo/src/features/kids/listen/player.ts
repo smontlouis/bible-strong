@@ -27,6 +27,8 @@ export type SoundPlayer = {
 /** A voice made as it is listened to: what comes next may not be there yet. */
 export type VoicePlayer = SoundPlayer & {
   missing?: (from: number) => boolean
+  /** What comes next is made, and on its way. */
+  coming?: () => boolean
   /** The seconds of it already here after the one being said, where it is known. */
   inHand?: () => number
   /** More of it has come. */
@@ -116,6 +118,8 @@ export const createListening = ({
   let loadingSince = 0
   /** Since when the voice waited for is here. */
   let voiceSince: number | undefined
+  /** Since when its file is on its way. */
+  let comingSince: number | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   /** The last second the voice was heard at, and when. */
   let heard = 0
@@ -294,6 +298,7 @@ export const createListening = ({
   const callVoice = (again: boolean) => {
     voice?.close()
     voice = openVoice(again)
+    comingSince = undefined
     voice.setVolume(LEVEL * volumes.voice)
   }
 
@@ -324,6 +329,13 @@ export const createListening = ({
       time = Math.max(time, next.at - BREATH)
   }
 
+  /** Whether its file keeps the story waiting: a page still being made would not come sooner. */
+  const isLate = (voiceReady: boolean) => {
+    if (voiceReady || (voice!.missing && !voice!.coming?.())) comingSince = undefined
+    else comingSince ??= now()
+    return comingSince !== undefined && now() - comingSince > HURRY
+  }
+
   const start = () => {
     const waited = now() - loadingSince
     if (voice!.failed(nextWord())) return recover()
@@ -342,8 +354,7 @@ export const createListening = ({
       tell('playing')
       tick()
     } else if (waited > (voice!.missing ? PAGE_WAIT : VOICE_WAIT)) fail()
-    // A page may still be being made; once it comes, its own download says how to ask the next.
-    else if (!voiceReady && !voice!.missing && waited > HURRY && lighten()) wait()
+    else if (isLate(voiceReady) && lighten()) wait()
     else timer = setTimeout(start, TICK)
   }
 

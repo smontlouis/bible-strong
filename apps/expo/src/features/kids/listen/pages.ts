@@ -114,6 +114,10 @@ export const openPages = ({
     ready,
     missing: second => !ready(second),
     renew: bring,
+    coming: () => {
+      const sound = sounds.get(awaited)
+      return !!sound && !sound.ready() && !sound.failed()
+    },
     play: second => {
       // Without a place it goes on, over the end of a page too.
       const { page, from } = place(second ?? seconds() + 0.25)

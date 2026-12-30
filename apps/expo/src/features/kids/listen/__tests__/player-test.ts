@@ -398,4 +398,35 @@ describe('listening to a story', () => {
     expect(opened).toHaveLength(2)
     listening.close()
   })
+
+  it('asks for a light page once its file makes the story wait, not while it is being made', () => {
+    let calls = 0
+    let isMade = false
+    let light = false
+    const listening = createListening({
+      performance,
+      open: uri => fakeSound(uri, []).player,
+      openVoice: () => {
+        calls += 1
+        return {
+          ...fakeSound('voice', []).player,
+          ready: () => false,
+          missing: () => true,
+          coming: () => isMade,
+        }
+      },
+      hurry: () => !light && (light = true),
+      onStatus: () => {},
+      onPage: () => {},
+    })
+    listening.play()
+    wait(6)
+    expect(calls).toBe(1)
+    isMade = true
+    wait(1.2)
+    expect(calls).toBe(1)
+    wait(0.5)
+    expect(calls).toBe(2)
+    listening.close()
+  })
 })

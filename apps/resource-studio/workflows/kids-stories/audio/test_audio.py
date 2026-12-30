@@ -76,6 +76,11 @@ class TimesTest(unittest.TestCase):
         words = [[['Il', 0.52, 0.6], ['dort.', 0.87, 1.2]], [['Fin.', 2.33, 2.8]]]
         self.assertEqual(word_steps(words), [[10, 7], [30]])
 
+    def test_a_word_waits_for_the_end_of_the_silence_it_falls_in(self):
+        words = [[['Oui.', 0.1, 0.5], ['Un', 0.8, 1.2], ['jour,', 1.1, 1.6], ['Élie', 1.8, 2.2]]]
+        levels = [-20] * 60 + [-60] * 60 + [-20] * 140
+        self.assertEqual(word_steps(words, levels), [[2, 22, 6, 6]])
+
     def test_a_hard_passage_ends_where_the_next_words_begin(self):
         page = 'Il part. <sensible>Il tombe.</sensible> Puis rien.'
         words = words_said(['Il part. Il tombe. Puis rien.'], alignment('Il part. Il tombe. Puis rien.'))

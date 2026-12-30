@@ -11,6 +11,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 
+import { useHoverPointer } from '~helpers/useHoverPointer'
+
 import { saidLength, saidSentence, splitPage, type KidsStory } from '../kidsCatalog'
 import { PageToneContext, useKidsReading } from '../kidsReading'
 import { KIDS } from '../kidsTheme'
@@ -159,6 +161,9 @@ const Teller = ({
   const tone = use(PageToneContext)
   const live = status === 'loading' || status === 'playing' || status === 'paused'
   const speaking = status === 'playing'
+  const mouse = useHoverPointer()
+  // Its move has just called the buttons: the click that follows leaves them.
+  const tapped = () => onControls(mouse || !controls)
   const [teller, choose] = useTellerChoice()
   /** Who is seen: nobody until her pictures are there, then the one before while the next come. */
   const [front, setFront] = useState<TellerId>()
@@ -335,8 +340,8 @@ const Teller = ({
         }}
       />
       <Animated.View
-        // A mouse that moves asks for the buttons.
-        onPointerMove={open && !controls ? () => onControls(true) : undefined}
+        // A mouse that moves asks for the buttons. A finger moves a little in every tap.
+        onPointerMove={mouse && open && !controls ? () => onControls(true) : undefined}
         style={[
           {
             position: 'absolute',
@@ -374,7 +379,7 @@ const Teller = ({
               {staged && <TellerScene story={story} page={page} place={stage.scene} />}
             </Animated.View>
           </Animated.View>
-          <Pressable accessible={false} onPress={() => onControls(!controls)} style={fill} />
+          <Pressable accessible={false} onPress={tapped} style={fill} />
           <Animated.View
             pointerEvents="none"
             style={{
@@ -430,7 +435,7 @@ const Teller = ({
               />
               <Pressable
                 accessible={false}
-                onPress={() => onControls(!controls)}
+                onPress={tapped}
                 style={{
                   height: stage.said,
                   justifyContent: 'center',
