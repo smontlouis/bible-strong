@@ -6,7 +6,7 @@ import { PixelRatio, Platform, Pressable, View, type GestureResponderEvent } fro
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { useReducedMotion } from 'react-native-reanimated'
 
-import { CurlBook } from '~features/bible/pageCurl/curlBook'
+import { CurlBook, type TurnOutcome } from '~features/bible/pageCurl/curlBook'
 import { useHoverPointer } from '~helpers/useHoverPointer'
 import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
 
@@ -185,6 +185,12 @@ const RightFace = ({
 const TAP_AFTER_DRAG = 0.4
 /** The part of a page, from its outer edge, where a tap turns it. */
 const TURN_EDGE = 0.4
+/** Frames after which what React has just changed is surely on the screen. */
+const PAINTED_AFTER = 3
+const afterFrames = (frames: number, then: () => void) => {
+  if (frames === 0) then()
+  else requestAnimationFrame(() => afterFrames(frames - 1, then))
+}
 /** A picture slower than this comes in once the page has turned. */
 const PICTURE_WAIT = 2500
 
@@ -265,10 +271,27 @@ const KidsBook = ({
     setOpening(next)
     return true
   }
-  // Read by the curl as it goes: always this render's.
-  const steps = useRef({ picture, move, onPage, paper })
+  // A page let go of falls back flat over the opening it was uncovering. The book turns back under
+  // it, and the page lifts away only once that is on the screen: the surface clears by itself, not
+  // with the views, and the wrong opening would flash.
+  const underPage = useRef(false)
+  const turnedBack = useRef<() => void>(undefined)
   useEffect(() => {
-    steps.current = { picture, move, onPage, paper }
+    const done = turnedBack.current
+    turnedBack.current = undefined
+    if (done) afterFrames(PAINTED_AFTER, done)
+  }, [opening])
+  const turnUnder = async (forward: boolean): Promise<TurnOutcome> => {
+    const back = underPage.current
+    if (!move(forward)) return 'refused'
+    underPage.current = true
+    if (back) await new Promise<void>(resolve => (turnedBack.current = resolve))
+    return 'turned'
+  }
+  // Read by the curl as it goes: always this render's.
+  const steps = useRef({ picture, turnUnder, onPage, paper })
+  useEffect(() => {
+    steps.current = { picture, turnUnder, onPage, paper }
   })
 
   useEffect(() => {
@@ -276,13 +299,15 @@ const KidsBook = ({
     const made = new CurlBook<PageCapture>({
       capture: () => steps.current.picture(),
       captureTurned: () => steps.current.picture(),
-      turnReader: async forward => (steps.current.move(forward) ? 'turned' : 'refused'),
+      turnReader: forward => steps.current.turnUnder(forward),
       release: capture => surface.current?.release(capture),
       paper: () => steps.current.paper,
       draw: scene => {
         surface.current?.draw(scene)
+        if (scene) return
         // The page has landed.
-        if (!scene) steps.current.onPage(current.current)
+        underPage.current = false
+        steps.current.onPage(current.current)
       },
     })
     made.setLayout(bookWidth, bookHeight, PixelRatio.get(), true)
