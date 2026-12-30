@@ -7,7 +7,7 @@ import { readFileName } from './kidsFormat'
  * names of the media host: a name that holds a hash says by itself whether its file is current.
  */
 const ROOT = `${FileSystem.documentDirectory ?? ''}kids/`
-const FOLDERS = ['a', 'b', 'b/low', 'd', 'p', 's', 't', 'v']
+const FOLDERS = ['a', 'b', 'b/low', 'd', 'p', 's', 's/low', 't', 'v']
 /** Pages of voices made as they were listened to: the oldest go beyond these, about 100 MB. */
 const HEARD_PAGES = 400
 
@@ -51,11 +51,13 @@ export const keepOnly = async (key: string) => {
 const listFolder = (folder: string): Promise<string[]> =>
   FileSystem.readDirectoryAsync(`${ROOT}files/${folder}`).catch(() => [])
 
+const voiceFolders = (language: string) => [`l/${language}`, `l/${language}/low`]
+
 /** Every picture and sound kept, as [name, hash]. */
 export const listKept = async (): Promise<[string, string][]> => {
   const languages = await listFolder('l')
   const lists = await Promise.all(
-    [...FOLDERS, ...languages.map(language => `l/${language}`)].map(async folder => {
+    [...FOLDERS, ...languages.flatMap(voiceFolders)].map(async folder => {
       const names = await listFolder(folder)
       return names.flatMap((file): [string, string][] => {
         const kept = readFileName(folder, file)
@@ -81,11 +83,13 @@ export const soundBytes = async () => {
 export const trimHeard = async () => {
   const pages = (
     await Promise.all(
-      (await listFolder('l')).map(async language =>
-        (await listFolder(`l/${language}`))
-          .filter(file => /-\d+-\d+\.\w+\.mp3$/.test(file))
-          .map(file => `${ROOT}files/l/${language}/${file}`)
-      )
+      (await listFolder('l'))
+        .flatMap(voiceFolders)
+        .map(async folder =>
+          (await listFolder(folder))
+            .filter(file => /-\d+-\d+\.\w+\.mp3$/.test(file))
+            .map(file => `${ROOT}files/${folder}/${file}`)
+        )
     )
   ).flat()
   if (pages.length <= HEARD_PAGES) return

@@ -4,6 +4,8 @@ import { asked, wordsOf } from './script'
 /** A page told: its file on the media host, and the seconds at which it says what. */
 export type PageVoice = {
   file: [hash: string, bytes: number]
+  /** The same for a slow connection. */
+  light: [hash: string, bytes: number]
   /** With the silence before the next page. */
   seconds: number
   marks: Record<string, number>
@@ -92,7 +94,7 @@ export const describe = (
   { samples, letters }: Take,
   waits: string[],
   hard: [start: number, end: number][] = []
-): Omit<PageVoice, 'file'> => {
+): Omit<PageVoice, 'file' | 'light'> => {
   const words = timed(page, letters)
   const last = words[words.length - 1]
   let before = 0

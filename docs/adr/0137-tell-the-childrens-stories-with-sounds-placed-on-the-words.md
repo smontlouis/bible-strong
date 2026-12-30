@@ -37,6 +37,20 @@ uses Web Audio, whose loops leave no gap; there the voice comes through an audio
 heard before all of it has come. Until it can speak, only the sounds of the first second share the
 network with it: on a slow one the story starts after a few seconds rather than twenty.
 
+### Two versions, for the slow networks
+
+Every voice and sound also exists light: 48 kbit/s, mono, 24 kHz, against 128 for a voice and 112 for a
+sound. The application chooses (`listen/speed.ts`): light under about 1.5 Mbit/s, measured on what it
+really downloads, or before that from what the device says of its network. When a voice makes the story
+wait for a second and a half, at its beginning or in its middle, the light one goes on at the same
+place. On a slow network the voice comes first: the story begins without waiting for the music, which
+fades in once it is here. A file kept on the device always comes before the network.
+
+HLS does this for one stream cut in segments of a few seconds. Here the 386 stories are short, and
+fifteen sounds start on given words over each: cut in segments, they would be hundreds of thousands of
+files, need a library in the browsers without HLS, and be harder to keep offline. Two whole files and a
+player that already knows how to go on at a given second give the same result.
+
 ### Prepared in a workshop
 
 Voices and sounds are made ahead at ElevenLabs in the workshop

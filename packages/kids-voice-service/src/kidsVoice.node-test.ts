@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 import { exportJWK, generateKeyPair, SignJWT } from 'jose'
 
 import { askedBy, pageKey, soundKey } from './address'
 import { joined } from './elevenlabs'
+import { encode } from './encode'
 import { describe, tellable } from './page'
 import { loudnessOf } from './loudness'
 import { makePage, type Media, type Tries } from './making'
@@ -151,6 +153,7 @@ test('a page has an address, which changes with its own text only', async () => 
   assert.equal(await pageKey(script('Eins.'), { ...page, page: 2 }), undefined)
   assert.equal(await pageKey(script('Eins.'), { ...page, story: 'b' }), undefined)
   assert.equal(soundKey(page, ['abc', 1]), 'kids/files/l/de/a-1.abc.mp3')
+  assert.equal(soundKey(page, ['abc', 1], 'low/'), 'kids/files/l/de/low/a-1.abc.mp3')
 })
 
 test('the first story of a series is for everyone, the others for Premium', () => {
@@ -240,7 +243,7 @@ const workshop = () => {
         state.readings += 1
         return answer()
       },
-      encode: async () => new Uint8Array([1, 2, 3]),
+      encode: async (_, quality) => new Uint8Array(quality === 'light' ? [1] : [1, 2, 3]),
       allow: async credits => {
         state.spent += credits
         return state.spent <= 100
@@ -260,6 +263,9 @@ test('a page is paid for once, even when it must be made again', async () => {
   bucket.delete('kids/told/page.json')
   assert.deepEqual(await make(), first)
   assert.equal(state.readings, 1)
+  assert.ok(typeof first === 'object' && first.light[1] < first.file[1])
+  const lighter = [...bucket.keys()].filter(key => key.includes('/low/'))
+  assert.equal(lighter.length, 1)
 })
 
 test('a page that could not be kept is not read again', async () => {
@@ -306,4 +312,14 @@ test('beyond the credits of the day nothing is read', async () => {
   state.spent = 100
   assert.equal(await make(), 'limit')
   assert.equal(state.readings, 0)
+})
+
+test('a page exists light too, for a slow connection', async () => {
+  const lame = await readFile(
+    new URL('../node_modules/wasm-media-encoders/wasm/mp3.wasm', import.meta.url)
+  )
+  const module = new Uint8Array(lame).buffer
+  const { samples } = humming()
+  near((await encode(samples, module, 'usual')).length / 16_000, 4, 0.2)
+  near((await encode(samples, module, 'light')).length / 6_000, 4, 0.2)
 })

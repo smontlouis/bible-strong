@@ -1,6 +1,6 @@
 import type { Atlas, PathObject, StripLoop } from './kidsCatalog'
 import type { LiveVoice } from './listen/pages'
-import type { Score, Sounds, Voice } from './listen/score'
+import type { Score, SoundFiles, Sounds, Voice } from './listen/score'
 
 /**
  * The files of the children's stories on the media host (ADR-0133), as the workshop makes them
@@ -110,6 +110,9 @@ export const documentKey = (folder: string, { hash }: KidsDocument) => `${folder
 /** A voice (`l/fr/noel-6`, or a page of it, `l/es/noel-6-2`), or a sound (`s/e-donkey`). */
 export const isSound = (name: string) => /^[ls]\//.test(name)
 
+/** The name of its light version, for a slow connection. */
+export const lightName = (name: string) => name.replace(/[^/]+$/, 'low/$&')
+
 /** Painted pages and portraits are AVIF; the path and its loops, drawn as it scrolls, WebP. */
 export const fileKey = (name: string, hash: string) =>
   `files/${name}.${hash}.${isSound(name) ? 'mp3' : /^[ptvd]\//.test(name) ? 'avif' : 'webp'}`
@@ -144,12 +147,16 @@ export const voicePacksOf = (
   { sounds, scores }: KidsScores
 ) => {
   const files: KidsFiles = {}
-  for (const [name, { file }] of Object.entries(sounds)) files[`s/${name}`] = file
+  const know = (name: string, { file, light }: SoundFiles) => {
+    files[name] = file
+    if (light) files[lightName(name)] = light
+  }
+  for (const [name, sound] of Object.entries(sounds)) know(`s/${name}`, sound)
   const names: Record<string, Set<string>> = {}
   for (const [id, voice] of Object.entries(stories)) {
     if (!('file' in voice)) continue
     const mine = `l/${language}/${id}`
-    files[mine] = voice.file
+    know(mine, voice)
     const { music = [], places = [], noises = [] } = scores[id] ?? {}
     const heard = [...music, ...places, ...noises].flatMap(({ sound }) =>
       sound && sounds[sound] ? [`s/${sound}`] : []

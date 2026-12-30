@@ -19,7 +19,7 @@ failed, or the page rests after a failure.
 | `loudness.ts`   | how loud a voice is heard, in LUFS                                                           |
 | `page.ts`       | the seconds of the marks, words and hard sentences                                           |
 | `making.ts`     | a page made from what is kept of it, or read, and how often it may be read                   |
-| `encode.ts`     | mp3, 128 kbit/s, mono                                                                        |
+| `encode.ts`     | mp3, mono: 128 kbit/s, and 48 for a slow connection                                          |
 
 ```sh
 yarn workspace @bible-strong/kids-voice-service test

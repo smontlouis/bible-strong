@@ -273,4 +273,87 @@ describe('listening to a story', () => {
     expect(opened).toEqual(['bang'])
     listening.close()
   })
+
+  const withMusic = perform(
+    {
+      lead: 3,
+      tail: 1,
+      music: [{ sound: 'music', from: 'start', to: 'end' }],
+      places: [],
+      noises: [],
+    },
+    voice,
+    { music: { file: ['m', 1], seconds: 40, db: -20 } }
+  )
+  const slowSetup = (slow: { now: boolean }) => {
+    const calls: string[] = []
+    const statuses: ListeningStatus[] = []
+    const log: string[] = []
+    const fakes: Record<string, ReturnType<typeof fakeSound>> = {}
+    const call = (name: string) => {
+      calls.push(name)
+      fakes[name] = fakeSound(name, log)
+      fakes[name].state.isReady = false
+      return fakes[name].player
+    }
+    const listening = createListening({
+      performance: withMusic,
+      open: call,
+      openVoice: () => call(slow.now ? 'light voice' : 'voice'),
+      isSlow: () => slow.now,
+      hurry: () => {
+        if (slow.now) return false
+        return (slow.now = true)
+      },
+      onStatus: status => statuses.push(status),
+      onPage: () => {},
+    })
+    return { listening, calls, statuses, log, fakes }
+  }
+
+  it('on a slow network, begins as soon as the voice is there, and the music joins in', () => {
+    const { listening, calls, statuses, log, fakes } = slowSetup({ now: true })
+    listening.play()
+    wait(1)
+    expect(calls).toEqual(['light voice'])
+    fakes['light voice'].state.isReady = true
+    wait(0.9)
+    expect(calls).toEqual(['light voice', 'music'])
+    expect(statuses.at(-1)).toBe('playing')
+    expect(log).toEqual(['light voice play 0.0'])
+    fakes.music.state.isReady = true
+    wait(0.1)
+    expect(log.at(-1)).toMatch(/^music play/)
+    listening.close()
+  })
+
+  it('asks for the light voice when the first one makes the story wait', () => {
+    const { listening, calls, fakes } = slowSetup({ now: false })
+    listening.play()
+    wait(1.4)
+    expect(calls).toEqual(['voice', 'music'])
+    wait(0.3)
+    expect(calls).toEqual(['voice', 'music', 'light voice'])
+    fakes['light voice'].state.isReady = true
+    wait(0.1)
+    expect(calls.at(-1)).toBe('music')
+    listening.close()
+  })
+
+  it('goes on with the light voice where the first one stopped coming', () => {
+    const { listening, calls, statuses, log, fakes } = slowSetup({ now: false })
+    listening.play()
+    wait(0.1)
+    fakes.voice.state.isReady = fakes.music.state.isReady = true
+    wait(7)
+    fakes.voice.state.isStuck = true
+    wait(1.7)
+    expect(calls.at(-1)).toBe('light voice')
+    expect(statuses.at(-1)).toBe('loading')
+    fakes['light voice'].state.isReady = true
+    wait(0.1)
+    expect(log.at(-1)).toMatch(/^light voice play [34]\.\d/)
+    expect(statuses.at(-1)).toBe('playing')
+    listening.close()
+  })
 })

@@ -2,7 +2,7 @@ import type { PageVoice } from './page'
 import type { Script } from './script'
 
 /** Raised when the pages must be made again from what was read: other silences, another level. */
-const RECIPE = 1
+const RECIPE = 2
 
 export type Asked = { language: string; story: string; page: number }
 
@@ -43,5 +43,8 @@ export const takeKey = async (
 ) => `kids/takes/${language}/${story}-${page}.${await digest(JSON.stringify([model, voice, text]))}`
 
 /** Its sound, named as the voices made ahead (`soundKey` of the application). */
-export const soundKey = ({ language, story, page }: Asked, [hash]: PageVoice['file']) =>
-  `kids/files/l/${language}/${story}-${page}.${hash}.mp3`
+export const soundKey = (
+  { language, story, page }: Asked,
+  [hash]: PageVoice['file'],
+  folder: '' | 'low/' = ''
+) => `kids/files/l/${language}/${folder}${story}-${page}.${hash}.mp3`

@@ -290,6 +290,16 @@ def make_voice(audio, out):
     return {'levels': levels_of(out)}
 
 
+# For a slow connection: a voice and a sound under it lose little there, and weigh under half.
+LIGHT = ['-ac', '1', '-ar', '24000', '-map_metadata', '-1', '-b:a', '48k']
+
+
+def make_light(file, out, voice=False):
+    raised = ['-af', f'volume={VOICE - loudness(file)[0]}dB,alimiter=limit=0.94:level=false'] if voice else []
+    ffmpeg('-i', file, *raised, *LIGHT, out, check=True)
+    return {}
+
+
 def digest(*parts):
     total = hashlib.sha256()
     for part in parts:
@@ -331,6 +341,9 @@ def main():
             facts.write_text(json.dumps(make(file)))
         return file, json.loads(facts.read_text())
 
+    def light(name, file, voice=False):
+        return cached(f'low/{name}', [LIGHT, VOICE, file.read_bytes()], lambda made: make_light(file, made, voice))[0]
+
     def annotated(language, story, app):
         """The pages the voice reads: the very words of the app, with directions and marks."""
         pages = (source / 'texts' / language / f'{story}.txt').read_text().strip().split('\n\n')
@@ -364,6 +377,7 @@ def main():
                         print(f'  {language}/{story}: the pause {name} at {marks[name]} s may cut a word ({loud} dB)')
                 voice = {
                     'file': publish(f'l/{language}/{story}', file),
+                    'light': publish(f'l/{language}/low/{story}', light(f'{language}/{story}', audio, voice=True)),
                     'seconds': round(over(facts['levels']) + 0.02, 2),
                     'marks': marks,
                     'pages': [[round(page[0][1], 2), round(page[-1][2], 2)] for page in words],
@@ -407,7 +421,7 @@ def main():
             raw = source / 'raw' / f'{name}.mp3'
             bounds, clip = names[name].get('bounds'), names[name].get('clip', 0)
             file, facts = cached(name, [recipe, raw.read_bytes(), bounds, clip], lambda made: make_sound(name, raw, made, bounds, clip, Path(folder)))
-            return name, {'file': publish(f's/{name}', file)} | facts
+            return name, {'file': publish(f's/{name}', file), 'light': publish(f's/low/{name}', light(name, file))} | facts
 
         sounds = dict(pool.map(sound, sorted(used)))
 

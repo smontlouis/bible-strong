@@ -13,6 +13,7 @@ import {
   fileKey,
   isSound,
   isVoicePack,
+  lightName,
   packsOf,
   seriesOfVoices,
   type KidsFile,
@@ -29,6 +30,8 @@ import {
   soundBytes,
   trimHeard,
 } from './kidsStorage'
+import type { SoundFiles } from './listen/score'
+import { downloading, isOffline, isSlow } from './listen/speed'
 
 /**
  * The pictures and sounds of the section: where each one is, on this device or on the media host,
@@ -176,7 +179,16 @@ const bring = (name: string, [hash, bytes]: KidsFile) => {
   const key = fileKey(name, hash)
   let one = coming.get(key)
   if (!one) {
-    one = Promise.resolve(downloadFile(key, bytes)).finally(() => coming.delete(key))
+    const ended = downloading()
+    one = Promise.resolve(downloadFile(key, bytes))
+      .then(
+        () => ended(bytes),
+        error => {
+          ended(0)
+          throw error
+        }
+      )
+      .finally(() => coming.delete(key))
     coming.set(key, one)
   }
   return one
@@ -189,19 +201,35 @@ const playHere = (name: string, key: string) => {
   return localUri(key)
 }
 
+/** The usual version, or the light one on a slow network; without one, whichever is here. */
+const chooseVersion = (
+  name: string,
+  { file, light }: SoundFiles,
+  again: boolean
+): [name: string, file: KidsFile] => {
+  if (!light || kept.get(name) === file[0]) return [name, file]
+  const lighter = lightName(name)
+  const isLightHere = kept.get(lighter) === light[0]
+  return isSlow() || (isLightHere && (again || isOffline())) ? [lighter, light] : [name, file]
+}
+
 /**
  * Where a sound is. One that is not on this device is brought there first, whole, then heard: it
  * comes back in other stories, and plays without a network the next time. `streamed` leaves it on
- * the media host, for a voice of several minutes that must not be waited for.
+ * the media host, for a voice of several minutes that must not be waited for. `again`: what was
+ * given before did not play.
  */
 export const soundSource = (
-  name: string,
-  file: KidsFile,
-  streamed = false
+  sound: string,
+  versions: SoundFiles,
+  { streamed, again = false }: { streamed?: boolean; again?: boolean } = {}
 ): string | Promise<string> => {
+  if (again) void soundFailed(sound)
+  const [name, file] = chooseVersion(sound, versions, again)
+  playedHere.delete(sound)
+  playedHere.delete(lightName(sound))
   const key = fileKey(name, file[0])
   if (kept.get(name) === file[0]) return playHere(name, key)
-  playedHere.delete(name)
   if (!keepsFiles || streamed) return kidsMedia(key)
   return bring(name, file).then(
     () => {
@@ -216,9 +244,10 @@ export const soundSource = (
 }
 
 /** A sound that would not play here: its copy may be damaged, and is brought again. */
-export const soundFailed = async (name: string) => {
-  const hash = kept.get(name)
-  if (!hash || !playedHere.has(name)) return
+const soundFailed = async (sound: string) => {
+  const name = [sound, lightName(sound)].find(one => playedHere.has(one))
+  const hash = name && kept.get(name)
+  if (!hash) return
   kept.delete(name)
   tell({ packs: allStatuses() })
   await removeFile(fileKey(name, hash)).catch(() => undefined)
@@ -389,12 +418,14 @@ const voiceFiles = (key: string): [name: string, hash: string][] => {
   const used = others.every(voice => packs[voice])
     ? new Set(others.flatMap(voice => packs[voice].names))
     : undefined
-  const isVoice = new RegExp(`^l/[a-z]{2}/${key}-\\d+(-\\d+)?$`)
-  const names = mine.flatMap(pack => packs[pack].names)
+  const isVoice = new RegExp(`^l/[a-z]{2}/(low/)?${key}-\\d+(-\\d+)?$`)
+  const names = new Set(mine.flatMap(pack => packs[pack].names))
   return [
-    ...[...new Set(names)]
+    ...[...names]
       .filter(name => name.startsWith('l/') || (used && !used.has(name)))
-      .map((name): [string, string] => [name, files[name][0]]),
+      // With the light version it may have been heard in.
+      .flatMap(name => [name, lightName(name)])
+      .flatMap((name): [string, string][] => (files[name] ? [[name, files[name][0]]] : [])),
     ...[...kept].filter(([name]) => isVoice.test(name)),
   ]
 }

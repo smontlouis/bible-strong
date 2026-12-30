@@ -11,8 +11,8 @@ import { useKidsLanguage } from '~state/resourcesLanguage'
 
 import { sentenceStarts, type KidsStory } from '../kidsCatalog'
 import { KIDS_READER_PATH } from '../kidsConfig'
-import { soundFailed, soundSource } from '../kidsFiles'
-import { wordTimes, type KidsFile } from '../kidsFormat'
+import { soundSource } from '../kidsFiles'
+import { wordTimes } from '../kidsFormat'
 import { useKidsReading } from '../kidsReading'
 import { useKidsSpokenWords } from '../useKidsCatalog'
 import { openLate } from './late'
@@ -28,6 +28,7 @@ import { loadPageVoice, PageVoiceError } from './pageVoice'
 import { createListening, type Listening, type ListeningStatus } from './player'
 import { perform, type Recording } from './score'
 import { openSound, openVoice, takeSound } from './sound'
+import { isOffline, isSlow, madeWait, watchNetwork } from './speed'
 import { sentencesAtom, toldAtom, toldWordsAtom } from './telling'
 import { useKidsVoiceAccess } from './useKidsVoiceAccess'
 import { useKidsVolumes, volumesOf, type VolumeSettings } from './volumes'
@@ -89,6 +90,7 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spoken])
 
+  useEffect(watchNetwork, [])
   const connection = useConnectionStatus()
   const wasOffline = useRef(false)
   useEffect(() => {
@@ -137,29 +139,34 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
     if (!player.current) {
       const { score, sounds, voice: told } = voice
       const laid = (recording: Recording) => perform(score, recording, sounds, { withoutHard })
-      const source = (name: string, file: KidsFile, again: boolean, streamed?: boolean) => {
-        if (again) void soundFailed(name)
-        return soundSource(name, file, streamed)
-      }
+      const canLighten = 'planned' in told || !!told.light
+      let isLight = false
       const pages: (PlannedPage | PageVoice)[] = 'planned' in told ? [...told.planned] : []
       const made: Listening = createListening({
         performance: laid('planned' in told ? joinPages(pages) : told),
-        open: (sound, again) => openSource(source(`s/${sound}`, sounds[sound].file, again)),
+        open: (sound, again) => openSource(soundSource(`s/${sound}`, sounds[sound], { again })),
+        isSlow,
+        hurry: () => {
+          if (isLight || !canLighten || isOffline()) return false
+          madeWait()
+          return true
+        },
         openVoice: again => {
+          isLight = isSlow()
           const voiceOf = `l/${language}/${story.id}`
           if ('planned' in told) {
             let broken = again ? made.page() : undefined
             return openPages({
               pages: () => pages,
-              open: (page, { file }) => {
+              open: (page, versions) => {
                 const lost = page === broken
                 if (lost) broken = undefined
-                return openSource(source(`${voiceOf}-${page + 1}`, file, lost))
+                return openSource(soundSource(`${voiceOf}-${page + 1}`, versions, { again: lost }))
               },
             })
           }
           // Streamed, it is always an address.
-          return openVoice(source(voiceOf, told.file, again, true) as string)
+          return openVoice(soundSource(voiceOf, told, { streamed: true, again }) as string)
         },
         volumes: volumesOf(volumes),
         onStatus: next => {

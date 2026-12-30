@@ -38,10 +38,15 @@ export type Recording = {
 }
 
 /** A voice made ahead, in one file. */
-export type Voice = Recording & { file: [hash: string, bytes: number] }
+export type Voice = Recording & SoundFiles
 
-/** Its file on the media host, how long it lasts, and its usual level in decibels. */
-export type Sound = { file: [hash: string, bytes: number]; seconds: number; db: number }
+/** Its file on the media host, and the same under half its weight, for a slow connection. */
+export type SoundFiles = {
+  file: [hash: string, bytes: number]
+  light?: [hash: string, bytes: number]
+}
+/** A sound, how long it lasts, and its usual level in decibels. */
+export type Sound = SoundFiles & { seconds: number; db: number }
 export type Sounds = Record<string, Sound>
 
 /** A volume that changes in straight lines between points [seconds, volume]. */

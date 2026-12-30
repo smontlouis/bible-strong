@@ -74,7 +74,7 @@ export class PageMaker extends DurableObject<Env> {
       media: MEDIA,
       script: await scriptOf(this.env, asked.language),
       read: page => read({ ...page, key: ELEVENLABS_API_KEY, address: ELEVENLABS_ADDRESS }),
-      encode: samples => encode(samples, lame),
+      encode: (samples, quality) => encode(samples, lame, quality),
       allow: credits => SPENDING.get(SPENDING.idFromName('all')).allow(credits),
       tries: {
         get: () => this.ctx.storage.get<Tries>('tries'),

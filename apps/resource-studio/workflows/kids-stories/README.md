@@ -129,6 +129,7 @@ ensuite les deux ensemble en ligne, `kids/catalog.json` et `kids/audio.json` en 
 | `kids/scripts/<langue>/<hash>.json` | un an, immuable | ce que lit le service des voix à la demande : pages annotées, attentes, passages difficiles |
 | `kids/files/l/<langue>/<histoire>.<hash>.mp3` | un an, immuable | une voix (128 kbit/s, mono) |
 | `kids/files/s/<son>.<hash>.mp3` | un an, immuable | un son (112 kbit/s) |
+| `kids/files/{l/<langue>,s}/low/…` | un an, immuable | les mêmes pour une connexion lente (48 kbit/s, mono, 24 kHz) |
 
 Pour écrire une partition : ni chuchotement ni suspense, de la musique par moments seulement, deux
 sons voisins bien différents, un lieu qu’on entend, un bruit humain seul dans une pause, de l’eau

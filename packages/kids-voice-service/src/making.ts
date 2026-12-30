@@ -53,7 +53,7 @@ export type Making = {
   media: Media
   script: Script | undefined
   read: (page: { text: string; voice: string; language: string }) => Promise<Take>
-  encode: (samples: Float32Array) => Promise<Uint8Array<ArrayBuffer>>
+  encode: (samples: Float32Array, quality: 'usual' | 'light') => Promise<Uint8Array<ArrayBuffer>>
   /** Counts credits before they are spent; refuses beyond those of the day. */
   allow: (credits: number) => Promise<boolean>
   tries: { get: () => Promise<Tries | undefined>; put: (tries: Tries) => Promise<unknown> }
@@ -116,7 +116,7 @@ export const makePage = async ({
     }
   }
   const made = pageOf(take)
-  let told: Omit<PageVoice, 'file'>
+  let told: Omit<PageVoice, 'file' | 'light'>
   try {
     told = describe(page, made, story.waits, story.hard?.[asked.page - 1])
   } catch (error) {
@@ -130,11 +130,15 @@ export const makePage = async ({
     await keepTake(media, takeAt, take)
     unsaved.take = undefined
   }
-  const sound = await encode(made.samples)
-  const voice: PageVoice = { file: [await digest(sound), sound.length], ...told }
-  await media.put(soundKey(asked, voice.file), sound, {
-    httpMetadata: { contentType: 'audio/mpeg', cacheControl: FOREVER },
-  })
+  const publish = async (quality: 'usual' | 'light'): Promise<PageVoice['file']> => {
+    const sound = await encode(made.samples, quality)
+    const file: PageVoice['file'] = [await digest(sound), sound.length]
+    await media.put(soundKey(asked, file, quality === 'light' ? 'low/' : ''), sound, {
+      httpMetadata: { contentType: 'audio/mpeg', cacheControl: FOREVER },
+    })
+    return file
+  }
+  const voice: PageVoice = { file: await publish('usual'), light: await publish('light'), ...told }
   // Last: a page described is a page that can be heard.
   await media.put(key, JSON.stringify(voice), {
     httpMetadata: { contentType: 'application/json', cacheControl: FOREVER },

@@ -42,6 +42,9 @@ of the voices made ahead.
 What ElevenLabs read is kept as it came, beside the page (`kids/takes/`, about 2 MB a page). Changing
 the silences or the level later makes the pages again without paying for them twice.
 
+The same reading gives two files, the usual one and a light one for a slow network (ADR-0137): the
+second costs no credit.
+
 ### The workshop still writes what is read
 
 `build.py` writes, for the languages of `live.json`, a **script** (`kids/scripts/<language>/`): the

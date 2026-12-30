@@ -1,5 +1,5 @@
 import type { SoundPlayer, VoicePlayer } from './player'
-import type { Recording } from './score'
+import type { Recording, SoundFiles } from './score'
 
 /**
  * A voice made as it is listened to (ADR-0138): a file per page, made the first time someone comes
@@ -14,11 +14,11 @@ export type PlannedPage = {
   hard?: [start: number, end: number][]
 }
 /** As the voice service answers. */
-export type PageVoice = PlannedPage & {
-  file: [hash: string, bytes: number]
-  /** When each word begins, in twentieths of a second from the one before. */
-  words: number[]
-}
+export type PageVoice = PlannedPage &
+  SoundFiles & {
+    /** When each word begins, in twentieths of a second from the one before. */
+    words: number[]
+  }
 /** A story whose voice is made page by page. */
 export type LiveVoice = { planned: PlannedPage[] }
 

@@ -1,4 +1,5 @@
 import type { SoundPlayer } from './player'
+import { downloading } from './speed'
 
 /**
  * The browser's own mixer rather than its audio tags: Safari on an iPhone does not let a page
@@ -25,7 +26,13 @@ const decoded = new Map<string, Decoded>()
 const load = async (uri: string, signal: AbortSignal) => {
   const response = await fetch(uri, { signal })
   if (!response.ok) throw new Error(`KIDS_SOUND_${response.status}`)
-  return getContext().decodeAudioData(await response.arrayBuffer())
+  const ended = downloading()
+  const sound = await response.arrayBuffer().catch(error => {
+    ended(0)
+    throw error
+  })
+  ended(sound.byteLength)
+  return getContext().decodeAudioData(sound)
 }
 const forget = (one: Decoded) => {
   if (decoded.get(one.uri) === one) decoded.delete(one.uri)

@@ -195,7 +195,7 @@ describe('the voices kept on the device', () => {
     expect(kept()).toEqual(['l/fr/noel-1', 'p/noel-1-1', 'p/noel-1-2', 's/bell', 't/noel-1'])
     await store.keepSeries('noel', voicePack('fr', 'noel'))
     expect(kept()).toContain('l/fr/noel-2')
-    expect(store.soundSource('l/fr/noel-2', told().file, true)).toMatch(/^file:/)
+    expect(store.soundSource('l/fr/noel-2', told(), { streamed: true })).toMatch(/^file:/)
   })
 
   it('never come with the pictures of all the series', async () => {
@@ -242,14 +242,16 @@ describe('the voices kept on the device', () => {
     const again = { stories: { 'noel-1': told('cccccccccccc') } }
     await store.openKidsSounds(voicePacksOf('fr', again, scores))
     expect(kept()).toEqual([])
-    expect(store.soundSource('l/fr/noel-1', ['cccccccccccc', 100], true)).toMatch(/^https:/)
+    expect(store.soundSource('l/fr/noel-1', told('cccccccccccc'), { streamed: true })).toMatch(
+      /^https:/
+    )
   })
 })
 
 describe('a sound heard', () => {
   it('is brought once, kept, and heard without a network the next time', async () => {
     await store.openKidsFiles(files)
-    const file = sound().file
+    const file = sound()
     const [one, two] = [store.soundSource('s/sea', file), store.soundSource('s/sea', file)]
     await expect(Promise.all([one, two])).resolves.toEqual([
       `file:///kids/files/s/sea.${HASH}.mp3`,
@@ -261,23 +263,56 @@ describe('a sound heard', () => {
 
   it('is asked of the media host when it cannot be kept', async () => {
     mockNetwork = false
-    await expect(store.soundSource('s/sea', sound().file)).resolves.toMatch(/^https:/)
+    await expect(store.soundSource('s/sea', sound())).resolves.toMatch(/^https:/)
   })
 
   it('is brought again when its copy would not play', async () => {
     await store.openKidsFiles(files)
-    await store.soundSource('s/sea', sound().file)
-    await store.soundFailed('s/sea')
+    await store.soundSource('s/sea', sound())
+    expect(store.soundSource('s/sea', sound(), { again: true })).toBeInstanceOf(Promise)
     expect(kept()).toEqual([])
-    expect(store.soundSource('s/sea', sound().file)).toBeInstanceOf(Promise)
   })
 
   it('keeps its copy when it was the media host that failed', async () => {
     await store.openKidsFiles(files)
     await store.openKidsSounds(french)
-    expect(store.soundSource('l/fr/noel-1', told().file, true)).toMatch(/^https:/)
+    expect(store.soundSource('l/fr/noel-1', told(), { streamed: true })).toMatch(/^https:/)
     await store.keepSeries('noel', voicePack('fr', 'noel-1'))
-    await store.soundFailed('l/fr/noel-1')
+    store.soundSource('l/fr/noel-1', told(), { streamed: true, again: true })
     expect(kept()).toContain('l/fr/noel-1')
+  })
+
+  it('is light on a slow network, and whichever is here without one', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- the one of this launch
+    const speed: typeof import('../listen/speed') = require('../listen/speed')
+    const both = { ...sound(), light: ['bbbbbbbbbbbb', 40] as [string, number] }
+    await store.openKidsFiles(files)
+    speed.madeWait()
+    await store.soundSource('s/sea', both)
+    expect([...mockDisk]).toEqual(['files/s/low/sea.bbbbbbbbbbbb.mp3'])
+    jest.spyOn(speed, 'isSlow').mockReturnValue(false)
+    jest.spyOn(speed, 'isOffline').mockReturnValue(true)
+    expect(store.soundSource('s/sea', both)).toMatch(/^file:.*low\/sea/)
+  })
+
+  it('goes with its series in its light version too', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- the one of this launch
+    const speed: typeof import('../listen/speed') = require('../listen/speed')
+    await store.openKidsFiles(files)
+    await store.openKidsSounds(
+      voicePacksOf(
+        'fr',
+        { stories: { 'noel-1': { ...told(), light: ['bbbbbbbbbbbb', 40] } } },
+        {
+          ...scores,
+          sounds: { ...scores.sounds, bell: { ...sound(), light: ['bbbbbbbbbbbb', 40] } },
+        }
+      )
+    )
+    speed.madeWait()
+    await store.soundSource('s/bell', { ...sound(), light: ['bbbbbbbbbbbb', 40] })
+    expect(kept()).toEqual(['s/low/bell'])
+    await store.removeSeries('noel')
+    expect(kept()).toEqual([])
   })
 })
