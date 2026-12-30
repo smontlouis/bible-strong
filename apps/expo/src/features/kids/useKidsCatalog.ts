@@ -100,7 +100,15 @@ export function useKidsVoice(story: KidsStory) {
 
 /** The languages Strobi tells stories in. */
 export const useKidsToldLanguages = () =>
-  useQuery({ queryKey: ['kids', 'told'], queryFn: loadKidsToldLanguages, ...options }).data
+  useQuery({
+    queryKey: ['kids', 'told'],
+    queryFn: () => loadKidsToldLanguages(getKidsLanguage()),
+    ...options,
+  }).data
+
+/** What could not be read without a network is asked again once it is back. */
+export const readAgain = (client: QueryClient) =>
+  client.refetchQueries({ queryKey: ['kids'], predicate: ({ state }) => state.status === 'error' })
 
 /** When each word of a story is said, asked for once the story is being told. */
 export function useKidsSpokenWords(story: KidsStory, document: KidsDocument | undefined) {

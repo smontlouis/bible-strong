@@ -15,29 +15,37 @@ const IN_HAND = 5
 const warn = (error: unknown) => console.warn('[Kids] A sound did not come:', error)
 
 /** Decoded once for the players that share a file, and let go with the last of them. */
-const decoded = new Map<
-  string,
-  { users: number; loading: Promise<AudioBuffer>; request: AbortController }
->()
+type Decoded = {
+  uri: string
+  users: number
+  loading: Promise<AudioBuffer>
+  request: AbortController
+}
+const decoded = new Map<string, Decoded>()
 const load = async (uri: string, signal: AbortSignal) => {
   const response = await fetch(uri, { signal })
   if (!response.ok) throw new Error(`KIDS_SOUND_${response.status}`)
   return getContext().decodeAudioData(await response.arrayBuffer())
 }
+const forget = (one: Decoded) => {
+  if (decoded.get(one.uri) === one) decoded.delete(one.uri)
+}
 const borrow = (uri: string) => {
   let one = decoded.get(uri)
   if (!one) {
     const request = new AbortController()
-    one = { users: 0, loading: load(uri, request.signal), request }
-    decoded.set(uri, one)
+    const mine: Decoded = { uri, users: 0, loading: load(uri, request.signal), request }
+    // A failure is not shared: whoever opens it again asks again.
+    mine.loading.catch(() => forget(mine))
+    decoded.set(uri, mine)
+    one = mine
   }
   one.users += 1
-  return one.loading
+  return one
 }
-const giveBack = (uri: string) => {
-  const one = decoded.get(uri)
-  if (!one || --one.users > 0) return
-  decoded.delete(uri)
+const giveBack = (one: Decoded) => {
+  if (--one.users > 0) return
+  forget(one)
   one.request.abort()
 }
 
@@ -48,9 +56,14 @@ export const openSound = (uri: string): SoundPlayer => {
   let volume = 0
   let buffer: AudioBuffer | undefined
   let closed = false
-  borrow(uri).then(
+  let broken = false
+  const file = borrow(uri)
+  file.loading.then(
     loaded => (buffer = loaded),
-    error => closed || warn(error)
+    error => {
+      broken = true
+      if (!closed) warn(error)
+    }
   )
   let playing:
     | { source: AudioBufferSourceNode; edge: GainNode; at: number; from: number }
@@ -94,10 +107,11 @@ export const openSound = (uri: string): SoundPlayer => {
     seconds,
     // A call on an iPhone stops the whole mixer.
     interrupted: () => !!playing && mixer.state !== 'running',
+    failed: () => broken,
     close: () => {
       closed = true
       stop()
-      giveBack(uri)
+      giveBack(file)
       setTimeout(() => gain.disconnect(), 100)
     },
   }
@@ -164,7 +178,9 @@ export const openVoice = (uri: string): SoundPlayer => {
     setVolume: next => gain.gain.setValueAtTime(next, mixer.currentTime),
     seconds: () => (playing ? tag.currentTime : stoppedAt),
     // A call on an iPhone stops the mixer, the keys of a headset the tag.
-    interrupted: () => playing && (mixer.state !== 'running' || (tag.paused && !tag.ended)),
+    interrupted: () =>
+      playing && !tag.error && (mixer.state !== 'running' || (tag.paused && !tag.ended)),
+    failed: () => !!tag.error,
     close: () => {
       stop()
       clearTimeout(pausing)

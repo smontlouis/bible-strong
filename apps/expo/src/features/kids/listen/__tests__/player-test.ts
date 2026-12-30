@@ -27,8 +27,13 @@ const performance = perform(
 const fakeSound = (uri: string, log: string[]) => {
   let from = 0
   let since: number | undefined
-  const seconds = () => Math.min(20, from + (since === undefined ? 0 : (Date.now() - since) / 1000))
-  const state = { cut: false, isReady: true }
+  let stuckAt = 0
+  const seconds = () => {
+    if (state.isStuck && since !== undefined) since = Date.now() - (stuckAt - from) * 1000
+    else stuckAt = Math.min(20, from + (since === undefined ? 0 : (Date.now() - since) / 1000))
+    return stuckAt
+  }
+  const state = { cut: false, isReady: true, isLost: false, isStuck: false }
   const player = {
     ready: () => state.isReady,
     play: (at = seconds()) => {
@@ -44,6 +49,7 @@ const fakeSound = (uri: string, log: string[]) => {
     setVolume: () => {},
     seconds,
     interrupted: () => state.cut,
+    failed: () => state.isLost,
     close: () => log.push(`${uri} close`),
   } satisfies SoundPlayer
   return { state, player }
@@ -53,16 +59,22 @@ const setup = () => {
   const log: string[] = []
   const statuses: ListeningStatus[] = []
   const pages: number[] = []
+  const calls: string[] = []
+  const reasons: unknown[] = []
   const fakes: Record<string, ReturnType<typeof fakeSound>> = {}
+  const call = (name: string, again: boolean) => {
+    calls.push(again ? `${name} again` : name)
+    return (fakes[name] = fakeSound(name, log)).player
+  }
   const listening = createListening({
     performance,
-    soundUri: sound => sound,
-    open: uri => (fakes[uri] = fakeSound(uri, log)).player,
-    openVoice: () => (fakes.voice = fakeSound('voice', log)).player,
+    open: call,
+    openVoice: again => call('voice', again),
+    onFail: reason => reasons.push(reason),
     onStatus: status => statuses.push(status),
     onPage: page => pages.push(page),
   })
-  return { listening, log, statuses, pages, fakes }
+  return { listening, log, statuses, pages, fakes, calls, reasons }
 }
 const wait = (seconds: number) => jest.advanceTimersByTime(seconds * 1000)
 
@@ -90,7 +102,6 @@ describe('listening to a story', () => {
     const told: { page: number; second: number }[] = []
     const listening = createListening({
       performance,
-      soundUri: sound => sound,
       open: uri => fakeSound(uri, []).player,
       openVoice: () => fakeSound('voice', []).player,
       onStatus: () => {},
@@ -173,6 +184,72 @@ describe('listening to a story', () => {
     expect(statuses.at(-1)).toBe('playing')
   })
 
+  it('opens a lost voice again where it was, and gives up when it is lost there once more', () => {
+    const { listening, log, statuses, fakes, calls } = setup()
+    listening.play()
+    wait(4)
+    fakes.voice.state.isLost = true
+    wait(0.3)
+    expect(calls).toEqual(['voice', 'bang', 'voice again'])
+    expect(log.at(-1)).toMatch(/^voice play 3\.0/)
+    expect(statuses.at(-1)).toBe('playing')
+    fakes.voice.state.isLost = true
+    wait(0.1)
+    expect(statuses.at(-1)).toBe('failed')
+    expect(calls).toHaveLength(3)
+    listening.play()
+    wait(1)
+    expect(statuses.at(-1)).toBe('playing')
+    listening.close()
+  })
+
+  it('says at once that a voice is not there', () => {
+    const lost = () => {
+      const { state, player } = fakeSound('voice', [])
+      Object.assign(state, { isReady: false, isLost: true })
+      return player
+    }
+    const statuses: ListeningStatus[] = []
+    createListening({
+      performance,
+      open: uri => fakeSound(uri, []).player,
+      openVoice: lost,
+      onStatus: status => statuses.push(status),
+      onPage: () => {},
+    }).play()
+    wait(0.2)
+    expect(statuses).toEqual(['loading', 'failed'])
+  })
+
+  it('waits for a voice cut in its middle, and goes on where it was', () => {
+    const { listening, statuses, fakes } = setup()
+    listening.play()
+    wait(3)
+    fakes.voice.state.isStuck = true
+    wait(2)
+    expect(statuses.at(-1)).toBe('loading')
+    fakes.voice.state.isStuck = false
+    wait(0.1)
+    expect(statuses.at(-1)).toBe('playing')
+    fakes.voice.state.isStuck = true
+    wait(21)
+    expect(statuses.at(-1)).toBe('failed')
+  })
+
+  it('tells the story without a sound that is not there, and asks for it again', () => {
+    const { listening, statuses, fakes, calls } = setup()
+    listening.play()
+    wait(1.1)
+    fakes.bang.state.isLost = true
+    fakes.bang.state.isReady = false
+    wait(3.5)
+    expect(calls).toEqual(['voice', 'bang'])
+    wait(1)
+    expect(calls).toEqual(['voice', 'bang', 'bang again'])
+    expect(statuses).toEqual(['loading', 'playing'])
+    listening.close()
+  })
+
   it('leaves the network to the voice until it can speak', () => {
     const opened: string[] = []
     const open = (uri: string) => {
@@ -183,7 +260,6 @@ describe('listening to a story', () => {
     voiceSound.state.isReady = false
     const listening = createListening({
       performance,
-      soundUri: sound => sound,
       open,
       openVoice: () => voiceSound.player,
       onStatus: () => {},

@@ -6,7 +6,8 @@ listens to it, then keeps it on the media host.
 `GET /v1/<language>/<story>/<page>` (pages from 1) answers the address, length, marks and words of the
 page. `401`: this page must be made, ask again with an App Check token and the account's ID token.
 `403`: only Premium may have it made (the first story of each series is for everyone). `404`: no such
-page. `503`: the credits of the day are spent. `502`: ElevenLabs or RevenueCat failed.
+page. `503`: the credits of the day are spent, ask again tomorrow. `502`: ElevenLabs or RevenueCat
+failed, or the page rests after a failure.
 
 | File            | What it does                                                                                 |
 | --------------- | -------------------------------------------------------------------------------------------- |
@@ -17,6 +18,7 @@ page. `503`: the credits of the day are spent. `502`: ElevenLabs or RevenueCat f
 | `sound.ts`      | the silences lengthened, the times put back on the sound, one loudness for every page        |
 | `loudness.ts`   | how loud a voice is heard, in LUFS                                                           |
 | `page.ts`       | the seconds of the marks, words and hard sentences                                           |
+| `making.ts`     | a page made from what is kept of it, or read, and how often it may be read                   |
 | `encode.ts`     | mp3, 128 kbit/s, mono                                                                        |
 
 ```sh
@@ -25,8 +27,9 @@ yarn workspace @bible-strong/kids-voice-service dev      # port 8798
 yarn kids-voices:worker:deploy
 ```
 
-A page that could not be told is refused before it is paid for (`tellable`), and one the voice misreads
-is read twice a day at most.
+A page that could not be told is refused before it is paid for (`tellable`). One whose reading fails, for
+any reason, rests for a minute and is read three times a day at most; one whose voice says something else
+than its text is given up after four readings, until its text changes.
 
 What ElevenLabs read is kept as it came in `kids/takes/`: after a change in `sound.ts` or `page.ts`,
 raise `RECIPE` (`address.ts`), and the pages are made again without paying for them twice.

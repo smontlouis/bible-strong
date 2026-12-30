@@ -107,17 +107,16 @@ export const wordsLanguage = (pointer: KidsPointer, language: string) =>
 
 export const documentKey = (folder: string, { hash }: KidsDocument) => `${folder}/${hash}.json`
 
+/** A voice (`l/fr/noel-6`, or a page of it, `l/es/noel-6-2`), or a sound (`s/e-donkey`). */
+export const isSound = (name: string) => /^[ls]\//.test(name)
+
 /** Painted pages and portraits are AVIF; the path and its loops, drawn as it scrolls, WebP. */
 export const fileKey = (name: string, hash: string) =>
-  `files/${name}.${hash}.${/^[ptvd]\//.test(name) ? 'avif' : 'webp'}`
-
-/** The voice of a story (`l/fr/noel-6`) or a sound (`s/e-donkey`). */
-export const soundKey = (name: string, [hash]: [hash: string, bytes: number]) =>
-  `files/${name}.${hash}.mp3`
+  `files/${name}.${hash}.${isSound(name) ? 'mp3' : /^[ptvd]\//.test(name) ? 'avif' : 'webp'}`
 
 /** The name and hash of a kept file, from its folder and file name. */
 export const readFileName = (folder: string, file: string) => {
-  const match = /^(.+)\.([0-9a-f]{12})\.(?:avif|webp)$/.exec(file)
+  const match = /^(.+)\.([0-9a-f]{12})\.(?:avif|webp|mp3)$/.exec(file)
   return match ? { name: `${folder}/${match[1]}`, hash: match[2] } : undefined
 }
 
@@ -127,6 +126,47 @@ export const BASE_PACK = 'base'
 /** Which download a picture belongs to: a series has its pages, all the rest goes together. */
 export const packOf = (name: string) =>
   name.startsWith('p/') ? name.slice(2).replace(/-\d+-\d+$/, '') : BASE_PACK
+
+const VOICE_PACK = 'voice/'
+export const isVoicePack = (key: string) => key.startsWith(VOICE_PACK)
+/** The voices of a series (`noel`) in a language, or that of its first story alone (`noel-1`). */
+export const voicePack = (language: string, what: string) => `${VOICE_PACK}${language}/${what}`
+export const seriesOfVoices = (pack: string) =>
+  pack.slice(pack.lastIndexOf('/') + 1).replace(/-\d+$/, '')
+
+/**
+ * The voices of each series with the sounds of their scores, for the stories told by one file. The
+ * others are made page by page as they are listened to: only what was heard is kept of them.
+ */
+export const voicePacksOf = (
+  language: string,
+  { stories }: KidsVoices,
+  { sounds, scores }: KidsScores
+) => {
+  const files: KidsFiles = {}
+  for (const [name, { file }] of Object.entries(sounds)) files[`s/${name}`] = file
+  const names: Record<string, Set<string>> = {}
+  for (const [id, voice] of Object.entries(stories)) {
+    if (!('file' in voice)) continue
+    const mine = `l/${language}/${id}`
+    files[mine] = voice.file
+    const { music = [], places = [], noises = [] } = scores[id] ?? {}
+    const heard = [...music, ...places, ...noises].flatMap(({ sound }) =>
+      sound && sounds[sound] ? [`s/${sound}`] : []
+    )
+    for (const what of [id.replace(/-\d+$/, ''), ...(id.endsWith('-1') ? [id] : [])]) {
+      const pack = (names[voicePack(language, what)] ??= new Set())
+      for (const name of [mine, ...heard]) pack.add(name)
+    }
+  }
+  const packs = Object.fromEntries(
+    Object.entries(names).map(([key, set]): [string, KidsPack] => [
+      key,
+      { names: [...set], bytes: [...set].reduce((sum, name) => sum + files[name][1], 0) },
+    ])
+  )
+  return { files, packs }
+}
 
 export type KidsPack = { names: string[]; bytes: number }
 

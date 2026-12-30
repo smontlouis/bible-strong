@@ -53,7 +53,9 @@ nothing else, and never a text sent by a client: it cannot be used to make a voi
 The voice document of such a language holds **planned** pages, whose times are guessed from their
 length. The score is laid on the whole story from the start; as each page comes, the real times replace
 the guesses, and what is already heard keeps playing. The player asks for the page being told and for
-the next one only. When the next one is late, everything waits for it.
+the next one only, and not while a reader leafs through the story. When the next one is late, everything waits
+for it. The last 400 pages heard on a phone stay there with their descriptions, and are heard again without
+a network. Keeping a series offline never has pages made.
 
 A story is told either by one file or page by page, language by language and story by story: English has
 both.
@@ -66,6 +68,8 @@ both.
   without Premium can spend credits beyond those first stories.
 - A Durable Object counts the credits of the day and stops at `DAILY_CREDITS`; an address is limited to
   twelve pages a minute.
+- What fails is counted too, since it may be paid for: after a failure a page rests for a minute, it is read
+  three times a day at most, and never again after four voices that said something else.
 - Removing `scripts` from `kids/audio.json` stops every new page at once.
 
 ## Consequences

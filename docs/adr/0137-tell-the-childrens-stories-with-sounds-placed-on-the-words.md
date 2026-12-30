@@ -65,7 +65,16 @@ where Premium is not sold.
 
 - Changing a level, a place or a noise costs nothing and needs neither a new voice nor an application.
 - A corrected text needs its voice again: the build refuses a voice that says something else.
-- A phone opens several small files at once. They are opened ahead, and a late sound is skipped rather
-  than holding back the voice.
+- A phone opens several small files at once. They are opened ahead, and a sound late or missing is skipped
+  rather than holding back the voice. A voice cut in its middle is waited for, then opened again once where
+  it was; the reader is then told why it does not come.
 - The files are public, like the pictures: Premium decides what the application offers.
-- Listening needs a connection. The packs kept offline do not hold the voices yet.
+- `audio.json` is kept on the device like `catalog.json`: the voices are offered without a network, and a
+  newer pointer serves from the next launch.
+- Keeping a series offline brings its voices in the reader's language with its pictures, and the sounds
+  they need: about 20 MB of voices a series, over sounds the series share (47 MB in all). Without Premium
+  only the first story's voice comes. « All the pictures » never brings the voices (700 MB).
+- On a phone a sound is brought whole, kept, then heard, so it is paid for once by the reader's mobile
+  plan. A voice made ahead is streamed, and kept only with its series.
+- What the last word of RevenueCat said about Premium holds without a network until its end
+  (`heldPremiumAtom`), so that what is kept can be heard on a journey.

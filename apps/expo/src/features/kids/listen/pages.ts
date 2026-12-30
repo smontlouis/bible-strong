@@ -60,13 +60,11 @@ export const pageWords = (pages: (PlannedPage | PageVoice)[]) => {
 /** Plays the pages one after the other, as a player of the whole. */
 export const openPages = ({
   pages,
-  uriOf,
   open,
 }: {
   /** As they are known now. */
   pages: () => (PlannedPage | PageVoice)[]
-  uriOf: (page: number, voice: PageVoice) => string
-  open: (uri: string) => SoundPlayer
+  open: (page: number, voice: PageVoice) => SoundPlayer
 }): VoicePlayer => {
   const sounds = new Map<number, SoundPlayer>()
   let current = 0
@@ -84,7 +82,7 @@ export const openPages = ({
     const known = sounds.get(page)
     const voice = pages()[page]
     if (known || !voice || !('file' in voice)) return known
-    const sound = open(uriOf(page, voice))
+    const sound = open(page, voice)
     sound.setVolume(volume)
     sounds.set(page, sound)
     return sound
@@ -125,6 +123,7 @@ export const openPages = ({
     },
     seconds,
     interrupted: () => sounds.get(current)?.interrupted() ?? false,
+    failed: (second = seconds()) => sounds.get(place(second).page)?.failed() ?? false,
     close: () => {
       for (const sound of sounds.values()) sound.close()
       sounds.clear()

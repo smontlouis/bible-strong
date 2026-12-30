@@ -16,8 +16,10 @@ export const openSound = (uri: string): SoundPlayer => {
   let askedAt: number | undefined
   // A place asked for while another one is still being reached: only the last one counts.
   let request = 0
-  const subscription = player.addListener('playbackStatusUpdate', ({ didJustFinish }) => {
+  let broken = false
+  const subscription = player.addListener('playbackStatusUpdate', ({ didJustFinish, error }) => {
     if (didJustFinish) askedAt = undefined
+    if (error) broken = true
   })
   return {
     ready: () => player.isLoaded,
@@ -49,6 +51,7 @@ export const openSound = (uri: string): SoundPlayer => {
       player.isLoaded &&
       !player.playing &&
       !player.isBuffering,
+    failed: () => broken,
     close: () => {
       request += 1
       subscription.remove()

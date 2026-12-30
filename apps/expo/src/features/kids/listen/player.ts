@@ -20,6 +20,8 @@ export type SoundPlayer = {
   seconds: () => number
   /** Stopped by something else than this app: a call, another app taking the sound. */
   interrupted: () => boolean
+  /** Its file is not there, or was lost on its way: it will not be heard without being opened again. */
+  failed: (from?: number) => boolean
   close: () => void
 }
 /** A voice made as it is listened to: what comes next may not be there yet. */
@@ -44,6 +46,13 @@ const TICK = 40
 /** What has not come by then does not hold the story back; the voice itself gives up later. */
 const SOUNDS_WAIT = 6_000
 const VOICE_WAIT = 20_000
+/** A page still being made takes longer: whoever asks for it says when it will not come. */
+const PAGE_WAIT = 45_000
+/** Told to speak, a voice that says nothing for so long is waiting for its file. */
+const SILENT = 1_500
+/** A sound that did not come is asked again this much later, a few times. */
+const SOUND_AGAIN = 4_000
+const SOUND_TRIES = 3
 /** Seconds after the beginning of a sentence during which going back means the one before. */
 const BACK_AGAIN = 1.6
 
@@ -53,7 +62,6 @@ const BACK_AGAIN = 1.6
  */
 export const createListening = ({
   performance: planned,
-  soundUri,
   open,
   openVoice,
   volumes: wanted = { voice: 1, background: 1 },
@@ -61,11 +69,12 @@ export const createListening = ({
   onStatus,
   onPage,
   onTold,
+  onFail,
 }: {
   performance: Performance
-  soundUri: (sound: string) => string
-  open: (uri: string) => SoundPlayer
-  openVoice: () => VoicePlayer
+  /** `again`: what was opened before failed. */
+  open: (sound: string, again: boolean) => SoundPlayer
+  openVoice: (again: boolean) => VoicePlayer
   volumes?: Volumes
   now?: () => number
   onStatus: (status: ListeningStatus) => void
@@ -73,6 +82,8 @@ export const createListening = ({
   onPage: (page: number) => void
   /** Where the voice is, as it goes. */
   onTold?: (told: Told) => void
+  /** Just before the status says it: why, when somebody knows. */
+  onFail?: (reason?: unknown) => void
 }) => {
   let performance = planned
   let volumes = wanted
@@ -85,7 +96,15 @@ export const createListening = ({
   let last = 0
   let loadingSince = 0
   let timer: ReturnType<typeof setTimeout> | undefined
-  const opened = new Map<Piece, { player: SoundPlayer; playing: boolean }>()
+  /** The last second the voice was heard at, and when. */
+  let heard = 0
+  let heardAt = 0
+  /** Where the voice was lost and opened again: lost there once more, it is given up. */
+  let brokeAt: number | undefined
+  const opened = new Map<
+    Piece,
+    { player: SoundPlayer; playing: boolean; tries: number; again?: number }
+  >()
 
   const tell = (next: ListeningStatus) => {
     if (next === status) return
@@ -105,7 +124,15 @@ export const createListening = ({
     for (const piece of performance.pieces) {
       if (isOver(piece) || time <= piece.at - AHEAD) close(piece)
       else if (time > piece.at - ahead && !opened.has(piece))
-        opened.set(piece, { player: open(soundUri(piece.sound)), playing: false })
+        opened.set(piece, { player: open(piece.sound, false), playing: false, tries: 1 })
+    }
+    // The story never waits for a sound that failed: it joins in if it comes at last.
+    for (const [piece, one] of opened) {
+      if (one.tries >= SOUND_TRIES || !one.player.failed()) continue
+      one.again ??= now() + SOUND_AGAIN
+      if (now() < one.again) continue
+      one.player.close()
+      opened.set(piece, { player: open(piece.sound, true), playing: false, tries: one.tries + 1 })
     }
   }
 
@@ -139,6 +166,8 @@ export const createListening = ({
       // Going on from where it stopped is seamless, going to a place is not.
       const goesOn = Math.abs((voice?.seconds() ?? 0) - from) < 0.25
       voice?.play(goesOn ? undefined : from)
+      heard = -1
+      heardAt = now()
     }
   }
 
@@ -165,16 +194,25 @@ export const createListening = ({
       return
     }
     const said = voice!.seconds()
+    if (said !== heard) heardAt = clock
+    heard = said
     // A voice asked for another place says the former one for a moment.
     if (said < stretch.from - 0.3 || said > stretch.to + 1) return
     // A file can end a little before its last second: the timer finishes the stretch.
-    if (stretch.to - said < 0.3) time += elapsed
-    else time = Math.max(time, stretch.at + Math.min(said, stretch.to) - stretch.from)
+    if (stretch.to - said < 0.3) {
+      time += elapsed
+      heardAt = clock
+    } else time = Math.max(time, stretch.at + Math.min(said, stretch.to) - stretch.from)
   }
 
   const tick = () => {
     if (voice!.interrupted() && speaking !== undefined) return pause()
     move()
+    if (voice!.failed(nextWord())) return recover()
+    const silent = speaking === undefined ? 0 : last - heardAt
+    if (silent > VOICE_WAIT) return fail()
+    // It goes on by itself once more of its file has come.
+    tell(silent > SILENT ? 'loading' : 'playing')
     const { seconds: end } = performance
     if (time >= end) {
       stopAll()
@@ -205,16 +243,33 @@ export const createListening = ({
     timer = setTimeout(tick, Math.max(8, Math.min(TICK, left)))
   }
 
-  const fail = () => {
+  const fail = (reason?: unknown) => {
     stopAll()
+    onFail?.(reason)
     tell('failed')
+  }
+
+  const callVoice = (again: boolean) => {
+    voice?.close()
+    voice = openVoice(again)
+    voice.setVolume(LEVEL * volumes.voice)
+  }
+
+  /** The voice was lost: it is opened again where it was, once. */
+  const recover = () => {
+    if (brokeAt !== undefined && Math.abs(time - brokeAt) < 1) return fail()
+    brokeAt = time
+    hush()
+    callVoice(true)
+    wait()
   }
 
   const start = () => {
     const waited = now() - loadingSince
+    if (voice!.failed(nextWord())) return recover()
     prepare()
     const soundsReady = [...opened].every(
-      ([piece, { player }]) => piece.at > time + AT_ONCE || player.ready()
+      ([piece, { player }]) => piece.at > time + AT_ONCE || player.ready() || player.failed()
     )
     // The sounds before the first word are heard while it is being made.
     const canSpeak = voice!.ready(nextWord()) || (!!voice!.missing && stretchAt(time) < 0)
@@ -222,7 +277,7 @@ export const createListening = ({
       last = now()
       tell('playing')
       tick()
-    } else if (waited > VOICE_WAIT) fail()
+    } else if (waited > (voice!.missing ? PAGE_WAIT : VOICE_WAIT)) fail()
     else timer = setTimeout(start, TICK)
   }
 
@@ -235,15 +290,11 @@ export const createListening = ({
 
   const play = () => {
     if (status === 'playing' || status === 'loading') return
-    if (status === 'failed') {
-      voice?.close()
-      voice = undefined
-    }
+    const again = status === 'failed'
+    if (again) for (const [piece, { player }] of [...opened]) if (player.failed()) close(piece)
     if (status === 'ended') time = page = 0
-    if (!voice) {
-      voice = openVoice()
-      voice.setVolume(LEVEL * volumes.voice)
-    }
+    brokeAt = undefined
+    if (!voice || again) callVoice(again)
     stopAll()
     wait()
   }
@@ -299,9 +350,9 @@ export const createListening = ({
       if (status === 'playing') playPieces()
     },
     /** A piece of the voice will not come: it matters if it is the one being waited for. */
-    giveUp: (from: number, to: number) => {
+    giveUp: (from: number, to: number, reason?: unknown) => {
       const awaited = nextWord() + 0.1
-      if (status === 'loading' && awaited >= from && awaited < to) fail()
+      if (status === 'loading' && awaited >= from && awaited < to) fail(reason)
     },
     /**
      * Goes on with times better known: a page made since. What is already heard keeps its sounds,

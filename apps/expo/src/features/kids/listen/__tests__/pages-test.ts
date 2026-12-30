@@ -51,15 +51,15 @@ const setup = () => {
       setVolume: () => {},
       seconds,
       interrupted: () => false,
+      failed: () => false,
       close: () => log.push(`${uri} close`),
     }
   }
   const laid = () => perform(score, joinPages(pages), sounds)
   const listening = createListening({
     performance: laid(),
-    soundUri: sound => sound,
     open,
-    openVoice: () => openPages({ pages: () => pages, uriOf: page => `page ${page}`, open }),
+    openVoice: () => openPages({ pages: () => pages, open: page => open(`page ${page}`) }),
     onStatus: status => statuses.push(status),
     onPage: page => turned.push(page),
   })

@@ -5,37 +5,43 @@ import { Pressable, View } from 'react-native'
 import { useConfirmDialog } from '~common/ConfirmDialog/useConfirmDialog'
 import { useConnectionStatus } from '~helpers/useConnection'
 
-import { keepSeries, removeSeries, useSeriesDownload } from './kidsFiles'
+import { keepSeries, removeSeries, removeVoices, useSeriesDownload } from './kidsFiles'
 import { keepsFiles } from './kidsStorage'
 import { KIDS } from './kidsTheme'
 import { KidsIcon, KidsText } from './KidsUi'
+import { useKeepableVoices } from './listen/useKidsVoiceAccess'
 
 export const megabytes = (bytes: number) => Math.max(1, Math.round(bytes / 1_000_000))
 
-/** Keeps the pictures of a series on the device, and says how far they have come. */
+/** Keeps the pictures and the voices of a series on the device, and says how far they have come. */
 const SeriesDownload = ({ seriesKey }: { seriesKey: string }) => {
   const { t } = useTranslation()
   const confirm = useConfirmDialog()
   const offline = useConnectionStatus() === 'offline'
-  const { state, done, total, bytes } = useSeriesDownload(seriesKey)
+  const voices = useKeepableVoices(seriesKey)
+  const { state, total, bytes, keptBytes, voicesOnly } = useSeriesDownload(seriesKey, voices)
   // The Web keeps no pack: the browser's cache stands in for it.
   if (!keepsFiles || !total) return null
 
-  const size = t('downloads.size.mb', { value: megabytes(bytes) })
+  const come = keptBytes / bytes
+  // What is left to bring, or what removing it gives back.
+  const size = t('downloads.size.mb', {
+    value: megabytes(state === 'here' ? bytes : bytes - keptBytes),
+  })
   const away = offline && state !== 'here'
   const label = away
     ? t('kids.download.offline')
     : state === 'here'
       ? t('kids.download.here')
       : state === 'away'
-        ? t('kids.download.offer', { size })
+        ? t(voicesOnly ? 'kids.download.voices' : 'kids.download.offer', { size })
         : state === 'paused'
           ? t('kids.download.resume', { size })
-          : t('kids.download.coming', { percent: Math.round((done / total) * 100) })
+          : t('kids.download.coming', { percent: Math.floor(come * 100) })
 
   const press = async () => {
-    if (state === 'away' || state === 'paused') return keepSeries(seriesKey)
-    if (state === 'coming') return removeSeries(seriesKey)
+    if (state === 'away' || state === 'paused') return keepSeries(seriesKey, voices)
+    if (state === 'coming') return voicesOnly ? removeVoices(seriesKey) : removeSeries(seriesKey)
     const confirmed = await confirm({
       title: t('kids.download.removeTitle'),
       message: t('kids.download.removeMessage', { size }),
@@ -68,7 +74,7 @@ const SeriesDownload = ({ seriesKey }: { seriesKey: string }) => {
             left: 0,
             top: 0,
             bottom: 0,
-            width: `${(done / total) * 100}%`,
+            width: `${come * 100}%`,
             backgroundColor: '#ffe9ad',
           }}
         />

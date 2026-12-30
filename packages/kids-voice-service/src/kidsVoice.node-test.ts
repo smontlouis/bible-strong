@@ -7,9 +7,10 @@ import { askedBy, pageKey, soundKey } from './address'
 import { joined } from './elevenlabs'
 import { describe, tellable } from './page'
 import { loudnessOf } from './loudness'
+import { makePage, type Media, type Tries } from './making'
 import { hasPremium, holdsPremium, isFree } from './premium'
 import { asked, wordsOf } from './script'
-import { calmsOf, LOUDNESS, pageOf, RATE, realigned, type Letter } from './sound'
+import { calmsOf, LOUDNESS, pageOf, RATE, realigned, type Letter, type Take } from './sound'
 
 const near = (value: number, wanted: number, within = 0.06) =>
   assert.ok(Math.abs(value - wanted) <= within, `${value} is not about ${wanted}`)
@@ -204,4 +205,104 @@ test('a page that could not be told is known before it is read', () => {
   tellable(PAGE)
   tellable('[calm] [curious] „Wer ruft?“')
   assert.throws(() => tellable('[calm] „[curious] Wer ruft?“'), /KIDS_VOICE_TEXT/)
+})
+
+/** The making of a page, whose readings are counted: each one is paid for. */
+const workshop = () => {
+  const bucket = new Map<string, string | ArrayBufferView>()
+  const state = { now: Date.parse('2026-12-30T10:00:00Z'), readings: 0, full: false, spent: 0 }
+  let tries: Tries | undefined
+  let answer: () => Take = () => humming()
+  const unsaved = {}
+  const media: Media = {
+    get: async key => {
+      const value = bucket.get(key)
+      if (value === undefined) return null
+      const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : value
+      return {
+        json: async () => JSON.parse(String(value)),
+        arrayBuffer: async () =>
+          new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength).slice().buffer,
+      }
+    },
+    put: async (key, value) => {
+      if (state.full) throw new Error('the bucket is out')
+      bucket.set(key, value)
+    },
+  }
+  const make = () =>
+    makePage({
+      asked: { language: 'de', story: 'elie-1', page: 1 },
+      key: 'kids/told/page.json',
+      media,
+      script: { voice: 'lola', stories: { 'elie-1': { pages: [PAGE], waits: [] } } },
+      read: async () => {
+        state.readings += 1
+        return answer()
+      },
+      encode: async () => new Uint8Array([1, 2, 3]),
+      allow: async credits => {
+        state.spent += credits
+        return state.spent <= 100
+      },
+      tries: { get: async () => tries, put: async next => (tries = next) },
+      unsaved,
+      now: () => state.now,
+    })
+  return { bucket, state, make, answers: (next: () => Take) => (answer = next) }
+}
+const later = (state: { now: number }, minutes: number) => (state.now += minutes * 60_000)
+
+test('a page is paid for once, even when it must be made again', async () => {
+  const { bucket, state, make } = workshop()
+  const first = await make()
+  assert.deepEqual(await make(), first)
+  bucket.delete('kids/told/page.json')
+  assert.deepEqual(await make(), first)
+  assert.equal(state.readings, 1)
+})
+
+test('a page that could not be kept is not read again', async () => {
+  const { state, make } = workshop()
+  state.full = true
+  await assert.rejects(make(), /out/)
+  state.full = false
+  assert.equal(typeof (await make()), 'object')
+  assert.equal(state.readings, 1)
+})
+
+test('a reading that fails is tried again later, and a few times a day', async () => {
+  const { state, make, answers } = workshop()
+  answers(() => {
+    throw new Error('KIDS_VOICE_READ: 1006')
+  })
+  await assert.rejects(make())
+  assert.equal(await make(), 'unread')
+  assert.equal(state.readings, 1)
+  for (let minute = 0; minute < 30; minute += 1) {
+    later(state, 1)
+    await make().catch(() => undefined)
+  }
+  assert.equal(state.readings, 3)
+  later(state, 24 * 60)
+  answers(() => humming())
+  assert.equal(typeof (await make()), 'object')
+  assert.equal(state.readings, 4)
+})
+
+test('a page the voice always misreads is given up for good', async () => {
+  const { state, make, answers } = workshop()
+  answers(() => ({ ...humming(), letters: [{ text: 'x', start: 0, end: 1 }] }))
+  for (let day = 0; day < 10; day += 1) {
+    await make().catch(() => undefined)
+    later(state, 24 * 60)
+  }
+  assert.equal(state.readings, 4)
+})
+
+test('beyond the credits of the day nothing is read', async () => {
+  const { state, make } = workshop()
+  state.spent = 100
+  assert.equal(await make(), 'limit')
+  assert.equal(state.readings, 0)
 })

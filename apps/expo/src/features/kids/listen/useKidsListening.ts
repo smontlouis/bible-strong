@@ -6,13 +6,16 @@ import { AppState } from 'react-native'
 import { closeMusic } from '~features/bible-audio/backgroundMusic'
 import { interruptBibleAudio } from '~features/bible-audio/bibleAudioPlayer'
 import { trackAnalyticsEvent } from '~helpers/analytics'
+import { isLikelyOfflineAfterFailure, useConnectionStatus } from '~helpers/useConnection'
 import { useKidsLanguage } from '~state/resourcesLanguage'
 
 import { sentenceStarts, type KidsStory } from '../kidsCatalog'
-import { KIDS_READER_PATH, kidsMedia } from '../kidsConfig'
-import { soundKey, wordTimes } from '../kidsFormat'
+import { KIDS_READER_PATH } from '../kidsConfig'
+import { soundFailed, soundSource } from '../kidsFiles'
+import { wordTimes, type KidsFile } from '../kidsFormat'
 import { useKidsReading } from '../kidsReading'
 import { useKidsSpokenWords } from '../useKidsCatalog'
+import { openLate } from './late'
 import {
   joinPages,
   openPages,
@@ -21,13 +24,29 @@ import {
   type PageVoice,
   type PlannedPage,
 } from './pages'
-import { loadPageVoice } from './pageVoice'
+import { loadPageVoice, PageVoiceError } from './pageVoice'
 import { createListening, type Listening, type ListeningStatus } from './player'
 import { perform, type Recording } from './score'
 import { openSound, openVoice, takeSound } from './sound'
 import { sentencesAtom, toldAtom, toldWordsAtom } from './telling'
 import { useKidsVoiceAccess } from './useKidsVoiceAccess'
 import { useKidsVolumes, volumesOf, type VolumeSettings } from './volumes'
+
+/** Why the voice did not come, as far as the reader is concerned. */
+export type ListeningTrouble = 'offline' | 'limit' | 'other'
+const troubleOf = async (reason: unknown): Promise<ListeningTrouble> => {
+  // The service has made all the pages it may in a day.
+  if (reason instanceof PageVoiceError) return reason.status === 503 ? 'limit' : 'other'
+  return (await isLikelyOfflineAfterFailure()) ? 'offline' : 'other'
+}
+/** A reader leafing through the story has not chosen a page yet: none is made for nothing. */
+const LEAFING = 700
+/** A network back this soon finds the reader still waiting: the story goes on by itself. */
+const STILL_WAITING = 60_000
+
+/** From this device, or from the media host. */
+const openSource = (source: string | Promise<string>) =>
+  typeof source === 'string' ? openSound(source) : openLate(source, openSound)
 
 /** Strobi tells a story. */
 export const useKidsListening = (story: KidsStory, texts: string[]) => {
@@ -36,9 +55,12 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
   const { settings } = useKidsReading()
   const [status, setStatus] = useState<ListeningStatus>('idle')
   const [page, setPage] = useState<number>()
+  const [trouble, setTrouble] = useState<ListeningTrouble>()
+  const failedAt = useRef(0)
   const player = useRef<Listening | undefined>(undefined)
   /** Has the pages about to be told made, when they are made as they are listened to. */
   const need = useRef<(page: number) => void>(undefined)
+  const leafing = useRef<ReturnType<typeof setTimeout>>(undefined)
   const here = usePathname() === KIDS_READER_PATH
   const setTold = useSetAtom(toldAtom)
   const setToldWords = useSetAtom(toldWordsAtom)
@@ -67,12 +89,28 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spoken])
 
+  const connection = useConnectionStatus()
+  const wasOffline = useRef(false)
+  useEffect(() => {
+    if (connection === 'offline') wasOffline.current = true
+    if (connection !== 'internet' || !wasOffline.current) return
+    wasOffline.current = false
+    if (trouble !== 'offline') return
+    setTrouble(undefined)
+    if (here && Date.now() - failedAt.current < STILL_WAITING) player.current?.play()
+    // Only the network's return counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connection])
+
   const close = () => {
     player.current?.close()
     player.current = undefined
     need.current = undefined
+    clearTimeout(leafing.current)
+    leafing.current = undefined
     setStatus('idle')
     setPage(undefined)
+    setTrouble(undefined)
     setTold(undefined)
     setToldWords(undefined)
     store.set(sentencesAtom, [])
@@ -99,21 +137,30 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
     if (!player.current) {
       const { score, sounds, voice: told } = voice
       const laid = (recording: Recording) => perform(score, recording, sounds, { withoutHard })
-      const uriOf = (name: string, file: [string, number]) =>
-        kidsMedia(soundKey(`l/${language}/${name}`, file))
+      const source = (name: string, file: KidsFile, again: boolean, streamed?: boolean) => {
+        if (again) void soundFailed(name)
+        return soundSource(name, file, streamed)
+      }
       const pages: (PlannedPage | PageVoice)[] = 'planned' in told ? [...told.planned] : []
       const made: Listening = createListening({
         performance: laid('planned' in told ? joinPages(pages) : told),
-        soundUri: sound => kidsMedia(soundKey(`s/${sound}`, sounds[sound].file)),
-        open: openSound,
-        openVoice: () =>
-          'planned' in told
-            ? openPages({
-                pages: () => pages,
-                uriOf: (page, { file }) => uriOf(`${story.id}-${page + 1}`, file),
-                open: openSound,
-              })
-            : openVoice(uriOf(story.id, told.file)),
+        open: (sound, again) => openSource(source(`s/${sound}`, sounds[sound].file, again)),
+        openVoice: again => {
+          const voiceOf = `l/${language}/${story.id}`
+          if ('planned' in told) {
+            let broken = again ? made.page() : undefined
+            return openPages({
+              pages: () => pages,
+              open: (page, { file }) => {
+                const lost = page === broken
+                if (lost) broken = undefined
+                return openSource(source(`${voiceOf}-${page + 1}`, file, lost))
+              },
+            })
+          }
+          // Streamed, it is always an address.
+          return openVoice(source(voiceOf, told.file, again, true) as string)
+        },
         volumes: volumesOf(volumes),
         onStatus: next => {
           setStatus(next)
@@ -124,6 +171,17 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
           need.current?.(next)
         },
         onTold: setTold,
+        onFail: reason => {
+          failedAt.current = Date.now()
+          void troubleOf(reason).then(why => {
+            if (player.current === made) setTrouble(why)
+            void trackAnalyticsEvent('kids_listening_failed', {
+              story: story.id,
+              language,
+              reason: why,
+            })
+          })
+        },
       })
       player.current = made
       // Already here when a story was told before; otherwise they come in a moment.
@@ -143,11 +201,13 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
             asked.delete(page)
             console.warn('[Kids] A page could not be told:', error)
             const from = pageStarts(pages)[page]
-            if (player.current === made) made.giveUp(from, from + pages[page].seconds)
+            if (player.current === made) made.giveUp(from, from + pages[page].seconds, error)
           }
         }
         // One ahead: a story left in its middle has not been made to its end for nothing.
-        need.current = page => void Promise.all([ask(page), ask(page + 1)])
+        need.current = page => {
+          if (!leafing.current) void Promise.all([ask(page), ask(page + 1)])
+        }
       }
       void trackAnalyticsEvent('kids_story_listened', {
         story: story.id,
@@ -156,6 +216,7 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
     }
     if (from !== player.current.page()) player.current.goToPage(from)
     setPage(from)
+    setTrouble(undefined)
     player.current.play()
   }
 
@@ -163,6 +224,8 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
     offered,
     locked,
     status,
+    /** Why it failed, once it is known. */
+    trouble: status === 'failed' ? trouble : undefined,
     /** The moods it is told in, once it is. */
     moods: status === 'idle' ? undefined : voice?.moods,
     /** The page the voice is on, once it has spoken. */
@@ -194,7 +257,16 @@ export const useKidsListening = (story: KidsStory, texts: string[]) => {
       const listening = player.current
       if (!listening || next === listening.page()) return
       if (next >= story.pages) listening.pause()
-      else listening.goToPage(next)
+      else {
+        clearTimeout(leafing.current)
+        leafing.current = undefined
+        if (status === 'playing' || status === 'loading')
+          leafing.current = setTimeout(() => {
+            leafing.current = undefined
+            need.current?.(listening.page())
+          }, LEAFING)
+        listening.goToPage(next)
+      }
       setPage(next)
     },
   }

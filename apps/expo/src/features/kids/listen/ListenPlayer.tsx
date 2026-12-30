@@ -15,7 +15,7 @@ import { PlayerIcon, StruckIcon } from './PlayerIcon'
 import PlayerTrack from './PlayerTrack'
 import PlayPause from './PlayPause'
 import { sentencesAtom, useToldProgress } from './telling'
-import type { useKidsListening } from './useKidsListening'
+import type { ListeningTrouble, useKidsListening } from './useKidsListening'
 import { useListenOffer } from './useKidsVoiceAccess'
 import { toggled, type VolumeSettings } from './volumes'
 
@@ -188,6 +188,65 @@ const Volume = ({
   )
 }
 
+const NOTE = 244
+
+/** Why the voice did not come, over the button that asks for it again. */
+const Trouble = ({
+  trouble,
+  left,
+  origin,
+}: {
+  trouble: ListeningTrouble | undefined
+  left: number
+  origin: string
+}) => {
+  const { t } = useTranslation()
+  const still = useReducedMotion()
+  // It keeps its words while it leaves.
+  const [last, setLast] = useState(trouble)
+  if (trouble && trouble !== last) setLast(trouble)
+  const seen = !!trouble
+  return (
+    <Animated.View
+      pointerEvents="none"
+      accessibilityLiveRegion="polite"
+      accessibilityElementsHidden={!seen}
+      importantForAccessibility={seen ? 'auto' : 'no-hide-descendants'}
+      style={{
+        position: 'absolute',
+        left,
+        bottom: ROUND_BUTTON + 8,
+        width: NOTE,
+        alignItems: left === 0 ? 'flex-start' : 'center',
+        opacity: seen ? 1 : 0,
+        transformOrigin: origin,
+        transform: [{ translateY: seen || still ? 0 : 6 }, { scale: seen || still ? 1 : 0.95 }],
+        transitionProperty: ['opacity', 'transform'],
+        transitionDuration: seen ? 200 : 140,
+        // Once the player has closed into the button.
+        transitionDelay: seen && !still ? 200 : 0,
+        transitionTimingFunction: EASE_OUT,
+      }}
+    >
+      {last && (
+        <View
+          style={{
+            borderRadius: 18,
+            paddingHorizontal: 15,
+            paddingVertical: 10,
+            backgroundColor: KIDS.paper,
+            boxShadow: '0px 2px 8px rgba(58, 35, 11, 0.2)',
+          }}
+        >
+          <KidsText size={15} color={KIDS.ink}>
+            {t(`kids.listen.trouble.${last}`)}
+          </KidsText>
+        </View>
+      )}
+    </Animated.View>
+  )
+}
+
 /**
  * Strobi offers to tell the story; his button then opens into the player, at the foot of the page:
  * close, one sentence back or on, stop and go on, the volumes, and the page to move along.
@@ -219,8 +278,19 @@ const ListenPlayer = ({
   mixing: boolean
   onMixing: (mixing: boolean) => void
 }) => {
-  const { status, locked, play, pause, close, skip, seek, volumes, setVolumes, tryVolumes } =
-    listening
+  const {
+    status,
+    trouble,
+    locked,
+    play,
+    pause,
+    close,
+    skip,
+    seek,
+    volumes,
+    setVolumes,
+    tryVolumes,
+  } = listening
   const { t } = useTranslation()
   const toOffer = useListenOffer()
   const live = status === 'loading' || status === 'playing' || status === 'paused'
@@ -293,6 +363,11 @@ const ListenPlayer = ({
         transitionTimingFunction: [EASE_SHEET, EASE_SHEET, EASE_SHEET, EASE_OUT],
       }}
     >
+      <Trouble
+        trouble={trouble}
+        left={offer.centred ? offerWidth / 2 - NOTE / 2 : 0}
+        origin={offer.centred ? 'bottom' : 'bottom left'}
+      />
       <Animated.View
         style={{
           ...fill,

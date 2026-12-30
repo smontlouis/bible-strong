@@ -1,4 +1,4 @@
-import type { KidsFiles } from '../kidsFormat'
+import { voicePack, voicePacksOf, type KidsFiles } from '../kidsFormat'
 
 const mockDisk = new Set<string>()
 let mockNetwork = true
@@ -23,6 +23,8 @@ jest.mock('../kidsStorage', () => ({
   },
   removeFile: async (key: string) => void mockDisk.delete(key),
   removeAllFiles: async () => mockDisk.clear(),
+  trimHeard: async () => {},
+  soundBytes: async () => 0,
 }))
 jest.mock('~helpers/analytics', () => ({ trackAnalyticsEvent: jest.fn() }))
 jest.mock('~helpers/runtimeConfig', () => ({ isOfflineModeForced: false }))
@@ -148,5 +150,134 @@ describe('the pictures kept on the device', () => {
     expect(kept()).toEqual(['p/noel-1-1'])
     expect(store.kidsUri('p/noel-1-1')).toMatch(/^file:/)
     expect(store.kidsUri('p/noel-1-2')).toMatch(/^https:/)
+  })
+})
+
+const sound = (hash = HASH) => ({ file: [hash, 5] as [string, number], seconds: 1, db: 0 })
+const told = (hash = HASH) => ({
+  file: [hash, 100] as [string, number],
+  seconds: 60,
+  marks: {},
+  pages: [],
+})
+const scoreOf = (...names: string[]) => ({
+  lead: 0,
+  tail: 0,
+  music: names.map(name => ({ sound: name, from: 'start', to: 'end' })),
+  places: [],
+  noises: [{ at: 'start', wait: 1 }],
+})
+const scores = {
+  sounds: { sea: sound(), wind: sound(), bell: sound() },
+  scores: {
+    'noel-1': scoreOf('bell'),
+    'noel-2': scoreOf('bell', 'wind'),
+    'ruth-1': scoreOf('wind', 'sea'),
+    'ruth-2': scoreOf('sea'),
+  },
+}
+const voices = {
+  stories: {
+    'noel-1': told(),
+    'noel-2': told(),
+    'ruth-1': told(),
+    'ruth-2': { planned: [] },
+  },
+}
+const french = voicePacksOf('fr', voices, scores)
+
+describe('the voices kept on the device', () => {
+  it('come with their series, or that of its first story alone', async () => {
+    await store.openKidsFiles(files)
+    await store.openKidsSounds(french)
+    expect(french.packs[voicePack('fr', 'noel')].bytes).toBe(210)
+    await store.keepSeries('noel', voicePack('fr', 'noel-1'))
+    expect(kept()).toEqual(['l/fr/noel-1', 'p/noel-1-1', 'p/noel-1-2', 's/bell', 't/noel-1'])
+    await store.keepSeries('noel', voicePack('fr', 'noel'))
+    expect(kept()).toContain('l/fr/noel-2')
+    expect(store.soundSource('l/fr/noel-2', told().file, true)).toMatch(/^file:/)
+  })
+
+  it('never come with the pictures of all the series', async () => {
+    await store.openKidsFiles(files)
+    await store.openKidsSounds(french)
+    await store.keepAllSeries()
+    expect(kept().filter(name => /^[ls]/.test(name))).toEqual([])
+  })
+
+  it('leave with their series, but for the sounds another one needs', async () => {
+    mockDisk.add(`files/l/es/noel-2-1.${HASH}.mp3`)
+    await store.openKidsFiles(files)
+    await store.openKidsSounds(french)
+    await store.keepSeries('noel', voicePack('fr', 'noel'))
+    await store.keepSeries('ruth', voicePack('fr', 'ruth'))
+    await store.removeSeries('noel')
+    await store.syncKidsFiles()
+    expect(kept()).toEqual(['l/fr/ruth-1', 'p/ruth-1-1', 's/sea', 's/wind', 't/noel-1'])
+  })
+
+  it('stop alone, and leave the pictures', async () => {
+    await store.openKidsFiles(files)
+    await store.openKidsSounds(french)
+    await store.keepSeries('noel', voicePack('fr', 'noel'))
+    await store.removeVoices('noel')
+    await store.syncKidsFiles()
+    expect(kept()).toEqual(['p/noel-1-1', 'p/noel-1-2', 't/noel-1'])
+  })
+
+  it('go on at the next launch, once their index is read', async () => {
+    await store.openKidsFiles(files)
+    await store.openKidsSounds(french)
+    mockNetwork = false
+    await store.keepSeries('ruth', voicePack('fr', 'ruth'))
+    mockNetwork = true
+    await store.openKidsSounds(french)
+    await store.syncKidsFiles()
+    expect(kept()).toContain('l/fr/ruth-1')
+  })
+
+  it('give way to a voice read again', async () => {
+    mockDisk.add(`files/l/fr/noel-1.${HASH}.mp3`)
+    await store.openKidsFiles(files)
+    const again = { stories: { 'noel-1': told('cccccccccccc') } }
+    await store.openKidsSounds(voicePacksOf('fr', again, scores))
+    expect(kept()).toEqual([])
+    expect(store.soundSource('l/fr/noel-1', ['cccccccccccc', 100], true)).toMatch(/^https:/)
+  })
+})
+
+describe('a sound heard', () => {
+  it('is brought once, kept, and heard without a network the next time', async () => {
+    await store.openKidsFiles(files)
+    const file = sound().file
+    const [one, two] = [store.soundSource('s/sea', file), store.soundSource('s/sea', file)]
+    await expect(Promise.all([one, two])).resolves.toEqual([
+      `file:///kids/files/s/sea.${HASH}.mp3`,
+      `file:///kids/files/s/sea.${HASH}.mp3`,
+    ])
+    mockNetwork = false
+    expect(store.soundSource('s/sea', file)).toMatch(/^file:/)
+  })
+
+  it('is asked of the media host when it cannot be kept', async () => {
+    mockNetwork = false
+    await expect(store.soundSource('s/sea', sound().file)).resolves.toMatch(/^https:/)
+  })
+
+  it('is brought again when its copy would not play', async () => {
+    await store.openKidsFiles(files)
+    await store.soundSource('s/sea', sound().file)
+    await store.soundFailed('s/sea')
+    expect(kept()).toEqual([])
+    expect(store.soundSource('s/sea', sound().file)).toBeInstanceOf(Promise)
+  })
+
+  it('keeps its copy when it was the media host that failed', async () => {
+    await store.openKidsFiles(files)
+    await store.openKidsSounds(french)
+    expect(store.soundSource('l/fr/noel-1', told().file, true)).toMatch(/^https:/)
+    await store.keepSeries('noel', voicePack('fr', 'noel-1'))
+    await store.soundFailed('l/fr/noel-1')
+    expect(kept()).toContain('l/fr/noel-1')
   })
 })
