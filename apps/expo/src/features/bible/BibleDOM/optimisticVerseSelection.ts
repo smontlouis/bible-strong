@@ -27,6 +27,16 @@ export interface OptimisticVerseToggle {
 const isVerseSelected = (selection: VerseSelection, { verseKey, version }: VerseTarget) =>
   Boolean(selection.selectedVerses[verseKey]) && selection.selectedVersesVersion === version
 
+/** Without any verse, the version of a selection says nothing. */
+export const isSameSelection = (a: VerseSelection, b: VerseSelection) => {
+  const verseKeys = Object.keys(a.selectedVerses)
+  return (
+    verseKeys.length === Object.keys(b.selectedVerses).length &&
+    verseKeys.every(key => b.selectedVerses[key]) &&
+    (!verseKeys.length || a.selectedVersesVersion === b.selectedVersesVersion)
+  )
+}
+
 const applyToggle = (
   selection: VerseSelection,
   { verseKey, version, selected }: OptimisticVerseToggle
@@ -78,27 +88,38 @@ const isSameVerse = (toggle: OptimisticVerseToggle, target: VerseTarget) =>
  */
 export function useOptimisticVerseSelection(selection: VerseSelection) {
   const [toggles, setToggles] = useState<OptimisticVerseToggle[]>([])
-  // Every verse was unselected at this time: none is shown until the native side follows
-  const [clearedAt, setClearedAt] = useState<number | null>(null)
+  // Another selection took the place of the whole one (none, once every verse is unselected): it
+  // is shown until the native side follows
+  const [replacement, setReplacement] = useState<{ selection: VerseSelection; at: number } | null>(
+    null
+  )
   const { selectedVerses, selectedVersesVersion } = selection
-  const isReturnedSelectionEmpty = Object.keys(selectedVerses).length === 0
+  const isReplacementReturned =
+    replacement !== null &&
+    (isSameSelection(selection, replacement.selection) ||
+      isSameSelection(
+        selection,
+        applyVerseToggles(
+          replacement.selection,
+          toggles.filter(toggle => !toggle.held)
+        )
+      ))
 
   useEffect(() => {
-    if (clearedAt === null) return
-    if (isReturnedSelectionEmpty) {
-      setClearedAt(null)
+    if (replacement === null) return
+    if (isReplacementReturned) {
+      setReplacement(null)
       return
     }
     const timer = setTimeout(
-      () => setClearedAt(null),
-      Math.max(0, clearedAt + UNCONFIRMED_TOGGLE_LIFETIME - Date.now())
+      () => setReplacement(null),
+      Math.max(0, replacement.at + UNCONFIRMED_TOGGLE_LIFETIME - Date.now())
     )
     return () => clearTimeout(timer)
-  }, [clearedAt, isReturnedSelectionEmpty])
+  }, [replacement, isReplacementReturned])
 
-  // The selection the toggles apply to: none while a clearing is on its way to the native side
-  const baseSelection: VerseSelection =
-    clearedAt === null ? selection : { selectedVerses: {}, selectedVersesVersion }
+  // The selection the toggles apply to
+  const baseSelection = replacement?.selection ?? selection
 
   // A toggle is no longer needed once the selection coming back from the native side shows it
   useEffect(() => {
@@ -168,11 +189,15 @@ export function useOptimisticVerseSelection(selection: VerseSelection) {
     )
   }
 
-  // Every verse unselected: by a tap away from the text, or by words taking over the selection
-  const showClearedSelection = () => {
+  // A whole selection sent to the native side, in the place of the one shown
+  const showSentSelection = (sent: VerseSelection) => {
     setToggles([])
-    setClearedAt(Date.now())
+    setReplacement({ selection: sent, at: Date.now() })
   }
+
+  // Every verse unselected: by a tap away from the text, or by words taking over the selection
+  const showClearedSelection = () =>
+    showSentSelection({ selectedVerses: {}, selectedVersesVersion })
 
   return {
     shownSelection,
@@ -180,6 +205,7 @@ export function useOptimisticVerseSelection(selection: VerseSelection) {
     showHeldToggle,
     showSentToggle,
     discardHeldToggles,
+    showSentSelection,
     showClearedSelection,
   }
 }

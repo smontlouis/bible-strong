@@ -203,6 +203,32 @@ describe.each(['ios', 'android', 'web'] as const)('select intents (%s)', platfor
     })
   })
 
+  describe('verses pressed with a mouse', () => {
+    it('take the place of the whole selection, the one pressed last', async () => {
+      const reader = setup({
+        platform,
+        tab: createTab({
+          parallelVersions: ['DBY'],
+          selectedVerses: { '1-1-1': true, '1-1-9': true },
+        }),
+        reader: parallelReading.reader,
+      })
+      const verseKeys = ['1-1-3', '1-1-4', '1-1-2']
+
+      await expect(
+        reader.send({ kind: 'select-verses', verseKeys, version: 'DBY' })
+      ).resolves.toEqual({ status: 'done' })
+      expect(Object.keys(reader.selection().selectedVerses)).toEqual(verseKeys)
+      expect(reader.selection().selectedVersesVersion).toBe('DBY')
+
+      await reader.send({ kind: 'select-verses', verseKeys: ['1-1-5'], version: 'LSG' })
+      expect(reader.selection()).toEqual({
+        selectedVerses: { '1-1-5': true },
+        selectedVersesVersion: undefined,
+      })
+    })
+  })
+
   describe('a tap away from the text', () => {
     it('clears the selection and its version', async () => {
       const reader = setup({

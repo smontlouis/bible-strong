@@ -267,7 +267,10 @@ export default function TabFollowing() {
       holdGaps(getScrolledTabId())
     }
     // Pressing a text makes it lead, and the keys scroll that one.
+    // macOS turns a press with Control into a right click: no click follows
+    let isControlPress = false
     const onPointerDown = (event: PointerEvent) => {
+      isControlPress = event.button === 0 && event.ctrlKey
       wheeledRef.current = null
       holdGaps(event.target instanceof Element ? findTabOfElement(event.target) : undefined)
     }
@@ -283,11 +286,15 @@ export default function TabFollowing() {
       if (!tabId || window.getSelection()?.isCollapsed === false) return
       showPressedVerse(tabId, Number(verse.id.replace('verset-', '')))
     }
+    const onContextMenu = (event: MouseEvent) => {
+      if (isControlPress) onClick(event)
+    }
     document.addEventListener('scroll', onScroll, { capture: true, passive: true })
     document.addEventListener('wheel', onWheel, { capture: true, passive: true })
     document.addEventListener('pointerdown', onPointerDown, true)
     document.addEventListener('keydown', onKey, true)
     document.addEventListener('click', onClick, true)
+    document.addEventListener('contextmenu', onContextMenu, true)
     return () => {
       cancelAnimationFrame(frame)
       cancelAnimationFrame(glideRef.current)
@@ -296,6 +303,7 @@ export default function TabFollowing() {
       document.removeEventListener('pointerdown', onPointerDown, true)
       document.removeEventListener('keydown', onKey, true)
       document.removeEventListener('click', onClick, true)
+      document.removeEventListener('contextmenu', onContextMenu, true)
     }
   }, [])
 

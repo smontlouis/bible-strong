@@ -440,7 +440,11 @@ describe('Web mouse gestures for Bible annotations', () => {
     expect(onTapVerse).not.toHaveBeenCalled()
 
     act(() => jest.advanceTimersByTime(200))
-    expect(onTapVerse).toHaveBeenCalledWith({ verseKey: '1-1-1', version: 'LSG' }, { x: 10, y: 10 })
+    expect(onTapVerse).toHaveBeenCalledWith(
+      { verseKey: '1-1-1', version: 'LSG' },
+      { x: 10, y: 10 },
+      'alone'
+    )
   })
 
   it('reports a tap at once where a double tap could do nothing', () => {
@@ -475,15 +479,46 @@ describe('Web mouse gestures for Bible annotations', () => {
     expect(onTapVerse).toHaveBeenCalledTimes(1)
     expect(onTapVerse).toHaveBeenLastCalledWith(
       { verseKey: '1-1-1', version: 'LSG' },
-      { x: 10, y: 10 }
+      { x: 10, y: 10 },
+      'alone'
     )
 
     act(() => jest.advanceTimersByTime(200))
     expect(onTapVerse).toHaveBeenCalledTimes(2)
     expect(onTapVerse).toHaveBeenLastCalledWith(
       { verseKey: '1-1-1', version: 'KJV' },
-      { x: 110, y: 10 }
+      { x: 110, y: 10 },
+      'alone'
     )
+  })
+
+  it('says what Shift, Command or Control ask of the selection, without waiting', () => {
+    const onTapVerse = jest.fn()
+    act(() => {
+      root.render(<Harness annotationMode={false} callbacks={{ onTapVerse }} />)
+    })
+    const target = host.querySelector('[data-version="LSG"]')!
+    const press = (type: string, init: MouseEventInit) =>
+      act(() => {
+        target.dispatchEvent(
+          new MouseEvent(type, { bubbles: true, button: 0, clientX: 10, clientY: 10, ...init })
+        )
+      })
+
+    press('click', { shiftKey: true })
+    press('click', { metaKey: true })
+    press('click', { ctrlKey: true })
+    // macOS: a right click takes the place of the click
+    press('mousedown', { ctrlKey: true })
+    press('contextmenu', { ctrlKey: true })
+    press('contextmenu', {})
+
+    expect(onTapVerse.mock.calls.map(call => call[2])).toEqual([
+      'range',
+      'several',
+      'several',
+      'several',
+    ])
   })
 
   it('reports a double click without the taps that made it', () => {
@@ -618,7 +653,8 @@ describe('Web mouse gestures for Bible annotations', () => {
     expect(onTapEmpty).not.toHaveBeenCalled()
     expect(onTapVerse).toHaveBeenCalledWith(
       { verseKey: '1-1-1', version: 'LSG' },
-      { x: 30, y: 105 }
+      { x: 30, y: 105 },
+      'alone'
     )
   })
 })

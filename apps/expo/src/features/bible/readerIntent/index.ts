@@ -68,6 +68,7 @@ const getRefusal = (
     case 'open':
       return getOpenRefusal(intent, context)
     case 'toggle-selected-verse':
+    case 'select-verses':
     case 'clear-selected-verses':
       return getSelectRefusal(intent, context)
     case 'enter-annotation-mode':
@@ -111,6 +112,7 @@ const applyIntent = (
     case 'open':
       return applyOpenIntent(intent, context)
     case 'toggle-selected-verse':
+    case 'select-verses':
     case 'clear-selected-verses':
       return applySelectIntent(intent, context)
     case 'enter-annotation-mode':
@@ -160,6 +162,7 @@ const describeIntent = (intent: ReaderIntent) => {
     case 'open':
       return { kind: intent.kind, target: intent.target.kind, origin: intent.origin }
     case 'toggle-selected-verse':
+    case 'select-verses':
     case 'enter-annotation-mode':
     case 'create-word-annotation':
     case 'erase-word-annotations':

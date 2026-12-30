@@ -64,6 +64,10 @@ beside the verse follows. Shift extends from where the selection started, and
 shrinks back past it. ← and → change chapter only without a selection, outside a
 focused passage and outside annotation mode.
 
+A mouse press selects the verse alone, or unselects it if it was the only one. With
+Shift every verse from the last one pressed comes with it; with Cmd (or Ctrl) the
+verse joins or leaves the selection. A finger always adds or removes one verse.
+
 V opens Go to verse with the input focused; enter a verse number of the chapter
 and press Enter. S cycles through the modes the main version has.
 

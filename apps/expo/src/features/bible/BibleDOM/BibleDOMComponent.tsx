@@ -58,8 +58,9 @@ import { useAnnotationModeController } from './AnnotationMode/useAnnotationModeC
 import { SelectionRange } from './AnnotationMode/selectionUtils'
 import { tokenizeVerseText, WordToken, getWordIndexFromCharOffset } from '~helpers/wordTokenizer'
 import { getCaretInfoFromPoint } from './AnnotationMode/domUtils'
-import type { VerseTarget } from './AnnotationMode/verseTargets'
+import type { VersePress, VerseTarget } from './AnnotationMode/verseTargets'
 import { useOptimisticVerseSelection } from './optimisticVerseSelection'
+import { getPressedVerses } from './verseSelectionPress'
 import { getVerseSelectionBlocks } from './verseSelectionBlocks'
 // Unified verse renderer
 import { UnifiedVersesRenderer } from './UnifiedVersesRenderer'
@@ -755,6 +756,7 @@ const LoadedBibleContent = ({
   parallelDisplayMode = 'horizontal',
   columnTextModeControls,
   focusVerses,
+  onlineOnly,
   selectedVerses,
   selectedVersesVersion,
   highlightedVerses,
@@ -1196,6 +1198,40 @@ const LoadedBibleContent = ({
     })
   }
 
+  // Where Shift starts from: the last verse pressed without it
+  const pressedVerseRef = useRef<string | undefined>(undefined)
+  const pressVerse = (target: VerseTarget, press?: VersePress) => {
+    const pressedVerses = getPressedVerses(
+      press,
+      target,
+      verseSelection.decidedSelection,
+      (versesByVersion[target.version] ?? [])
+        // The verses of a focused passage are the only ones on screen
+        .filter(
+          ({ Verset }) =>
+            contextDisplayMode !== 'focused' ||
+            !focusVerses?.length ||
+            focusVerses.includes(Number(Verset))
+        )
+        .map(verse => `${verse.Livre}-${verse.Chapitre}-${verse.Verset}`),
+      pressedVerseRef.current
+    )
+    if (press !== 'range' || !pressedVerses) pressedVerseRef.current = target.verseKey
+    if (!pressedVerses) {
+      toggleSelectedVerse(target)
+      return
+    }
+    verseSelection.showSentSelection({
+      selectedVerses: Object.fromEntries(pressedVerses.map(key => [key, true])),
+      selectedVersesVersion: target.version,
+    })
+    void sendReaderIntent({
+      kind: 'select-verses',
+      verseKeys: pressedVerses,
+      version: target.version,
+    })
+  }
+
   // The Strong resources of the verse, in the version it was touched in.
   const navigateToVerseDetail = (target: VerseTarget) => {
     const verse = getVerse(target)
@@ -1209,18 +1245,19 @@ const LoadedBibleContent = ({
     })
   }
 
-  const handleTapVerseSelectionMode = (target: VerseTarget) => {
+  // Verses are being picked there, one by one: a plain press adds one more
+  const handleTapVerseSelectionMode = (target: VerseTarget, press?: VersePress) => {
     if (isSelectionMode?.includes('verse')) {
-      toggleSelectedVerse(target)
+      pressVerse(target, press === 'alone' ? undefined : press)
       return
     }
 
     if (isSelectionMode?.includes('strong')) navigateToVerseDetail(target)
   }
 
-  const handleTapVerseNormalMode = (target: VerseTarget) => {
-    if (doesTapToggleVerse(target)) {
-      toggleSelectedVerse(target)
+  const handleTapVerseNormalMode = (target: VerseTarget, press?: VersePress) => {
+    if (doesTapToggleVerse(target) || press === 'range' || press === 'several') {
+      pressVerse(target, press)
     } else {
       navigateToVerseDetail(target)
     }
@@ -1255,7 +1292,13 @@ const LoadedBibleContent = ({
     if (doesTapToggleVerse(target)) verseSelection.showHeldToggle(target)
   }
 
-  const handleTapVerse = (target: VerseTarget, position: { x: number; y: number }) => {
+  const handleTapVerse = (
+    target: VerseTarget,
+    position: { x: number; y: number },
+    mousePress?: VersePress
+  ) => {
+    // A mouse plugged into a tablet selects as the finger does
+    const press = onlineOnly ? mousePress : undefined
     if (isVersionGestureSuppressed(target.version) || isVerseMissingFromVersion(target)) return
 
     if (annotationMode) {
@@ -1264,7 +1307,7 @@ const LoadedBibleContent = ({
     }
 
     if (isSelectionMode) {
-      handleTapVerseSelectionMode(target)
+      handleTapVerseSelectionMode(target, press)
       return
     }
 
@@ -1279,7 +1322,7 @@ const LoadedBibleContent = ({
       return
     }
 
-    handleTapVerseNormalMode(target)
+    handleTapVerseNormalMode(target, press)
   }
 
   const handleDoubleTapVerse = (target: VerseTarget, position: { x: number; y: number }) => {

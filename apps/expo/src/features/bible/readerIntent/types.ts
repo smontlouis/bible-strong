@@ -136,6 +136,8 @@ export type OpenIntent = {
 export type SelectIntent =
   /** A verse tapped is selected, or unselected, in the version of the column it was tapped in. */
   | { kind: 'toggle-selected-verse'; verseKey: string; version?: string }
+  /** Verses take the place of the whole selection, the one pressed last. */
+  | { kind: 'select-verses'; verseKeys: string[]; version?: string }
   /** A tap away from the text. */
   | { kind: 'clear-selected-verses' }
 
