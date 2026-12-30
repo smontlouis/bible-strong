@@ -1,12 +1,14 @@
 import { use, useEffect, useRef } from 'react'
-import type { Text } from 'react-native'
+import { View, type Text } from 'react-native'
 
 import { saidLength, saidSentence, splitPage, splitSaid, type KidsPerson } from './kidsCatalog'
 import { FollowVoiceContext } from './KidsPageScroll'
 import { PageToneContext, useKidsReading } from './kidsReading'
 import { useKidsSheet } from './KidsSheet'
 import { KidsText } from './KidsUi'
+import SentenceLight from './listen/SentenceLight'
 import { useSaidWords } from './listen/telling'
+import { useSentenceBars } from './listen/useSentenceBars'
 
 /**
  * A page's words; the first time it names someone, the name opens their card. Hard sentences are
@@ -40,58 +42,61 @@ const KidsPageText = ({
   useEffect(() => {
     if (length > 0 && words.current) follow(words.current, length / total)
   }, [length, total, follow])
+  const { bars, onTextLayout, probes } = useSentenceBars({
+    words,
+    parts,
+    sentence: settings.plainWhenTold ? [0, 0] : sentence,
+    size,
+    line,
+  })
   return (
-    <KidsText ref={words} size={size} line={line}>
-      {(settings.plainWhenTold ? splitSaid(parts, 0) : splitSaid(parts, length, sentence)).map(
-        (part, index) => {
-          const { person, sensitive, current } = part
-          const said = part.said && current
-          const light = current ? { backgroundColor: telling } : undefined
-          return person ? (
-            <KidsText
-              key={index}
-              accessibilityRole="link"
-              face="bold"
-              size={size}
-              line={line}
-              color={said ? saidColor : link}
-              style={{ textDecorationLine: 'underline', ...light }}
-              onPress={() => sheet.open({ type: 'person', person })}
-            >
-              {part.text}
-            </KidsText>
-          ) : sensitive ? (
-            <KidsText
-              key={index}
-              size={size}
-              line={line}
-              color={said ? saidColor : ink}
-              style={{
-                textDecorationLine: 'underline',
-                // iOS and the web only: Android draws a plain line in the letters' colour.
-                textDecorationStyle: 'dotted',
-                textDecorationColor: soft,
-                ...light,
-              }}
-            >
-              {part.text}
-            </KidsText>
-          ) : current ? (
-            <KidsText
-              key={index}
-              size={size}
-              line={line}
-              color={said ? saidColor : ink}
-              style={light}
-            >
-              {part.text}
-            </KidsText>
-          ) : (
-            part.text
-          )
-        }
-      )}
-    </KidsText>
+    <View>
+      <SentenceLight bars={bars} color={telling} />
+      {probes}
+      <KidsText ref={words} size={size} line={line} onTextLayout={onTextLayout}>
+        {(settings.plainWhenTold ? splitSaid(parts, 0) : splitSaid(parts, length, sentence)).map(
+          (part, index) => {
+            const { person, sensitive, current } = part
+            const said = part.said && current
+            return person ? (
+              <KidsText
+                key={index}
+                accessibilityRole="link"
+                face="bold"
+                size={size}
+                line={line}
+                color={said ? saidColor : link}
+                style={{ textDecorationLine: 'underline' }}
+                onPress={() => sheet.open({ type: 'person', person })}
+              >
+                {part.text}
+              </KidsText>
+            ) : sensitive ? (
+              <KidsText
+                key={index}
+                size={size}
+                line={line}
+                color={said ? saidColor : ink}
+                style={{
+                  textDecorationLine: 'underline',
+                  // iOS and the web only: Android draws a plain line in the letters' colour.
+                  textDecorationStyle: 'dotted',
+                  textDecorationColor: soft,
+                }}
+              >
+                {part.text}
+              </KidsText>
+            ) : said ? (
+              <KidsText key={index} size={size} line={line} color={saidColor}>
+                {part.text}
+              </KidsText>
+            ) : (
+              part.text
+            )
+          }
+        )}
+      </KidsText>
+    </View>
   )
 }
 
