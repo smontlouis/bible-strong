@@ -248,13 +248,13 @@ export const updateTabTable = (
   tables: group.tables?.map(table => (table.id === tableId ? update(table) : table)),
 })
 
-/** One table for several Tabs of a group, a column each: a ready-made arrangement. */
-export const layTabsSideBySide = (group: TabGroup, tabIds: string[]): TabGroup =>
+/** One table for several Tabs of a group: a ready-made arrangement. */
+export const layTabColumns = (group: TabGroup, cols: TabTableColumn[]): TabGroup =>
   gatherTableTabs({
     ...group,
     tables: [
-      ...cleanTables(group.tables ?? [], id => !tabIds.includes(id)),
-      { id: `table-${generateUUID()}`, cols: tabIds.map(id => ({ w: 1, tabs: [id] })) },
+      ...cleanTables(group.tables ?? [], id => !cols.some(({ tabs }) => tabs.includes(id))),
+      { id: `table-${generateUUID()}`, cols },
     ],
   })
 

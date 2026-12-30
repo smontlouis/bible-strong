@@ -57,11 +57,38 @@ describe('arrangements', () => {
       tabs: [read, { id: 'new', type: 'new', title: '', data: {}, isRemovable: true }],
       activeTabIndex: 1,
     } as unknown as TabGroup
-    const tabs = createArrangement('sermon', read)
-    const opened = openArrangement(group, 'new', tabs)
+    const columns = createArrangement('sermon', read)
+    const [[text, commentary], [study]] = columns.map(column => column.tabs)
+    const opened = openArrangement(group, 'new', columns)
     expect(opened.tabs.map(tab => tab.type)).toEqual(['bible', 'bible', 'commentary', 'study'])
-    expect(opened.tabs[opened.activeTabIndex].id).toBe(tabs[0].id)
-    expect(opened.tables![0].cols.map(column => column.tabs)).toEqual(tabs.map(tab => [tab.id]))
-    expect(tabs[1].data).toMatchObject({ verse: '1-3-1', version: 'KJV' })
+    expect(opened.tabs[opened.activeTabIndex].id).toBe(text.id)
+    expect(opened.tables![0].cols).toEqual([
+      { w: 1, tabs: [text.id, commentary.id] },
+      { w: 1, tabs: [study.id] },
+    ])
+    expect(commentary.data).toMatchObject({ verse: '1-3-1', version: 'KJV' })
+  })
+
+  it('opens one text without a table', () => {
+    const group = {
+      id: 'g',
+      tabs: [{ id: 'new', type: 'new', title: '', data: {}, isRemovable: true }],
+      activeTabIndex: 0,
+    } as unknown as TabGroup
+    const opened = openArrangement(group, 'new', createArrangement('read'))
+    expect(opened.tabs.map(tab => tab.type)).toEqual(['bible'])
+    expect(opened.tables).toBeUndefined()
+  })
+
+  it('puts another version beside the one read: the one last in parallel, else a known one', () => {
+    const read = getDefaultBibleTab('KJV')
+    const getVersions = (parallelVersions?: string[]) =>
+      createArrangement('twoBibles', read, parallelVersions as never).map(
+        ({ tabs: [tab] }) => (tab as typeof read).data.selectedVersion
+      )
+    expect(getVersions(['KJV', 'NKJV'])).toEqual(['KJV', 'NKJV'])
+    const [version, other] = getVersions()
+    expect(version).toBe('KJV')
+    expect(other).not.toBe('KJV')
   })
 })

@@ -47,7 +47,6 @@ import ViewGroupsModal from './BottomTabBar/ViewGroupsModal'
 import TabIcon, { tabIconColorConfig } from './utils/getIconByTabType'
 import SidebarTabMenu from './SidebarTabMenu'
 import { getRowTabIds, getSidebarRows } from '~state/tabTables'
-import SidebarNewTabMenu from './SidebarNewTabMenu'
 import { useOpenInNewTab } from './utils/useOpenInNewTab'
 import { shortcutTitle } from '~features/keyboard-shortcuts/shortcutTitle'
 import { floatingShadow, radii } from '~common/ui/surfaces'
@@ -603,12 +602,36 @@ const WorkspaceSidebar = ({
           </ScrollView>
           <Box className="border-continuous overflow-hidden px-[12px] pt-[8px] pb-[8px] gap-[4px]">
             {showsTables ? (
-              <SidebarNewTabMenu
-                canCreateGroup={groups.length < MAX_TAB_GROUPS}
-                onCreateGroup={() => createRef.current?.present()}
-                onNewTab={addTab}
-                onOpened={onSelectContent}
-              />
+              <HStack className="gap-[6px]" testID="workspace-create-actions">
+                <TouchableBox
+                  className="flex-1 flex-row items-center justify-center gap-[6px] rounded-full bg-surface hover:bg-light-grey"
+                  style={{ minHeight: createHeight }}
+                  onPress={addTab}
+                  ref={shortcutTitle('newTab', t('tabs.new'))}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('tabs.new')}
+                >
+                  <FeatherIcon name="plus" size={16} color="grey" />
+                  <Text className="text-[13px]" style={labelStyle}>
+                    {t('tabs.new')}
+                  </Text>
+                </TouchableBox>
+                <TouchableBox
+                  className="items-center justify-center rounded-full bg-surface hover:bg-light-grey"
+                  style={{
+                    width: createHeight,
+                    height: createHeight,
+                    opacity: groups.length >= MAX_TAB_GROUPS ? 0.4 : 1,
+                  }}
+                  onPress={() => createRef.current?.present()}
+                  disabled={groups.length >= MAX_TAB_GROUPS}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('tabs.newGroup')}
+                  accessibilityState={{ disabled: groups.length >= MAX_TAB_GROUPS }}
+                >
+                  <FeatherIcon name="folder-plus" size={16} color="grey" />
+                </TouchableBox>
+              </HStack>
             ) : (
               <HStack
                 className="bg-surface rounded-full items-center overflow-hidden"

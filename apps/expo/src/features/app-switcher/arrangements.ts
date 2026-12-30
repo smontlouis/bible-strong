@@ -1,24 +1,62 @@
 import generateUUID from '~helpers/generateUUID'
-import i18n from '~i18n'
+import i18n, { getLanguage } from '~i18n'
 import { createCommentaryData } from '~state/tabFollowing'
-import { layTabsSideBySide } from '~state/tabTables'
+import { layTabColumns, type TabTableColumn } from '~state/tabTables'
 import {
   getDefaultBibleTab,
   getDefaultData,
   type BibleTab,
   type TabGroup,
   type TabItem,
+  type VersionCode,
 } from '~state/tabs'
 
-/** Tabs that go together, ready to open side by side from a new Tab. */
-export const ARRANGEMENTS = ['wordByWord', 'commentate', 'sermon'] as const
-export type Arrangement = (typeof ARRANGEMENTS)[number]
+/** What a tile of an arrangement shows: a Tab of its own kind, or a Bible in another text. */
+export type ArrangementPiece =
+  | 'bible'
+  | 'otherBible'
+  | 'original'
+  | 'strong'
+  | 'commentary'
+  | 'compare'
+  | 'study'
 
-export const ARRANGEMENT_TABS: Record<Arrangement, TabItem['type'][]> = {
-  wordByWord: ['bible', 'bible', 'strong'],
-  commentate: ['bible', 'commentary'],
-  sermon: ['bible', 'commentary', 'study'],
-}
+type ArrangementColumn = { w: number; pieces: ArrangementPiece[] }
+
+/** Tabs that go together, ready to open side by side from a new Tab, in columns. */
+export const ARRANGEMENTS = {
+  read: [{ w: 1, pieces: ['bible'] }],
+  twoBibles: [
+    { w: 1, pieces: ['bible'] },
+    { w: 1, pieces: ['otherBible'] },
+  ],
+  verseStudy: [
+    { w: 3, pieces: ['bible'] },
+    { w: 2, pieces: ['compare', 'commentary'] },
+  ],
+  wordByWord: [
+    { w: 3, pieces: ['bible'] },
+    { w: 3, pieces: ['original'] },
+    { w: 2, pieces: ['strong'] },
+  ],
+  commentate: [
+    { w: 3, pieces: ['bible'] },
+    { w: 2, pieces: ['commentary'] },
+  ],
+  sermon: [
+    { w: 1, pieces: ['bible', 'commentary'] },
+    { w: 1, pieces: ['study'] },
+  ],
+  everything: [
+    { w: 3, pieces: ['bible', 'original'] },
+    { w: 2, pieces: ['commentary', 'compare'] },
+    { w: 2, pieces: ['strong'] },
+  ],
+} satisfies Record<string, ArrangementColumn[]>
+export type Arrangement = keyof typeof ARRANGEMENTS
+
+export const getArrangementColumns = (arrangement: Arrangement): ArrangementColumn[] =>
+  ARRANGEMENTS[arrangement]
 
 const TITLES: Partial<Record<TabItem['type'], string>> = {
   strong: 'Lexique',
@@ -38,45 +76,84 @@ const createTab = (type: TabItem['type']) =>
 /** The Hebrew and Greek text, word by word: the versions of a reader have no interlinear. */
 const ORIGINAL_VERSION = 'BHG'
 
-/** The Tabs of an arrangement, on the passage of `read`, the text last opened. */
-export const createArrangement = (arrangement: Arrangement, read?: BibleTab): TabItem[] => {
-  const bible = (): BibleTab => {
-    // Beside the original text goes one the reader can read.
-    const version = read?.data.selectedVersion
-    const tab = getDefaultBibleTab(
-      arrangement === 'wordByWord' && version === ORIGINAL_VERSION ? undefined : version
-    )
+/** The Bible put beside the default one of a language, for who has not chosen one yet. */
+const OTHER_VERSIONS: Record<string, VersionCode> = {
+  fr: 'DBY',
+  en: 'BSB',
+  es: 'VBL',
+  pt: 'BPM',
+  de: 'ELB1905',
+  it: 'DIO1885',
+  nl: 'OPV',
+}
+
+export type ArrangementTabs = { w: number; tabs: TabItem[] }[]
+
+/**
+ * The Tabs of an arrangement, in columns, on the passage of `read`, the text last opened. A second
+ * Bible is the one the reader last put in parallel, if any.
+ */
+export const createArrangement = (
+  arrangement: Arrangement,
+  read?: BibleTab,
+  parallelVersions: VersionCode[] = []
+): ArrangementTabs => {
+  const columns = getArrangementColumns(arrangement)
+  const hasOriginal = columns.some(({ pieces }) => pieces.includes('original'))
+  // Beside the original text goes one the reader can read.
+  const readVersion = read?.data.selectedVersion
+  const createBible = (version?: VersionCode): BibleTab => {
+    const tab = getDefaultBibleTab(version)
     if (!read) return tab
     const { selectedBook, selectedChapter, selectedVerse } = read.data
     const position = { selectedBook, selectedChapter, selectedVerse }
     return { ...tab, title: read.title, data: { ...tab.data, ...position, temp: position } }
   }
-  const text = bible()
-  if (arrangement === 'wordByWord') {
-    const original = bible()
-    original.data.selectedVersion = ORIGINAL_VERSION
-    original.data.interlinearMode = 'interlinear'
-    const strong = createTab('strong')
-    return [text, original, strong]
-  }
-  const { selectedBook, selectedChapter, selectedVersion } = text.data
-  const commentary = {
-    ...createTab('commentary'),
-    data: createCommentaryData({
-      book: selectedBook.Numero,
-      chapter: selectedChapter,
-      version: selectedVersion,
-    }),
-  } as TabItem
-  return arrangement === 'sermon' ? [text, commentary, createTab('study')] : [text, commentary]
-}
-
-/** Opens Tabs side by side at the end of a group. The first one leads. */
-export const addArrangement = (group: TabGroup, tabs: TabItem[]): TabGroup =>
-  layTabsSideBySide(
-    { ...group, tabs: [...group.tabs, ...tabs], activeTabIndex: group.tabs.length },
-    tabs.map(tab => tab.id)
+  const text = createBible(
+    hasOriginal && readVersion === ORIGINAL_VERSION ? undefined : readVersion
   )
+  const { selectedBook, selectedChapter, selectedVerse, selectedVersion } = text.data
+
+  const createPiece = (piece: ArrangementPiece): TabItem => {
+    switch (piece) {
+      case 'bible':
+        return text
+      case 'otherBible': {
+        const defaultVersion = getDefaultBibleTab().data.selectedVersion
+        const versions = [
+          ...parallelVersions,
+          OTHER_VERSIONS[getLanguage()] ?? OTHER_VERSIONS.en,
+          defaultVersion,
+        ]
+        return createBible(versions.find(version => version !== selectedVersion))
+      }
+      case 'original': {
+        const original = createBible(ORIGINAL_VERSION)
+        original.data.interlinearMode = 'interlinear'
+        return original
+      }
+      case 'commentary':
+        return {
+          ...createTab('commentary'),
+          data: createCommentaryData({
+            book: selectedBook.Numero,
+            chapter: selectedChapter,
+            version: selectedVersion,
+          }),
+        } as TabItem
+      case 'compare': {
+        const verseKey = `${selectedBook.Numero}-${selectedChapter}-${selectedVerse}`
+        return {
+          ...createTab('compare'),
+          data: { selectedVerses: { [verseKey]: true }, sourceVersion: selectedVersion },
+        } as TabItem
+      }
+      default:
+        return createTab(piece)
+    }
+  }
+  return columns.map(({ w, pieces }) => ({ w, tabs: pieces.map(createPiece) }))
+}
 
 /** The Bible text last worked in, which a new arrangement opens on. */
 export const getLastReadText = (tabs: TabItem[], recentTabIds: string[]) => {
@@ -85,15 +162,22 @@ export const getLastReadText = (tabs: TabItem[], recentTabIds: string[]) => {
 }
 
 /** Opens Tabs side by side in the place of a new Tab. The first one leads. */
-export const openArrangement = (group: TabGroup, newTabId: string, tabs: TabItem[]): TabGroup => {
+export const openArrangement = (
+  group: TabGroup,
+  newTabId: string,
+  columns: ArrangementTabs
+): TabGroup => {
   const at = group.tabs.findIndex(tab => tab.id === newTabId)
   if (at < 0) return group
-  return layTabsSideBySide(
-    {
-      ...group,
-      tabs: [...group.tabs.slice(0, at), ...tabs, ...group.tabs.slice(at + 1)],
-      activeTabIndex: at,
-    },
-    tabs.map(tab => tab.id)
+  const tabs = columns.flatMap(column => column.tabs)
+  const opened = {
+    ...group,
+    tabs: [...group.tabs.slice(0, at), ...tabs, ...group.tabs.slice(at + 1)],
+    activeTabIndex: at,
+  }
+  if (tabs.length < 2) return opened
+  return layTabColumns(
+    opened,
+    columns.map(({ w, tabs }): TabTableColumn => ({ w, tabs: tabs.map(tab => tab.id) }))
   )
 }

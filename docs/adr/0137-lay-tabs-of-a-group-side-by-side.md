@@ -104,8 +104,9 @@ group remembers which of its Tabs stand side by side.
 - In a browser the Tabs keep one order in the document, whatever their place in the group: an
   element moved among its siblings loses its scroll.
 
-A new Tab, and the « Nouvel onglet » button of the sidebar, offer three arrangements ready to
-use: word by word, commentary, sermon.
+A new Tab offers arrangements ready to use, each drawn as the screen in small: read, two Bibles, a
+verse studied, word by word, commentary, sermon (signed in only), everything. The « Nouvel onglet »
+button of the sidebar only opens a new Tab. A small screen shows no arrangement.
 
 It stays off until the reader types « Côte à côte » (or its translation) in the command palette and
 turns it on, on that browser alone. A web development server starts with it on.

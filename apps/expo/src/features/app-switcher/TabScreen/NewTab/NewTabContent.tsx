@@ -189,33 +189,52 @@ export default function NewTabContent({
       {(isWide || Platform.OS === 'web') && (
         <NewTabSearch tabAtom={tabAtom} onPlanPress={onPlanPress} />
       )}
-      <Box className={isWide ? 'mt-[38px]' : undefined}>
-        <ArrangementRow tabAtom={tabAtom} compact={compact} />
-        <SectionHeading title={t('newTab.reading')} compact={compact} />
-        <NewTabItem
-          type="bible"
-          title={t('Bible')}
-          description={t('newTab.bibleDescription')}
-          newAtom={tabAtom}
-          hero
+      <Box className={isWide ? 'mt-[38px]' : 'web:mt-[28px]'}>
+        <ArrangementRow tabAtom={tabAtom} />
+        <SectionHeading
+          title={t('newTab.reading')}
           compact={compact}
-          // In a narrow column of the web, the large card leaves its text no room
-          variant={width > 0 && width < 420 ? 'tile' : undefined}
+          image={compact ? undefined : require('~assets/images/new-tab/bible-reader.webp')}
         />
-        <Box
-          className={compact ? undefined : 'flex-row'}
-          style={{ gap: ITEM_GAP, marginTop: ITEM_GAP }}
-        >
-          <Box className="flex-1">
-            {renderItem('compare', t('tabs.compare'), t('newTab.compareDescription'))}
+        {compact ? (
+          <>
+            <NewTabItem
+              type="bible"
+              title={t('Bible')}
+              description={t('newTab.bibleDescription')}
+              newAtom={tabAtom}
+              hero
+              compact
+              // In a narrow column of the web, the large card leaves its text no room
+              variant={width > 0 && width < 420 ? 'tile' : undefined}
+            />
+            <Box style={{ gap: ITEM_GAP, marginTop: ITEM_GAP }}>
+              {renderItem('compare', t('tabs.compare'), t('newTab.compareDescription'))}
+              {renderItem('plan', t('newTab.plan'), t('newTab.planDescription'))}
+              {renderItem('timeline', t('tabs.timeline'), t('newTab.timelineDescription'))}
+            </Box>
+          </>
+        ) : (
+          // With room to spare the Bible is one tool among others: a glance takes in the page
+          <Box style={{ gap: ITEM_GAP }}>
+            <Box className="flex-row" style={{ gap: ITEM_GAP }}>
+              <Box className="flex-1 min-w-0">
+                {renderItem('bible', t('Bible'), t('newTab.bibleDescription'))}
+              </Box>
+              <Box className="flex-1 min-w-0">
+                {renderItem('compare', t('tabs.compare'), t('newTab.compareDescription'))}
+              </Box>
+            </Box>
+            <Box className="flex-row" style={{ gap: ITEM_GAP }}>
+              <Box className="flex-1 min-w-0">
+                {renderItem('plan', t('newTab.plan'), t('newTab.planDescription'))}
+              </Box>
+              <Box className="flex-1 min-w-0">
+                {renderItem('timeline', t('tabs.timeline'), t('newTab.timelineDescription'))}
+              </Box>
+            </Box>
           </Box>
-          <Box className="flex-1">
-            {renderItem('plan', t('newTab.plan'), t('newTab.planDescription'))}
-          </Box>
-          <Box className="flex-1">
-            {renderItem('timeline', t('tabs.timeline'), t('newTab.timelineDescription'))}
-          </Box>
-        </Box>
+        )}
       </Box>
       <Box className={sideBySide ? 'flex-row gap-[28px] mt-[64px]' : 'gap-[64px] mt-[64px]'}>
         <Box style={sideBySide ? { flex: 0.34 } : undefined}>
