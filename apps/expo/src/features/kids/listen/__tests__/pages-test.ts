@@ -143,6 +143,15 @@ describe('a story told page by page', () => {
     expect(statuses.at(-1)).toBe('failed')
   })
 
+  it('says so at once in the silence before the first word', () => {
+    const { listening, statuses } = setup()
+    listening.play()
+    wait(0.3)
+    expect(statuses.at(-1)).toBe('playing')
+    listening.giveUp(0, 10)
+    expect(statuses.at(-1)).toBe('failed')
+  })
+
   it('starts at the page the reader is on, before the first ones are made', () => {
     const { listening, log, come } = setup()
     listening.goToPage(2)

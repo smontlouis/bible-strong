@@ -110,6 +110,14 @@ export const useKidsToldLanguages = () =>
 export const readAgain = (client: QueryClient) =>
   client.refetchQueries({ queryKey: ['kids'], predicate: ({ state }) => state.status === 'error' })
 
+/** The voices say nothing when their index does not come: it is asked again without a word. */
+export const readVoicesAgain = (client: QueryClient) =>
+  client.refetchQueries({
+    queryKey: ['kids'],
+    predicate: ({ queryKey: [, what], state }) =>
+      state.status === 'error' && (what === 'audio' || what === 'told'),
+  })
+
 /** When each word of a story is said, asked for once the story is being told. */
 export function useKidsSpokenWords(story: KidsStory, document: KidsDocument | undefined) {
   const [language] = useKidsLanguage()

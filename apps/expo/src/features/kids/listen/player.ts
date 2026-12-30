@@ -352,7 +352,9 @@ export const createListening = ({
     /** A piece of the voice will not come: it matters if it is the one being waited for. */
     giveUp: (from: number, to: number, reason?: unknown) => {
       const awaited = nextWord() + 0.1
-      if (status === 'loading' && awaited >= from && awaited < to) fail(reason)
+      if (awaited < from || awaited >= to) return
+      // In the silence before its first word nothing says yet that it is waited for.
+      if (status === 'loading' || (status === 'playing' && speaking === undefined)) fail(reason)
     },
     /**
      * Goes on with times better known: a page made since. What is already heard keeps its sounds,

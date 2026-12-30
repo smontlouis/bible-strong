@@ -30,11 +30,13 @@ const WRONG_READINGS = 4
 const REST = 60_000
 
 const dayOf = (now: number) => new Date(now).toISOString().slice(0, 10)
-export const mayRead = (tries: Tries | undefined, now: number) =>
-  !tries ||
-  (tries.wrong < WRONG_READINGS &&
-    now - tries.at >= REST &&
-    (tries.day !== dayOf(now) || tries.today < TRIES_A_DAY))
+/** What stands in the way of another reading, if anything. */
+export const refusal = (tries: Tries | undefined, now: number) => {
+  if (!tries) return undefined
+  if (tries.wrong >= WRONG_READINGS) return 'unread'
+  if (tries.day === dayOf(now) && tries.today >= TRIES_A_DAY) return 'limit'
+  return now - tries.at < REST ? 'unread' : undefined
+}
 export const failedAgain = (tries: Tries | undefined, now: number, wrong: boolean): Tries => ({
   day: dayOf(now),
   today: (tries?.day === dayOf(now) ? tries.today : 0) + 1,
@@ -42,7 +44,7 @@ export const failedAgain = (tries: Tries | undefined, now: number, wrong: boolea
   wrong: (tries?.wrong ?? 0) + (wrong ? 1 : 0),
 })
 
-/** `limit`: the credits of the day are spent. `unread`: it failed, and rests before the next try. */
+/** `limit`: not before tomorrow. `unread`: it failed, and rests before the next try. */
 export type Made = PageVoice | 'limit' | 'unread' | 'unknown'
 
 export type Making = {
@@ -102,7 +104,8 @@ export const makePage = async ({
   const isNew = !take
   if (!take) {
     const before = await tries.get()
-    if (!mayRead(before, now())) return 'unread'
+    const refused = refusal(before, now())
+    if (refused) return refused
     tellable(page)
     if (!(await allow(Math.ceil(text.length * CREDITS)))) return 'limit'
     try {

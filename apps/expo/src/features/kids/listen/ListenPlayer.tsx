@@ -193,12 +193,16 @@ const NOTE = 244
 /** Why the voice did not come, over the button that asks for it again. */
 const Trouble = ({
   trouble,
-  left,
-  origin,
+  place,
 }: {
   trouble: ListeningTrouble | undefined
-  left: number
-  origin: string
+  /** From the lower left corner of the button. */
+  place: {
+    left: number
+    bottom: number
+    align: 'flex-start' | 'center' | 'flex-end'
+    origin: string
+  }
 }) => {
   const { t } = useTranslation()
   const still = useReducedMotion()
@@ -214,12 +218,12 @@ const Trouble = ({
       importantForAccessibility={seen ? 'auto' : 'no-hide-descendants'}
       style={{
         position: 'absolute',
-        left,
-        bottom: ROUND_BUTTON + 8,
+        left: place.left,
+        bottom: place.bottom,
         width: NOTE,
-        alignItems: left === 0 ? 'flex-start' : 'center',
+        alignItems: place.align,
         opacity: seen ? 1 : 0,
-        transformOrigin: origin,
+        transformOrigin: place.origin,
         transform: [{ translateY: seen || still ? 0 : 6 }, { scale: seen || still ? 1 : 0.95 }],
         transitionProperty: ['opacity', 'transform'],
         transitionDuration: seen ? 200 : 140,
@@ -365,8 +369,24 @@ const ListenPlayer = ({
     >
       <Trouble
         trouble={trouble}
-        left={offer.centred ? offerWidth / 2 - NOTE / 2 : 0}
-        origin={offer.centred ? 'bottom' : 'bottom left'}
+        place={
+          !offer.centred
+            ? { left: 0, bottom: ROUND_BUTTON + 8, align: 'flex-start', origin: 'bottom left' }
+            : low
+              ? // At the foot of the picture: the words need all the height there is.
+                {
+                  left: offerWidth / 2 - offer.left / 3 - 14 - NOTE,
+                  bottom: 0,
+                  align: 'flex-end',
+                  origin: 'bottom right',
+                }
+              : {
+                  left: offerWidth / 2 - NOTE / 2,
+                  bottom: ROUND_BUTTON + 8,
+                  align: 'center',
+                  origin: 'bottom',
+                }
+        }
       />
       <Animated.View
         style={{

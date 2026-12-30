@@ -6,7 +6,7 @@ listens to it, then keeps it on the media host.
 `GET /v1/<language>/<story>/<page>` (pages from 1) answers the address, length, marks and words of the
 page. `401`: this page must be made, ask again with an App Check token and the account's ID token.
 `403`: only Premium may have it made (the first story of each series is for everyone). `404`: no such
-page. `503`: the credits of the day are spent, ask again tomorrow. `502`: ElevenLabs or RevenueCat
+page. `503`: the credits of the day, or the tries of this page, are spent, ask again tomorrow. `502`: ElevenLabs or RevenueCat
 failed, or the page rests after a failure.
 
 | File            | What it does                                                                                 |

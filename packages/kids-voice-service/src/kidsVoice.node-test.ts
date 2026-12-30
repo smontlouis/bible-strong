@@ -284,6 +284,7 @@ test('a reading that fails is tried again later, and a few times a day', async (
     await make().catch(() => undefined)
   }
   assert.equal(state.readings, 3)
+  assert.equal(await make(), 'limit')
   later(state, 24 * 60)
   answers(() => humming())
   assert.equal(typeof (await make()), 'object')

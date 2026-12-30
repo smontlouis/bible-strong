@@ -13,7 +13,7 @@ import { KidsSheetProvider } from './KidsSheet'
 import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
 import { growOptions, pullToClose } from './kidsTransition'
 import KidsWaiting from './KidsWaiting'
-import { readAgain } from './useKidsCatalog'
+import { readAgain, readVoicesAgain } from './useKidsCatalog'
 
 const KidsLayout = () => {
   const [ready, error] = useFonts(KIDS_FONT_FILES)
@@ -39,6 +39,11 @@ const KidsLayout = () => {
       void readAgain(client)
     }
   }, [connection, client])
+  // The media host can fail while the network holds.
+  useEffect(() => {
+    const timer = setInterval(() => void readVoicesAgain(client), 20_000)
+    return () => clearInterval(timer)
+  }, [client])
   // Without its letters the section still reads, in the phone's own.
   if (!ready && !error) return <KidsWaiting failed={false} onRetry={() => {}} />
   return (
