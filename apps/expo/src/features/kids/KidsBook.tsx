@@ -8,6 +8,7 @@ import { useReducedMotion } from 'react-native-reanimated'
 
 import { CurlBook, type TurnOutcome } from '~features/bible/pageCurl/curlBook'
 import { useHoverPointer } from '~helpers/useHoverPointer'
+import { setInert } from '~helpers/useInert'
 import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
 
 import CurlSurface, { canCurl, type PageCapture } from './curl/CurlSurface'
@@ -279,6 +280,10 @@ const KidsBook = ({
   // with the views, and the wrong opening would flash.
   const underPage = useRef(false)
   const turnedBack = useRef<() => void>(undefined)
+  // The pages behind the open one are only there to be turned to.
+  useEffect(() => {
+    views.current.forEach((view, index) => setInert(view, index !== opening))
+  })
   useEffect(() => {
     const done = turnedBack.current
     turnedBack.current = undefined

@@ -10,6 +10,7 @@ import Transition from 'react-native-screen-transitions'
 
 import Box from '~common/ui/Box'
 import { useHoverPointer } from '~helpers/useHoverPointer'
+import { setInert } from '~helpers/useInert'
 import { useScreenReaderEnabled } from '~helpers/useScreenReaderEnabled'
 import { useWebKeys } from '~helpers/useWebKeys'
 import { goBackOrHome } from '~navigation/goBackOrHome'
@@ -89,7 +90,7 @@ const EndPage = ({
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{ flexGrow: 1 }}
     >
-      <Pressable accessible={false} onPress={onTap} style={content}>
+      <Pressable accessible={false} focusable={false} onPress={onTap} style={content}>
         <KidsPicture
           name={coverPicture(story.id)}
           style={{ width, height: Math.min(width, height * 0.5) }}
@@ -153,6 +154,11 @@ const Pages = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [told])
   const mouse = useHoverPointer()
+  const views = useRef(new Map<number, View>())
+  // The Tab key would go through all the pages, and leave the one being read. A finger needs them.
+  useEffect(() => {
+    if (mouse) views.current.forEach((view, index) => setInert(view, index !== page))
+  }, [mouse, page, story.id])
   const still = useReducedMotion()
   const rise = foot > 0 ? lift(width) : 0
   const rises = {
@@ -186,8 +192,15 @@ const Pages = ({
           }}
         >
           {text.pages.map((pageText, index) => (
-            <View key={index} style={{ width, height, backgroundColor: tone.paper }}>
-              <Pressable accessible={false} onPress={onTap}>
+            <View
+              key={index}
+              ref={view => {
+                if (view) views.current.set(index, view)
+                return () => void views.current.delete(index)
+              }}
+              style={{ width, height, backgroundColor: tone.paper }}
+            >
+              <Pressable accessible={false} focusable={false} onPress={onTap}>
                 <KidsPicture
                   name={pagePicture(story.id, index + 1)}
                   // The picture tapped holds the first page's place until its own has come.
