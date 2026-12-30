@@ -87,7 +87,7 @@ The app runs Reanimated 4.
 - How does it leave? By the way it came, a little faster.
 - What does someone who asked for less movement get? `useReducedMotion`: fades and colours only.
 
-What is seen a hundred times a day (tabs, scrolling, typing) stays still. `src/features/kids/listen/ListenButton.tsx` is an example.
+What is seen a hundred times a day (tabs, scrolling, typing) stays still. `src/features/kids/listen/ListenPlayer.tsx` is an example.
 
 - Prefer Reanimated CSS transitions (`transitionProperty`, `transitionDuration` and `transitionTimingFunction` in `style`) for changes driven by state. Keep `useSharedValue` and `useAnimatedStyle` for gestures, scroll and multi-step interpolations.
 - Read and write shared values with `.get()` and `.set()`, never `.value`, and never during render.

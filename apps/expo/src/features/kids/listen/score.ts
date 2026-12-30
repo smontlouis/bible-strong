@@ -113,6 +113,16 @@ export const toldAt = (performance: Performance, seconds: number): Told => {
   }
 }
 
+/** Where a second of the recording is heard; nothing for a passage left out. */
+export const placeOf = (performance: Performance, second: number): Told | undefined => {
+  const stretch = performance.speech.find(({ from, to }) => second >= from && second <= to)
+  return stretch && toldAt(performance, stretch.at + second - stretch.from)
+}
+
+/** The second of the story a place of a page is heard at. */
+export const timeOf = ({ pages }: Performance, { page, progress }: Omit<Told, 'second'>) =>
+  pages[page] + progress * (pages[page + 1] - pages[page])
+
 type Rest = { from: number; to: number; wait: number; music?: boolean }
 
 /** Lays a score on a voice: when everything is heard, the silences of the voice included. */

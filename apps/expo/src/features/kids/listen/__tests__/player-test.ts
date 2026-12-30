@@ -121,6 +121,25 @@ describe('listening to a story', () => {
     expect(listening.page()).toBe(1)
   })
 
+  it('goes back to the sentence, then to the one before, and on to the next page', () => {
+    const { listening, log, pages } = setup()
+    const second = listening.placeOf(3)!
+    const places = [{ page: 0, progress: 0 }, second, { page: 1, progress: 0 }]
+    listening.play()
+    wait(6)
+    listening.skip(-1, places)
+    wait(0.1)
+    expect(log.at(-1)).toMatch(/^voice play 3\.0/)
+    listening.skip(-1, places)
+    wait(1.2)
+    expect(log.at(-1)).toMatch(/^voice play 0\.0/)
+    listening.skip(1, places)
+    listening.skip(1, places)
+    expect(listening.page()).toBe(1)
+    expect(pages).toEqual([1])
+    expect(listening.skip(1, places)).toBe(false)
+  })
+
   it('goes on after a pause from where it stopped, in the middle of a noise too', () => {
     const { listening, log } = setup()
     listening.play()

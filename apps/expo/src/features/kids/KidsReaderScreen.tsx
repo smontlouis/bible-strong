@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Animated, { useReducedMotion } from 'react-native-reanimated'
 import Transition from 'react-native-screen-transitions'
 
 import Box from '~common/ui/Box'
@@ -24,7 +25,7 @@ import { useKidsStoryVisit } from './kidsStats'
 import { ChangingLanguage, Waiting } from './KidsWaiting'
 import KidsWarning from './KidsWarning'
 import { PageToneContext, pictureHeight, useKidsReading } from './kidsReading'
-import ListenButton from './listen/ListenButton'
+import ListenPlayer, { EASE_SHEET, OPENING, playerRoom } from './listen/ListenPlayer'
 import { useKidsListening } from './listen/useKidsListening'
 import { useKidsSheet, useLanguageButton } from './KidsSheet'
 import { StoryEndLinksView, TalkCard, type StoryEndLinks } from './KidsStoryEnd'
@@ -41,6 +42,8 @@ const TEXT_MAX_WIDTH = 720
 /** Held upright: the line of the buttons over the bottom of the picture. */
 const buttonsTop = (width: number, height: number) =>
   pictureHeight(width, height) - ROUND_BUTTON - 14
+/** While Strobi tells a page held upright, its words rise over the foot of the picture. */
+const lift = (width: number) => (width > 600 ? 100 : 56)
 const words = 'w-full px-[22px]'
 
 /** After the last words: the question to talk about, and where to go on. */
@@ -103,6 +106,7 @@ const Pages = ({
   text,
   page,
   told,
+  foot,
   onTap,
   onPage,
   ...links
@@ -112,6 +116,8 @@ const Pages = ({
   page: number
   /** The page the voice is on, which the reader follows. */
   told: number | undefined
+  /** What the player takes at the foot of the page; nothing before it opens. */
+  foot: number
   onTap: () => void
   onPage: (page: number) => void
 } & StoryEndLinks) => {
@@ -139,6 +145,12 @@ const Pages = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [told])
   const mouse = useHoverPointer()
+  const still = useReducedMotion()
+  const rise = foot > 0 ? lift(width) : 0
+  const rises = {
+    transitionDuration: still ? 0 : OPENING,
+    transitionTimingFunction: EASE_SHEET,
+  }
   return (
     <View
       style={{ flex: 1, backgroundColor: tone.paper }}
@@ -178,10 +190,13 @@ const Pages = ({
                   style={{ width, height: pictureHeight(width, height) }}
                 />
               </Pressable>
-              <View className="flex-1">
+              <Animated.View
+                style={{ flex: 1, marginTop: -rise, transitionProperty: 'marginTop', ...rises }}
+              >
                 <KidsPageScroll
                   shown={index === page}
                   onPress={onTap}
+                  foot={foot}
                   style={{ alignItems: 'center', paddingBottom: insets.bottom + 34 }}
                 >
                   <Box className={`pt-[22px] ${words}`} style={{ maxWidth: TEXT_MAX_WIDTH }}>
@@ -200,7 +215,7 @@ const Pages = ({
                   colors={tone.shade}
                   style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 14 }}
                 />
-              </View>
+              </Animated.View>
             </View>
           ))}
           <EndPage
@@ -214,7 +229,20 @@ const Pages = ({
           />
         </ScrollView>
       )}
-      {mouse && <PageArrows previous={previous} next={next} top={buttonsTop(width, height)} />}
+      {mouse && (
+        <Animated.View
+          pointerEvents="box-none"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            transform: [{ translateY: -rise }],
+            transitionProperty: 'transform',
+            ...rises,
+          }}
+        >
+          <PageArrows previous={previous} next={next} top={buttonsTop(width, height)} />
+        </Animated.View>
+      )}
     </View>
   )
 }
@@ -250,24 +278,32 @@ const Reader = ({
   const [box, setBox] = useState({ width: 0, height: 0 })
   const mouse = useHoverPointer()
 
-  const listening = useKidsListening(story)
+  const listening = useKidsListening(story, text.pages)
   // Opened to be heard: told once its voice is known, and only that time.
   const { listen } = useLocalSearchParams<{ listen?: string }>()
   const toTell = !!listen && listening.offered && !listening.locked
   useEffect(() => {
     if (!toTell) return
     listening.play(page)
+    // The player shows itself once, for who wants to stop.
+    onControls(true)
     router.setParams({ listen: undefined })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toTell])
+  // Held upright, the picture then its words; in landscape, a book lying open.
+  const book = window.width > window.height
+  const live = ['loading', 'playing', 'paused'].includes(listening.status)
+  const insets = useSafeAreaInsets()
+  const low = box.height < 560
+  // Over the bar a phone keeps at its foot, close to it.
+  const under = Math.max(12, insets.bottom - 8)
   const goToPage = (next: number) => {
     onPage(next)
-    onControls(false)
+    // The player stays, or not, as the listener left it.
+    if (!live) onControls(false)
     listening.turned(next)
     if (next >= story.pages) markRead(story)
   }
-  // Held upright, the picture then its words; in landscape, a book lying open.
-  const book = window.width > window.height
   useKidsStoryVisit({ story, page, again: isRead(story), book })
   const toggle = () => onControls(!controls)
   const before = story.index > 0 ? catalog.stories[story.index - 1] : undefined
@@ -280,6 +316,7 @@ const Reader = ({
     story,
     page,
     told: listening.page,
+    foot: live ? playerRoom({ low, bottom: under }) : book && listening.offered ? 52 : 0,
     onPage: goToPage,
     onTap: toggle,
     before,
@@ -313,20 +350,30 @@ const Reader = ({
           )
         )}
         {changing && <ChangingLanguage paper={tone.paper} />}
-        {listening.offered && !changing && box.width > 0 && page < story.pages && (
-          <ListenButton
-            {...listening}
+        {listening.offered && !changing && box.width > 0 && (
+          <ListenPlayer
+            listening={listening}
             page={page}
             // Called with the other buttons; a voice awaited, or that failed, says so by itself.
-            shown={controls || listening.status === 'loading' || listening.status === 'failed'}
-            style={
+            shown={
+              page < story.pages &&
+              (controls || listening.status === 'loading' || listening.status === 'failed')
+            }
+            low={low}
+            offer={
               book
-                ? { left: 14, bottom: 14 }
+                ? { left: box.width * 0.75, centred: true, bottom: Math.max(14, insets.bottom) }
                 : {
                     // A mouse has its arrow to the page before in that corner.
                     left: mouse && page > 0 ? 14 + ROUND_BUTTON + 10 : 14,
-                    top: buttonsTop(box.width, box.height),
+                    bottom: box.height - buttonsTop(box.width, box.height) - ROUND_BUTTON,
                   }
+            }
+            bar={
+              book
+                ? // Under the words, so the picture stays whole.
+                  { left: box.width / 2 + 24, width: box.width / 2 - 48, bottom: under }
+                : { left: 10, width: box.width - 20, bottom: under }
             }
           />
         )}

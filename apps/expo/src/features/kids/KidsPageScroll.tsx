@@ -1,9 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import { createContext, use, useCallback, useRef, type ReactNode } from 'react'
 import { Pressable, View, type GestureResponderEvent, type ViewStyle } from 'react-native'
+import Animated, { useReducedMotion } from 'react-native-reanimated'
 import Transition from 'react-native-screen-transitions'
 
 import { PageToneContext } from './kidsReading'
+import { EASE_SHEET, OPENING } from './listen/ListenPlayer'
 import { usePageTop } from './usePageTop'
 
 const FADE = 34
@@ -29,6 +31,7 @@ const KidsPageScroll = ({
   label,
   onPress,
   style,
+  foot = 0,
   children,
 }: {
   /** Whether the page is the one read: left half read, it opens on its first words the next time. */
@@ -36,10 +39,13 @@ const KidsPageScroll = ({
   label?: string
   onPress: (event: GestureResponderEvent) => void
   style: ViewStyle
+  /** What stands over the foot of the page: the words rise over it. */
+  foot?: number
   children: ReactNode
 }) => {
   const { paper } = use(PageToneContext)
   const { scroll, attach } = usePageTop(shown)
+  const still = useReducedMotion()
   const frame = useRef<View>(null)
   const content = useRef<View>(null)
   const follow = useCallback(
@@ -49,13 +55,14 @@ const KidsPageScroll = ({
         [frame.current, content.current, text].map(placeOf)
       )
       const line = words.y + words.height * said - seen.y
-      if (line < seen.height * NEAR_FOOT) return
-      const y = seen.y - all.y + line - seen.height * NEAR_HEAD
+      const clear = seen.height - foot
+      if (line < clear * NEAR_FOOT) return
+      const y = seen.y - all.y + line - clear * NEAR_HEAD
       const lowest = all.height - seen.height
       if (seen.y - all.y < lowest - 1)
         scroll.current?.scrollTo({ y: Math.min(y, lowest), animated: true })
     },
-    [shown, scroll]
+    [shown, scroll, foot]
   )
   return (
     <View ref={frame} collapsable={false} style={{ flex: 1, backgroundColor: paper }}>
@@ -75,6 +82,14 @@ const KidsPageScroll = ({
           style={[{ flexGrow: 1 }, style]}
         >
           <FollowVoiceContext value={follow}>{children}</FollowVoiceContext>
+          <Animated.View
+            style={{
+              height: foot,
+              transitionProperty: 'height',
+              transitionDuration: still ? 0 : OPENING,
+              transitionTimingFunction: EASE_SHEET,
+            }}
+          />
         </Pressable>
       </Transition.ScrollView>
       <LinearGradient
@@ -82,6 +97,21 @@ const KidsPageScroll = ({
         colors={[`${paper}00`, paper]}
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: FADE }}
       />
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: foot + FADE,
+          opacity: foot > 0 ? 1 : 0,
+          transitionProperty: 'opacity',
+          transitionDuration: 240,
+        }}
+      >
+        <LinearGradient colors={[`${paper}00`, paper]} locations={[0, 0.6]} style={{ flex: 1 }} />
+      </Animated.View>
     </View>
   )
 }

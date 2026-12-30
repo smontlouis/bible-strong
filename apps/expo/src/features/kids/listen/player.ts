@@ -1,4 +1,13 @@
-import { pageAt, pieceVolume, toldAt, type Performance, type Piece, type Told } from './score'
+import {
+  pageAt,
+  pieceVolume,
+  placeOf,
+  timeOf,
+  toldAt,
+  type Performance,
+  type Piece,
+  type Told,
+} from './score'
 
 /** One sound file being played: the browser's and the phone's each have their own (sound.ts). */
 export type SoundPlayer = {
@@ -20,6 +29,9 @@ export type VoicePlayer = SoundPlayer & {
   renew?: () => void
 }
 
+/** How loud the voice is, and all that is heard under it; 1 is the level they were made for. */
+export type Volumes = { voice: number; background: number }
+
 export type ListeningStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'ended' | 'failed'
 
 /** The level the whole is played at: several sounds at once stay under what a speaker can give. */
@@ -32,6 +44,8 @@ const TICK = 40
 /** What has not come by then does not hold the story back; the voice itself gives up later. */
 const SOUNDS_WAIT = 6_000
 const VOICE_WAIT = 20_000
+/** Seconds after the beginning of a sentence during which going back means the one before. */
+const BACK_AGAIN = 1.6
 
 /**
  * Plays a performance. The voice is the clock while it speaks, so a slow network never parts it
@@ -42,6 +56,7 @@ export const createListening = ({
   soundUri,
   open,
   openVoice,
+  volumes: wanted = { voice: 1, background: 1 },
   now = Date.now,
   onStatus,
   onPage,
@@ -51,6 +66,7 @@ export const createListening = ({
   soundUri: (sound: string) => string
   open: (uri: string) => SoundPlayer
   openVoice: () => VoicePlayer
+  volumes?: Volumes
   now?: () => number
   onStatus: (status: ListeningStatus) => void
   /** The page the voice comes to; the number of pages once it is over. */
@@ -59,6 +75,7 @@ export const createListening = ({
   onTold?: (told: Told) => void
 }) => {
   let performance = planned
+  let volumes = wanted
   let status: ListeningStatus = 'idle'
   let time = 0
   let page = 0
@@ -95,7 +112,7 @@ export const createListening = ({
   const playPieces = () => {
     for (const [piece, one] of opened) {
       if (!isDue(piece)) continue
-      one.player.setVolume(LEVEL * pieceVolume(piece, time))
+      one.player.setVolume(LEVEL * volumes.background * pieceVolume(piece, time))
       if (one.playing || !one.player.ready()) continue
       one.playing = true
       one.player.play(piece.from + time - piece.at)
@@ -225,7 +242,7 @@ export const createListening = ({
     if (status === 'ended') time = page = 0
     if (!voice) {
       voice = openVoice()
-      voice.setVolume(LEVEL)
+      voice.setVolume(LEVEL * volumes.voice)
     }
     stopAll()
     wait()
@@ -237,18 +254,49 @@ export const createListening = ({
     tell('paused')
   }
 
+  const goTo = (next: number) => {
+    const goesOn = status === 'playing' || status === 'loading'
+    stopAll()
+    time = Math.max(0, Math.min(performance.seconds - 0.1, next))
+    page = pageAt(performance, time)
+    onTold?.(toldAt(performance, time))
+    if (goesOn) wait()
+    else if (status === 'ended') tell('paused')
+  }
+
   return {
     play,
     pause,
     /** Goes to the beginning of a page the reader turned to. */
-    goToPage: (next: number) => {
-      const goesOn = status === 'playing' || status === 'loading'
-      stopAll()
-      page = Math.min(next, performance.pages.length - 2)
-      time = performance.pages[page]
-      onTold?.(toldAt(performance, time))
-      if (status === 'ended' || goesOn) tell('paused')
-      if (goesOn) play()
+    goToPage: (next: number) =>
+      goTo(performance.pages[Math.min(next, performance.pages.length - 2)]),
+    /** Goes to a place of a page. */
+    seek: (page: number, progress: number) => goTo(timeOf(performance, { page, progress })),
+    /**
+     * To the next of these places (-1: to the beginning of the one being told, or once there, to
+     * the one before). Tells whether there was one.
+     */
+    skip: (step: 1 | -1, places: Omit<Told, 'second'>[]) => {
+      const times = places.map(place => timeOf(performance, place))
+      const here = times.findLastIndex(at => at <= time + 0.2)
+      const next =
+        step > 0
+          ? times[here + 1]
+          : time - (times[here] ?? 0) > BACK_AGAIN
+            ? (times[here] ?? 0)
+            : (times[here - 1] ?? 0)
+      if (next === undefined) return false
+      const before = page
+      goTo(next)
+      if (page !== before) onPage(page)
+      return true
+    },
+    /** Where a second of the recording falls; nothing for a passage left out. */
+    placeOf: (second: number) => placeOf(performance, second),
+    setVolumes: (next: Volumes) => {
+      volumes = next
+      voice?.setVolume(LEVEL * volumes.voice)
+      if (status === 'playing') playPieces()
     },
     /** A piece of the voice will not come: it matters if it is the one being waited for. */
     giveUp: (from: number, to: number) => {

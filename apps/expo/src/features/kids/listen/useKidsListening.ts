@@ -1,5 +1,5 @@
 import { usePathname } from 'expo-router'
-import { useSetAtom } from 'jotai'
+import { useSetAtom, useStore } from 'jotai'
 import { useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 
@@ -8,7 +8,7 @@ import { interruptBibleAudio } from '~features/bible-audio/bibleAudioPlayer'
 import { trackAnalyticsEvent } from '~helpers/analytics'
 import { useKidsLanguage } from '~state/resourcesLanguage'
 
-import type { KidsStory } from '../kidsCatalog'
+import { sentenceStarts, type KidsStory } from '../kidsCatalog'
 import { KIDS_READER_PATH, kidsMedia } from '../kidsConfig'
 import { soundKey, wordTimes } from '../kidsFormat'
 import { useKidsReading } from '../kidsReading'
@@ -25,11 +25,12 @@ import { loadPageVoice } from './pageVoice'
 import { createListening, type Listening, type ListeningStatus } from './player'
 import { perform, type Recording } from './score'
 import { openSound, openVoice, takeSound } from './sound'
-import { toldAtom, toldWordsAtom } from './telling'
+import { sentencesAtom, toldAtom, toldWordsAtom } from './telling'
 import { useKidsVoiceAccess } from './useKidsVoiceAccess'
+import { useKidsVolumes, volumesOf, type VolumeSettings } from './volumes'
 
 /** Strobi tells a story. */
-export const useKidsListening = (story: KidsStory) => {
+export const useKidsListening = (story: KidsStory, texts: string[]) => {
   const { voice, offered, locked } = useKidsVoiceAccess(story)
   const [language] = useKidsLanguage()
   const { settings } = useKidsReading()
@@ -42,9 +43,29 @@ export const useKidsListening = (story: KidsStory) => {
   const setTold = useSetAtom(toldAtom)
   const setToldWords = useSetAtom(toldWordsAtom)
   const spoken = useKidsSpokenWords(story, status === 'idle' ? undefined : voice?.words)
+  const store = useStore()
+  const [volumes, setVolumes] = useKidsVolumes()
+  useEffect(() => player.current?.setVolumes(volumesOf(volumes)), [volumes])
+
+  /** The seconds the words begin at have come: the sentences have their places too. */
+  const learn = (words: number[][]) => {
+    setToldWords(words)
+    store.set(
+      sentencesAtom,
+      words.map((starts, page) =>
+        sentenceStarts(texts[page] ?? '').flatMap((word, index) => {
+          if (index === 0) return [0]
+          const place =
+            starts[word] === undefined ? undefined : player.current?.placeOf(starts[word])
+          return place?.page === page ? [place.progress] : []
+        })
+      )
+    )
+  }
   useEffect(() => {
-    if (spoken) setToldWords(wordTimes(spoken))
-  }, [spoken, setToldWords])
+    if (spoken) learn(wordTimes(spoken))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spoken])
 
   const close = () => {
     player.current?.close()
@@ -54,6 +75,7 @@ export const useKidsListening = (story: KidsStory) => {
     setPage(undefined)
     setTold(undefined)
     setToldWords(undefined)
+    store.set(sentencesAtom, [])
   }
   const withoutHard = !!settings.hideSensitive
   // Another choice of the hard sentences is another telling, and so is another language.
@@ -92,6 +114,7 @@ export const useKidsListening = (story: KidsStory) => {
                 open: openSound,
               })
             : openVoice(uriOf(story.id, told.file)),
+        volumes: volumesOf(volumes),
         onStatus: next => {
           setStatus(next)
           if (next === 'loading') need.current?.(player.current!.page())
@@ -113,7 +136,7 @@ export const useKidsListening = (story: KidsStory) => {
             if (player.current !== made) return
             pages[page] = voiced
             made.update(laid(joinPages(pages)))
-            setToldWords(pageWords(pages))
+            learn(pageWords(pages))
           } catch (error) {
             asked.delete(page)
             console.warn('[Kids] A page could not be told:', error)
@@ -142,6 +165,26 @@ export const useKidsListening = (story: KidsStory) => {
     page,
     play,
     pause: () => player.current?.pause(),
+    close,
+    /** To the next sentence, or back to the beginning of this one, then to the one before. */
+    skip: (step: 1 | -1) => {
+      const known = store.get(sentencesAtom)
+      player.current?.skip(
+        step,
+        texts.flatMap((_, page) =>
+          (known[page]?.length ? known[page] : [0]).map(progress => ({ page, progress }))
+        )
+      )
+    },
+    /** To a place of the page the voice is on, from 0 to 1. */
+    seek: (progress: number) => {
+      const listening = player.current
+      listening?.seek(listening.page(), Math.max(0, Math.min(0.99, progress)))
+    },
+    volumes,
+    setVolumes,
+    /** Heard at once, while a finger is still choosing. */
+    tryVolumes: (next: VolumeSettings) => player.current?.setVolumes(volumesOf(next)),
     /** A page was turned: by the voice, or by the reader, whom the voice then follows. */
     turned: (next: number) => {
       const listening = player.current

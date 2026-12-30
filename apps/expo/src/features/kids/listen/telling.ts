@@ -9,6 +9,12 @@ export const toldAtom = atom<Told>()
 /** The seconds of the recording its words begin at, page by page, once they have come. */
 export const toldWordsAtom = atom<number[][]>()
 
+/**
+ * How far into each page its sentences begin, from 0 to 1, for the pages whose words have come.
+ * The first one begins with the page.
+ */
+export const sentencesAtom = atom<number[][]>([])
+
 /** How much of a page the voice has told; nothing when it is not on it. */
 export const useToldProgress = (page: number) =>
   useAtomValue(

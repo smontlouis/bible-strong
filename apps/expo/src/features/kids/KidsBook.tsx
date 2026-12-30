@@ -122,6 +122,7 @@ const RightFace = ({
   arrow,
   clear,
   tap,
+  foot,
   links,
 }: Pages & {
   opening: number
@@ -133,6 +134,8 @@ const RightFace = ({
   /** What a notch hides of the page, on its right. */
   clear: number
   tap: Tap
+  /** What stands over the foot of its words. */
+  foot: number
   links: StoryEndLinks
 }) => {
   const { t } = useTranslation()
@@ -145,6 +148,7 @@ const RightFace = ({
         shown={shown}
         label={tap.label}
         onPress={tap.onPress}
+        foot={words ? foot : 0}
         style={{
           justifyContent: 'center',
           paddingVertical: large ? 44 : 30,
@@ -194,6 +198,7 @@ const KidsBook = ({
   height,
   page,
   told,
+  foot,
   onTap,
   onPage,
   ...links
@@ -203,6 +208,8 @@ const KidsBook = ({
   page: number
   /** The page the voice is on, which the book turns to. */
   told: number | undefined
+  /** What stands over the foot of the words. */
+  foot: number
   /** A tap that turns no page. */
   onTap: () => void
   onPage: (page: number) => void
@@ -378,6 +385,7 @@ const KidsBook = ({
                     grown={grown}
                     arrow={mouse}
                     clear={clear.right}
+                    foot={foot}
                     links={links}
                     tap={{
                       label: t('kids.nextPage'),

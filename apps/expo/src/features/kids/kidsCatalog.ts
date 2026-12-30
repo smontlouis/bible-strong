@@ -188,6 +188,31 @@ export function saidLength(marked: string, words: number, hideSensitive = false)
   return shown.replace(STRAY_MARK, '').length
 }
 
+/** As they are told: too short to be worth going to alone. */
+const SHORT_SENTENCE = 4
+
+/** The words of a page its sentences begin at; the shortest go with the one before them. */
+export function sentenceStarts(marked: string) {
+  const words = (marked.match(/\S+/g) ?? [])
+    .map(word => word.replace(STRAY_MARK, ''))
+    .filter(word => word)
+  const starts = [0]
+  /** The real words since the last beginning: a mark alone, after a space as in French, is none. */
+  let said = 0
+  words.forEach((word, index) => {
+    const real = /[\p{L}\p{N}]/u.test(word)
+    const begins = real || /^[«“„¿¡—–]/.test(word)
+    if (begins && said >= SHORT_SENTENCE) {
+      if (/[.!?…][\s"'’»”“)]*$/.test(words.slice(0, index).join(' '))) {
+        starts.push(index)
+        said = 0
+      }
+    }
+    if (real) said += 1
+  })
+  return starts
+}
+
 /** The same parts, cut where the voice is. */
 export const splitSaid = (parts: PagePart[], length: number) => {
   let start = 0
