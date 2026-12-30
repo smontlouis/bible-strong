@@ -14,7 +14,7 @@ import Box, { RightInsetCleared, TouchableBox, useRightInsetToClear } from '~com
 import { FeatherIcon } from '~common/ui/Icon'
 import { HomeScrollView } from '~common/ui/ScrollView'
 import { floatingShadow } from '~common/ui/surfaces'
-import { LoginPrompt } from './UserWidget'
+import SignInCard from '~features/sign-in/SignInCard'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -118,7 +118,7 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
       ) : (
         <HomeCardCollection />
       )}
-      <LoginPrompt className="mt-[12px]" />
+      <SignInCard className="mt-[12px]" />
     </>
   )
   const flow = (
