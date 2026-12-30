@@ -329,8 +329,8 @@ const Reader = ({
   const live = ['loading', 'playing', 'paused'].includes(listening.status)
   const insets = useSafeAreaInsets()
   const low = box.height < 560
-  // Over the bar a phone keeps at its foot, close to it.
-  const under = Math.max(12, insets.bottom - 8)
+  // Over the bar a phone keeps at its foot: close to an iPhone's line, clear of Android's buttons.
+  const under = Math.max(12, insets.bottom + (Platform.OS === 'android' ? 6 : -8))
   const line = useTellerLine(story, text.pages, listening.moods)
   const touchedAt = useRef(0)
   const touched = () => {
