@@ -76,7 +76,7 @@ describe('SelectionBar', () => {
     )
 
   beforeEach(() => {
-    globalThis.IS_REACT_ACT_ENVIRONMENT = true
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
     mockReaderWidth = 700
     window.matchMedia = jest.fn(query => ({ matches: query.includes('reduced-motion') })) as never
     globalThis.ResizeObserver = class {
