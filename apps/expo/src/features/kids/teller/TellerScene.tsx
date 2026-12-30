@@ -1,22 +1,23 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
+import { Image } from 'expo-image'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useState } from 'react'
-import { Platform, View } from 'react-native'
+import { View } from 'react-native'
 import Animated, { cubicBezier } from 'react-native-reanimated'
 
 import { pagePicture } from '../kidsConfig'
 import type { KidsStory } from '../kidsCatalog'
+import { previewOf } from '../kidsFiles'
 import KidsMelt from '../KidsMelt'
 import { KidsPicture } from '../KidsUi'
 
 import type { ScenePlace } from './stage'
 
 const fill = { position: 'absolute', inset: 0 } as const
-/** Android counts it in the points of the picture, and blurs more for as much. */
-const BLUR = Platform.OS === 'android' ? 6 : 16
-/** What a browser's blur takes from around a picture. */
-const MARGIN = Platform.OS === 'web' ? 3 * BLUR : 0
-/** How much longer than the picture its reflection is: nobody is recognised in it. */
-const STRETCH = { foot: 4, side: 1.5 }
+/** Of its own ground, what goes on where the picture ends: an eighth of it. */
+const GROUND = 8
+/** Darker towards her sentence, so that she stands on something. */
+const DEEPER = ['rgba(30, 15, 5, 0)', 'rgba(30, 15, 5, 0.2)'] as const
 
 const appears = {
   animationName: { from: { opacity: 0 }, to: { opacity: 1 } },
@@ -24,41 +25,34 @@ const appears = {
   animationTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
 }
 
-/** A page's picture, which goes on out of focus where it ends. */
+/**
+ * A page's picture, which melts at its edge into the colours it has there. They come from its
+ * small preview, a handful of colours without a shape in them, stretched as far as the page goes.
+ */
 const Picture = ({ name, place }: { name: string; place: ScenePlace }) => {
   const { left, width, height, melts, melt } = place
   const size = { width, height }
-  // The blur takes from the edges of what it is given: it is given more than the page shows.
-  const wide =
-    melts === 'foot'
-      ? { left, top: MARGIN, width: width + 2 * MARGIN, height }
-      : { left: left + MARGIN, top: 0, width: width + MARGIN, height: height + 2 * MARGIN }
-  const blurred = Platform.OS === 'web' ? undefined : BLUR
   const foot = melts === 'foot'
   return (
     <>
       <View
-        style={{
-          position: 'absolute',
-          inset: -MARGIN,
-          overflow: 'hidden',
-          ...(MARGIN ? { filter: `blur(${BLUR}px)` } : {}),
-        }}
+        style={
+          foot
+            ? { ...fill, top: height - melt, overflow: 'hidden' }
+            : { ...fill, right: undefined, width: left + melt, overflow: 'hidden' }
+        }
       >
-        {/* Turned over at the edge, so that the colours meet. */}
-        <View
+        <Image
+          source={previewOf(name)}
+          contentFit="fill"
+          accessible={false}
           style={{
-            position: 'absolute',
-            ...wide,
+            ...fill,
             transformOrigin: foot ? 'bottom' : 'left',
-            transform: [foot ? { scaleY: -STRETCH.foot } : { scaleX: -STRETCH.side }],
+            transform: [foot ? { scaleY: GROUND } : { scaleX: GROUND }],
           }}
-        >
-          <KidsPicture name={name} blurRadius={blurred} style={fill} />
-        </View>
-        <View style={{ position: 'absolute', ...wide }}>
-          <KidsPicture name={name} blurRadius={blurred} style={fill} />
-        </View>
+        />
+        {foot && <LinearGradient colors={DEEPER} locations={[0.3, 1]} style={fill} />}
       </View>
       <View style={{ position: 'absolute', left, top: 0, ...size, overflow: 'hidden' }}>
         <KidsMelt

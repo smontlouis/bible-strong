@@ -46,7 +46,7 @@ export const tellerStage = (
       rise: player + under - (foot - said),
       said,
       letters,
-      scene: { left: 0, width, height: width, melts: 'foot', melt: width * 0.13 } as ScenePlace,
+      scene: { left: 0, width, height: width, melts: 'foot', melt: width * 0.34 } as ScenePlace,
       bar: { left: 10, width: width - 20, bottom: under },
     }
   }
