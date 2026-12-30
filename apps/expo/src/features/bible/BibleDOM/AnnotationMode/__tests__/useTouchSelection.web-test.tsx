@@ -635,6 +635,23 @@ describe('Web mouse gestures for Bible annotations', () => {
     expect(onTapEmpty).toHaveBeenCalledTimes(1)
   })
 
+  it('ignores a click away from the text while Shift, Command or Control is held', () => {
+    const onTapEmpty = jest.fn()
+    act(() => {
+      root.render(<Harness annotationMode={false} callbacks={{ onTapEmpty }} />)
+    })
+
+    act(() => {
+      for (const key of ['shiftKey', 'metaKey', 'ctrlKey']) {
+        host.firstElementChild!.dispatchEvent(
+          new MouseEvent('click', { bubbles: true, clientX: 30, clientY: 150, [key]: true })
+        )
+      }
+    })
+
+    expect(onTapEmpty).not.toHaveBeenCalled()
+  })
+
   it('takes a click between two lines for a click on the verse beside it', () => {
     const onTapVerse = jest.fn()
     const onTapEmpty = jest.fn()

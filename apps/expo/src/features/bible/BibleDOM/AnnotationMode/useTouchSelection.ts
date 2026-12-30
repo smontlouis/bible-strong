@@ -881,6 +881,8 @@ export function useTouchSelection({
         getVerseTarget(e.target instanceof Element ? findVerseContainer(e.target) : null) ??
         getVerseNearPoint(e.clientX, e.clientY)
       if (!verse) {
+        // A verse just missed while adding some to the selection: it keeps what it holds
+        if (getVersePress(e) !== 'alone') return
         // A click on a handle itself, off the text, is not a click away from the text
         if (!findVerseSelectionHandle(e.clientX, e.clientY)) callbacksRef.current.onTapEmpty?.()
         return
