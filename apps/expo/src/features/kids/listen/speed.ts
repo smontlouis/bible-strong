@@ -16,34 +16,40 @@ const TOO_FAST = 200_000_000
 /** A reader moves, and so does the network. */
 const LASTS = 5 * 60_000
 
-type Hints = { effectiveType?: string; downlink?: number; saveData?: boolean }
+type Hints = { effectiveType?: string; saveData?: boolean }
 
 let measured: { slow: boolean; at: number } | undefined
 let offline = false
 let oldNetwork = false
 
-/** The downloads under way share the network: they are weighed together. */
+/**
+ * The downloads under way share the network: they are weighed together. The small ones that follow
+ * each other are too, until they say enough.
+ */
 let running = 0
 let since = 0
 let came = 0
+let took = 0
 
+const forgetAll = () => {
+  measured = undefined
+  came = took = 0
+}
 const learn = (slow: boolean) => (measured = { slow, at: Date.now() })
 const known = () => (measured && Date.now() - measured.at < LASTS ? measured.slow : undefined)
 
 /** A download begins; what it returns is called at its end, with the bytes that came. */
 export const downloading = () => {
-  if (running++ === 0) {
-    since = Date.now()
-    came = 0
-  }
+  if (running++ === 0) since = Date.now()
   return (bytes: number) => {
     running -= 1
     came += bytes
-    if (came < TELLING) return
-    const speed = (came * 8000) / Math.max(1, Date.now() - since)
-    if (speed < TOO_FAST) learn(speed < (known() ? FAST : SLOW))
+    took += Date.now() - since
     since = Date.now()
-    came = 0
+    if (came < TELLING) return
+    const speed = (came * 8000) / Math.max(1, took)
+    if (speed < TOO_FAST) learn(speed < (isSlow() ? FAST : SLOW))
+    came = took = 0
   }
 }
 
@@ -55,12 +61,12 @@ export const alsoCame = (bytes: number) => {
 /** The voice made the story wait. */
 export const madeWait = () => void learn(true)
 
-/** What the browser says of its network, where it does. */
+/** What the browser says of its network, where it does. Its `downlink` is often wrong at first. */
 const isHintedSlow = () => {
   const { connection } = (globalThis.navigator ?? {}) as { connection?: Hints }
   if (!connection) return oldNetwork
-  const { saveData, effectiveType = '4g', downlink = Infinity } = connection
-  return !!saveData || effectiveType !== '4g' || downlink * 1e6 < SLOW
+  const { saveData, effectiveType = '4g' } = connection
+  return !!saveData || effectiveType !== '4g'
 }
 
 /** Whether what is asked now is asked light. */
@@ -79,7 +85,7 @@ export const watchNetwork = () => {
     oldNetwork = generation === '2g' || generation === '3g'
     // What was measured on the former network says nothing of this one.
     const network = `${type} ${generation}`
-    if (before && before !== network) measured = undefined
+    if (before && before !== network) forgetAll()
     before = network
   })
 }

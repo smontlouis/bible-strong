@@ -165,4 +165,35 @@ describe('a story told page by page', () => {
     expect(log.filter(line => line.startsWith('page'))).toHaveLength(1)
     expect(listening.page()).toBe(2)
   })
+
+  it('brings the page waited for first, though the next one is made too', () => {
+    const pages: (PlannedPage | PageVoice)[] = [...planned]
+    const opened: number[] = []
+    const here = new Set<number>()
+    const voice = openPages({
+      pages: () => pages,
+      open: page => {
+        opened.push(page)
+        return {
+          ready: () => here.has(page),
+          play: () => {},
+          stop: () => {},
+          setVolume: () => {},
+          seconds: () => 0,
+          interrupted: () => false,
+          failed: () => false,
+          close: () => {},
+        }
+      },
+    })
+    expect(voice.ready(0.6)).toBe(false)
+    pages[1] = made(1, 10)
+    voice.renew?.()
+    pages[0] = made(0, 10)
+    voice.renew?.()
+    expect(opened).toEqual([0])
+    here.add(0)
+    voice.play(0)
+    expect(opened).toEqual([0, 1])
+  })
 })

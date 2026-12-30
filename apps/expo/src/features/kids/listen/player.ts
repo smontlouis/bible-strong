@@ -155,6 +155,7 @@ export const createListening = ({
       .filter(piece => time > piece.at - ahead && !isOver(piece) && !opened.has(piece))
       .sort((a, b) => a.at - b.at)
     const isBusy = () =>
+      !!voice?.missing?.(nextWord()) ||
       (voice?.inHand?.() ?? Infinity) < VOICE_FIRST ||
       [...opened.values()].some(({ player }) => !player.ready() && !player.failed())
     for (const piece of wanted) {

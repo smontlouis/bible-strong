@@ -64,6 +64,16 @@ describe('the speed of the network', () => {
     expect(speed.isSlow()).toBe(false)
   })
 
+  it('is corrected by the small files that follow each other', () => {
+    Object.assign(globalThis.navigator, { connection: { effectiveType: '3g' } })
+    for (const _ of [1, 2, 3]) {
+      expect(speed.isSlow()).toBe(true)
+      bring(60_000, 40)
+      jest.advanceTimersByTime(5_000)
+    }
+    expect(speed.isSlow()).toBe(false)
+  })
+
   it('learns nothing from a cache', () => {
     bring(300_000, 3_000)
     bring(800_000, 1)
@@ -83,9 +93,9 @@ describe('the speed of the network', () => {
   it('believes what the device says before anything came', () => {
     mockListener({ type: 'cellular', isConnected: true, details: { cellularGeneration: '3g' } })
     expect(speed.isSlow()).toBe(true)
-    Object.assign(globalThis.navigator, { connection: { effectiveType: '4g', downlink: 0.7 } })
+    Object.assign(globalThis.navigator, { connection: { effectiveType: '3g', downlink: 8 } })
     expect(speed.isSlow()).toBe(true)
-    Object.assign(globalThis.navigator, { connection: { effectiveType: '4g', downlink: 8 } })
+    Object.assign(globalThis.navigator, { connection: { effectiveType: '4g', downlink: 0.7 } })
     expect(speed.isSlow()).toBe(false)
   })
 })

@@ -68,6 +68,8 @@ export const openPages = ({
 }): VoicePlayer => {
   const sounds = new Map<number, SoundPlayer>()
   let current = 0
+  /** The page told next: another than the current one until it is played. */
+  let awaited = 0
   let volume = 1
   const startOf = (page: number) => pageStarts(pages())[page]
   const place = (second: number) => {
@@ -89,7 +91,7 @@ export const openPages = ({
   }
   /** Keeps the page being told and the next one. */
   const settle = (page: number) => {
-    current = page
+    current = awaited = page
     for (const [other, sound] of [...sounds]) {
       if (other === page || other === page + 1) continue
       sound.close()
@@ -97,16 +99,21 @@ export const openPages = ({
     }
     soundOf(page + 1)
   }
+  /** The next page comes after the one waited for, which has the network to itself. */
+  const bring = () => {
+    if (soundOf(awaited)?.ready()) soundOf(awaited + 1)
+  }
   const seconds = () =>
     startOf(current) + Math.min(pages()[current].seconds, sounds.get(current)?.seconds() ?? 0)
   const ready = (second = seconds()) => {
     const { page, from } = place(second)
+    awaited = page
     return soundOf(page)?.ready(from) ?? false
   }
   return {
     ready,
     missing: second => !ready(second),
-    renew: () => void soundOf(current + 1),
+    renew: bring,
     play: second => {
       // Without a place it goes on, over the end of a page too.
       const { page, from } = place(second ?? seconds() + 0.25)
