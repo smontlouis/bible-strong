@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, type ViewStyle } from 'react-native'
 import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 
 import { cardShadow, KIDS } from '../kidsTheme'
-import { KidsIcon, KidsText } from '../KidsUi'
+import { KidsIcon, KidsText, PremiumStar } from '../KidsUi'
 import type { useKidsListening } from './useKidsListening'
 
 export const LISTEN_BUTTON = 52
@@ -32,13 +32,11 @@ const ListenButton = ({
   const label = t(
     status === 'failed'
       ? 'kids.listen.failed'
-      : locked
-        ? 'kids.listen.premium'
-        : idle
-          ? 'kids.listen'
-          : status === 'paused'
-            ? 'kids.listen.resume'
-            : 'kids.listen.pause'
+      : idle
+        ? 'kids.listen'
+        : status === 'paused'
+          ? 'kids.listen.resume'
+          : 'kids.listen.pause'
   )
   const press = () => {
     if (locked) router.push({ pathname: '/premium', params: { from: 'kids', door: 'kids_listen' } })
@@ -48,7 +46,7 @@ const ListenButton = ({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={locked ? t('kids.listen.premium') : label}
       accessibilityElementsHidden={!shown}
       importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
       pointerEvents={shown ? 'auto' : 'none'}
@@ -68,16 +66,18 @@ const ListenButton = ({
           opacity: shown ? 1 : 0,
           transform: [{ scale: pressed ? 0.95 : 1 }],
         },
-        idle && { paddingLeft: 8, paddingRight: 20 },
+        idle && { paddingLeft: 8, paddingRight: locked ? 16 : 20 },
         style,
       ]}
     >
       {idle ? (
         <>
-          <StrobiAvatar animation="idle" size={38} face="happy" still />
+          {/* He looks up at the picture he is about to tell. */}
+          <StrobiAvatar animation="idle" size={38} face="neutral" lookAt={[-0.9, 0.8]} still />
           <KidsText face="title" size={18}>
             {label}
           </KidsText>
+          {locked && <PremiumStar />}
         </>
       ) : status === 'loading' ? (
         <ActivityIndicator color={KIDS.orange} />

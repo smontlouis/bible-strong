@@ -14,6 +14,7 @@ export const KIDS = {
   rust: '#a8401a',
   blue: '#2f6f7e',
   gold: '#ffc93c',
+  goldEdge: '#e09a12',
   goldInk: '#5b3600',
   wood: '#8a5029',
   woodDark: '#6d3c1c',
