@@ -8,7 +8,6 @@ import { webFontFamily, webTitleFontStyle } from '~helpers/webFontFamily'
 import { webThemeVariables } from '~themes/webThemeVariables'
 import { FeatherIcon } from '~common/ui/Icon'
 import type { ContextualPanelProps, PanelScreen, PanelNavigation } from './types'
-import { KEYBOARD_PASSTHROUGH } from '~features/keyboard-shortcuts/keyboardTargets'
 import { usePanelNavigation } from './usePanelNavigation'
 import PanelTransition from './PanelTransition'
 import { PanelNavigationContext } from './NavigationContext'
@@ -62,13 +61,8 @@ export default function ContextualPanel(props: ContextualPanelProps) {
       )}
       <Popover.Content
         triggerRef={props.anchorRef}
-        shouldCloseOnInteractOutside={element =>
-          !props.nonModal && !props.anchorRef?.current?.contains(element)
-        }
-        isNonModal={props.nonModal}
-        {...(props.nonModal ? { [KEYBOARD_PASSTHROUGH]: '' } : {})}
+        shouldCloseOnInteractOutside={element => !props.anchorRef?.current?.contains(element)}
         placement={props.placement ?? 'bottom'}
-        shouldFlip={!props.noFlip}
         offset={8}
         className={
           props.centered ? 'bs-filter-popover bs-filter-popover--centered' : 'bs-filter-popover'

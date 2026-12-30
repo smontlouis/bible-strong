@@ -24,7 +24,7 @@ const COLOR_ITEM_WIDTH = 44
 /**
  * The selected words and what can be done with them, in the selection sheet (see
  * BibleSelectionSheet): the same skeleton as selected verses, with the ways to mark words in
- * place of the verses' colors. On desktop, useAnnotationSelectionMenu shows them beside the verse.
+ * place of the verses' colors. On desktop, useAnnotationSelectionMenu shows them in a bar above the words.
  */
 const AnnotationSheetContent = (props: AnnotationToolbarProps) => {
   const {

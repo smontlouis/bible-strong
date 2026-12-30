@@ -1,55 +1,61 @@
 import { useSetAtom } from 'jotai/react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import ColorCircleGrid from '~common/ColorCircleGrid'
-import type { PanelNavigation, PanelScreen } from '~common/ContextualPanel/types'
 import { useEntityTagsScreen } from '~common/ContextualPanel/useEntityTagsScreen'
-import Box, { TouchableBox } from '~common/ui/Box'
-import { FeatherIcon } from '~common/ui/Icon'
+import { personalContentIcons } from '~common/personalContent'
+import Box from '~common/ui/Box'
 import Text from '~common/ui/Text'
-import { useColorItems } from '~helpers/useHighlightColors'
-import { colorPickerModalAtom } from 'src/state/app'
+import { isEditingTarget } from '~features/keyboard-shortcuts/keyboardTargets'
 import {
-  AnnotationTypeSwitch,
+  digitOf,
+  findShortcut,
+  formatShortcut,
+  matchShortcut,
+} from '~features/keyboard-shortcuts/keymap'
+import { useColorItems } from '~helpers/useHighlightColors'
+import { colorPickerModalAtom } from '~state/app'
+import { useTheme } from '~themes/ThemeProvider'
+import { resolveUniverseColors } from '~themes/universeColors'
+import {
   useAnnotationTools,
+  useAnnotationTypeLabels,
   type AnnotationToolbarProps,
 } from './AnnotationControls'
-import { AnnotationAnnotateTab, AnnotationShareTab, AnnotationStudyTab } from './AnnotationGroups'
-import {
-  BIBLE_SELECTION_MENU_WIDTH,
-  type BibleSelectionMenuContent,
-} from './bibleSelectionMenuContent'
-import SelectionMenuTabs from './SelectedVersesModal/components/SelectionMenuTabs'
-import { SELECTION_GROUP_WIDTH } from './SelectedVersesModal/selectionSheetLayout'
-import {
-  SelectionMenuContext,
-  type SelectionMenu as SelectionMenuValue,
-} from './SelectedVersesModal/selectionMenuContext'
+import { useStrongWordsMessage, withCount } from './AnnotationGroups'
+import type { AnnotationType } from './hooks/useAnnotationMode'
+import ActionItem from './SelectedVersesModal/components/ActionItem'
+import type { SelectionMenuContent } from './SelectedVersesModal/useVerseSelectionMenu'
+import MoreActions, { MoreSeparator } from './selectionBar/MoreActions'
+import { MORE_SCREEN, type SelectionBarPanelControls } from './selectionBar/types'
 import useAnnotationWordActions from './useAnnotationWordActions'
 import useSelectionStrongWords from './useSelectionStrongWords'
-import type { VerseMenuTarget } from './VerseMenu.web'
-import { isEditingTarget } from '~features/keyboard-shortcuts/keyboardTargets'
-import { findShortcut, matchShortcut } from '~features/keyboard-shortcuts/keymap'
 
 /** Keys of the desktop annotation menu, shown beside each action. */
-const ANNOTATION_SHORTCUTS = ['note', 'tags', 'relation', 'erase', 'focus', 'copy'] as const
+const ANNOTATION_SHORTCUTS = [
+  'highlight',
+  'note',
+  'tags',
+  'relation',
+  'erase',
+  'focus',
+  'copy',
+] as const
 
-// Its screens are named apart from those of the selected verses, which the menu showed before
+// Its screens are named apart from those of the selected verses, which the panel showed before
 const TAGS_SCREEN = 'annotation-tags'
 
-type AnchorVerse = Omit<VerseMenuTarget, 'version'>
-
 /**
- * The annotation tools in the desktop selection menu, beside the verse being annotated: the ways
- * to mark words, then the groups of the selected verses' menu, for words. They open at the verse
- * annotation mode started from, then follow the words the reader selects or the annotation they
- * open. The menu's own button ends the mode; Escape lets go of the selected words, then of the
- * selected annotation, then ends the mode.
+ * The annotation tools in the desktop selection menu, in the bar above the words being annotated:
+ * the ways to mark them and the colors, then the actions of the selected verses, for words. The
+ * bar stands at the verse annotation mode started from, then follows the words the reader selects
+ * or the annotation they open. Escape lets go of the selected words, then of the selected
+ * annotation, then ends the mode.
  */
 export default function useAnnotationSelectionMenu(
   props: Omit<AnnotationToolbarProps, 'ref'>,
-  isShown: boolean
-): BibleSelectionMenuContent {
+  isShown: boolean,
+  controls: SelectionBarPanelControls
+): SelectionMenuContent {
   const {
     hasSelection,
     selection,
@@ -66,83 +72,86 @@ export default function useAnnotationSelectionMenu(
     verses = [],
   } = props
   const { t } = useTranslation()
+  const theme = useTheme()
   const colorItems = useColorItems()
+  const typeLabels = useAnnotationTypeLabels()
   const setColorPickerModal = useSetAtom(colorPickerModalAtom)
-  const navigation = useRef<PanelNavigation | null>(null)
-  const isOpen = useRef(false)
-  const menu: SelectionMenuValue = {
-    openScreen: name => navigation.current?.open(name === 'tags' ? TAGS_SCREEN : name),
-  }
-  const tools = useAnnotationTools(props, { openTags: () => menu.openScreen('tags') })
+  const tools = useAnnotationTools(props, { openTags: () => controls.open(TAGS_SCREEN) })
   const strongWords = useSelectionStrongWords(annotatedVersion, tools.wordRanges, verses)
+  const strongWordsMessage = useStrongWordsMessage(strongWords, annotatedVersion)
   const wordActions = useAnnotationWordActions(annotatedVersion, tools.wordRanges)
   const tags = useEntityTagsScreen('wordAnnotations', selectedAnnotation?.id ?? '')
   const hasWords = !tools.disabled && tools.wordRanges.length > 0
 
-  // Each session opens on its annotation's tools
-  const [activeTabIndex, setActiveTabIndex] = useState(0)
-  if (!isEnabled && activeTabIndex !== 0) setActiveTabIndex(0)
-
-  // The menu stays by the last words or annotation chosen once they are let go of, until the mode
+  // The bar stays by the last words or annotation chosen once they are let go of, until the mode
   // ends.
-  const current: AnchorVerse | undefined = selectedAnnotation
-    ? { verseKey: selectedAnnotation.verseKey }
-    : selection
-      ? { verseKey: selection.end.verseKey }
-      : undefined
-  const [lastAnchor, setLastAnchor] = useState<AnchorVerse | undefined>(current)
-  if (current && current.verseKey !== lastAnchor?.verseKey) setLastAnchor(current)
-  if (!isEnabled && lastAnchor) setLastAnchor(undefined)
-  const anchor = current ?? lastAnchor ?? { verseKey: entryVerseKey }
-  const target: VerseMenuTarget = {
-    ...anchor,
-    version: selection?.version ?? annotatedVersion ?? '',
-  }
+  const current = tools.verseKeys.length
+    ? tools.verseKeys.join()
+    : (selectedAnnotation?.verseKey ?? selection?.start.verseKey)
+  const [lastVerses, setLastVerses] = useState(current)
+  if (current && current !== lastVerses) setLastVerses(current)
+  if (!isEnabled && lastVerses) setLastVerses(undefined)
+  const verseKeys = (current ?? lastVerses ?? entryVerseKey ?? '').split(',')
+  const version = selection?.version ?? annotatedVersion ?? ''
 
-  // The tags screen belongs to one annotation: letting it go or choosing another one comes back to
-  // the tools. Words just annotated open their new annotation's tags, if they were asked for.
+  // The tags screen belongs to one annotation: letting it go or choosing another one closes it.
+  // Words just annotated open their new annotation's tags, if they were asked for.
   const previousAnnotationId = useRef(selectedAnnotation?.id)
-  const backToTools = useEffectEvent(() => {
-    navigation.current?.back()
-    tags.reset()
+  const leaveTags = useEffectEvent(() => {
+    if (controls.current() === TAGS_SCREEN) controls.close()
   })
   useEffect(() => {
-    if (previousAnnotationId.current) backToTools()
+    if (previousAnnotationId.current) leaveTags()
     previousAnnotationId.current = selectedAnnotation?.id
   }, [selectedAnnotation?.id])
 
   const focusWords = () => onFocusVerses?.(tools.verseKeys)
+  const applyColor = (color: string) => {
+    if (!tools.disabled) tools.apply(color, tools.activeAnnotationType)
+  }
+  const chooseType = (type: AnnotationType) => {
+    tools.setActiveAnnotationType(type)
+    // An open annotation takes the mark at once, in its own color
+    if (selectedAnnotation) tools.apply(selectedAnnotation.color, type)
+  }
 
   useEffect(() => {
     if (!isShown) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || isEditingTarget(event.target)) return
+      const screen = controls.current()
       if (matchShortcut(event, 'deselect')) {
         event.preventDefault()
-        if (hasSelection) onClearSelection()
+        if (screen) controls.close()
+        else if (hasSelection) onClearSelection()
         else if (selectedAnnotation) onClearAnnotationSelection?.()
         else onClose()
         return
       }
-      if (!isOpen.current || event.repeat) return
+      // A form being filled in keeps its keys; « … » prints those of its actions
+      if (event.repeat || (screen && screen !== MORE_SCREEN)) return
       const action = findShortcut(event, ANNOTATION_SHORTCUTS)
+      const color = action === 'highlight' ? colorItems[(digitOf(event) ?? 0) - 1]?.key : undefined
       const handler =
-        action === 'erase'
-          ? tools.erase
-          : action === 'note' && !tools.noteDisabled
-            ? tools.openNote
-            : action === 'tags' && !tools.tagsDisabled
-              ? tools.openTags
-              : action === 'relation' && !tools.relationsDisabled
-                ? tools.openRelations
-                : action === 'focus' && hasWords && onFocusVerses
-                  ? focusWords
-                  : // Copying text the reader selected by hand keeps the browser's behaviour.
-                    action === 'copy' && hasWords && window.getSelection()?.isCollapsed !== false
-                    ? wordActions.copy
-                    : undefined
+        action === 'highlight' && color && !tools.disabled
+          ? () => applyColor(color)
+          : action === 'erase'
+            ? tools.erase
+            : action === 'note' && !tools.noteDisabled
+              ? tools.openNote
+              : action === 'tags' && !tools.tagsDisabled
+                ? tools.openTags
+                : action === 'relation' && !tools.relationsDisabled
+                  ? tools.openRelations
+                  : action === 'focus' && hasWords && onFocusVerses
+                    ? focusWords
+                    : // Copying text the reader selected by hand keeps the browser's behaviour.
+                      action === 'copy' && hasWords && window.getSelection()?.isCollapsed !== false
+                      ? wordActions.copy
+                      : undefined
       if (!handler) return
       event.preventDefault()
+      controls.close()
       handler()
     }
     window.addEventListener('keydown', onKeyDown)
@@ -150,140 +159,165 @@ export default function useAnnotationSelectionMenu(
   })
 
   const reference: string = tools.reference ?? t('Sélectionnez des mots')
-
-  const tabs = [
-    <AnnotationAnnotateTab
-      key="annotate"
-      screenWidth={SELECTION_GROUP_WIDTH}
-      hasNote={!!selectedAnnotation?.noteId}
-      tagsCount={tagsCount}
-      relationsCount={relationsCount}
-      noteDisabled={tools.noteDisabled}
-      tagsDisabled={tools.tagsDisabled}
-      relationsDisabled={tools.relationsDisabled}
-      onNotePress={tools.openNote}
-      onTagsPress={tools.openTags}
-      onRelationsPress={tools.openRelations}
-      erase={tools.erase}
-      isAnnotation={!!selectedAnnotation}
-      tagsNested
-    />,
-    <AnnotationStudyTab
-      key="study"
-      screenWidth={SELECTION_GROUP_WIDTH}
-      hasFocus={tools.hasFocus}
-      focusDisabled={!hasWords || !onFocusVerses}
-      onFocus={focusWords}
-      version={annotatedVersion}
-      strongWords={tools.disabled ? { status: 'none' } : strongWords}
-      onOpenWord={wordActions.openWord}
-    />,
-    <AnnotationShareTab
-      key="share"
-      screenWidth={SELECTION_GROUP_WIDTH}
-      disabled={!hasWords}
-      onCopy={wordActions.copy}
-      onShare={wordActions.share}
-    />,
-  ]
-
-  const screens: Record<string, PanelScreen> = {
-    actions: {
-      title: reference,
-      titleAccessory: annotatedVersion ? (
-        <Box
-          className="rounded-full px-[6px] py-[1px] bg-light-grey shrink-0"
-          testID="annotation-toolbar-version"
-        >
-          <Text className="text-[11px] font-bold text-link">{annotatedVersion}</Text>
-        </Box>
-      ) : undefined,
-      width: BIBLE_SELECTION_MENU_WIDTH,
-      headerRight: (
-        <TouchableBox
-          accessibilityRole="button"
-          accessibilityLabel={t('Fermer')}
-          onPress={onClose}
-          className="w-[28px] h-[28px] items-center justify-center rounded-full"
-        >
-          <FeatherIcon name="x" size={17} color="tertiary" />
-        </TouchableBox>
-      ),
-      headerContent: (
-        <>
-          {/* The type above, the colors under it, as wide as the menu */}
-          <Box className="gap-[8px] px-[10px] pt-[4px] pb-[6px]">
-            <AnnotationTypeSwitch
-              compact
-              disabled={tools.disabled}
-              activeType={tools.activeAnnotationType}
-              onChange={tools.setActiveAnnotationType}
-              getColor={tools.getColor}
-            />
-            <Box style={{ opacity: tools.disabled ? 0.5 : 1 }}>
-              <ColorCircleGrid
-                colors={colorItems}
-                selectedColor={tools.selectedColor}
-                onSelect={colorKey =>
-                  !tools.disabled && tools.apply(colorKey, tools.activeAnnotationType)
-                }
-                showAddButton
-                onAddPress={() =>
-                  setColorPickerModal({
-                    selectedColor: tools.selectedColor,
-                    onSelectColor: colorKey => tools.apply(colorKey, tools.activeAnnotationType),
-                  })
-                }
-                layout="grid"
-                circleSize={22}
-              />
-            </Box>
-          </Box>
-          <SelectionMenuTabs
-            labels={[t('tabs.annotate'), t('tabs.study'), t('tabs.share')]}
-            activeIndex={activeTabIndex}
-            onChange={setActiveTabIndex}
-          />
-        </>
-      ),
-      content: nav => {
-        navigation.current = nav
-        return (
-          <SelectionMenuContext.Provider value={menu}>
-            <Box className="w-full" testID="annotation-toolbar">
-              {tabs[activeTabIndex] ?? tabs[0]}
-            </Box>
-          </SelectionMenuContext.Provider>
-        )
-      },
-    },
-    [TAGS_SCREEN]: {
-      ...tags.screen,
-      width: 320,
-      headerContent: (
-        <>
-          <Text className="px-3 text-[12px] text-tertiary" numberOfLines={1}>
-            {selectedAnnotation?.text ?? reference}
-          </Text>
-          {tags.screen.headerContent}
-        </>
-      ),
-      // An annotation deleted from another device leaves nothing to tag.
-      content: nav => (selectedAnnotation ? tags.screen.content(nav) : null),
-    },
-  }
+  const tint = (universe: 'notes' | 'tags') =>
+    resolveUniverseColors(theme.colors, universe).foreground
+  const openAnnotationId = selectedAnnotation?.id
+  const wordsId = openAnnotationId
+    ? `annotation:${openAnnotationId}`
+    : selection
+      ? `words:${JSON.stringify([selection.start, selection.end])}`
+      : `mode:${verseKeys.join()}`
 
   return {
-    target,
-    accessibilityLabel: t('Annotation'),
-    screens,
-    onOpenChange: open => {
-      isOpen.current = open
-      if (open) return
-      navigation.current = null
-      tags.reset()
+    bar: {
+      id: wordsId,
+      target: {
+        verseKeys,
+        version,
+        words: openAnnotationId
+          ? { annotationId: openAnnotationId }
+          : hasSelection
+            ? 'selection'
+            : undefined,
+      },
+      accessibilityLabel: `${t('Annotation')}, ${reference}`,
+      empty: tools.disabled ? { message: reference, onClose } : undefined,
+      marks: {
+        items: typeLabels,
+        active: tools.activeAnnotationType,
+        color: tools.getColor(tools.activeAnnotationType),
+        onSelect: chooseType,
+      },
+      colors: {
+        label: t('Annoter'),
+        items: colorItems,
+        selected: tools.selectedColor,
+        onSelect: applyColor,
+        onAdd: () =>
+          setColorPickerModal({
+            selectedColor: tools.selectedColor,
+            onSelectColor: applyColor,
+          }),
+      },
+      actions: [
+        {
+          id: 'note',
+          name: selectedAnnotation?.noteId ? personalContentIcons.notes : 'file-plus',
+          tintColor: tint('notes'),
+          label: t('Note'),
+          onPress: tools.openNote,
+          disabled: tools.noteDisabled,
+          isActive: !!selectedAnnotation?.noteId,
+          shortcut: formatShortcut('note'),
+        },
+        {
+          id: TAGS_SCREEN,
+          name: personalContentIcons.tags,
+          tintColor: tint('tags'),
+          label: withCount(t('Étiquettes'), tagsCount),
+          onPress: tools.openTags,
+          disabled: tools.tagsDisabled,
+          isActive: tagsCount > 0,
+          shortcut: formatShortcut('tags'),
+        },
+        {
+          id: 'copy',
+          name: 'copy',
+          label: t('Copier'),
+          onPress: wordActions.copy,
+          disabled: !hasWords,
+          shortcut: formatShortcut('copy'),
+        },
+        ...(selectedAnnotation && tools.erase
+          ? [
+              {
+                id: 'erase',
+                name: 'trash-2' as const,
+                label: t('Supprimer'),
+                onPress: tools.erase,
+                shortcut: formatShortcut('erase'),
+              },
+            ]
+          : []),
+      ],
+      study: {
+        actions: [
+          {
+            id: 'focus',
+            name: 'zoom-in',
+            label: t('Approfondir'),
+            onPress: focusWords,
+            disabled: !hasWords || !onFocusVerses,
+            isActive: tools.hasFocus,
+            shortcut: formatShortcut('focus'),
+          },
+        ],
+        words: {
+          result: strongWords,
+          message: strongWordsMessage,
+          onOpen: wordActions.openWord,
+        },
+      },
     },
-    // Escape inside the menu ends the mode, as its own button does.
-    onClose,
+    panel: {
+      screens: {
+        [MORE_SCREEN]: {
+          title: reference,
+          width: 264,
+          hideHeader: true,
+          content: () => (
+            <MoreActions controls={controls}>
+              {run => (
+                <>
+                  <ActionItem
+                    name="git-merge"
+                    label={withCount(t('Relation'), relationsCount)}
+                    onPress={run(tools.openRelations)}
+                    disabled={tools.relationsDisabled}
+                    isActive={relationsCount > 0}
+                    shortcut={formatShortcut('relation')}
+                  />
+                  <ActionItem
+                    name="share-2"
+                    label={t('Partager')}
+                    onPress={run(wordActions.share)}
+                    disabled={!hasWords}
+                  />
+                  {!selectedAnnotation && (
+                    <ActionItem
+                      name="trash-2"
+                      tintColor={theme.colors.quart}
+                      label={t('Effacer')}
+                      onPress={run(() => tools.erase?.())}
+                      disabled={!tools.erase}
+                      shortcut={formatShortcut('erase')}
+                    />
+                  )}
+                  <MoreSeparator />
+                  <ActionItem name="x" label={t('offlineSetup.done')} onPress={run(onClose)} />
+                </>
+              )}
+            </MoreActions>
+          ),
+        },
+        [TAGS_SCREEN]: {
+          ...tags.screen,
+          width: 320,
+          headerContent: (
+            <>
+              <Box className="w-full px-3 overflow-hidden">
+                <Text className="max-w-full text-[12px] text-tertiary" numberOfLines={1}>
+                  {selectedAnnotation?.text ?? reference}
+                </Text>
+              </Box>
+              {tags.screen.headerContent}
+            </>
+          ),
+          // An annotation deleted from another device leaves nothing to tag.
+          content: nav => (selectedAnnotation ? tags.screen.content(nav) : null),
+        },
+      },
+      onClose: tags.reset,
+    },
   }
 }

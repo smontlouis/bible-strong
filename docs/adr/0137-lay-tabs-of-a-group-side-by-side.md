@@ -104,8 +104,16 @@ group remembers which of its Tabs stand side by side.
 - A Tab moves by its header or by its name in a strip (`TabDrag.web.tsx`), to the same places as
   from the sidebar.
 - The sidebar gives one row to the Tabs side by side, which move together from there.
-- With the menu of a selection beside it, a verse pressed stays where it is on a computer: the text
-  only scrolls to a selected verse that is out of sight.
+- On a computer a selection shows a thin bar above its first line (`selectionBar/`), which covers one
+  line of text where the former menu covered eleven: verses are now also selected for what the Tabs
+  beside show of them. The bar takes no focus and leaves the selection when its panel closes, so
+  that a note is written and a commentary read with the verses still selected. A chevron on a button
+  means another bar behind it, which replaces the first and bears its name; « … » and the forms open
+  a panel. Words being annotated have the same bar. A narrow Tab keeps the colors behind one button.
+  A resource that already follows the text beside it is marked with a dot, and a press points it out
+  rather than opening it again.
+- A verse pressed stays where it is on a computer: the text only scrolls to a selected verse that is
+  out of sight.
 - On a computer the versions of a parallel reading keep the normal text size and share the page,
   each up to the width of a chapter read alone; they scroll sideways only once they would be too
   narrow. A window under 768 px and a very narrow tile keep the smaller columns of a phone.

@@ -28,28 +28,12 @@ type EditingColor =
     }
   | { type: 'custom'; color: CustomColor }
 
-type Props = {
-  /** The desktop selection menu lines the circles up compactly instead of across the screen. */
-  compact?: boolean
-  selectedVerseHighlightColor: string | null
-  addHighlight: (color: string) => void
-  removeHighlight: () => void
-  onClose?: () => void
-}
-
-const ColorCirclesBar = ({
-  compact,
-  selectedVerseHighlightColor,
-  addHighlight,
-  removeHighlight,
-}: Props) => {
+/** Changes a color of the reader, theirs or one of the defaults: its shade, its name, its way to mark. */
+export const useHighlightColorEditor = () => {
   const dispatch = useDispatch()
-  const setColorPickerModal = useSetAtom(colorPickerModalAtom)
   const modalRef = useRef<SheetRef>(null)
   const [editingColor, setEditingColor] = useState<EditingColor | null>(null)
-
   const { colors, customHighlightColors, defaultColorTypes } = useHighlightColors()
-  const colorItems = useColorItems({ includeTypes: true })
 
   const defaultColorNames = useSelector(
     (state: RootState) => state.user.bible.settings.defaultColorNames ?? EMPTY_OBJECT,
@@ -92,17 +76,7 @@ const ColorCirclesBar = ({
     }
   }
 
-  // Handle color press with toggle behavior
-  const handleColorPress = (colorKey: string) => {
-    if (selectedVerseHighlightColor === colorKey) {
-      removeHighlight() // Toggle off
-    } else {
-      addHighlight(colorKey) // Apply new color
-    }
-  }
-
-  // Handle long press to open edit modal
-  const handleLongPress = (colorKey: string) => {
+  const editColor = (colorKey: string) => {
     if (DEFAULT_COLOR_KEYS.includes(colorKey as DefaultColorKey)) {
       const key = colorKey as DefaultColorKey
       openEditModal({
@@ -120,30 +94,11 @@ const ColorCirclesBar = ({
     }
   }
 
-  const handleOpenColorPicker = () => {
-    setColorPickerModal({
-      selectedColor: selectedVerseHighlightColor ?? undefined,
-      onSelectColor: (colorId: string) => {
-        addHighlight(colorId)
-      },
-    })
-  }
-
   const modalProps = getModalProps()
 
-  return (
-    <>
-      <ColorCircleGrid
-        colors={colorItems}
-        selectedColor={selectedVerseHighlightColor ?? undefined}
-        onSelect={handleColorPress}
-        onLongPress={handleLongPress}
-        showAddButton
-        onAddPress={handleOpenColorPicker}
-        layout={compact ? 'grid' : 'scroll'}
-        circleSize={compact ? 22 : undefined}
-      />
-
+  return {
+    editColor,
+    colorEditor: (
       <ColorEditModal
         modalRef={modalRef}
         mode="edit"
@@ -153,6 +108,52 @@ const ColorCirclesBar = ({
         onSave={handleSaveColor}
         onClose={() => setEditingColor(null)}
       />
+    ),
+  }
+}
+
+type Props = {
+  selectedVerseHighlightColor: string | null
+  addHighlight: (color: string) => void
+  removeHighlight: () => void
+  onClose?: () => void
+}
+
+const ColorCirclesBar = ({ selectedVerseHighlightColor, addHighlight, removeHighlight }: Props) => {
+  const setColorPickerModal = useSetAtom(colorPickerModalAtom)
+  const colorItems = useColorItems({ includeTypes: true })
+  const { editColor, colorEditor } = useHighlightColorEditor()
+
+  // Handle color press with toggle behavior
+  const handleColorPress = (colorKey: string) => {
+    if (selectedVerseHighlightColor === colorKey) {
+      removeHighlight() // Toggle off
+    } else {
+      addHighlight(colorKey) // Apply new color
+    }
+  }
+
+  const handleOpenColorPicker = () => {
+    setColorPickerModal({
+      selectedColor: selectedVerseHighlightColor ?? undefined,
+      onSelectColor: (colorId: string) => {
+        addHighlight(colorId)
+      },
+    })
+  }
+
+  return (
+    <>
+      <ColorCircleGrid
+        colors={colorItems}
+        selectedColor={selectedVerseHighlightColor ?? undefined}
+        onSelect={handleColorPress}
+        onLongPress={editColor}
+        showAddButton
+        onAddPress={handleOpenColorPicker}
+        layout="scroll"
+      />
+      {colorEditor}
     </>
   )
 }

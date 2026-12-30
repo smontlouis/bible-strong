@@ -28,7 +28,7 @@ const CONTENT_ENTERING = Platform.OS === 'android' ? undefined : FadeIn.duration
 /**
  * What the reader selected in the Bible and what can be done with it: one sheet whose content
  * follows the selection, from verses to words. Dragging a handle off selected verses keeps the
- * sheet in place and changes what it shows. On desktop, one menu beside the verse instead.
+ * sheet in place and changes what it shows. On desktop, a thin bar above the text instead.
  */
 export default function BibleSelectionSheet({
   ref,

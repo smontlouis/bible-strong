@@ -2,7 +2,6 @@ import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'rea
 import { useTranslation } from 'react-i18next'
 import type { SheetRef } from '~common/sheet'
 import type { Verse } from '~common/types'
-import { twMerge } from '~common/ui/classNames'
 import { HStack, TouchableBox } from '~common/ui/Box'
 import verseToReference from '~helpers/verseToReference'
 import { useResolvedColor } from '~helpers/useHighlightColors'
@@ -198,23 +197,17 @@ export const AnnotationTypeSwitch = ({
   activeType,
   onChange,
   getColor,
-  compact,
 }: {
   disabled: boolean
   activeType: AnnotationType
   onChange: (type: AnnotationType) => void
   getColor: (type: AnnotationType) => string
-  /** The desktop menu's smaller control. */
-  compact?: boolean
 }) => {
   const typeLabels = useAnnotationTypeLabels()
   const theme = useTheme()
   return (
     <HStack
-      className={twMerge(
-        'bg-light-grey rounded-full p-[3px] gap-[2px]',
-        compact ? 'w-full' : 'w-[138px]'
-      )}
+      className="bg-light-grey rounded-full p-[3px] gap-[2px] w-[138px]"
       style={{ opacity: disabled ? 0.5 : 1 }}
     >
       {typeLabels.map(({ type, label }) => {
@@ -222,12 +215,7 @@ export const AnnotationTypeSwitch = ({
         return (
           <TouchableBox
             key={type}
-            className={twMerge(
-              'flex-1 min-w-0 items-center justify-center rounded-full',
-              compact ? 'h-[28px]' : 'h-[38px]'
-            )}
-            // In the desktop menu a segment is a <button>, whose background the popover's reset
-            // clears over any class: the chosen one takes its background in style.
+            className="flex-1 min-w-0 items-center justify-center rounded-full h-[38px]"
             style={isActive ? { backgroundColor: theme.colors.surfaceRaised } : undefined}
             accessibilityRole="button"
             accessibilityLabel={label}

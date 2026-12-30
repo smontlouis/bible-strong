@@ -249,7 +249,7 @@ type Props = Pick<
 > & {
   focusedMetadataItems?: EntityChip[]
   onFocusedMetadataPress?: (type: EntityChip['type'], id: string) => Promise<void>
-  /** On a computer the menu opens beside the verse pressed: the text stays where it is. */
+  /** On a computer a bar opens above the verse pressed: the text stays where it is. */
   keepsPlaceOnSelection?: boolean
   /** What the page tells of itself: mounted, an overlay open, a message (ADR-0098). */
   onPageSignal: ReaderPageSignalHandler
@@ -1824,6 +1824,7 @@ const LoadedBibleContent = ({
       {highlightRects.map(rect => (
         <HighlightRectDiv
           key={rect.id}
+          data-annotation-id={rect.annotationId}
           $top={rect.top}
           $left={rect.left}
           $width={rect.width}
@@ -1840,6 +1841,7 @@ const LoadedBibleContent = ({
         />
       ))}
       <SelectionHandles
+        ofWords
         hasSelection={selection !== null}
         startPosition={selectionHandlePositions.start}
         endPosition={selectionHandlePositions.end}
