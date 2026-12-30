@@ -72,8 +72,8 @@ const ListenButton = ({
     >
       {idle ? (
         <>
-          {/* He looks up at the picture he is about to tell. */}
-          <StrobiAvatar animation="idle" size={38} face="neutral" lookAt={[-0.9, 0.8]} still />
+          {/* He looks up at the picture he is about to tell, from its lower left. */}
+          <StrobiAvatar animation="idle" size={38} face="neutral" lookAt={[0.8, 0.8]} still />
           <KidsText face="title" size={18}>
             {label}
           </KidsText>

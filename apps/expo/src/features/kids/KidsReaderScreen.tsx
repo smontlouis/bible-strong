@@ -255,7 +255,6 @@ const Reader = ({
   }
   // Held upright, the picture then its words; in landscape, a book lying open.
   const book = window.width > window.height
-  const mouse = useHoverPointer()
   useKidsStoryVisit({ story, page, again: isRead(story), book })
   const toggle = () => onControls(!controls)
   const before = story.index > 0 ? catalog.stories[story.index - 1] : undefined
@@ -307,14 +306,11 @@ const Reader = ({
             page={page}
             // Read alone, a story keeps nothing over it past its first page until a tap.
             shown={controls || page === 0 || listening.status !== 'idle'}
+            // At the left of the picture, over the title: a mouse has its page arrow at the right.
             style={
               book
                 ? { left: 18, bottom: 18 }
-                : // A mouse has its page arrow in the corner.
-                  {
-                    right: mouse ? 70 : 14,
-                    top: pictureHeight(box.width, box.height) - LISTEN_BUTTON - 14,
-                  }
+                : { left: 22, top: pictureHeight(box.width, box.height) - LISTEN_BUTTON - 14 }
             }
           />
         )}
@@ -366,10 +362,11 @@ const KidsReaderScreen = () => {
   const controls = called || screenReader || mouse
   // The story alone, without the status bar, which comes back as soon as the page starts to close.
   const here = usePathname() === KIDS_READER_PATH
-  useFullScreenBars(here && !!story && !text.isError && (warning || !controls))
+  useFullScreenBars(here && !!story && !text.isError && !warning && !controls)
   useWebKeys({ Escape: close }, here && !sheet.covered)
   const waiting = !story || text.isError
   const read = story?.id === place.id ? place.page : 0
+  const changing = catalog.isPlaceholderData || text.isPlaceholderData
   const content = () => {
     if (waiting)
       return (
@@ -380,7 +377,12 @@ const KidsReaderScreen = () => {
       )
     if (!catalog.data || !text.data) return <Opening story={story} />
     if (warning)
-      return <KidsWarning story={story} onRead={() => setWarned(story.id)} onClose={close} />
+      return (
+        <>
+          <KidsWarning story={story} onRead={() => setWarned(story.id)} onClose={close} />
+          {changing && <ChangingLanguage paper={tone.paper} />}
+        </>
+      )
     return (
       <Reader
         key={story.id}
@@ -392,16 +394,17 @@ const KidsReaderScreen = () => {
         catalog={catalog.data}
         text={text.data}
         opened={from ?? story.id}
-        changing={catalog.isPlaceholderData || text.isPlaceholderData}
+        changing={changing}
       />
     )
   }
-  const reading = !waiting && !warning && !!text.data
+  const told = !waiting && !!text.data
+  const reading = told && !warning
   const language = useLanguageButton()
   return (
     // Around every state of the page: moved in or out of it, a story would start again.
     <KidsBar
-      shown={here && (waiting || (reading && controls))}
+      shown={here && (waiting || (told && (warning || controls)))}
       tone={waiting ? undefined : tone}
       left={{ icon: 'close', label: t('kids.close'), onPress: close }}
       right={
@@ -415,7 +418,8 @@ const KidsReaderScreen = () => {
               },
             ]
           : // Without a network, a language never read cannot come: the way back to the other.
-            waiting
+            // So does the page before a hard story show it.
+            waiting || warning
             ? language
             : undefined
       }

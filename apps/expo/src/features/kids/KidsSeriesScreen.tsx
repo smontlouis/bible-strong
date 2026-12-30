@@ -16,7 +16,7 @@ import KidsBar from './KidsBar'
 import type { KidsSeries, KidsStory } from './kidsCatalog'
 import { decorPicture, KIDS_READER_PATH, KIDS_SERIES_PATH } from './kidsConfig'
 import { useKidsProgress } from './kidsProgress'
-import { useKidsSheet } from './KidsSheet'
+import { useKidsSheet, useLanguageButton } from './KidsSheet'
 import { KIDS } from './kidsTheme'
 import {
   Chip,
@@ -28,7 +28,7 @@ import {
   WoodenSign,
 } from './KidsUi'
 import SeriesDownload from './KidsSeriesDownload'
-import KidsWaiting from './KidsWaiting'
+import KidsWaiting, { ChangingLanguage } from './KidsWaiting'
 import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
 import { useArrived } from './useArrived'
 import { useKidsCatalog, useKidsStoryText } from './useKidsCatalog'
@@ -104,7 +104,7 @@ const Stories = ({ series }: { series: KidsSeries }) => {
  * upright all of it scrolls; in landscape the land stays on the left, and the stories scroll
  * beside it. The land comes first, and the stories once the page has opened.
  */
-const Series = ({ series }: { series: KidsSeries }) => {
+const Series = ({ series, changing }: { series: KidsSeries; changing: boolean }) => {
   const { t } = useTranslation()
   const router = useRouter()
   const insets = useSafeAreaInsets()
@@ -123,11 +123,15 @@ const Series = ({ series }: { series: KidsSeries }) => {
   const room = (beside ? page.width - landWidth : page.width) - left - header.right
   const width = Math.min(room, MAX_WIDTH)
   const { covered } = useKidsSheet()
+  const language = useLanguageButton()
   useWebKeys({ Escape: () => goBackOrHome(router) }, usePathname() === KIDS_SERIES_PATH && !covered)
   const total = series.stories.length
   const done = readCount(series)
   return (
-    <KidsBar left={{ icon: 'close', label: t('kids.close'), onPress: () => goBackOrHome(router) }}>
+    <KidsBar
+      left={{ icon: 'close', label: t('kids.close'), onPress: () => goBackOrHome(router) }}
+      right={language}
+    >
       <View
         style={{ flex: 1, flexDirection: 'row', backgroundColor: KIDS.paper }}
         onLayout={({ nativeEvent: { layout } }) =>
@@ -219,6 +223,7 @@ const Series = ({ series }: { series: KidsSeries }) => {
             </Box>
           </Box>
         </Transition.ScrollView>
+        {changing && <ChangingLanguage />}
       </View>
     </KidsBar>
   )
@@ -226,9 +231,10 @@ const Series = ({ series }: { series: KidsSeries }) => {
 
 const KidsSeriesScreen = () => {
   const { key } = useLocalSearchParams<{ key?: string }>()
-  const { data: catalog, isError, refetch } = useKidsCatalog()
+  const { data: catalog, isError, isPlaceholderData, refetch } = useKidsCatalog()
   if (!catalog) return <KidsWaiting failed={isError} onRetry={refetch} />
-  return <Series series={catalog.series.find(series => series.key === key) ?? catalog.series[0]} />
+  const series = catalog.series.find(series => series.key === key) ?? catalog.series[0]
+  return <Series series={series} changing={isPlaceholderData} />
 }
 
 export default KidsSeriesScreen
