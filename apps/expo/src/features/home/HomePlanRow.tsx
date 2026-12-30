@@ -17,6 +17,8 @@ const COVER_WIDTH = 168
 const WAY_WIDTH = 132
 /** The covers are drawn at 16:9. */
 const COVER_HEIGHT = 94
+/** Behind the reader who writes a plan: a picture like the covers beside it, in every theme. */
+const WRITER_BACKGROUND = '#ffd8cf'
 /** On a wider home the covers stand in one line; « Tout voir » leads to the others. */
 const WIDE_COLUMNS = 3
 
@@ -93,8 +95,20 @@ const CreateTile = ({ width }: { width?: number }) => {
       width={width}
       onPress={() => router.push('/plan-create')}
     >
-      <Box className="flex-1 items-center justify-center bg-primary">
-        <FeatherIcon name="plus" size={34} color="white" />
+      <Box className="flex-1 pt-[6px]" style={{ backgroundColor: WRITER_BACKGROUND }}>
+        <Image
+          source={require('~assets/images/new-tab/notes-writer.webp')}
+          contentFit="contain"
+          contentPosition="bottom"
+          accessible={false}
+          style={{ flex: 1 }}
+        />
+        <Box
+          className="absolute top-[8px] right-[8px] w-[26px] h-[26px] rounded-full items-center justify-center"
+          style={{ backgroundColor: '#ffffff' }}
+        >
+          <FeatherIcon name="plus" size={17} color="primary" />
+        </Box>
       </Box>
     </PlanTile>
   )
