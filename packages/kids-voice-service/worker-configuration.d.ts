@@ -4,7 +4,7 @@
 interface __BaseEnv_Env {
 	MEDIA: R2Bucket;
 	MAKING_RATE_LIMITER: RateLimit;
-	DAILY_CREDITS: "5000";
+	DAILY_CREDITS: "Infinity";
 	ELEVENLABS_ADDRESS: "wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input";
 	WEB_ORIGINS: "https://web.bible-strong.app,http://localhost:9090,tauri://localhost,https://tauri.localhost";
 	FIREBASE_PROJECT: "bible-strong-app";
