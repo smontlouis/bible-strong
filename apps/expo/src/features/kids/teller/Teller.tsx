@@ -233,8 +233,18 @@ const Teller = ({
       ],
     }
   })
+  // Under her, the paper keeps to the foot of her bust all the way, which would be seen cut; beside
+  // her, it comes from under the page.
+  const below = paper.floats
+    ? box.height - paper.top + 40
+    : from.y + her.top + her.size * share - paper.top
+  const sheet = useAnimatedStyle(() => {
+    const way = opened.get()
+    return { opacity: Math.min(1, way * 10), transform: [{ translateY: below * (1 - way) }] }
+  })
   const scenery = useAnimatedStyle(() => ({ opacity: Math.min(1, opened.get() * 1.15) }))
-  const alone = !controls
+  /** The button that sends her back. */
+  const away = !controls || !open
   const rise = open && controls ? stage.rise : 0
   // Beside the paper, she and the picture have nothing to leave room for.
   const risen = paper.floats ? 0 : rise
@@ -331,67 +341,81 @@ const Teller = ({
             </Animated.View>
           </Animated.View>
           <Animated.View
-            style={{
-              position: 'absolute',
-              left: paper.left,
-              top: paper.top,
-              width: paper.width,
-              height: paper.height,
-              transform: [{ translateY: open ? -rise : box.height - paper.top + 40 }],
-              ...rising(open ? RISING.paper : 300),
-            }}
+            style={[
+              {
+                position: 'absolute',
+                left: paper.left,
+                top: paper.top,
+                width: paper.width,
+                height: paper.height,
+              },
+              sheet,
+            ]}
           >
-            <Animated.View
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                top: 0,
-                // Its foot stays where it is while it rises.
-                height: paper.floats ? paper.height + rise : box.height,
-                transitionProperty: 'height',
-                transitionDuration: still ? 0 : RISING.paper,
-                transitionTimingFunction: EASE_SHEET,
-                backgroundColor: tone.paper,
-                borderTopLeftRadius: 34,
-                borderTopRightRadius: 34,
-                borderBottomLeftRadius: paper.floats ? 34 : 0,
-                borderBottomRightRadius: paper.floats ? 34 : 0,
-                boxShadow: '0px -4px 26px rgba(58, 35, 11, 0.2)',
-              }}
-            />
-            <Pressable
-              accessible={false}
-              onPress={() => onControls(!controls)}
-              style={{
-                height: stage.said,
-                justifyContent: 'center',
-                paddingHorizontal: paper.floats ? 30 : 22,
-              }}
-            >
-              <Sentence page={page} text={text} size={stage.letters} />
-            </Pressable>
-            <Animated.View
-              pointerEvents={alone ? 'none' : 'auto'}
-              style={{
-                position: 'absolute',
-                right: 18,
-                top: -ROUND_BUTTON / 2,
-                opacity: alone ? 0 : 1,
-                transform: [{ scale: alone && !still ? 0.8 : 1 }],
-                transitionProperty: ['opacity', 'transform'],
-                transitionDuration: 180,
-                transitionTimingFunction: EASE_OUT,
-              }}
-            >
-              <RoundButton
-                icon="minimize"
-                label={t('kids.teller.book')}
-                onPress={() => {
-                  go(false)
-                  onOpen(false)
+            <Animated.View style={{ transform: [{ translateY: -rise }], ...rising(RISING.paper) }}>
+              <Animated.View
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  // Its foot stays where it is while it rises.
+                  height: paper.floats ? paper.height + rise : box.height,
+                  transitionProperty: 'height',
+                  transitionDuration: still ? 0 : RISING.paper,
+                  transitionTimingFunction: EASE_SHEET,
+                  backgroundColor: tone.paper,
+                  borderTopLeftRadius: 34,
+                  borderTopRightRadius: 34,
+                  borderBottomLeftRadius: paper.floats ? 34 : 0,
+                  borderBottomRightRadius: paper.floats ? 34 : 0,
+                  boxShadow: '0px -4px 26px rgba(58, 35, 11, 0.2)',
                 }}
               />
+              <Pressable
+                accessible={false}
+                onPress={() => onControls(!controls)}
+                style={{
+                  height: stage.said,
+                  justifyContent: 'center',
+                  paddingHorizontal: paper.floats ? 30 : 22,
+                }}
+              >
+                {/* Gone at once when she leaves: it would go over the player. */}
+                <Animated.View
+                  style={{
+                    opacity: open ? 1 : 0,
+                    transitionProperty: 'opacity',
+                    transitionDuration: open ? 220 : 110,
+                    transitionDelay: open ? 140 : 0,
+                    transitionTimingFunction: EASE_OUT,
+                  }}
+                >
+                  <Sentence page={page} text={text} size={stage.letters} />
+                </Animated.View>
+              </Pressable>
+              <Animated.View
+                pointerEvents={away ? 'none' : 'auto'}
+                style={{
+                  position: 'absolute',
+                  right: 18,
+                  top: -ROUND_BUTTON / 2,
+                  opacity: away ? 0 : 1,
+                  transform: [{ scale: away && !still ? 0.8 : 1 }],
+                  transitionProperty: ['opacity', 'transform'],
+                  transitionDuration: 180,
+                  transitionTimingFunction: EASE_OUT,
+                }}
+              >
+                <RoundButton
+                  icon="minimize"
+                  label={t('kids.teller.book')}
+                  onPress={() => {
+                    go(false)
+                    onOpen(false)
+                  }}
+                />
+              </Animated.View>
             </Animated.View>
           </Animated.View>
         </Animated.View>
