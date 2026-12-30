@@ -320,7 +320,8 @@ const Teller = ({
         ...fill,
         opacity: here ? 1 : 0,
         transformOrigin: [small.left + small.size / 2, small.top + small.size / 2, 0],
-        transform: [{ scale: here || still ? 1 : 0.5 }],
+        // Come to the front with the story, she fills the page already.
+        transform: [{ scale: here || still || open ? 1 : 0.5 }],
         transitionProperty: ['opacity', 'transform'],
         transitionDuration: here ? [180, 320] : [140, 200],
         transitionTimingFunction: EASE_OUT,
