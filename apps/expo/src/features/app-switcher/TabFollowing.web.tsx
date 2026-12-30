@@ -6,6 +6,7 @@ import { isEditingTarget } from '~features/keyboard-shortcuts/keyboardTargets'
 import { matchShortcut } from '~features/keyboard-shortcuts/keymap'
 import {
   convertPlace,
+  findSelectingText,
   followChanges,
   followPlace,
   getLinkedSelection,
@@ -157,7 +158,8 @@ export default function TabFollowing() {
   const deselect = useSetAtom(deselectReadVersesAtom)
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || isEditingTarget(event.target)) return
-    if (!place?.selection || store.get(activeTabIdAtom) === leadTabId) return
+    const selectingTab = leadTabId && findSelectingText(group, leadTabId)
+    if (!selectingTab || store.get(activeTabIdAtom) === selectingTab.id) return
     if (!matchShortcut(event, 'deselect') || document.querySelector('[role="dialog"]')) return
     event.preventDefault()
     deselect()
