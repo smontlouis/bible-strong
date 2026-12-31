@@ -4,6 +4,9 @@ import { findTabSurface } from '../tabPages.web'
 const WAIT_MS = 4000
 const HOLD_MS = 600
 
+/** A ScrollView of React Native puts a `scrollTo` of its own on its element, with other options. */
+const scrollElementTo: (options: ScrollToOptions) => void = Element.prototype.scrollTo
+
 const findScroller = (tabId: string, room: number) => {
   const elements = findTabSurface(tabId)?.querySelectorAll<HTMLElement>('*') ?? []
   return [...elements]
@@ -28,7 +31,9 @@ const hold = (tabId: string, top: number) => {
     const scroller = findScroller(tabId, top)
     if (!scroller) return
     placedAt ??= now
-    if (Math.abs(scroller.scrollTop - top) > 1) scroller.scrollTo({ top, behavior: 'instant' })
+    if (Math.abs(scroller.scrollTop - top) > 1) {
+      scrollElementTo.call(scroller, { top, behavior: 'instant' })
+    }
   }, 50)
   // The reader moved: the place is theirs from there.
   for (const type of ['wheel', 'pointerdown', 'keydown']) addEventListener(type, stop, true)
