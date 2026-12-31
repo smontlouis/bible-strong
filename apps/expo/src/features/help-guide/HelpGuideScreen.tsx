@@ -40,7 +40,7 @@ const FamilyTile = ({ family }: { family: HelpFamily }) => {
       style={{ flex: 1 }}
     >
       <Box className="flex-1 border-continuous rounded-[16px] bg-surface p-[14px] gap-[10px]">
-        <IconTile tint={tint} size={34} className="rounded-[10px]">
+        <IconTile tint={tint} size={34} className="rounded-[8px]">
           <FeatherIcon name={icon} size={18} color={tint} />
         </IconTile>
         <Box className="gap-[2px]">

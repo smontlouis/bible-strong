@@ -73,7 +73,7 @@ export const HelpPicture = ({ card, language }: MediaProps) => {
     <Box
       className="self-center overflow-hidden border-continuous border border-border bg-light-primary"
       style={[
-        { borderRadius: phone ? 28 : 16, aspectRatio: phone ? PHONE_RATIO : WIDE_RATIO },
+        { borderRadius: phone ? 24 : 16, aspectRatio: phone ? PHONE_RATIO : WIDE_RATIO },
         phone ? { width: PHONE_WIDTH } : { width: '100%', maxWidth: 640 },
       ]}
     >
