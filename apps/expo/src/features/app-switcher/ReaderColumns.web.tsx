@@ -8,6 +8,7 @@ import {
   TAB_COLUMN_GAP,
   type TabColumn,
 } from '~state/tabTables'
+import StudyDragLayer from '~features/studies/drag/StudyDragLayer.web'
 import TabDrag, { NOT_A_HANDLE } from './TabDrag.web'
 import TabFollowing from './TabFollowing.web'
 import TabRoutes from './TabRoutes.web'
@@ -189,6 +190,7 @@ function Columns() {
       <TabRoutes />
       {leadTabId && <TabFollowing />}
       <TabDrag frame={frameRef} />
+      <StudyDragLayer />
       {columns?.map(
         column =>
           column.strip && (

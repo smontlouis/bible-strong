@@ -17,8 +17,9 @@ import {
 } from '~state/tabs'
 import { keepInReader, resizeWindow, type TabFrame, type WindowEdges } from '~state/tabWindows'
 import { useTheme } from '~themes/ThemeProvider'
-import { findTabSurface } from './tabPages.web'
-import { DRAG_DISTANCE, NOT_A_HANDLE } from './TabDrag.web'
+import { findTabSurface, pointOutTab } from './tabPages.web'
+import { DRAG_DISTANCE, skipNextClick } from './pointerDrag.web'
+import { NOT_A_HANDLE } from './TabDrag.web'
 import { TAB_WINDOW_LEVEL } from './TabScreen/TabScreen'
 import { useTabMotion } from './useTabMotion.web'
 import { TabMark } from './WindowHeader.web'
@@ -155,15 +156,6 @@ const useHeaderMove = (reader: { current: HTMLElement | null }) => {
     surface.addEventListener('pointerdown', onPointerDown, true)
     return () => surface.removeEventListener('pointerdown', onPointerDown, true)
   }, [reader])
-}
-
-const skipNextClick = () => {
-  const skip = (click: MouseEvent) => {
-    click.preventDefault()
-    click.stopPropagation()
-  }
-  window.addEventListener('click', skip, { capture: true, once: true })
-  setTimeout(() => window.removeEventListener('click', skip, true), 300)
 }
 
 const EDGES: WindowEdges[] = [
@@ -339,7 +331,13 @@ function SmallTabs() {
             key={tabId}
             type="button"
             data-small-tab={tabId}
-            onClick={() => bringBack(tabId)}
+            onClick={() => {
+              bringBack(tabId)
+              // The others come back with it: once in place, it says which one it is
+              if (!smallTabIds.length) {
+                setTimeout(() => pointOutTab(tabId, theme.colors.primary), 260)
+              }
+            }}
             style={{
               display: 'flex',
               alignItems: 'center',

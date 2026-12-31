@@ -10,6 +10,8 @@ import useVerseSelectionMenu from './SelectedVersesModal/useVerseSelectionMenu'
 import type { BibleSelectionMenuProps } from './BibleSelectionMenu'
 import SelectionBar from './selectionBar/SelectionBar.web'
 import { MORE_SCREEN, type SelectionBarPanelControls } from './selectionBar/types'
+import { useStudyOnScreen } from '~features/studies/drag/useStudyOnScreen.web'
+import { useVerseDrag } from '~features/studies/drag/useVerseDrag.web'
 import useAnnotationSelectionMenu from './useAnnotationSelectionMenu'
 
 /**
@@ -92,7 +94,26 @@ function SelectionMenu({
     }
   }, [])
 
-  const versesMenu = useVerseSelectionMenu(verses, answersKeys && !isAnnotating, controls)
+  const getStudyOnScreen = useStudyOnScreen()
+  const { onSelectStudy, isSelectionMode } = verses
+  const insertsInStudy = !!getStudyOnScreen && !!onSelectStudy && !isSelectionMode
+  useVerseDrag({
+    tabId,
+    selectedVerses: verses.selectedVerses,
+    version: verses.version,
+    isEnabled: insertsInStudy && isRequested && !isAnnotating,
+  })
+  const insertInStudy = insertsInStudy
+    ? () => {
+        const studyId = getStudyOnScreen()
+        if (studyId) void onSelectStudy(studyId, 'block')
+      }
+    : undefined
+  const versesMenu = useVerseSelectionMenu(
+    { ...verses, insertInStudy },
+    answersKeys && !isAnnotating,
+    controls
+  )
   const annotationMenu = useAnnotationSelectionMenu(
     annotation,
     answersKeys && isAnnotating,

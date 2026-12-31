@@ -120,6 +120,7 @@ import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
 import BookmarkModal from '~features/bookmarks/BookmarkModal'
 import { useOpenNote } from '~features/notes/useOpenNote'
 import AddToStudyModal from '~features/studies/AddToStudyModal'
+import { findStudyEditor } from '~features/studies/StudiesDOM/studyEditors'
 import { useAddVerseToStudy } from '~features/studies/hooks/useAddVerseToStudy'
 import VerseFormatSheet from '~features/studies/VerseFormatSheet'
 import CreateEntityRelationModal from '~features/studyRelations/CreateEntityRelationModal'
@@ -1675,8 +1676,10 @@ const BibleViewer = ({
       }
 
       if (format) {
+        // Written beside, the verses stay selected: they also lead the commentaries on screen
+        const isBeside = findStudyEditor(studyId)?.isOnScreen
         addVerseToStudy(studyId, verseData, format)
-        actions.clearSelectedVerses()
+        if (!isBeside) actions.clearSelectedVerses()
         return
       }
       setPendingVerseData({ studyId, verseData })

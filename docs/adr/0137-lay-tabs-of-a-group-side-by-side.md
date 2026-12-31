@@ -120,6 +120,19 @@ group remembers which of its Tabs stand side by side.
 - The way back is the name of the list before the title, « Lexique › Logos ». Without the setting and
   in the application, where such a Tab arrives by sync, the header has its back arrow.
 
+### Verses sent to a Study on screen
+
+- With a Study on screen, the bar of the verses writes them in it, and so does the key that added them
+  to a Study: after the line of its cursor, or at its end while it is only read. The verses already
+  selected can be dragged as well, from the text or from the bar, to the gap between two lines
+  (`features/studies/drag/`). Text not selected keeps its own drag, which annotates words. The verses
+  stay selected, since they lead the Tabs beside.
+- An open Study is written by its editor alone (`studyEditors.ts`), not in the store behind it. What
+  reaches the store otherwise, from another page or device, joins what is being typed
+  (`mergeStudyContent.ts`): the editor used to save its own content over it.
+- What is prepared for a Study (its quotations brought up to date) is applied as a change too, never as
+  the whole content.
+
 ### Headers and the list of Tabs
 
 - With the setting on, every page header is a window's (`WindowHeader.web.tsx`): the icon of what it

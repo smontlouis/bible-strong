@@ -6,10 +6,9 @@ import { webFontFamily } from '~helpers/webFontFamily'
 import { tabsAtom } from '~state/tabs'
 import { useTheme } from '~themes/ThemeProvider'
 import { dropTabOnReader, findZoneAt, getReaderZones, ZoneFrame } from './ReaderDropZones.web'
+import { followPointer } from './pointerDrag.web'
 import { PreviewTab } from './SidebarDragDrop.web'
 
-/** The pointer goes this far before a press on a header becomes a move. */
-export const DRAG_DISTANCE = 7
 /** What keeps its own answer to a press held and moved. */
 export const NOT_A_HANDLE =
   'input, textarea, select, [contenteditable="true"], [data-window-header-actions]'
@@ -46,60 +45,17 @@ export default function TabDrag({ frame }: { frame: { current: HTMLElement | nul
       if (event.button !== 0 || event.pointerType === 'touch' || release) return
       const tabId = findDraggedTab(event.target)
       if (!tabId) return
-      const start = { x: event.clientX, y: event.clientY }
-      let current: Drag | null = null
-
-      const onMove = (move: PointerEvent) => {
-        if (!current && Math.hypot(move.clientX - start.x, move.clientY - start.y) < DRAG_DISTANCE)
-          return
-        if (!current) {
-          document.documentElement.dataset.tabDragging = 'true'
-          window.getSelection()?.removeAllRanges()
+      release = followPointer(
+        { x: event.clientX, y: event.clientY },
+        {
+          onMove: point => setDrag({ tabId, ...point }),
+          onDrop: point => drop({ tabId, ...point }),
+          onEnd: () => {
+            release = undefined
+            setDrag(null)
+          },
         }
-        move.preventDefault()
-        // The buttons of the header must not answer a move that starts on them.
-        move.stopPropagation()
-        current = { tabId, x: move.clientX, y: move.clientY }
-        setDrag(current)
-      }
-      const onUp = (up: PointerEvent) => {
-        const last = up.type === 'pointerup' ? current : null
-        if (current) skipNextClick()
-        release?.()
-        if (last) drop(last)
-      }
-      const onKeyDown = (key: KeyboardEvent) => {
-        if (key.key !== 'Escape' || !current) return
-        key.preventDefault()
-        key.stopPropagation()
-        skipNextClick()
-        release?.()
-      }
-      const skipNextClick = () => {
-        const skip = (click: MouseEvent) => {
-          click.preventDefault()
-          click.stopPropagation()
-        }
-        window.addEventListener('click', skip, { capture: true, once: true })
-        setTimeout(() => window.removeEventListener('click', skip, true), 300)
-      }
-      const noSelection = (selection: Event) => selection.preventDefault()
-
-      window.addEventListener('pointermove', onMove, true)
-      window.addEventListener('pointerup', onUp, true)
-      window.addEventListener('pointercancel', onUp, true)
-      window.addEventListener('keydown', onKeyDown, true)
-      document.addEventListener('selectstart', noSelection)
-      release = () => {
-        window.removeEventListener('pointermove', onMove, true)
-        window.removeEventListener('pointerup', onUp, true)
-        window.removeEventListener('pointercancel', onUp, true)
-        window.removeEventListener('keydown', onKeyDown, true)
-        document.removeEventListener('selectstart', noSelection)
-        delete document.documentElement.dataset.tabDragging
-        release = undefined
-        setDrag(null)
-      }
+      )
     }
     reader.addEventListener('pointerdown', onPointerDown, true)
     return () => {

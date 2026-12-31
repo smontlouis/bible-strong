@@ -44,3 +44,18 @@ export const createStudyContentAutosave = (
     flush,
   }
 }
+
+const openAutosaves = new Set<() => void>()
+
+/** Keeps the pending changes of a Study on screen within reach of what writes in it from elsewhere. */
+export const registerStudyAutosave = (flush: () => void) => {
+  openAutosaves.add(flush)
+  return () => {
+    openAutosaves.delete(flush)
+  }
+}
+
+/** Saves what is being written, before something else is added to a Study. */
+export const flushStudyAutosaves = () => {
+  for (const flush of openAutosaves) flush()
+}

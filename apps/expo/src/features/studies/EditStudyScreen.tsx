@@ -26,7 +26,7 @@ import { createStudyEndpoint } from '~features/studyRelations/endpoints'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import { useRecordHistory } from '~features/history/useRecordHistory'
 import PrintOnly from '~features/print/PrintOnly'
-import { createStudyContentAutosave } from './studyContentAutosave'
+import { createStudyContentAutosave, registerStudyAutosave } from './studyContentAutosave'
 import { requestFeatureOnboarding } from '~features/feature-onboarding/featureOnboardingRequests'
 import { ONBOARDING_IDS } from '~features/feature-onboarding/onboardingConfig'
 type EditStudyScreenProps = {
@@ -134,6 +134,7 @@ const EditStudyScreen = ({
     }
   }, [contentAutosave])
   useFocusEffect(useCallback(() => () => contentAutosave.flush(), [contentAutosave]))
+  useEffect(() => registerStudyAutosave(contentAutosave.flush), [contentAutosave])
 
   // Control weither bible webview send back to study tab or not
   const markOpenedFromTab = useEffectEvent(() => setOpenedFromTab(openedFromTab))
@@ -189,6 +190,7 @@ const EditStudyScreen = ({
         <Text className="text-[26px] font-bold mb-[16px]">{currentStudy.title}</Text>
       </PrintOnly>
       <StudiesDomWrapper
+        key={studyId}
         tags={currentStudy.tags}
         relationCount={relationCount}
         onOpenRelations={() => openEntityRelations(studyEndpoint)}
@@ -196,7 +198,8 @@ const EditStudyScreen = ({
         onDeltaChangeCallback={onDeltaChangeCallback}
         contentToDisplay={currentStudy.content}
         fontFamily={fontFamily}
-        params={{ ...params, studyId }}
+        // What was picked for another Study, open beside, is not for this one
+        params={params.studyId === studyId ? { ...params, studyId } : { studyId }}
         studyAtom={studyAtom}
         studyId={studyId}
         isFormSheet={isFormSheet}

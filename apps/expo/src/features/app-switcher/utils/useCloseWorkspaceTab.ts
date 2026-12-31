@@ -3,6 +3,7 @@ import { Platform } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { findTabTable, getSmallTabIds, getTableTabIds } from '~state/tabTables'
 import { cachedTabIdsAtom, getGroupTabsAtomsAtom, tabGroupsAtom, type TabGroup } from '~state/tabs'
+import { getSpokenTabTitle } from './spokenTabTitle'
 import { useUndoTabs } from './useUndoTabs'
 
 export function useCloseWorkspaceTab() {
@@ -37,7 +38,7 @@ export function useCloseWorkspaceTab() {
       )
     }
     if (Platform.OS === 'web' && tab.type !== 'new') {
-      undo(t('tabs.closed', { title: tab.title }), group, [tabId])
+      undo(t('tabs.closed', { title: getSpokenTabTitle(tab, t) }), group, [tabId])
     }
   }
 }

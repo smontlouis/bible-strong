@@ -7,6 +7,7 @@ import Text from '~common/ui/Text'
 import { useBibleBookmarkScreens } from '~features/bookmarks/useBibleBookmarkScreens'
 import AddToStudyAction from '~features/studies/AddToStudyAction'
 import { useAddToStudyScreens } from '~features/studies/useAddToStudyScreens'
+import { INSERT_ACTION } from '~features/studies/drag/insertAction'
 import { pointOutTab } from '~features/app-switcher/tabPages.web'
 import { isEditingTarget } from '~features/keyboard-shortcuts/keyboardTargets'
 import {
@@ -100,7 +101,11 @@ export default function useVerseSelectionMenu(
     onPinVerses,
     onExportPassage,
     focusVerses,
-  }: SelectedVersesModalProps,
+    insertInStudy,
+  }: SelectedVersesModalProps & {
+    /** Writes the verses in the study on screen, at its cursor. */
+    insertInStudy?: () => void
+  },
   answersKeys: boolean,
   controls: SelectionBarPanelControls
 ): SelectionMenuContent {
@@ -172,7 +177,7 @@ export default function useVerseSelectionMenu(
     link: onCreateLinkClick,
     relation: onCreateStudyRelationClick,
     bookmark: single && location ? () => controls.open('bookmark') : undefined,
-    addToStudy: study.available ? () => controls.open('study') : onAddToStudy,
+    addToStudy: insertInStudy ?? (study.available ? () => controls.open('study') : onAddToStudy),
     copy: copyToClipboard,
     selectAll: selectAllVerses,
   }
@@ -202,7 +207,7 @@ export default function useVerseSelectionMenu(
     return () => window.removeEventListener('keydown', onKeyDown)
   })
 
-  const tint = (universe: 'notes' | 'tags' | 'links') =>
+  const tint = (universe: 'notes' | 'tags' | 'links' | 'study') =>
     resolveUniverseColors(theme.colors, universe).foreground
 
   return {
@@ -243,6 +248,18 @@ export default function useVerseSelectionMenu(
           onPress: copyToClipboard,
           shortcut: formatShortcut('copy'),
         },
+        ...(insertInStudy
+          ? [
+              {
+                id: INSERT_ACTION,
+                name: personalContentIcons.study,
+                tintColor: tint('study'),
+                label: t('study.insertInOpen'),
+                onPress: insertInStudy,
+                shortcut: formatShortcut('addToStudy'),
+              },
+            ]
+          : []),
       ],
       study: {
         actions: studyActions,

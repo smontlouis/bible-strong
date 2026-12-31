@@ -73,6 +73,8 @@ const SELECTION_MODE_MAP: Record<string, StudyNavigateBibleType> = {
   SELECT_BIBLE_STRONG_BLOCK: 'strong-block',
 }
 
+let lastInsertionId: string | undefined
+
 const encodeDeltaContent = (content: Study['content'] | undefined) =>
   encodeURIComponent(JSON.stringify(content ?? { ops: [] }))
 
@@ -115,6 +117,7 @@ export default function StudiesDomWrapper({
   // resources are read when the effect runs, they do not trigger it.
   const refreshEmbeds = useEffectEvent(() => {
     if (!isReadOnly || (studyAtom && !isCurrentTab)) return null
+    const from = encodedContentToDisplay
     return refreshStudyEntityEmbeds(contentToDisplay, {
       resources,
       defaultBibleVersion,
@@ -123,16 +126,16 @@ export default function StudiesDomWrapper({
       links,
       studies,
       wordAnnotations,
-    })
+    }).then(content => content && { content: encodeDeltaContent(content), from })
   })
   useEffect(() => {
     const refresh = refreshEmbeds()
     if (!refresh) return
     let active = true
 
-    void refresh.then(content => {
-      if (!active || !content || !ref.current?.reloadEditor) return
-      ref.current.reloadEditor(encodeDeltaContent(content))
+    void refresh.then(refreshed => {
+      if (!active || !refreshed || !ref.current?.reloadEditor) return
+      ref.current.reloadEditor(refreshed.content, refreshed.from)
     })
 
     return () => {
@@ -208,8 +211,15 @@ export default function StudiesDomWrapper({
       type?: string
       verses?: string
       version?: string
+      insertionId?: string
     }
     if (!paramsWithType.type) return
+    // The address keeps them: shown again later, the Study must not take the same verse twice.
+    const { insertionId } = paramsWithType
+    if (insertionId) {
+      if (insertionId === lastInsertionId) return
+      lastInsertionId = insertionId
+    }
 
     const isVerse = paramsWithType.type.includes('verse')
     const isBlock = paramsWithType.type.includes('block')
@@ -347,6 +357,7 @@ export default function StudiesDomWrapper({
         handleMessage({ nativeEvent: { data: message } } as WebViewMessageEvent)
       }
       ref={ref}
+      studyId={studyId}
       fontFamily={Platform.OS === 'web' ? webFontFamily(fontFamily) : fontFamily}
       language={i18n.language}
       encodedContentToDisplay={encodedContentToDisplay}
