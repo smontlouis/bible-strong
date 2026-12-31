@@ -14,6 +14,7 @@
 - [Bible reference parsing](./packages/bible-reference-parser/CONTEXT.md) — turns French and English Bible-reference text into canonical passage references.
 - [Biblical map](./packages/biblical-map/CONTEXT.md) — draws the map of the places of the Bible for a web page, travelled with the fingers.
 - [Entity cards](./packages/entity-cards/CONTEXT.md) — the collectible cards of the biblical characters: their catalog and the card in HTML and CSS.
+- [Help guide](./packages/help-guide/CONTEXT.md) — what the app can do, one card a function, in the seven languages of the app.
 
 - [Study assistant API contract](./packages/ai-contract/CONTEXT.md) — public requests and streamed responses for a separately hosted service.
 
@@ -28,6 +29,7 @@
 - **Bible reference parsing → Study workspace**: the parser recognizes inline references used for navigation and study links.
 - **Biblical map → Public site / Study workspace**: the atlas and the application's map screen (in a DOM component) render the same map.
 - **Entity cards → Public site / Study workspace**: the atlas and the application's Web draw the same card; the application's Skia card reads the same catalog model.
+- **Help guide → Study workspace**: the application's guide shows its cards; the package knows nothing of the application's routes.
 - **Bible reference parsing → Public site**: the site uses the same OSIS book identities in resource links.
 - **Resource delivery → Public site**: the site renders indexable public resource pages on the server from the Resource API.
 - **Application API → Study workspace / Public site**: Firebase functions provide account-adjacent and content-processing operations to both clients.

@@ -14,3 +14,8 @@ export const returnToAssistant = (router: Router, _from?: string) => {
   else router.replace('/')
   window.dispatchEvent(new Event(OPEN_ASSISTANT_EVENT))
 }
+
+/** Opens the assistant's window over the page. */
+export const openAssistant = (_router: Router) => {
+  window.dispatchEvent(new Event(OPEN_ASSISTANT_EVENT))
+}

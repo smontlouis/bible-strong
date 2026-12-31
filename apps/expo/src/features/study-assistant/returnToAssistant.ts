@@ -14,3 +14,6 @@ export const returnToAssistant = (router: Router, from?: string) => {
   if (from === 'assistant' && router.canGoBack()) router.back()
   else router.push(ASSISTANT_PATH)
 }
+
+/** Opens the assistant from a page the reader will come back to. */
+export const openAssistant = (router: Router) => router.push(ASSISTANT_PATH)

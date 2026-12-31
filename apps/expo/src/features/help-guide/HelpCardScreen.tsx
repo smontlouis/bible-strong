@@ -1,5 +1,5 @@
 import type { HelpCard, HelpNeed, HelpPlace } from '@bible-strong/help-guide'
-import { useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import Box from '~common/ui/Box'
@@ -12,6 +12,8 @@ import Text from '~common/ui/Text'
 import { useWidePage } from '~common/ui/useWidePage'
 import { SPLIT_SIDE_WIDTH, splitPageWidth } from '~common/ui/widePage'
 import GestureDemo from '~features/feature-onboarding/demos/GestureDemo'
+import { ASSISTANT_PATH } from '~features/study-assistant/assistantSheetContext'
+import { openAssistant } from '~features/study-assistant/returnToAssistant'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import HelpCardRow from './HelpCardRow'
 import { HelpFilm, HelpPicture } from './HelpMedia'
@@ -58,12 +60,10 @@ const Step = ({ number, text }: { number: number; text: string }) => (
 /** What a card teaches, step by step, with its tip and the page to open. */
 const CardText = ({ card }: { card: HelpCard }) => {
   const { t } = useTranslation()
+  const router = useRouter()
   const pushRoute = usePushRouteOnce()
   const path = HELP_CARD_PATHS[card.id]
-  const tags = [
-    ...card.places.map(place => PLACES[place]),
-    ...card.needs.map(need => NEEDS[need]),
-  ]
+  const tags = [...card.places.map(place => PLACES[place]), ...card.needs.map(need => NEEDS[need])]
   return (
     <Box className="px-[20px] gap-[18px]">
       {tags.length ? (
@@ -87,7 +87,11 @@ const CardText = ({ card }: { card: HelpCard }) => {
         </Box>
       ) : null}
       {path ? (
-        <Button onPress={() => pushRoute({ pathname: path as never })}>
+        <Button
+          onPress={() =>
+            path === ASSISTANT_PATH ? openAssistant(router) : pushRoute({ pathname: path as never })
+          }
+        >
           {t('helpGuide.open')}
         </Button>
       ) : null}

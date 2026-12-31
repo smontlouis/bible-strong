@@ -2,6 +2,7 @@ import type { HelpCard, HelpCardId, HelpFamilyId } from '@bible-strong/help-guid
 import type { ComponentProps } from 'react'
 import type { FeatherIcon } from '~common/ui/Icon'
 import type { GestureDemoId } from '~features/feature-onboarding/demos/gestureDemoIds'
+import { ASSISTANT_PATH } from '~features/study-assistant/assistantSheetContext'
 
 /** What the application adds to the shared guide: an icon, the drawn gestures, the screen to open. */
 
@@ -75,8 +76,8 @@ export const HELP_CARD_PATHS: Partial<Record<HelpCardId, string>> = {
   'kids-listen': '/kids',
   'kids-options': '/kids',
   'kids-offline': '/kids',
-  'strobi-ask': '/study-assistant',
-  'strobi-history': '/study-assistant',
+  'strobi-ask': ASSISTANT_PATH,
+  'strobi-history': ASSISTANT_PATH,
   'strobi-bubble': '/strobi',
   account: '/profile',
   offline: '/downloads',

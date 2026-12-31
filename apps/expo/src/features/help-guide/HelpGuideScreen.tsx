@@ -1,4 +1,5 @@
 import { searchHelpGuide, type HelpFamily } from '@bible-strong/help-guide'
+import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, useWindowDimensions } from 'react-native'
@@ -12,6 +13,7 @@ import ListSection, { ListRow, ListSectionTitle } from '~common/ui/ListSection'
 import { fadeIn } from '~common/ui/motion'
 import Text from '~common/ui/Text'
 import { useWidePage } from '~common/ui/useWidePage'
+import { openAssistant } from '~features/study-assistant/returnToAssistant'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import HelpCardRow from './HelpCardRow'
 import HelpFilmRow from './HelpFilmRow'
@@ -57,7 +59,7 @@ const HelpGuideScreen = () => {
   const { t } = useTranslation()
   const guide = useHelpGuide()
   const page = useWidePage()
-  const pushRoute = usePushRouteOnce()
+  const router = useRouter()
   const [query, setQuery] = useState('')
   const [width, setWidth] = useState(useWindowDimensions().width)
   const searching = query.trim().length > 1
@@ -71,10 +73,7 @@ const HelpGuideScreen = () => {
 
   return (
     <HelpPage title={t('helpGuide.title')} page={page} maxWidth={MAX_WIDTH}>
-      <Box
-        className="px-[20px]"
-        onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
-      >
+      <Box className="px-[20px]" onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}>
         <Text accessibilityRole="header" className="text-[24px] leading-[30px] font-bold">
           {t('helpGuide.heading')}
         </Text>
@@ -106,7 +105,7 @@ const HelpGuideScreen = () => {
               <Text className="text-[15px] leading-[21px] text-grey text-center">
                 {t('helpGuide.noResult')}
               </Text>
-              <Button reverse onPress={() => pushRoute({ pathname: '/study-assistant' })}>
+              <Button reverse onPress={() => openAssistant(router)}>
                 {t('helpGuide.askStrobi')}
               </Button>
             </Box>
