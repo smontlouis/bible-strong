@@ -72,7 +72,7 @@
       "summary": "Go to a book, a chapter or a verse in two taps.",
       "steps": [
         "Tap the name of the book at the top of the page.",
-        "Choose the book, then the chapter.",
+        "Choose a chapter, or tap the arrow to change book.",
         "The button at the top right changes the display: **List** or **Grid**, **Classical order** or **Alphabetical order**, with or without verses."
       ],
       "tip": "Hold a chapter to open it in a new tab."
@@ -91,7 +91,7 @@
       "title": "Read several versions side by side",
       "summary": "Up to four versions of the same chapter, aligned verse by verse.",
       "steps": [
-        "Open the chapter menu and tap **Parallel display**.",
+        "Tap the **Parallel display** button at the top of the page.",
         "Tap the name of a column to change its version.",
         "The columns button adds more, switches to **Vertical display** or sets their width.",
         "To go back to a single version, tap **Exit parallel mode**."
@@ -111,7 +111,7 @@
       "title": "Read without distraction",
       "summary": "Reading mode turns pages like a book and keeps only the text.",
       "steps": [
-        "Open the text settings and tap **Reading mode**.",
+        "Open the passage options (⋮) and tap **Reading mode**.",
         "Tap the edge of the screen, or swipe, to turn the page.",
         "Turn on **Text only** to hide tags, notes and commentaries."
       ],
@@ -131,7 +131,7 @@
       "summary": "Read a passage alone, without the rest of the chapter around it.",
       "steps": [
         "Tap the verses to keep.",
-        "In the panel, tap Focus.",
+        "In the panel, tap **Go deeper**.",
         "Tap **Read whole chapter** to read on."
       ],
       "tip": "**Pin** keeps these verses in sight while you read elsewhere."
@@ -159,9 +159,9 @@
       "title": "Keep help inside the text",
       "summary": "Commentaries, videos, tags and relations, along the verses.",
       "steps": [
-        "Open the text settings.",
-        "Turn on **Commentaries**, then choose up to five of them.",
-        "Set the display of tags, relations and videos in the same way."
+        "Open the passage options (⋮), then **Commentaries**.",
+        "Turn on **Show commentaries** and choose up to five of them.",
+        "Tags, relations and videos are set in the text settings (Aa)."
       ],
       "tip": "To hide everything at once, switch to **Reading mode**."
     },
@@ -311,7 +311,7 @@
       "summary": "Your thoughts, attached to the verse that prompted them.",
       "steps": [
         "Tap a verse, then **Note**.",
-        "Write: the note is saved as you go.",
+        "Write, then tap **Save**.",
         "Find all your notes on the home page, in **My library**."
       ]
     },
@@ -320,7 +320,7 @@
       "summary": "A video, a sermon or an article, placed on a verse.",
       "steps": [
         "Tap a verse, then **Link**.",
-        "Paste the address.",
+        "Paste the address, then tap **Save**.",
         "Tap the link under the verse to open it."
       ]
     },
@@ -377,7 +377,8 @@
       "summary": "The text, a link or a picture, ready to send.",
       "steps": [
         "Tap one or several verses, then the **Share** tab.",
-        "Choose **Copy**, **Share** or **Share the link**.",
+        "Choose **Copy**, **Share** or **Export**.",
+        "For a link to the chapter, open the passage options (⋮), then **Share the link**.",
         "For a picture, tap the picture of the verse of the day on the home page."
       ],
       "tip": "Numbers, quotation marks and layout are set in **Share options**."
@@ -404,8 +405,8 @@
       "title": "Sort your tabs into groups",
       "summary": "One group per subject, per sermon or per reading.",
       "steps": [
-        "Open the view of your tabs and create a group.",
-        "Give it a name and a colour.",
+        "Open the view of your tabs and swipe left to the empty page.",
+        "Give the group a name and a colour, then tap the check mark.",
         "Swipe sideways to move from one group to another."
       ],
       "tip": "You can have eight groups."
@@ -574,8 +575,8 @@
       "summary": "A paper Bible, another app: these chapters count too.",
       "steps": [
         "In **My journey**, tap **I read elsewhere**.",
-        "Choose the day, then the chapters you read.",
-        "Tap **Save**."
+        "Tap a book, then the chapters you read.",
+        "Choose the day, then tap **Save**."
       ]
     },
     "streak": {
@@ -704,8 +705,8 @@
       "title": "Read the explanation of a verse",
       "summary": "A few simple paragraphs to understand a verse.",
       "steps": [
-        "Tap a verse.",
-        "Tap **Explanation**.",
+        "Tap a verse, then **Go deeper**.",
+        "Tap **Shall I explain this verse?**",
         "To go further, ask Strobi a question."
       ],
       "tip": "If the explanation does not exist yet, Premium lets you have it written. It then serves everyone."
@@ -741,11 +742,11 @@
       "title": "Hide Strobi’s bubble",
       "summary": "Read without it, and call it back whenever you like.",
       "steps": [
-        "Hold the bubble, then tap **Hide the bubble**.",
-        "To bring it back, open **More** › Strobi.",
-        "Turn on **Show the Strobi bubble**."
+        "Open **More** › Strobi.",
+        "Turn off **Show the Strobi bubble**.",
+        "To bring it back, turn it on again in the same place."
       ],
-      "tip": "On a computer, you can also drag it elsewhere."
+      "tip": "In the app, you can also drag the bubble onto the cross."
     },
     "account": {
       "title": "Find your data everywhere",

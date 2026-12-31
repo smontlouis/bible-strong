@@ -3,7 +3,7 @@
 Scegliere un passo
 Vai a un libro, un capitolo o un versetto in due tocchi.
 - Tocca il nome del libro, in alto nella pagina.
-- Scegli il libro, poi il capitolo.
+- Scegli un capitolo, o tocca la freccia per cambiare libro.
 - Il pulsante in alto a destra cambia la vista: [[bookSelector.selectionMode.list]] o [[bookSelector.selectionMode.grid]], [[bookSelector.sort.classical]] o [[bookSelector.sort.alphabetical]], con o senza i versetti.
 ! Tieni premuto un capitolo per aprirlo in una nuova scheda.
 @ versions
@@ -16,7 +16,7 @@ Quasi 90 testi in 10 lingue, da cambiare senza lasciare il passo.
 @ parallel
 Leggere più versioni fianco a fianco
 Fino a quattro versioni dello stesso capitolo, allineate versetto per versetto.
-- Apri il menu del capitolo e tocca [[Affichage parallèle]].
+- Tocca il pulsante [[Affichage parallèle]], in alto nella pagina.
 - Tocca il nome di una colonna per cambiarne la versione.
 - Il pulsante delle colonne ne aggiunge altre, passa a [[Affichage vertical]] o ne regola la larghezza.
 - Per tornare a una sola versione, tocca [[Sortir du mode parallèle]].
@@ -30,7 +30,7 @@ Colori, carattere, dimensione: la pagina si adatta al tuo modo di leggere.
 @ reading-mode
 Leggere senza distrazioni
 La modalità lettura gira le pagine come un libro e lascia solo il testo.
-- Apri le impostazioni del testo e tocca [[bible.readingMode.enter]].
+- Apri le opzioni del passo (⋮) e tocca [[bible.readingMode.enter]].
 - Tocca il bordo dello schermo, o scorri, per girare pagina.
 - Attiva [[bible.readingMode.zen]] per nascondere etichette, note e commentari.
 ! La modalità lettura ha impostazioni di testo proprie: non cambiano la tua pagina abituale.
@@ -44,7 +44,7 @@ Su un iPhone pieghevole, la Bibbia si apre su due pagine.
 Isolare alcuni versetti
 Leggi un passo da solo, senza il resto del capitolo intorno.
 - Tocca i versetti da tenere.
-- Nel pannello, tocca Focus.
+- Nel pannello, tocca [[Approfondir]].
 - Tocca [[tab.readWholeChapter]] per continuare la lettura.
 ! [[tab.pinVerses]] tiene questi versetti sotto gli occhi mentre leggi altrove.
 @ introductions
@@ -63,9 +63,9 @@ I personaggi, i luoghi e la mappa del capitolo che stai leggendo.
 @ inline-help
 Tenere gli aiuti nel testo
 Commentari, video, etichette e relazioni, accanto ai versetti.
-- Apri le impostazioni del testo.
-- Attiva [[inlineCommentary.title]], poi scegline fino a cinque.
-- Regola allo stesso modo la vista delle etichette, delle relazioni e dei video.
+- Apri le opzioni del passo (⋮), poi [[inlineCommentary.title]].
+- Attiva [[inlineCommentary.enabled]] e scegline fino a cinque.
+- Etichette, relazioni e video si regolano nelle impostazioni del testo (Aa).
 ! Per nascondere tutto in una volta, passa a [[bible.readingMode.enter]].
 @ history
 Ritrovare ciò che hai letto
@@ -169,13 +169,13 @@ Evidenzia, sottolinea o colora solo alcune parole.
 Scrivere una nota
 I tuoi pensieri, legati al versetto che li ha fatti nascere.
 - Tocca un versetto, poi [[Note]].
-- Scrivi: la nota si salva man mano.
+- Scrivi, poi tocca [[Sauvegarder]].
 - Ritrova tutte le tue note nella pagina iniziale, in [[home.myLibrary]].
 @ links
 Allegare un link
 Un video, una predicazione o un articolo, posato su un versetto.
 - Tocca un versetto, poi [[Lien]].
-- Incolla l’indirizzo.
+- Incolla l’indirizzo, poi tocca [[Sauvegarder]].
 - Tocca il link sotto il versetto per aprirlo.
 @ tags
 Ordinare con le etichette
@@ -214,7 +214,8 @@ Un link da inviare, un PDF o una pagina stampata.
 Condividere un versetto
 Il testo, un link o un’immagine, pronti da inviare.
 - Tocca uno o più versetti, poi la scheda [[tabs.share]].
-- Scegli [[Copier]], [[Partager]] o [[Partager le lien]].
+- Scegli [[Copier]], [[Partager]] o [[app.export]].
+- Per un link al capitolo, apri le opzioni del passo (⋮), poi [[Partager le lien]].
 - Per un’immagine, tocca quella del versetto del giorno nella pagina iniziale.
 ! I numeri, le virgolette e l’impaginazione si regolano in [[bible.settings.shareOptions]].
 @ export
@@ -233,8 +234,8 @@ Un passo, uno studio, una ricerca: ognuno mantiene il suo posto.
 @ tab-groups
 Ordinare le schede in gruppi
 Un gruppo per argomento, per predicazione o per lettura.
-- Apri la vista delle tue schede e crea un gruppo.
-- Dagli un nome e un colore.
+- Apri la vista delle tue schede e scorri verso sinistra fino alla pagina vuota.
+- Dai al gruppo un nome e un colore, poi tocca il segno di spunta.
 - Scorri di lato per passare da un gruppo all’altro.
 ! Puoi avere otto gruppi.
 @ sidebar
@@ -353,8 +354,8 @@ I 66 libri su una mappa che prende colore mentre leggi.
 Contare ciò che leggi altrove
 Una Bibbia di carta, un’altra app: anche quei capitoli contano.
 - In [[journey.title]], tocca [[journey.elsewhere.title]].
-- Scegli il giorno, poi i capitoli letti.
-- Tocca [[journey.elsewhere.save]].
+- Tocca un libro, poi i capitoli letti.
+- Scegli il giorno, poi tocca [[journey.elsewhere.save]].
 @ streak
 Tenere accesa la tua lampada
 Un capitolo al giorno, e la lampada arde un giorno in più.
@@ -444,8 +445,8 @@ Strobi sa quale passo è aperto, se lo desideri.
 @ strobi-explain
 Leggere la spiegazione di un versetto
 Qualche paragrafo semplice per capire un versetto.
-- Tocca un versetto.
-- Tocca [[verseSheet.title]].
+- Tocca un versetto, poi [[Approfondir]].
+- Tocca [[verseSheet.offer]]
 - Per approfondire, fai una domanda a Strobi.
 ! Se la spiegazione non esiste ancora, Premium permette di farla scrivere. Poi serve a tutti.
 @ strobi-intro
@@ -469,10 +470,10 @@ Le tue conversazioni restano lì, su tutti i tuoi dispositivi.
 @ strobi-bubble
 Nascondere la bolla di Strobi
 Leggi senza di essa e richiamala quando vuoi.
-- Tieni premuta la bolla, poi tocca [[strobi.menu.hide]].
-- Per ritrovarla, apri [[Plus]] › Strobi.
-- Attiva [[strobi.settings.showBubble]].
-! Al computer puoi anche trascinarla altrove.
+- Apri [[Plus]] › Strobi.
+- Disattiva [[strobi.settings.showBubble]].
+- Per ritrovarla, riattivala nello stesso punto.
+! Nell’app puoi anche trascinare la bolla sulla croce.
 # account | Account e impostazioni | I tuoi dati, le tue lingue e la lettura offline.
 @ account
 Ritrovare i tuoi dati ovunque

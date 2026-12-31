@@ -72,7 +72,7 @@
       "summary": "Allez à un livre, un chapitre ou un verset en deux touches.",
       "steps": [
         "Touchez le nom du livre, en haut de la page.",
-        "Choisissez le livre, puis le chapitre.",
+        "Choisissez un chapitre, ou touchez la flèche pour changer de livre.",
         "Le bouton en haut à droite change l’affichage : **Liste** ou **Grille**, **Ordre classique** ou **Ordre alphabétique**, avec ou sans les versets."
       ],
       "tip": "Maintenez un chapitre pour l’ouvrir dans un nouvel onglet."
@@ -91,7 +91,7 @@
       "title": "Lire plusieurs versions côte à côte",
       "summary": "Jusqu’à quatre versions du même chapitre, alignées verset par verset.",
       "steps": [
-        "Ouvrez le menu du chapitre et touchez **Affichage parallèle**.",
+        "Touchez le bouton **Affichage parallèle**, en haut de la page.",
         "Touchez le nom d’une colonne pour changer sa version.",
         "Le bouton des colonnes en ajoute, passe à l’**Affichage vertical** ou règle leur largeur.",
         "Pour revenir à une seule version, touchez **Sortir du mode parallèle**."
@@ -111,7 +111,7 @@
       "title": "Lire sans distraction",
       "summary": "Le mode lecture tourne les pages comme un livre et ne garde que le texte.",
       "steps": [
-        "Ouvrez les réglages du texte et touchez **Mode lecture**.",
+        "Ouvrez les options du passage (⋮) et touchez **Mode lecture**.",
         "Touchez le bord de l’écran, ou glissez, pour tourner la page.",
         "Activez **Texte seul** pour cacher étiquettes, notes et commentaires."
       ],
@@ -131,7 +131,7 @@
       "summary": "Lisez un passage seul, sans le reste du chapitre autour.",
       "steps": [
         "Touchez les versets à garder.",
-        "Dans le panneau, touchez Focus.",
+        "Dans le panneau, touchez **Approfondir**.",
         "Touchez **Lire le chapitre entier** pour retrouver la suite."
       ],
       "tip": "**Épingler** garde ces versets sous vos yeux pendant que vous lisez ailleurs."
@@ -159,9 +159,9 @@
       "title": "Garder des aides dans le texte",
       "summary": "Commentaires, vidéos, étiquettes et relations, au fil des versets.",
       "steps": [
-        "Ouvrez les réglages du texte.",
-        "Activez **Commentaires**, puis choisissez jusqu’à cinq commentaires.",
-        "Réglez de la même façon l’affichage des étiquettes, des relations et des vidéos."
+        "Ouvrez les options du passage (⋮), puis **Commentaires**.",
+        "Activez **Afficher les commentaires** et choisissez jusqu’à cinq commentaires.",
+        "Étiquettes, relations et vidéos se règlent dans les réglages du texte (Aa)."
       ],
       "tip": "Pour tout cacher d’un coup, passez en **Mode lecture**."
     },
@@ -311,7 +311,7 @@
       "summary": "Vos pensées, attachées au verset qui les a fait naître.",
       "steps": [
         "Touchez un verset, puis **Note**.",
-        "Écrivez : la note s’enregistre au fur et à mesure.",
+        "Écrivez, puis touchez **Sauvegarder**.",
         "Retrouvez toutes vos notes sur l’accueil, dans **Ma bibliothèque**."
       ]
     },
@@ -320,7 +320,7 @@
       "summary": "Une vidéo, une prédication ou un article, posé sur un verset.",
       "steps": [
         "Touchez un verset, puis **Lien**.",
-        "Collez l’adresse.",
+        "Collez l’adresse, puis touchez **Sauvegarder**.",
         "Touchez le lien sous le verset pour l’ouvrir."
       ]
     },
@@ -377,7 +377,8 @@
       "summary": "Le texte, un lien ou une image, prêts à envoyer.",
       "steps": [
         "Touchez un ou plusieurs versets, puis l’onglet **Partager**.",
-        "Choisissez **Copier**, **Partager** ou **Partager le lien**.",
+        "Choisissez **Copier**, **Partager** ou **Exporter**.",
+        "Pour un lien vers le chapitre, ouvrez les options du passage (⋮), puis **Partager le lien**.",
         "Pour une image, touchez l’image du verset du jour sur l’accueil."
       ],
       "tip": "Numéros, guillemets et mise en page se règlent dans **Options de partage**."
@@ -404,8 +405,8 @@
       "title": "Ranger ses onglets en groupes",
       "summary": "Un groupe par sujet, par prédication ou par lecture.",
       "steps": [
-        "Ouvrez la vue des onglets et créez un groupe.",
-        "Donnez-lui un nom et une couleur.",
+        "Ouvrez la vue des onglets et glissez vers la gauche jusqu’à la page vide.",
+        "Donnez un nom et une couleur au groupe, puis touchez la coche.",
         "Glissez de côté pour passer d’un groupe à l’autre."
       ],
       "tip": "Vous pouvez avoir huit groupes."
@@ -574,8 +575,8 @@
       "summary": "Une Bible papier, une autre app : ces chapitres comptent aussi.",
       "steps": [
         "Dans **Mon parcours**, touchez **J'ai lu ailleurs**.",
-        "Choisissez le jour, puis les chapitres lus.",
-        "Touchez **Valider**."
+        "Touchez un livre, puis les chapitres lus.",
+        "Choisissez le jour, puis touchez **Valider**."
       ]
     },
     "streak": {
@@ -704,8 +705,8 @@
       "title": "Lire l’explication d’un verset",
       "summary": "Quelques paragraphes simples pour comprendre un verset.",
       "steps": [
-        "Touchez un verset.",
-        "Touchez **Explication**.",
+        "Touchez un verset, puis **Approfondir**.",
+        "Touchez **Je vous explique ce verset ?**",
         "Pour aller plus loin, posez une question à Strobi."
       ],
       "tip": "Si l’explication n’existe pas encore, Premium permet de la faire écrire. Elle sert ensuite à tous."
@@ -741,11 +742,11 @@
       "title": "Cacher la bulle de Strobi",
       "summary": "Lisez sans elle, et rappelez-la quand vous voulez.",
       "steps": [
-        "Maintenez la bulle, puis touchez **Masquer la bulle**.",
-        "Pour la retrouver, ouvrez **Plus** › Strobi.",
-        "Activez **Afficher la bulle Strobi**."
+        "Ouvrez **Plus** › Strobi.",
+        "Désactivez **Afficher la bulle Strobi**.",
+        "Pour la retrouver, réactivez-la au même endroit."
       ],
-      "tip": "Sur ordinateur, vous pouvez aussi la faire glisser ailleurs."
+      "tip": "Dans l’app, vous pouvez aussi faire glisser la bulle jusqu’à la croix."
     },
     "account": {
       "title": "Retrouver vos données partout",

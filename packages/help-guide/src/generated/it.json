@@ -72,7 +72,7 @@
       "summary": "Vai a un libro, un capitolo o un versetto in due tocchi.",
       "steps": [
         "Tocca il nome del libro, in alto nella pagina.",
-        "Scegli il libro, poi il capitolo.",
+        "Scegli un capitolo, o tocca la freccia per cambiare libro.",
         "Il pulsante in alto a destra cambia la vista: **Elenco** o **Griglia**, **Ordine classico** o **Ordine alfabetico**, con o senza i versetti."
       ],
       "tip": "Tieni premuto un capitolo per aprirlo in una nuova scheda."
@@ -91,7 +91,7 @@
       "title": "Leggere più versioni fianco a fianco",
       "summary": "Fino a quattro versioni dello stesso capitolo, allineate versetto per versetto.",
       "steps": [
-        "Apri il menu del capitolo e tocca **Visualizzazione parallela**.",
+        "Tocca il pulsante **Visualizzazione parallela**, in alto nella pagina.",
         "Tocca il nome di una colonna per cambiarne la versione.",
         "Il pulsante delle colonne ne aggiunge altre, passa a **Visualizzazione verticale** o ne regola la larghezza.",
         "Per tornare a una sola versione, tocca **Esci dalla modalità parallela**."
@@ -111,7 +111,7 @@
       "title": "Leggere senza distrazioni",
       "summary": "La modalità lettura gira le pagine come un libro e lascia solo il testo.",
       "steps": [
-        "Apri le impostazioni del testo e tocca **Modalità lettura**.",
+        "Apri le opzioni del passo (⋮) e tocca **Modalità lettura**.",
         "Tocca il bordo dello schermo, o scorri, per girare pagina.",
         "Attiva **Solo testo** per nascondere etichette, note e commentari."
       ],
@@ -131,7 +131,7 @@
       "summary": "Leggi un passo da solo, senza il resto del capitolo intorno.",
       "steps": [
         "Tocca i versetti da tenere.",
-        "Nel pannello, tocca Focus.",
+        "Nel pannello, tocca **Approfondisci**.",
         "Tocca **Leggi tutto il capitolo** per continuare la lettura."
       ],
       "tip": "**Fissa** tiene questi versetti sotto gli occhi mentre leggi altrove."
@@ -159,9 +159,9 @@
       "title": "Tenere gli aiuti nel testo",
       "summary": "Commentari, video, etichette e relazioni, accanto ai versetti.",
       "steps": [
-        "Apri le impostazioni del testo.",
-        "Attiva **Commentari**, poi scegline fino a cinque.",
-        "Regola allo stesso modo la vista delle etichette, delle relazioni e dei video."
+        "Apri le opzioni del passo (⋮), poi **Commentari**.",
+        "Attiva **Mostra i commentari** e scegline fino a cinque.",
+        "Etichette, relazioni e video si regolano nelle impostazioni del testo (Aa)."
       ],
       "tip": "Per nascondere tutto in una volta, passa a **Modalità lettura**."
     },
@@ -311,7 +311,7 @@
       "summary": "I tuoi pensieri, legati al versetto che li ha fatti nascere.",
       "steps": [
         "Tocca un versetto, poi **Nota**.",
-        "Scrivi: la nota si salva man mano.",
+        "Scrivi, poi tocca **Salva**.",
         "Ritrova tutte le tue note nella pagina iniziale, in **La mia biblioteca**."
       ]
     },
@@ -320,7 +320,7 @@
       "summary": "Un video, una predicazione o un articolo, posato su un versetto.",
       "steps": [
         "Tocca un versetto, poi **Collegamento**.",
-        "Incolla l’indirizzo.",
+        "Incolla l’indirizzo, poi tocca **Salva**.",
         "Tocca il link sotto il versetto per aprirlo."
       ]
     },
@@ -377,7 +377,8 @@
       "summary": "Il testo, un link o un’immagine, pronti da inviare.",
       "steps": [
         "Tocca uno o più versetti, poi la scheda **Condividi**.",
-        "Scegli **Copia**, **Condividi** o **Condividi il link**.",
+        "Scegli **Copia**, **Condividi** o **Esporta**.",
+        "Per un link al capitolo, apri le opzioni del passo (⋮), poi **Condividi il link**.",
         "Per un’immagine, tocca quella del versetto del giorno nella pagina iniziale."
       ],
       "tip": "I numeri, le virgolette e l’impaginazione si regolano in **Opzioni di condivisione**."
@@ -404,8 +405,8 @@
       "title": "Ordinare le schede in gruppi",
       "summary": "Un gruppo per argomento, per predicazione o per lettura.",
       "steps": [
-        "Apri la vista delle tue schede e crea un gruppo.",
-        "Dagli un nome e un colore.",
+        "Apri la vista delle tue schede e scorri verso sinistra fino alla pagina vuota.",
+        "Dai al gruppo un nome e un colore, poi tocca il segno di spunta.",
         "Scorri di lato per passare da un gruppo all’altro."
       ],
       "tip": "Puoi avere otto gruppi."
@@ -574,8 +575,8 @@
       "summary": "Una Bibbia di carta, un’altra app: anche quei capitoli contano.",
       "steps": [
         "In **Il mio percorso**, tocca **Ho letto altrove**.",
-        "Scegli il giorno, poi i capitoli letti.",
-        "Tocca **Salva**."
+        "Tocca un libro, poi i capitoli letti.",
+        "Scegli il giorno, poi tocca **Salva**."
       ]
     },
     "streak": {
@@ -704,8 +705,8 @@
       "title": "Leggere la spiegazione di un versetto",
       "summary": "Qualche paragrafo semplice per capire un versetto.",
       "steps": [
-        "Tocca un versetto.",
-        "Tocca **Spiegazione**.",
+        "Tocca un versetto, poi **Approfondisci**.",
+        "Tocca **Ti spiego questo versetto?**",
         "Per approfondire, fai una domanda a Strobi."
       ],
       "tip": "Se la spiegazione non esiste ancora, Premium permette di farla scrivere. Poi serve a tutti."
@@ -741,11 +742,11 @@
       "title": "Nascondere la bolla di Strobi",
       "summary": "Leggi senza di essa e richiamala quando vuoi.",
       "steps": [
-        "Tieni premuta la bolla, poi tocca **Nascondi la bolla**.",
-        "Per ritrovarla, apri **Altro** › Strobi.",
-        "Attiva **Mostra la bolla di Strobi**."
+        "Apri **Altro** › Strobi.",
+        "Disattiva **Mostra la bolla di Strobi**.",
+        "Per ritrovarla, riattivala nello stesso punto."
       ],
-      "tip": "Al computer puoi anche trascinarla altrove."
+      "tip": "Nell’app puoi anche trascinare la bolla sulla croce."
     },
     "account": {
       "title": "Ritrovare i tuoi dati ovunque",

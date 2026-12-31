@@ -3,7 +3,7 @@
 Choose a passage
 Go to a book, a chapter or a verse in two taps.
 - Tap the name of the book at the top of the page.
-- Choose the book, then the chapter.
+- Choose a chapter, or tap the arrow to change book.
 - The button at the top right changes the display: [[bookSelector.selectionMode.list]] or [[bookSelector.selectionMode.grid]], [[bookSelector.sort.classical]] or [[bookSelector.sort.alphabetical]], with or without verses.
 ! Hold a chapter to open it in a new tab.
 @ versions
@@ -16,7 +16,7 @@ Nearly 90 texts in 10 languages, changed without leaving your passage.
 @ parallel
 Read several versions side by side
 Up to four versions of the same chapter, aligned verse by verse.
-- Open the chapter menu and tap [[Affichage parallèle]].
+- Tap the [[Affichage parallèle]] button at the top of the page.
 - Tap the name of a column to change its version.
 - The columns button adds more, switches to [[Affichage vertical]] or sets their width.
 - To go back to a single version, tap [[Sortir du mode parallèle]].
@@ -30,7 +30,7 @@ Colours, font, size: the page adapts to the way you read.
 @ reading-mode
 Read without distraction
 Reading mode turns pages like a book and keeps only the text.
-- Open the text settings and tap [[bible.readingMode.enter]].
+- Open the passage options (⋮) and tap [[bible.readingMode.enter]].
 - Tap the edge of the screen, or swipe, to turn the page.
 - Turn on [[bible.readingMode.zen]] to hide tags, notes and commentaries.
 ! Reading mode has its own text settings: they leave your usual page as it is.
@@ -44,7 +44,7 @@ On a foldable iPhone, the Bible opens on two pages.
 Isolate a few verses
 Read a passage alone, without the rest of the chapter around it.
 - Tap the verses to keep.
-- In the panel, tap Focus.
+- In the panel, tap [[Approfondir]].
 - Tap [[tab.readWholeChapter]] to read on.
 ! [[tab.pinVerses]] keeps these verses in sight while you read elsewhere.
 @ introductions
@@ -63,9 +63,9 @@ The people, the places and the map of the chapter you are reading.
 @ inline-help
 Keep help inside the text
 Commentaries, videos, tags and relations, along the verses.
-- Open the text settings.
-- Turn on [[inlineCommentary.title]], then choose up to five of them.
-- Set the display of tags, relations and videos in the same way.
+- Open the passage options (⋮), then [[inlineCommentary.title]].
+- Turn on [[inlineCommentary.enabled]] and choose up to five of them.
+- Tags, relations and videos are set in the text settings (Aa).
 ! To hide everything at once, switch to [[bible.readingMode.enter]].
 @ history
 Find what you have read
@@ -169,13 +169,13 @@ Highlight, underline or colour just a few words.
 Write a note
 Your thoughts, attached to the verse that prompted them.
 - Tap a verse, then [[Note]].
-- Write: the note is saved as you go.
+- Write, then tap [[Sauvegarder]].
 - Find all your notes on the home page, in [[home.myLibrary]].
 @ links
 Attach a link
 A video, a sermon or an article, placed on a verse.
 - Tap a verse, then [[Lien]].
-- Paste the address.
+- Paste the address, then tap [[Sauvegarder]].
 - Tap the link under the verse to open it.
 @ tags
 Sort with tags
@@ -214,7 +214,8 @@ A link to send, a PDF or a printed page.
 Share a verse
 The text, a link or a picture, ready to send.
 - Tap one or several verses, then the [[tabs.share]] tab.
-- Choose [[Copier]], [[Partager]] or [[Partager le lien]].
+- Choose [[Copier]], [[Partager]] or [[app.export]].
+- For a link to the chapter, open the passage options (⋮), then [[Partager le lien]].
 - For a picture, tap the picture of the verse of the day on the home page.
 ! Numbers, quotation marks and layout are set in [[bible.settings.shareOptions]].
 @ export
@@ -233,8 +234,8 @@ A passage, a study, a search: each one keeps its place.
 @ tab-groups
 Sort your tabs into groups
 One group per subject, per sermon or per reading.
-- Open the view of your tabs and create a group.
-- Give it a name and a colour.
+- Open the view of your tabs and swipe left to the empty page.
+- Give the group a name and a colour, then tap the check mark.
 - Swipe sideways to move from one group to another.
 ! You can have eight groups.
 @ sidebar
@@ -353,8 +354,8 @@ The 66 books on a map that takes colour as you read.
 Count what you read elsewhere
 A paper Bible, another app: these chapters count too.
 - In [[journey.title]], tap [[journey.elsewhere.title]].
-- Choose the day, then the chapters you read.
-- Tap [[journey.elsewhere.save]].
+- Tap a book, then the chapters you read.
+- Choose the day, then tap [[journey.elsewhere.save]].
 @ streak
 Keep your lamp burning
 One chapter a day, and the lamp burns one day more.
@@ -444,8 +445,8 @@ Strobi knows which passage is open, if you want it to.
 @ strobi-explain
 Read the explanation of a verse
 A few simple paragraphs to understand a verse.
-- Tap a verse.
-- Tap [[verseSheet.title]].
+- Tap a verse, then [[Approfondir]].
+- Tap [[verseSheet.offer]]
 - To go further, ask Strobi a question.
 ! If the explanation does not exist yet, Premium lets you have it written. It then serves everyone.
 @ strobi-intro
@@ -469,10 +470,10 @@ Your exchanges stay there, on all your devices.
 @ strobi-bubble
 Hide Strobi’s bubble
 Read without it, and call it back whenever you like.
-- Hold the bubble, then tap [[strobi.menu.hide]].
-- To bring it back, open [[Plus]] › Strobi.
-- Turn on [[strobi.settings.showBubble]].
-! On a computer, you can also drag it elsewhere.
+- Open [[Plus]] › Strobi.
+- Turn off [[strobi.settings.showBubble]].
+- To bring it back, turn it on again in the same place.
+! In the app, you can also drag the bubble onto the cross.
 # account | Account and settings | Your data, your languages and offline reading.
 @ account
 Find your data everywhere

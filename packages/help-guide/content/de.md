@@ -3,7 +3,7 @@
 Eine Stelle wählen
 Geh mit zweimal Tippen zu einem Buch, einem Kapitel oder einem Vers.
 - Tippe oben auf der Seite auf den Namen des Buches.
-- Wähle das Buch und dann das Kapitel.
+- Wähle ein Kapitel oder tippe auf den Pfeil, um das Buch zu wechseln.
 - Die Taste oben rechts ändert die Anzeige: [[bookSelector.selectionMode.list]] oder [[bookSelector.selectionMode.grid]], [[bookSelector.sort.classical]] oder [[bookSelector.sort.alphabetical]], mit oder ohne Verse.
 ! Halte ein Kapitel gedrückt, um es in einem neuen Tab zu öffnen.
 @ versions
@@ -16,7 +16,7 @@ Fast 90 Texte in 10 Sprachen, die du wechselst, ohne die Stelle zu verlassen.
 @ parallel
 Mehrere Übersetzungen nebeneinander lesen
 Bis zu vier Übersetzungen desselben Kapitels, Vers für Vers ausgerichtet.
-- Öffne das Kapitelmenü und tippe auf [[Affichage parallèle]].
+- Tippe oben auf der Seite auf die Taste [[Affichage parallèle]].
 - Tippe auf den Namen einer Spalte, um ihre Übersetzung zu ändern.
 - Die Spaltentaste fügt weitere hinzu, wechselt zu [[Affichage vertical]] oder stellt die Breite ein.
 - Um zu einer einzigen Übersetzung zurückzukehren, tippe auf [[Sortir du mode parallèle]].
@@ -30,7 +30,7 @@ Farben, Schrift, Größe: Die Seite passt sich deinem Lesen an.
 @ reading-mode
 Ohne Ablenkung lesen
 Der Lesemodus blättert wie ein Buch und zeigt nur den Text.
-- Öffne die Texteinstellungen und tippe auf [[bible.readingMode.enter]].
+- Öffne die Optionen der Bibelstelle (⋮) und tippe auf [[bible.readingMode.enter]].
 - Tippe auf den Bildschirmrand oder wische, um umzublättern.
 - Schalte [[bible.readingMode.zen]] ein, um Tags, Notizen und Kommentare auszublenden.
 ! Der Lesemodus hat eigene Texteinstellungen: Deine gewohnte Seite bleibt, wie sie ist.
@@ -44,7 +44,7 @@ Auf einem faltbaren iPhone öffnet sich die Bibel auf zwei Seiten.
 Einige Verse herauslösen
 Lies eine Stelle für sich, ohne den Rest des Kapitels.
 - Tippe auf die Verse, die du behalten willst.
-- Tippe im Auswahlfeld auf Focus.
+- Tippe im Auswahlfeld auf [[Approfondir]].
 - Tippe auf [[tab.readWholeChapter]], um weiterzulesen.
 ! [[tab.pinVerses]] hält diese Verse im Blick, während du anderswo liest.
 @ introductions
@@ -63,9 +63,9 @@ Die Personen, die Orte und die Karte des Kapitels, das du liest.
 @ inline-help
 Hilfen im Text behalten
 Kommentare, Videos, Tags und Verbindungen, direkt bei den Versen.
-- Öffne die Texteinstellungen.
-- Schalte [[inlineCommentary.title]] ein und wähle bis zu fünf davon.
-- Stelle die Anzeige von Tags, Verbindungen und Videos genauso ein.
+- Öffne die Optionen der Bibelstelle (⋮) und dann [[inlineCommentary.title]].
+- Schalte [[inlineCommentary.enabled]] ein und wähle bis zu fünf davon.
+- Tags, Verbindungen und Videos stellst du in den Texteinstellungen (Aa) ein.
 ! Um alles auf einmal auszublenden, wechsle zu [[bible.readingMode.enter]].
 @ history
 Wiederfinden, was du gelesen hast
@@ -169,13 +169,13 @@ Markiere, unterstreiche oder färbe nur ein paar Wörter.
 Eine Notiz schreiben
 Deine Gedanken, bei dem Vers, der sie ausgelöst hat.
 - Tippe auf einen Vers und dann auf [[Note]].
-- Schreibe: Die Notiz wird laufend gespeichert.
+- Schreibe und tippe dann auf [[Sauvegarder]].
 - Alle deine Notizen findest du auf der Startseite unter [[home.myLibrary]].
 @ links
 Einen Link anheften
 Ein Video, eine Predigt oder ein Artikel, an einen Vers geheftet.
 - Tippe auf einen Vers und dann auf [[Lien]].
-- Füge die Adresse ein.
+- Füge die Adresse ein und tippe dann auf [[Sauvegarder]].
 - Tippe auf den Link unter dem Vers, um ihn zu öffnen.
 @ tags
 Mit Tags ordnen
@@ -214,7 +214,8 @@ Ein Link zum Verschicken, ein PDF oder eine gedruckte Seite.
 Einen Vers teilen
 Der Text, ein Link oder ein Bild, fertig zum Verschicken.
 - Tippe auf einen oder mehrere Verse und dann auf den Tab [[tabs.share]].
-- Wähle [[Copier]], [[Partager]] oder [[Partager le lien]].
+- Wähle [[Copier]], [[Partager]] oder [[app.export]].
+- Für einen Link zum Kapitel öffne die Optionen der Bibelstelle (⋮) und dann [[Partager le lien]].
 - Für ein Bild tippe auf der Startseite auf das Bild des Tagesverses.
 ! Nummern, Anführungszeichen und Layout stellst du unter [[bible.settings.shareOptions]] ein.
 @ export
@@ -233,8 +234,8 @@ Eine Stelle, eine Studie, eine Suche: Alles behält seinen Platz.
 @ tab-groups
 Tabs in Gruppen ordnen
 Eine Gruppe pro Thema, pro Predigt oder pro Lesung.
-- Öffne die Ansicht deiner Tabs und erstelle eine Gruppe.
-- Gib ihr einen Namen und eine Farbe.
+- Öffne die Ansicht deiner Tabs und wische nach links bis zur leeren Seite.
+- Gib der Gruppe einen Namen und eine Farbe und tippe auf das Häkchen.
 - Wische seitlich, um von einer Gruppe zur anderen zu wechseln.
 ! Du kannst acht Gruppen haben.
 @ sidebar
@@ -353,8 +354,8 @@ Die 66 Bücher auf einer Karte, die beim Lesen Farbe bekommt.
 Mitzählen, was du anderswo liest
 Eine gedruckte Bibel, eine andere App: Auch diese Kapitel zählen.
 - Tippe in [[journey.title]] auf [[journey.elsewhere.title]].
-- Wähle den Tag und dann die gelesenen Kapitel.
-- Tippe auf [[journey.elsewhere.save]].
+- Tippe auf ein Buch und dann auf die gelesenen Kapitel.
+- Wähle den Tag und tippe auf [[journey.elsewhere.save]].
 @ streak
 Deine Lampe brennen lassen
 Ein Kapitel am Tag, und die Lampe brennt einen Tag länger.
@@ -444,8 +445,8 @@ Strobi weiß, welche Stelle offen ist, wenn du das willst.
 @ strobi-explain
 Die Erklärung eines Verses lesen
 Ein paar einfache Absätze, um einen Vers zu verstehen.
-- Tippe auf einen Vers.
-- Tippe auf [[verseSheet.title]].
+- Tippe auf einen Vers und dann auf [[Approfondir]].
+- Tippe auf [[verseSheet.offer]]
 - Um weiterzugehen, stelle Strobi eine Frage.
 ! Gibt es die Erklärung noch nicht, kannst du sie mit Premium schreiben lassen. Danach dient sie allen.
 @ strobi-intro
@@ -469,10 +470,10 @@ Deine Gespräche bleiben erhalten, auf allen deinen Geräten.
 @ strobi-bubble
 Strobis Blase ausblenden
 Lies ohne sie und hole sie zurück, wann du willst.
-- Halte die Blase gedrückt und tippe auf [[strobi.menu.hide]].
-- Um sie zurückzuholen, öffne [[Plus]] › Strobi.
-- Schalte [[strobi.settings.showBubble]] ein.
-! Am Computer kannst du sie auch an eine andere Stelle ziehen.
+- Öffne [[Plus]] › Strobi.
+- Schalte [[strobi.settings.showBubble]] aus.
+- Um sie zurückzuholen, schalte sie an derselben Stelle wieder ein.
+! In der App kannst du die Blase auch auf das Kreuz ziehen.
 # account | Konto und Einstellungen | Deine Daten, deine Sprachen und das Lesen ohne Netz.
 @ account
 Deine Daten überall wiederfinden

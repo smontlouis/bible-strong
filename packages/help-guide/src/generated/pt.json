@@ -72,7 +72,7 @@
       "summary": "Vá a um livro, um capítulo ou um versículo em dois toques.",
       "steps": [
         "Toque no nome do livro, no alto da página.",
-        "Escolha o livro e depois o capítulo.",
+        "Escolha um capítulo, ou toque na seta para trocar de livro.",
         "O botão no alto à direita muda a exibição: **Lista** ou **Grade**, **Ordem clássica** ou **Ordem alfabética**, com ou sem os versículos."
       ],
       "tip": "Mantenha o dedo em um capítulo para abri-lo em uma nova aba."
@@ -91,7 +91,7 @@
       "title": "Ler várias versões lado a lado",
       "summary": "Até quatro versões do mesmo capítulo, alinhadas versículo por versículo.",
       "steps": [
-        "Abra o menu do capítulo e toque em **Exibição paralela**.",
+        "Toque no botão **Exibição paralela**, no alto da página.",
         "Toque no nome de uma coluna para trocar a sua versão.",
         "O botão das colunas adiciona outras, passa para **Exibição vertical** ou ajusta a largura.",
         "Para voltar a uma única versão, toque em **Sair do modo paralelo**."
@@ -111,7 +111,7 @@
       "title": "Ler sem distrações",
       "summary": "O modo leitura vira as páginas como um livro e deixa só o texto.",
       "steps": [
-        "Abra os ajustes do texto e toque em **Modo leitura**.",
+        "Abra as opções da passagem (⋮) e toque em **Modo leitura**.",
         "Toque na borda da tela, ou deslize, para virar a página.",
         "Ative **Só o texto** para esconder etiquetas, notas e comentários."
       ],
@@ -131,7 +131,7 @@
       "summary": "Leia uma passagem sozinha, sem o resto do capítulo em volta.",
       "steps": [
         "Toque nos versículos que quer manter.",
-        "No painel, toque em Focus.",
+        "No painel, toque em **Aprofundar**.",
         "Toque em **Ler o capítulo inteiro** para continuar a leitura."
       ],
       "tip": "**Fixar** mantém estes versículos à vista enquanto você lê em outro lugar."
@@ -159,9 +159,9 @@
       "title": "Ter ajuda dentro do texto",
       "summary": "Comentários, vídeos, etiquetas e relações, ao longo dos versículos.",
       "steps": [
-        "Abra os ajustes do texto.",
-        "Ative **Comentários** e escolha até cinco.",
-        "Ajuste do mesmo modo a exibição das etiquetas, das relações e dos vídeos."
+        "Abra as opções da passagem (⋮) e depois **Comentários**.",
+        "Ative **Mostrar comentários** e escolha até cinco.",
+        "Etiquetas, relações e vídeos são ajustados nos ajustes do texto (Aa)."
       ],
       "tip": "Para esconder tudo de uma vez, passe para **Modo leitura**."
     },
@@ -311,7 +311,7 @@
       "summary": "Os seus pensamentos, ligados ao versículo que os fez nascer.",
       "steps": [
         "Toque em um versículo e depois em **Nota**.",
-        "Escreva: a nota é salva aos poucos.",
+        "Escreva e depois toque em **Salvar**.",
         "Reencontre todas as suas notas na página inicial, em **Minha biblioteca**."
       ]
     },
@@ -320,7 +320,7 @@
       "summary": "Um vídeo, uma pregação ou um artigo, colocado em um versículo.",
       "steps": [
         "Toque em um versículo e depois em **Link**.",
-        "Cole o endereço.",
+        "Cole o endereço e depois toque em **Salvar**.",
         "Toque no link abaixo do versículo para abri-lo."
       ]
     },
@@ -377,7 +377,8 @@
       "summary": "O texto, um link ou uma imagem, prontos para enviar.",
       "steps": [
         "Toque em um ou vários versículos e depois na aba **Compartilhar**.",
-        "Escolha **Copiar**, **Compartilhar** ou **Compartilhar o link**.",
+        "Escolha **Copiar**, **Compartilhar** ou **Exportar**.",
+        "Para um link do capítulo, abra as opções da passagem (⋮) e depois **Compartilhar o link**.",
         "Para uma imagem, toque na do versículo do dia na página inicial."
       ],
       "tip": "Os números, as aspas e a disposição são ajustados em **Opções de compartilhamento**."
@@ -404,8 +405,8 @@
       "title": "Organizar as abas em grupos",
       "summary": "Um grupo por assunto, por pregação ou por leitura.",
       "steps": [
-        "Abra a visão das suas abas e crie um grupo.",
-        "Dê a ele um nome e uma cor.",
+        "Abra a visão das suas abas e deslize para a esquerda até a página vazia.",
+        "Dê ao grupo um nome e uma cor e toque na marca de confirmação.",
         "Deslize para o lado para passar de um grupo a outro."
       ],
       "tip": "Você pode ter oito grupos."
@@ -574,8 +575,8 @@
       "summary": "Uma Bíblia de papel, outro app: esses capítulos também contam.",
       "steps": [
         "Em **Minha jornada**, toque em **Li em outro lugar**.",
-        "Escolha o dia e depois os capítulos lidos.",
-        "Toque em **Salvar**."
+        "Toque em um livro e depois nos capítulos lidos.",
+        "Escolha o dia e toque em **Salvar**."
       ]
     },
     "streak": {
@@ -704,8 +705,8 @@
       "title": "Ler a explicação de um versículo",
       "summary": "Alguns parágrafos simples para compreender um versículo.",
       "steps": [
-        "Toque em um versículo.",
-        "Toque em **Explicação**.",
+        "Toque em um versículo e depois em **Aprofundar**.",
+        "Toque em **Quer que eu explique este versículo?**",
         "Para ir mais longe, faça uma pergunta ao Strobi."
       ],
       "tip": "Se a explicação ainda não existe, o Premium permite que ela seja escrita. Depois ela serve a todos."
@@ -741,11 +742,11 @@
       "title": "Esconder a bolha do Strobi",
       "summary": "Leia sem ela e chame-a de volta quando quiser.",
       "steps": [
-        "Segure a bolha e toque em **Ocultar a bolha**.",
-        "Para recuperá-la, abra **Mais** › Strobi.",
-        "Ative **Mostrar a bolha do Strobi**."
+        "Abra **Mais** › Strobi.",
+        "Desative **Mostrar a bolha do Strobi**.",
+        "Para recuperá-la, ative-a de novo no mesmo lugar."
       ],
-      "tip": "No computador, você também pode arrastá-la para outro lugar."
+      "tip": "No app, você também pode arrastar a bolha até a cruz."
     },
     "account": {
       "title": "Ter os seus dados em todo lugar",
