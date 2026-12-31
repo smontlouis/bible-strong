@@ -128,6 +128,31 @@ export const placeOf = (performance: Performance, second: number): Told | undefi
 export const timeOf = ({ pages }: Performance, { page, progress }: Omit<Told, 'second'>) =>
   pages[page] + progress * (pages[page + 1] - pages[page])
 
+/** The marks every score has without its text naming them. */
+const fixedMark = (mark: string) => {
+  const [, last, page] = /^(end-)?page-(\d+)$/.exec(mark) ?? []
+  return page ? { page: Number(page) - 1, isEnd: !!last } : undefined
+}
+
+/** The calm before a page: a voice that stops there cuts no word. */
+const calmBefore = ({ pages, joins }: Recording, page: number) => {
+  if (joins) return joins[page - 1]
+  const [start] = pages[page]
+  // The last word of a page is at times said to end after the next one begins.
+  return Math.min(start, (pages[page - 1][1] + start) / 2)
+}
+
+/** The second of the recording a noise is heard at. */
+const secondOf = (voice: Recording, mark: string) => {
+  if (mark === 'start') return 0
+  if (mark === 'end') return voice.seconds
+  const fixed = fixedMark(mark)
+  if (!fixed) return voice.marks[mark]
+  const next = fixed.isEnd ? fixed.page + 1 : fixed.page
+  if (next === 0) return 0
+  return next < voice.pages.length ? calmBefore(voice, next) : voice.seconds
+}
+
 type Rest = { from: number; to: number; wait: number; music?: boolean }
 
 /** Lays a score on a voice: when everything is heard, the silences of the voice included. */
@@ -139,16 +164,13 @@ export const perform = (
 ): Performance => {
   const cuts = withoutHard ? (voice.hard ?? []) : []
   const isCut = (at: number) => cuts.some(([start, end]) => at > start && at < end)
-  const noises = score.noises.filter(({ at }) => !isCut(voice.marks[at]))
+  const noises = score.noises
+    .map(noise => ({ ...noise, second: secondOf(voice, noise.at) }))
+    .filter(({ second }) => !isCut(second))
   const rests: Rest[] = [
     ...noises
       .filter(({ wait }) => wait)
-      .map(({ at, wait = 0, music }) => ({
-        from: voice.marks[at],
-        to: voice.marks[at],
-        wait,
-        music,
-      })),
+      .map(({ second, wait = 0, music }) => ({ from: second, to: second, wait, music })),
     ...cuts.map(([from, to]) => ({ from, to, wait: 0 })),
     ...(voice.joins ?? []).map(at => ({ from: at, to: at, wait: 0 })),
   ].sort((a, b) => a.from - b.from)
@@ -177,9 +199,9 @@ export const perform = (
   const moment = (mark: string) => {
     if (mark === 'start') return 0
     if (mark === 'end') return seconds
-    const [, last, page] = /^(end-)?page-(\d+)$/.exec(mark) ?? []
-    if (!page) return heard(voice.marks[mark])
-    return last ? heard(voice.pages[Number(page) - 1][1]) : pageStart(Number(page) - 1)
+    const fixed = fixedMark(mark)
+    if (!fixed) return heard(voice.marks[mark])
+    return fixed.isEnd ? heard(voice.pages[fixed.page][1]) : pageStart(fixed.page)
   }
 
   const room: Curve = [
@@ -251,12 +273,12 @@ export const perform = (
     pieces: [
       ...layer(score.music, FADES.music, [room]),
       ...layer(score.places, FADES.places, []),
-      ...noises.flatMap(({ sound, at: mark, db = 0 }): Piece[] =>
+      ...noises.flatMap(({ sound, second, db = 0 }): Piece[] =>
         sound
           ? [
               {
                 sound,
-                at: heard(voice.marks[mark]),
+                at: heard(second),
                 from: 0,
                 seconds: sounds[sound].seconds,
                 volumes: [[[0, decibels(sounds[sound].db + db)]]],
