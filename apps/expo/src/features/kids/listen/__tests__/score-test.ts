@@ -1,4 +1,13 @@
-import { pageAt, perform, pieceVolume, toldAt, volumeAt, type Score, type Voice } from '../score'
+import {
+  pageAt,
+  perform,
+  pieceVolume,
+  toldAt,
+  volumeAt,
+  type Recording,
+  type Score,
+  type Voice,
+} from '../score'
 
 const voice: Voice = {
   file: ['v', 1],
@@ -76,6 +85,44 @@ describe('a score laid on a voice', () => {
     expect(volumeAt(room, 24)).toBeCloseTo(0.251, 3)
     expect(volumeAt(room, 34)).toBeCloseTo(0.562, 3)
     expect(volumeAt(room, 47)).toBe(1)
+  })
+
+  it('makes the voice wait at the beginning, between two pages and at the end', () => {
+    const at = (mark: string, recording: Recording = voice) => {
+      const { speech, pieces, pages, seconds } = perform(
+        { ...score, music: [], places: [], noises: [{ sound: 'splash', at: mark, wait: 2 }] },
+        recording,
+        sounds
+      )
+      return { speech, splash: pieces[0].at, page: pages[1], seconds }
+    }
+    const between = {
+      speech: [
+        { at: 3, from: 0, to: 31 },
+        { at: 36, from: 31, to: 100 },
+      ],
+      splash: 34,
+      page: 36.4,
+      seconds: 110,
+    }
+    expect(at('page-2')).toEqual(between)
+    expect(at('end-page-1')).toEqual(between)
+    expect(at('start')).toMatchObject({ speech: [{ at: 5, from: 0, to: 100 }], splash: 3 })
+    expect(at('page-1')).toEqual(at('start'))
+    expect(at('end')).toMatchObject({ speech: [{ at: 3, from: 0, to: 100 }], splash: 103 })
+    expect(at('end-page-3')).toEqual(at('end'))
+    // The last word of a page said to end after the next one begins: that one is not cut.
+    const tight: Recording = { ...voice, pages: [[0.2, 32.3], ...voice.pages.slice(1)] }
+    expect(at('end-page-1', tight).speech[0].to).toBe(32)
+    // Made page by page, the voice waits where a file ends.
+    expect(at('page-2', { ...voice, joins: [31.5, 61] }).speech[0].to).toBe(31.5)
+  })
+
+  it('starts a noise with a page, without a wait', () => {
+    const noises = [{ sound: 'splash', at: 'page-2' }]
+    const { pieces, speech } = perform({ ...score, music: [], places: [], noises }, voice, sounds)
+    expect(pieces[0].at).toBe(34)
+    expect(speech).toEqual([{ at: 3, from: 0, to: 100 }])
   })
 
   it('leaves out the hard sentences and their noises when the page does', () => {
