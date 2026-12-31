@@ -1,4 +1,6 @@
 import NoteOptionsPanel from '~features/notes/NoteOptionsPanel'
+import { createNoteStudyPayload } from '~features/notes/noteStudyPayload'
+import StudyItem from '~features/studies/drag/StudyItem'
 import { titleFontStyle } from '~themes/styleValues'
 import { useTheme as useStylingTheme, Theme } from '~themes/ThemeProvider'
 import distanceInWords from 'date-fns/formatDistance'
@@ -66,46 +68,48 @@ const BibleNoteItem = ({ item, onPress, relationCount, onRelationPress }: Props)
     <Box className="overflow-hidden border-continuous">
       <Box className="overflow-hidden border-continuous flex-row items-start">
         <Box className="overflow-hidden border-continuous flex-[1]">
-          <NoteLink
-            onPress={() => onPress(item.noteId)}
-            style={{ paddingBottom: hasChips ? 0 : 16 }}
-          >
-            <Box className="overflow-hidden border-continuous flex-row items-center">
-              {item.isAnnotation && (
-                <Box className="overflow-hidden border-continuous rounded-full bg-light-primary px-[7px] py-[1px] mr-[6px]">
-                  <Text className="text-[11px] font-semibold text-link">{t('Annotation')}</Text>
-                </Box>
+          <StudyItem payload={createNoteStudyPayload(item.noteId, item.title, noteDescription)}>
+            <NoteLink
+              onPress={() => onPress(item.noteId)}
+              style={{ paddingBottom: hasChips ? 0 : 16 }}
+            >
+              <Box className="overflow-hidden border-continuous flex-row items-center">
+                {item.isAnnotation && (
+                  <Box className="overflow-hidden border-continuous rounded-full bg-light-primary px-[7px] py-[1px] mr-[6px]">
+                    <Text className="text-[11px] font-semibold text-link">{t('Annotation')}</Text>
+                  </Box>
+                )}
+                <Text className="flex-[1] text-[12px] text-dark-grey" numberOfLines={1}>
+                  {!!item.passage && (
+                    <Text className="text-[12px] font-semibold text-grey">{item.passage}</Text>
+                  )}
+                  {item.passage ? ` · ${relativeDate}` : relativeDate}
+                </Text>
+              </Box>
+              {!!noteTitle && (
+                <Text
+                  className="mt-[6px] text-[16px] leading-[22px]"
+                  numberOfLines={2}
+                  ellipsizeMode="tail"
+                  style={titleFontStyle(stylingTheme)}
+                >
+                  {noteTitle}
+                </Text>
               )}
-              <Text className="flex-[1] text-[12px] text-dark-grey" numberOfLines={1}>
-                {!!item.passage && (
-                  <Text className="text-[12px] font-semibold text-grey">{item.passage}</Text>
-                )}
-                {item.passage ? ` · ${relativeDate}` : relativeDate}
-              </Text>
-            </Box>
-            {!!noteTitle && (
-              <Text
-                className="mt-[6px] text-[16px] leading-[22px]"
-                numberOfLines={2}
-                ellipsizeMode="tail"
-                style={titleFontStyle(stylingTheme)}
-              >
-                {noteTitle}
-              </Text>
-            )}
-            {showDescription && (
-              <Text
-                className={twMerge(
-                  'text-[14px] leading-[20px] text-grey',
-                  noteTitle ? 'mt-[2px]' : 'mt-[6px]'
-                )}
-                numberOfLines={3}
-                ellipsizeMode="tail"
-              >
-                {noteDescription}
-              </Text>
-            )}
-          </NoteLink>
+              {showDescription && (
+                <Text
+                  className={twMerge(
+                    'text-[14px] leading-[20px] text-grey',
+                    noteTitle ? 'mt-[2px]' : 'mt-[6px]'
+                  )}
+                  numberOfLines={3}
+                  ellipsizeMode="tail"
+                >
+                  {noteDescription}
+                </Text>
+              )}
+            </NoteLink>
+          </StudyItem>
           {hasChips && (
             <Box className="overflow-hidden border-continuous pl-[20px] pt-[5px] pb-[16px]">
               <EntityChipList

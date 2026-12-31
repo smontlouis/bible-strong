@@ -59,6 +59,9 @@ import { hasHiddenStrongPreviewItems } from './strongDetailPreview'
 import { getScaledStrongTextStyle, type StrongReadingTypography } from './strongEditorialHtmlStyles'
 import { formatStrongLemmaPartOfSpeech } from './strongLemmaPartOfSpeech'
 import { isStrongOriginalUnnamed } from './strongOriginalPresentation'
+import StudyItem from '~features/studies/drag/StudyItem'
+import StudyQuotable from '~features/studies/drag/StudyQuotable'
+import { createStrongStudyPayload, getStrongQuoteSource } from './strongStudyPayload'
 import StrongPassageMediaSection from './StrongPassageMediaSection'
 import AskStrobiPill from '~features/study-assistant/AskStrobiPill'
 import { wordContext } from '~features/study-assistant/resourceContext'
@@ -362,27 +365,29 @@ const StrongDetailMainPage = ({
         <Text className="text-[15px] text-grey">{formatStrongDisplayCode(entry.stepCode)}</Text>
       </HStack>
       <HStack className="overflow-hidden border-continuous items-end gap-[16px]">
-        <VStack className="overflow-hidden border-continuous flex-[1] gap-[4px]">
-          <Text
-            accessibilityLanguage={entry.language === 'hebrew' ? 'he-IL' : 'el-GR'}
-            style={[
-              { fontWeight: '400' },
-              getScaledStrongTextStyle(
-                isOriginalUnnamed ? 32 : 40,
-                isOriginalUnnamed ? 38 : 45,
-                readingTypography
-              ),
-            ]}
-          >
-            {originalLabel}
-          </Text>
-          <Text className="font-medium text-[24px]">{entry.gloss}</Text>
-          {!isOriginalUnnamed && (entry.transliteration || entry.pronunciation) && (
-            <Text className="text-grey text-[14px]" style={transliterationTextStyle}>
-              {[entry.transliteration, entry.pronunciation].filter(Boolean).join(' · ')}
+        <StudyItem payload={createStrongStudyPayload(entry)}>
+          <VStack className="overflow-hidden border-continuous flex-[1] gap-[4px]">
+            <Text
+              accessibilityLanguage={entry.language === 'hebrew' ? 'he-IL' : 'el-GR'}
+              style={[
+                { fontWeight: '400' },
+                getScaledStrongTextStyle(
+                  isOriginalUnnamed ? 32 : 40,
+                  isOriginalUnnamed ? 38 : 45,
+                  readingTypography
+                ),
+              ]}
+            >
+              {originalLabel}
             </Text>
-          )}
-        </VStack>
+            <Text className="font-medium text-[24px]">{entry.gloss}</Text>
+            {!isOriginalUnnamed && (entry.transliteration || entry.pronunciation) && (
+              <Text className="text-grey text-[14px]" style={transliterationTextStyle}>
+                {[entry.transliteration, entry.pronunciation].filter(Boolean).join(' · ')}
+              </Text>
+            )}
+          </VStack>
+        </StudyItem>
         {!isOriginalUnnamed &&
           hasStrongAudio(entry.language === 'hebrew' ? 'hebreu' : 'grec', entry.baseCode) && (
             <Box
@@ -513,92 +518,98 @@ const StrongDetailMainPage = ({
         </StudySection>
       )}
 
-      <StudySection
-        title={t('strongDetail.definition.title')}
-        surface="rows"
-        onLayout={event => setAnchor('definition', event.nativeEvent.layout.y)}
-      >
-        <StudyCardBody>
-          {definition.essentialHtml ? (
-            <StrongEditorialHtml
-              selectable
-              value={definition.essentialHtml}
-              onOpenBibleReference={onOpenBibleReference}
-              onOpenStrong={onOpenStrong}
-            />
-          ) : (
-            <Text className="text-grey">
-              {t('strongLexicon.definitionUnavailable', { language: entry.language })}
-            </Text>
-          )}
-        </StudyCardBody>
-        {isDeep && definition.deep && (
-          <DefinitionBlock title={deepDefinitionTitle}>
-            <StrongEditorialHtml
-              selectable
-              value={definition.deep.html}
-              onOpenBibleReference={onOpenBibleReference}
-              onOpenStrong={onOpenStrong}
-            />
-          </DefinitionBlock>
-        )}
-        {isDeep && nameMeaningHtml && (
-          <DefinitionBlock title={t('strongDetail.definition.nameMeaning')}>
-            <StrongEditorialHtml
-              selectable
-              value={nameMeaningHtml}
-              onOpenBibleReference={onOpenBibleReference}
-              onOpenStrong={onOpenStrong}
-            />
-          </DefinitionBlock>
-        )}
-        {isDeep && lexicalRelations.alternateSenses.length > 0 && (
-          <DefinitionBlock title={t('strongLexicon.otherMeanings')} rows>
-            {lexicalRelations.alternateSenses.map(relation => (
-              <StrongLexicalRelationRow
-                key={relation.stepCode}
-                relation={relation}
-                readingTypography={readingTypography}
-                onPress={() => onOpenStrong(relation.stepCode)}
-              />
-            ))}
-          </DefinitionBlock>
-        )}
-        {isDeep && (extrasLoading || extrasError) && (
+      <StudyQuotable source={getStrongQuoteSource(entry)}>
+        <StudySection
+          title={t('strongDetail.definition.title')}
+          surface="rows"
+          onLayout={event => setAnchor('definition', event.nativeEvent.layout.y)}
+        >
           <StudyCardBody>
-            {extrasLoading && <Loading message={t('Chargement...')} />}
-            {extrasError && (
-              <TouchableBox onPress={onRetryExtras} accessibilityRole="button" className="py-[4px]">
-                <Text className="text-link">{t('Réessayer')}</Text>
-              </TouchableBox>
+            {definition.essentialHtml ? (
+              <StrongEditorialHtml
+                selectable
+                value={definition.essentialHtml}
+                onOpenBibleReference={onOpenBibleReference}
+                onOpenStrong={onOpenStrong}
+              />
+            ) : (
+              <Text className="text-grey">
+                {t('strongLexicon.definitionUnavailable', { language: entry.language })}
+              </Text>
             )}
           </StudyCardBody>
-        )}
-        {isDeep && dictionaryResource && (
-          <DefinitionBlock title={t('strongDetail.definition.classicalGreek')}>
-            <StrongEditorialPreview
-              value={dictionaryResource.contentHtml}
-              readingTypography={readingTypography}
-              numberOfLines={5}
-              onOpenBibleReference={onOpenBibleReference}
-              onOpenStrong={onOpenStrong}
-              onOverflowChange={overflows =>
-                setDictionaryPreview(current =>
-                  current?.resourceId === dictionaryResource.id && current.overflows === overflows
-                    ? current
-                    : { resourceId: dictionaryResource.id, overflows }
-                )
-              }
+          {isDeep && definition.deep && (
+            <DefinitionBlock title={deepDefinitionTitle}>
+              <StrongEditorialHtml
+                selectable
+                value={definition.deep.html}
+                onOpenBibleReference={onOpenBibleReference}
+                onOpenStrong={onOpenStrong}
+              />
+            </DefinitionBlock>
+          )}
+          {isDeep && nameMeaningHtml && (
+            <DefinitionBlock title={t('strongDetail.definition.nameMeaning')}>
+              <StrongEditorialHtml
+                selectable
+                value={nameMeaningHtml}
+                onOpenBibleReference={onOpenBibleReference}
+                onOpenStrong={onOpenStrong}
+              />
+            </DefinitionBlock>
+          )}
+          {isDeep && lexicalRelations.alternateSenses.length > 0 && (
+            <DefinitionBlock title={t('strongLexicon.otherMeanings')} rows>
+              {lexicalRelations.alternateSenses.map(relation => (
+                <StrongLexicalRelationRow
+                  key={relation.stepCode}
+                  relation={relation}
+                  readingTypography={readingTypography}
+                  onPress={() => onOpenStrong(relation.stepCode)}
+                />
+              ))}
+            </DefinitionBlock>
+          )}
+          {isDeep && (extrasLoading || extrasError) && (
+            <StudyCardBody>
+              {extrasLoading && <Loading message={t('Chargement...')} />}
+              {extrasError && (
+                <TouchableBox
+                  onPress={onRetryExtras}
+                  accessibilityRole="button"
+                  className="py-[4px]"
+                >
+                  <Text className="text-link">{t('Réessayer')}</Text>
+                </TouchableBox>
+              )}
+            </StudyCardBody>
+          )}
+          {isDeep && dictionaryResource && (
+            <DefinitionBlock title={t('strongDetail.definition.classicalGreek')}>
+              <StrongEditorialPreview
+                value={dictionaryResource.contentHtml}
+                readingTypography={readingTypography}
+                numberOfLines={5}
+                onOpenBibleReference={onOpenBibleReference}
+                onOpenStrong={onOpenStrong}
+                onOverflowChange={overflows =>
+                  setDictionaryPreview(current =>
+                    current?.resourceId === dictionaryResource.id && current.overflows === overflows
+                      ? current
+                      : { resourceId: dictionaryResource.id, overflows }
+                  )
+                }
+              />
+            </DefinitionBlock>
+          )}
+          {isDeep && dictionaryOverflows && (
+            <StudyMoreRow
+              label={t('strongDetail.dictionary.open')}
+              onPress={() => onOpenPage('dictionary')}
             />
-          </DefinitionBlock>
-        )}
-        {isDeep && dictionaryOverflows && (
-          <StudyMoreRow
-            label={t('strongDetail.dictionary.open')}
-            onPress={() => onOpenPage('dictionary')}
-          />
-        )}
-      </StudySection>
+          )}
+        </StudySection>
+      </StudyQuotable>
 
       {passageMedia.length > 0 && (
         <StrongPassageMediaSection

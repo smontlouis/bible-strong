@@ -14,7 +14,7 @@ export const STUDY_HIGHLIGHT_PROPERTY = '--study-readable-background'
 // `studyColorSchemeCss`): what the reader colored inside one is left as stored.
 const BLOCK_EMBED_SELECTOR = '.block-verse, .block-strong, .block-entity'
 // Inline embeds (verse, Strong and entity links) take the theme's link color on a dark theme.
-const INLINE_EMBED_SELECTOR = '.inline-verse, .inline-strong, .inline-entity'
+const INLINE_EMBED_SELECTOR = '.inline-verse, .inline-strong, .inline-entity, .inline-source'
 
 function setProperty(element: HTMLElement, name: string, value: string | null): void {
   const current = element.style.getPropertyValue(name)

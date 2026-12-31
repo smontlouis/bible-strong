@@ -6,6 +6,8 @@ import Empty from '~common/Empty'
 import { usePageBottomInset } from '~common/ui/Box'
 import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import type { StrongLexiconEntry } from '~features/resources/strongLexiconAccess'
+import StudyQuotable from '~features/studies/drag/StudyQuotable'
+import { getStrongQuoteSource } from './strongStudyPayload'
 import { StrongEditorialHtml } from './StrongDetailUI'
 import { STUDY_COLUMN_MAX_WIDTH, StudySection } from '~common/ui/StudySection'
 type Props = {
@@ -37,12 +39,14 @@ const StrongDictionaryPage = ({ entry, onOpenBibleReference, onOpenStrong }: Pro
       ]}
     >
       <StudySection title={resource.source} className="mt-[0px]">
-        <StrongEditorialHtml
-          selectable
-          value={resource.contentHtml}
-          onOpenBibleReference={onOpenBibleReference}
-          onOpenStrong={onOpenStrong}
-        />
+        <StudyQuotable source={getStrongQuoteSource(entry)}>
+          <StrongEditorialHtml
+            selectable
+            value={resource.contentHtml}
+            onOpenBibleReference={onOpenBibleReference}
+            onOpenStrong={onOpenStrong}
+          />
+        </StudyQuotable>
       </StudySection>
     </ScrollView>
   )

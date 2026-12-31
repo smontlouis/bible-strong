@@ -35,6 +35,7 @@ const icons: Record<string, React.ComponentProps<typeof Feather>['name']> = {
   link: 'link',
   'plus.square': 'plus-square',
   plus: 'plus',
+  'pencil.line': 'feather',
   'folder.badge.plus': 'folder-plus',
   'plus.circle': 'plus-circle',
   'arrow.up.forward.square': 'external-link',

@@ -4,6 +4,7 @@ import type { NoteListRow } from '~features/entityListQuery/noteListRows'
 import BibleNoteItem from '../BibleNoteItem'
 
 jest.mock('date-fns/formatDistance', () => () => '2 minutes')
+jest.mock('~i18n', () => ({ __esModule: true, default: { t: (key: string) => key } }))
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))

@@ -6,6 +6,7 @@ import { strongDefinitionLevelAtom } from '../atoms'
 import equivalences from './fixtures/strongDefinitionEquivalences.json'
 
 jest.mock('react-native', () => ({ ScrollView: 'ScrollView' }))
+jest.mock('~i18n', () => ({ __esModule: true, default: { t: (key: string) => key } }))
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }))

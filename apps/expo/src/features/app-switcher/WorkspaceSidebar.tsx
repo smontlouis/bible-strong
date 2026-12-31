@@ -8,6 +8,7 @@ import {
   SidebarDragGroupHandle,
   SidebarDragTab,
 } from './SidebarDragDrop'
+import { getSpokenTabTitle } from './utils/spokenTabTitle'
 import { useCloseWorkspaceTab } from './utils/useCloseWorkspaceTab'
 import { resolveThemeColor, colorWithOpacity } from '~themes/colorValues'
 import { useTheme as useStylingTheme } from '~themes/ThemeProvider'
@@ -443,7 +444,7 @@ const WorkspaceSidebar = ({
                               rowTabs[0]
                             const names = isTable
                               ? nameRowTabs(rowTabs, t('Commentaires'))
-                              : [tab.title]
+                              : [getSpokenTabTitle(tab, t)]
                             const label = names.join(' + ')
                             return (
                               <SidebarDragTab

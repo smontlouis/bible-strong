@@ -6,6 +6,8 @@ import Card from '~common/ui/Card'
 import SwitchableHTMLView from '~common/SwitchableHTMLView'
 import { getCommentaryBookLabel } from './commentaryBookLabel'
 import CommentaryRoomIntro from './CommentaryRoomIntro'
+import StudyQuotable from '~features/studies/drag/StudyQuotable'
+import { getCommentaryQuoteSource } from './commentaryQuoteSource'
 import CommentaryEntryNavigation from './CommentaryEntryNavigation'
 import { commentaryHrefToOsis } from './commentaryResourceParams'
 import {
@@ -34,7 +36,7 @@ export default function CommentarySectionCard({
   language: 'fr' | 'en'
   book: number
   chapter: number
-  section: { rangeStartVerse: number; rangeEndVerse: number; content: string }
+  section: { id: string; rangeStartVerse: number; rangeEndVerse: number; content: string }
   /** Its passage as the Bible read names it, when it does so otherwise. */
   reference?: string
   onPrevious?: () => void
@@ -83,17 +85,28 @@ export default function CommentarySectionCard({
         />
       )}
       <Box className={preview ? undefined : 'mt-[14px]'}>
-        <SwitchableHTMLView
-          value={section.content}
-          onLinkPress={href => {
-            const osis = commentaryHrefToOsis(href)
-            const route = osis
-              ? getCommentaryBibleViewRoute(osis, readingVersion, numbering)
-              : undefined
-            if (route) pushRouteOnce(route)
-            else if (/^https?:\/\//iu.test(href)) void Linking.openURL(href)
-          }}
-        />
+        <StudyQuotable
+          source={getCommentaryQuoteSource({
+            entry,
+            language,
+            book,
+            chapter,
+            section,
+            version: numbering.shownVersion,
+          })}
+        >
+          <SwitchableHTMLView
+            value={section.content}
+            onLinkPress={href => {
+              const osis = commentaryHrefToOsis(href)
+              const route = osis
+                ? getCommentaryBibleViewRoute(osis, readingVersion, numbering)
+                : undefined
+              if (route) pushRouteOnce(route)
+              else if (/^https?:\/\//iu.test(href)) void Linking.openURL(href)
+            }}
+          />
+        </StudyQuotable>
       </Box>
     </>
   )

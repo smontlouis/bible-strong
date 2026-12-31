@@ -187,6 +187,23 @@
   font-size: 15px;
   font-weight: 400;
 }
+/* Words to quote in the Study beside: one button, named */
+.bs-quote-bar {
+  z-index: 1055; /* above Strobi, whose answers are quoted too */
+  max-width: calc(100vw - 16px);
+  animation: bs-bar-tip 120ms ease-out;
+}
+.bs-quote-bar button {
+  gap: 7px;
+  height: 100%;
+  padding: 0 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.bs-quote-bar kbd {
+  color: var(--color-tertiary);
+  font: inherit;
+}
 .bs-bar-message {
   overflow: hidden;
   padding: 0 8px;

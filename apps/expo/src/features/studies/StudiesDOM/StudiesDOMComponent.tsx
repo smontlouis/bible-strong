@@ -27,6 +27,7 @@ import './InlineVerse'
 import './StrongBlock'
 import './VerseBlock'
 import './InlineEntity'
+import './InlineSource'
 import './EntityBlock'
 
 import './DividerBlock'

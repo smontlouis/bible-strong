@@ -30,6 +30,7 @@ import type { RelationTargetResult } from '~features/studyRelations/targetSearch
 import { createPassageSelectionTarget } from '~features/search/passageSelection'
 import { useSheet } from '~helpers/useSheet'
 import { createStudyEntityEmbedPayload } from '../studyEntityEmbeds'
+import type { CommentaryQuoteOrigin } from '../studyQuotes'
 import {
   refreshStudyEntityEmbedPayload,
   refreshStudyEntityEmbeds,
@@ -297,6 +298,21 @@ export default function StudiesDomWrapper({
           if (endpoint && typeof endpoint === 'object') {
             openStudyObject({ endpoint: endpoint as RelationTargetResult['endpoint'] })
           }
+          return
+        }
+
+        case 'VIEW_STUDY_SOURCE': {
+          const origin = msgData.payload?.origin as CommentaryQuoteOrigin | undefined
+          if (origin?.type !== 'commentary') return
+          pushRouteOnce({
+            pathname: '/commentary-entry',
+            params: {
+              projectionId: origin.projectionId,
+              book: String(origin.book),
+              chapter: String(origin.chapter),
+              sectionId: origin.sectionId,
+            },
+          })
           return
         }
 

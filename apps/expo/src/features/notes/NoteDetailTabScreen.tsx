@@ -33,6 +33,13 @@ import Text from '~common/ui/Text'
 import VerseAccordion from '~common/VerseAccordion'
 import { useBottomBarHeightInTab } from '~features/app-switcher/context/TabContext'
 import NoteEditorDOMComponent from '~features/bible/NoteEditorDOM/NoteEditorDOMComponent'
+import { useInsertInStudy } from '~features/studies/drag/useInsertInStudy'
+import {
+  INSERT_IN_STUDY,
+  insertInStudyMenuAction,
+} from '~features/studies/drag/insertInStudyMenuAction'
+import { createEntityOperations } from '~features/studies/studyQuotes'
+import { createNoteStudyPayload } from './noteStudyPayload'
 import PrintOnly from '~features/print/PrintOnly'
 import { createNoteEndpoint } from '~features/studyRelations/endpoints'
 import { useOpenEntityRelations } from '~features/studyRelations/useOpenEntityRelations'
@@ -211,6 +218,7 @@ const NoteDetailTabScreen = ({
     ? createNoteEndpoint(noteId, getNoteTitle(currentNote, reference))
     : null
   const relationCount = useRelationCount(noteEndpoint)
+  const insertInStudy = useInsertInStudy()
   useRecordHistory(
     noteId && currentNote
       ? {
@@ -477,6 +485,7 @@ ${currentNote.description}
               tabActions
               actions={
                 [
+                  ...insertInStudyMenuAction(t, insertInStudy),
                   { id: 'share', title: t('Partager'), image: 'square.and.arrow.up' },
                   { id: 'edit', title: t('Éditer'), image: 'pencil' },
                   { id: 'tags', title: t('Éditer les tags'), image: 'tag' },
@@ -498,6 +507,18 @@ ${currentNote.description}
               }
               onPressAction={({ nativeEvent }) => {
                 switch (nativeEvent.event) {
+                  case INSERT_IN_STUDY:
+                    if (!noteId) break
+                    insertInStudy?.(
+                      createEntityOperations(
+                        createNoteStudyPayload(
+                          noteId,
+                          getNoteTitle(currentNote, reference),
+                          currentNote.description
+                        )
+                      )
+                    )
+                    break
                   case 'share':
                     shareNote()
                     break

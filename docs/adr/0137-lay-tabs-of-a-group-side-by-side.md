@@ -120,7 +120,7 @@ group remembers which of its Tabs stand side by side.
 - The way back is the name of the list before the title, « Lexique › Logos ». Without the setting and
   in the application, where such a Tab arrives by sync, the header has its back arrow.
 
-### Verses sent to a Study on screen
+### Verses, quotations and entries sent to a Study on screen
 
 - With a Study on screen, the bar of the verses writes them in it, and so does the key that added them
   to a Study: after the line of its cursor, or at its end while it is only read. The verses already
@@ -132,6 +132,12 @@ group remembers which of its Tabs stand side by side.
   (`mergeStudyContent.ts`): the editor used to save its own content over it.
 - What is prepared for a Study (its quotations brought up to date) is applied as a change too, never as
   the whole content.
+- Words selected in a commentary, a dictionary or Nave article, a Strong definition or an answer of
+  Strobi go there the same way: a named button above them, the same key, or a drag. They arrive as a
+  quotation whose last line says where they come from, which opens it again (`studyQuotes.ts`). An
+  older application shows that line as plain text. An entry itself (a Strong word, a Note, an article)
+  arrives as a card, from its « … » or dragged by its title.
+- Every drag has its click, and nothing shows without a Study on screen.
 
 ### Headers and the list of Tabs
 

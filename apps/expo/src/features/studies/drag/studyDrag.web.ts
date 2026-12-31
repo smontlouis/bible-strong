@@ -29,7 +29,7 @@ const EDGE_SPEED = 14
 const getHost = ({ element }: StudyEditorHandle) =>
   element.closest<HTMLElement>('[data-tab-surface]') ?? getScroller(element) ?? element
 
-const getScroller = (element: HTMLElement) => {
+export const getScroller = (element: Element) => {
   for (let parent = element.parentElement; parent; parent = parent.parentElement) {
     if (/auto|scroll/.test(getComputedStyle(parent).overflowY)) return parent
   }
@@ -40,7 +40,7 @@ const toFrame = ({ left, top, width, height }: DOMRect): Frame => ({ left, top, 
 
 /** Holds something above the Studies on screen until it is dropped on a line of one of them. */
 export const startStudyDrag = (
-  event: PointerEvent,
+  event: Pick<PointerEvent, 'clientX' | 'clientY'>,
   { title, text, load }: { title: string; text?: string; load: () => Promise<DeltaStatic['ops']> }
 ) => {
   const store = getDefaultStore()

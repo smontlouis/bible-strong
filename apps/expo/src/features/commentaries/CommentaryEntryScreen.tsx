@@ -27,6 +27,8 @@ import { IS_FORM_SHEET } from '~helpers/constants'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import CommentaryResourceHeaderActions from './CommentaryResourceHeaderActions'
 import CommentaryRoomIntro from './CommentaryRoomIntro'
+import StudyQuotable from '~features/studies/drag/StudyQuotable'
+import { getCommentaryQuoteSource } from './commentaryQuoteSource'
 import {
   getCommentaryBibleViewRoute,
   getCommentaryPassageBibleViewRoute,
@@ -265,18 +267,29 @@ const CommentaryEntryScreen = ({
                 }}
               />
               <Box className="overflow-hidden border-continuous mt-[14px]">
-                <StylizedHTMLView
-                  selectable
-                  value={section.content}
-                  onLinkPress={href => {
-                    const osis = commentaryHrefToOsis(href)
-                    const route = osis
-                      ? getCommentaryBibleViewRoute(osis, readingVersion, numbering)
-                      : undefined
-                    if (route) pushRouteOnce(route)
-                    else if (/^https?:\/\//iu.test(href)) void Linking.openURL(href)
-                  }}
-                />
+                <StudyQuotable
+                  source={getCommentaryQuoteSource({
+                    entry,
+                    language: projection.language,
+                    book,
+                    chapter,
+                    section,
+                    version: numbering.shownVersion,
+                  })}
+                >
+                  <StylizedHTMLView
+                    selectable
+                    value={section.content}
+                    onLinkPress={href => {
+                      const osis = commentaryHrefToOsis(href)
+                      const route = osis
+                        ? getCommentaryBibleViewRoute(osis, readingVersion, numbering)
+                        : undefined
+                      if (route) pushRouteOnce(route)
+                      else if (/^https?:\/\//iu.test(href)) void Linking.openURL(href)
+                    }}
+                  />
+                </StudyQuotable>
               </Box>
             </Card>
           </ScrollView>

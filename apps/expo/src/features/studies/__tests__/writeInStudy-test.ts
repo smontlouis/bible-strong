@@ -9,10 +9,12 @@ import {
   getStudyContentKey,
 } from '../StudiesDOM/mergeStudyContent'
 import { createVerseOperations } from '../hooks/verseOperations'
+import { createQuoteOperations, type CommentaryQuoteOrigin } from '../studyQuotes'
 import '../StudiesDOM/InlineStrong'
 import '../StudiesDOM/InlineVerse'
 import '../StudiesDOM/VerseBlock'
 import '../StudiesDOM/InlineEntity'
+import '../StudiesDOM/InlineSource'
 import '../StudiesDOM/ModuleBlockVerse'
 import '../StudiesDOM/ModuleInlineVerse'
 import '../StudiesDOM/ModuleEntity'
@@ -20,6 +22,7 @@ import '../StudiesDOM/ModuleEntity'
 jest.mock('react-dom/server.browser', () => ({ renderToString: () => '' }))
 jest.mock('../StudiesDOM/Verse', () => () => null)
 jest.mock('../StudiesDOM/entity.css', () => ({}))
+jest.mock('~i18n', () => ({ t: (key: string) => key }))
 
 const verse = createVerseOperations(
   { title: 'Jean 6:1', content: 'Après cela', version: 'LSG', verses: ['43-6-1'] },
@@ -91,6 +94,51 @@ describe('verses sent to a study', () => {
     quill.history.undo()
     quill.history.undo()
     expect(linesOf(quill)).toEqual(['Un', ''])
+  })
+})
+
+describe('words quoted in a study', () => {
+  const origin: CommentaryQuoteOrigin = {
+    type: 'commentary',
+    projectionId: 'henry:fr',
+    book: 43,
+    chapter: 6,
+    sectionId: 's1',
+  }
+  const passage = { title: 'Jean 6:1', verses: ['43-6-1'], version: 'LSG' }
+  const quote = createQuoteOperations('Premier  point.\n\nSecond point.', {
+    label: 'Matthew Henry',
+    origin,
+    passage,
+  })
+  const quoted = ['Premier point.', 'Second point.', '— Matthew Henry, Jean 6:1']
+
+  it('keep their paragraphs, their author and their passage, on lines of their own', () => {
+    const quill = createEditor([{ insert: 'Un\nDeux\n' }])
+    putCursor(quill, 1)
+    insertInStudy(quill, quote, 'cursor')
+    expect(linesOf(quill)).toEqual(['Un', ...quoted, '', 'Deux', ''])
+    const { ops } = quill.getContents()
+    expect(ops).toContainEqual({ insert: 'Matthew Henry', attributes: { 'inline-source': origin } })
+    expect(ops).toContainEqual({ insert: 'Jean 6:1', attributes: { 'inline-verse': passage } })
+    // Only the quotation is one: neither the line before nor the one to go on writing on
+    const lineStyles = quill.getLines().map(line => line.domNode.nodeName)
+    expect(lineStyles).toEqual(['P', 'BLOCKQUOTE', 'BLOCKQUOTE', 'BLOCKQUOTE', 'P', 'P'])
+    quill.history.undo()
+    quill.history.undo()
+    expect(linesOf(quill)).toEqual(['Un', 'Deux', ''])
+  })
+
+  it('come at the end or in the gap where they are dropped', () => {
+    const quill = createEditor([{ insert: 'Un\n' }])
+    insertInStudy(quill, quote, 'end')
+    expect(linesOf(quill)).toEqual(['Un', ...quoted, '', ''])
+    insertInStudy(quill, quote, { before: 0 })
+    expect(linesOf(quill)).toEqual([...quoted, 'Un', ...quoted, '', ''])
+    expect(quill.getLines()[3].domNode.nodeName).toBe('P')
+    // Another one just before it does not become part of it
+    insertInStudy(quill, quote, { before: 0 })
+    expect(linesOf(quill)).toEqual([...quoted, '', ...quoted, 'Un', ...quoted, '', ''])
   })
 })
 

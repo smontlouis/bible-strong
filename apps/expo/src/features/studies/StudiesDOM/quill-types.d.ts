@@ -124,7 +124,7 @@ export interface QuillInstance {
 
   getModule(name: string): QuillModule
   getLine(index: number): [unknown, number]
-  getLines(): QuillBlot[]
+  getLines(index?: number, length?: number): QuillBlot[]
   getLeaf(index: number): [unknown, number]
 }
 

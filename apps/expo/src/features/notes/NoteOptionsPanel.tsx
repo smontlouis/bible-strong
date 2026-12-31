@@ -1,6 +1,7 @@
 import { useConfirmDelete } from '~common/ContextualPanel/useConfirmDelete'
 import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
+import { personalContentIcons } from '~common/personalContent'
 import ContextualPanel from '~common/ContextualPanel'
 import PanelAction from '~common/ContextualPanel/PanelAction'
 import { FeatherIcon } from '~common/ui/Icon'
@@ -8,6 +9,9 @@ import type { RootState } from '~redux/modules/reducer'
 import { deleteNote } from '~redux/modules/user'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
+import { useInsertInStudy } from '~features/studies/drag/useInsertInStudy'
+import { createEntityOperations } from '~features/studies/studyQuotes'
+import { createNoteStudyPayload } from './noteStudyPayload'
 import generateUUID from '~helpers/generateUUID'
 import { getBibleViewParamsForVerseKeys } from '~features/studyRelations/openableStudyObjects'
 
@@ -17,6 +21,7 @@ export default function NoteOptionsPanel({ noteId, title }: { noteId: string; ti
   const dispatch = useDispatch()
   const push = usePushRouteOnce()
   const openTab = useOpenInNewTab()
+  const insertInStudy = useInsertInStudy()
   const annotations = useSelector((state: RootState) => state.user.bible.wordAnnotations)
   const relations = useSelector((state: RootState) => state.user.bible.relations)
   const annotation = noteId.startsWith('annotation:') ? annotations[noteId.slice(11)] : undefined
@@ -62,6 +67,16 @@ export default function NoteOptionsPanel({ noteId, title }: { noteId: string; ti
                         params: getBibleViewParamsForVerseKeys(verseKeys, version),
                       })
                     )
+                  }}
+                />
+              )}
+              {insertInStudy && (
+                <PanelAction
+                  icon={personalContentIcons.study}
+                  label={t('study.insertInOpen')}
+                  onPress={() => {
+                    nav.close()
+                    insertInStudy(createEntityOperations(createNoteStudyPayload(noteId, title)))
                   }}
                 />
               )}
