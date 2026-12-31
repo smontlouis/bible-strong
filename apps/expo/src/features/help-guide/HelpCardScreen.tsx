@@ -1,7 +1,8 @@
-import type { HelpCard, HelpNeed, HelpPlace } from '@bible-strong/help-guide'
+import type { HelpCard, HelpCardId, HelpNeed, HelpPlace } from '@bible-strong/help-guide'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Platform } from 'react-native'
 import Box from '~common/ui/Box'
 import Button from '~common/ui/Button'
 import Card from '~common/ui/Card'
@@ -12,6 +13,7 @@ import Text from '~common/ui/Text'
 import { useWidePage } from '~common/ui/useWidePage'
 import { SPLIT_SIDE_WIDTH, splitPageWidth } from '~common/ui/widePage'
 import GestureDemo from '~features/feature-onboarding/demos/GestureDemo'
+import { supportsOfflineCopies } from '~desktop/isDesktop'
 import { ASSISTANT_PATH } from '~features/study-assistant/assistantSheetContext'
 import { openAssistant } from '~features/study-assistant/returnToAssistant'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
@@ -23,6 +25,13 @@ import { HELP_CARD_DEMOS, HELP_CARD_PATHS } from './helpGuideApp'
 import { findHelpCard, useHelpGuide } from './useHelpGuide'
 
 const TEXT_WIDTH = 560
+
+/** The page a card opens here: a browser keeps no Offline copy and saves no file (ADR-0107). */
+const helpCardPath = (id: HelpCardId) => {
+  if (id === 'offline' && !supportsOfflineCopies) return undefined
+  if (id === 'backup' && Platform.OS === 'web') return undefined
+  return HELP_CARD_PATHS[id]
+}
 
 type IconName = ComponentProps<typeof FeatherIcon>['name']
 
@@ -62,7 +71,7 @@ const CardText = ({ card }: { card: HelpCard }) => {
   const { t } = useTranslation()
   const router = useRouter()
   const pushRoute = usePushRouteOnce()
-  const path = HELP_CARD_PATHS[card.id]
+  const path = helpCardPath(card.id)
   const tags = [...card.places.map(place => PLACES[place]), ...card.needs.map(need => NEEDS[need])]
   return (
     <Box className="px-[20px] gap-[18px]">

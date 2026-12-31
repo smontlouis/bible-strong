@@ -29,7 +29,7 @@ const HelpFilmRow = ({ cards, language }: { cards: HelpCard[]; language: HelpLan
           style={{ width: TILE_WIDTH }}
         >
           <Box
-            className="overflow-hidden border-continuous rounded-[16px] bg-light-primary items-center justify-center"
+            className="overflow-hidden border-continuous border border-border rounded-[16px] bg-light-primary items-center justify-end pb-[18px]"
             style={{ width: TILE_WIDTH, aspectRatio: 9 / 16 }}
           >
             <Image

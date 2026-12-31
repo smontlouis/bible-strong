@@ -24,7 +24,10 @@ const FILM_RATIO = 9 / 16
 
 type MediaProps = { card: HelpCard; language: HelpLanguage }
 
-/** The mark of a film: a play button on a disc that stays readable over any picture. */
+/**
+ * The mark of a film: a play button on a disc that stays readable over any picture. It sits low, off
+ * the title and the faces.
+ */
 export const PlayMark = ({ size }: { size: number }) => (
   <Box
     className="items-center justify-center rounded-full"
@@ -68,7 +71,7 @@ export const HelpPicture = ({ card, language }: MediaProps) => {
   const phone = card.image === 'phone'
   return (
     <Box
-      className="self-center overflow-hidden border-continuous bg-light-primary"
+      className="self-center overflow-hidden border-continuous border border-border bg-light-primary"
       style={[
         { borderRadius: phone ? 28 : 16, aspectRatio: phone ? PHONE_RATIO : WIDE_RATIO },
         phone ? { width: PHONE_WIDTH } : { width: '100%', maxWidth: 640 },
@@ -95,7 +98,7 @@ export const HelpFilm = ({ card, language }: MediaProps) => {
   const poster = helpImageUrl(card, language)
   return (
     <Box
-      className="self-center overflow-hidden border-continuous rounded-[24px] bg-light-primary"
+      className="self-center overflow-hidden border-continuous border border-border rounded-[24px] bg-light-primary"
       style={{ width: FILM_WIDTH, aspectRatio: FILM_RATIO }}
     >
       {state === 'playing' ? (
@@ -112,7 +115,7 @@ export const HelpFilm = ({ card, language }: MediaProps) => {
           <PressableScale
             onPress={() => setState('playing')}
             accessibilityLabel={t('helpGuide.playFilm', { title: card.title })}
-            style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+            style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 48 }}
           >
             <Image
               source={poster}
