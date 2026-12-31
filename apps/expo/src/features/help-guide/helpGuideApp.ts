@@ -53,7 +53,6 @@ export const HELP_CARD_PATHS: Partial<Record<HelpCardId, string>> = {
   bookmarks: '/bookmarks',
   studies: '/studies',
   'share-verse': '/bible-share-options',
-  export: '/import-export',
   keyboard: '/keyboard-shortcuts',
   search: '/search',
   'search-meaning': '/search',
