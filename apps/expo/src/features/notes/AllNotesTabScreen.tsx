@@ -16,6 +16,7 @@ import { selectNoteListRows } from '~redux/selectors/notes'
 import type { NoteListRow } from '~features/entityListQuery/noteListRows'
 import { unifiedTagsModalAtom } from '~state/app'
 import { endpointIdentity, type RelationEndpoint } from '~features/studyRelations/domain'
+import { getRelatedVerses } from '~features/studyRelations/relatedVerses'
 import { createNoteEndpoint } from '~features/studyRelations/endpoints'
 import { useOpenEntityRelations } from '~features/studyRelations/useOpenEntityRelations'
 import BibleNoteItem from '../bible/BibleNoteItem'
@@ -106,9 +107,16 @@ const AllNotesTabScreen = ({ hasBackButton }: AllNotesTabScreenProps) => {
   })
   const passage = useReadPassage()
   const isFollowed = !!passage?.isFollowed
+  const relations = useSelector((state: RootState) => state.user.bible.relations)
+  const relatedVerses = getRelatedVerses(relations, 'note')
   // A note marks the verse of its number in every Bible: no numbering is converted here either.
   const passageNotes = isFollowed
-    ? notes.filter(({ verseKeys }) => isInReadPassage(passage, verseKeys))
+    ? notes.filter(({ noteId, verseKeys }) =>
+        isInReadPassage(passage, [
+          ...verseKeys,
+          ...(relatedVerses.get(noteId) ?? []).flatMap(related => related.verseKeys),
+        ])
+      )
     : notes
   const taggedNotes = passageNotes.filter(s =>
     selectedChip ? Boolean(s.note.tags?.[selectedChip.id]) : true

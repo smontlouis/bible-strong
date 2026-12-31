@@ -22,6 +22,7 @@ import { RootState } from '~redux/modules/reducer'
 import { selectRelationCountsByEndpointIdentity } from '~redux/selectors/bible'
 import { unifiedTagsModalAtom } from '~state/app'
 import { endpointIdentity } from '~features/studyRelations/domain'
+import { getRelatedVerses } from '~features/studyRelations/relatedVerses'
 import { createStudyEndpoint } from '~features/studyRelations/endpoints'
 import { useOpenEntityRelations } from '~features/studyRelations/useOpenEntityRelations'
 import { useResolveNewTabSelection } from '~features/app-switcher/utils/useResolveNewTabSelection'
@@ -180,10 +181,12 @@ const StudiesScreen = ({
   }
   const passage = useReadPassage()
   const isFollowed = !!passage?.isFollowed
+  const relations = useSelector((state: RootState) => state.user.bible.relations)
+  const relatedVerses = getRelatedVerses(relations, 'study')
   const passageStudies = isFollowed
     ? studies.filter(study =>
-        getStudyVerses(study.content).some(({ verseKeys, version }) =>
-          isInReadPassage(passage, verseKeys, version)
+        [...getStudyVerses(study.content), ...(relatedVerses.get(study.id) ?? [])].some(
+          ({ verseKeys, version }) => isInReadPassage(passage, verseKeys, version)
         )
       )
     : studies

@@ -79,7 +79,7 @@ group remembers which of its Tabs stand side by side.
   Hebrew. Without a selection there is no bar, and scrolling moves none. Linked texts have one
   selection: verses selected in one replace those selected in the other.
 - The lists of the reader's notes and studies keep to the same passage: the notes attached to it, the
-  studies that cite it, for the verses selected or for the whole chapter. Nothing is written in the
+  studies that cite it, and those of both that the reader related to it, for the verses selected or for the whole chapter. Nothing is written in the
   Tab: the list is filtered as it is shown (`useReadPassage`). Its chain cut, it shows everything, and
   so does the cross beside the chapter named above it. A note or a study open in a Tab follows nothing.
   A study citing a verse in a Bible numbered otherwise is found; a note is not converted, as in the
