@@ -1,0 +1,104 @@
+diff --git a/src/features/journey/JourneyScreen.tsx b/src/features/journey/JourneyScreen.tsx
+index d8ba1d3b0..6b862359c 100644
+--- a/src/features/journey/JourneyScreen.tsx
++++ b/src/features/journey/JourneyScreen.tsx
+@@ -342,7 +342,7 @@ export const JourneyTabsLayout = () => {
+       <Header
+         hasBackButton
+         title={t('journey.title')}
+-        subTitle={useTestMarker()}
++        subTitle={(globalThis as any).__FILM__ ? undefined : useTestMarker()}
+         rightComponent={
+           tab === 'cards' ? (
+             <HStack className="items-center">
+diff --git a/src/features/study-assistant/AssistantLauncher.web.tsx b/src/features/study-assistant/AssistantLauncher.web.tsx
+index cbb064687..7f543baf4 100644
+--- a/src/features/study-assistant/AssistantLauncher.web.tsx
++++ b/src/features/study-assistant/AssistantLauncher.web.tsx
+@@ -157,7 +157,8 @@ function Icon({
+ let openRequestedUntil = 0
+ 
+ export default function AssistantLauncher() {
+-  const { id } = useSelector(selectUserLoginInfo)
++  const { id: realId } = useSelector(selectUserLoginInfo)
++  const id = (globalThis as any).__FILM__ ? 'film' : realId
+   if (!useAssistantAccessible(id)) return null
+   return <AccountAssistant key={id || 'guest'} account={id || 'guest'} signedIn={Boolean(id)} />
+ }
+diff --git a/src/features/study-assistant/aiConsent.ts b/src/features/study-assistant/aiConsent.ts
+index 2c48a7b62..b5942096f 100644
+--- a/src/features/study-assistant/aiConsent.ts
++++ b/src/features/study-assistant/aiConsent.ts
+@@ -32,7 +32,9 @@ export function useAiConsent(account: string | null | undefined) {
+   const [status, setStatus] = useState<AiConsentStatus>(
+     () => (account && known.get(account)) || 'loading'
+   )
++  const film = (globalThis as any).__FILM__
+   useEffect(() => {
++    if (film) return setStatus('granted')
+     if (!account) {
+       setStatus('missing')
+       return
+diff --git a/src/features/study-assistant/conversationRepository.ts b/src/features/study-assistant/conversationRepository.ts
+index 7ff031223..1665e4d23 100644
+--- a/src/features/study-assistant/conversationRepository.ts
++++ b/src/features/study-assistant/conversationRepository.ts
+@@ -27,6 +27,11 @@ export function observeConversationIndex(
+   onChange: (conversations: Conversation[]) => void,
+   onError: Failure
+ ): Unsubscribe {
++  const film = (globalThis as any).__FILM__
++  if (film) {
++    onChange(film.conversations ?? [])
++    return () => {}
++  }
+   return observeAssistantConversationIndex(
+     account,
+     MAX_CONVERSATIONS,
+@@ -60,6 +65,7 @@ export function observeConversation(
+   onChange: (conversation: Conversation | null) => void,
+   onError: Failure
+ ): Unsubscribe {
++  if ((globalThis as any).__FILM__) return () => {}
+   let metadata: ConversationMetadata | null = null
+   let turns: ReturnType<typeof parseConversationTurn>[] | null = null
+   const emit = () => {
+@@ -98,6 +104,7 @@ export function observeConversation(
+ }
+ 
+ export async function saveConversation(account: string, conversation: Conversation) {
++  if ((globalThis as any).__FILM__) return
+   const turn = latestCompletedTurn(conversation)
+   if (!turn) return
+   const metadata = conversationMetadata(conversation)
+diff --git a/src/features/study-assistant/playground/scriptedAnswers.ts b/src/features/study-assistant/playground/scriptedAnswers.ts
+index 227143715..f423e787f 100644
+--- a/src/features/study-assistant/playground/scriptedAnswers.ts
++++ b/src/features/study-assistant/playground/scriptedAnswers.ts
+@@ -58,11 +58,11 @@ export const scriptedRequest =
+     }[] = [
+       {
+         name: 'search_library',
+-        target: { query: 'réponse scriptée' },
++        target: { query: (globalThis as any).__FILM__?.query ?? 'réponse scriptée' },
+         summary: { count: 17 },
+         then: 'thinking',
+       },
+-      { name: 'read_passage', target: { reference: 'Philippiens 4:6-7' }, then: 'composing' },
++      { name: 'read_passage', target: { reference: (globalThis as any).__FILM__?.reference ?? 'Philippiens 4:6-7' }, then: 'composing' },
+     ]
+     for (const { name, target, summary, then } of reads) {
+       const tool = { callId: `scripted-${name}`, name, request: JSON.stringify(target) }
+diff --git a/src/features/study-assistant/useAssistantSession.ts b/src/features/study-assistant/useAssistantSession.ts
+index 086753214..809739118 100644
+--- a/src/features/study-assistant/useAssistantSession.ts
++++ b/src/features/study-assistant/useAssistantSession.ts
+@@ -200,7 +200,7 @@ export function useAssistantSession({
+     if (!question || active.current || !ready || (currentIsCloud && !current.messages.length))
+       return
+     if (consent.status !== 'granted') return
+-    if (!signedIn || getCurrentAuthUser()?.uid !== account) {
++    if (!(globalThis as any).__FILM__ && (!signedIn || getCurrentAuthUser()?.uid !== account)) {
+       setError('assistant.signIn')
+       return
+     }

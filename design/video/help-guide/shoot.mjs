@@ -14,20 +14,6 @@ const { chromium } = createRequire(`${process.cwd()}/`)('playwright')
 const ease = u => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2)
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-/** Hides Strobi's bubble: the films have their own. */
-const hideBubble = () => {
-  for (const element of document.querySelectorAll('[aria-label*="Strobi"]')) {
-    const box = element.getBoundingClientRect()
-    if (box.width > 90 || box.height > 90 || getComputedStyle(element).position === 'static') {
-      const holder = element.closest('[style*="position: absolute"],[style*="position: fixed"]')
-      const held = holder?.getBoundingClientRect()
-      if (held && held.width < 90 && held.height < 90) holder.style.visibility = 'hidden'
-      continue
-    }
-    element.style.visibility = 'hidden'
-  }
-}
-
 export async function shoot({
   base = 'https://web.bible-strong.app',
   out,
@@ -53,6 +39,14 @@ export async function shoot({
   })
   await context.addInitScript(() =>
     localStorage.setItem('bible-strong:isOnboardingCompleted', 'true')
+  )
+  // The films have their own Strobi: the app's bubble stays out of them.
+  await context.addInitScript(() =>
+    addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style')
+      style.textContent = '.bs-assistant-avatar{display:none!important}'
+      document.head.append(style)
+    })
   )
   if (init) await context.addInitScript(init)
   if (route) await route(context)
@@ -141,7 +135,6 @@ export async function shoot({
         )
       }
       await tick()
-      await page.evaluate(hideBubble)
       await page.screenshot({
         path: `${folder}/${String(frame).padStart(4, '0')}.jpg`,
         type: 'jpeg',

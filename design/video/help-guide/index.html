@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face{font-family:P8;src:url(assets/PulpDisplay-ExtraBold.otf)}
+      @font-face{font-family:P6;src:url(assets/PulpDisplay-SemiBold.otf)}
+      *{box-sizing:border-box}
+      html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+      #film{position:relative;width:1080px;height:1920px;overflow:hidden;color:#101b35}
+      .abs{position:absolute}
+      #bg,#dots{inset:0}
+      #dots{background-image:radial-gradient(rgba(89,131,240,.3) 3px,transparent 3.6px);background-size:54px 54px;background-position:27px 27px}
+      .t{position:absolute;left:0;right:0;text-align:center;font-family:P8;line-height:1.1;letter-spacing:-.02em}
+      .l{display:block;white-space:nowrap}
+      .w{display:inline-block;overflow:hidden;padding:.12em .06em .2em;margin:-.12em -.06em -.2em;vertical-align:top}
+      .w i{display:inline-block;font-style:normal}
+      .m{position:relative;display:inline-block;z-index:0}
+      .m>u{position:absolute;z-index:-1;left:-.1em;right:-.1em;top:.17em;bottom:.02em;background:#ffdf7e;border-radius:.2em;transform-origin:0 50%}
+      #device{transform-origin:50% 0}
+      #body{position:absolute;background:#101b35;box-shadow:0 30px 80px rgba(16,27,53,.2),0 6px 18px rgba(16,27,53,.12)}
+      #screen{position:absolute;inset:0;overflow:hidden;background:#fff}
+      #screen img{position:absolute;left:0;top:0;width:100%;height:100%}
+      .phone #body{inset:-14px;border-radius:84px}
+      .phone #screen{border-radius:70px}
+      .laptop #body{inset:-16px;border-radius:34px}
+      .laptop #screen{border-radius:20px}
+      #tap{width:110px;height:110px;margin:-55px;border-radius:50%;background:rgba(16,27,53,.22);border:5px solid #fff;opacity:0}
+      .keys{position:absolute;left:0;right:0;top:1330px;display:flex;justify-content:center;gap:34px}
+      .key{min-width:250px;height:250px;border-radius:52px;background:#fff;box-shadow:0 14px 0 #cfdaf5,0 34px 60px rgba(16,27,53,.16);font:400 132px/240px P6;text-align:center}
+      #strobi{width:300px;height:300px;left:0;top:0}
+      #mark{left:300px;top:680px;width:480px;height:480px}
+      #brand{left:0;right:0;top:1330px;text-align:center;font-family:P6;font-size:128px;line-height:1.1;letter-spacing:-.02em}
+      #where{left:0;right:0;top:1530px;text-align:center}
+      #where b{display:inline-block;font:400 52px/1.1 P8;letter-spacing:-.01em;background:#fff;border-radius:60px;padding:26px 50px 28px;box-shadow:0 10px 34px rgba(16,27,53,.1)}
+      #where i{font-style:normal;color:#5983f0;padding:0 .3em}
+    </style>
+  </head>
+  <body>
+    <div id="film">
+      <div id="bg" class="abs"></div>
+      <div id="dots" class="abs"></div>
+      <div id="mark" class="abs">
+        <svg viewBox="0 0 102 102" width="100%" height="100%">
+          <defs><radialGradient id="r" cx="50%" cy="0%" r="100%"><stop offset="0%" stop-opacity=".2" /><stop offset="100%" stop-opacity=".5" /></radialGradient></defs>
+          <circle cx="51" cy="51" r="51" fill="#fff" /><circle cx="51" cy="51" r="47.13" fill="none" stroke="url(#r)" stroke-width="7.74" />
+        </svg>
+      </div>
+      <div id="brand" class="abs"><span class="w"><i>Bible Strong</i></span></div>
+      <div id="where" class="abs"><b></b></div>
+      <div id="device" class="abs"><div id="body"></div><div id="screen"><img id="shot" /><img id="shot2" /><div id="tap" class="abs"></div></div></div>
+      <div id="keycaps"></div>
+      <div id="strobi" class="abs"><div id="squash" style="width:100%;height:100%"></div></div>
+      <div id="titles"></div>
+    </div>
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/strobi-rig.js"></script>
+    <script src="films.js"></script>
+    <script src="film.js"></script>
+  </body>
+</html>

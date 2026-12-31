@@ -1,4 +1,9 @@
-import { helpImageUrl, helpVideoUrl, type HelpCard, type HelpLanguage } from '@bible-strong/help-guide'
+import {
+  helpImageUrl,
+  helpVideoUrl,
+  type HelpCard,
+  type HelpLanguage,
+} from '@bible-strong/help-guide'
 import { Image } from 'expo-image'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
