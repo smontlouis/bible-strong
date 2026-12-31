@@ -216,7 +216,7 @@ Der Text, ein Link oder ein Bild, fertig zum Verschicken.
 - Tippe auf einen oder mehrere Verse und dann auf den Tab [[tabs.share]].
 - Wähle [[Copier]], [[Partager]] oder [[app.export]].
 - Für einen Link zum Kapitel öffne die Optionen der Bibelstelle (⋮) und dann [[Partager le lien]].
-- Für ein Bild tippe auf der Startseite auf das Bild des Tagesverses.
+- Für ein Bild tippe auf der Startseite auf die Bildtaste des Tagesverses.
 ! Nummern, Anführungszeichen und Layout stellst du unter [[bible.settings.shareOptions]] ein.
 @ export
 Deine Anmerkungen exportieren

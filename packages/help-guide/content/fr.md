@@ -216,7 +216,7 @@ Le texte, un lien ou une image, prêts à envoyer.
 - Touchez un ou plusieurs versets, puis l’onglet [[tabs.share]].
 - Choisissez [[Copier]], [[Partager]] ou [[app.export]].
 - Pour un lien vers le chapitre, ouvrez les options du passage (⋮), puis [[Partager le lien]].
-- Pour une image, touchez l’image du verset du jour sur l’accueil.
+- Pour une image, touchez le bouton image du verset du jour, sur l’accueil.
 ! Numéros, guillemets et mise en page se règlent dans [[bible.settings.shareOptions]].
 @ export
 Exporter vos annotations
