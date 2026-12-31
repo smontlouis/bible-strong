@@ -76,7 +76,10 @@ describe('getTabChain', () => {
       other('commentary', 'commentary', { verse: '43-6-1' }),
       other('strong', 'strong'),
       other('dictionary', 'dictionary'),
-      other('study', 'study'),
+      other('studies', 'study'),
+      other('study', 'study', { studyId: 's' }),
+      other('notes', 'notes'),
+      other('note', 'notes', { noteId: 'n' }),
     ])
     const chains = Object.fromEntries(value.tabs.map(({ id }) => [id, getTabChain(value, id)]))
     expect(chains).toEqual({
@@ -86,7 +89,10 @@ describe('getTabChain', () => {
       commentary: 'on',
       strong: 'on',
       dictionary: undefined,
+      studies: 'on',
       study: undefined,
+      notes: 'on',
+      note: undefined,
     })
   })
 

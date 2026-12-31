@@ -65,6 +65,7 @@ const createItem = (
   id: 'note-1',
   noteId: 'note-1',
   reference: isAnnotation ? 'Matthieu 18:4 (annotation)' : 'Matthieu 18:4',
+  verseKeys: [],
   passage: 'Matthieu 18:4',
   isAnnotation,
   note: { title, description, date: 1 },

@@ -22,8 +22,8 @@ import type {
 /**
  * Tabs side by side follow the Bible text the reader last worked in, the one that leads: a
  * commentary shows what bears on the verses selected in it, or its whole chapter when none is, the
- * same chapter in another version stays level with it, a Strong tab shows the word pressed. A Tab
- * whose chain is cut (`TabTable.off`) stays where it is (ADR-0137).
+ * same chapter in another version stays level with it, a Strong tab shows the word pressed, the lists
+ * of notes and studies keep to those about it. A Tab whose chain is cut (`TabTable.off`) stays where it is (ADR-0137).
  */
 export type ReadingPlace = {
   book: number
@@ -44,6 +44,12 @@ const canChangeChapter = (tab: BibleTab) =>
 
 export const followsVerses = (tab: TabItem) =>
   tab.type === 'commentary' || tab.type === 'commentary-resource' || tab.type === 'compare'
+
+/** The reader's own notes and studies, listed: those of the passage read, or all of them. */
+const isOwnList = (tab: TabItem) =>
+  (tab.type === 'notes' && !tab.data.noteId) || (tab.type === 'study' && !tab.data.studyId)
+
+const followsText = (tab: TabItem) => followsVerses(tab) || tab.type === 'strong' || isOwnList(tab)
 
 type Passage = Pick<ReadingPlace, 'book' | 'chapter'>
 
@@ -79,7 +85,7 @@ const isCopy = (a: TabItem, b: TabItem) => {
   if (a.type === 'commentary-resource' && b.type === 'commentary-resource') {
     return a.data.projectionId === b.data.projectionId
   }
-  return a.type === b.type && (followsVerses(a) || a.type === 'strong')
+  return a.type === b.type && followsText(a) && followsText(b)
 }
 
 const getTab = (group: TabGroup, tabId: string | undefined) =>
@@ -117,10 +123,16 @@ export const getLeadTab = (
   return texts.find(tab => tab.id === leadTabId) ?? texts[0]
 }
 
-/** Whether a Tab has a text to follow, and follows it. Undefined: it shows no chain. */
-export const getTabChain = (group: TabGroup, tabId: string): 'on' | 'off' | undefined => {
+/**
+ * Whether a Tab has a text to follow, and follows it. Undefined: it shows no chain. `tab`: what it
+ * is judged on, when not what it shows now.
+ */
+export const getTabChain = (
+  group: TabGroup,
+  tabId: string,
+  tab = getTab(group, tabId)
+): 'on' | 'off' | undefined => {
   const table = findTabTable(group, tabId)
-  const tab = getTab(group, tabId)
   if (!table || !tab) return undefined
   const texts = getTableTabs(group, table).filter(other => other.id !== tabId && isBibleText(other))
   const hasMate =
@@ -128,7 +140,7 @@ export const getTabChain = (group: TabGroup, tabId: string): 'on' | 'off' | unde
       ? isBibleText(tab) &&
         canChangeChapter(tab) &&
         texts.some(text => isSamePassage(getPassage(text), getPassage(tab)))
-      : (followsVerses(tab) || tab.type === 'strong') && texts.length > 0
+      : followsText(tab) && texts.length > 0
   return hasMate ? (isOff(table, tabId) ? 'off' : 'on') : undefined
 }
 
@@ -434,7 +446,7 @@ export const linkPlacedTab = (
         )
       : linked
   }
-  if (!followsVerses(tab) && tab.type !== 'strong') return group
+  if (!followsText(tab)) return group
   const isElsewhere = followsVerses(tab) && !!lead && !isSamePassage(passage, getPassage(lead))
   // One that already stays where it is leaves the place free to follow
   const isFollowed = others.some(other => isCopy(other, tab) && !isOff(table, other.id))

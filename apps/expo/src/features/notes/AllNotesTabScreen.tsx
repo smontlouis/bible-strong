@@ -19,6 +19,9 @@ import { endpointIdentity, type RelationEndpoint } from '~features/studyRelation
 import { createNoteEndpoint } from '~features/studyRelations/endpoints'
 import { useOpenEntityRelations } from '~features/studyRelations/useOpenEntityRelations'
 import BibleNoteItem from '../bible/BibleNoteItem'
+import ReadPassageList, { ShowAllButton } from '~features/app-switcher/ReadPassageList'
+import { useReadPassage } from '~features/app-switcher/useReadPassage'
+import { isInReadPassage } from '~state/readPassage'
 import { useEntityListQueryFilters } from '~common/EntityListQueryFilters'
 import { queryEntityList, type EntityListSort } from '~features/entityListQuery/entityListQuery'
 import {
@@ -101,7 +104,13 @@ const AllNotesTabScreen = ({ hasBackButton }: AllNotesTabScreenProps) => {
     onQueryChange: query => setQueryState(state => ({ ...state, query })),
     onSortChange: sort => setQueryState(state => ({ ...state, sort })),
   })
-  const taggedNotes = notes.filter(s =>
+  const passage = useReadPassage()
+  const isFollowed = !!passage?.isFollowed
+  // A note marks the verse of its number in every Bible: no numbering is converted here either.
+  const passageNotes = isFollowed
+    ? notes.filter(({ verseKeys }) => isInReadPassage(passage, verseKeys))
+    : notes
+  const taggedNotes = passageNotes.filter(s =>
     selectedChip ? Boolean(s.note.tags?.[selectedChip.id]) : true
   )
   const filteredNotes = queryEntityList(taggedNotes, queryState)
@@ -142,25 +151,33 @@ const AllNotesTabScreen = ({ hasBackButton }: AllNotesTabScreenProps) => {
         ]}
       />
       {queryFilters.modals}
-      {filteredNotes.length ? (
-        <FlatList
-          data={filteredNotes}
-          renderItem={renderNote}
-          keyExtractor={(item: NoteListRow) => item.noteId}
-          style={{ paddingBottom: 30 }}
-        />
-      ) : (
-        <Empty
-          icon={require('~assets/images/empty-state-icons/note.svg')}
-          message={
-            notes.length
-              ? queryState.query.trim()
-                ? t('Aucun résultat trouvé pour "{{query}}"', { query: queryState.query })
-                : t('entityList.noFilterMatch')
-              : t("Vous n'avez pas encore de notes...")
-          }
-        />
-      )}
+      <ReadPassageList passage={passage} showAllLabel={t('passageList.allNotes')} onPlainGround>
+        {filteredNotes.length ? (
+          <FlatList
+            data={filteredNotes}
+            renderItem={renderNote}
+            keyExtractor={(item: NoteListRow) => item.noteId}
+            style={{ paddingBottom: 30 }}
+          />
+        ) : (
+          <Empty
+            icon={require('~assets/images/empty-state-icons/note.svg')}
+            message={
+              notes.length
+                ? queryState.query.trim()
+                  ? t('Aucun résultat trouvé pour "{{query}}"', { query: queryState.query })
+                  : isFollowed && !passageNotes.length
+                    ? t('passageList.noNotes', { passage: passage.label })
+                    : t('entityList.noFilterMatch')
+                : t("Vous n'avez pas encore de notes...")
+            }
+          >
+            {isFollowed && notes.length > 0 && (
+              <ShowAllButton label={t('passageList.allNotes')} onPress={passage.toggle} />
+            )}
+          </Empty>
+        )}
+      </ReadPassageList>
     </Container>
   )
 }

@@ -78,6 +78,12 @@ group remembers which of its Tabs stand side by side.
   each run of verses, in the numbering of that Bible, at the left of its lines or at the right of
   Hebrew. Without a selection there is no bar, and scrolling moves none. Linked texts have one
   selection: verses selected in one replace those selected in the other.
+- The lists of the reader's notes and studies keep to the same passage: the notes attached to it, the
+  studies that cite it, for the verses selected or for the whole chapter. Nothing is written in the
+  Tab: the list is filtered as it is shown (`useReadPassage`). Its chain cut, it shows everything, and
+  so does the cross beside the chapter named above it. A note or a study open in a Tab follows nothing.
+  A study citing a verse in a Bible numbered otherwise is found; a note is not converted, as in the
+  text, where it marks its number in every Bible.
 - A Strong tab follows the word pressed in it. Another Bible
   follows only on the same chapter displayed otherwise (version, interlinear, Strong, parallel): the
   two stay level whichever one is scrolled, clicked or not, and change chapter together. A verse
@@ -87,7 +93,7 @@ group remembers which of its Tabs stand side by side.
   tile as in the one pressed, which stays still. The next scroll goes on from there: the gap with
   the common place closes little by little, and is gone at both ends of the chapter. The
   introduction of a book and a few verses taken out of a chapter do not follow. The rest
-  (dictionary, Nave, notes, studies, plans, timeline, search) shows no chain.
+  (dictionary, Nave, plans, timeline, search) shows no chain.
 - `TabTable.off` lists the Tabs whose chain is cut: they stay where they are. A Tab laid there keeps
   what it shows, so an exact copy and a commentary open elsewhere come with their chain cut. A page
   set aside with « Garder » comes linked, by the same rules: its chain is there to cut. A text that arrives on a chapter already open beside it leaves that one independent.
