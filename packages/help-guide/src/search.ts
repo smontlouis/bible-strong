@@ -27,9 +27,15 @@ const wordsOf = (text: string) =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
 
-/** How well a word of the question matches a text: a whole word, its start, or nothing. */
-const wordScore = (word: string, words: string[]) =>
-  words.includes(word) ? 1 : words.some(other => other.startsWith(word)) ? 0.7 : 0
+/** The part of a word its endings leave alone: « surligner » and « surlignages » share it. */
+const stem = (word: string) => (word.length > 5 ? word.slice(0, Math.max(5, word.length - 3)) : word)
+
+/** How well a word of the question matches a text: a whole word, its start, its stem, or nothing. */
+const wordScore = (word: string, words: string[]) => {
+  if (words.includes(word)) return 1
+  if (words.some(other => other.startsWith(word))) return 0.7
+  return words.some(other => other.startsWith(stem(word))) ? 0.4 : 0
+}
 
 /**
  * The cards that answer a question, the best first. A word counts more in the title than in the

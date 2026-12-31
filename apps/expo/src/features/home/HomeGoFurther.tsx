@@ -9,7 +9,7 @@ import { useStoreReviewing } from '~helpers/storeReviewing'
 import useLanguage from '~helpers/useLanguage'
 
 /**
- * « Aller plus loin »: Audibible, donation, X, Facebook and FAQ, one line each, grouped in
+ * « Aller plus loin »: Audibible, donation, X, Facebook, the guide and FAQ, one line each, grouped in
  * one card at every width.
  */
 const HomeGoFurther = () => {
@@ -56,6 +56,14 @@ const HomeGoFurther = () => {
       href={FACEBOOK_URL}
       label={t('social.followOnFacebook')}
       icon={<FeatherIcon name="facebook" size={18} color="grey" />}
+    />,
+    <ListRow
+      key="guide"
+      route="Guide"
+      label={t('helpGuide.title')}
+      accessibilityHint={t('helpGuide.entry')}
+      icon={<FeatherIcon name="compass" size={18} color="primary" />}
+      iconTint="primary"
     />,
     <ListRow
       key="faq"

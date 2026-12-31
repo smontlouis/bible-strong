@@ -308,6 +308,13 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
 
         <ListSection title={t('settings.help')}>
           <ListRow
+            route="Guide"
+            icon={<FeatherIcon name="compass" size={18} color="primary" />}
+            iconTint="primary"
+            label={t('helpGuide.title')}
+            description={t('helpGuide.entry')}
+          />
+          <ListRow
             route="News"
             icon={<FeatherIcon name="star" size={18} color="success" />}
             iconTint="success"
@@ -326,7 +333,7 @@ export const More = ({ closeMenu, inWorkspace = false }: MoreProps) => {
           {Platform.OS !== 'web' && (
             <ListRow
               route="FeatureGuides"
-              icon={<FeatherIcon name="compass" size={18} color="quint" />}
+              icon={<FeatherIcon name="rotate-ccw" size={18} color="quint" />}
               iconTint="quint"
               label={t('featureGuides.title')}
             />
