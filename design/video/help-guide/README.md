@@ -13,6 +13,8 @@ that present the features (design-system README, « A vertical film »).
 | `film.js`    | The montage they share, drawn by `index.html`                             |
 | `render.mjs` | Draws the frames, mixes the music and encodes a film and its poster         |
 
+The five others and most pictures were taken on the public web app, as a guest, on 31 December 2026.
+
 ## Making a film again
 
 1. A project folder, outside the repository, with `assets/`: the two Pulp Display fonts (ExtraBold,
@@ -20,11 +22,12 @@ that present the features (design-system README, « A vertical film »).
 2. The shots: `node shots/<id>.mjs <fr|en> <project>/plans/<fr|en>`. `strobi-ask`, `reading-map` and
    `cards` need an account: they run on a local web app (port 9191) with `shots/film.patch` applied,
    which plays an example reader and a prepared answer. **Never commit the patched files**:
-   `git apply -R design/video/help-guide/shots/film.patch` once the shots are taken.
+   `git apply -R --directory=apps/expo design/video/help-guide/shots/film.patch` once the shots are taken.
 3. A look at a few moments: `node render.mjs <project> <id> <fr|en> stills 1.5 6 9 12 17`.
 4. The film: `node render.mjs <project> <id> <fr|en>` writes `out/<fr|en>/<id>.mp4` and `.webp`.
 
-`shots/cards.mjs` takes the still pictures of the cards that need an account. The media host serves
+`shots/cards.mjs` takes the still pictures of the cards that need an account; those that read John 3 take
+its answers from a recording of the public app (`HAR=<folder>`). The media host serves
 everything under `help/v1/<fr|en>/<card id>.<webp|mp4>`; a file keeps its name for good, so a new
 picture of a card already shown needs a new version of the path (`packages/help-guide/src/media.ts`).
 

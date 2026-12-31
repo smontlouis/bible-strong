@@ -18,7 +18,7 @@ document.documentElement.lang = LANG
 $('where').firstChild.innerHTML = WORDS.where.join('<i>›</i>')
 
 // The device, and what one point of the app measures in the film.
-const BOX = PHONE ? { left: 160, top: 496, width: 760, height: 1399 } : { left: 50, top: 590, width: 980, height: 612 }
+const BOX = PHONE ? { left: 160, top: 496, width: 760, height: 1399 } : { left: 50, top: 520, width: 980, height: 740 }
 const device = $('device')
 device.classList.add(FILM.device)
 for (const [side, value] of Object.entries(BOX)) device.style[side] = `${value}px`
@@ -102,8 +102,8 @@ FILM.shots.forEach(({ keys }, index) => {
   const start = CUTS[index] + 0.1
   const end = index < 2 ? CUTS[index + 1] - 0.3 : END - 0.5
   tl.set(row, { opacity: 0 }, 0).set(row, { opacity: 1 }, start)
-  tl.fromTo(row.children, { y: 420 }, { y: 0, duration: 0.5, ease: 'back.out(1.5)', stagger: 0.07 }, start)
-  tl.to(row.children, { y: 420, duration: 0.3, ease: 'power2.in' }, end)
+  tl.fromTo(row.children, { y: 760 }, { y: 0, duration: 0.5, ease: 'back.out(1.5)', stagger: 0.07 }, start)
+  tl.to(row.children, { y: 760, duration: 0.3, ease: 'power2.in' }, end)
   row.pressed = false
 })
 
@@ -163,8 +163,23 @@ const setImage = async (element, source) => {
   element.src = source
   await element.decode().catch(() => {})
 }
-const frameOf = (index, time) => clamp(Math.floor((time - CUTS[index]) * 30 - 6), 0, shots[index].frames - 1)
+// A shot starts just after its cut; one longer than its part is played faster, to be seen to its end.
+const ROOM = [110, 110, 100]
+const speedOf = index => Math.max(1, shots[index].frames / ROOM[index])
+const momentOf = (index, time) => ((time - CUTS[index]) * 30 - 6) * speedOf(index)
+const frameOf = (index, time) => clamp(Math.floor(momentOf(index, time)), 0, shots[index].frames - 1)
 const sourceOf = (index, time) => `${NAMES[index]}/${String(frameOf(index, time) + 1).padStart(4, '0')}.jpg`
+
+/** Brings a shot closer to its point, without ever showing its edge. */
+const frameShot = (image, index) => {
+  const { zoom = 1, x = 0, y = 0 } = FILM.shots[index]
+  const { width, height } = shots[index]
+  const scale = (BOX.width / width) * zoom
+  image.style.width = `${width * scale}px`
+  image.style.height = zoom === 1 ? '100%' : `${height * scale}px`
+  image.style.left = `${clamp(BOX.width / 2 - x * scale, BOX.width - width * scale, 0)}px`
+  image.style.top = zoom === 1 ? 0 : `${clamp(BOX.height / 2 - y * scale, BOX.height - height * scale, 0)}px`
+}
 
 async function drawShots(time) {
   let index = 0
@@ -175,16 +190,19 @@ async function drawShots(time) {
   // One shot pushes the other out, over the cut.
   const slide = index && time < CUTS[index] + 0.4 ? gsap.parseEase('power3.inOut')((time - CUTS[index]) / 0.4) : 1
   $('shot2').style.display = slide < 1 ? 'block' : 'none'
-  $('shot').style.transform = `translateX(${(1 - slide) * 100}%)`
+  $('shot').style.transform = `translateX(${(1 - slide) * BOX.width}px)`
   if (slide < 1) {
     jobs.push(setImage($('shot2'), sourceOf(index - 1, time)))
-    $('shot2').style.transform = `translateX(${-slide * 100}%)`
+    $('shot2').style.transform = `translateX(${-slide * BOX.width}px)`
   }
   await Promise.all(jobs)
 
+  frameShot($('shot'), index)
+  if (slide < 1) frameShot($('shot2'), index - 1)
+
   const shot = shots[index]
   const scale = BOX.width / shot.width
-  const frame = (time - CUTS[index]) * 30 - 6
+  const frame = momentOf(index, time)
   let touch = null
   let pressed = 0
   for (const [kind, when, x, y] of shot.events) {

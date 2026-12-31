@@ -22,6 +22,7 @@ const COUNTS = [3, 5, 2, 6, 1, 4, 2, 3, 2]
 const conversations = TITLES.map((title, index) => ({ id: `film-${index}`, title, updatedAt: NOW - AGO[index] * HOUR, messages: Array.from({ length: 2 * COUNTS[index] }, (_, one) => ({ id: `${index}-${one}`, role: one % 2 ? 'assistant' : 'user', text: title, state: 'complete', createdAt: NOW - AGO[index] * HOUR })) }))
 const journey = { enabled: true, scenario: 'faithful', day: '', readToday: [], celebrations: {}, cases: { badges: 'many', cards: 'many' } }
 
+const JOHN = FR ? '/bible/lsg/john/3' : '/bible/kjv/john/3'
 const CARDS = {
   streak: ['/journey/streak'],
   badges: ['/journey/steps'],
@@ -35,6 +36,37 @@ const CARDS = {
         await page.getByText(String(chapter), { exact: true }).first().tap()
         await page.waitForTimeout(150)
       }
+    },
+  ],
+  // John 3, its answers recorded from the public app in `<HAR>/john-3-<lang>.har`.
+  'strobi-intro': [JOHN],
+  'strobi-explain': [
+    JOHN,
+    async page => {
+      await page.getByText(FR ? /^Car Dieu a tant aimé/ : /^For God so loved/).first().tap()
+      await page.waitForTimeout(2500)
+      await page.getByText(FR ? 'Approfondir' : 'Go deeper', { exact: true }).first().tap()
+      await page.waitForTimeout(6000)
+    },
+  ],
+  'strobi-context': [
+    JOHN,
+    async page => {
+      await page.evaluate(() => window.dispatchEvent(new Event('bible-strong:open-assistant')))
+      await page.addStyleTag({ content: STYLE })
+      await page.waitForTimeout(2500)
+    },
+  ],
+  // On a computer: the reading mode fills the window from there.
+  'reading-mode': [
+    JOHN,
+    async page => {
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.waitForTimeout(3000)
+      await page.getByLabel(FR ? 'Options du passage' : 'Passage options').first().click()
+      await page.waitForTimeout(800)
+      await page.getByText(FR ? 'Mode lecture' : 'Reading mode', { exact: true }).last().click()
+      await page.waitForTimeout(5000)
     },
   ],
   'strobi-history': [
@@ -53,22 +85,45 @@ await context.addInitScript(
   ([film, prototype]) => {
     window.__FILM__ = film
     localStorage.setItem('bible-strong:isOnboardingCompleted', 'true')
-    localStorage.setItem('bible-strong:journeyPrototype', JSON.stringify(prototype))
+    if (prototype) localStorage.setItem('bible-strong:journeyPrototype', JSON.stringify(prototype))
   },
-  [{ conversations }, journey]
+  [{ conversations }, process.env.HAR ? null : journey]
 )
+if (process.env.HAR) {
+  // Played back by hand: the recorded answers only allow the public app's own origin.
+  const { log } = JSON.parse(fs.readFileSync(`${process.env.HAR}/john-3-${lang}.har`, 'utf8'))
+  const answers = new Map()
+  for (const { request, response } of log.entries)
+    if (response.status === 200) answers.set(request.url, response.content)
+  await context.route(/^https:\/\/(api|media)\.bible-strong\.app/, route => {
+    const content = answers.get(route.request().url())
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
+    if (!content) {
+      if (process.env.DEBUG) console.log('missing', route.request().url())
+      return route.fulfill({ status: 404, headers, json: {} })
+    }
+    return route.fulfill({
+      headers,
+      contentType: content.mimeType,
+      body: Buffer.from(content.text ?? '', content.encoding === 'base64' ? 'base64' : 'utf8'),
+    })
+  })
+}
 const page = await context.newPage()
 page.setDefaultTimeout(15000)
-await page.clock.install({ time: NOW })
+if (!process.env.HAR) await page.clock.install({ time: NOW })
+// The first page starts the app; a link opened after it finds its tabs ready.
+await page.goto(`${base}/more`, { waitUntil: 'domcontentloaded', timeout: 200000 })
+await page.waitForTimeout(4000)
 for (const [id, [path, act]] of Object.entries(CARDS)) {
   if (only.length && !only.includes(id)) continue
-  await page.goto(base + path, { waitUntil: 'domcontentloaded' })
+  await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 200000 })
   await page.waitForTimeout(7000)
   if (act) {
     await act(page)
     await page.waitForTimeout(1500)
   }
-  if (id !== 'strobi-history') await page.addStyleTag({ content: '.bs-assistant-avatar{display:none!important}' })
+  if (!['strobi-history', 'strobi-context'].includes(id)) await page.addStyleTag({ content: '.bs-assistant-avatar{display:none!important}' })
   await page.screenshot({ path: `${out}/${id}.png` })
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', `${out}/${id}.png`, '-c:v', 'libwebp', '-quality', '82', `${out}/${id}.webp`])
   fs.rmSync(`${out}/${id}.png`)

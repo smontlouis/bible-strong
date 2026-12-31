@@ -216,7 +216,7 @@ O texto, um link ou uma imagem, prontos para enviar.
 - Toque em um ou vários versículos e depois na aba [[tabs.share]].
 - Escolha [[Copier]], [[Partager]] ou [[app.export]].
 - Para um link do capítulo, abra as opções da passagem (⋮) e depois [[Partager le lien]].
-- Para uma imagem, toque na do versículo do dia na página inicial.
+- Para uma imagem, toque no botão de imagem do versículo do dia, na página inicial.
 ! Os números, as aspas e a disposição são ajustados em [[bible.settings.shareOptions]].
 @ export
 Exportar as suas anotações

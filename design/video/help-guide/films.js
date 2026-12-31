@@ -1,7 +1,8 @@
 /**
  * The seven films. Each opens on a question, shows three things on the app's own screen, and ends
  * on where to find them. A line between asterisks is highlighted. `shots` are filmed by
- * `shots/<id>.mjs`; `zoom` and `y` frame a shot (1 shows the whole phone).
+ * `shots/<id>.mjs`; `zoom`, `x` and `y` bring a computer's shot closer to a point of the app, and
+ * `keys` are drawn under it.
  */
 const film = (music, bg, device, fr, en, shots = [{}, {}, {}]) => ({ music, bg, device, fr, en, shots })
 
@@ -12,11 +13,11 @@ window.FILMS = {
     'phone',
     {
       titles: [['Que dit vraiment', '*ce verset ?*'], ['Un verset,', '*rien que lui*'], ['Tout ce qui', '*l’éclaire*'], ['Et le mot', '*d’origine*']],
-      where: ['Un verset', 'Focus'],
+      where: ['Un verset', 'Approfondir'],
     },
     {
       titles: [['What does this verse', '*really say?*'], ['One verse,', '*on its own*'], ['Everything that', '*sheds light on it*'], ['And the', '*original word*']],
-      where: ['A verse', 'Focus'],
+      where: ['A verse', 'Go deeper'],
     }
   ),
   search: film(
@@ -64,13 +65,17 @@ window.FILMS = {
     'laptop',
     {
       titles: [['Et si vous lâchiez', '*la souris ?*'], ['Allez partout', '*en deux touches*'], ['Une lettre,', '*une action*'], ['Tous les raccourcis', '*sous la main*']],
-      where: ['Bible Strong', 'web et ordinateur'],
+      where: ['Web et ordinateur'],
     },
     {
       titles: [['What if you let go', '*of the mouse?*'], ['Go anywhere', '*in two keys*'], ['One letter,', '*one action*'], ['Every shortcut', '*at hand*']],
-      where: ['Bible Strong', 'web and desktop'],
+      where: ['Web and desktop'],
     },
-    [{ keys: ['⌘', 'K'] }, { keys: ['N'] }, { keys: ['?'] }]
+    [
+      { keys: ['⌘', 'K'], zoom: 1.6, x: 640, y: 270 },
+      { keys: ['N'], zoom: 1.5, x: 860, y: 250 },
+      { keys: ['?'], zoom: 1.6, x: 640, y: 300 },
+    ]
   ),
   'reading-map': film(
     'plan',

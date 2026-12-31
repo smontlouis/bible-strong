@@ -216,7 +216,7 @@ De tekst, een link of een afbeelding, klaar om te versturen.
 - Tik op een of meer verzen en dan op het tabblad [[tabs.share]].
 - Kies [[Copier]], [[Partager]] of [[app.export]].
 - Voor een link naar het hoofdstuk open je de opties van de passage (⋮) en dan [[Partager le lien]].
-- Voor een afbeelding tik je op de startpagina op die van het vers van de dag.
+- Voor een afbeelding tik je op de startpagina op de afbeeldingsknop van het vers van de dag.
 ! Nummers, aanhalingstekens en opmaak stel je in bij [[bible.settings.shareOptions]].
 @ export
 Je aantekeningen exporteren
