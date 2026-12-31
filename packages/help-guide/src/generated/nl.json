@@ -72,7 +72,7 @@
       "summary": "Ga in twee tikken naar een boek, een hoofdstuk of een vers.",
       "steps": [
         "Tik bovenaan de pagina op de naam van het boek.",
-        "Kies het boek en daarna het hoofdstuk.",
+        "Kies een hoofdstuk, of tik op de pijl om van boek te wisselen.",
         "De knop rechtsboven verandert de weergave: **Lijst** of **Raster**, **Klassieke volgorde** of **Alfabetische volgorde**, met of zonder de verzen."
       ],
       "tip": "Houd een hoofdstuk ingedrukt om het in een nieuw tabblad te openen."
@@ -91,7 +91,7 @@
       "title": "Meerdere vertalingen naast elkaar lezen",
       "summary": "Tot vier vertalingen van hetzelfde hoofdstuk, vers voor vers uitgelijnd.",
       "steps": [
-        "Open het hoofdstukmenu en tik op **Parallelle weergave**.",
+        "Tik bovenaan de pagina op de knop **Parallelle weergave**.",
         "Tik op de naam van een kolom om de vertaling te wijzigen.",
         "De kolommenknop voegt er toe, schakelt over op **Verticale weergave** of stelt de breedte in.",
         "Tik op **Parallelle modus verlaten** om terug te gaan naar één vertaling."
@@ -111,7 +111,7 @@
       "title": "Lezen zonder afleiding",
       "summary": "De leesmodus slaat de pagina’s om als een boek en laat alleen de tekst over.",
       "steps": [
-        "Open de tekstinstellingen en tik op **Leesmodus**.",
+        "Open de opties van de passage (⋮) en tik op **Leesmodus**.",
         "Tik op de rand van het scherm, of veeg, om de pagina om te slaan.",
         "Zet **Alleen tekst** aan om labels, notities en commentaren te verbergen."
       ],
@@ -131,7 +131,7 @@
       "summary": "Lees een gedeelte op zichzelf, zonder de rest van het hoofdstuk eromheen.",
       "steps": [
         "Tik op de verzen die je wilt houden.",
-        "Tik in het paneel op Focus.",
+        "Tik in het paneel op **Verdiepen**.",
         "Tik op **Heel het hoofdstuk lezen** om verder te lezen."
       ],
       "tip": "**Vastzetten** houdt deze verzen in beeld terwijl je elders leest."
@@ -159,9 +159,9 @@
       "title": "Hulp in de tekst houden",
       "summary": "Commentaren, video’s, labels en relaties, bij de verzen zelf.",
       "steps": [
-        "Open de tekstinstellingen.",
-        "Zet **Commentaren** aan en kies er tot vijf.",
-        "Stel de weergave van labels, relaties en video’s op dezelfde manier in."
+        "Open de opties van de passage (⋮) en dan **Commentaren**.",
+        "Zet **Commentaren tonen** aan en kies er tot vijf.",
+        "Labels, relaties en video’s stel je in bij de tekstinstellingen (Aa)."
       ],
       "tip": "Ga naar **Leesmodus** om alles in één keer te verbergen."
     },
@@ -311,7 +311,7 @@
       "summary": "Je gedachten, bij het vers dat ze opriep.",
       "steps": [
         "Tik op een vers en dan op **Notitie**.",
-        "Schrijf: de notitie wordt meteen bewaard.",
+        "Schrijf en tik dan op **Opslaan**.",
         "Al je notities vind je op de startpagina, in **Mijn bibliotheek**."
       ]
     },
@@ -320,7 +320,7 @@
       "summary": "Een video, een preek of een artikel, bij een vers geplaatst.",
       "steps": [
         "Tik op een vers en dan op **Link**.",
-        "Plak het adres.",
+        "Plak het adres en tik dan op **Opslaan**.",
         "Tik op de link onder het vers om hem te openen."
       ]
     },
@@ -377,7 +377,8 @@
       "summary": "De tekst, een link of een afbeelding, klaar om te versturen.",
       "steps": [
         "Tik op een of meer verzen en dan op het tabblad **Delen**.",
-        "Kies **Kopiëren**, **Delen** of **Link delen**.",
+        "Kies **Kopiëren**, **Delen** of **Exporteren**.",
+        "Voor een link naar het hoofdstuk open je de opties van de passage (⋮) en dan **Link delen**.",
         "Voor een afbeelding tik je op de startpagina op die van het vers van de dag."
       ],
       "tip": "Nummers, aanhalingstekens en opmaak stel je in bij **Deelopties**."
@@ -404,8 +405,8 @@
       "title": "Tabbladen in groepen ordenen",
       "summary": "Een groep per onderwerp, per preek of per lezing.",
       "steps": [
-        "Open het overzicht van je tabbladen en maak een groep.",
-        "Geef hem een naam en een kleur.",
+        "Open het overzicht van je tabbladen en veeg naar links tot de lege pagina.",
+        "Geef de groep een naam en een kleur en tik op het vinkje.",
         "Veeg opzij om van de ene groep naar de andere te gaan."
       ],
       "tip": "Je kunt acht groepen hebben."
@@ -574,8 +575,8 @@
       "summary": "Een papieren Bijbel, een andere app: ook die hoofdstukken tellen.",
       "steps": [
         "Tik in **Mijn reis** op **Elders gelezen**.",
-        "Kies de dag en dan de gelezen hoofdstukken.",
-        "Tik op **Opslaan**."
+        "Tik op een boek en dan op de gelezen hoofdstukken.",
+        "Kies de dag en tik op **Opslaan**."
       ]
     },
     "streak": {
@@ -704,8 +705,8 @@
       "title": "De uitleg van een vers lezen",
       "summary": "Een paar eenvoudige alinea’s om een vers te begrijpen.",
       "steps": [
-        "Tik op een vers.",
-        "Tik op **Uitleg**.",
+        "Tik op een vers en dan op **Verdiepen**.",
+        "Tik op **Zal ik dit vers uitleggen?**",
         "Stel Strobi een vraag om verder te gaan."
       ],
       "tip": "Bestaat de uitleg nog niet, dan kun je hem met Premium laten schrijven. Daarna is hij er voor iedereen."
@@ -741,11 +742,11 @@
       "title": "De bubbel van Strobi verbergen",
       "summary": "Lees zonder en roep hem terug wanneer je wilt.",
       "steps": [
-        "Houd de bubbel ingedrukt en tik op **Bubbel verbergen**.",
-        "Open **Meer** › Strobi om hem terug te halen.",
-        "Zet **Strobi-bubbel tonen** aan."
+        "Open **Meer** › Strobi.",
+        "Zet **Strobi-bubbel tonen** uit.",
+        "Zet hem op dezelfde plek weer aan om hem terug te halen."
       ],
-      "tip": "Op een computer kun je hem ook ergens anders heen slepen."
+      "tip": "In de app kun je de bubbel ook naar het kruis slepen."
     },
     "account": {
       "title": "Je gegevens overal terugvinden",

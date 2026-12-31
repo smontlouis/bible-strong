@@ -72,7 +72,7 @@
       "summary": "Ve a un libro, un capítulo o un versículo en dos toques.",
       "steps": [
         "Toca el nombre del libro, en la parte superior de la página.",
-        "Elige el libro y luego el capítulo.",
+        "Elige un capítulo, o toca la flecha para cambiar de libro.",
         "El botón de arriba a la derecha cambia la vista: **Lista** o **Cuadrícula**, **Orden clásico** o **Orden alfabético**, con o sin los versículos."
       ],
       "tip": "Mantén pulsado un capítulo para abrirlo en una pestaña nueva."
@@ -91,7 +91,7 @@
       "title": "Leer varias versiones en paralelo",
       "summary": "Hasta cuatro versiones del mismo capítulo, alineadas versículo a versículo.",
       "steps": [
-        "Abre el menú del capítulo y toca **Vista paralela**.",
+        "Toca el botón **Vista paralela**, en la parte superior de la página.",
         "Toca el nombre de una columna para cambiar su versión.",
         "El botón de las columnas añade otras, pasa a **Vista vertical** o ajusta su ancho.",
         "Para volver a una sola versión, toca **Salir del modo paralelo**."
@@ -111,7 +111,7 @@
       "title": "Leer sin distracciones",
       "summary": "El modo lectura pasa las páginas como un libro y deja solo el texto.",
       "steps": [
-        "Abre los ajustes del texto y toca **Modo lectura**.",
+        "Abre las opciones del pasaje (⋮) y toca **Modo lectura**.",
         "Toca el borde de la pantalla, o desliza, para pasar la página.",
         "Activa **Solo texto** para ocultar etiquetas, notas y comentarios."
       ],
@@ -131,7 +131,7 @@
       "summary": "Lee un pasaje solo, sin el resto del capítulo alrededor.",
       "steps": [
         "Toca los versículos que quieras conservar.",
-        "En el panel, toca Focus.",
+        "En el panel, toca **Profundizar**.",
         "Toca **Leer el capítulo completo** para seguir leyendo."
       ],
       "tip": "**Fijar** mantiene estos versículos a la vista mientras lees en otro lugar."
@@ -159,9 +159,9 @@
       "title": "Tener ayudas dentro del texto",
       "summary": "Comentarios, vídeos, etiquetas y relaciones, junto a los versículos.",
       "steps": [
-        "Abre los ajustes del texto.",
-        "Activa **Comentarios** y elige hasta cinco.",
-        "Ajusta del mismo modo la vista de las etiquetas, las relaciones y los vídeos."
+        "Abre las opciones del pasaje (⋮) y luego **Comentarios**.",
+        "Activa **Mostrar los comentarios** y elige hasta cinco.",
+        "Las etiquetas, las relaciones y los vídeos se ajustan en los ajustes del texto (Aa)."
       ],
       "tip": "Para ocultarlo todo de una vez, pasa a **Modo lectura**."
     },
@@ -311,7 +311,7 @@
       "summary": "Tus pensamientos, unidos al versículo que los hizo nacer.",
       "steps": [
         "Toca un versículo y luego **Nota**.",
-        "Escribe: la nota se guarda sobre la marcha.",
+        "Escribe y luego toca **Guardar**.",
         "Encuentra todas tus notas en el inicio, en **Mi biblioteca**."
       ]
     },
@@ -320,7 +320,7 @@
       "summary": "Un vídeo, una predicación o un artículo, puesto en un versículo.",
       "steps": [
         "Toca un versículo y luego **Enlace**.",
-        "Pega la dirección.",
+        "Pega la dirección y luego toca **Guardar**.",
         "Toca el enlace debajo del versículo para abrirlo."
       ]
     },
@@ -377,7 +377,8 @@
       "summary": "El texto, un enlace o una imagen, listos para enviar.",
       "steps": [
         "Toca uno o varios versículos y luego la pestaña **Compartir**.",
-        "Elige **Copiar**, **Compartir** o **Compartir el enlace**.",
+        "Elige **Copiar**, **Compartir** o **Exportar**.",
+        "Para un enlace al capítulo, abre las opciones del pasaje (⋮) y luego **Compartir el enlace**.",
         "Para una imagen, toca la del versículo del día en el inicio."
       ],
       "tip": "Los números, las comillas y la presentación se ajustan en **Opciones para compartir**."
@@ -404,8 +405,8 @@
       "title": "Ordenar las pestañas en grupos",
       "summary": "Un grupo por tema, por predicación o por lectura.",
       "steps": [
-        "Abre la vista de tus pestañas y crea un grupo.",
-        "Dale un nombre y un color.",
+        "Abre la vista de tus pestañas y desliza hacia la izquierda hasta la página vacía.",
+        "Dale al grupo un nombre y un color, y toca la marca de verificación.",
         "Desliza hacia los lados para pasar de un grupo a otro."
       ],
       "tip": "Puedes tener ocho grupos."
@@ -574,8 +575,8 @@
       "summary": "Una Biblia de papel, otra app: esos capítulos también cuentan.",
       "steps": [
         "En **Mi recorrido**, toca **Leí en otro lugar**.",
-        "Elige el día y luego los capítulos leídos.",
-        "Toca **Guardar**."
+        "Toca un libro y luego los capítulos leídos.",
+        "Elige el día y toca **Guardar**."
       ]
     },
     "streak": {
@@ -704,8 +705,8 @@
       "title": "Leer la explicación de un versículo",
       "summary": "Unos párrafos sencillos para comprender un versículo.",
       "steps": [
-        "Toca un versículo.",
-        "Toca **Explicación**.",
+        "Toca un versículo y luego **Profundizar**.",
+        "Toca **¿Te explico este versículo?**",
         "Para ir más lejos, hazle una pregunta a Strobi."
       ],
       "tip": "Si la explicación aún no existe, Premium permite que se escriba. Después sirve a todos."
@@ -741,11 +742,11 @@
       "title": "Ocultar la burbuja de Strobi",
       "summary": "Lee sin ella y vuelve a llamarla cuando quieras.",
       "steps": [
-        "Mantén pulsada la burbuja y toca **Ocultar la burbuja**.",
-        "Para recuperarla, abre **Más** › Strobi.",
-        "Activa **Mostrar la burbuja de Strobi**."
+        "Abre **Más** › Strobi.",
+        "Desactiva **Mostrar la burbuja de Strobi**.",
+        "Para recuperarla, actívala de nuevo en el mismo lugar."
       ],
-      "tip": "En el ordenador, también puedes arrastrarla a otro lugar."
+      "tip": "En la app, también puedes arrastrar la burbuja hasta la cruz."
     },
     "account": {
       "title": "Tener tus datos en todas partes",

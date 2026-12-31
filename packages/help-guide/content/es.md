@@ -3,7 +3,7 @@
 Elegir un pasaje
 Ve a un libro, un capítulo o un versículo en dos toques.
 - Toca el nombre del libro, en la parte superior de la página.
-- Elige el libro y luego el capítulo.
+- Elige un capítulo, o toca la flecha para cambiar de libro.
 - El botón de arriba a la derecha cambia la vista: [[bookSelector.selectionMode.list]] o [[bookSelector.selectionMode.grid]], [[bookSelector.sort.classical]] o [[bookSelector.sort.alphabetical]], con o sin los versículos.
 ! Mantén pulsado un capítulo para abrirlo en una pestaña nueva.
 @ versions
@@ -16,7 +16,7 @@ Casi 90 textos en 10 idiomas, que puedes cambiar sin salir de tu pasaje.
 @ parallel
 Leer varias versiones en paralelo
 Hasta cuatro versiones del mismo capítulo, alineadas versículo a versículo.
-- Abre el menú del capítulo y toca [[Affichage parallèle]].
+- Toca el botón [[Affichage parallèle]], en la parte superior de la página.
 - Toca el nombre de una columna para cambiar su versión.
 - El botón de las columnas añade otras, pasa a [[Affichage vertical]] o ajusta su ancho.
 - Para volver a una sola versión, toca [[Sortir du mode parallèle]].
@@ -30,7 +30,7 @@ Colores, letra, tamaño: la página se adapta a tu forma de leer.
 @ reading-mode
 Leer sin distracciones
 El modo lectura pasa las páginas como un libro y deja solo el texto.
-- Abre los ajustes del texto y toca [[bible.readingMode.enter]].
+- Abre las opciones del pasaje (⋮) y toca [[bible.readingMode.enter]].
 - Toca el borde de la pantalla, o desliza, para pasar la página.
 - Activa [[bible.readingMode.zen]] para ocultar etiquetas, notas y comentarios.
 ! El modo lectura tiene sus propios ajustes de texto: no cambian nada en tu página habitual.
@@ -44,7 +44,7 @@ En un iPhone plegable, la Biblia se abre en dos páginas.
 Aislar unos versículos
 Lee un pasaje solo, sin el resto del capítulo alrededor.
 - Toca los versículos que quieras conservar.
-- En el panel, toca Focus.
+- En el panel, toca [[Approfondir]].
 - Toca [[tab.readWholeChapter]] para seguir leyendo.
 ! [[tab.pinVerses]] mantiene estos versículos a la vista mientras lees en otro lugar.
 @ introductions
@@ -63,9 +63,9 @@ Los personajes, los lugares y el mapa del capítulo que estás leyendo.
 @ inline-help
 Tener ayudas dentro del texto
 Comentarios, vídeos, etiquetas y relaciones, junto a los versículos.
-- Abre los ajustes del texto.
-- Activa [[inlineCommentary.title]] y elige hasta cinco.
-- Ajusta del mismo modo la vista de las etiquetas, las relaciones y los vídeos.
+- Abre las opciones del pasaje (⋮) y luego [[inlineCommentary.title]].
+- Activa [[inlineCommentary.enabled]] y elige hasta cinco.
+- Las etiquetas, las relaciones y los vídeos se ajustan en los ajustes del texto (Aa).
 ! Para ocultarlo todo de una vez, pasa a [[bible.readingMode.enter]].
 @ history
 Encontrar lo que has leído
@@ -169,13 +169,13 @@ Resalta, subraya o colorea solo unas palabras.
 Escribir una nota
 Tus pensamientos, unidos al versículo que los hizo nacer.
 - Toca un versículo y luego [[Note]].
-- Escribe: la nota se guarda sobre la marcha.
+- Escribe y luego toca [[Sauvegarder]].
 - Encuentra todas tus notas en el inicio, en [[home.myLibrary]].
 @ links
 Adjuntar un enlace
 Un vídeo, una predicación o un artículo, puesto en un versículo.
 - Toca un versículo y luego [[Lien]].
-- Pega la dirección.
+- Pega la dirección y luego toca [[Sauvegarder]].
 - Toca el enlace debajo del versículo para abrirlo.
 @ tags
 Ordenar con etiquetas
@@ -214,7 +214,8 @@ Un enlace para enviar, un PDF o una página impresa.
 Compartir un versículo
 El texto, un enlace o una imagen, listos para enviar.
 - Toca uno o varios versículos y luego la pestaña [[tabs.share]].
-- Elige [[Copier]], [[Partager]] o [[Partager le lien]].
+- Elige [[Copier]], [[Partager]] o [[app.export]].
+- Para un enlace al capítulo, abre las opciones del pasaje (⋮) y luego [[Partager le lien]].
 - Para una imagen, toca la del versículo del día en el inicio.
 ! Los números, las comillas y la presentación se ajustan en [[bible.settings.shareOptions]].
 @ export
@@ -233,8 +234,8 @@ Un pasaje, un estudio, una búsqueda: cada uno guarda su lugar.
 @ tab-groups
 Ordenar las pestañas en grupos
 Un grupo por tema, por predicación o por lectura.
-- Abre la vista de tus pestañas y crea un grupo.
-- Dale un nombre y un color.
+- Abre la vista de tus pestañas y desliza hacia la izquierda hasta la página vacía.
+- Dale al grupo un nombre y un color, y toca la marca de verificación.
 - Desliza hacia los lados para pasar de un grupo a otro.
 ! Puedes tener ocho grupos.
 @ sidebar
@@ -353,8 +354,8 @@ Los 66 libros en un mapa que toma color a medida que lees.
 Contar lo que lees en otro lugar
 Una Biblia de papel, otra app: esos capítulos también cuentan.
 - En [[journey.title]], toca [[journey.elsewhere.title]].
-- Elige el día y luego los capítulos leídos.
-- Toca [[journey.elsewhere.save]].
+- Toca un libro y luego los capítulos leídos.
+- Elige el día y toca [[journey.elsewhere.save]].
 @ streak
 Mantener tu lámpara encendida
 Un capítulo al día, y la lámpara arde un día más.
@@ -444,8 +445,8 @@ Strobi sabe qué pasaje está abierto, si tú quieres.
 @ strobi-explain
 Leer la explicación de un versículo
 Unos párrafos sencillos para comprender un versículo.
-- Toca un versículo.
-- Toca [[verseSheet.title]].
+- Toca un versículo y luego [[Approfondir]].
+- Toca [[verseSheet.offer]]
 - Para ir más lejos, hazle una pregunta a Strobi.
 ! Si la explicación aún no existe, Premium permite que se escriba. Después sirve a todos.
 @ strobi-intro
@@ -469,10 +470,10 @@ Tus conversaciones se quedan ahí, en todos tus dispositivos.
 @ strobi-bubble
 Ocultar la burbuja de Strobi
 Lee sin ella y vuelve a llamarla cuando quieras.
-- Mantén pulsada la burbuja y toca [[strobi.menu.hide]].
-- Para recuperarla, abre [[Plus]] › Strobi.
-- Activa [[strobi.settings.showBubble]].
-! En el ordenador, también puedes arrastrarla a otro lugar.
+- Abre [[Plus]] › Strobi.
+- Desactiva [[strobi.settings.showBubble]].
+- Para recuperarla, actívala de nuevo en el mismo lugar.
+! En la app, también puedes arrastrar la burbuja hasta la cruz.
 # account | Cuenta y ajustes | Tus datos, tus idiomas y la lectura sin conexión.
 @ account
 Tener tus datos en todas partes

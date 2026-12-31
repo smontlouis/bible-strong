@@ -3,7 +3,7 @@
 Choisir un passage
 Allez à un livre, un chapitre ou un verset en deux touches.
 - Touchez le nom du livre, en haut de la page.
-- Choisissez le livre, puis le chapitre.
+- Choisissez un chapitre, ou touchez la flèche pour changer de livre.
 - Le bouton en haut à droite change l’affichage : [[bookSelector.selectionMode.list]] ou [[bookSelector.selectionMode.grid]], [[bookSelector.sort.classical]] ou [[bookSelector.sort.alphabetical]], avec ou sans les versets.
 ! Maintenez un chapitre pour l’ouvrir dans un nouvel onglet.
 @ versions
@@ -16,7 +16,7 @@ Près de 90 textes en 10 langues, à changer sans quitter votre passage.
 @ parallel
 Lire plusieurs versions côte à côte
 Jusqu’à quatre versions du même chapitre, alignées verset par verset.
-- Ouvrez le menu du chapitre et touchez [[Affichage parallèle]].
+- Touchez le bouton [[Affichage parallèle]], en haut de la page.
 - Touchez le nom d’une colonne pour changer sa version.
 - Le bouton des colonnes en ajoute, passe à l’[[Affichage vertical]] ou règle leur largeur.
 - Pour revenir à une seule version, touchez [[Sortir du mode parallèle]].
@@ -30,7 +30,7 @@ Couleurs, police, taille : la page se règle comme vous lisez.
 @ reading-mode
 Lire sans distraction
 Le mode lecture tourne les pages comme un livre et ne garde que le texte.
-- Ouvrez les réglages du texte et touchez [[bible.readingMode.enter]].
+- Ouvrez les options du passage (⋮) et touchez [[bible.readingMode.enter]].
 - Touchez le bord de l’écran, ou glissez, pour tourner la page.
 - Activez [[bible.readingMode.zen]] pour cacher étiquettes, notes et commentaires.
 ! Le mode lecture a ses propres réglages de texte : ils ne changent rien à votre page habituelle.
@@ -44,7 +44,7 @@ Sur un iPhone pliable, la Bible s’ouvre sur deux pages.
 Isoler quelques versets
 Lisez un passage seul, sans le reste du chapitre autour.
 - Touchez les versets à garder.
-- Dans le panneau, touchez Focus.
+- Dans le panneau, touchez [[Approfondir]].
 - Touchez [[tab.readWholeChapter]] pour retrouver la suite.
 ! [[tab.pinVerses]] garde ces versets sous vos yeux pendant que vous lisez ailleurs.
 @ introductions
@@ -63,9 +63,9 @@ Les personnages, les lieux et la carte du chapitre que vous lisez.
 @ inline-help
 Garder des aides dans le texte
 Commentaires, vidéos, étiquettes et relations, au fil des versets.
-- Ouvrez les réglages du texte.
-- Activez [[inlineCommentary.title]], puis choisissez jusqu’à cinq commentaires.
-- Réglez de la même façon l’affichage des étiquettes, des relations et des vidéos.
+- Ouvrez les options du passage (⋮), puis [[inlineCommentary.title]].
+- Activez [[inlineCommentary.enabled]] et choisissez jusqu’à cinq commentaires.
+- Étiquettes, relations et vidéos se règlent dans les réglages du texte (Aa).
 ! Pour tout cacher d’un coup, passez en [[bible.readingMode.enter]].
 @ history
 Retrouver ce que vous avez lu
@@ -169,13 +169,13 @@ Surlignez, soulignez ou colorez quelques mots seulement.
 Écrire une note
 Vos pensées, attachées au verset qui les a fait naître.
 - Touchez un verset, puis [[Note]].
-- Écrivez : la note s’enregistre au fur et à mesure.
+- Écrivez, puis touchez [[Sauvegarder]].
 - Retrouvez toutes vos notes sur l’accueil, dans [[home.myLibrary]].
 @ links
 Attacher un lien
 Une vidéo, une prédication ou un article, posé sur un verset.
 - Touchez un verset, puis [[Lien]].
-- Collez l’adresse.
+- Collez l’adresse, puis touchez [[Sauvegarder]].
 - Touchez le lien sous le verset pour l’ouvrir.
 @ tags
 Classer avec des étiquettes
@@ -214,7 +214,8 @@ Un lien à envoyer, un PDF ou une feuille imprimée.
 Partager un verset
 Le texte, un lien ou une image, prêts à envoyer.
 - Touchez un ou plusieurs versets, puis l’onglet [[tabs.share]].
-- Choisissez [[Copier]], [[Partager]] ou [[Partager le lien]].
+- Choisissez [[Copier]], [[Partager]] ou [[app.export]].
+- Pour un lien vers le chapitre, ouvrez les options du passage (⋮), puis [[Partager le lien]].
 - Pour une image, touchez l’image du verset du jour sur l’accueil.
 ! Numéros, guillemets et mise en page se règlent dans [[bible.settings.shareOptions]].
 @ export
@@ -233,8 +234,8 @@ Un passage, une étude, une recherche : chacun garde sa place.
 @ tab-groups
 Ranger ses onglets en groupes
 Un groupe par sujet, par prédication ou par lecture.
-- Ouvrez la vue des onglets et créez un groupe.
-- Donnez-lui un nom et une couleur.
+- Ouvrez la vue des onglets et glissez vers la gauche jusqu’à la page vide.
+- Donnez un nom et une couleur au groupe, puis touchez la coche.
 - Glissez de côté pour passer d’un groupe à l’autre.
 ! Vous pouvez avoir huit groupes.
 @ sidebar
@@ -353,8 +354,8 @@ Les 66 livres sur une carte, qui se colore quand vous lisez.
 Compter ce que vous lisez ailleurs
 Une Bible papier, une autre app : ces chapitres comptent aussi.
 - Dans [[journey.title]], touchez [[journey.elsewhere.title]].
-- Choisissez le jour, puis les chapitres lus.
-- Touchez [[journey.elsewhere.save]].
+- Touchez un livre, puis les chapitres lus.
+- Choisissez le jour, puis touchez [[journey.elsewhere.save]].
 @ streak
 Garder votre lampe allumée
 Un chapitre par jour, et la lampe brûle un jour de plus.
@@ -444,8 +445,8 @@ Strobi sait quel passage est ouvert, si vous le voulez.
 @ strobi-explain
 Lire l’explication d’un verset
 Quelques paragraphes simples pour comprendre un verset.
-- Touchez un verset.
-- Touchez [[verseSheet.title]].
+- Touchez un verset, puis [[Approfondir]].
+- Touchez [[verseSheet.offer]]
 - Pour aller plus loin, posez une question à Strobi.
 ! Si l’explication n’existe pas encore, Premium permet de la faire écrire. Elle sert ensuite à tous.
 @ strobi-intro
@@ -469,10 +470,10 @@ Vos échanges restent là, sur tous vos appareils.
 @ strobi-bubble
 Cacher la bulle de Strobi
 Lisez sans elle, et rappelez-la quand vous voulez.
-- Maintenez la bulle, puis touchez [[strobi.menu.hide]].
-- Pour la retrouver, ouvrez [[Plus]] › Strobi.
-- Activez [[strobi.settings.showBubble]].
-! Sur ordinateur, vous pouvez aussi la faire glisser ailleurs.
+- Ouvrez [[Plus]] › Strobi.
+- Désactivez [[strobi.settings.showBubble]].
+- Pour la retrouver, réactivez-la au même endroit.
+! Dans l’app, vous pouvez aussi faire glisser la bulle jusqu’à la croix.
 # account | Compte et réglages | Vos données, vos langues et la lecture hors ligne.
 @ account
 Retrouver vos données partout

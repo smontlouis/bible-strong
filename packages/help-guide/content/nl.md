@@ -3,7 +3,7 @@
 Een gedeelte kiezen
 Ga in twee tikken naar een boek, een hoofdstuk of een vers.
 - Tik bovenaan de pagina op de naam van het boek.
-- Kies het boek en daarna het hoofdstuk.
+- Kies een hoofdstuk, of tik op de pijl om van boek te wisselen.
 - De knop rechtsboven verandert de weergave: [[bookSelector.selectionMode.list]] of [[bookSelector.selectionMode.grid]], [[bookSelector.sort.classical]] of [[bookSelector.sort.alphabetical]], met of zonder de verzen.
 ! Houd een hoofdstuk ingedrukt om het in een nieuw tabblad te openen.
 @ versions
@@ -16,7 +16,7 @@ Bijna 90 teksten in 10 talen, te wisselen zonder je gedeelte te verlaten.
 @ parallel
 Meerdere vertalingen naast elkaar lezen
 Tot vier vertalingen van hetzelfde hoofdstuk, vers voor vers uitgelijnd.
-- Open het hoofdstukmenu en tik op [[Affichage parallèle]].
+- Tik bovenaan de pagina op de knop [[Affichage parallèle]].
 - Tik op de naam van een kolom om de vertaling te wijzigen.
 - De kolommenknop voegt er toe, schakelt over op [[Affichage vertical]] of stelt de breedte in.
 - Tik op [[Sortir du mode parallèle]] om terug te gaan naar één vertaling.
@@ -30,7 +30,7 @@ Kleuren, lettertype, grootte: de pagina past zich aan jouw manier van lezen aan.
 @ reading-mode
 Lezen zonder afleiding
 De leesmodus slaat de pagina’s om als een boek en laat alleen de tekst over.
-- Open de tekstinstellingen en tik op [[bible.readingMode.enter]].
+- Open de opties van de passage (⋮) en tik op [[bible.readingMode.enter]].
 - Tik op de rand van het scherm, of veeg, om de pagina om te slaan.
 - Zet [[bible.readingMode.zen]] aan om labels, notities en commentaren te verbergen.
 ! De leesmodus heeft eigen tekstinstellingen: je gewone pagina blijft zoals ze is.
@@ -44,7 +44,7 @@ Op een opvouwbare iPhone opent de Bijbel op twee pagina’s.
 Een paar verzen apart nemen
 Lees een gedeelte op zichzelf, zonder de rest van het hoofdstuk eromheen.
 - Tik op de verzen die je wilt houden.
-- Tik in het paneel op Focus.
+- Tik in het paneel op [[Approfondir]].
 - Tik op [[tab.readWholeChapter]] om verder te lezen.
 ! [[tab.pinVerses]] houdt deze verzen in beeld terwijl je elders leest.
 @ introductions
@@ -63,9 +63,9 @@ De personen, de plaatsen en de kaart van het hoofdstuk dat je leest.
 @ inline-help
 Hulp in de tekst houden
 Commentaren, video’s, labels en relaties, bij de verzen zelf.
-- Open de tekstinstellingen.
-- Zet [[inlineCommentary.title]] aan en kies er tot vijf.
-- Stel de weergave van labels, relaties en video’s op dezelfde manier in.
+- Open de opties van de passage (⋮) en dan [[inlineCommentary.title]].
+- Zet [[inlineCommentary.enabled]] aan en kies er tot vijf.
+- Labels, relaties en video’s stel je in bij de tekstinstellingen (Aa).
 ! Ga naar [[bible.readingMode.enter]] om alles in één keer te verbergen.
 @ history
 Terugvinden wat je hebt gelezen
@@ -169,13 +169,13 @@ Markeer, onderstreep of kleur maar een paar woorden.
 Een notitie schrijven
 Je gedachten, bij het vers dat ze opriep.
 - Tik op een vers en dan op [[Note]].
-- Schrijf: de notitie wordt meteen bewaard.
+- Schrijf en tik dan op [[Sauvegarder]].
 - Al je notities vind je op de startpagina, in [[home.myLibrary]].
 @ links
 Een link toevoegen
 Een video, een preek of een artikel, bij een vers geplaatst.
 - Tik op een vers en dan op [[Lien]].
-- Plak het adres.
+- Plak het adres en tik dan op [[Sauvegarder]].
 - Tik op de link onder het vers om hem te openen.
 @ tags
 Ordenen met labels
@@ -214,7 +214,8 @@ Een link om te versturen, een pdf of een afgedrukte pagina.
 Een vers delen
 De tekst, een link of een afbeelding, klaar om te versturen.
 - Tik op een of meer verzen en dan op het tabblad [[tabs.share]].
-- Kies [[Copier]], [[Partager]] of [[Partager le lien]].
+- Kies [[Copier]], [[Partager]] of [[app.export]].
+- Voor een link naar het hoofdstuk open je de opties van de passage (⋮) en dan [[Partager le lien]].
 - Voor een afbeelding tik je op de startpagina op die van het vers van de dag.
 ! Nummers, aanhalingstekens en opmaak stel je in bij [[bible.settings.shareOptions]].
 @ export
@@ -233,8 +234,8 @@ Een gedeelte, een studie, een zoekopdracht: alles houdt zijn plek.
 @ tab-groups
 Tabbladen in groepen ordenen
 Een groep per onderwerp, per preek of per lezing.
-- Open het overzicht van je tabbladen en maak een groep.
-- Geef hem een naam en een kleur.
+- Open het overzicht van je tabbladen en veeg naar links tot de lege pagina.
+- Geef de groep een naam en een kleur en tik op het vinkje.
 - Veeg opzij om van de ene groep naar de andere te gaan.
 ! Je kunt acht groepen hebben.
 @ sidebar
@@ -353,8 +354,8 @@ De 66 boeken op een kaart die kleur krijgt terwijl je leest.
 Meetellen wat je elders leest
 Een papieren Bijbel, een andere app: ook die hoofdstukken tellen.
 - Tik in [[journey.title]] op [[journey.elsewhere.title]].
-- Kies de dag en dan de gelezen hoofdstukken.
-- Tik op [[journey.elsewhere.save]].
+- Tik op een boek en dan op de gelezen hoofdstukken.
+- Kies de dag en tik op [[journey.elsewhere.save]].
 @ streak
 Je lamp brandend houden
 Eén hoofdstuk per dag, en de lamp brandt een dag langer.
@@ -444,8 +445,8 @@ Strobi weet welk gedeelte open is, als jij dat wilt.
 @ strobi-explain
 De uitleg van een vers lezen
 Een paar eenvoudige alinea’s om een vers te begrijpen.
-- Tik op een vers.
-- Tik op [[verseSheet.title]].
+- Tik op een vers en dan op [[Approfondir]].
+- Tik op [[verseSheet.offer]]
 - Stel Strobi een vraag om verder te gaan.
 ! Bestaat de uitleg nog niet, dan kun je hem met Premium laten schrijven. Daarna is hij er voor iedereen.
 @ strobi-intro
@@ -469,10 +470,10 @@ Je gesprekken blijven bewaard, op al je apparaten.
 @ strobi-bubble
 De bubbel van Strobi verbergen
 Lees zonder en roep hem terug wanneer je wilt.
-- Houd de bubbel ingedrukt en tik op [[strobi.menu.hide]].
-- Open [[Plus]] › Strobi om hem terug te halen.
-- Zet [[strobi.settings.showBubble]] aan.
-! Op een computer kun je hem ook ergens anders heen slepen.
+- Open [[Plus]] › Strobi.
+- Zet [[strobi.settings.showBubble]] uit.
+- Zet hem op dezelfde plek weer aan om hem terug te halen.
+! In de app kun je de bubbel ook naar het kruis slepen.
 # account | Account en instellingen | Je gegevens, je talen en offline lezen.
 @ account
 Je gegevens overal terugvinden

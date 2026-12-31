@@ -72,7 +72,7 @@
       "summary": "Geh mit zweimal Tippen zu einem Buch, einem Kapitel oder einem Vers.",
       "steps": [
         "Tippe oben auf der Seite auf den Namen des Buches.",
-        "Wähle das Buch und dann das Kapitel.",
+        "Wähle ein Kapitel oder tippe auf den Pfeil, um das Buch zu wechseln.",
         "Die Taste oben rechts ändert die Anzeige: **Liste** oder **Raster**, **Klassische Reihenfolge** oder **Alphabetische Reihenfolge**, mit oder ohne Verse."
       ],
       "tip": "Halte ein Kapitel gedrückt, um es in einem neuen Tab zu öffnen."
@@ -91,7 +91,7 @@
       "title": "Mehrere Übersetzungen nebeneinander lesen",
       "summary": "Bis zu vier Übersetzungen desselben Kapitels, Vers für Vers ausgerichtet.",
       "steps": [
-        "Öffne das Kapitelmenü und tippe auf **Parallelansicht**.",
+        "Tippe oben auf der Seite auf die Taste **Parallelansicht**.",
         "Tippe auf den Namen einer Spalte, um ihre Übersetzung zu ändern.",
         "Die Spaltentaste fügt weitere hinzu, wechselt zu **Vertikale Ansicht** oder stellt die Breite ein.",
         "Um zu einer einzigen Übersetzung zurückzukehren, tippe auf **Parallelmodus verlassen**."
@@ -111,7 +111,7 @@
       "title": "Ohne Ablenkung lesen",
       "summary": "Der Lesemodus blättert wie ein Buch und zeigt nur den Text.",
       "steps": [
-        "Öffne die Texteinstellungen und tippe auf **Lesemodus**.",
+        "Öffne die Optionen der Bibelstelle (⋮) und tippe auf **Lesemodus**.",
         "Tippe auf den Bildschirmrand oder wische, um umzublättern.",
         "Schalte **Nur Text** ein, um Tags, Notizen und Kommentare auszublenden."
       ],
@@ -131,7 +131,7 @@
       "summary": "Lies eine Stelle für sich, ohne den Rest des Kapitels.",
       "steps": [
         "Tippe auf die Verse, die du behalten willst.",
-        "Tippe im Auswahlfeld auf Focus.",
+        "Tippe im Auswahlfeld auf **Vertiefen**.",
         "Tippe auf **Ganzes Kapitel lesen**, um weiterzulesen."
       ],
       "tip": "**Anheften** hält diese Verse im Blick, während du anderswo liest."
@@ -159,9 +159,9 @@
       "title": "Hilfen im Text behalten",
       "summary": "Kommentare, Videos, Tags und Verbindungen, direkt bei den Versen.",
       "steps": [
-        "Öffne die Texteinstellungen.",
-        "Schalte **Kommentare** ein und wähle bis zu fünf davon.",
-        "Stelle die Anzeige von Tags, Verbindungen und Videos genauso ein."
+        "Öffne die Optionen der Bibelstelle (⋮) und dann **Kommentare**.",
+        "Schalte **Kommentare anzeigen** ein und wähle bis zu fünf davon.",
+        "Tags, Verbindungen und Videos stellst du in den Texteinstellungen (Aa) ein."
       ],
       "tip": "Um alles auf einmal auszublenden, wechsle zu **Lesemodus**."
     },
@@ -311,7 +311,7 @@
       "summary": "Deine Gedanken, bei dem Vers, der sie ausgelöst hat.",
       "steps": [
         "Tippe auf einen Vers und dann auf **Notiz**.",
-        "Schreibe: Die Notiz wird laufend gespeichert.",
+        "Schreibe und tippe dann auf **Speichern**.",
         "Alle deine Notizen findest du auf der Startseite unter **Meine Bibliothek**."
       ]
     },
@@ -320,7 +320,7 @@
       "summary": "Ein Video, eine Predigt oder ein Artikel, an einen Vers geheftet.",
       "steps": [
         "Tippe auf einen Vers und dann auf **Link**.",
-        "Füge die Adresse ein.",
+        "Füge die Adresse ein und tippe dann auf **Speichern**.",
         "Tippe auf den Link unter dem Vers, um ihn zu öffnen."
       ]
     },
@@ -377,7 +377,8 @@
       "summary": "Der Text, ein Link oder ein Bild, fertig zum Verschicken.",
       "steps": [
         "Tippe auf einen oder mehrere Verse und dann auf den Tab **Teilen**.",
-        "Wähle **Kopieren**, **Teilen** oder **Link teilen**.",
+        "Wähle **Kopieren**, **Teilen** oder **Exportieren**.",
+        "Für einen Link zum Kapitel öffne die Optionen der Bibelstelle (⋮) und dann **Link teilen**.",
         "Für ein Bild tippe auf der Startseite auf das Bild des Tagesverses."
       ],
       "tip": "Nummern, Anführungszeichen und Layout stellst du unter **Teilen-Optionen** ein."
@@ -404,8 +405,8 @@
       "title": "Tabs in Gruppen ordnen",
       "summary": "Eine Gruppe pro Thema, pro Predigt oder pro Lesung.",
       "steps": [
-        "Öffne die Ansicht deiner Tabs und erstelle eine Gruppe.",
-        "Gib ihr einen Namen und eine Farbe.",
+        "Öffne die Ansicht deiner Tabs und wische nach links bis zur leeren Seite.",
+        "Gib der Gruppe einen Namen und eine Farbe und tippe auf das Häkchen.",
         "Wische seitlich, um von einer Gruppe zur anderen zu wechseln."
       ],
       "tip": "Du kannst acht Gruppen haben."
@@ -574,8 +575,8 @@
       "summary": "Eine gedruckte Bibel, eine andere App: Auch diese Kapitel zählen.",
       "steps": [
         "Tippe in **Mein Weg** auf **Woanders gelesen**.",
-        "Wähle den Tag und dann die gelesenen Kapitel.",
-        "Tippe auf **Speichern**."
+        "Tippe auf ein Buch und dann auf die gelesenen Kapitel.",
+        "Wähle den Tag und tippe auf **Speichern**."
       ]
     },
     "streak": {
@@ -704,8 +705,8 @@
       "title": "Die Erklärung eines Verses lesen",
       "summary": "Ein paar einfache Absätze, um einen Vers zu verstehen.",
       "steps": [
-        "Tippe auf einen Vers.",
-        "Tippe auf **Erklärung**.",
+        "Tippe auf einen Vers und dann auf **Vertiefen**.",
+        "Tippe auf **Soll ich dir diesen Vers erklären?**",
         "Um weiterzugehen, stelle Strobi eine Frage."
       ],
       "tip": "Gibt es die Erklärung noch nicht, kannst du sie mit Premium schreiben lassen. Danach dient sie allen."
@@ -741,11 +742,11 @@
       "title": "Strobis Blase ausblenden",
       "summary": "Lies ohne sie und hole sie zurück, wann du willst.",
       "steps": [
-        "Halte die Blase gedrückt und tippe auf **Blase ausblenden**.",
-        "Um sie zurückzuholen, öffne **Mehr** › Strobi.",
-        "Schalte **Strobi-Blase anzeigen** ein."
+        "Öffne **Mehr** › Strobi.",
+        "Schalte **Strobi-Blase anzeigen** aus.",
+        "Um sie zurückzuholen, schalte sie an derselben Stelle wieder ein."
       ],
-      "tip": "Am Computer kannst du sie auch an eine andere Stelle ziehen."
+      "tip": "In der App kannst du die Blase auch auf das Kreuz ziehen."
     },
     "account": {
       "title": "Deine Daten überall wiederfinden",
