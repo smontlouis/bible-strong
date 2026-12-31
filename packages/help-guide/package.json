@@ -1,0 +1,22 @@
+{
+  "name": "@bible-strong/help-guide",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/**/*.node-test.ts"
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.28.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "tsx": "4.20.6",
+    "typescript": "~6.0.3"
+  }
+}

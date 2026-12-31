@@ -1,0 +1,826 @@
+{
+  "families": [
+    {
+      "id": "read",
+      "title": "Read the Bible",
+      "summary": "Find a passage, choose your version, set up your page."
+    },
+    {
+      "id": "study",
+      "title": "Study the text",
+      "summary": "From a verse to Hebrew and Greek words, commentaries and maps."
+    },
+    {
+      "id": "annotate",
+      "title": "Annotate and organise",
+      "summary": "Highlight, write, sort and share what you discover."
+    },
+    {
+      "id": "tabs",
+      "title": "Tabs and large screens",
+      "summary": "Keep several readings open and move between them."
+    },
+    {
+      "id": "search",
+      "title": "Search",
+      "summary": "A reference, a word, a name, or what you feel."
+    },
+    {
+      "id": "listen",
+      "title": "Listen",
+      "summary": "The Bible read aloud, at your own pace."
+    },
+    {
+      "id": "daily",
+      "title": "Every day",
+      "summary": "A verse, a meditation, a plan to follow."
+    },
+    {
+      "id": "journey",
+      "title": "My journey",
+      "summary": "Your reading of the Bible at a glance."
+    },
+    {
+      "id": "explore",
+      "title": "Explore",
+      "summary": "Videos, a timeline and the Christian traditions."
+    },
+    {
+      "id": "kids",
+      "title": "Bible Strong Kids",
+      "summary": "Illustrated stories to read and to hear with your children."
+    },
+    {
+      "id": "strobi",
+      "title": "Strobi",
+      "summary": "Your reading companion answers, with its sources."
+    },
+    {
+      "id": "account",
+      "title": "Account and settings",
+      "summary": "Your data, your languages and offline reading."
+    },
+    {
+      "id": "desktop",
+      "title": "Computer and website",
+      "summary": "Bible Strong on Mac, Windows, Linux and in the browser."
+    }
+  ],
+  "cards": {
+    "passage": {
+      "title": "Choose a passage",
+      "summary": "Go to a book, a chapter or a verse in two taps.",
+      "steps": [
+        "Tap the name of the book at the top of the page.",
+        "Choose the book, then the chapter.",
+        "The button at the top right changes the display: **List** or **Grid**, **Classical order** or **Alphabetical order**, with or without verses."
+      ],
+      "tip": "Hold a chapter to open it in a new tab."
+    },
+    "versions": {
+      "title": "Choose your Bible",
+      "summary": "Nearly 90 texts in 10 languages, changed without leaving your passage.",
+      "steps": [
+        "Tap the version code at the top of the page.",
+        "Browse the Bibles by language, or search for a name.",
+        "Open the details of a version to see its translation style and its rights."
+      ],
+      "tip": "Choose the version that opens by default in **More** › **Bible defaults**."
+    },
+    "parallel": {
+      "title": "Read several versions side by side",
+      "summary": "Up to four versions of the same chapter, aligned verse by verse.",
+      "steps": [
+        "Open the chapter menu and tap **Parallel display**.",
+        "Tap the name of a column to change its version.",
+        "The columns button adds more, switches to **Vertical display** or sets their width.",
+        "To go back to a single version, tap **Exit parallel mode**."
+      ]
+    },
+    "appearance": {
+      "title": "Set the look of the text",
+      "summary": "Colours, font, size: the page adapts to the way you read.",
+      "steps": [
+        "Open the text settings at the top of the page.",
+        "Choose a light theme and a dark theme: the app follows your device from one to the other.",
+        "Set the font, the size, the line height and the alignment.",
+        "Turn on **Words of Jesus in red** if you like."
+      ]
+    },
+    "reading-mode": {
+      "title": "Read without distraction",
+      "summary": "Reading mode turns pages like a book and keeps only the text.",
+      "steps": [
+        "Open the text settings and tap **Reading mode**.",
+        "Tap the edge of the screen, or swipe, to turn the page.",
+        "Turn on **Text only** to hide tags, notes and commentaries."
+      ],
+      "tip": "Reading mode has its own text settings: they leave your usual page as it is."
+    },
+    "open-book": {
+      "title": "Read like an open book",
+      "summary": "On a foldable iPhone, the Bible opens on two pages.",
+      "steps": [
+        "Fold the device halfway, like a book.",
+        "The chapter spreads over two pages.",
+        "Swipe from the edge: the page curls and turns."
+      ]
+    },
+    "focus": {
+      "title": "Isolate a few verses",
+      "summary": "Read a passage alone, without the rest of the chapter around it.",
+      "steps": [
+        "Tap the verses to keep.",
+        "In the panel, tap Focus.",
+        "Tap **Read whole chapter** to read on."
+      ],
+      "tip": "**Pin** keeps these verses in sight while you read elsewhere."
+    },
+    "introductions": {
+      "title": "Discover a book before reading it",
+      "summary": "Who wrote it, for whom, when, why, and how to read it.",
+      "steps": [
+        "Go to the first chapter of a book, then go back one page.",
+        "Read the introduction: author, setting, people, places and themes.",
+        "Tap Start to open chapter 1."
+      ],
+      "tip": "Every book of the Bible has its introduction."
+    },
+    "chapter-entities": {
+      "title": "See who is in the chapter",
+      "summary": "The people, the places and the map of the chapter you are reading.",
+      "steps": [
+        "Scroll down to **In this chapter**.",
+        "Tap a face or a place to read its page.",
+        "Tap the map to locate the places."
+      ]
+    },
+    "inline-help": {
+      "title": "Keep help inside the text",
+      "summary": "Commentaries, videos, tags and relations, along the verses.",
+      "steps": [
+        "Open the text settings.",
+        "Turn on **Commentaries**, then choose up to five of them.",
+        "Set the display of tags, relations and videos in the same way."
+      ],
+      "tip": "To hide everything at once, switch to **Reading mode**."
+    },
+    "history": {
+      "title": "Find what you have read",
+      "summary": "Every chapter, word or article you open stays in the history.",
+      "steps": [
+        "Open **More** › **History**.",
+        "Switch between **Calendar** and **List** to suit your search.",
+        "Tap a line to open the page again."
+      ]
+    },
+    "verse-study": {
+      "title": "Study a verse",
+      "summary": "Everything that sheds light on a verse, on a single page.",
+      "steps": [
+        "Isolate a verse, or open it from the search.",
+        "Under the verse, go through the other versions, **Word by word**, **Cross references** and **Commentaries**.",
+        "Tap a word, a topic or a person to go further.",
+        "Move to the next verse without going back to the chapter."
+      ]
+    },
+    "compare": {
+      "title": "Compare translations",
+      "summary": "The same verse in all your versions, with their differences.",
+      "steps": [
+        "Tap a verse, then the **Study** tab.",
+        "Tap **Compare**.",
+        "Choose the versions to show."
+      ]
+    },
+    "strong": {
+      "title": "See the Hebrew or Greek word",
+      "summary": "Behind each word of the translation, the original one.",
+      "steps": [
+        "Tap the S next to the version to show Strong’s numbers.",
+        "Tap a number in the text.",
+        "Read the meaning of the word and the verses where it appears."
+      ],
+      "tip": "You need a version that carries Strong’s numbers, such as the KJV or the BSB."
+    },
+    "interlinear": {
+      "title": "Read the interlinear text",
+      "summary": "The Hebrew or Greek text, with a translation under each word.",
+      "steps": [
+        "Choose a Bible marked **Interlinear** in the list of versions.",
+        "Tap the I next to the version to change the display.",
+        "Tap a word to open its page."
+      ]
+    },
+    "word": {
+      "title": "Understand an original word",
+      "summary": "Its meaning, its pronunciation, its family and its form in the verse.",
+      "steps": [
+        "Open the page of a word from the text or the lexicon.",
+        "Listen to its pronunciation.",
+        "Switch from **Essential** to **In depth** to read a fuller definition.",
+        "Scroll down to **Related words** to see its family."
+      ]
+    },
+    "concordance": {
+      "title": "Find every use of a word",
+      "summary": "The concordance shows every verse where the original word appears.",
+      "steps": [
+        "On the page of a word, tap **View the full concordance**.",
+        "Filter by translation to see how it was rendered.",
+        "Filter by book to follow a single author."
+      ]
+    },
+    "lexicon": {
+      "title": "Browse the lexicon",
+      "summary": "Every Hebrew and Greek word of the Bible, from A to Z.",
+      "steps": [
+        "Open **More** › **Lexicon**.",
+        "Search for an English word, a name or a Strong’s number.",
+        "Tap an entry to read its page."
+      ]
+    },
+    "dictionaries": {
+      "title": "Look up the dictionaries",
+      "summary": "Several Bible dictionaries, a single article per word.",
+      "steps": [
+        "Open **More** › **Dictionary**, or tap a verse, then **Dictionary**.",
+        "Search for a word, a people, a custom.",
+        "In the article, switch from one dictionary to another."
+      ]
+    },
+    "nave": {
+      "title": "Search by topic",
+      "summary": "Nave’s Topical Bible sorts verses by subject.",
+      "steps": [
+        "Open **More** › **Nave Thematic Bible**.",
+        "Search for a topic, such as forgiveness or prayer.",
+        "Tap a reference to read the verse without leaving the page."
+      ]
+    },
+    "commentaries": {
+      "title": "Read the commentaries",
+      "summary": "Commentaries from several traditions, yours to choose and to order.",
+      "steps": [
+        "Tap a verse, then **Commentary** in the **Study** tab.",
+        "Open the choice of commentaries and filter by tradition or by current.",
+        "Keep up to ten, and hold one to change the order."
+      ],
+      "tip": "The whole library is in **More** › **Comments**."
+    },
+    "entities": {
+      "title": "Follow a person or a place",
+      "summary": "Their story, their portrait, their family and their passages.",
+      "steps": [
+        "Tap a name under a chapter, in the search or on the home page.",
+        "Read the presentation and the passages where they appear.",
+        "Tap a relative to move on to their page."
+      ]
+    },
+    "map": {
+      "title": "Locate a place on the map",
+      "summary": "The places of the chapter on a map drawn for the Bible.",
+      "steps": [
+        "Open the page of a place, or the map under a chapter.",
+        "Tap **Open the map**.",
+        "Zoom and move from one place to another."
+      ]
+    },
+    "highlight": {
+      "title": "Highlight a verse",
+      "summary": "A colour, to find again what struck you.",
+      "steps": [
+        "Tap one or several verses.",
+        "Tap a colour in the panel.",
+        "Hold a colour to change its shade, its name or its style."
+      ],
+      "tip": "All your highlights are together on the home page, in **My library**."
+    },
+    "free-mode": {
+      "title": "Annotate word by word",
+      "summary": "Highlight, underline or colour just a few words.",
+      "steps": [
+        "Double-tap a word in the text.",
+        "Drag to take in the words next to it.",
+        "Choose a colour and a style."
+      ],
+      "tip": "These annotations belong to the version where you make them."
+    },
+    "notes": {
+      "title": "Write a note",
+      "summary": "Your thoughts, attached to the verse that prompted them.",
+      "steps": [
+        "Tap a verse, then **Note**.",
+        "Write: the note is saved as you go.",
+        "Find all your notes on the home page, in **My library**."
+      ]
+    },
+    "links": {
+      "title": "Attach a link",
+      "summary": "A video, a sermon or an article, placed on a verse.",
+      "steps": [
+        "Tap a verse, then **Link**.",
+        "Paste the address.",
+        "Tap the link under the verse to open it."
+      ]
+    },
+    "tags": {
+      "title": "Sort with tags",
+      "summary": "A tag gathers verses, notes, studies and words on the same subject.",
+      "steps": [
+        "Tap a verse, then **Tag**.",
+        "Choose a tag or create one.",
+        "Open the tag from the home page to see all it holds."
+      ],
+      "tip": "From a tag, **Create tab group** opens everything in it."
+    },
+    "bookmarks": {
+      "title": "Keep your place",
+      "summary": "Up to eight coloured bookmarks, for several readings at once.",
+      "steps": [
+        "Open the chapter menu and tap **Add bookmark**.",
+        "Give it a name and a colour.",
+        "Later on, move the same bookmark instead of creating another."
+      ]
+    },
+    "relations": {
+      "title": "Connect two passages",
+      "summary": "Say how a verse, a note or a study sheds light on another.",
+      "steps": [
+        "Tap a verse, then **Relation**.",
+        "Search for what you want to connect: a verse, a note, a study, a word or a topic.",
+        "Choose the link: “**explains**”, “**contrasts with**”, “**refers to**”."
+      ],
+      "tip": "The relation can be followed both ways."
+    },
+    "studies": {
+      "title": "Write a study",
+      "summary": "A document of your own, where the Bible is quoted in one tap.",
+      "steps": [
+        "Open **Studies** from the home page and create a study.",
+        "Write, then tap the + of the toolbar.",
+        "Insert a verse, a word, an article or a note, as a link or as a block."
+      ],
+      "tip": "You need an account, so that your studies follow you everywhere."
+    },
+    "publish-study": {
+      "title": "Publish or print a study",
+      "summary": "A link to send, a PDF or a printed page.",
+      "steps": [
+        "Open the menu of the study, then **Publication**.",
+        "Publish it to get a link anyone can read.",
+        "On a phone, tap **Export to pdf**. On a computer, print the page."
+      ]
+    },
+    "share-verse": {
+      "title": "Share a verse",
+      "summary": "The text, a link or a picture, ready to send.",
+      "steps": [
+        "Tap one or several verses, then the **Share** tab.",
+        "Choose **Copy**, **Share** or **Share the link**.",
+        "For a picture, tap the picture of the verse of the day on the home page."
+      ],
+      "tip": "Numbers, quotation marks and layout are set in **Share options**."
+    },
+    "export": {
+      "title": "Export your annotations",
+      "summary": "Take your notes, your tags and your links out of the app.",
+      "steps": [
+        "Open the chapter menu and tap **Export…**.",
+        "Choose the scope, from a few verses to **Whole Bible**.",
+        "Choose the format: text, spreadsheet or PDF."
+      ]
+    },
+    "tabs": {
+      "title": "Work with tabs",
+      "summary": "A passage, a study, a search: each one keeps its place.",
+      "steps": [
+        "Tap the tabs button at the bottom to see them all.",
+        "Tap **New tab** to open one.",
+        "Swipe along the bottom bar to reach the next tab."
+      ]
+    },
+    "tab-groups": {
+      "title": "Sort your tabs into groups",
+      "summary": "One group per subject, per sermon or per reading.",
+      "steps": [
+        "Open the view of your tabs and create a group.",
+        "Give it a name and a colour.",
+        "Swipe sideways to move from one group to another."
+      ],
+      "tip": "You can have eight groups."
+    },
+    "sidebar": {
+      "title": "Make the most of a large screen",
+      "summary": "On a tablet or a computer, your tabs stay next to the text.",
+      "steps": [
+        "Open the sidebar with the button at the top left.",
+        "Tap a tab to show it.",
+        "Close the sidebar to give the text all the room."
+      ]
+    },
+    "keyboard": {
+      "title": "Do everything from the keyboard",
+      "summary": "The palette opens a passage, a tab or a tool without the mouse.",
+      "steps": [
+        "Press ⌘K, or Ctrl+K on Windows and Linux.",
+        "Type a reference, a word or the name of a page, then Enter.",
+        "On a verse, one letter is enough: N for a note, C to compare, S for the lexicon.",
+        "Press ? to see every shortcut."
+      ]
+    },
+    "search": {
+      "title": "Search the whole Bible",
+      "summary": "One search for verses, words, people and videos.",
+      "steps": [
+        "Open the search at the bottom of the screen.",
+        "Type a reference such as John 3:16, a word or a name.",
+        "Tap a result to open it."
+      ]
+    },
+    "search-meaning": {
+      "title": "Search in your own words",
+      "summary": "Write a sentence: the app finds the passages that speak of it.",
+      "steps": [
+        "In the search, write what you are looking for, for example “I feel abandoned”.",
+        "Look at **Related passages**.",
+        "Tap a passage to read it in its chapter."
+      ],
+      "tip": "This search needs a connection."
+    },
+    "search-filters": {
+      "title": "Narrow a search",
+      "summary": "Keep only one testament, one book or one source.",
+      "steps": [
+        "Start a search, then open the filters.",
+        "Choose a version, a part of the Bible or a book.",
+        "Choose what to show: verses, dictionaries, commentaries."
+      ]
+    },
+    "listen": {
+      "title": "Listen to a chapter",
+      "summary": "The text follows the reading, verse after verse.",
+      "steps": [
+        "Tap the listen button at the bottom of the chapter.",
+        "Swipe the small player up to enlarge it.",
+        "Turn off the screen: the reading goes on."
+      ]
+    },
+    "voices": {
+      "title": "Choose a voice",
+      "summary": "Recordings where they exist, the voice of your device for the rest.",
+      "steps": [
+        "Open the large player.",
+        "Tap **Listen with**.",
+        "Choose a recording, or **Device voice**."
+      ],
+      "tip": "Some recordings are dramatised, with several voices."
+    },
+    "player-options": {
+      "title": "Speed, repeat and timer",
+      "summary": "Set up your listening, and let it stop by itself at night.",
+      "steps": [
+        "Open the large player.",
+        "Tap **Speed** to slow down or speed up.",
+        "Tap **Repeat** to hear the chapter again, or **Timer** to choose when to stop."
+      ]
+    },
+    "music": {
+      "title": "Add background music",
+      "summary": "Six quiet pieces, under the reading or on their own.",
+      "steps": [
+        "Open the player, then **Music**.",
+        "Choose a piece.",
+        "Set its volume: **Low**, **Medium** or **High**."
+      ]
+    },
+    "home": {
+      "title": "Start from the home page",
+      "summary": "Pick up your reading, or let yourself be surprised.",
+      "steps": [
+        "Tap **Pick up** to go back to your last passage.",
+        "Open **My library** for your highlights, your notes and your studies.",
+        "Scroll down to **At random**: a person, a place, a word."
+      ]
+    },
+    "verse-of-day": {
+      "title": "Read the verse of the day",
+      "summary": "A verse every morning, and those of the days before.",
+      "steps": [
+        "Open the home page: the verse is at the top.",
+        "Tap it to read it in its chapter.",
+        "Share it as a picture with the people you love."
+      ]
+    },
+    "meditation": {
+      "title": "Meditate every day",
+      "summary": "A passage, a meditation and a prayer, in full screen.",
+      "steps": [
+        "Tap the meditation on the home page.",
+        "Tap the edge of the screen to move forward.",
+        "To change the collection, tap **Change** and read an extract before you choose."
+      ]
+    },
+    "reminders": {
+      "title": "Get a reminder",
+      "summary": "A notification at the time that suits you.",
+      "steps": [
+        "Open the choice of the verse of the day.",
+        "Turn on **Daily reminder**.",
+        "Choose the time."
+      ]
+    },
+    "follow-plan": {
+      "title": "Follow a reading plan",
+      "summary": "A little every day, with your progress.",
+      "steps": [
+        "Open **More** › **Plans**.",
+        "Choose a plan and its start date.",
+        "Read the day, then tap **Finish the day**."
+      ],
+      "tip": "Running late? The plan shows the readings to catch up on."
+    },
+    "create-plan": {
+      "title": "Create your plan",
+      "summary": "Your books, your order, your pace.",
+      "steps": [
+        "In the plans, tap **Create my plan**.",
+        "Choose the books, the order and the length.",
+        "Choose your reading days and add a psalm or a proverb if you like.",
+        "Check the reading time per day, then tap **Create the plan**."
+      ]
+    },
+    "compose-plan": {
+      "title": "Build a plan passage by passage",
+      "summary": "Choose each reading and its place.",
+      "steps": [
+        "In **Create my plan**, tap **Build it passage by passage**.",
+        "Write your passages, for example “Psalms 2-4, John 3”.",
+        "Move, split or remove a passage.",
+        "Spread them out: **One a day**, **Over a period** or **My own way**."
+      ]
+    },
+    "reading-map": {
+      "title": "See your progress",
+      "summary": "The 66 books on a map that takes colour as you read.",
+      "steps": [
+        "Open **My journey** from the home page.",
+        "In **Reading**, tap a book to see its chapters.",
+        "Tap a chapter to read it."
+      ]
+    },
+    "elsewhere": {
+      "title": "Count what you read elsewhere",
+      "summary": "A paper Bible, another app: these chapters count too.",
+      "steps": [
+        "In **My journey**, tap **I read elsewhere**.",
+        "Choose the day, then the chapters you read.",
+        "Tap **Save**."
+      ]
+    },
+    "streak": {
+      "title": "Keep your lamp burning",
+      "summary": "One chapter a day, and the lamp burns one day more.",
+      "steps": [
+        "Open the **Streak** tab.",
+        "Read a chapter today to keep the lamp burning.",
+        "A missed day can be caught up. A reserve of oil can cover it too."
+      ]
+    },
+    "badges": {
+      "title": "Earn badges",
+      "summary": "Reading, annotating, meditating, persevering: each habit has its badge.",
+      "steps": [
+        "Open the **Badges** tab.",
+        "Tap a badge to see its next level.",
+        "Move from bronze to silver, then to gold."
+      ]
+    },
+    "cards": {
+      "title": "Collect cards",
+      "summary": "At the end of a chapter, a person may join your collection.",
+      "steps": [
+        "Read a chapter to the end.",
+        "Tap the new card to turn it over.",
+        "Find them all in the **Cards** tab."
+      ],
+      "tip": "Would you rather read without cards? The menu of the page turns them off."
+    },
+    "bibleproject": {
+      "title": "Watch BibleProject",
+      "summary": "Clear videos on every book and on the great themes.",
+      "steps": [
+        "Tap **Explore** on the home page, then the BibleProject videos.",
+        "Search by book or by kind.",
+        "Watch the video without leaving the app."
+      ]
+    },
+    "timeline": {
+      "title": "Travel through the timeline",
+      "summary": "From Creation to Revelation, on an illustrated timeline.",
+      "steps": [
+        "Open the timeline from **Explore**.",
+        "Swipe to move through time, or tap **Periods**.",
+        "Tap an event to read its story and its passages."
+      ]
+    },
+    "traditions": {
+      "title": "Understand the Christian traditions",
+      "summary": "What eleven traditions believe, with their texts.",
+      "steps": [
+        "Tap **One faith, many traditions** in **Explore**.",
+        "Choose a doctrine, such as baptism.",
+        "Read the positions, then tap **Compare** to set two of them side by side."
+      ]
+    },
+    "kids-read": {
+      "title": "Read a story",
+      "summary": "386 stories of the Bible, told and illustrated.",
+      "steps": [
+        "Open Bible Strong Kids from the home page.",
+        "Follow the path and tap a series.",
+        "Choose a story and turn the pages."
+      ],
+      "tip": "Turn your phone sideways: the story opens like a book."
+    },
+    "kids-find": {
+      "title": "Find the right story",
+      "summary": "By title, by character or by book, with the advised age.",
+      "steps": [
+        "Tap the magnifying glass at the top of the path.",
+        "Type a title, a name or a book.",
+        "Switch from **Path** to **List** to see every story."
+      ]
+    },
+    "kids-listen": {
+      "title": "Listen to a story",
+      "summary": "A storyteller reads the page, and the words take colour.",
+      "steps": [
+        "Open a story and tap **Listen**.",
+        "Hear a sentence again or skip to the next one.",
+        "Set the volume of the voice and of the music."
+      ],
+      "tip": "The first story of each series can be heard without a subscription."
+    },
+    "kids-options": {
+      "title": "Adapt the reading to your child",
+      "summary": "Text size, page colour, hard sentences.",
+      "steps": [
+        "In a story, open **Reading options**.",
+        "Set **Text size** and **Page colour**.",
+        "Hide **Hard sentences** for the youngest."
+      ],
+      "tip": "Some stories open on “**Before you read**”, a word for parents."
+    },
+    "kids-offline": {
+      "title": "Take the stories with you",
+      "summary": "A series kept on the device can be read in the car or on a plane.",
+      "steps": [
+        "Open a series.",
+        "Under the last story, tap Keep offline.",
+        "Find your series in **More** › **Downloads management**."
+      ]
+    },
+    "strobi-ask": {
+      "title": "Ask a question",
+      "summary": "Strobi searches the texts and shows its sources.",
+      "steps": [
+        "Tap Strobi, then write your question or dictate it.",
+        "Read the answer and tap a source to open it.",
+        "Carry on with one of the suggested questions."
+      ],
+      "tip": "Strobi can be wrong: check its answers in the texts."
+    },
+    "strobi-context": {
+      "title": "Talk about what you are reading",
+      "summary": "Strobi knows which passage is open, if you want it to.",
+      "steps": [
+        "Open Strobi from a chapter.",
+        "Your passage is attached to the question. Remove it if you do not need it.",
+        "Pin it to keep it for the whole conversation."
+      ]
+    },
+    "strobi-explain": {
+      "title": "Read the explanation of a verse",
+      "summary": "A few simple paragraphs to understand a verse.",
+      "steps": [
+        "Tap a verse.",
+        "Tap **Explanation**.",
+        "To go further, ask Strobi a question."
+      ],
+      "tip": "If the explanation does not exist yet, Premium lets you have it written. It then serves everyone."
+    },
+    "strobi-intro": {
+      "title": "Read the introduction to a chapter",
+      "summary": "Where the story stands, what happens, what to notice.",
+      "steps": [
+        "Open a chapter and sign in to your account.",
+        "Tap **Introduction**.",
+        "Read it, then start the chapter."
+      ]
+    },
+    "strobi-with": {
+      "title": "Let yourself be guided",
+      "summary": "Eight ready conversations: pray, compare, preach, tell a story.",
+      "steps": [
+        "On the home page, scroll down to **With Strobi**.",
+        "Choose a conversation, such as **Lectio Divina**.",
+        "Answer Strobi and move at your own pace."
+      ]
+    },
+    "strobi-history": {
+      "title": "Go back to a conversation",
+      "summary": "Your exchanges stay there, on all your devices.",
+      "steps": [
+        "Open Strobi, then **Your conversations**.",
+        "Tap a conversation to carry on.",
+        "Copy or share an answer with the buttons under it."
+      ]
+    },
+    "strobi-bubble": {
+      "title": "Hide Strobi’s bubble",
+      "summary": "Read without it, and call it back whenever you like.",
+      "steps": [
+        "Hold the bubble, then tap **Hide the bubble**.",
+        "To bring it back, open **More** › Strobi.",
+        "Turn on **Show the Strobi bubble**."
+      ],
+      "tip": "On a computer, you can also drag it elsewhere."
+    },
+    "account": {
+      "title": "Find your data everywhere",
+      "summary": "A free account keeps your notes and your studies on every device.",
+      "steps": [
+        "Open **More** › **Sign in**.",
+        "Use Google, Apple or your e-mail address.",
+        "Sign in the same way on your other devices."
+      ]
+    },
+    "offline": {
+      "title": "Read without a connection",
+      "summary": "Keep your Bibles, dictionaries and commentaries on the device.",
+      "steps": [
+        "Open **More** › **Downloads management**.",
+        "Tick what you want to keep.",
+        "Tap **Download**."
+      ],
+      "tip": "The page shows the space used and lets you delete everything."
+    },
+    "backup": {
+      "title": "Back up your data",
+      "summary": "An automatic copy, and a file to keep at home.",
+      "steps": [
+        "Open your profile, then **Backup**.",
+        "In **Automatic Backups**, restore a recent copy.",
+        "In **Import/Export my data**, save a file or open one again."
+      ]
+    },
+    "languages": {
+      "title": "Change the language",
+      "summary": "The app speaks seven languages. Each resource keeps its own.",
+      "steps": [
+        "Open **More** › **Change the language**.",
+        "Choose the language of the app.",
+        "Below, choose the language of each resource."
+      ],
+      "tip": "The study resources exist in French and in English."
+    },
+    "premium": {
+      "title": "Know what Premium adds",
+      "summary": "The Bible and the study tools are free. Premium opens two more things.",
+      "steps": [
+        "Strobi answers without limit.",
+        "Every Kids story can be heard, even offline.",
+        "You support the project."
+      ],
+      "tip": "Manage your subscription in **More** › Strobi."
+    },
+    "desktop-app": {
+      "title": "Install the app on a computer",
+      "summary": "The same app, with offline reading and its shortcuts.",
+      "steps": [
+        "Download it from bible-strong.app.",
+        "Sign in to find your data.",
+        "Open, close and switch tabs as in a browser."
+      ]
+    },
+    "mac-service": {
+      "title": "Look something up from another app",
+      "summary": "On a Mac, select any text anywhere and open it in Bible Strong.",
+      "steps": [
+        "Select a reference or a word.",
+        "Open the menu of the app, then Services.",
+        "Choose to look it up in Bible Strong."
+      ]
+    },
+    "site": {
+      "title": "Read without an account on the website",
+      "summary": "The Bible, the lexicon, the timeline and the stories, in the browser.",
+      "steps": [
+        "Open bible-strong.app.",
+        "Search for a passage or choose a section.",
+        "Send the address of the page to anyone you like."
+      ]
+    }
+  }
+}

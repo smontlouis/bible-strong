@@ -2711,6 +2711,7 @@ __metadata:
     "@bible-strong/bible-reference-parser": "workspace:*"
     "@bible-strong/biblical-map": "workspace:*"
     "@bible-strong/entity-cards": "workspace:*"
+    "@bible-strong/help-guide": "workspace:*"
     "@bible-strong/resource-catalog": "workspace:*"
     "@bible-strong/resource-domain": "workspace:*"
     "@blobatar/react": "npm:2.7.0"
@@ -2912,6 +2913,17 @@ __metadata:
     uniwind: "patch:uniwind@npm%3A1.12.2#~/.yarn/patches/uniwind-npm-1.12.2-145fff90e1.patch"
     vaul: "npm:^1.1.2"
     vite: "npm:^7.3.8"
+  languageName: unknown
+  linkType: soft
+
+"@bible-strong/help-guide@workspace:*, @bible-strong/help-guide@workspace:packages/help-guide":
+  version: 0.0.0-use.local
+  resolution: "@bible-strong/help-guide@workspace:packages/help-guide"
+  dependencies:
+    "@babel/runtime": "npm:^7.28.4"
+    "@types/node": "npm:^22.15.29"
+    tsx: "npm:4.20.6"
+    typescript: "npm:~6.0.3"
   languageName: unknown
   linkType: soft
 

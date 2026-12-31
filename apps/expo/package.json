@@ -80,6 +80,7 @@
     "@bible-strong/bible-reference-parser": "workspace:*",
     "@bible-strong/biblical-map": "workspace:*",
     "@bible-strong/entity-cards": "workspace:*",
+    "@bible-strong/help-guide": "workspace:*",
     "@bible-strong/resource-catalog": "workspace:*",
     "@bible-strong/resource-domain": "workspace:*",
     "@blobatar/react": "2.7.0",
