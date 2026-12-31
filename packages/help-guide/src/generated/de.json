@@ -1,0 +1,826 @@
+{
+  "families": [
+    {
+      "id": "read",
+      "title": "Die Bibel lesen",
+      "summary": "Eine Stelle finden, deine Übersetzung wählen, die Seite einrichten."
+    },
+    {
+      "id": "study",
+      "title": "Den Text studieren",
+      "summary": "Vom Vers zu hebräischen und griechischen Wörtern, Kommentaren und Karten."
+    },
+    {
+      "id": "annotate",
+      "title": "Anmerken und ordnen",
+      "summary": "Markieren, schreiben, ordnen und teilen, was du entdeckst."
+    },
+    {
+      "id": "tabs",
+      "title": "Tabs und große Bildschirme",
+      "summary": "Mehrere Lesungen offen halten und zwischen ihnen wechseln."
+    },
+    {
+      "id": "search",
+      "title": "Suchen",
+      "summary": "Eine Stelle, ein Wort, ein Name oder was du fühlst."
+    },
+    {
+      "id": "listen",
+      "title": "Anhören",
+      "summary": "Die Bibel vorgelesen, in deinem Tempo."
+    },
+    {
+      "id": "daily",
+      "title": "Jeden Tag",
+      "summary": "Ein Vers, eine Andacht, ein Plan, dem du folgst."
+    },
+    {
+      "id": "journey",
+      "title": "Mein Weg",
+      "summary": "Deine Bibellektüre auf einen Blick."
+    },
+    {
+      "id": "explore",
+      "title": "Entdecken",
+      "summary": "Videos, eine Zeitleiste und die christlichen Traditionen."
+    },
+    {
+      "id": "kids",
+      "title": "Bible Strong Kids",
+      "summary": "Illustrierte Geschichten zum Lesen und Hören mit deinen Kindern."
+    },
+    {
+      "id": "strobi",
+      "title": "Strobi",
+      "summary": "Dein Lesebegleiter antwortet, mit seinen Quellen."
+    },
+    {
+      "id": "account",
+      "title": "Konto und Einstellungen",
+      "summary": "Deine Daten, deine Sprachen und das Lesen ohne Netz."
+    },
+    {
+      "id": "desktop",
+      "title": "Computer und Website",
+      "summary": "Bible Strong auf Mac, Windows, Linux und im Browser."
+    }
+  ],
+  "cards": {
+    "passage": {
+      "title": "Eine Stelle wählen",
+      "summary": "Geh mit zweimal Tippen zu einem Buch, einem Kapitel oder einem Vers.",
+      "steps": [
+        "Tippe oben auf der Seite auf den Namen des Buches.",
+        "Wähle das Buch und dann das Kapitel.",
+        "Die Taste oben rechts ändert die Anzeige: **Liste** oder **Raster**, **Klassische Reihenfolge** oder **Alphabetische Reihenfolge**, mit oder ohne Verse."
+      ],
+      "tip": "Halte ein Kapitel gedrückt, um es in einem neuen Tab zu öffnen."
+    },
+    "versions": {
+      "title": "Deine Bibel wählen",
+      "summary": "Fast 90 Texte in 10 Sprachen, die du wechselst, ohne die Stelle zu verlassen.",
+      "steps": [
+        "Tippe oben auf der Seite auf das Kürzel der Übersetzung.",
+        "Sieh die Bibeln nach Sprache durch oder suche einen Namen.",
+        "Öffne die Details einer Übersetzung, um ihren Stil und ihre Rechte zu sehen."
+      ],
+      "tip": "Welche Übersetzung standardmäßig öffnet, wählst du unter **Mehr** › **Standard-Bibeln**."
+    },
+    "parallel": {
+      "title": "Mehrere Übersetzungen nebeneinander lesen",
+      "summary": "Bis zu vier Übersetzungen desselben Kapitels, Vers für Vers ausgerichtet.",
+      "steps": [
+        "Öffne das Kapitelmenü und tippe auf **Parallelansicht**.",
+        "Tippe auf den Namen einer Spalte, um ihre Übersetzung zu ändern.",
+        "Die Spaltentaste fügt weitere hinzu, wechselt zu **Vertikale Ansicht** oder stellt die Breite ein.",
+        "Um zu einer einzigen Übersetzung zurückzukehren, tippe auf **Parallelmodus verlassen**."
+      ]
+    },
+    "appearance": {
+      "title": "Das Aussehen des Textes einstellen",
+      "summary": "Farben, Schrift, Größe: Die Seite passt sich deinem Lesen an.",
+      "steps": [
+        "Öffne oben auf der Seite die Texteinstellungen.",
+        "Wähle ein helles und ein dunkles Design: Die App wechselt mit deinem Gerät.",
+        "Stelle Schrift, Größe, Zeilenabstand und Ausrichtung ein.",
+        "Schalte auf Wunsch **Worte Jesu in Rot** ein."
+      ]
+    },
+    "reading-mode": {
+      "title": "Ohne Ablenkung lesen",
+      "summary": "Der Lesemodus blättert wie ein Buch und zeigt nur den Text.",
+      "steps": [
+        "Öffne die Texteinstellungen und tippe auf **Lesemodus**.",
+        "Tippe auf den Bildschirmrand oder wische, um umzublättern.",
+        "Schalte **Nur Text** ein, um Tags, Notizen und Kommentare auszublenden."
+      ],
+      "tip": "Der Lesemodus hat eigene Texteinstellungen: Deine gewohnte Seite bleibt, wie sie ist."
+    },
+    "open-book": {
+      "title": "Lesen wie in einem offenen Buch",
+      "summary": "Auf einem faltbaren iPhone öffnet sich die Bibel auf zwei Seiten.",
+      "steps": [
+        "Klappe das Gerät halb zu, wie ein Buch.",
+        "Das Kapitel verteilt sich auf zwei Seiten.",
+        "Wische vom Rand: Die Seite wölbt sich und blättert um."
+      ]
+    },
+    "focus": {
+      "title": "Einige Verse herauslösen",
+      "summary": "Lies eine Stelle für sich, ohne den Rest des Kapitels.",
+      "steps": [
+        "Tippe auf die Verse, die du behalten willst.",
+        "Tippe im Auswahlfeld auf Focus.",
+        "Tippe auf **Ganzes Kapitel lesen**, um weiterzulesen."
+      ],
+      "tip": "**Anheften** hält diese Verse im Blick, während du anderswo liest."
+    },
+    "introductions": {
+      "title": "Ein Buch vor dem Lesen kennenlernen",
+      "summary": "Wer es schrieb, für wen, wann, warum und wie man es liest.",
+      "steps": [
+        "Geh zum ersten Kapitel eines Buches und dann eine Seite zurück.",
+        "Lies die Einführung: Autor, Hintergrund, Personen, Orte und Themen.",
+        "Tippe auf die Starttaste, um Kapitel 1 zu öffnen."
+      ],
+      "tip": "Jedes Buch der Bibel hat seine Einführung."
+    },
+    "chapter-entities": {
+      "title": "Sehen, wer im Kapitel vorkommt",
+      "summary": "Die Personen, die Orte und die Karte des Kapitels, das du liest.",
+      "steps": [
+        "Scrolle nach unten bis **In diesem Kapitel**.",
+        "Tippe auf ein Gesicht oder einen Ort, um die Seite zu lesen.",
+        "Tippe auf die Karte, um die Orte zu finden."
+      ]
+    },
+    "inline-help": {
+      "title": "Hilfen im Text behalten",
+      "summary": "Kommentare, Videos, Tags und Verbindungen, direkt bei den Versen.",
+      "steps": [
+        "Öffne die Texteinstellungen.",
+        "Schalte **Kommentare** ein und wähle bis zu fünf davon.",
+        "Stelle die Anzeige von Tags, Verbindungen und Videos genauso ein."
+      ],
+      "tip": "Um alles auf einmal auszublenden, wechsle zu **Lesemodus**."
+    },
+    "history": {
+      "title": "Wiederfinden, was du gelesen hast",
+      "summary": "Jedes geöffnete Kapitel, Wort oder jeder Artikel bleibt im Verlauf.",
+      "steps": [
+        "Öffne **Mehr** › **Verlauf**.",
+        "Wechsle je nach Suche zwischen **Kalender** und **Liste**.",
+        "Tippe auf eine Zeile, um die Seite wieder zu öffnen."
+      ]
+    },
+    "verse-study": {
+      "title": "Einen Vers studieren",
+      "summary": "Alles, was einen Vers erhellt, auf einer einzigen Seite.",
+      "steps": [
+        "Löse einen Vers heraus oder öffne ihn über die Suche.",
+        "Sieh unter dem Vers die anderen Übersetzungen, **Wort für Wort**, **Querverweise** und **Kommentare** durch.",
+        "Tippe auf ein Wort, ein Thema oder eine Person, um weiterzugehen.",
+        "Geh zum nächsten Vers, ohne zum Kapitel zurückzukehren."
+      ]
+    },
+    "compare": {
+      "title": "Übersetzungen vergleichen",
+      "summary": "Derselbe Vers in all deinen Übersetzungen, mit den Unterschieden.",
+      "steps": [
+        "Tippe auf einen Vers und dann auf den Tab **Studieren**.",
+        "Tippe auf **Vergleichen**.",
+        "Wähle die Übersetzungen, die du sehen willst."
+      ]
+    },
+    "strong": {
+      "title": "Das hebräische oder griechische Wort sehen",
+      "summary": "Hinter jedem Wort der Übersetzung steht das Wort des Originals.",
+      "steps": [
+        "Tippe auf das S neben der Übersetzung, um die Strong-Nummern zu zeigen.",
+        "Tippe auf eine Nummer im Text.",
+        "Lies die Bedeutung des Wortes und die Verse, in denen es vorkommt."
+      ],
+      "tip": "Du brauchst eine Übersetzung mit Strong-Nummern, etwa die KJV oder die BSB."
+    },
+    "interlinear": {
+      "title": "Den Interlineartext lesen",
+      "summary": "Der hebräische oder griechische Text, mit der Übersetzung unter jedem Wort.",
+      "steps": [
+        "Wähle in der Liste eine Bibel mit dem Zeichen **Interlinear**.",
+        "Tippe auf das I neben der Übersetzung, um die Anzeige zu ändern.",
+        "Tippe auf ein Wort, um seine Seite zu öffnen."
+      ]
+    },
+    "word": {
+      "title": "Ein Wort des Originals verstehen",
+      "summary": "Seine Bedeutung, seine Aussprache, seine Wortfamilie und seine Form im Vers.",
+      "steps": [
+        "Öffne die Seite eines Wortes aus dem Text oder dem Lexikon.",
+        "Höre dir die Aussprache an.",
+        "Wechsle von **Grundlegend** zu **Vertieft**, um eine ausführlichere Definition zu lesen.",
+        "Scrolle bis **Verwandte Wörter**, um die Wortfamilie zu sehen."
+      ]
+    },
+    "concordance": {
+      "title": "Alle Stellen eines Wortes finden",
+      "summary": "Die Konkordanz zeigt jeden Vers, in dem das Wort des Originals vorkommt.",
+      "steps": [
+        "Tippe auf der Seite eines Wortes auf **Vollständige Konkordanz ansehen**.",
+        "Filtere nach Wiedergabe, um zu sehen, wie es übersetzt wurde.",
+        "Filtere nach Buch, um einem einzigen Autor zu folgen."
+      ]
+    },
+    "lexicon": {
+      "title": "Im Lexikon blättern",
+      "summary": "Alle hebräischen und griechischen Wörter der Bibel, von A bis Z.",
+      "steps": [
+        "Öffne **Mehr** › **Lexikon**.",
+        "Suche ein Wort, einen Namen oder eine Strong-Nummer.",
+        "Tippe auf einen Eintrag, um seine Seite zu lesen."
+      ]
+    },
+    "dictionaries": {
+      "title": "In den Wörterbüchern nachschlagen",
+      "summary": "Mehrere Bibelwörterbücher, ein einziger Artikel pro Wort.",
+      "steps": [
+        "Öffne **Mehr** › **Wörterbuch** oder tippe auf einen Vers und dann auf **Wörterbuch**.",
+        "Suche ein Wort, ein Volk, einen Brauch.",
+        "Wechsle im Artikel von einem Wörterbuch zum anderen."
+      ]
+    },
+    "nave": {
+      "title": "Nach Themen suchen",
+      "summary": "Naves Themenbibel ordnet die Verse nach Themen.",
+      "steps": [
+        "Öffne **Mehr** › **Nave-Themenbibel**.",
+        "Suche ein Thema, etwa Vergebung oder Gebet.",
+        "Tippe auf eine Stelle, um den Vers zu lesen, ohne die Seite zu verlassen."
+      ]
+    },
+    "commentaries": {
+      "title": "Die Kommentare lesen",
+      "summary": "Kommentare aus mehreren Traditionen, die du auswählst und ordnest.",
+      "steps": [
+        "Tippe auf einen Vers und dann im Tab **Studieren** auf **Kommentar**.",
+        "Öffne die Auswahl der Kommentare und filtere nach Tradition oder Strömung.",
+        "Behalte bis zu zehn und halte einen gedrückt, um die Reihenfolge zu ändern."
+      ],
+      "tip": "Die ganze Bibliothek findest du unter **Mehr** › **Kommentare**."
+    },
+    "entities": {
+      "title": "Einer Person oder einem Ort folgen",
+      "summary": "Ihre Geschichte, ihr Porträt, ihre Familie und ihre Stellen.",
+      "steps": [
+        "Tippe auf einen Namen unter einem Kapitel, in der Suche oder auf der Startseite.",
+        "Lies die Vorstellung und die Stellen, an denen sie vorkommt.",
+        "Tippe auf Verwandte, um zu deren Seite zu wechseln."
+      ]
+    },
+    "map": {
+      "title": "Einen Ort auf der Karte finden",
+      "summary": "Die Orte des Kapitels auf einer Karte, die für die Bibel gezeichnet wurde.",
+      "steps": [
+        "Öffne die Seite eines Ortes oder die Karte unter einem Kapitel.",
+        "Tippe auf **Karte öffnen**.",
+        "Zoome und wandere von einem Ort zum anderen."
+      ]
+    },
+    "highlight": {
+      "title": "Einen Vers markieren",
+      "summary": "Eine Farbe, um wiederzufinden, was dich berührt hat.",
+      "steps": [
+        "Tippe auf einen oder mehrere Verse.",
+        "Tippe im Auswahlfeld auf eine Farbe.",
+        "Halte eine Farbe gedrückt, um Ton, Namen oder Stil zu ändern."
+      ],
+      "tip": "Alle deine Markierungen findest du auf der Startseite unter **Meine Bibliothek**."
+    },
+    "free-mode": {
+      "title": "Wort für Wort anmerken",
+      "summary": "Markiere, unterstreiche oder färbe nur ein paar Wörter.",
+      "steps": [
+        "Tippe zweimal auf ein Wort im Text.",
+        "Ziehe, um die Wörter daneben mitzunehmen.",
+        "Wähle eine Farbe und einen Stil."
+      ],
+      "tip": "Diese Anmerkungen gehören zu der Übersetzung, in der du sie machst."
+    },
+    "notes": {
+      "title": "Eine Notiz schreiben",
+      "summary": "Deine Gedanken, bei dem Vers, der sie ausgelöst hat.",
+      "steps": [
+        "Tippe auf einen Vers und dann auf **Notiz**.",
+        "Schreibe: Die Notiz wird laufend gespeichert.",
+        "Alle deine Notizen findest du auf der Startseite unter **Meine Bibliothek**."
+      ]
+    },
+    "links": {
+      "title": "Einen Link anheften",
+      "summary": "Ein Video, eine Predigt oder ein Artikel, an einen Vers geheftet.",
+      "steps": [
+        "Tippe auf einen Vers und dann auf **Link**.",
+        "Füge die Adresse ein.",
+        "Tippe auf den Link unter dem Vers, um ihn zu öffnen."
+      ]
+    },
+    "tags": {
+      "title": "Mit Tags ordnen",
+      "summary": "Ein Tag sammelt Verse, Notizen, Studien und Wörter zum selben Thema.",
+      "steps": [
+        "Tippe auf einen Vers und dann auf **Tag**.",
+        "Wähle einen Tag oder erstelle einen.",
+        "Öffne den Tag auf der Startseite, um alles darin zu sehen."
+      ],
+      "tip": "In einem Tag öffnet **Tab-Gruppe erstellen** alles, was er enthält."
+    },
+    "bookmarks": {
+      "title": "Ein Lesezeichen setzen",
+      "summary": "Bis zu acht farbige Lesezeichen, für mehrere Lesungen zugleich.",
+      "steps": [
+        "Öffne das Kapitelmenü und tippe auf **Lesezeichen hinzufügen**.",
+        "Gib ihm einen Namen und eine Farbe.",
+        "Verschiebe später dasselbe Lesezeichen, statt ein neues zu erstellen."
+      ]
+    },
+    "relations": {
+      "title": "Zwei Stellen verbinden",
+      "summary": "Halte fest, wie ein Vers, eine Notiz oder eine Studie eine andere erhellt.",
+      "steps": [
+        "Tippe auf einen Vers und dann auf **Beziehung**.",
+        "Suche, was du verbinden willst: einen Vers, eine Notiz, eine Studie, ein Wort oder ein Thema.",
+        "Wähle die Verbindung: „**erklärt**“, „**steht im Kontrast zu**“, „**verweist auf**“."
+      ],
+      "tip": "Der Verbindung kannst du in beide Richtungen folgen."
+    },
+    "studies": {
+      "title": "Eine Studie schreiben",
+      "summary": "Ein eigenes Dokument, in dem du die Bibel mit einem Tippen zitierst.",
+      "steps": [
+        "Öffne auf der Startseite **Studien** und erstelle eine Studie.",
+        "Schreibe und tippe dann auf das + der Werkzeugleiste.",
+        "Füge einen Vers, ein Wort, einen Artikel oder eine Notiz ein, als Link oder als Block."
+      ],
+      "tip": "Du brauchst ein Konto, damit deine Studien dich überallhin begleiten."
+    },
+    "publish-study": {
+      "title": "Eine Studie veröffentlichen oder drucken",
+      "summary": "Ein Link zum Verschicken, ein PDF oder eine gedruckte Seite.",
+      "steps": [
+        "Öffne das Menü der Studie und dann **Veröffentlichung**.",
+        "Veröffentliche sie, um einen Link zu bekommen, den jeder lesen kann.",
+        "Tippe auf dem Smartphone auf **Als PDF exportieren**. Drucke am Computer die Seite."
+      ]
+    },
+    "share-verse": {
+      "title": "Einen Vers teilen",
+      "summary": "Der Text, ein Link oder ein Bild, fertig zum Verschicken.",
+      "steps": [
+        "Tippe auf einen oder mehrere Verse und dann auf den Tab **Teilen**.",
+        "Wähle **Kopieren**, **Teilen** oder **Link teilen**.",
+        "Für ein Bild tippe auf der Startseite auf das Bild des Tagesverses."
+      ],
+      "tip": "Nummern, Anführungszeichen und Layout stellst du unter **Teilen-Optionen** ein."
+    },
+    "export": {
+      "title": "Deine Anmerkungen exportieren",
+      "summary": "Hole deine Notizen, Tags und Links aus der App heraus.",
+      "steps": [
+        "Öffne das Kapitelmenü und tippe auf **Exportieren …**.",
+        "Wähle den Umfang, von wenigen Versen bis **Ganze Bibel**.",
+        "Wähle das Format: Text, Tabelle oder PDF."
+      ]
+    },
+    "tabs": {
+      "title": "Mit Tabs arbeiten",
+      "summary": "Eine Stelle, eine Studie, eine Suche: Alles behält seinen Platz.",
+      "steps": [
+        "Tippe unten auf die Tab-Taste, um alle zu sehen.",
+        "Tippe auf **Neuer Tab**, um einen zu öffnen.",
+        "Wische über die untere Leiste, um zum nächsten Tab zu gelangen."
+      ]
+    },
+    "tab-groups": {
+      "title": "Tabs in Gruppen ordnen",
+      "summary": "Eine Gruppe pro Thema, pro Predigt oder pro Lesung.",
+      "steps": [
+        "Öffne die Ansicht deiner Tabs und erstelle eine Gruppe.",
+        "Gib ihr einen Namen und eine Farbe.",
+        "Wische seitlich, um von einer Gruppe zur anderen zu wechseln."
+      ],
+      "tip": "Du kannst acht Gruppen haben."
+    },
+    "sidebar": {
+      "title": "Einen großen Bildschirm nutzen",
+      "summary": "Auf Tablet oder Computer bleiben deine Tabs neben dem Text.",
+      "steps": [
+        "Öffne die Seitenleiste mit der Taste oben links.",
+        "Tippe auf einen Tab, um ihn anzuzeigen.",
+        "Schließe die Leiste, um dem Text den ganzen Platz zu geben."
+      ]
+    },
+    "keyboard": {
+      "title": "Alles mit der Tastatur tun",
+      "summary": "Die Palette öffnet eine Stelle, einen Tab oder ein Werkzeug ohne Maus.",
+      "steps": [
+        "Drücke ⌘K, unter Windows und Linux Strg+K.",
+        "Tippe eine Stelle, ein Wort oder den Namen einer Seite ein, dann Enter.",
+        "Bei einem Vers genügt ein Buchstabe: N für eine Notiz, C zum Vergleichen, S für das Lexikon.",
+        "Drücke ?, um alle Tastenkürzel zu sehen."
+      ]
+    },
+    "search": {
+      "title": "Die ganze Bibel durchsuchen",
+      "summary": "Eine einzige Suche für Verse, Wörter, Personen und Videos.",
+      "steps": [
+        "Öffne die Suche unten auf dem Bildschirm.",
+        "Tippe eine Stelle wie Johannes 3,16, ein Wort oder einen Namen ein.",
+        "Tippe auf ein Ergebnis, um es zu öffnen."
+      ]
+    },
+    "search-meaning": {
+      "title": "Mit eigenen Worten suchen",
+      "summary": "Schreibe einen Satz: Die App findet die Stellen, die davon sprechen.",
+      "steps": [
+        "Schreibe in der Suche, was du suchst, zum Beispiel „ich fühle mich verlassen“.",
+        "Sieh dir **Abschnitte nach Bedeutung** an.",
+        "Tippe auf eine Stelle, um sie in ihrem Kapitel zu lesen."
+      ],
+      "tip": "Diese Suche braucht eine Verbindung."
+    },
+    "search-filters": {
+      "title": "Eine Suche eingrenzen",
+      "summary": "Behalte nur ein Testament, ein Buch oder eine Quelle.",
+      "steps": [
+        "Starte eine Suche und öffne dann die Filter.",
+        "Wähle eine Übersetzung, einen Teil der Bibel oder ein Buch.",
+        "Wähle, was angezeigt wird: Verse, Wörterbücher, Kommentare."
+      ]
+    },
+    "listen": {
+      "title": "Ein Kapitel anhören",
+      "summary": "Der Text folgt der Lesung, Vers für Vers.",
+      "steps": [
+        "Tippe am Ende des Kapitels auf die Hörtaste.",
+        "Wische den kleinen Player nach oben, um ihn zu vergrößern.",
+        "Schalte den Bildschirm aus: Die Lesung läuft weiter."
+      ]
+    },
+    "voices": {
+      "title": "Eine Stimme wählen",
+      "summary": "Aufnahmen, wo es sie gibt, sonst die Stimme deines Geräts.",
+      "steps": [
+        "Öffne den großen Player.",
+        "Tippe auf **Anhören mit**.",
+        "Wähle eine Aufnahme oder **Gerätestimme**."
+      ],
+      "tip": "Manche Aufnahmen sind Hörspiele mit mehreren Stimmen."
+    },
+    "player-options": {
+      "title": "Tempo, Wiederholung und Timer",
+      "summary": "Stelle das Hören ein und lass es abends von selbst enden.",
+      "steps": [
+        "Öffne den großen Player.",
+        "Tippe auf **Geschwindigkeit**, um langsamer oder schneller zu hören.",
+        "Tippe auf **Wiederholen**, um das Kapitel noch einmal zu hören, oder auf **Timer**, um das Ende zu wählen."
+      ]
+    },
+    "music": {
+      "title": "Hintergrundmusik einschalten",
+      "summary": "Sechs ruhige Stücke, unter der Lesung oder für sich.",
+      "steps": [
+        "Öffne den Player und dann **Musik**.",
+        "Wähle ein Stück.",
+        "Stelle die Lautstärke ein: **Leise**, **Mittel** oder **Laut**."
+      ]
+    },
+    "home": {
+      "title": "Auf der Startseite beginnen",
+      "summary": "Lies weiter oder lass dich überraschen.",
+      "steps": [
+        "Tippe auf **Weitermachen**, um zu deiner letzten Stelle zurückzukehren.",
+        "Öffne **Meine Bibliothek** für deine Markierungen, Notizen und Studien.",
+        "Scrolle bis **Zufällig**: eine Person, ein Ort, ein Wort."
+      ]
+    },
+    "verse-of-day": {
+      "title": "Den Tagesvers lesen",
+      "summary": "Jeden Morgen ein Vers, dazu die der letzten Tage.",
+      "steps": [
+        "Öffne die Startseite: Der Vers steht ganz oben.",
+        "Tippe darauf, um ihn in seinem Kapitel zu lesen.",
+        "Teile ihn als Bild mit Menschen, die dir lieb sind."
+      ]
+    },
+    "meditation": {
+      "title": "Jeden Tag innehalten",
+      "summary": "Eine Stelle, eine Andacht und ein Gebet, im Vollbild.",
+      "steps": [
+        "Tippe auf der Startseite auf die Andacht.",
+        "Tippe auf den Bildschirmrand, um weiterzugehen.",
+        "Um die Sammlung zu wechseln, tippe auf **Ändern** und lies vor der Wahl einen Auszug."
+      ]
+    },
+    "reminders": {
+      "title": "Eine Erinnerung erhalten",
+      "summary": "Eine Mitteilung zu der Zeit, die dir passt.",
+      "steps": [
+        "Öffne die Auswahl des Tagesverses.",
+        "Schalte **Tägliche Erinnerung** ein.",
+        "Wähle die Uhrzeit."
+      ]
+    },
+    "follow-plan": {
+      "title": "Einem Leseplan folgen",
+      "summary": "Jeden Tag ein wenig, mit deinem Fortschritt.",
+      "steps": [
+        "Öffne **Mehr** › **Pläne**.",
+        "Wähle einen Plan und seinen Beginn.",
+        "Lies den Tag und tippe dann auf **Tag abschließen**."
+      ],
+      "tip": "Im Rückstand? Der Plan zeigt, was noch nachzuholen ist."
+    },
+    "create-plan": {
+      "title": "Deinen Plan erstellen",
+      "summary": "Deine Bücher, deine Reihenfolge, dein Tempo.",
+      "steps": [
+        "Tippe bei den Plänen auf **Meinen Plan erstellen**.",
+        "Wähle die Bücher, die Reihenfolge und die Dauer.",
+        "Wähle deine Lesetage und füge auf Wunsch einen Psalm oder einen Spruch hinzu.",
+        "Prüfe die Lesezeit pro Tag und tippe dann auf **Plan erstellen**."
+      ]
+    },
+    "compose-plan": {
+      "title": "Einen Plan Stelle für Stelle zusammenstellen",
+      "summary": "Wähle jede Lesung und ihren Platz.",
+      "steps": [
+        "Tippe unter **Meinen Plan erstellen** auf **Abschnitt für Abschnitt zusammenstellen**.",
+        "Schreibe deine Stellen auf, zum Beispiel „Psalmen 2-4, Johannes 3“.",
+        "Verschiebe, teile oder entferne eine Stelle.",
+        "Verteile sie: **Einer pro Tag**, **Über eine Dauer** oder **Auf meine Art**."
+      ]
+    },
+    "reading-map": {
+      "title": "Deinen Fortschritt sehen",
+      "summary": "Die 66 Bücher auf einer Karte, die beim Lesen Farbe bekommt.",
+      "steps": [
+        "Öffne **Mein Weg** auf der Startseite.",
+        "Tippe unter **Lesen** auf ein Buch, um seine Kapitel zu sehen.",
+        "Tippe auf ein Kapitel, um es zu lesen."
+      ]
+    },
+    "elsewhere": {
+      "title": "Mitzählen, was du anderswo liest",
+      "summary": "Eine gedruckte Bibel, eine andere App: Auch diese Kapitel zählen.",
+      "steps": [
+        "Tippe in **Mein Weg** auf **Woanders gelesen**.",
+        "Wähle den Tag und dann die gelesenen Kapitel.",
+        "Tippe auf **Speichern**."
+      ]
+    },
+    "streak": {
+      "title": "Deine Lampe brennen lassen",
+      "summary": "Ein Kapitel am Tag, und die Lampe brennt einen Tag länger.",
+      "steps": [
+        "Öffne den Tab **Serie**.",
+        "Lies heute ein Kapitel, damit die Lampe weiterbrennt.",
+        "Ein verpasster Tag lässt sich nachholen. Auch ein Ölvorrat kann ihn überbrücken."
+      ]
+    },
+    "badges": {
+      "title": "Abzeichen verdienen",
+      "summary": "Lesen, anmerken, innehalten, dranbleiben: Jede Gewohnheit hat ihr Abzeichen.",
+      "steps": [
+        "Öffne den Tab **Abzeichen**.",
+        "Tippe auf ein Abzeichen, um die nächste Stufe zu sehen.",
+        "Steige von Bronze zu Silber und dann zu Gold auf."
+      ]
+    },
+    "cards": {
+      "title": "Karten sammeln",
+      "summary": "Am Ende eines Kapitels kann eine Person in deine Sammlung kommen.",
+      "steps": [
+        "Lies ein Kapitel bis zum Ende.",
+        "Tippe auf die neue Karte, um sie umzudrehen.",
+        "Du findest alle im Tab **Karten**."
+      ],
+      "tip": "Lieber ohne Karten lesen? Im Menü der Seite schaltest du sie aus."
+    },
+    "bibleproject": {
+      "title": "BibleProject ansehen",
+      "summary": "Klare Videos zu jedem Buch und zu den großen Themen.",
+      "steps": [
+        "Tippe auf der Startseite auf **Entdecken** und dann auf die BibleProject-Videos.",
+        "Suche nach Buch oder nach Art.",
+        "Sieh dir das Video an, ohne die App zu verlassen."
+      ]
+    },
+    "timeline": {
+      "title": "Durch die Zeitleiste reisen",
+      "summary": "Von der Schöpfung bis zur Offenbarung, auf einer illustrierten Zeitleiste.",
+      "steps": [
+        "Öffne die Zeitleiste unter **Entdecken**.",
+        "Wische, um durch die Zeit zu gehen, oder tippe auf **Epochen**.",
+        "Tippe auf ein Ereignis, um seine Geschichte und seine Stellen zu lesen."
+      ]
+    },
+    "traditions": {
+      "title": "Die christlichen Traditionen verstehen",
+      "summary": "Was elf Traditionen glauben, mit ihren Texten.",
+      "steps": [
+        "Tippe unter **Entdecken** auf **Ein Glaube, viele Traditionen**.",
+        "Wähle eine Lehre, etwa die Taufe.",
+        "Lies die Positionen und tippe auf **Vergleichen**, um zwei gegenüberzustellen."
+      ]
+    },
+    "kids-read": {
+      "title": "Eine Geschichte lesen",
+      "summary": "386 Geschichten der Bibel, erzählt und illustriert.",
+      "steps": [
+        "Öffne Bible Strong Kids auf der Startseite.",
+        "Folge dem Weg und tippe auf eine Reihe.",
+        "Wähle eine Geschichte und blättere um."
+      ],
+      "tip": "Drehe dein Smartphone quer: Die Geschichte öffnet sich wie ein Buch."
+    },
+    "kids-find": {
+      "title": "Die passende Geschichte finden",
+      "summary": "Nach Titel, Person oder Buch, mit dem empfohlenen Alter.",
+      "steps": [
+        "Tippe oben auf dem Weg auf die Lupe.",
+        "Gib einen Titel, einen Namen oder ein Buch ein.",
+        "Wechsle von **Weg** zu **Liste**, um alle Geschichten zu sehen."
+      ]
+    },
+    "kids-listen": {
+      "title": "Eine Geschichte anhören",
+      "summary": "Eine Erzählstimme liest die Seite, und die Wörter bekommen Farbe.",
+      "steps": [
+        "Öffne eine Geschichte und tippe auf **Anhören**.",
+        "Höre einen Satz noch einmal oder springe zum nächsten.",
+        "Stelle die Lautstärke von Stimme und Musik ein."
+      ],
+      "tip": "Die erste Geschichte jeder Reihe ist ohne Abo zu hören."
+    },
+    "kids-options": {
+      "title": "Das Lesen an dein Kind anpassen",
+      "summary": "Textgröße, Seitenfarbe, schwierige Sätze.",
+      "steps": [
+        "Öffne in einer Geschichte **Leseoptionen**.",
+        "Stelle **Textgröße** und **Seitenfarbe** ein.",
+        "Blende **Schwierige Sätze** für die Kleinsten aus."
+      ],
+      "tip": "Manche Geschichten beginnen mit „**Vor dem Lesen**“, einem Wort an die Eltern."
+    },
+    "kids-offline": {
+      "title": "Die Geschichten mitnehmen",
+      "summary": "Eine Reihe auf dem Gerät lässt sich im Auto oder im Flugzeug lesen.",
+      "steps": [
+        "Öffne eine Reihe.",
+        "Tippe unter der letzten Geschichte auf die Taste zum Offline-Speichern.",
+        "Du findest deine Reihen unter **Mehr** › **Download-Verwaltung**."
+      ]
+    },
+    "strobi-ask": {
+      "title": "Eine Frage stellen",
+      "summary": "Strobi sucht in den Texten und zeigt seine Quellen.",
+      "steps": [
+        "Tippe auf Strobi und schreibe deine Frage oder diktiere sie.",
+        "Lies die Antwort und tippe auf eine Quelle, um sie zu öffnen.",
+        "Mach mit einer der vorgeschlagenen Fragen weiter."
+      ],
+      "tip": "Strobi kann sich irren: Prüfe seine Antworten an den Texten."
+    },
+    "strobi-context": {
+      "title": "Über das sprechen, was du liest",
+      "summary": "Strobi weiß, welche Stelle offen ist, wenn du das willst.",
+      "steps": [
+        "Öffne Strobi in einem Kapitel.",
+        "Deine Stelle ist an die Frage angehängt. Entferne sie, wenn du sie nicht brauchst.",
+        "Hefte sie an, um sie für das ganze Gespräch zu behalten."
+      ]
+    },
+    "strobi-explain": {
+      "title": "Die Erklärung eines Verses lesen",
+      "summary": "Ein paar einfache Absätze, um einen Vers zu verstehen.",
+      "steps": [
+        "Tippe auf einen Vers.",
+        "Tippe auf **Erklärung**.",
+        "Um weiterzugehen, stelle Strobi eine Frage."
+      ],
+      "tip": "Gibt es die Erklärung noch nicht, kannst du sie mit Premium schreiben lassen. Danach dient sie allen."
+    },
+    "strobi-intro": {
+      "title": "Die Einführung zu einem Kapitel lesen",
+      "summary": "Wo die Erzählung steht, was geschieht, worauf du achten kannst.",
+      "steps": [
+        "Öffne ein Kapitel und melde dich in deinem Konto an.",
+        "Tippe auf **Einführung**.",
+        "Lies sie und beginne dann das Kapitel."
+      ]
+    },
+    "strobi-with": {
+      "title": "Dich führen lassen",
+      "summary": "Acht fertige Gespräche: beten, vergleichen, predigen, erzählen.",
+      "steps": [
+        "Scrolle auf der Startseite bis **Mit Strobi**.",
+        "Wähle ein Gespräch, etwa **Lectio Divina**.",
+        "Antworte Strobi und geh in deinem Tempo voran."
+      ]
+    },
+    "strobi-history": {
+      "title": "Ein Gespräch wieder aufnehmen",
+      "summary": "Deine Gespräche bleiben erhalten, auf allen deinen Geräten.",
+      "steps": [
+        "Öffne Strobi und dann **Deine Unterhaltungen**.",
+        "Tippe auf ein Gespräch, um es fortzusetzen.",
+        "Kopiere oder teile eine Antwort mit den Tasten darunter."
+      ]
+    },
+    "strobi-bubble": {
+      "title": "Strobis Blase ausblenden",
+      "summary": "Lies ohne sie und hole sie zurück, wann du willst.",
+      "steps": [
+        "Halte die Blase gedrückt und tippe auf **Blase ausblenden**.",
+        "Um sie zurückzuholen, öffne **Mehr** › Strobi.",
+        "Schalte **Strobi-Blase anzeigen** ein."
+      ],
+      "tip": "Am Computer kannst du sie auch an eine andere Stelle ziehen."
+    },
+    "account": {
+      "title": "Deine Daten überall wiederfinden",
+      "summary": "Ein kostenloses Konto behält deine Notizen und Studien auf jedem Gerät.",
+      "steps": [
+        "Öffne **Mehr** › **Anmelden**.",
+        "Nutze Google, Apple oder deine E-Mail-Adresse.",
+        "Melde dich auf deinen anderen Geräten genauso an."
+      ]
+    },
+    "offline": {
+      "title": "Ohne Verbindung lesen",
+      "summary": "Behalte deine Bibeln, Wörterbücher und Kommentare auf dem Gerät.",
+      "steps": [
+        "Öffne **Mehr** › **Download-Verwaltung**.",
+        "Hake an, was du behalten willst.",
+        "Tippe auf **Herunterladen**."
+      ],
+      "tip": "Die Seite zeigt den belegten Speicher und lässt dich alles löschen."
+    },
+    "backup": {
+      "title": "Deine Daten sichern",
+      "summary": "Eine automatische Kopie und eine Datei für zu Hause.",
+      "steps": [
+        "Öffne dein Profil und dann **Sicherung**.",
+        "Stelle unter **Automatische Sicherungen** eine frühere Kopie wieder her.",
+        "Speichere unter **Meine Daten importieren/exportieren** eine Datei oder öffne eine wieder."
+      ]
+    },
+    "languages": {
+      "title": "Die Sprache wechseln",
+      "summary": "Die App spricht sieben Sprachen. Jede Ressource behält ihre eigene.",
+      "steps": [
+        "Öffne **Mehr** › **Sprache ändern**.",
+        "Wähle die Sprache der App.",
+        "Wähle darunter die Sprache jeder Ressource."
+      ],
+      "tip": "Die Studienressourcen gibt es auf Französisch und auf Englisch."
+    },
+    "premium": {
+      "title": "Wissen, was Premium bringt",
+      "summary": "Die Bibel und die Studienwerkzeuge sind kostenlos. Premium öffnet zwei weitere Dinge.",
+      "steps": [
+        "Strobi antwortet ohne Begrenzung.",
+        "Alle Kids-Geschichten sind zu hören, auch offline.",
+        "Du unterstützt das Projekt."
+      ],
+      "tip": "Dein Abo verwaltest du unter **Mehr** › Strobi."
+    },
+    "desktop-app": {
+      "title": "Die App auf einem Computer installieren",
+      "summary": "Dieselbe App, mit Lesen ohne Netz und eigenen Tastenkürzeln.",
+      "steps": [
+        "Lade sie von bible-strong.app herunter.",
+        "Melde dich an, um deine Daten wiederzufinden.",
+        "Öffne, schließe und wechsle Tabs wie in einem Browser."
+      ]
+    },
+    "mac-service": {
+      "title": "Aus einer anderen App nachschlagen",
+      "summary": "Wähle auf einem Mac irgendwo einen Text aus und öffne ihn in Bible Strong.",
+      "steps": [
+        "Wähle eine Bibelstelle oder ein Wort aus.",
+        "Öffne das Menü der App und dann Dienste.",
+        "Wähle dort das Nachschlagen in Bible Strong."
+      ]
+    },
+    "site": {
+      "title": "Auf der Website ohne Konto lesen",
+      "summary": "Die Bibel, das Lexikon, die Zeitleiste und die Geschichten, im Browser.",
+      "steps": [
+        "Öffne bible-strong.app.",
+        "Suche eine Stelle oder wähle einen Bereich.",
+        "Schicke die Adresse der Seite, wem du willst."
+      ]
+    }
+  }
+}

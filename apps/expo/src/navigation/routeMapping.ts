@@ -47,6 +47,7 @@ export const routeMapping: Record<keyof MainStackProps, string> = {
   ForgotPassword: '/forgot-password',
   Dictionnaire: '/dictionnaire',
   FAQ: '/faq',
+  Guide: '/guide',
   News: '/news',
   Manifesto: '/manifesto',
   Nave: '/nave',

@@ -1,0 +1,826 @@
+{
+  "families": [
+    {
+      "id": "read",
+      "title": "De Bijbel lezen",
+      "summary": "Een gedeelte vinden, je vertaling kiezen, je pagina instellen."
+    },
+    {
+      "id": "study",
+      "title": "De tekst bestuderen",
+      "summary": "Van het vers naar Hebreeuwse en Griekse woorden, commentaren en kaarten."
+    },
+    {
+      "id": "annotate",
+      "title": "Aantekenen en ordenen",
+      "summary": "Markeren, schrijven, ordenen en delen wat je ontdekt."
+    },
+    {
+      "id": "tabs",
+      "title": "Tabbladen en groot scherm",
+      "summary": "Meerdere lezingen open houden en ertussen wisselen."
+    },
+    {
+      "id": "search",
+      "title": "Zoeken",
+      "summary": "Een verwijzing, een woord, een naam of wat je voelt."
+    },
+    {
+      "id": "listen",
+      "title": "Luisteren",
+      "summary": "De Bijbel voorgelezen, in jouw tempo."
+    },
+    {
+      "id": "daily",
+      "title": "Elke dag",
+      "summary": "Een vers, een meditatie, een plan om te volgen."
+    },
+    {
+      "id": "journey",
+      "title": "Mijn reis",
+      "summary": "Je Bijbellezing in één oogopslag."
+    },
+    {
+      "id": "explore",
+      "title": "Ontdekken",
+      "summary": "Video’s, een tijdlijn en de christelijke tradities."
+    },
+    {
+      "id": "kids",
+      "title": "Bible Strong Kids",
+      "summary": "Geïllustreerde verhalen om met je kinderen te lezen en te horen."
+    },
+    {
+      "id": "strobi",
+      "title": "Strobi",
+      "summary": "Je leesmaatje antwoordt, met zijn bronnen."
+    },
+    {
+      "id": "account",
+      "title": "Account en instellingen",
+      "summary": "Je gegevens, je talen en offline lezen."
+    },
+    {
+      "id": "desktop",
+      "title": "Computer en website",
+      "summary": "Bible Strong op Mac, Windows, Linux en in de browser."
+    }
+  ],
+  "cards": {
+    "passage": {
+      "title": "Een gedeelte kiezen",
+      "summary": "Ga in twee tikken naar een boek, een hoofdstuk of een vers.",
+      "steps": [
+        "Tik bovenaan de pagina op de naam van het boek.",
+        "Kies het boek en daarna het hoofdstuk.",
+        "De knop rechtsboven verandert de weergave: **Lijst** of **Raster**, **Klassieke volgorde** of **Alfabetische volgorde**, met of zonder de verzen."
+      ],
+      "tip": "Houd een hoofdstuk ingedrukt om het in een nieuw tabblad te openen."
+    },
+    "versions": {
+      "title": "Je Bijbel kiezen",
+      "summary": "Bijna 90 teksten in 10 talen, te wisselen zonder je gedeelte te verlaten.",
+      "steps": [
+        "Tik bovenaan de pagina op de afkorting van de vertaling.",
+        "Blader door de Bijbels per taal of zoek een naam.",
+        "Open de details van een vertaling om de vertaalstijl en de rechten te zien."
+      ],
+      "tip": "Welke vertaling standaard opent, kies je in **Meer** › **Standaardbijbels**."
+    },
+    "parallel": {
+      "title": "Meerdere vertalingen naast elkaar lezen",
+      "summary": "Tot vier vertalingen van hetzelfde hoofdstuk, vers voor vers uitgelijnd.",
+      "steps": [
+        "Open het hoofdstukmenu en tik op **Parallelle weergave**.",
+        "Tik op de naam van een kolom om de vertaling te wijzigen.",
+        "De kolommenknop voegt er toe, schakelt over op **Verticale weergave** of stelt de breedte in.",
+        "Tik op **Parallelle modus verlaten** om terug te gaan naar één vertaling."
+      ]
+    },
+    "appearance": {
+      "title": "Het uiterlijk van de tekst instellen",
+      "summary": "Kleuren, lettertype, grootte: de pagina past zich aan jouw manier van lezen aan.",
+      "steps": [
+        "Open bovenaan de pagina de tekstinstellingen.",
+        "Kies een licht en een donker thema: de app wisselt mee met je apparaat.",
+        "Stel het lettertype, de grootte, de regelafstand en de uitlijning in.",
+        "Zet **Woorden van Jezus in rood** aan als je dat wilt."
+      ]
+    },
+    "reading-mode": {
+      "title": "Lezen zonder afleiding",
+      "summary": "De leesmodus slaat de pagina’s om als een boek en laat alleen de tekst over.",
+      "steps": [
+        "Open de tekstinstellingen en tik op **Leesmodus**.",
+        "Tik op de rand van het scherm, of veeg, om de pagina om te slaan.",
+        "Zet **Alleen tekst** aan om labels, notities en commentaren te verbergen."
+      ],
+      "tip": "De leesmodus heeft eigen tekstinstellingen: je gewone pagina blijft zoals ze is."
+    },
+    "open-book": {
+      "title": "Lezen als in een open boek",
+      "summary": "Op een opvouwbare iPhone opent de Bijbel op twee pagina’s.",
+      "steps": [
+        "Vouw het apparaat half dicht, als een boek.",
+        "Het hoofdstuk verdeelt zich over twee pagina’s.",
+        "Veeg vanaf de rand: de pagina krult en slaat om."
+      ]
+    },
+    "focus": {
+      "title": "Een paar verzen apart nemen",
+      "summary": "Lees een gedeelte op zichzelf, zonder de rest van het hoofdstuk eromheen.",
+      "steps": [
+        "Tik op de verzen die je wilt houden.",
+        "Tik in het paneel op Focus.",
+        "Tik op **Heel het hoofdstuk lezen** om verder te lezen."
+      ],
+      "tip": "**Vastzetten** houdt deze verzen in beeld terwijl je elders leest."
+    },
+    "introductions": {
+      "title": "Een boek ontdekken voor je het leest",
+      "summary": "Wie het schreef, voor wie, wanneer, waarom en hoe je het leest.",
+      "steps": [
+        "Ga naar het eerste hoofdstuk van een boek en dan één pagina terug.",
+        "Lees de inleiding: schrijver, achtergrond, personen, plaatsen en thema’s.",
+        "Tik op de startknop om hoofdstuk 1 te openen."
+      ],
+      "tip": "Elk boek van de Bijbel heeft zijn inleiding."
+    },
+    "chapter-entities": {
+      "title": "Zien wie er in het hoofdstuk voorkomt",
+      "summary": "De personen, de plaatsen en de kaart van het hoofdstuk dat je leest.",
+      "steps": [
+        "Scroll omlaag naar **In dit hoofdstuk**.",
+        "Tik op een gezicht of een plaats om de pagina te lezen.",
+        "Tik op de kaart om de plaatsen te vinden."
+      ]
+    },
+    "inline-help": {
+      "title": "Hulp in de tekst houden",
+      "summary": "Commentaren, video’s, labels en relaties, bij de verzen zelf.",
+      "steps": [
+        "Open de tekstinstellingen.",
+        "Zet **Commentaren** aan en kies er tot vijf.",
+        "Stel de weergave van labels, relaties en video’s op dezelfde manier in."
+      ],
+      "tip": "Ga naar **Leesmodus** om alles in één keer te verbergen."
+    },
+    "history": {
+      "title": "Terugvinden wat je hebt gelezen",
+      "summary": "Elk hoofdstuk, woord of artikel dat je opent, blijft in de geschiedenis.",
+      "steps": [
+        "Open **Meer** › **Geschiedenis**.",
+        "Wissel tussen **Kalender** en **Lijst**, naargelang wat je zoekt.",
+        "Tik op een regel om de pagina weer te openen."
+      ]
+    },
+    "verse-study": {
+      "title": "Een vers bestuderen",
+      "summary": "Alles wat licht werpt op een vers, op één pagina.",
+      "steps": [
+        "Neem een vers apart of open het vanuit de zoekfunctie.",
+        "Bekijk onder het vers de andere vertalingen, **Woord voor woord**, **Kruisverwijzingen** en **Commentaren**.",
+        "Tik op een woord, een thema of een persoon om verder te gaan.",
+        "Ga naar het volgende vers zonder terug te keren naar het hoofdstuk."
+      ]
+    },
+    "compare": {
+      "title": "Vertalingen vergelijken",
+      "summary": "Hetzelfde vers in al je vertalingen, met de verschillen.",
+      "steps": [
+        "Tik op een vers en dan op het tabblad **Bestuderen**.",
+        "Tik op **Vergelijken**.",
+        "Kies de vertalingen die je wilt zien."
+      ]
+    },
+    "strong": {
+      "title": "Het Hebreeuwse of Griekse woord zien",
+      "summary": "Achter elk woord van de vertaling staat het woord uit de grondtekst.",
+      "steps": [
+        "Tik op de S naast de vertaling om de Strong-nummers te tonen.",
+        "Tik op een nummer in de tekst.",
+        "Lees de betekenis van het woord en de verzen waarin het voorkomt."
+      ],
+      "tip": "Je hebt een vertaling met Strong-nummers nodig, zoals de KJV of de BSB."
+    },
+    "interlinear": {
+      "title": "De interlineaire tekst lezen",
+      "summary": "De Hebreeuwse of Griekse tekst, met de vertaling onder elk woord.",
+      "steps": [
+        "Kies in de lijst een Bijbel met de aanduiding **Interlineair**.",
+        "Tik op de I naast de vertaling om de weergave te wijzigen.",
+        "Tik op een woord om de pagina te openen."
+      ]
+    },
+    "word": {
+      "title": "Een woord uit de grondtekst begrijpen",
+      "summary": "De betekenis, de uitspraak, de woordfamilie en de vorm in het vers.",
+      "steps": [
+        "Open de pagina van een woord vanuit de tekst of het lexicon.",
+        "Luister naar de uitspraak.",
+        "Ga van **Basis** naar **Verdiepend** voor een uitgebreidere definitie.",
+        "Scroll naar **Verwante woorden** om de woordfamilie te zien."
+      ]
+    },
+    "concordance": {
+      "title": "Elk gebruik van een woord vinden",
+      "summary": "De concordantie toont elk vers waarin het oorspronkelijke woord voorkomt.",
+      "steps": [
+        "Tik op de pagina van een woord op **Volledige concordantie bekijken**.",
+        "Filter op vertaling om te zien hoe het is weergegeven.",
+        "Filter op boek om één schrijver te volgen."
+      ]
+    },
+    "lexicon": {
+      "title": "Door het lexicon bladeren",
+      "summary": "Alle Hebreeuwse en Griekse woorden van de Bijbel, van A tot Z.",
+      "steps": [
+        "Open **Meer** › **Lexicon**.",
+        "Zoek een woord, een naam of een Strong-nummer.",
+        "Tik op een woord om de pagina te lezen."
+      ]
+    },
+    "dictionaries": {
+      "title": "De woordenboeken raadplegen",
+      "summary": "Meerdere Bijbelse woordenboeken, één artikel per woord.",
+      "steps": [
+        "Open **Meer** › **Woordenboek**, of tik op een vers en dan op **Woordenboek**.",
+        "Zoek een woord, een volk, een gebruik.",
+        "Wissel in het artikel van het ene woordenboek naar het andere."
+      ]
+    },
+    "nave": {
+      "title": "Zoeken op thema",
+      "summary": "Nave’s thematische Bijbel ordent de verzen per onderwerp.",
+      "steps": [
+        "Open **Meer** › **Nave's Topical Bible**.",
+        "Zoek een thema, zoals vergeving of gebed.",
+        "Tik op een verwijzing om het vers te lezen zonder de pagina te verlaten."
+      ]
+    },
+    "commentaries": {
+      "title": "De commentaren lezen",
+      "summary": "Commentaren uit verschillende tradities, die je zelf kiest en ordent.",
+      "steps": [
+        "Tik op een vers en dan op **Commentaar** in het tabblad **Bestuderen**.",
+        "Open de keuze van commentaren en filter op traditie of stroming.",
+        "Houd er tot tien, en houd er één ingedrukt om de volgorde te wijzigen."
+      ],
+      "tip": "De hele bibliotheek vind je in **Meer** › **Commentaren**."
+    },
+    "entities": {
+      "title": "Een persoon of een plaats volgen",
+      "summary": "Hun verhaal, hun portret, hun familie en hun gedeelten.",
+      "steps": [
+        "Tik op een naam onder een hoofdstuk, in de zoekfunctie of op de startpagina.",
+        "Lees de voorstelling en de gedeelten waarin ze voorkomen.",
+        "Tik op een familielid om naar hun pagina te gaan."
+      ]
+    },
+    "map": {
+      "title": "Een plaats op de kaart vinden",
+      "summary": "De plaatsen van het hoofdstuk op een kaart die voor de Bijbel is getekend.",
+      "steps": [
+        "Open de pagina van een plaats, of de kaart onder een hoofdstuk.",
+        "Tik op **Kaart vergroten**.",
+        "Zoom in en ga van de ene plaats naar de andere."
+      ]
+    },
+    "highlight": {
+      "title": "Een vers markeren",
+      "summary": "Een kleur om terug te vinden wat je raakte.",
+      "steps": [
+        "Tik op een of meer verzen.",
+        "Tik in het paneel op een kleur.",
+        "Houd een kleur ingedrukt om de tint, de naam of de stijl te wijzigen."
+      ],
+      "tip": "Al je markeringen staan bij elkaar op de startpagina, in **Mijn bibliotheek**."
+    },
+    "free-mode": {
+      "title": "Woord voor woord aantekenen",
+      "summary": "Markeer, onderstreep of kleur maar een paar woorden.",
+      "steps": [
+        "Tik twee keer op een woord in de tekst.",
+        "Sleep om de woorden ernaast mee te nemen.",
+        "Kies een kleur en een stijl."
+      ],
+      "tip": "Deze aantekeningen horen bij de vertaling waarin je ze maakt."
+    },
+    "notes": {
+      "title": "Een notitie schrijven",
+      "summary": "Je gedachten, bij het vers dat ze opriep.",
+      "steps": [
+        "Tik op een vers en dan op **Notitie**.",
+        "Schrijf: de notitie wordt meteen bewaard.",
+        "Al je notities vind je op de startpagina, in **Mijn bibliotheek**."
+      ]
+    },
+    "links": {
+      "title": "Een link toevoegen",
+      "summary": "Een video, een preek of een artikel, bij een vers geplaatst.",
+      "steps": [
+        "Tik op een vers en dan op **Link**.",
+        "Plak het adres.",
+        "Tik op de link onder het vers om hem te openen."
+      ]
+    },
+    "tags": {
+      "title": "Ordenen met labels",
+      "summary": "Een label verzamelt verzen, notities, studies en woorden over hetzelfde onderwerp.",
+      "steps": [
+        "Tik op een vers en dan op **Label**.",
+        "Kies een label of maak er een.",
+        "Open het label op de startpagina om alles te zien wat erin zit."
+      ],
+      "tip": "Vanuit een label opent **Tabbladgroep maken** de hele inhoud."
+    },
+    "bookmarks": {
+      "title": "Je plek bewaren",
+      "summary": "Tot acht gekleurde bladwijzers, om meerdere lezingen tegelijk te volgen.",
+      "steps": [
+        "Open het hoofdstukmenu en tik op **Bladwijzer toevoegen**.",
+        "Geef hem een naam en een kleur.",
+        "Verplaats later dezelfde bladwijzer in plaats van een nieuwe te maken."
+      ]
+    },
+    "relations": {
+      "title": "Twee gedeelten verbinden",
+      "summary": "Leg vast hoe een vers, een notitie of een studie licht werpt op een ander.",
+      "steps": [
+        "Tik op een vers en dan op **Relatie**.",
+        "Zoek wat je wilt verbinden: een vers, een notitie, een studie, een woord of een thema.",
+        "Kies het verband: ‘**verklaart**’, ‘**staat tegenover**’, ‘**verwijst naar**’."
+      ],
+      "tip": "Je kunt de relatie in beide richtingen volgen."
+    },
+    "studies": {
+      "title": "Een studie schrijven",
+      "summary": "Een eigen document, waarin je de Bijbel met één tik citeert.",
+      "steps": [
+        "Open **Studies** op de startpagina en maak een studie.",
+        "Schrijf en tik dan op de + van de werkbalk.",
+        "Voeg een vers, een woord, een artikel of een notitie in, als link of als blok."
+      ],
+      "tip": "Je hebt een account nodig, zodat je studies je overal volgen."
+    },
+    "publish-study": {
+      "title": "Een studie publiceren of afdrukken",
+      "summary": "Een link om te versturen, een pdf of een afgedrukte pagina.",
+      "steps": [
+        "Open het menu van de studie en dan **Publicatie**.",
+        "Publiceer de studie om een link te krijgen die iedereen kan lezen.",
+        "Tik op een telefoon op **Exporteren als pdf**. Druk op een computer de pagina af."
+      ]
+    },
+    "share-verse": {
+      "title": "Een vers delen",
+      "summary": "De tekst, een link of een afbeelding, klaar om te versturen.",
+      "steps": [
+        "Tik op een of meer verzen en dan op het tabblad **Delen**.",
+        "Kies **Kopiëren**, **Delen** of **Link delen**.",
+        "Voor een afbeelding tik je op de startpagina op die van het vers van de dag."
+      ],
+      "tip": "Nummers, aanhalingstekens en opmaak stel je in bij **Deelopties**."
+    },
+    "export": {
+      "title": "Je aantekeningen exporteren",
+      "summary": "Haal je notities, je labels en je links uit de app.",
+      "steps": [
+        "Open het hoofdstukmenu en tik op **Exporteren…**.",
+        "Kies de omvang, van een paar verzen tot **Hele Bijbel**.",
+        "Kies het formaat: tekst, spreadsheet of pdf."
+      ]
+    },
+    "tabs": {
+      "title": "Werken met tabbladen",
+      "summary": "Een gedeelte, een studie, een zoekopdracht: alles houdt zijn plek.",
+      "steps": [
+        "Tik onderaan op de tabbladenknop om ze allemaal te zien.",
+        "Tik op **Nieuw tabblad** om er een te openen.",
+        "Veeg over de onderste balk om naar het volgende tabblad te gaan."
+      ]
+    },
+    "tab-groups": {
+      "title": "Tabbladen in groepen ordenen",
+      "summary": "Een groep per onderwerp, per preek of per lezing.",
+      "steps": [
+        "Open het overzicht van je tabbladen en maak een groep.",
+        "Geef hem een naam en een kleur.",
+        "Veeg opzij om van de ene groep naar de andere te gaan."
+      ],
+      "tip": "Je kunt acht groepen hebben."
+    },
+    "sidebar": {
+      "title": "Een groot scherm benutten",
+      "summary": "Op een tablet of een computer blijven je tabbladen naast de tekst staan.",
+      "steps": [
+        "Open de zijbalk met de knop linksboven.",
+        "Tik op een tabblad om het te tonen.",
+        "Sluit de zijbalk om de tekst alle ruimte te geven."
+      ]
+    },
+    "keyboard": {
+      "title": "Alles met het toetsenbord doen",
+      "summary": "Het palet opent een gedeelte, een tabblad of een hulpmiddel zonder muis.",
+      "steps": [
+        "Druk op ⌘K, of op Ctrl+K in Windows en Linux.",
+        "Typ een verwijzing, een woord of de naam van een pagina, en dan Enter.",
+        "Bij een vers is één letter genoeg: N voor een notitie, C om te vergelijken, S voor het lexicon.",
+        "Druk op ? om alle sneltoetsen te zien."
+      ]
+    },
+    "search": {
+      "title": "In de hele Bijbel zoeken",
+      "summary": "Eén zoekfunctie voor verzen, woorden, personen en video’s.",
+      "steps": [
+        "Open de zoekfunctie onderaan het scherm.",
+        "Typ een verwijzing zoals Johannes 3:16, een woord of een naam.",
+        "Tik op een resultaat om het te openen."
+      ]
+    },
+    "search-meaning": {
+      "title": "In je eigen woorden zoeken",
+      "summary": "Schrijf een zin: de app vindt de gedeelten die erover spreken.",
+      "steps": [
+        "Schrijf in de zoekfunctie wat je zoekt, bijvoorbeeld ‘ik voel me verlaten’.",
+        "Bekijk **Verwante passages**.",
+        "Tik op een gedeelte om het in zijn hoofdstuk te lezen."
+      ],
+      "tip": "Deze zoekfunctie heeft een verbinding nodig."
+    },
+    "search-filters": {
+      "title": "Een zoekopdracht verfijnen",
+      "summary": "Houd één testament, één boek of één bron over.",
+      "steps": [
+        "Start een zoekopdracht en open dan de filters.",
+        "Kies een vertaling, een deel van de Bijbel of een boek.",
+        "Kies wat je wilt zien: verzen, woordenboeken, commentaren."
+      ]
+    },
+    "listen": {
+      "title": "Naar een hoofdstuk luisteren",
+      "summary": "De tekst volgt de lezing, vers na vers.",
+      "steps": [
+        "Tik onderaan het hoofdstuk op de luisterknop.",
+        "Veeg de kleine speler omhoog om hem te vergroten.",
+        "Zet het scherm uit: de lezing gaat door."
+      ]
+    },
+    "voices": {
+      "title": "Een stem kiezen",
+      "summary": "Opnamen waar ze bestaan, de stem van je apparaat voor de rest.",
+      "steps": [
+        "Open de grote speler.",
+        "Tik op **Luisteren met**.",
+        "Kies een opname of **Stem van het apparaat**."
+      ],
+      "tip": "Sommige opnamen zijn hoorspelen met meerdere stemmen."
+    },
+    "player-options": {
+      "title": "Snelheid, herhaling en timer",
+      "summary": "Stel het luisteren in en laat het ’s avonds vanzelf stoppen.",
+      "steps": [
+        "Open de grote speler.",
+        "Tik op **Snelheid** om langzamer of sneller te luisteren.",
+        "Tik op **Herhalen** om het hoofdstuk opnieuw te horen, of op **Timer** om te kiezen wanneer het stopt."
+      ]
+    },
+    "music": {
+      "title": "Achtergrondmuziek toevoegen",
+      "summary": "Zes rustige stukken, onder de lezing of op zichzelf.",
+      "steps": [
+        "Open de speler en dan **Muziek**.",
+        "Kies een stuk.",
+        "Stel het volume in: **Laag**, **Gemiddeld** of **Hoog**."
+      ]
+    },
+    "home": {
+      "title": "Beginnen op de startpagina",
+      "summary": "Lees verder waar je was, of laat je verrassen.",
+      "steps": [
+        "Tik op **Verdergaan** om terug te gaan naar je laatste gedeelte.",
+        "Open **Mijn bibliotheek** voor je markeringen, je notities en je studies.",
+        "Scroll naar **Willekeurig**: een persoon, een plaats, een woord."
+      ]
+    },
+    "verse-of-day": {
+      "title": "Het vers van de dag lezen",
+      "summary": "Elke ochtend een vers, en die van de dagen ervoor.",
+      "steps": [
+        "Open de startpagina: het vers staat bovenaan.",
+        "Tik erop om het in zijn hoofdstuk te lezen.",
+        "Deel het als afbeelding met wie je lief is."
+      ]
+    },
+    "meditation": {
+      "title": "Elke dag mediteren",
+      "summary": "Een gedeelte, een meditatie en een gebed, op volledig scherm.",
+      "steps": [
+        "Tik op de startpagina op de meditatie.",
+        "Tik op de rand van het scherm om verder te gaan.",
+        "Om van bundel te wisselen, tik je op **Wijzigen** en lees je een fragment voor je kiest."
+      ]
+    },
+    "reminders": {
+      "title": "Een herinnering krijgen",
+      "summary": "Een melding op het tijdstip dat jou past.",
+      "steps": [
+        "Open de keuze van het vers van de dag.",
+        "Zet **Dagelijkse herinnering** aan.",
+        "Kies het tijdstip."
+      ]
+    },
+    "follow-plan": {
+      "title": "Een leesplan volgen",
+      "summary": "Elke dag een beetje, met je voortgang.",
+      "steps": [
+        "Open **Meer** › **Plannen**.",
+        "Kies een plan en de begindatum.",
+        "Lees de dag en tik dan op **Dag afronden**."
+      ],
+      "tip": "Loop je achter? Het plan toont wat je nog kunt inhalen."
+    },
+    "create-plan": {
+      "title": "Je eigen plan maken",
+      "summary": "Jouw boeken, jouw volgorde, jouw tempo.",
+      "steps": [
+        "Tik bij de plannen op **Mijn plan maken**.",
+        "Kies de boeken, de volgorde en de duur.",
+        "Kies je leesdagen en voeg als je wilt een psalm of een spreuk toe.",
+        "Controleer de leestijd per dag en tik dan op **Plan maken**."
+      ]
+    },
+    "compose-plan": {
+      "title": "Een plan gedeelte voor gedeelte samenstellen",
+      "summary": "Kies elke lezing en haar plaats.",
+      "steps": [
+        "Tik in **Mijn plan maken** op **Gedeelte voor gedeelte samenstellen**.",
+        "Schrijf je gedeelten op, bijvoorbeeld ‘Psalmen 2-4, Johannes 3’.",
+        "Verplaats, splits of verwijder een gedeelte.",
+        "Verdeel ze: **Eén per dag**, **Over een periode** of **Op mijn manier**."
+      ]
+    },
+    "reading-map": {
+      "title": "Je voortgang zien",
+      "summary": "De 66 boeken op een kaart die kleur krijgt terwijl je leest.",
+      "steps": [
+        "Open **Mijn reis** op de startpagina.",
+        "Tik in **Lezen** op een boek om de hoofdstukken te zien.",
+        "Tik op een hoofdstuk om het te lezen."
+      ]
+    },
+    "elsewhere": {
+      "title": "Meetellen wat je elders leest",
+      "summary": "Een papieren Bijbel, een andere app: ook die hoofdstukken tellen.",
+      "steps": [
+        "Tik in **Mijn reis** op **Elders gelezen**.",
+        "Kies de dag en dan de gelezen hoofdstukken.",
+        "Tik op **Opslaan**."
+      ]
+    },
+    "streak": {
+      "title": "Je lamp brandend houden",
+      "summary": "Eén hoofdstuk per dag, en de lamp brandt een dag langer.",
+      "steps": [
+        "Open het tabblad **Reeks**.",
+        "Lees vandaag een hoofdstuk om de lamp brandend te houden.",
+        "Een gemiste dag kun je inhalen. Een voorraad olie kan hem ook opvangen."
+      ]
+    },
+    "badges": {
+      "title": "Insignes verdienen",
+      "summary": "Lezen, aantekenen, mediteren, volhouden: elke gewoonte heeft haar insigne.",
+      "steps": [
+        "Open het tabblad **Badges**.",
+        "Tik op een insigne om het volgende niveau te zien.",
+        "Ga van brons naar zilver, en dan naar goud."
+      ]
+    },
+    "cards": {
+      "title": "Kaarten verzamelen",
+      "summary": "Aan het eind van een hoofdstuk kan een persoon bij je verzameling komen.",
+      "steps": [
+        "Lees een hoofdstuk tot het eind.",
+        "Tik op de nieuwe kaart om haar om te draaien.",
+        "Je vindt ze allemaal in het tabblad **Kaarten**."
+      ],
+      "tip": "Lees je liever zonder kaarten? In het menu van de pagina zet je ze uit."
+    },
+    "bibleproject": {
+      "title": "BibleProject bekijken",
+      "summary": "Heldere video’s over elk boek en over de grote thema’s.",
+      "steps": [
+        "Tik op de startpagina op **Ontdekken** en dan op de video’s van BibleProject.",
+        "Zoek op boek of op soort.",
+        "Bekijk de video zonder de app te verlaten."
+      ]
+    },
+    "timeline": {
+      "title": "Door de tijdlijn reizen",
+      "summary": "Van de schepping tot Openbaring, op een geïllustreerde tijdlijn.",
+      "steps": [
+        "Open de tijdlijn vanuit **Ontdekken**.",
+        "Veeg om door de tijd te gaan, of tik op **Perioden**.",
+        "Tik op een gebeurtenis om het verhaal en de gedeelten te lezen."
+      ]
+    },
+    "traditions": {
+      "title": "De christelijke tradities begrijpen",
+      "summary": "Wat elf tradities geloven, met hun teksten.",
+      "steps": [
+        "Tik op **Eén geloof, vele tradities** in **Ontdekken**.",
+        "Kies een leer, zoals de doop.",
+        "Lees de standpunten en tik dan op **Vergelijken** om er twee naast elkaar te zetten."
+      ]
+    },
+    "kids-read": {
+      "title": "Een verhaal lezen",
+      "summary": "386 verhalen uit de Bijbel, verteld en geïllustreerd.",
+      "steps": [
+        "Open Bible Strong Kids op de startpagina.",
+        "Volg het pad en tik op een reeks.",
+        "Kies een verhaal en sla de pagina’s om."
+      ],
+      "tip": "Draai je telefoon een kwartslag: het verhaal opent als een boek."
+    },
+    "kids-find": {
+      "title": "Het juiste verhaal vinden",
+      "summary": "Op titel, op persoon of op boek, met de aanbevolen leeftijd.",
+      "steps": [
+        "Tik bovenaan het pad op het vergrootglas.",
+        "Typ een titel, een naam of een boek.",
+        "Ga van **Pad** naar **Lijst** om alle verhalen te zien."
+      ]
+    },
+    "kids-listen": {
+      "title": "Naar een verhaal luisteren",
+      "summary": "Een verteller leest de pagina voor en de woorden krijgen kleur.",
+      "steps": [
+        "Open een verhaal en tik op **Luisteren**.",
+        "Hoor een zin opnieuw of ga naar de volgende.",
+        "Stel het volume van de stem en van de muziek in."
+      ],
+      "tip": "Het eerste verhaal van elke reeks hoor je zonder abonnement."
+    },
+    "kids-options": {
+      "title": "Het lezen aanpassen aan je kind",
+      "summary": "Tekstgrootte, paginakleur, moeilijke zinnen.",
+      "steps": [
+        "Open in een verhaal **Leesopties**.",
+        "Stel **Tekstgrootte** en **Kleur van de pagina** in.",
+        "Verberg **Moeilijke zinnen** voor de kleinsten."
+      ],
+      "tip": "Sommige verhalen beginnen met ‘**Voor het lezen**’, een woord voor de ouders."
+    },
+    "kids-offline": {
+      "title": "De verhalen meenemen",
+      "summary": "Een reeks op het apparaat lees je in de auto of in het vliegtuig.",
+      "steps": [
+        "Open een reeks.",
+        "Tik onder het laatste verhaal op de knop om de reeks offline te bewaren.",
+        "Je vindt je reeksen in **Meer** › **Downloadbeheer**."
+      ]
+    },
+    "strobi-ask": {
+      "title": "Een vraag stellen",
+      "summary": "Strobi zoekt in de teksten en toont zijn bronnen.",
+      "steps": [
+        "Tik op Strobi en schrijf je vraag, of dicteer haar.",
+        "Lees het antwoord en tik op een bron om die te openen.",
+        "Ga verder met een van de voorgestelde vragen."
+      ],
+      "tip": "Strobi kan zich vergissen: controleer zijn antwoorden in de teksten."
+    },
+    "strobi-context": {
+      "title": "Praten over wat je leest",
+      "summary": "Strobi weet welk gedeelte open is, als jij dat wilt.",
+      "steps": [
+        "Open Strobi vanuit een hoofdstuk.",
+        "Je gedeelte is aan de vraag toegevoegd. Haal het weg als je het niet nodig hebt.",
+        "Zet het vast om het het hele gesprek te houden."
+      ]
+    },
+    "strobi-explain": {
+      "title": "De uitleg van een vers lezen",
+      "summary": "Een paar eenvoudige alinea’s om een vers te begrijpen.",
+      "steps": [
+        "Tik op een vers.",
+        "Tik op **Uitleg**.",
+        "Stel Strobi een vraag om verder te gaan."
+      ],
+      "tip": "Bestaat de uitleg nog niet, dan kun je hem met Premium laten schrijven. Daarna is hij er voor iedereen."
+    },
+    "strobi-intro": {
+      "title": "De inleiding op een hoofdstuk lezen",
+      "summary": "Waar het verhaal staat, wat er gebeurt, waar je op kunt letten.",
+      "steps": [
+        "Open een hoofdstuk en log in op je account.",
+        "Tik op **Inleiding**.",
+        "Lees haar en begin dan aan het hoofdstuk."
+      ]
+    },
+    "strobi-with": {
+      "title": "Je laten leiden",
+      "summary": "Acht kant-en-klare gesprekken: bidden, vergelijken, preken, vertellen.",
+      "steps": [
+        "Scroll op de startpagina naar **Met Strobi**.",
+        "Kies een gesprek, zoals **Lectio Divina**.",
+        "Antwoord Strobi en ga verder in je eigen tempo."
+      ]
+    },
+    "strobi-history": {
+      "title": "Een gesprek hervatten",
+      "summary": "Je gesprekken blijven bewaard, op al je apparaten.",
+      "steps": [
+        "Open Strobi en dan **Je gesprekken**.",
+        "Tik op een gesprek om verder te gaan.",
+        "Kopieer of deel een antwoord met de knoppen eronder."
+      ]
+    },
+    "strobi-bubble": {
+      "title": "De bubbel van Strobi verbergen",
+      "summary": "Lees zonder en roep hem terug wanneer je wilt.",
+      "steps": [
+        "Houd de bubbel ingedrukt en tik op **Bubbel verbergen**.",
+        "Open **Meer** › Strobi om hem terug te halen.",
+        "Zet **Strobi-bubbel tonen** aan."
+      ],
+      "tip": "Op een computer kun je hem ook ergens anders heen slepen."
+    },
+    "account": {
+      "title": "Je gegevens overal terugvinden",
+      "summary": "Een gratis account bewaart je notities en je studies op elk apparaat.",
+      "steps": [
+        "Open **Meer** › **Inloggen**.",
+        "Gebruik Google, Apple of je e-mailadres.",
+        "Log op je andere apparaten op dezelfde manier in."
+      ]
+    },
+    "offline": {
+      "title": "Lezen zonder verbinding",
+      "summary": "Bewaar je Bijbels, woordenboeken en commentaren op het apparaat.",
+      "steps": [
+        "Open **Meer** › **Downloadbeheer**.",
+        "Vink aan wat je wilt bewaren.",
+        "Tik op **Downloaden**."
+      ],
+      "tip": "De pagina toont de gebruikte ruimte en laat je alles verwijderen."
+    },
+    "backup": {
+      "title": "Een back-up van je gegevens maken",
+      "summary": "Een automatische kopie, en een bestand om thuis te bewaren.",
+      "steps": [
+        "Open je profiel en dan **Back-up**.",
+        "Zet in **Automatische back-ups** een recente kopie terug.",
+        "Bewaar in **Mijn gegevens importeren/exporteren** een bestand of open er een."
+      ]
+    },
+    "languages": {
+      "title": "De taal wijzigen",
+      "summary": "De app spreekt zeven talen. Elke bron houdt zijn eigen taal.",
+      "steps": [
+        "Open **Meer** › **Taal wijzigen**.",
+        "Kies de taal van de app.",
+        "Kies daaronder de taal van elke bron."
+      ],
+      "tip": "De studiebronnen bestaan in het Frans en in het Engels."
+    },
+    "premium": {
+      "title": "Weten wat Premium toevoegt",
+      "summary": "De Bijbel en de studiehulpmiddelen zijn gratis. Premium opent nog twee dingen.",
+      "steps": [
+        "Strobi antwoordt onbeperkt.",
+        "Alle Kids-verhalen zijn te beluisteren, ook offline.",
+        "Je steunt het project."
+      ],
+      "tip": "Je abonnement beheer je in **Meer** › Strobi."
+    },
+    "desktop-app": {
+      "title": "De app op een computer installeren",
+      "summary": "Dezelfde app, met offline lezen en eigen sneltoetsen.",
+      "steps": [
+        "Download hem van bible-strong.app.",
+        "Log in om je gegevens terug te vinden.",
+        "Open, sluit en wissel tabbladen zoals in een browser."
+      ]
+    },
+    "mac-service": {
+      "title": "Iets opzoeken vanuit een andere app",
+      "summary": "Selecteer op een Mac waar dan ook een tekst en open die in Bible Strong.",
+      "steps": [
+        "Selecteer een verwijzing of een woord.",
+        "Open het menu van de app en dan Voorzieningen.",
+        "Kies daar om het in Bible Strong op te zoeken."
+      ]
+    },
+    "site": {
+      "title": "Zonder account lezen op de website",
+      "summary": "De Bijbel, het lexicon, de tijdlijn en de verhalen, in de browser.",
+      "steps": [
+        "Open bible-strong.app.",
+        "Zoek een gedeelte of kies een rubriek.",
+        "Stuur het adres van de pagina naar wie je wilt."
+      ]
+    }
+  }
+}
