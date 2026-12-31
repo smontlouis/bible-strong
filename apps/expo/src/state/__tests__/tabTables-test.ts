@@ -7,7 +7,9 @@ import {
   getTabColumns,
   placeTabBeside,
   pruneTabTables,
+  replaceTableTab,
   resizeTabTable,
+  restoreTabs,
   separateTab,
 } from '../tabTables'
 import { moveTabToGroup, updateTabGroupTabs } from '../tabWorkspace'
@@ -29,6 +31,60 @@ const order = (value: TabGroup) => value.tabs.map(item => item.id).join('')
 const columns = (value: TabGroup) =>
   value.tables?.map(table => table.cols.map(column => column.tabs.join('+')).join('|'))
 const active = (value: TabGroup) => value.tabs[value.activeTabIndex]?.id
+
+describe('replaceTableTab', () => {
+  it('brings a tab in the place of a new one, which goes away', () => {
+    const before = { ...group('g', 'abnd', 2, 'anb') }
+    const next = replaceTableTab(before, 'n', 'd')
+    expect(columns(next)).toEqual(['a|d|b'])
+    expect(order(next)).toBe('adb')
+    expect(active(next)).toBe('d')
+  })
+
+  it('leaves alone a tab in no table', () => {
+    const before = group('g', 'ab')
+    expect(replaceTableTab(before, 'a', 'b')).toBe(before)
+  })
+})
+
+describe('restoreTabs', () => {
+  it('brings back a closed tab in its column', () => {
+    const before = group('g', 'abcd', 1, 'abc')
+    const [closed] = updateTabGroupTabs(
+      [before],
+      'g',
+      before.tabs.filter(({ id }) => id !== 'b')
+    )
+    expect(columns(closed)).toEqual(['a|c'])
+    const restored = restoreTabs(closed, before, ['b'])
+    expect(columns(restored)).toEqual(['a|b|c'])
+    expect(order(restored)).toBe('abcd')
+    expect(active(restored)).toBe('b')
+  })
+
+  it('brings back a tab taken off the screen, without those closed since', () => {
+    const before = group('g', 'abc', 1, 'abc')
+    const [left] = separateTab([before], 'b')
+    const [without] = updateTabGroupTabs(
+      [left],
+      'g',
+      left.tabs.filter(({ id }) => id !== 'c')
+    )
+    expect(columns(restoreTabs(without, before, ['b']))).toEqual(['a|b'])
+  })
+
+  it('brings back a whole row closed', () => {
+    const before = group('g', 'abc', 0, 'ab')
+    const [closed] = updateTabGroupTabs(
+      [before],
+      'g',
+      before.tabs.filter(({ id }) => id === 'c')
+    )
+    const restored = restoreTabs(closed, before, ['a', 'b'])
+    expect(columns(restored)).toEqual(['a|b'])
+    expect(order(restored)).toBe('abc')
+  })
+})
 
 describe('placeTabBeside', () => {
   it('lays a tab beside another, makes them neighbours and selects it', () => {

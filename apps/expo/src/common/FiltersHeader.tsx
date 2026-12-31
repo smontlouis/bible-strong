@@ -180,6 +180,7 @@ export default function FiltersHeader({
       <WindowHeader
         title={title}
         canClose={hasBackButton}
+        hasTabMenu
         actions={
           <>
             {filterButton}

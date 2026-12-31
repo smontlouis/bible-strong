@@ -33,6 +33,7 @@ import {
   activeTabIndexAtom,
   appSwitcherModeAtom,
   cachedTabIdsAtom,
+  enlargedTabIdAtom,
   MAX_TAB_GROUPS,
   sideBySideTabsAtom,
   tabGroupsAtom,
@@ -182,6 +183,7 @@ const WorkspaceSidebar = ({
   const createGroup = useCreateGroup()
   const updateGroup = useUpdateGroup()
   const setActiveIndex = useSetAtom(activeTabIndexAtom)
+  const setEnlargedTab = useSetAtom(enlargedTabIdAtom)
   const setMode = useSetAtom(appSwitcherModeAtom)
   const openInNewTab = useOpenInNewTab()
   const [collapsedGroups, setCollapsedGroups] = useAtom(collapsedWorkspaceGroupsAtom)
@@ -197,6 +199,8 @@ const WorkspaceSidebar = ({
   const selectTab = (groupId: string, index: number) => {
     switchGroup(groupId)
     setActiveIndex(index)
+    // The whole row comes back, with the Tabs beside the one shown alone.
+    setEnlargedTab(null)
     setMode('view')
     onSelectContent?.()
   }
@@ -537,7 +541,8 @@ const WorkspaceSidebar = ({
                                       </TouchableBox>
                                       <SidebarTabMenu
                                         tabId={tab.id}
-                                        title={tab.title}
+                                        rowTabIds={isTable ? rowIds : undefined}
+                                        title={isTable ? label : tab.title}
                                         shown={selected || showActions}
                                         onOpened={onSelectContent}
                                       >

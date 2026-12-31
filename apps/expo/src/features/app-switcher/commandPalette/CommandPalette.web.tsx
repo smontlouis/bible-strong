@@ -35,13 +35,14 @@ import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from '
 import { useTranslation } from 'react-i18next'
 import generateUUID from '~helpers/generateUUID'
 import { useSwitchGroup } from '~state/tabGroups'
-import { sideBySideTabsAtom, tabGroupsAtom, type TabItem } from '~state/tabs'
+import { activeTabIdAtom, sideBySideTabsAtom, tabGroupsAtom, type TabItem } from '~state/tabs'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import { useTheme } from '~themes/ThemeProvider'
 import { resolveFontFamily } from '~themes/styleValues'
 import { resolveThemeColor } from '~themes/colorValues'
 import { asksForHiddenSetting } from './hiddenSetting'
 import TabIcon, { tabIconColorConfig } from '../utils/getIconByTabType'
+import { useFillNewTab } from '../useFillNewTab'
 import { useOpenInNewTab } from '../utils/useOpenInNewTab'
 import { useSlideNewTab } from '../utils/useSlideNewTab'
 
@@ -152,11 +153,16 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
           getBookIntroductionSearchItem(book, defaultVersion, t)
         )
       : []
+  // From a new tab, what is found takes its place there.
+  const newTab = useFillNewTab(useAtomValue(activeTabIdAtom))
   const openTab = (tab: TabItem) => {
     if (tabAtom) {
       const previous = store.get(tabAtom)
       if (previous.type !== 'new') return
       store.set(tabAtom, { ...tab, id: previous.id })
+    } else if (newTab) {
+      newTab.fill(tab)
+      router.dismissTo('/')
     } else openInNewTab(tab, { autoRedirect: true })
     onDone?.()
   }

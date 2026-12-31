@@ -5,6 +5,7 @@ import { floatingShadow, radii } from '~common/ui/surfaces'
 import Text from '~common/ui/Text'
 import { useWorkspaceRoutePanel } from '~navigation/useWorkspaceRoutePanel'
 import {
+  behindEnlargedAtom,
   bringTabBackAtom,
   readerHeightAtom,
   readerWidthAtom,
@@ -220,6 +221,15 @@ function WindowFrame({ tabWindow: { tabId, frame, level } }: { tabWindow: TabWin
     event.preventDefault()
     event.currentTarget.setPointerCapture(event.pointerId)
     pressRef.current = { x: event.clientX, y: event.clientY, from: frame }
+    window.addEventListener('keydown', onEscape, true)
+  }
+  /** The window goes back to the size it had. */
+  const onEscape = (event: globalThis.KeyboardEvent) => {
+    if (event.key !== 'Escape' || !pressRef.current) return
+    event.preventDefault()
+    event.stopPropagation()
+    showWindowAt(tabId, pressRef.current.from, getReaderSize().height)
+    pressRef.current = null
   }
   const onPointerMove = (event: PointerEvent, edges: WindowEdges) => {
     const press = pressRef.current
@@ -232,6 +242,7 @@ function WindowFrame({ tabWindow: { tabId, frame, level } }: { tabWindow: TabWin
   const onRelease = () => {
     const held = pressRef.current?.held
     pressRef.current = null
+    window.removeEventListener('keydown', onEscape, true)
     if (held) setWindow({ tabId, frame: held })
   }
   const onKeyDown = (event: KeyboardEvent) => {
@@ -289,16 +300,21 @@ function WindowFrame({ tabWindow: { tabId, frame, level } }: { tabWindow: TabWin
   )
 }
 
-/** The names of the Tabs put away, at the bottom of the reader. Pressed, one is back in place. */
+/**
+ * The names of the Tabs put away, or behind the one shown alone, at the bottom of the reader.
+ * Pressed, one is back in place.
+ */
 function SmallTabs() {
   const { t } = useTranslation()
   const theme = useTheme()
   const tabs = useAtomValue(tabsAtom)
   const smallTabIds = useAtomValue(smallTabIdsAtom)
+  const behindTabIds = useAtomValue(behindEnlargedAtom)
   const bringBack = useSetAtom(bringTabBackAtom)
+  const outOfSight = smallTabIds.length ? smallTabIds : behindTabIds
   // Beside the tabs, the side panel has the corner, and the bubble in it.
   const isBesidePanel = useWorkspaceRoutePanel().open
-  if (!smallTabIds.length) return null
+  if (!outOfSight.length) return null
   return (
     <div
       role="toolbar"
@@ -315,7 +331,7 @@ function SmallTabs() {
         zIndex: 28,
       }}
     >
-      {smallTabIds.map(tabId => {
+      {outOfSight.map(tabId => {
         const tab = tabs.find(candidate => candidate.id === tabId)
         if (!tab) return null
         return (

@@ -8,6 +8,8 @@ export type WindowHeaderRowProps = {
   children?: ReactNode
   /** The buttons and the « … » of the page. */
   actions?: ReactNode
+  /** Its buttons have no « … »: in a Tab, one that lays it on screen comes after them. */
+  hasTabMenu?: boolean
   /** Its icon, where the Tab or the route does not tell. */
   universe?: UniverseItem
   /** The page can be left: a cross, on a page that is neither a Tab nor in the side panel. */

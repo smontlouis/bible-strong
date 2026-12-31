@@ -28,7 +28,7 @@
   box-sizing: border-box;
   min-width: 230px;
   max-width: min(360px, calc(100vw - 24px));
-  max-height: min(70vh, 480px);
+  max-height: min(80vh, 600px);
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--bs-menu-background);

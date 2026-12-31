@@ -1,4 +1,5 @@
 import { prepareTabGroupForSync } from '~helpers/tabGroupsFirestoreSync'
+import { isReceived, markReceived } from './receivedTabGroups'
 import type { TabGroup } from './tabs'
 import { compareTabGroupOrder } from './tabWorkspace'
 
@@ -20,6 +21,7 @@ export function createTabGroupsSyncQueue(
     const changed: TabGroupChanges = new Map()
     for (const group of groups) {
       const previous = observed.find(candidate => candidate.id === group.id)
+      if (isReceived(group)) continue
       if (
         !previous ||
         JSON.stringify(prepareTabGroupForSync(group)) !==
@@ -59,6 +61,7 @@ export function createTabGroupsSyncQueue(
     for (const [id, group] of inFlight) protectedChanges.set(id, group)
     for (const [id, group] of pending) protectedChanges.set(id, group)
     const merged = new Map(groups.map(group => [group.id, group]))
+    for (const group of groups) if (!protectedChanges.has(group.id)) markReceived(group)
     for (const [id, group] of protectedChanges) {
       // Keep device-local navigation/selection changes made during the write too.
       if (group) merged.set(id, observed.find(candidate => candidate.id === id) ?? group)

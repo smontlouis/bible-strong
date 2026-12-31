@@ -41,6 +41,13 @@ group remembers which of its Tabs stand side by side.
   is sent, and a missing field would leave the former tables.
 - « Table » is a word of the code. The interface says « Ouvrir à côté » and « Séparer ».
 
+- A Tab joins those on screen without leaving them: the « + » of the last column, of a strip or of the
+  sidebar's row opens a new Tab there, and what is chosen in it takes its place, on the passage read
+  beside it. « Ouvrir dans un nouvel onglet » opens behind them.
+- A Tab enlarged says so: « Réafficher les 2 autres » stands in its header and the others wait by name
+  at the bottom, as Tabs put away do. A double click on a header enlarges it and brings the others back.
+- Closing Tabs, taking one off the screen or separating them can be undone from the message that says so.
+
 ### Tabs that float, Tabs put away
 
 - A Tab may leave the columns for a window above them, moved by its header and resized by its edges.
@@ -87,6 +94,11 @@ group remembers which of its Tabs stand side by side.
 - `state/tabFollowing.ts` holds these rules, without React. `TabFollowing.web.tsx` applies them:
   linked Bibles align in the document at each frame, without going through the state.
 
+- A commentary beside a text that shows its verse does not repeat it: the chip with the passage has the
+  arrows to the next verse instead. The verse comes back once the text no longer shows that chapter in
+  that version.
+- What follows a change received from another device is not sent back: two devices would answer each other.
+
 ### The side panel is for what is passing by
 
 - A link opens in the side panel, which each press reuses. It is one more column, no wider than the
@@ -115,7 +127,8 @@ group remembers which of its Tabs stand side by side.
   browser has its own. In the side panel « Garder » stands beside the cross, and the name is in
   italics until the page is kept. `HeaderSurface` says whether a header stands in a Tab, in the
   panel or on a page; sheets and dialogs keep the header they had.
-- The cross of a Tab takes it off the screen and leaves it in the list. A Tab alone has none.
+- The cross of a Tab takes it off the screen and leaves it in the list. A Tab alone has none; an empty
+  new Tab is closed.
 - A Tab moves by its header or by its name in a strip (`TabDrag.web.tsx`), to the same places as
   from the sidebar.
 - The sidebar gives one row to the Tabs side by side, which move together from there.

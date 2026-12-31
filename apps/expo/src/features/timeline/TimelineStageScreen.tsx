@@ -103,6 +103,7 @@ const TimelineStageScreen = ({
                 <FeatherIcon name="search" size={19} />
               </TouchableBox>
               <ContextualMenu
+                tabActions
                 panelTitle={t('La Chronologie biblique')}
                 icons={{
                   language: 'globe',

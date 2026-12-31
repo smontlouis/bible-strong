@@ -4,9 +4,9 @@ import { bringLinkedTexts, followChanges, followPlace } from '~state/tabFollowin
 import {
   activeGroupAtom,
   activeTabTableAtom,
+  followInActiveGroupAtom,
   leadPlaceAtom,
   leadTabIdAtom,
-  updateActiveGroupAtom,
 } from '~state/tabs'
 
 /**
@@ -18,7 +18,7 @@ export const useTabFollowing = (isAlone = false) => {
   const table = useAtomValue(activeTabTableAtom)
   const leadTabId = useAtomValue(leadTabIdAtom)
   const place = useAtomValue(leadPlaceAtom)
-  const updateGroup = useSetAtom(updateActiveGroupAtom)
+  const updateGroup = useSetAtom(followInActiveGroupAtom)
 
   // Bibles linked to the lead change chapter with it, a copy displayed otherwise is linked…
   const formerRef = useRef(group)

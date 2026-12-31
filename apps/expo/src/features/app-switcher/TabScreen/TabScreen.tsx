@@ -58,6 +58,7 @@ import { TabColumnWidthProvider } from '../tabColumnWidth'
 import { TAB_COLUMN_GAP } from '~state/tabTables'
 import { getColumnFrame, type TabFrame } from '~state/tabWindows'
 import useScrollToActiveTab from '../utils/useScrollToActiveTab'
+import HiddenTabGuard from './HiddenTabGuard'
 import TabPages from './TabPages'
 import TabScreenWrapper from './TabScreenWrapper'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
@@ -218,6 +219,7 @@ const TabScreen = ({ tabAtom, ref }: TabScreenProps) => {
         accessibilityElementsHidden={!isAccessibilityVisible}
         importantForAccessibility={isAccessibilityVisible ? 'auto' : 'no-hide-descendants'}
       >
+        <HiddenTabGuard tabId={tabId} isHidden={isWide && !isVisible} />
         <TabCommandContext.Provider value={tab.id}>
           <WorkspaceHeaderInsetProvider value={columnHeaderInset}>
             <TabColumnWidthProvider value={place?.width}>

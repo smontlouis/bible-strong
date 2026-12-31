@@ -4,23 +4,29 @@ import { useOpenInNewTab } from '../useOpenInNewTab'
 import { toast } from '~helpers/toast'
 
 let mockPanelOpen = false
+let mockHasColumns = false
 let mockActiveGroupId = 'default-group'
 beforeEach(() => {
   jest.clearAllMocks()
   mockPanelOpen = false
+  mockHasColumns = false
   mockActiveGroupId = 'current-group'
 })
 jest.mock('~navigation/useWorkspaceRoutePanel', () => ({
   useWorkspaceRoutePanel: () => ({ open: mockPanelOpen }),
 }))
 const mockAdd = jest.fn()
+const mockSet = jest.fn()
 const mockSwitch = jest.fn()
 const mockDismiss = jest.fn()
 const mockSlide = jest.fn()
 jest.mock('expo-router', () => ({ useRouter: () => ({ dismissTo: mockDismiss }) }))
 jest.mock('jotai/react', () => ({
   useSetAtom: () => mockAdd,
-  useStore: () => ({ get: () => mockActiveGroupId }),
+  useStore: () => ({
+    get: (atom: string) => (atom === 'has-columns' ? mockHasColumns : mockActiveGroupId),
+    set: mockSet,
+  }),
 }))
 jest.mock('~state/tabGroups', () => ({
   addTabToGroupAtom: 'add',
@@ -29,6 +35,8 @@ jest.mock('~state/tabGroups', () => ({
 jest.mock('~state/tabs', () => ({
   DEFAULT_GROUP_ID: 'default-group',
   activeGroupIdAtom: 'active-group',
+  addTabBehindAtom: 'add-behind',
+  hasReaderColumnsAtom: 'has-columns',
 }))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('~helpers/generateUUID', () => ({ __esModule: true, default: () => '123' }))
@@ -80,6 +88,25 @@ it('inserts into the group active at invocation and only switches when opening t
   act(() => action.onClick())
   expect(mockSwitch).toHaveBeenLastCalledWith('current-group')
   expect(mockSlide).toHaveBeenLastCalledWith('existing-resource')
+  act(() => view!.unmount())
+})
+
+it('leaves the tabs side by side on screen and opens the new one behind them', () => {
+  mockHasColumns = true
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+  let open: ReturnType<typeof useOpenInNewTab>
+  function Probe() {
+    open = useOpenInNewTab()
+    return null
+  }
+  let view: ReactTestRenderer
+  act(() => {
+    view = create(<Probe />)
+  })
+  act(() => open({ id: 'behind', title: 'Resource', type: 'new', isRemovable: true, data: {} }))
+  expect(mockSet).toHaveBeenCalledWith('add-behind', expect.objectContaining({ id: 'behind' }))
+  expect(mockAdd).not.toHaveBeenCalled()
+  expect(toast).toHaveBeenCalled()
   act(() => view!.unmount())
 })
 

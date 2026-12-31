@@ -29,6 +29,7 @@ const tabWorkspace = (get: Getter, set: Setter) =>
       writeGroups: groups => set(tabGroupsAtom, groups),
       readCachedTabIds: () => get(cachedTabIdsAtom),
       writeCachedTabIds: tabIds => set(cachedTabIdsAtom, tabIds),
+      readActiveGroupId: () => get(activeGroupIdAtom),
       writeActiveGroupId: groupId => set(activeGroupIdAtom, groupId),
       cleanupGroup: cleanupGroupTabsAtomCache,
       createGroupId: generateGroupId,

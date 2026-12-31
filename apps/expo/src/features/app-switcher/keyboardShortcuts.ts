@@ -3,6 +3,7 @@ import { findShortcut, type ShortcutEvent } from '~features/keyboard-shortcuts/k
 
 const SHARED_SHORTCUTS = [
   'newTab',
+  'newTabBeside',
   'closeTab',
   'previousTab',
   'nextTab',

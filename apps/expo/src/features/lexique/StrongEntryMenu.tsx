@@ -74,7 +74,8 @@ const StrongEntryMenu = ({ context, entry }: Props) => {
       type: 'strong',
       data: {
         ...context,
-        book: entry.language === 'hebrew' ? 1 : 40,
+        // The verse the word was pressed in; any book of its Testament otherwise.
+        book: context.book ?? (entry.language === 'hebrew' ? 1 : 40),
         reference: stepStrongCode,
         identityKind: stepStrongIdentity.kind,
         identityCode: stepStrongCode,

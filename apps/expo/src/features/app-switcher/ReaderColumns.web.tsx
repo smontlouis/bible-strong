@@ -8,7 +8,7 @@ import {
   TAB_COLUMN_GAP,
   type TabColumn,
 } from '~state/tabTables'
-import TabDrag from './TabDrag.web'
+import TabDrag, { NOT_A_HANDLE } from './TabDrag.web'
 import TabFollowing from './TabFollowing.web'
 import TabRoutes from './TabRoutes.web'
 import TabStrip from './TabStrip.web'
@@ -17,12 +17,14 @@ import {
   activeTabIdAtom,
   activeTabIndexAtom,
   activeTabTableAtom,
+  behindEnlargedAtom,
   bringTabBackAtom,
   enlargedTabIdAtom,
   leadTabIdAtom,
   readerHeightAtom,
   readerWidthAtom,
   resizeTabTableAtom,
+  selectTabAtom,
   sideBySideTabsAtom,
   tabColumnsAtom,
   tabColumnWidthsAtom,
@@ -38,6 +40,8 @@ import { useTheme } from '~themes/ThemeProvider'
 
 /** Set on each Tab's surface by TabScreen. */
 const TAB_SURFACE = '[data-tab-surface]'
+/** What answers a press of its own in the header of a Tab. */
+const PRESSED_IN_HEADER = `${NOT_A_HANDLE}, button, a, [role="button"], [role="switch"]`
 const KEYBOARD_STEP = 0.05
 /** The handle in the middle of the gap. */
 const GRIP_WIDTH = 4
@@ -121,13 +125,54 @@ function Columns() {
     return () => reader.removeEventListener('pointerdown', activate, true)
   }, [store])
 
-  const table = useAtomValue(activeTabTableAtom)
-  // Selected by any other way than its name, a Tab put away is back for good.
-  const bringBack = useSetAtom(bringTabBackAtom)
-  const isActiveSmall = !!table && getSmallTabIds(table).includes(activeTabId)
+  // With the Tab key too, a Tab gone into is the one worked in.
   useEffect(() => {
-    if (isActiveSmall) bringBack(activeTabId)
-  }, [activeTabId, bringBack, isActiveSmall])
+    const reader = frameRef.current?.parentElement
+    if (!reader) return
+    let isTabbing = false
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      isTabbing = event.key === 'Tab'
+    }
+    const onFocusIn = (event: FocusEvent) => {
+      if (!isTabbing || !(event.target instanceof Element)) return
+      isTabbing = false
+      const tabId = event.target.closest<HTMLElement>(TAB_SURFACE)?.dataset.tabSurface
+      if (tabId && tabId !== store.get(activeTabIdAtom)) store.set(selectTabAtom, tabId)
+    }
+    document.addEventListener('keydown', onKeyDown, true)
+    reader.addEventListener('focusin', onFocusIn)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true)
+      reader.removeEventListener('focusin', onFocusIn)
+    }
+  }, [store])
+
+  // A header pressed twice shows its Tab alone, or beside the others again.
+  useEffect(() => {
+    const reader = frameRef.current?.parentElement
+    if (!reader) return
+    const onDoubleClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element) || event.target.closest(PRESSED_IN_HEADER)) return
+      const header = event.target.closest('[data-window-header="tab"]')
+      const tabId = header?.closest<HTMLElement>(TAB_SURFACE)?.dataset.tabSurface
+      if (!tabId || !store.get(activeTabTableAtom)) return
+      window.getSelection()?.removeAllRanges()
+      const isEnlarged = store.get(behindEnlargedAtom).length > 0
+      store.set(selectTabAtom, tabId)
+      store.set(enlargedTabIdAtom, isEnlarged ? null : tabId)
+    }
+    reader.addEventListener('dblclick', onDoubleClick)
+    return () => reader.removeEventListener('dblclick', onDoubleClick)
+  }, [store])
+
+  const table = useAtomValue(activeTabTableAtom)
+  // Selected by any other way than its name, a Tab put away is back for good. Put away from another
+  // page of the browser while it is the active one here, it goes once another is selected.
+  const bringBack = useSetAtom(bringTabBackAtom)
+  useEffect(() => {
+    if (table && getSmallTabIds(table).includes(activeTabId)) bringBack(activeTabId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTabId])
 
   const readerWidth = useAtomValue(readerWidthAtom)
   const laidCount = table ? getReaderColumns(table, readerWidth).length : 0
@@ -185,6 +230,19 @@ function ColumnEdge({ index, position }: { index: number; position: number }) {
           : column.end - column.start
     )
   }
+  useEffect(() => {
+    if (!isHeld) return
+    const onEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      setWidths(null)
+      setHeld(false)
+    }
+    window.addEventListener('keydown', onEscape, true)
+    return () => window.removeEventListener('keydown', onEscape, true)
+  }, [isHeld, setWidths])
+
   const moveTo = (share: number) => {
     const table = store.get(activeTabTableAtom)
     const widths = widthsAt(share)
@@ -215,6 +273,7 @@ function ColumnEdge({ index, position }: { index: number; position: number }) {
       }}
       onLostPointerCapture={() => {
         setHeld(false)
+        // Null once Escape gave the columns their widths back
         const dragged = store.get(tabColumnWidthsAtom)
         if (dragged) resize(dragged)
         setWidths(null)

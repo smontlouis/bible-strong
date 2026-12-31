@@ -1386,7 +1386,7 @@ const SQLiteSearchScreen = ({
         dataSet={windowDragRegion(workspaceHeaderInset)}
       >
         {isWindowHeader && (
-          <WindowHeaderRow universe="search" actions={filtersTrigger}>
+          <WindowHeaderRow universe="search" actions={filtersTrigger} hasTabMenu>
             <Box className="flex-1 pt-[2px]">{queryInput}</Box>
           </WindowHeaderRow>
         )}

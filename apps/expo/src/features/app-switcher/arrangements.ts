@@ -87,6 +87,74 @@ const OTHER_VERSIONS: Record<string, VersionCode> = {
   nl: 'OPV',
 }
 
+/** What a Tab opens on beside a text: its passage, its verse, or the list of its kind. */
+const createPiece = (
+  piece: ArrangementPiece | TabItem['type'],
+  text: BibleTab,
+  parallelVersions: VersionCode[]
+): TabItem => {
+  const { selectedBook, selectedChapter, selectedVerse, selectedVersion } = text.data
+  switch (piece) {
+    case 'bible':
+      return text
+    case 'otherBible': {
+      const defaultVersion = getDefaultBibleTab().data.selectedVersion
+      const versions = [
+        ...parallelVersions,
+        OTHER_VERSIONS[getLanguage()] ?? OTHER_VERSIONS.en,
+        defaultVersion,
+      ]
+      return createBible(
+        versions.find(version => version !== selectedVersion),
+        text
+      )
+    }
+    case 'original': {
+      const original = createBible(ORIGINAL_VERSION, text)
+      original.data.interlinearMode = 'interlinear'
+      return original
+    }
+    case 'commentary':
+      return {
+        ...createTab('commentary'),
+        data: createCommentaryData({
+          book: selectedBook.Numero,
+          chapter: selectedChapter,
+          version: selectedVersion,
+        }),
+      } as TabItem
+    case 'compare': {
+      const verseKey = `${selectedBook.Numero}-${selectedChapter}-${selectedVerse}`
+      return {
+        ...createTab('compare'),
+        data: { selectedVerses: { [verseKey]: true }, sourceVersion: selectedVersion },
+      } as TabItem
+    }
+    default:
+      return createTab(piece)
+  }
+}
+
+const createBible = (version: VersionCode | undefined, read?: BibleTab): BibleTab => {
+  const tab = getDefaultBibleTab(version)
+  if (!read) return tab
+  const { selectedBook, selectedChapter, selectedVerse } = read.data
+  const position = { selectedBook, selectedChapter, selectedVerse }
+  return { ...tab, title: read.title, data: { ...tab.data, ...position, temp: position } }
+}
+
+/** What a new Tab laid beside a text becomes: a second Bible is in another version. */
+export const createTabBeside = (
+  type: TabItem['type'],
+  read: BibleTab | undefined,
+  parallelVersions: VersionCode[] = []
+): TabItem =>
+  createPiece(
+    type === 'bible' && read ? 'otherBible' : type,
+    read ?? getDefaultBibleTab(),
+    parallelVersions
+  )
+
 export type ArrangementTabs = { w: number; tabs: TabItem[] }[]
 
 /**
@@ -102,57 +170,14 @@ export const createArrangement = (
   const hasOriginal = columns.some(({ pieces }) => pieces.includes('original'))
   // Beside the original text goes one the reader can read.
   const readVersion = read?.data.selectedVersion
-  const createBible = (version?: VersionCode): BibleTab => {
-    const tab = getDefaultBibleTab(version)
-    if (!read) return tab
-    const { selectedBook, selectedChapter, selectedVerse } = read.data
-    const position = { selectedBook, selectedChapter, selectedVerse }
-    return { ...tab, title: read.title, data: { ...tab.data, ...position, temp: position } }
-  }
   const text = createBible(
-    hasOriginal && readVersion === ORIGINAL_VERSION ? undefined : readVersion
+    hasOriginal && readVersion === ORIGINAL_VERSION ? undefined : readVersion,
+    read
   )
-  const { selectedBook, selectedChapter, selectedVerse, selectedVersion } = text.data
-
-  const createPiece = (piece: ArrangementPiece): TabItem => {
-    switch (piece) {
-      case 'bible':
-        return text
-      case 'otherBible': {
-        const defaultVersion = getDefaultBibleTab().data.selectedVersion
-        const versions = [
-          ...parallelVersions,
-          OTHER_VERSIONS[getLanguage()] ?? OTHER_VERSIONS.en,
-          defaultVersion,
-        ]
-        return createBible(versions.find(version => version !== selectedVersion))
-      }
-      case 'original': {
-        const original = createBible(ORIGINAL_VERSION)
-        original.data.interlinearMode = 'interlinear'
-        return original
-      }
-      case 'commentary':
-        return {
-          ...createTab('commentary'),
-          data: createCommentaryData({
-            book: selectedBook.Numero,
-            chapter: selectedChapter,
-            version: selectedVersion,
-          }),
-        } as TabItem
-      case 'compare': {
-        const verseKey = `${selectedBook.Numero}-${selectedChapter}-${selectedVerse}`
-        return {
-          ...createTab('compare'),
-          data: { selectedVerses: { [verseKey]: true }, sourceVersion: selectedVersion },
-        } as TabItem
-      }
-      default:
-        return createTab(piece)
-    }
-  }
-  return columns.map(({ w, pieces }) => ({ w, tabs: pieces.map(createPiece) }))
+  return columns.map(({ w, pieces }) => ({
+    w,
+    tabs: pieces.map(piece => createPiece(piece, text, parallelVersions)),
+  }))
 }
 
 /** The Bible text last worked in, which a new arrangement opens on. */

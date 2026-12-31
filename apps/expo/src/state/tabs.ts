@@ -13,6 +13,7 @@ import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import { storage } from '~helpers/storage'
 import { versions } from '~helpers/bibleVersions'
 import { getDefaultBibleVersion } from '~helpers/languageUtils'
+import { isReceived, markReceived } from './receivedTabGroups'
 import i18n, { getAppResourceLanguage, getLanguage } from '~i18n'
 import {
   clampTabIndex,
@@ -22,6 +23,7 @@ import {
 } from './tabWorkspace'
 import {
   findSelectingText,
+  followsVerses,
   followWord,
   getLeadTab,
   getTabChain,
@@ -29,6 +31,7 @@ import {
   isBibleText,
   isLinkedBible,
   linkPlacedTab,
+  showPlace,
   toggleTabChain,
   type ReadingPlace,
 } from './tabFollowing'
@@ -45,7 +48,9 @@ import {
   isSameTabColumns,
   placeTabBeside,
   putTabBack,
+  replaceTableTab,
   resizeTabTable,
+  restoreTabs,
   separateTab,
   setTabSmall,
   type TabColumn,
@@ -118,6 +123,7 @@ export type BibleContextDisplayMode = 'focused' | 'fullChapter'
 
 export { getSelectedVersesVersion } from './bibleSelectionVersion'
 
+import { getBibleContextDisplayMode } from './bibleTabRecipes'
 export { getBibleContextDisplayMode, isBookIntroduction } from './bibleTabRecipes'
 
 /** A reading-plan passage: one book, from a first to a last chapter. */
@@ -629,6 +635,13 @@ const migrateTabGroups = (groups: TabGroup[]): TabGroup[] => {
 
 const maxCachedTabs = 5
 
+/** The Tabs that stay mounted: the last ones worked in, and `keptTabIds` whatever their number. */
+const limitCache = (recentTabIds: string[], keptTabIds: string[]) => {
+  let room = Math.max(maxCachedTabs, keptTabIds.length + 1)
+  room -= recentTabIds.filter(id => keptTabIds.includes(id)).length
+  return recentTabIds.filter(id => keptTabIds.includes(id) || room-- > 0)
+}
+
 // ============================================================================
 // CORE GROUP ATOMS
 // ============================================================================
@@ -829,11 +842,10 @@ export const activeTabIndexAtom = atom(
 
         const cachedTabIds = get(cachedTabIdsAtom)
         // Always persist: move tab to front, remove duplicates, limit size
-        const newCache = [tabId, ...cachedTabIds.filter(id => id !== tabId)].slice(
-          0,
-          Math.max(maxCachedTabs, get(visibleTabIdsAtom).length + 1)
-        )
-        set(cachedTabIdsAtom, newCache)
+        const recentTabIds = [tabId, ...cachedTabIds.filter(id => id !== tabId)]
+        // Those laid with it stay mounted, out of sight or not
+        const table = get(sideBySideTabsAtom) ? get(activeTabTableAtom) : undefined
+        set(cachedTabIdsAtom, limitCache(recentTabIds, table ? getTableTabIds(table) : [tabId]))
       }
     }
   }
@@ -962,6 +974,27 @@ export const tabColumnsAtom = selectAtom(
   isSameTabColumns
 )
 
+/** Whether a Tab can be laid beside those on screen. Past the room, the last ones take turns. */
+export const canAddBesideAtom = atom(
+  get =>
+    get(sideBySideTabsAtom) &&
+    !get(readingScreenOpenAtom) &&
+    hasFloatRoom(get(readerWidthAtom)) &&
+    get(enlargedTabIdAtom) !== get(activeTabIdAtom)
+)
+
+/** The Tabs out of sight while the active one is shown alone. */
+export const behindEnlargedAtom = selectAtom(
+  atom(get => {
+    const enlargedTabId = get(enlargedTabIdAtom)
+    const table = get(sideBySideTabsAtom) ? get(activeTabTableAtom) : undefined
+    if (!table || !enlargedTabId || enlargedTabId !== get(activeTabIdAtom)) return []
+    return getTableTabIds(table).filter(tabId => tabId !== enlargedTabId)
+  }),
+  tabIds => tabIds,
+  shallowEqual
+)
+
 /** Every Tab on screen: the active one, those laid beside it and those that float above. */
 export const visibleTabIdsAtom = selectAtom(
   atom(get => {
@@ -1011,6 +1044,24 @@ const readPlace = (get: Getter, tabId: string | undefined): ReadingPlace | undef
   }
 }
 
+/** The chapters the Bibles on screen show whole, by version: `43-6-LSG`. */
+export const chaptersOnScreenAtom = selectAtom(
+  atom(get => {
+    if (!get(hasReaderColumnsAtom)) return []
+    const visibleTabIds = get(visibleTabIdsAtom)
+    return get(activeGroupAtom).tabs.flatMap(tab => {
+      if (!visibleTabIds.includes(tab.id) || !isBibleText(tab)) return []
+      if (getBibleContextDisplayMode(tab.data) !== 'fullChapter') return []
+      const { selectedBook, selectedChapter, selectedVersion, parallelVersions } = tab.data
+      return [selectedVersion, ...parallelVersions].map(
+        version => `${selectedBook.Numero}-${selectedChapter}-${version}`
+      )
+    })
+  }),
+  chapters => chapters,
+  shallowEqual
+)
+
 /** Where the reader is in the text that leads. */
 export const leadPlaceAtom = selectAtom(
   atom(get => readPlace(get, get(leadTabIdAtom))),
@@ -1030,6 +1081,25 @@ export const updateActiveGroupAtom = atom(
       get(tabGroupsAtom).map(candidate =>
         candidate.id === group.id ? { ...next, updatedAt: Date.now() } : candidate
       )
+    )
+  }
+)
+
+/** What follows from the text being read. From another device, it stays what that one wrote. */
+export const followInActiveGroupAtom = atom(
+  null,
+  (get, set, update: (group: TabGroup) => TabGroup) => {
+    const group = get(activeGroupAtom)
+    if (!isReceived(group)) {
+      set(updateActiveGroupAtom, update)
+      return
+    }
+    const next = update(group)
+    if (next === group) return
+    markReceived(next)
+    set(
+      tabGroupsAtom,
+      get(tabGroupsAtom).map(candidate => (candidate.id === group.id ? next : candidate))
     )
   }
 )
@@ -1118,12 +1188,19 @@ export const placeTabBesideAtom = atom(
   (get, set, { ...placement }: { tabId: string; besideTabId: string; side: TabSide }) => {
     const leadTabId = get(leadTabIdAtom) ?? placement.besideTabId
     const place = readPlace(get, leadTabId)
-    const groups = placeTabBeside(get(tabGroupsAtom), placement)
+    const former = get(tabGroupsAtom)
+    const groups = placeTabBeside(former, placement)
     if (!groups) return false
+    // Moved among the Tabs it was laid beside, it keeps the chain the reader left it.
+    const isMoved = former.some(group =>
+      findTabTable(group, placement.tabId)?.cols.some(({ tabs }) =>
+        tabs.includes(placement.besideTabId)
+      )
+    )
     set(
       tabGroupsAtom,
       groups.map(group =>
-        group.tabs.some(tab => tab.id === placement.tabId)
+        !isMoved && group.tabs.some(tab => tab.id === placement.tabId)
           ? linkPlacedTab(group, placement.tabId, leadTabId, place)
           : group
       )
@@ -1155,6 +1232,86 @@ export const keepTabAtom = atom(null, (get, set, tab: TabItem, isBehind = false)
   set(placeTabBesideAtom, { tabId: tab.id, besideTabId, side: 'right' })
   if (isBehind) set(selectTabAtom, activeTabId)
 })
+
+/**
+ * Opens a new Tab to the right of one on screen, or of the last one: what is chosen in it takes its
+ * place there.
+ */
+export const addNewTabBesideAtom = atom(null, (get, set, besideTabId?: string) => {
+  const table = get(activeTabTableAtom)
+  const tab: NewTab = {
+    id: `new-${generateUUID()}`,
+    title: i18n.t('tabs.new'),
+    isRemovable: true,
+    type: 'new',
+    data: {},
+  }
+  const lastTabId = table ? getLaidColumns(table).at(-1)!.tabs.at(-1)! : get(activeTabIdAtom)
+  set(enlargedTabIdAtom, null)
+  set(addTabBehindAtom, tab)
+  set(placeTabBesideAtom, { tabId: tab.id, besideTabId: besideTabId ?? lastTabId, side: 'right' })
+})
+
+/** Opens something in the place of a new Tab laid beside others, linked to the text they follow. */
+export const fillNewTabAtom = atom(
+  null,
+  (get, set, { tabId, tab }: { tabId: string; tab: TabItem }) => {
+    const leadTabId = get(leadTabIdAtom)
+    const place = readPlace(get, leadTabId)
+    set(updateActiveGroupAtom, group => {
+      const filled = linkPlacedTab(
+        {
+          ...group,
+          tabs: group.tabs.map(former =>
+            former.id === tabId && former.type === 'new'
+              ? { ...tab, id: tabId, isRemovable: former.isRemovable }
+              : former
+          ),
+        },
+        tabId,
+        leadTabId,
+        place
+      )
+      // Linked, commentaries open at once on the verses selected.
+      if (!place || getTabChain(filled, tabId) !== 'on') return filled
+      return {
+        ...filled,
+        tabs: filled.tabs.map(item =>
+          item.id === tabId && followsVerses(item) ? showPlace(item, place) : item
+        ),
+      }
+    })
+  }
+)
+
+/** Brings a Tab of the group in the place of a new Tab laid beside others. */
+export const takeNewTabPlaceAtom = atom(
+  null,
+  (get, set, { newTabId, tabId }: { newTabId: string; tabId: string }) => {
+    const leadTabId = get(leadTabIdAtom)
+    const place = readPlace(get, leadTabId)
+    set(updateActiveGroupAtom, group =>
+      linkPlacedTab(replaceTableTab(group, newTabId, tabId), tabId, leadTabId, place)
+    )
+  }
+)
+
+/** Brings back Tabs just closed, or taken off the screen, as they were in `before`. */
+export const restoreTabsAtom = atom(
+  null,
+  (get, set, { before, tabIds }: { before: TabGroup; tabIds: string[] }) => {
+    if (!get(tabGroupsAtom).some(group => group.id === before.id)) return
+    set(tabGroupsAtom, groups =>
+      groups.map(group =>
+        group.id === before.id
+          ? { ...restoreTabs(group, before, tabIds), updatedAt: Date.now() }
+          : group
+      )
+    )
+    set(activeGroupIdAtom, before.id)
+    set(selectTabAtom, tabIds[0])
+  }
+)
 
 /** Selects a Tab of the active group. */
 export const selectTabAtom = atom(null, (get, set, tabId: string) => {
@@ -1223,8 +1380,9 @@ export const pressWordAtom = atom(
       set(showTabsInStripAtom, followed.tabIds)
     }
     const visibleTabIds = get(visibleTabIdsAtom)
+    // Put away, or behind the text enlarged, a Strong tab goes to the word but shows nothing of it.
     const isFollowed =
-      !!followed ||
+      !!followed?.tabIds.some(tabId => visibleTabIds.includes(tabId)) ||
       group.tabs.some(
         tab =>
           tab.type === 'strong' &&
@@ -1403,10 +1561,11 @@ export const cachedTabIdsAtom = atom(
       return storedCache
     }
 
-    // Add them to the front of the cache (limit to maxCachedTabs)
-    return [...visibleTabIds, ...storedCache.filter(tabId => !visibleTabIds.includes(tabId))].slice(
-      0,
-      Math.max(maxCachedTabs, visibleTabIds.length)
+    // Add them to the front of the cache
+    const table = get(sideBySideTabsAtom) ? get(activeTabTableAtom) : undefined
+    return limitCache(
+      [...visibleTabIds, ...storedCache.filter(tabId => !visibleTabIds.includes(tabId))],
+      [...visibleTabIds, ...(table ? getTableTabIds(table) : [])]
     )
   },
   (get, set, value: string[]) => {

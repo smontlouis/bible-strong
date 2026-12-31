@@ -13,12 +13,17 @@ import Text from '~common/ui/Text'
 import { WindowHeaderContext } from '~common/ui/windowHeaderContext'
 import type { RootState } from '~redux/modules/reducer'
 import {
+  activeGroupAtom,
   activeTabTableAtom,
+  addNewTabBesideAtom,
+  behindEnlargedAtom,
+  enlargedTabIdAtom,
+  canAddBesideAtom,
   keepTabAtom,
-  leaveTabTableAtom,
   putTabAwayAtom,
   selectTabAtom,
   sideBySideTabsAtom,
+  tabColumnsAtom,
   tabsAtom,
   tabWindowsAtom,
   type TabItem,
@@ -33,6 +38,8 @@ import { useTabLayoutActions } from './useTabLayoutActions'
 import { useTabList } from './useTabList'
 import { createRouteTab, createShownTextTab, findSameTab, nameTab } from './routeTab'
 import TabIcon from './utils/getIconByTabType'
+import { useCloseWorkspaceTab } from './utils/useCloseWorkspaceTab'
+import { useLeaveTable } from './utils/useLeaveTable'
 import { useResponsiveWorkspace } from './utils/useResponsiveWorkspace'
 import type { WindowHeaderProps, WindowHeaderRowProps } from './WindowHeader'
 import { windowDragRegion } from './windowChrome'
@@ -164,13 +171,65 @@ function KeepButton({ text }: Pick<WindowHeaderRowProps, 'text'>) {
   )
 }
 
-/** The cross of a Tab beside others: it leaves the screen and stays in the list. */
+/**
+ * The cross of a Tab beside others: it leaves the screen and stays in the list. A new Tab, which
+ * holds nothing yet, is closed.
+ */
 function LeaveTableButton({ tabId }: { tabId: string }) {
   const { t } = useTranslation()
   const table = useAtomValue(activeTabTableAtom)
-  const leave = useSetAtom(leaveTabTableAtom)
+  const group = useAtomValue(activeGroupAtom)
+  const leave = useLeaveTable()
+  const close = useCloseWorkspaceTab()
   if (!table || !getTableTabIds(table).includes(tabId)) return null
-  return <CloseButton label={t('tabs.leaveScreen')} onPress={() => leave(tabId)} />
+  const isNew = group.tabs.some(tab => tab.id === tabId && tab.type === 'new')
+  return (
+    <CloseButton
+      label={t(isNew ? 'tabs.close' : 'tabs.leaveScreen')}
+      onPress={() => (isNew ? close(group, tabId) : leave(tabId))}
+    />
+  )
+}
+
+/** Shown alone, a Tab says so in its header, and brings back those laid beside it from there. */
+function ShowOthersButton({ count }: { count: number }) {
+  const { t } = useTranslation()
+  const enlarge = useSetAtom(enlargedTabIdAtom)
+  return (
+    <TouchableBox
+      testID="tab-show-others"
+      className="flex-row items-center h-[30px] gap-[6px] px-[12px] ml-[4px] rounded-full bg-light-primary shrink-0"
+      accessibilityRole="button"
+      dataSet={{ title: `${t('tabs.showBeside')} (Esc)` }}
+      onPress={() => enlarge(null)}
+    >
+      <FeatherIcon name="minimize-2" size={14} color="primary" />
+      <Text className="text-[13px] text-link">{t('tabs.showOthers', { count })}</Text>
+    </TouchableBox>
+  )
+}
+
+/** At the end of the Tabs on screen, a new one goes beside them. */
+function AddBesideButton({ tabId }: { tabId: string }) {
+  const { t } = useTranslation()
+  const columns = useAtomValue(tabColumnsAtom)
+  const canAdd = useAtomValue(canAddBesideAtom)
+  const isWindow = useAtomValue(tabWindowsAtom).some(candidate => candidate.tabId === tabId)
+  const add = useSetAtom(addNewTabBesideAtom)
+  const column = columns?.find(candidate => candidate.tabId === tabId)
+  const isLast = columns ? !!column && column.end === 1 && column.top === 0 : true
+  if (!canAdd || isWindow || !isLast || column?.strip) return null
+  return (
+    <TouchableBox
+      testID="tab-add-beside"
+      className={twMerge(HEADER_BUTTON, 'hover:bg-light-grey')}
+      accessibilityRole="button"
+      accessibilityLabel={t('tabs.newBeside')}
+      onPress={() => add()}
+    >
+      <FeatherIcon name="plus" size={18} color="grey" />
+    </TouchableBox>
+  )
 }
 
 /** The « … » of a Tab whose page has none of its own: what lays it on screen stays in reach. */
@@ -254,6 +313,7 @@ function ListTrail({
 export function WindowHeaderRow({
   children,
   actions,
+  hasTabMenu = actions === undefined,
   universe,
   canClose,
   onBack,
@@ -270,6 +330,8 @@ export function WindowHeaderRow({
   const { resourceType } = useGlobalSearchParams()
   const [openedMark] = useState(() => getRouteMark(pathname, resourceType))
   const tab = surface?.kind === 'tab' ? tabs.find(({ id }) => id === surface.tabId) : undefined
+  const hiddenCount = useAtomValue(behindEnlargedAtom).length
+  const isEnlarged = useAtomValue(enlargedTabIdAtom) === tab?.id && hiddenCount > 0
   const mark: PageMark | undefined = tab
     ? { universe: tab.type, tab: tab.type }
     : universe
@@ -299,9 +361,10 @@ export function WindowHeaderRow({
           ))}
         <HStack className="flex-1 min-w-0 items-center overflow-hidden pl-[4px]">{children}</HStack>
         <HeaderTabActions />
-        {(!!actions || (actions === undefined && surface?.kind === 'tab')) && (
+        {(!!actions || (hasTabMenu && !!tab)) && (
           <HStack className="items-center shrink-0" dataSet={{ windowHeaderActions: 'true' }}>
-            {actions ?? <TabMenuButton />}
+            {actions}
+            {hasTabMenu && !!tab && <TabMenuButton />}
           </HStack>
         )}
         {surface?.kind === 'panel' && (
@@ -315,8 +378,13 @@ export function WindowHeaderRow({
         )}
         {surface?.kind === 'tab' && (
           <>
+            <AddBesideButton tabId={surface.tabId} />
             <PutAwayButton tabId={surface.tabId} />
-            <LeaveTableButton tabId={surface.tabId} />
+            {isEnlarged ? (
+              <ShowOthersButton count={hiddenCount} />
+            ) : (
+              <LeaveTableButton tabId={surface.tabId} />
+            )}
           </>
         )}
       </HStack>

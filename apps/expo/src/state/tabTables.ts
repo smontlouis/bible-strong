@@ -266,6 +266,58 @@ export const separateTab = (groups: TabGroup[], tabId: string, now = Date.now())
     findTabTable(group, tabId) ? { ...withoutTableTab(group, tabId), updatedAt: now } : group
   )
 
+/** Lays a Tab in the place of another one of a table, which leaves the group. */
+export const replaceTableTab = (group: TabGroup, formerId: string, tabId: string): TabGroup => {
+  if (formerId === tabId || !group.tabs.some(tab => tab.id === tabId)) return group
+  const alone = withoutTableTab(group, tabId)
+  const table = findTabTable(alone, formerId)
+  if (!table) return group
+  const replace = (id: string) => (id === formerId ? tabId : id)
+  const next: TabTable = {
+    ...table,
+    cols: table.cols.map(column => ({ ...column, tabs: column.tabs.map(replace) })),
+    ...(table.off && { off: table.off.map(replace) }),
+    ...(table.floats && {
+      floats: table.floats.map(float => ({ ...float, tabId: replace(float.tabId) })),
+    }),
+    ...(table.small && { small: table.small.map(replace) }),
+  }
+  return withActiveTab(
+    gatherTableTabs({
+      ...updateTabTable(alone, table.id, () => next),
+      tabs: alone.tabs.filter(tab => tab.id !== formerId),
+    }),
+    tabId
+  )
+}
+
+/** Brings back Tabs closed, or taken away from those beside them, as they were in `before`. */
+export const restoreTabs = (group: TabGroup, before: TabGroup, tabIds: string[]): TabGroup => {
+  const tabs = [...group.tabs]
+  before.tabs.forEach((tab, index) => {
+    if (tabIds.includes(tab.id) && !tabs.some(({ id }) => id === tab.id)) {
+      tabs.splice(Math.min(index, tabs.length), 0, tab)
+    }
+  })
+  const isThere = (id: string) => tabs.some(tab => tab.id === id)
+  const former = cleanTables(
+    before.tables?.filter(table => getTableTabIds(table).some(id => tabIds.includes(id))) ?? [],
+    isThere
+  )
+  const formerIds = former.flatMap(getTableTabIds)
+  const others = cleanTables(group.tables ?? [], id => isThere(id) && !formerIds.includes(id))
+  return withActiveTab(
+    gatherTableTabs({ ...group, tabs, tables: [...others, ...former] }),
+    tabIds[0]
+  )
+}
+
+/** Takes the Tabs of a table away from each other. */
+export const separateTable = (group: TabGroup, tableId: string): TabGroup => ({
+  ...group,
+  tables: group.tables?.filter(table => table.id !== tableId),
+})
+
 /** Gives their widths to the columns laid. The columns out of sight keep theirs in proportion. */
 const resizeColumns = (table: TabTable, widths: number[]): TabTable => {
   const laid = getLaidColumns(table)

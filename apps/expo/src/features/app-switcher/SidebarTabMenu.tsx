@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 
 export type SidebarTabMenuProps = {
   tabId: string
+  /** The Tabs of the row, laid side by side: the menu is about them together. */
+  rowTabIds?: string[]
   title: string
   /** The row is pointed at or selected: its actions show. */
   shown: boolean

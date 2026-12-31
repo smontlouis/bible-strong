@@ -1,13 +1,19 @@
 import { useStore } from 'jotai/react'
+import { Platform } from 'react-native'
+import { useTranslation } from 'react-i18next'
 import { findTabTable, getSmallTabIds, getTableTabIds } from '~state/tabTables'
 import { cachedTabIdsAtom, getGroupTabsAtomsAtom, tabGroupsAtom, type TabGroup } from '~state/tabs'
+import { useUndoTabs } from './useUndoTabs'
 
 export function useCloseWorkspaceTab() {
   const store = useStore()
+  const { t } = useTranslation()
+  const undo = useUndoTabs()
   return (group: TabGroup, tabId: string) => {
     const groupAtoms = getGroupTabsAtomsAtom(group.id)
     const tabAtom = store.get(groupAtoms).find(item => store.get(item).id === tabId)
-    if (!tabAtom || !store.get(tabAtom).isRemovable) return
+    const tab = tabAtom && store.get(tabAtom)
+    if (!tabAtom || !tab?.isRemovable) return
     // Closing an earlier row must not change the selected content.
     const activeId = group.tabs[group.activeTabIndex]?.id
     // Closing one of the tabs laid side by side leaves the other on screen.
@@ -29,6 +35,9 @@ export function useCloseWorkspaceTab() {
           item.id === group.id ? { ...item, activeTabIndex: selectedIndex } : item
         )
       )
+    }
+    if (Platform.OS === 'web' && tab.type !== 'new') {
+      undo(t('tabs.closed', { title: tab.title }), group, [tabId])
     }
   }
 }

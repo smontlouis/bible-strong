@@ -31,6 +31,7 @@ import CommentariesHeader from './CommentariesHeader'
 import CommentaryPassageChip from './CommentaryPassageChip'
 import PassageCommentariesTabScreen from './PassageCommentariesTabScreen'
 import { useIsLaidBesideText } from './useIsLaidBesideText'
+import { useIsVerseOnScreen } from './useIsVerseOnScreen'
 import CommentarySelectorSheet from './CommentarySelectorSheet'
 import type { SheetRef } from '~common/sheet'
 import CommentaryAvailabilityList from './CommentaryAvailabilityList'
@@ -227,8 +228,25 @@ const VerseCommentariesTabScreen = ({
         ({ state }) => state === 'verse' || state === 'unavailable'
       )
     : displayedContent.commentaryAvailability
+  // The verse is already read in the text beside: only its name stays here, to go through the verses.
+  const isVerseOnScreen = useIsVerseOnScreen(
+    displayedContent.verse,
+    displayedContent.requestedVersion
+  )
+  const hidesVerse = isBesideText && isVerseOnScreen
+  const verseNumber = Number(displayedContent.verse.split('-')[2])
   const passage = isBesideText ? (
-    <CommentaryPassageChip tabId={commentaryTab.id} label={displayedContent.headerTitle} />
+    <CommentaryPassageChip
+      tabId={commentaryTab.id}
+      label={displayedContent.headerTitle}
+      {...(hidesVerse && {
+        onPrevious: verseNumber > 1 ? () => updateVerse(-1) : undefined,
+        onNext:
+          verseNumber < (displayedContent.versesInCurrentChapter ?? 0)
+            ? () => updateVerse(1)
+            : undefined,
+      })}
+    />
   ) : undefined
   return (
     <WidePageFrame page={page} width={splitPageWidth(COMMENTARY_COLUMN_WIDTH)}>
@@ -252,7 +270,7 @@ const VerseCommentariesTabScreen = ({
         ]}
         scrollIndicatorInsets={{ right: 1 }}
       >
-        {page.wide ? (
+        {page.wide && !hidesVerse ? (
           <SplitColumns
             height={page.height}
             startWidth={SPLIT_SIDE_WIDTH}
@@ -313,17 +331,22 @@ const VerseCommentariesTabScreen = ({
           />
         ) : (
           <>
-            <ResourceVerseContext
-              verse={displayedContent.verse}
-              verseText={displayedContent.verseText}
-              versesInCurrentChapter={displayedContent.versesInCurrentChapter}
-              requestedVersion={displayedContent.requestedVersion}
-              unavailableBibleVersion={displayedContent.unavailableBibleVersion}
-              bibleTemporarilyUnavailable={displayedContent.bibleTemporarilyUnavailable}
-              retryBible={displayedContent.retryBible}
-              navigationDirection={navigationDirection}
-              updateVerse={updateVerse}
-            />
+            {!hidesVerse && (
+              <ResourceVerseContext
+                verse={displayedContent.verse}
+                verseText={displayedContent.verseText}
+                versesInCurrentChapter={displayedContent.versesInCurrentChapter}
+                requestedVersion={displayedContent.requestedVersion}
+                unavailableBibleVersion={displayedContent.unavailableBibleVersion}
+                bibleTemporarilyUnavailable={displayedContent.bibleTemporarilyUnavailable}
+                retryBible={displayedContent.retryBible}
+                navigationDirection={navigationDirection}
+                updateVerse={updateVerse}
+              />
+            )}
+            {hidesVerse && (displayedContent.isPending || displayedContent.isError) && (
+              <Box className="px-[20px] pt-[12px]">{passage}</Box>
+            )}
             {displayedContent.isPending ? (
               <Box className="overflow-hidden border-continuous h-[100px] items-center justify-center">
                 <Loading />

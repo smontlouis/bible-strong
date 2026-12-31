@@ -256,7 +256,8 @@ export const createCommentaryData = (
     : { verse: first, version }
 }
 
-const showPlace = (tab: TabItem, place: ReadingPlace): TabItem => {
+/** A Tab gone to the place read in the text: its verses selected, else its chapter. */
+export const showPlace = (tab: TabItem, place: ReadingPlace): TabItem => {
   const { book, chapter, version } = place
   const verseKeys = Object.keys(place.selection ?? {})
   switch (tab.type) {

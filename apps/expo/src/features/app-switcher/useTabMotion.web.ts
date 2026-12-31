@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useAtomValue } from 'jotai/react'
 import {
+  activeTabIdAtom,
+  behindEnlargedAtom,
   readerHeightAtom,
   readerWidthAtom,
   smallTabIdsAtom,
@@ -10,13 +12,14 @@ import {
 import { getColumnFrame, type TabFrame } from '~state/tabWindows'
 import { findTabSurface } from './tabPages.web'
 
-type Place = { kind: 'laid' | 'window' | 'small'; frame?: TabFrame }
+type Place = { kind: 'laid' | 'window' | 'small' | 'alone' | 'behind'; frame?: TabFrame }
 
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
 /** What changes place on screen, with the weight of a panel. */
 const EASE_MOVE = 'cubic-bezier(0.32, 0.72, 0, 1)'
 const MOVE_MS = 280
 const AWAY_MS = 200
+const GROWTH = { duration: MOVE_MS, easing: EASE_MOVE }
 const BACK_MS = 240
 /** Above the windows while it changes place, whatever its level is before and after. */
 const MOVING_LEVEL = 26
@@ -31,6 +34,14 @@ const getShrunk = (frame: TabFrame, name: DOMRect, reader: DOMRect) => {
   return `translate(${x}px, ${y}px) scale(${Math.max(0.2, name.width / frame.width)})`
 }
 
+/** What opens a Tab from the place it had over the whole reader: its text is laid out only once. */
+const getGrowth = (from: TabFrame, to: TabFrame) => {
+  const right = to.width - from.left - from.width
+  const bottom = to.height - from.top - from.height
+  const inset = [from.top, right, bottom, from.left].map(side => `${side}px`).join(' ')
+  return { clipPath: [`inset(${inset} round 12px)`, 'inset(0px round 12px)'] }
+}
+
 /**
  * The way a Tab takes between its column, its window and its name: lifted, it glides to where it
  * floats while the others take its room; put away, it goes down into its name and comes back from
@@ -40,6 +51,8 @@ export const useTabMotion = (readerRef: { current: HTMLElement | null }) => {
   const columns = useAtomValue(tabColumnsAtom)
   const windows = useAtomValue(tabWindowsAtom)
   const smallTabIds = useAtomValue(smallTabIdsAtom)
+  const behindTabIds = useAtomValue(behindEnlargedAtom)
+  const activeTabId = useAtomValue(activeTabIdAtom)
   const width = useAtomValue(readerWidthAtom)
   const height = useAtomValue(readerHeightAtom)
   const formerRef = useRef(new Map<string, Place>())
@@ -54,6 +67,10 @@ export const useTabMotion = (readerRef: { current: HTMLElement | null }) => {
         kind: 'laid',
         frame: getColumnFrame(column, { width, height }),
       })
+    }
+    if (behindTabIds.length) {
+      places.set(activeTabId, { kind: 'alone', frame: { left: 0, top: 0, width, height } })
+      for (const tabId of behindTabIds) places.set(tabId, { kind: 'behind' })
     }
     for (const { tabId, frame } of windows) places.set(tabId, { kind: 'window', frame })
     for (const tabId of smallTabIds) {
@@ -81,7 +98,11 @@ export const useTabMotion = (readerRef: { current: HTMLElement | null }) => {
       const surface = findTabSurface(tabId)
       if (!surface || !place.frame) continue
       const zIndex = MOVING_LEVEL
-      if (place.kind === 'small') {
+      if (place.kind === 'alone') {
+        if (before.frame) surface.animate(getGrowth(before.frame, place.frame), GROWTH)
+      } else if (before.kind === 'behind') {
+        surface.animate({ opacity: [0, 1] }, { duration: BACK_MS, easing: EASE_OUT })
+      } else if (place.kind === 'small') {
         const name = namesRef.current.get(tabId)
         if (!name) continue
         surface.animate(
@@ -122,6 +143,17 @@ export const useTabMotion = (readerRef: { current: HTMLElement | null }) => {
         )
       }
     }
+    if (places.get(activeTabId)?.kind === 'alone') {
+      behindTabIds.forEach((tabId, index) =>
+        findSmallTab(tabId)?.animate(
+          [
+            { transform: 'scale(0.9)', opacity: 0 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: AWAY_MS, delay: 80 + index * 40, easing: EASE_OUT, fill: 'backwards' }
+        )
+      )
+    }
     // The columns that stay take the room left, or make some, from where they were.
     for (const [tabId, place] of places) {
       const before = former.get(tabId)
@@ -135,5 +167,5 @@ export const useTabMotion = (readerRef: { current: HTMLElement | null }) => {
         { duration: MOVE_MS, easing: EASE_MOVE }
       )
     }
-  }, [columns, windows, smallTabIds, width, height, readerRef])
+  }, [columns, windows, smallTabIds, behindTabIds, activeTabId, width, height, readerRef])
 }

@@ -8,13 +8,14 @@ import {
   getTabFloats,
   getTableTabIds,
   hasFloatRoom,
+  MAX_TAB_COLUMNS,
 } from '~state/tabTables'
 import {
   activeTabIdAtom,
   activeTabTableAtom,
+  addNewTabBesideAtom,
   enlargedTabIdAtom,
   floatTabAtom,
-  leaveTabTableAtom,
   placeTabBesideAtom,
   putTabAwayAtom,
   putTabBackAtom,
@@ -27,6 +28,7 @@ import {
 import { useHeaderSurface } from './headerSurface'
 import { usePhoneTabActions } from './usePhoneTabActions'
 import { useCloseWorkspaceTab } from './utils/useCloseWorkspaceTab'
+import { useLeaveTable } from './utils/useLeaveTable'
 import { useResponsiveWorkspace } from './utils/useResponsiveWorkspace'
 
 const PREFIX = 'tab-layout-'
@@ -46,12 +48,13 @@ export const useTabLayoutActions = (ownTabId?: string) => {
   const readerWidth = useAtomValue(readerWidthAtom)
   const groups = useAtomValue(tabGroupsAtom)
   const placeBeside = useSetAtom(placeTabBesideAtom)
-  const leaveTable = useSetAtom(leaveTabTableAtom)
+  const leaveTable = useLeaveTable()
   const select = useSetAtom(selectTabAtom)
   const float = useSetAtom(floatTabAtom)
   const putBack = useSetAtom(putTabBackAtom)
   const putAway = useSetAtom(putTabAwayAtom)
   const enlarge = useSetAtom(enlargedTabIdAtom)
+  const addBeside = useSetAtom(addNewTabBesideAtom)
   const closeTab = useCloseWorkspaceTab()
   const isWide = useResponsiveWorkspace()
   const phoneActions = usePhoneTabActions()
@@ -79,6 +82,9 @@ export const useTabLayoutActions = (ownTabId?: string) => {
   const neighbour = cols[at - 1] ?? cols[at + 1]
 
   const actions: MenuAction[] = [
+    ...(hasRoom && isVisible && !isEnlarged
+      ? [{ id: `${PREFIX}new`, title: t('tabs.newBeside'), image: 'plus' as const }]
+      : []),
     ...(!isVisible && hasRoom && !isInTable && visibleTabIds[0]
       ? [
           {
@@ -88,7 +94,8 @@ export const useTabLayoutActions = (ownTabId?: string) => {
           },
         ]
       : []),
-    ...(at >= 0 && !isEnlarged && !(at === 0 && isAlone)
+    // Every column taken, a Tab that shares one has no place of its own at the left.
+    ...(at >= 0 && !isEnlarged && (isAlone ? at > 0 : cols.length < MAX_TAB_COLUMNS)
       ? [{ id: `${PREFIX}left`, title: t('tabs.placeLeft'), image: 'sidebar.left' as const }]
       : []),
     ...(at >= 0 && !isEnlarged && isAlone && neighbour
@@ -100,7 +107,10 @@ export const useTabLayoutActions = (ownTabId?: string) => {
           },
         ]
       : []),
-    ...(hasRoom && !isEnlarged && (isInTable ? at >= 0 && canBeLifted : visibleTabIds[0])
+    ...(readerWidth > 0 &&
+    hasRoom &&
+    !isEnlarged &&
+    (isInTable ? at >= 0 && canBeLifted : !isVisible && visibleTabIds[0])
       ? [{ id: `${PREFIX}float`, title: t('tabs.float'), image: 'square.stack.3d.up' as const }]
       : []),
     ...(hasRoom && !isEnlarged && (isFloating || isSmall)
@@ -131,6 +141,10 @@ export const useTabLayoutActions = (ownTabId?: string) => {
   const run = (id: string | undefined) => {
     if (!id?.startsWith(PREFIX)) return false
     switch (id.slice(PREFIX.length)) {
+      case 'new':
+        // A Tab that floats is no place to go beside.
+        addBeside(at >= 0 ? tabId : undefined)
+        break
       case 'beside': {
         const besideTabId = activeTable ? cols.at(-1)!.tabs.at(-1)! : store.get(activeTabIdAtom)
         placeBeside({ tabId, besideTabId, side: 'right' })

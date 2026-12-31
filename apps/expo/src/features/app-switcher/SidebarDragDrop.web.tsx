@@ -309,7 +309,10 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
         >
           {children(projectedGroups, foldGroups)}
         </div>
-        {draggedTabId && <ReaderDropZones tabId={draggedTabId} />}
+        {/* A row of several Tabs moves in the list only: the reader takes one Tab at a time. */}
+        {draggedTabId && (rowTabIds.get(draggedTabId)?.length ?? 1) === 1 && (
+          <ReaderDropZones tabId={draggedTabId} />
+        )}
         <DragOverlay
           dropAnimation={{ duration: reducedMotion ? 0 : 200, easing: 'ease-out' }}
           style={{ zIndex: 3000 }}
