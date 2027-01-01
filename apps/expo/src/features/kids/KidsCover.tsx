@@ -1,25 +1,44 @@
 import { atom, useAtomValue, useSetAtom } from 'jotai'
-import { useEffect } from 'react'
-import { Platform } from 'react-native'
+import { useEffect, type ReactNode } from 'react'
+import { Platform, View } from 'react-native'
 import { useAnimatedReaction } from 'react-native-reanimated'
 import { useScreenAnimation } from 'react-native-screen-transitions'
 import { scheduleOnRN } from 'react-native-worklets'
 
 const coveredAtom = atom(false)
 
+/** Far enough to be out of any screen. */
+const AWAY = 20000
+
 /**
- * Whether the children's stories hide the whole home, on Android: the pictures of a page left
- * drawn behind another still count in the graphics cache, and those of the home take a third of it.
+ * The home, out of the drawing while the children's stories hide the whole of it, on Android: the
+ * pictures of a page left behind another still count in the graphics cache, and those of the home
+ * take a third of it. It is moved out of a frame that detaches what it cannot show. Hidden with
+ * `display: none` it lost its scroll.
  */
-export const useHomeCovered = () => useAtomValue(coveredAtom)
+export const HomeUnderKids = ({ children }: { children: ReactNode }) => {
+  const covered = useAtomValue(coveredAtom)
+  return (
+    <View
+      collapsable={false}
+      removeClippedSubviews={Platform.OS === 'android'}
+      style={{ flex: 1, overflow: 'hidden' }}
+    >
+      <View collapsable={false} style={{ flex: 1, left: covered ? AWAY : 0 }}>
+        {children}
+      </View>
+    </View>
+  )
+}
 
 const CoverTheHome = () => {
   const setCovered = useSetAtom(coveredAtom)
   const section = useScreenAnimation()
   useAnimatedReaction(
     () => {
-      const { progress, closing, entering } = section.get().current
-      return progress >= 1 && !closing && !entering
+      const { progress, closing, entering, willAnimate } = section.get().current
+      // `willAnimate` comes a frame before the page moves: the home is there for its first step.
+      return progress >= 1 && !closing && !entering && !willAnimate
     },
     (covers, before) => {
       if (covers !== before) scheduleOnRN(setCovered, covers)
