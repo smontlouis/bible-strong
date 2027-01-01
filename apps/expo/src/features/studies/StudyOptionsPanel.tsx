@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux'
 import { Platform } from 'react-native'
 import ContextualPanel from '~common/ContextualPanel'
 import PanelAction from '~common/ContextualPanel/PanelAction'
+import { TabLayoutPanelActions } from '~common/ContextualPanel/TabLayoutPanelActions'
 import PanelTextForm from '~common/ContextualPanel/PanelTextForm'
 import { useEntityTagsScreen } from '~common/ContextualPanel/useEntityTagsScreen'
 import { FeatherIcon } from '~common/ui/Icon'
@@ -122,6 +123,7 @@ export default function StudyOptionsPanel({
                   removeStudy()
                 }}
               />
+              {tabActions && <TabLayoutPanelActions navigation={nav} />}
             </>
           ),
         },

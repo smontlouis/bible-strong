@@ -3050,6 +3050,7 @@
   "shortcutGuide.workspace": "Tabs and navigation",
   "shortcutGuide.newTab": "Create a tab",
   "shortcutGuide.closeTab": "Close the active tab",
+  "shortcutGuide.undoTabs": "Undo removing a tab",
   "shortcutGuide.previousNext": "Previous / next tab",
   "shortcutGuide.goToTab": "Go to tab 1 to 9 (9: the last)",
   "shortcutGuide.find": "Open the search",

@@ -3078,6 +3078,7 @@
   "shortcutGuide.workspace": "Schede e navigazione",
   "shortcutGuide.newTab": "Crea una scheda",
   "shortcutGuide.closeTab": "Chiudi la scheda attiva",
+  "shortcutGuide.undoTabs": "Annulla la rimozione di una scheda",
   "shortcutGuide.previousNext": "Scheda precedente / successiva",
   "shortcutGuide.goToTab": "Vai alla scheda da 1 a 9 (9: l'ultima)",
   "shortcutGuide.find": "Apri la ricerca",

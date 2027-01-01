@@ -40,6 +40,10 @@ export const MIN_TAB_ROW_HEIGHT = 240
 /** The names of the Tabs that take turns in one place, above the one shown. */
 export const TAB_STRIP_HEIGHT = 40
 
+/** The bar under the Tabs, and the room it takes from them with its gap. */
+export const READER_BAR_HEIGHT = 32
+export const READER_BAR_ROOM = READER_BAR_HEIGHT + TAB_COLUMN_GAP
+
 export type TabSide = 'left' | 'right' | 'above' | 'below'
 
 /** A Tab on screen, its edges as shares of the reader's width and height. */
@@ -311,6 +315,14 @@ export const restoreTabs = (group: TabGroup, before: TabGroup, tabIds: string[])
     tabIds[0]
   )
 }
+
+/** Whether these Tabs are still closed, or away from those they were laid beside in `before`. */
+export const canRestoreTabs = (group: TabGroup, before: TabGroup, tabIds: string[]) =>
+  tabIds.some(
+    tabId =>
+      !group.tabs.some(tab => tab.id === tabId) ||
+      (!!findTabTable(before, tabId) && !findTabTable(group, tabId))
+  )
 
 /** Takes the Tabs of a table away from each other. */
 export const separateTable = (group: TabGroup, tableId: string): TabGroup => ({

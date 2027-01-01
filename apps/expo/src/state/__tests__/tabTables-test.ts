@@ -1,6 +1,7 @@
 import type { TabGroup, TabItem } from '../tabs'
 import { applySidebarDrop } from '../sidebarDragDrop'
 import {
+  canRestoreTabs,
   findTabTable,
   getRowTabIds,
   getSidebarRows,
@@ -83,6 +84,19 @@ describe('restoreTabs', () => {
     const restored = restoreTabs(closed, before, ['a', 'b'])
     expect(columns(restored)).toEqual(['a|b'])
     expect(order(restored)).toBe('abc')
+  })
+})
+
+describe('canRestoreTabs', () => {
+  const before = group('g', 'abc', 1, 'abc')
+
+  it('offers the way back from a tab closed or taken off the screen, until it is back', () => {
+    const closed = { ...before, tabs: before.tabs.filter(({ id }) => id !== 'b') }
+    const [left] = separateTab([before], 'b')
+    for (const after of [closed, left]) {
+      expect(canRestoreTabs(after, before, ['b'])).toBe(true)
+      expect(canRestoreTabs(restoreTabs(after, before, ['b']), before, ['b'])).toBe(false)
+    }
   })
 })
 

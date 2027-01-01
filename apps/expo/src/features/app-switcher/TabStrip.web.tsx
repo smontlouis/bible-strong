@@ -1,10 +1,8 @@
 import { useAtomValue, useSetAtom } from 'jotai/react'
-import { useTranslation } from 'react-i18next'
 import { HStack, TouchableBox } from '~common/ui/Box'
-import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import { TAB_COLUMN_GAP, TAB_STRIP_HEIGHT, type TabColumn } from '~state/tabTables'
-import { addNewTabBesideAtom, leadTabIdAtom, selectTabAtom, tabsAtom } from '~state/tabs'
+import { leadTabIdAtom, selectTabAtom, tabsAtom } from '~state/tabs'
 import { useTheme } from '~themes/ThemeProvider'
 import { TabMark } from './WindowHeader.web'
 
@@ -15,8 +13,6 @@ export default function TabStrip({ column, tabIds }: { column: TabColumn; tabIds
   const tabs = useAtomValue(tabsAtom)
   const leadTabId = useAtomValue(leadTabIdAtom)
   const select = useSetAtom(selectTabAtom)
-  const add = useSetAtom(addNewTabBesideAtom)
-  const { t } = useTranslation()
   const theme = useTheme()
   return (
     <HStack
@@ -68,16 +64,6 @@ export default function TabStrip({ column, tabIds }: { column: TabColumn; tabIds
           </TouchableBox>
         )
       })}
-      {column.end === 1 && (
-        <TouchableBox
-          className="shrink-0 items-center justify-center w-[28px] h-[28px] rounded-[8px] hover:bg-light-grey"
-          accessibilityRole="button"
-          accessibilityLabel={t('tabs.newBeside')}
-          onPress={() => add()}
-        >
-          <FeatherIcon name="plus" size={16} color="grey" />
-        </TouchableBox>
-      )}
     </HStack>
   )
 }

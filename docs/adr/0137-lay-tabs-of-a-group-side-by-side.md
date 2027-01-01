@@ -41,19 +41,23 @@ group remembers which of its Tabs stand side by side.
   is sent, and a missing field would leave the former tables.
 - « Table » is a word of the code. The interface says « Ouvrir à côté » and « Séparer ».
 
-- A Tab joins those on screen without leaving them: the « + » of the last column, of a strip or of the
-  sidebar's row opens a new Tab there, and what is chosen in it takes its place, on the passage read
+- A Tab joins those on screen without leaving them: the « + » of the bar under them, or of the
+  sidebar's row, opens a new Tab there, and what is chosen in it takes its place, on the passage read
   beside it. « Ouvrir dans un nouvel onglet » opens behind them.
 - A Tab enlarged says so: « Réafficher les 2 autres » stands in its header and the others wait by name
-  at the bottom, as Tabs put away do. A double click on a header enlarges it and brings the others back.
-- Closing Tabs, taking one off the screen or separating them can be undone from the message that says so.
+  in the bar, as Tabs put away do. A double click on a header enlarges it and brings the others back.
+- A bar stands under the Tabs, be there one or several (`ReaderBar.web.tsx`): the « + », the names of the
+  Tabs out of sight, and at its right « Annuler » for ten seconds once Tabs were closed, separated or
+  taken off the screen. It takes its height from the Tabs and never covers them: a message over the
+  text, and names floating above its buttons, were in the way. ⌘Z outside a field brings them back too,
+  one action after another (`utils/tabUndo.ts`). There is no bar where nothing can be laid side by side.
 
 ### Tabs that float, Tabs put away
 
 - A Tab may leave the columns for a window above them, moved by its header and resized by its edges.
   The others take its room. It is still a Tab of the table, in `cols`: `floats` only gives its window,
   as shares of the reader, so « Remettre en place » finds its column again. It leads or follows as before.
-- « Réduire » puts a Tab away, floating or not (`small`): its name waits at the bottom of the reader and
+- « Réduire » puts a Tab away, floating or not (`small`): its name waits in the bar under the reader and
   brings it back where it was. It keeps its page and its width, and goes on following. A Tab selected
   any other way comes back too: the active Tab is always on screen.
 - One Tab at least stays laid under the windows, whatever is stored (`getLaidColumns`).

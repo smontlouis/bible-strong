@@ -974,13 +974,15 @@ export const tabColumnsAtom = selectAtom(
   isSameTabColumns
 )
 
+/** Whether the Tabs have a bar under them: where they can be laid side by side, be there one or more. */
+export const hasReaderBarAtom = atom(
+  get =>
+    get(sideBySideTabsAtom) && !get(readingScreenOpenAtom) && hasFloatRoom(get(readerWidthAtom))
+)
+
 /** Whether a Tab can be laid beside those on screen. Past the room, the last ones take turns. */
 export const canAddBesideAtom = atom(
-  get =>
-    get(sideBySideTabsAtom) &&
-    !get(readingScreenOpenAtom) &&
-    hasFloatRoom(get(readerWidthAtom)) &&
-    get(enlargedTabIdAtom) !== get(activeTabIdAtom)
+  get => get(hasReaderBarAtom) && get(enlargedTabIdAtom) !== get(activeTabIdAtom)
 )
 
 /** The Tabs out of sight while the active one is shown alone. */

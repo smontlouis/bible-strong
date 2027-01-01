@@ -3078,6 +3078,7 @@
   "shortcutGuide.workspace": "Tabbladen en navigatie",
   "shortcutGuide.newTab": "Tabblad maken",
   "shortcutGuide.closeTab": "Actief tabblad sluiten",
+  "shortcutGuide.undoTabs": "Verwijderen van een tabblad ongedaan maken",
   "shortcutGuide.previousNext": "Vorig / volgend tabblad",
   "shortcutGuide.goToTab": "Naar tabblad 1 tot 9 (9: het laatste)",
   "shortcutGuide.find": "Zoeken openen",

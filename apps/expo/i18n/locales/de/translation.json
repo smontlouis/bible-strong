@@ -3078,6 +3078,7 @@
   "shortcutGuide.workspace": "Tabs und Navigation",
   "shortcutGuide.newTab": "Tab erstellen",
   "shortcutGuide.closeTab": "Aktiven Tab schließen",
+  "shortcutGuide.undoTabs": "Entfernen eines Tabs rückgängig machen",
   "shortcutGuide.previousNext": "Vorheriger / nächster Tab",
   "shortcutGuide.goToTab": "Zu Tab 1 bis 9 (9: der letzte)",
   "shortcutGuide.find": "Suche öffnen",

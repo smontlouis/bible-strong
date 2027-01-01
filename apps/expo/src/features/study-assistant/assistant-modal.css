@@ -1,7 +1,8 @@
 .bs-assistant-anchor {
   position: fixed;
   right: 24px;
-  bottom: 24px;
+  /* Above the bar under the tabs of the wide workspace (WorkspaceLayout). */
+  bottom: calc(24px + var(--reader-bar-room, 0px));
   z-index: 1050;
   display: flex;
   align-items: center;
@@ -84,7 +85,7 @@
   box-sizing: border-box;
   z-index: 1060;
   width: min(440px, calc(100vw - 24px));
-  height: min(600px, calc(100dvh - 114px));
+  height: min(600px, calc(100dvh - 114px - var(--reader-bar-room, 0px)));
   display: flex;
   flex-direction: column;
   background: var(--as-surface);

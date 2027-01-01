@@ -3078,6 +3078,7 @@
   "shortcutGuide.workspace": "Pestañas y navegación",
   "shortcutGuide.newTab": "Crear una pestaña",
   "shortcutGuide.closeTab": "Cerrar la pestaña activa",
+  "shortcutGuide.undoTabs": "Deshacer la retirada de una pestaña",
   "shortcutGuide.previousNext": "Pestaña anterior / siguiente",
   "shortcutGuide.goToTab": "Ir a la pestaña 1 a 9 (9: la última)",
   "shortcutGuide.find": "Abrir la búsqueda",

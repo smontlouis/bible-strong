@@ -41,6 +41,8 @@ export const SHORTCUTS = {
       : { key: 'T', workspace: true, shift: true },
   ],
   closeTab: [IS_DESKTOP ? { key: 'W', command: true } : { key: 'W', workspace: true }],
+  // Brings back the tabs just closed (ADR-0137). A field keeps its own ⌘Z.
+  undoTabs: [{ key: 'Z', command: true }],
   recentTabs: [{ key: 'Q', workspace: true, shift: 'any' }],
   previousTab: [
     { key: 'ArrowUp', option: true },
@@ -218,6 +220,7 @@ export const SHORTCUT_SECTIONS: ShortcutSection[] = [
       { label: 'shortcutGuide.newTab', shortcuts: ['newTab'] },
       { label: 'tabs.newBeside', shortcuts: ['newTabBeside'] },
       { label: 'shortcutGuide.closeTab', shortcuts: ['closeTab'] },
+      { label: 'shortcutGuide.undoTabs', shortcuts: ['undoTabs'] },
       { label: 'shortcutGuide.previousNext', shortcuts: ['previousTab', 'nextTab'] },
       ...(IS_DESKTOP
         ? [

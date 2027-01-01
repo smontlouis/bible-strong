@@ -26,12 +26,14 @@ import { cardShadow, KIDS } from '~features/kids/kidsTheme'
 import SharedBibleDOM from '~features/bible/SharedBibleDOM'
 import CachedTabScreens from './CachedTabScreens'
 import PhoneTabFollowing from './PhoneTabFollowing'
+import ReaderBar from './ReaderBar'
 import ReaderColumns from './ReaderColumns'
 import { ReaderRelayoutProvider, WorkspaceReader } from './WorkspaceReader'
 import WorkspaceSidebar from './WorkspaceSidebar'
 import { HeaderSurfaceProvider, PAGE_SURFACE } from './headerSurface'
 import { WorkspaceTilesProvider } from './workspaceTiles'
-import { sideBySideTabsAtom, tabColumnsAtom } from '~state/tabs'
+import { hasReaderBarAtom, sideBySideTabsAtom, tabColumnsAtom } from '~state/tabs'
+import { READER_BAR_ROOM } from '~state/tabTables'
 import BibleAudioMiniPlayer from '~features/bible-audio/ui/BibleAudioMiniPlayer'
 import NewsMessagePeek from '~features/news/NewsMessagePeek'
 import {
@@ -278,8 +280,24 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   // that holds a page alone then keeps its place, but shows nothing (ADR-0137).
   const hasTabColumns = useAtomValue(tabColumnsAtom) !== null
   const separatesPanel = Platform.OS === 'web' && inset && hasSideBySideTabs && panel.showsStudy
-  const isTiled = separatesPanel || (Platform.OS === 'web' && inset && hasTabColumns && showsReader)
+  // A bar under the Tabs holds those put away and the way to a new one.
+  const hasReaderBar = useAtomValue(hasReaderBarAtom) && Platform.OS === 'web' && inset
+  const isTiled =
+    separatesPanel ||
+    (Platform.OS === 'web' && inset && (hasTabColumns || hasReaderBar) && showsReader)
+  const readerBarRoom = hasReaderBar && showsReader ? READER_BAR_ROOM : 0
   const panelGap = separatesPanel && panel.reservedWidth > 0 ? WORKSPACE_FRAME_GAP : 0
+  const readerRight = panel.open && !webReadingMode ? panel.reservedWidth + panelGap : 0
+  // Strobi's bubble stands in the corner of the last Tab, above the bar (assistant-modal.css). Beside
+  // the Tabs, the panel has that corner.
+  const bubbleLift = panel.open ? 0 : readerBarRoom
+  useEffect(() => {
+    if (!bubbleLift) return
+    document.documentElement.style.setProperty('--reader-bar-room', `${bubbleLift}px`)
+    return () => {
+      document.documentElement.style.removeProperty('--reader-bar-room')
+    }
+  }, [bubbleLift])
   // A meditation fills the page and has its own music button: no small player over it, and its
   // music does not show in the sidebar either.
   const showsStory = basePath === DAILY_STORY_PATH || storyFillsWindow
@@ -481,7 +499,8 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                     className="absolute inset-0"
                     style={{
                       display: showsReader ? 'flex' : 'none',
-                      right: panel.open && !webReadingMode ? panel.reservedWidth + panelGap : 0,
+                      right: readerRight,
+                      bottom: readerBarRoom,
                       zIndex: webReadingMode ? 1 : undefined,
                     }}
                   >
@@ -492,6 +511,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
                     <ReaderColumns />
                   </Box>
                 )}
+                {readerBarRoom > 0 && <ReaderBar right={readerRight} />}
                 {/* The web has no route for reading mode: its buttons float over the reader here. */}
                 {/* A panel open over the pages keeps its side: the buttons stay left of it. */}
                 {Platform.OS === 'web' && bookPose && (
@@ -546,7 +566,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
         </WorkspaceHeaderInsetProvider>
         {/* With the sidebar hidden, the small audio player floats where it would be. */}
         {isWide && !sidebarVisible && !showsStory && (
-          <FloatingMiniPlayer bottom={12 + insets.bottom} centered={bookPose} />
+          <FloatingMiniPlayer bottom={12 + insets.bottom + readerBarRoom} centered={bookPose} />
         )}
       </Box>
     </HStack>

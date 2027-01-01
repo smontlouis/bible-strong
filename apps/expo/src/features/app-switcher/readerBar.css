@@ -1,0 +1,82 @@
+.bs-reader-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bs-reader-bar button {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border: 1px solid var(--bar-border);
+  border-radius: 10px;
+  background: var(--bar-surface);
+  color: var(--bar-text);
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bs-reader-bar button:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .bs-reader-bar button:hover {
+    background: var(--bar-hover);
+  }
+}
+.bs-reader-bar .bs-reader-bar-add {
+  width: 44px;
+}
+.bs-reader-bar-names {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bs-reader-bar-names::-webkit-scrollbar {
+  display: none;
+}
+.bs-reader-bar-names button {
+  flex-shrink: 1;
+  min-width: 110px;
+  max-width: 220px;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 12px 0 7px;
+}
+.bs-reader-bar .bs-reader-bar-undo {
+  gap: 6px;
+  padding: 0 12px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--bar-muted);
+  font-size: 13px;
+  transition:
+    background-color 150ms ease,
+    opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 200ms;
+}
+.bs-reader-bar .bs-reader-bar-undo[data-past='true'] {
+  /* Out of sight, it leaves its room to the names. */
+  position: absolute;
+  right: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bs-reader-bar button,
+  .bs-reader-bar .bs-reader-bar-undo[data-past='true'] {
+    transform: none;
+  }
+}

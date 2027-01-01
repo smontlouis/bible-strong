@@ -41,7 +41,11 @@ let mockSidebarHidden = false
 /** Tabs side by side on the web, a hidden setting (ADR-0137). */
 let mockSideBySide = false
 let mockTabColumns: object[] | null = null
-jest.mock('~state/tabs', () => ({ sideBySideTabsAtom: 'sideBySide', tabColumnsAtom: 'columns' }))
+jest.mock('~state/tabs', () => ({
+  hasReaderBarAtom: 'readerBar',
+  sideBySideTabsAtom: 'sideBySide',
+  tabColumnsAtom: 'columns',
+}))
 jest.mock('jotai', () => ({
   useAtom: () => [mockSidebarHidden, jest.fn()],
   useAtomValue: (atom: unknown) =>

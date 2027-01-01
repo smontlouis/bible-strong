@@ -1,5 +1,6 @@
 import { createStore } from 'jotai/vanilla'
 import { createTabBeside } from '~features/app-switcher/arrangements'
+import { addTabUndoAtom, lastTabUndoAtom, undoTabsAtom } from '~features/app-switcher/utils/tabUndo'
 import {
   activeGroupIdAtom,
   addNewTabBesideAtom,
@@ -10,6 +11,7 @@ import {
   fillNewTabAtom,
   followInActiveGroupAtom,
   getDefaultBibleTab,
+  leaveTabTableAtom,
   placeTabBesideAtom,
   pressWordAtom,
   putTabAwayAtom,
@@ -102,6 +104,30 @@ describe('a new tab beside others', () => {
     expect(data.selectedVersion).not.toBe('LSG')
     expect([data.selectedBook.Numero, data.selectedChapter]).toEqual([43, 6])
   })
+})
+
+it('brings tabs back one action after another, without those already back', () => {
+  const { store, read, getColumns } = setup([john, tab('b'), tab('c')], [['john'], ['b'], ['c']])
+  const goBackDown = jest.fn()
+  const leave = (id: string) => {
+    const before = read()
+    store.set(leaveTabTableAtom, id)
+    store.set(addTabUndoAtom, { message: id, before, tabIds: [id], goBackDown })
+  }
+  leave('b')
+  leave('c')
+  expect(getColumns()).toBeUndefined()
+  expect(store.get(lastTabUndoAtom)?.message).toBe('c')
+  store.set(undoTabsAtom)
+  expect(getColumns()).toEqual(['john', 'c'])
+  store.set(undoTabsAtom)
+  expect(getColumns()).toEqual(['john', 'b', 'c'])
+  expect(goBackDown).toHaveBeenCalledTimes(2)
+  expect(store.get(lastTabUndoAtom)).toBeUndefined()
+
+  leave('b')
+  store.set(placeTabBesideAtom, { tabId: 'b', besideTabId: 'john', side: 'left' })
+  expect(store.get(lastTabUndoAtom)).toBeUndefined()
 })
 
 it('names what is behind the tab shown alone', () => {

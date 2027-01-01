@@ -22,6 +22,7 @@ import { useSwitchGroup } from '~state/tabGroups'
 import { useTheme } from '~themes/ThemeProvider'
 import { useOpenInNewTab } from './utils/useOpenInNewTab'
 import { useCloseWorkspaceTab } from './utils/useCloseWorkspaceTab'
+import { undoTabsAtom } from './utils/tabUndo'
 import { useSlideNewTab } from './utils/useSlideNewTab'
 import {
   commandPaletteOpenAtom,
@@ -187,6 +188,8 @@ export default function WorkspaceKeyboardShortcuts({
       } else if (shortcut === 'closeTab' && pathname === '/') {
         const tab = group.tabs[group.activeTabIndex]
         if (tab) closeTab(group, tab.id)
+      } else if (shortcut === 'undoTabs') {
+        if (pathname === '/' || isPanelOpen) store.set(undoTabsAtom)
       } else if (shortcut === 'sidebar') toggleSidebar()
       else if (shortcut === 'guide') setGuideOpen(true)
       else if (shortcut === 'nextTab' || shortcut === 'previousTab') {

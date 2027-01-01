@@ -3078,6 +3078,7 @@
   "shortcutGuide.workspace": "Abas e navegação",
   "shortcutGuide.newTab": "Criar uma aba",
   "shortcutGuide.closeTab": "Fechar a aba ativa",
+  "shortcutGuide.undoTabs": "Desfazer a remoção de uma aba",
   "shortcutGuide.previousNext": "Aba anterior / próxima",
   "shortcutGuide.goToTab": "Ir para a aba 1 a 9 (9: a última)",
   "shortcutGuide.find": "Abrir a pesquisa",

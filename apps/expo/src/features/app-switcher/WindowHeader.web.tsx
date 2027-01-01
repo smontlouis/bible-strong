@@ -15,15 +15,12 @@ import type { RootState } from '~redux/modules/reducer'
 import {
   activeGroupAtom,
   activeTabTableAtom,
-  addNewTabBesideAtom,
   behindEnlargedAtom,
   enlargedTabIdAtom,
-  canAddBesideAtom,
   keepTabAtom,
   putTabAwayAtom,
   selectTabAtom,
   sideBySideTabsAtom,
-  tabColumnsAtom,
   tabsAtom,
   tabWindowsAtom,
   type TabItem,
@@ -209,29 +206,6 @@ function ShowOthersButton({ count }: { count: number }) {
   )
 }
 
-/** At the end of the Tabs on screen, a new one goes beside them. */
-function AddBesideButton({ tabId }: { tabId: string }) {
-  const { t } = useTranslation()
-  const columns = useAtomValue(tabColumnsAtom)
-  const canAdd = useAtomValue(canAddBesideAtom)
-  const isWindow = useAtomValue(tabWindowsAtom).some(candidate => candidate.tabId === tabId)
-  const add = useSetAtom(addNewTabBesideAtom)
-  const column = columns?.find(candidate => candidate.tabId === tabId)
-  const isLast = columns ? !!column && column.end === 1 && column.top === 0 : true
-  if (!canAdd || isWindow || !isLast || column?.strip) return null
-  return (
-    <TouchableBox
-      testID="tab-add-beside"
-      className={twMerge(HEADER_BUTTON, 'hover:bg-light-grey')}
-      accessibilityRole="button"
-      accessibilityLabel={t('tabs.newBeside')}
-      onPress={() => add()}
-    >
-      <FeatherIcon name="plus" size={18} color="grey" />
-    </TouchableBox>
-  )
-}
-
 /** The « … » of a Tab whose page has none of its own: what lays it on screen stays in reach. */
 function TabMenuButton() {
   const { t } = useTranslation()
@@ -250,7 +224,7 @@ function TabMenuButton() {
   )
 }
 
-/** Puts a Tab that floats away, down to its name at the bottom of the reader. */
+/** Puts a Tab that floats away, down to its name in the bar under the reader. */
 function PutAwayButton({ tabId }: { tabId: string }) {
   const { t } = useTranslation()
   const isWindow = useAtomValue(tabWindowsAtom).some(candidate => candidate.tabId === tabId)
@@ -378,7 +352,6 @@ export function WindowHeaderRow({
         )}
         {surface?.kind === 'tab' && (
           <>
-            <AddBesideButton tabId={surface.tabId} />
             <PutAwayButton tabId={surface.tabId} />
             {isEnlarged ? (
               <ShowOthersButton count={hiddenCount} />

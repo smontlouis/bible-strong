@@ -1,41 +1,29 @@
 import { useEffect, useEffectEvent, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import { useTranslation } from 'react-i18next'
-import { floatingShadow, radii } from '~common/ui/surfaces'
-import Text from '~common/ui/Text'
-import { useWorkspaceRoutePanel } from '~navigation/useWorkspaceRoutePanel'
 import {
-  behindEnlargedAtom,
-  bringTabBackAtom,
   readerHeightAtom,
   readerWidthAtom,
   setTabWindowAtom,
-  smallTabIdsAtom,
-  tabsAtom,
   tabWindowsAtom,
   type TabWindow,
 } from '~state/tabs'
 import { keepInReader, resizeWindow, type TabFrame, type WindowEdges } from '~state/tabWindows'
-import { useTheme } from '~themes/ThemeProvider'
-import { findTabSurface, pointOutTab } from './tabPages.web'
+import { findTabSurface } from './tabPages.web'
 import { DRAG_DISTANCE, skipNextClick } from './pointerDrag.web'
 import { NOT_A_HANDLE } from './TabDrag.web'
 import { TAB_WINDOW_LEVEL } from './TabScreen/TabScreen'
 import { useTabMotion } from './useTabMotion.web'
-import { TabMark } from './WindowHeader.web'
 
 /** Outside the window, so that its scroll bar stays in reach; a finger needs more. */
 const EDGE_OUTSIDE = 7
 const EDGE_INSIDE = 3
 const CORNER = 18
 const KEYBOARD_STEP = 24
-/** Strobi's bubble and the room around it, in the corner of the reader. */
-const BUBBLE_ROOM = 78
-const SMALL_TAB_HEIGHT = 34
 
 /**
  * The Tabs that float above the columns: moved by their header, resized by their edges. Those put
- * away are only a name at the bottom of the reader. The Tabs themselves are placed by TabScreen.
+ * away are only a name in the bar under the reader (ReaderBar). The Tabs themselves are placed by TabScreen.
  */
 export default function TabWindows({ frame }: { frame: { current: HTMLElement | null } }) {
   const windows = useAtomValue(tabWindowsAtom)
@@ -46,7 +34,6 @@ export default function TabWindows({ frame }: { frame: { current: HTMLElement | 
       {windows.map(tabWindow => (
         <WindowFrame key={tabWindow.tabId} tabWindow={tabWindow} />
       ))}
-      <SmallTabs />
     </>
   )
 }
@@ -286,80 +273,6 @@ function WindowFrame({ tabWindow: { tabId, frame, level } }: { tabWindow: TabWin
               ...getEdgeStyle(edges),
             }}
           />
-        )
-      })}
-    </div>
-  )
-}
-
-/**
- * The names of the Tabs put away, or behind the one shown alone, at the bottom of the reader.
- * Pressed, one is back in place.
- */
-function SmallTabs() {
-  const { t } = useTranslation()
-  const theme = useTheme()
-  const tabs = useAtomValue(tabsAtom)
-  const smallTabIds = useAtomValue(smallTabIdsAtom)
-  const behindTabIds = useAtomValue(behindEnlargedAtom)
-  const bringBack = useSetAtom(bringTabBackAtom)
-  const outOfSight = smallTabIds.length ? smallTabIds : behindTabIds
-  // Beside the tabs, the side panel has the corner, and the bubble in it.
-  const isBesidePanel = useWorkspaceRoutePanel().open
-  if (!outOfSight.length) return null
-  return (
-    <div
-      role="toolbar"
-      aria-label={t('tabs.smallTabs')}
-      style={{
-        position: 'absolute',
-        right: isBesidePanel ? 14 : BUBBLE_ROOM,
-        bottom: 24,
-        maxWidth: `calc(100% - ${BUBBLE_ROOM + 14}px)`,
-        display: 'flex',
-        flexWrap: 'wrap-reverse',
-        justifyContent: 'flex-end',
-        gap: 8,
-        zIndex: 28,
-      }}
-    >
-      {outOfSight.map(tabId => {
-        const tab = tabs.find(candidate => candidate.id === tabId)
-        if (!tab) return null
-        return (
-          <button
-            key={tabId}
-            type="button"
-            data-small-tab={tabId}
-            onClick={() => {
-              bringBack(tabId)
-              // The others come back with it: once in place, it says which one it is
-              if (!smallTabIds.length) {
-                setTimeout(() => pointOutTab(tabId, theme.colors.primary), 260)
-              }
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              height: SMALL_TAB_HEIGHT,
-              maxWidth: 220,
-              padding: '0 14px 0 8px',
-              border: `1px solid ${theme.colors.border}`,
-              borderRadius: radii.pill,
-              background: theme.colors.surfaceRaised,
-              color: theme.colors.default,
-              cursor: 'pointer',
-              pointerEvents: 'auto',
-              ...floatingShadow,
-            }}
-          >
-            <TabMark type={tab.type} />
-            <Text className="shrink min-w-0 text-[13px] font-bold" numberOfLines={1}>
-              {/* Named after its verse, it would read as one more text. */}
-              {tab.type === 'commentary' ? t('Commentaires') : tab.title}
-            </Text>
-          </button>
         )
       })}
     </div>

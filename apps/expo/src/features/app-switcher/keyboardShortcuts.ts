@@ -5,6 +5,7 @@ const SHARED_SHORTCUTS = [
   'newTab',
   'newTabBeside',
   'closeTab',
+  'undoTabs',
   'previousTab',
   'nextTab',
   'recentTabs',
