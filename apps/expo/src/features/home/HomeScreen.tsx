@@ -38,7 +38,7 @@ import ProfileStats, { HomeSyncingSpinner } from '~features/profile/components/P
 import HomeStrobiExperiences from '~features/strobi-experiences/HomeStrobiExperiences'
 import { HomeJourneyTile } from '~features/journey/JourneyEntries'
 import HomeKidsTile from '~features/kids/HomeKidsTile'
-import { useHomeCovered } from '~features/kids/KidsCover'
+import { HomeUnderKids } from '~features/kids/KidsCover'
 import { useJourneyPrototypeEnabled } from '~features/journey/useJourney'
 
 /** Width of the column that stays in place beside the scrolling one on a large Web window. */
@@ -69,7 +69,6 @@ type HomeProps = {
 export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
   const { t } = useTranslation()
   const theme = useTheme()
-  const covered = useHomeCovered()
   const insets = useSafeAreaInsets()
   // The camera of a landscape iPhone, the clock of a folded Duo: the column stays clear of them, while
   // the page itself, and its rows that scroll sideways, run to the edge of the screen.
@@ -145,8 +144,7 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
   return (
     <Box ref={page.ref} className="overflow-hidden border-continuous bg-canvas flex-[1]">
       <RightInsetCleared>
-        {/* Out of the drawing, not unmounted: it keeps its place and its scroll. */}
-        <Box className="flex-1" style={{ display: covered ? 'none' : 'flex' }}>
+        <HomeUnderKids>
           {split ? (
             <HomeScrollView
               showsVerticalScrollIndicator={false}
@@ -187,7 +185,7 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
               </HomeLayout>
             </HomeScrollView>
           )}
-        </Box>
+        </HomeUnderKids>
         {!inWorkspace && (
           <Box
             className="overflow-hidden border-continuous absolute left-[0px] right-[0px] bottom-[0px] h-[100px] items-center justify-center"
