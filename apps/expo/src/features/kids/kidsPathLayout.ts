@@ -101,6 +101,46 @@ export const segmentCurve = ({ from, to }: PathSegment, top = 0) => {
   return `M${from.x} ${from.y - top}C${from.x} ${middle} ${to.x} ${middle} ${to.x} ${to.y - top}`
 }
 
+export type PathTile = { left: number; top: number; width: number; height: number }
+
+/**
+ * The places a stretch covers, as bands no taller than `band` and only as wide as its line, which
+ * reaches `reach` around the curve. Android keeps each drawing as a picture of its whole frame, and
+ * most of the frame of a stretch is empty. `round` sets the edges on whole pixels, so no
+ * seam shows between two bands.
+ */
+export function stretchTiles(
+  { from, to }: PathSegment,
+  {
+    top,
+    height,
+    band,
+    reach,
+    round,
+  }: {
+    top: number
+    height: number
+    band: number
+    reach: number
+    round: (size: number) => number
+  }
+): PathTile[] {
+  const points = Array.from({ length: 97 }, (_, index) => pointOnSegment(from, to, index / 96))
+  const count = Math.max(1, Math.ceil(height / band))
+  return Array.from({ length: count }, (_, index) => {
+    const start = round(top + (height * index) / count)
+    const end = round(top + (height * (index + 1)) / count)
+    const xs = points.filter(({ y }) => y >= start - reach && y <= end + reach).map(({ x }) => x)
+    const left = Math.max(0, round(Math.min(...xs) - reach))
+    return {
+      left,
+      top: start,
+      width: round(Math.max(...xs) + reach) - left,
+      height: end - start,
+    }
+  })
+}
+
 export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout {
   const z = width / PATH_UNIT
   // Medallions, names and signs grow a little with the page, less than the scenery.
