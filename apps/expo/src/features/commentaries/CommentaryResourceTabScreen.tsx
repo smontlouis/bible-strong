@@ -39,6 +39,7 @@ import { getCommentaryBookLabel } from './commentaryBookLabel'
 import { resourceQueryKeys } from '~helpers/resourceQueryKeys'
 import { staticResourceQueryOptions } from '~helpers/queryOptions'
 import {
+  activeBibleTabVersionAtom,
   activeGroupAtom,
   leadPlaceAtom,
   getDefaultBibleTab,
@@ -50,7 +51,6 @@ import { openCommentaryBookSelector } from './commentaryBookSelector'
 import CommentarySectionCard from './CommentarySectionCard'
 import CommentaryResourceHeaderActions from './CommentaryResourceHeaderActions'
 import { getCommentaryShare } from './shareCommentary'
-import { activeBibleTabVersionAtom } from '~state/tabs'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import CommentaryRoomIntro from './CommentaryRoomIntro'
 import {
