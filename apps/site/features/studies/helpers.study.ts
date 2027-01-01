@@ -4,7 +4,9 @@ import { escapeHtml, sanitizeEditorialHtml } from '../resources/editorialHtml'
 import {
   getStudyEntityInlineAttributes,
   getStudyEntityInlineClasses,
+  readQuoteKind,
   renderStudyEntityBlock,
+  renderStudySource,
 } from './study-entities'
 
 // A study is written by its author, through the application or straight into the database:
@@ -139,11 +141,17 @@ const readTagAttributes = (op: { attributes: StoredRecord }): Record<string, unk
   return { title: '' }
 }
 
-const renderVerseBlock = (value: StoredRecord): string => `
-      <div class="block-verse" data-verses="${escapeHtml(readStudyVerseIds(value.verses).join(','))}">
-        <div class="block-verse__content">${escapeHtml(textOf(value.content))}</div>
-        <div class="block-verse__aside">${escapeHtml(textOf(value.title))}${isRecord(value.source) ? '' : ` ${escapeHtml(textOf(value.version))}`}</div>
+const renderVerseBlock = (value: StoredRecord): string => {
+  const source = isRecord(value.source) ? value.source : undefined
+  const kind = readQuoteKind(value.source)
+  const name = textOf(source ? source.label : value.title)
+  const detail = textOf(source ? source.reference : value.version)
+  return `
+      <div class="block-verse${kind ? ` block-entity--${kind}` : ''}" data-verses="${escapeHtml(readStudyVerseIds(value.verses).join(','))}">
+        <div class="block-verse__content">${escapeHtml(textOf(value.content).trim())}</div>
+        ${renderStudySource(kind, name, detail ? [detail] : [])}
       </div>`
+}
 
 // The definition is the one of the lexicon, which `getStudy` puts in place of the author's.
 const renderStrongBlock = (value: StoredRecord): string => `
