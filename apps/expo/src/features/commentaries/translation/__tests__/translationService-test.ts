@@ -1,6 +1,6 @@
 const mockIdToken = jest.fn()
 const mockUser = jest.fn()
-jest.mock('~helpers/firebaseAuthRuntime', () => ({ getCurrentAuthUser: () => mockUser() }))
+jest.mock('~helpers/firebaseAuthRuntime', () => ({ getRestoredAuthUser: () => mockUser() }))
 
 import { loadTranslation, translationUrl } from '../translationService'
 
@@ -23,7 +23,7 @@ const realFetch = globalThis.fetch
 beforeEach(() => {
   jest.clearAllMocks()
   mockIdToken.mockResolvedValue('account')
-  mockUser.mockReturnValue({ getIdToken: mockIdToken })
+  mockUser.mockResolvedValue({ getIdToken: mockIdToken })
 })
 afterEach(() => {
   jest.useRealTimers()
@@ -45,6 +45,18 @@ it('proves the account at every request', async () => {
       headers: { Authorization: 'Bearer account' },
     })
   )
+})
+
+it('waits for the account a page gets back after it loads', async () => {
+  let restore: (user: unknown) => void = () => undefined
+  mockUser.mockReturnValue(new Promise(resolve => (restore = resolve)))
+  const fetched = answers({ status: 200, body: { content: 'ok' } })
+  const loaded = load()
+  await Promise.resolve()
+  expect(fetched).not.toHaveBeenCalled()
+  restore({ getIdToken: mockIdToken })
+  expect(await loaded).toEqual({ content: 'ok' })
+  expect(fetched).toHaveBeenCalledTimes(1)
 })
 
 it('tells how far a long section is, and asks again until it is there', async () => {

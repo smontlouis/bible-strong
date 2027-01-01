@@ -1,4 +1,4 @@
-import { getCurrentAuthUser } from '~helpers/firebaseAuthRuntime'
+import { getRestoredAuthUser } from '~helpers/firebaseAuthRuntime'
 import { runWithRequestDeadline } from '~helpers/resourceAppCheckRequest'
 
 /** The service that translates the sections of the commentaries, for Premium (ADR-0139). */
@@ -55,7 +55,7 @@ export const translationUrl = ({
 
 /** The account, which every translation asks for: it is read with Premium. */
 const proofOfAccount = async (renewed: boolean): Promise<Record<string, string>> => {
-  const account = await getCurrentAuthUser()?.getIdToken(renewed)
+  const account = await (await getRestoredAuthUser())?.getIdToken(renewed)
   return account ? { Authorization: `Bearer ${account}` } : {}
 }
 
