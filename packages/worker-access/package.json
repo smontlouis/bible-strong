@@ -1,0 +1,23 @@
+{
+  "name": "@bible-strong/worker-access",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./app-check": "./src/appCheck.ts",
+    "./cors": "./src/cors.ts",
+    "./premium": "./src/premium.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/**/*.node-test.ts"
+  },
+  "dependencies": {
+    "jose": "6.2.9"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "tsx": "4.20.6",
+    "typescript": "~6.0.3"
+  }
+}

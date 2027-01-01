@@ -18,6 +18,7 @@ import ResourceUnavailableView from '~features/resources/ResourceUnavailableView
 import { resourceFailureFromAccessError } from '~features/resources/resourceFailure'
 import { ResourceAccessError } from '~features/resources/resourceAccessError'
 import type { InlineCommentarySection } from './inlineCommentaryPlacement'
+import { useCommentaryTranslation } from './translation/useCommentaryTranslation'
 
 export type InlineCommentaryRequest = ReadingSectionRequest & {
   excerpt: string
@@ -84,6 +85,13 @@ export default function InlineCommentaryReader({
   const entry = request
     ? getCommentaryByPublicationId(request.resourceId, request.language)
     : undefined
+  const translation = useCommentaryTranslation({
+    entry,
+    language: request?.language ?? 'en',
+    book: request?.book ?? 0,
+    chapter: request?.chapter ?? 0,
+    section: query.data?.section,
+  })
   const editionUnavailable =
     query.error instanceof ResourceAccessError && query.error.code === 'NOT_FOUND'
   const share =
@@ -97,7 +105,7 @@ export default function InlineCommentaryReader({
               ? `–${query.data.section.rangeEndVerse}`
               : ''
           }`,
-          sections: [query.data.section],
+          sections: [translation ?? query.data.section],
           location: { language: request.language, book: request.book, chapter: request.chapter },
         })
       : undefined
@@ -111,6 +119,7 @@ export default function InlineCommentaryReader({
           book={request.book}
           chapter={request.chapter}
           section={query.data.section}
+          translation={translation}
           onPrevious={
             sectionIndex > 0 ? () => select(options[sectionIndex - 1].sectionId) : undefined
           }

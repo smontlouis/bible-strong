@@ -1,0 +1,46 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "bible-strong-commentary-translations",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-08-19",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "translations.bible-strong.app",
+      "custom_domain": true,
+    },
+  ],
+  "vars": {
+    "MODEL": "anthropic/claude-sonnet-5.6",
+    "AI_GATEWAY_ADDRESS": "https://ai-gateway.vercel.sh",
+    // The letters of the originals that may be sent in a day, a guard against a runaway: two million
+    // cost about 15 dollars with Sonnet (measured on 2027-01-01). 0 translates nothing new; what is
+    // kept is still served.
+    "DAILY_LETTERS": "2000000",
+    "RESOURCES_API": "https://api.bible-strong.app",
+    "WEB_ORIGINS": "https://web.bible-strong.app,http://localhost:9090,tauri://localhost,https://tauri.localhost",
+    "FIREBASE_PROJECT": "bible-strong-app",
+  },
+  "ratelimits": [
+    // What one account may ask for that is not kept yet. A long section is asked for every 20 seconds.
+    {
+      "name": "TRANSLATING_RATE_LIMITER",
+      "namespace_id": "2041161289179",
+      "simple": { "limit": 20, "period": 60 },
+    },
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "SECTIONS", "class_name": "SectionTranslator" },
+      { "name": "SPENDING", "class_name": "Spending" },
+    ],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SectionTranslator", "Spending"] }],
+  "r2_buckets": [
+    {
+      // Not the media bucket, which is public: a translation is read with Premium only.
+      "binding": "TRANSLATIONS",
+      "bucket_name": "bible-strong-commentary-translations-prod",
+    },
+  ],
+}

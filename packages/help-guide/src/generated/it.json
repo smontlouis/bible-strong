@@ -264,7 +264,8 @@
       "steps": [
         "Tocca un versetto, poi **Commentario** nella scheda **Studia**.",
         "Apri la scelta dei commentari e filtra per tradizione o per corrente.",
-        "Tienine fino a dieci, e tieni premuto uno per cambiare l’ordine."
+        "Tienine fino a dieci, e tieni premuto uno per cambiare l’ordine.",
+        "Un commentario è in inglese? Con Premium, tocca **Traduci in italiano**."
       ],
       "tip": "Tutta la biblioteca è in **Altro** › **Commentari**."
     },
@@ -788,10 +789,11 @@
     },
     "premium": {
       "title": "Sapere che cosa aggiunge Premium",
-      "summary": "La Bibbia e gli strumenti di studio sono gratuiti. Premium apre altre due cose.",
+      "summary": "La Bibbia e gli strumenti di studio sono gratuiti. Premium apre altre tre cose.",
       "steps": [
         "Strobi risponde senza limiti.",
         "Tutte le storie Kids si ascoltano, anche offline.",
+        "Strobi traduce i commentari nella tua lingua.",
         "Sostieni il progetto."
       ],
       "tip": "Gestisci l’abbonamento in **Altro** › Strobi."

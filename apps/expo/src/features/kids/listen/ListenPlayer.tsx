@@ -7,11 +7,12 @@ import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated
 
 import { AnimatedBox } from '~common/ui/Box'
 import { useInert } from '~helpers/useInert'
+import PremiumStar from '~features/premium/PremiumStar'
 import StrobiAvatar from '~features/study-assistant/StrobiAvatar'
 
 import { PageToneContext } from '../kidsReading'
 import { KIDS } from '../kidsTheme'
-import { KidsIcon, KidsText, PremiumStar, ROUND_BUTTON } from '../KidsUi'
+import { KidsIcon, KidsText, ROUND_BUTTON } from '../KidsUi'
 import { PlayerIcon, StruckIcon } from './PlayerIcon'
 import PlayerTrack from './PlayerTrack'
 import PlayPause from './PlayPause'

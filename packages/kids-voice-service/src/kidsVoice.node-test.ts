@@ -2,15 +2,12 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import { exportJWK, generateKeyPair, SignJWT } from 'jose'
-
-import { askedBy, pageKey, soundKey } from './address'
+import { askedBy, isFree, pageKey, soundKey } from './address'
 import { joined } from './elevenlabs'
 import { encode } from './encode'
 import { describe, tellable } from './page'
 import { loudnessOf } from './loudness'
 import { makePage, type Media, type Tries } from './making'
-import { hasPremium, holdsPremium, isFree } from './premium'
 import { asked, wordsOf } from './script'
 import { calmsOf, LOUDNESS, pageOf, RATE, realigned, type Letter, type Take } from './sound'
 
@@ -156,52 +153,9 @@ test('a page has an address, which changes with its own text only', async () => 
   assert.equal(soundKey(page, ['abc', 1], 'low/'), 'kids/files/l/de/low/a-1.abc.mp3')
 })
 
-test('the first story of a series is for everyone, the others for Premium', () => {
+test('the first story of a series is for everyone', () => {
   assert.ok(isFree('rois-1'))
   assert.ok(!isFree('rois-11'))
-  assert.ok(holdsPremium({ items: [{ expires_at: null }] }, 1000))
-  assert.ok(holdsPremium({ items: [{ expires_at: 1001 }] }, 1000))
-  assert.ok(!holdsPremium({ items: [{ expires_at: 1000 }] }, 1000))
-  assert.ok(!holdsPremium({ items: [] }, 1000))
-})
-
-test('Premium is asked of RevenueCat, for the account whose token is genuine', async t => {
-  const { publicKey, privateKey } = await generateKeyPair('RS256')
-  const asked: string[] = []
-  t.mock.method(globalThis, 'fetch', async (input: URL | string) => {
-    const url = String(input)
-    if (url.includes('googleapis'))
-      return Response.json({
-        keys: [{ ...(await exportJWK(publicKey)), kid: 'k', alg: 'RS256', use: 'sig' }],
-      })
-    asked.push(url)
-    if (url.includes('/unknown/')) return new Response(null, { status: 404 })
-    if (url.includes('/broken/')) return new Response(null, { status: 500 })
-    return Response.json({ items: url.includes('/reader/') ? [{ expires_at: null }] : [] })
-  })
-  const from = async (uid: string, project = 'app', key = privateKey) => {
-    const token = await new SignJWT({})
-      .setProtectedHeader({ alg: 'RS256', kid: 'k' })
-      .setSubject(uid)
-      .setIssuer(`https://securetoken.google.com/${project}`)
-      .setAudience(project)
-      .setExpirationTime('1h')
-      .sign(key)
-    const headers = { Authorization: `Bearer ${token}` }
-    return hasPremium(new Request('https://voices.test', { headers }), 'app', 'secret')
-  }
-  assert.equal(await hasPremium(new Request('https://voices.test'), 'app', 'secret'), false)
-  assert.equal(await from('reader', 'another'), false)
-  assert.equal(await from('reader', 'app', (await generateKeyPair('RS256')).privateKey), false)
-  assert.equal(asked.length, 0)
-  assert.equal(await from('reader'), true)
-  assert.equal(await from('reader'), true)
-  assert.equal(asked.length, 1)
-  assert.equal(await from('visitor'), false)
-  assert.equal(await from('visitor'), false)
-  assert.equal(asked.length, 3)
-  assert.equal(await from('unknown'), false)
-  await assert.rejects(from('broken'))
 })
 
 test('a page that could not be told is known before it is read', () => {

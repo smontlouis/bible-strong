@@ -181,6 +181,8 @@ scripts/google-service-account.json
 # Study assistant development credentials and Wrangler state
 /packages/ai-service/.dev.vars
 /packages/kids-voice-service/.dev.vars
+/packages/commentary-translation-service/.dev.vars
+/packages/commentary-translation-service/comparison/
 /packages/ai-service/.wrangler/
 /packages/ai-service/dist/
 

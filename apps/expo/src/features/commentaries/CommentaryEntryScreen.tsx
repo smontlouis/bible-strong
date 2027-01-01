@@ -43,6 +43,8 @@ import {
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { useRecordHistory } from '~features/history/useRecordHistory'
 import { getCommentaryResourceHistoryEntry } from './commentaryResourceHistory'
+import TranslatableCommentary from './translation/TranslatableCommentary'
+import { useCommentaryTranslation } from './translation/useCommentaryTranslation'
 const CommentaryEntryScreen = ({
   routeParams,
   onOpenChapter,
@@ -116,6 +118,15 @@ const CommentaryEntryScreen = ({
       : null
   )
 
+  const section = query.data?.sections.find(candidate => candidate.id === sectionId)
+  const translation = useCommentaryTranslation({
+    entry: parsed?.entry,
+    language: parsed?.projection.language ?? 'en',
+    book: parsed?.book ?? 0,
+    chapter: parsed?.chapter ?? 0,
+    section,
+  })
+
   if (!parsed || (!params.sectionId && atVerse === undefined)) {
     return (
       <FormSheetScreen className="bg-canvas" isFormSheet={IS_FORM_SHEET}>
@@ -143,7 +154,6 @@ const CommentaryEntryScreen = ({
         return [...grouped.directSections, ...grouped.chapterContextSections]
       })()
     : (query.data?.sections ?? [])
-  const section = query.data?.sections.find(candidate => candidate.id === sectionId)
   const sectionIndex = orderedSections.findIndex(candidate => candidate.id === sectionId)
   const previousSection = sectionIndex > 0 ? orderedSections[sectionIndex - 1] : undefined
   const nextSection = sectionIndex >= 0 ? orderedSections[sectionIndex + 1] : undefined
@@ -176,7 +186,7 @@ const CommentaryEntryScreen = ({
                     ? getCommentaryShare({
                         entry,
                         passage,
-                        sections: [section],
+                        sections: [translation ?? section],
                         location: { language: projection.language, book, chapter },
                       })
                     : undefined
@@ -259,18 +269,22 @@ const CommentaryEntryScreen = ({
                 }}
               />
               <Box className="overflow-hidden border-continuous mt-[14px]">
-                <StylizedHTMLView
-                  selectable
-                  value={section.content}
-                  onLinkPress={href => {
-                    const osis = commentaryHrefToOsis(href)
-                    const route = osis
-                      ? getCommentaryBibleViewRoute(osis, readingVersion, numbering)
-                      : undefined
-                    if (route) pushRouteOnce(route)
-                    else if (/^https?:\/\//iu.test(href)) void Linking.openURL(href)
-                  }}
-                />
+                <TranslatableCommentary section={section} translation={translation}>
+                  {content => (
+                    <StylizedHTMLView
+                      selectable
+                      value={content}
+                      onLinkPress={href => {
+                        const osis = commentaryHrefToOsis(href)
+                        const route = osis
+                          ? getCommentaryBibleViewRoute(osis, readingVersion, numbering)
+                          : undefined
+                        if (route) pushRouteOnce(route)
+                        else if (/^https?:\/\//iu.test(href)) void Linking.openURL(href)
+                      }}
+                    />
+                  )}
+                </TranslatableCommentary>
               </Box>
             </Card>
           </ScrollView>

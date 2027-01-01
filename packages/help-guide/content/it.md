@@ -137,6 +137,7 @@ Commentari di più tradizioni, da scegliere e ordinare.
 - Tocca un versetto, poi [[Commentaire]] nella scheda [[tabs.study]].
 - Apri la scelta dei commentari e filtra per tradizione o per corrente.
 - Tienine fino a dieci, e tieni premuto uno per cambiare l’ordine.
+- Un commentario è in inglese? Con Premium, tocca [[commentaries.translation.translate]].
 ! Tutta la biblioteca è in [[Plus]] › [[Commentaires]].
 @ entities
 Seguire un personaggio o un luogo
@@ -503,9 +504,10 @@ L’app parla sette lingue. Ogni risorsa mantiene la sua.
 ! Le risorse di studio esistono in francese e in inglese.
 @ premium
 Sapere che cosa aggiunge Premium
-La Bibbia e gli strumenti di studio sono gratuiti. Premium apre altre due cose.
+La Bibbia e gli strumenti di studio sono gratuiti. Premium apre altre tre cose.
 - Strobi risponde senza limiti.
 - Tutte le storie Kids si ascoltano, anche offline.
+- Strobi traduce i commentari nella tua lingua.
 - Sostieni il progetto.
 ! Gestisci l’abbonamento in [[Plus]] › Strobi.
 # desktop | Computer e sito web | Bible Strong su Mac, Windows, Linux e nel browser.

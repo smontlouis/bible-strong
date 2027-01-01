@@ -16,6 +16,8 @@ import { useAtomValue } from 'jotai/react'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { activeBibleTabVersionAtom } from '~state/tabs'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
+import TranslatableCommentary from './translation/TranslatableCommentary'
+import type { CommentaryTranslation } from './translation/useCommentaryTranslation'
 
 /** Shared article presentation for the full page and its inline preview. */
 export default function CommentarySectionCard({
@@ -24,6 +26,7 @@ export default function CommentarySectionCard({
   book,
   chapter,
   section,
+  translation,
   onPrevious,
   onNext,
   onResourcePress,
@@ -33,7 +36,9 @@ export default function CommentarySectionCard({
   language: 'fr' | 'en'
   book: number
   chapter: number
-  section: { rangeStartVerse: number; rangeEndVerse: number; content: string }
+  section: { id: string; rangeStartVerse: number; rangeEndVerse: number; content: string }
+  /** From `useCommentaryTranslation`, for this section. */
+  translation?: CommentaryTranslation
   onPrevious?: () => void
   onNext?: () => void
   onResourcePress?: () => void
@@ -79,17 +84,21 @@ export default function CommentarySectionCard({
         />
       )}
       <Box className={preview ? undefined : 'mt-[14px]'}>
-        <SwitchableHTMLView
-          value={section.content}
-          onLinkPress={href => {
-            const osis = commentaryHrefToOsis(href)
-            const route = osis
-              ? getCommentaryBibleViewRoute(osis, readingVersion, numbering)
-              : undefined
-            if (route) pushRouteOnce(route)
-            else if (/^https?:\/\//iu.test(href)) void Linking.openURL(href)
-          }}
-        />
+        <TranslatableCommentary section={section} translation={translation}>
+          {content => (
+            <SwitchableHTMLView
+              value={content}
+              onLinkPress={href => {
+                const osis = commentaryHrefToOsis(href)
+                const route = osis
+                  ? getCommentaryBibleViewRoute(osis, readingVersion, numbering)
+                  : undefined
+                if (route) pushRouteOnce(route)
+                else if (/^https?:\/\//iu.test(href)) void Linking.openURL(href)
+              }}
+            />
+          )}
+        </TranslatableCommentary>
       </Box>
     </>
   )

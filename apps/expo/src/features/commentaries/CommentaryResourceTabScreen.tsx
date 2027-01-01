@@ -43,6 +43,7 @@ import {
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { useRecordHistory } from '~features/history/useRecordHistory'
 import { getCommentaryResourceHistoryEntry } from './commentaryResourceHistory'
+import { useCommentaryTranslation } from './translation/useCommentaryTranslation'
 const formatRange = (start: number, end: number) => (start === end ? `${start}` : `${start}–${end}`)
 
 const CommentaryResourceTabScreen = ({
@@ -125,6 +126,13 @@ const CommentaryResourceTabScreen = ({
     : undefined
   useAssistantResourceContext(`tab:${tab.id}`, commentaryContext(tab.data, titleSection))
   useRecordHistory(getCommentaryResourceHistoryEntry(parsed, tab.data.sectionId, titleSection))
+  const translation = useCommentaryTranslation({
+    entry: parsed?.entry,
+    language: parsed?.projection.language ?? 'en',
+    book: parsed?.book ?? 0,
+    chapter: parsed?.chapter ?? 0,
+    section: titleSection,
+  })
   const titleBookLabel = parsed ? getCommentaryBookLabel(parsed.book) : undefined
   const desiredTabTitle =
     parsed && titleBookLabel
@@ -232,7 +240,7 @@ const CommentaryResourceTabScreen = ({
                     share={getCommentaryShare({
                       entry,
                       passage,
-                      sections: [section],
+                      sections: [translation ?? section],
                       location: { language: projection.language, book, chapter },
                     })}
                   />
@@ -273,6 +281,7 @@ const CommentaryResourceTabScreen = ({
                   book={book}
                   chapter={chapter}
                   section={section}
+                  translation={translation}
                   onResourcePress={() =>
                     pushRouteOnce({
                       pathname: '/commentary-chapter',

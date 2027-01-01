@@ -137,6 +137,7 @@ Commentaries from several traditions, yours to choose and to order.
 - Tap a verse, then [[Commentaire]] in the [[tabs.study]] tab.
 - Open the choice of commentaries and filter by tradition or by current.
 - Keep up to ten, and hold one to change the order.
+- Does a commentary exist only in French? With Premium, tap [[commentaries.translation.translate]].
 ! The whole library is in [[Plus]] › [[Commentaires]].
 @ entities
 Follow a person or a place
@@ -503,9 +504,10 @@ The app speaks seven languages. Each resource keeps its own.
 ! The study resources exist in French and in English.
 @ premium
 Know what Premium adds
-The Bible and the study tools are free. Premium opens two more things.
+The Bible and the study tools are free. Premium opens three more things.
 - Strobi answers without limit.
 - Every Kids story can be heard, even offline.
+- Strobi translates the commentaries that exist only in French.
 - You support the project.
 ! Manage your subscription in [[Plus]] › Strobi.
 # desktop | Computer and website | Bible Strong on Mac, Windows, Linux and in the browser.
