@@ -306,6 +306,8 @@ type HttpStrongBibleResourceAdapterOptions = {
   /** Explains a request that failed without a response; defaults to the online gate. */
   isOfflineFailure?: () => Promise<boolean>
   bibleChapterAdapter: BibleChapterAdapter
+  /** The texts published online, read when the reader holds an older one than the index names. */
+  baseChapterAdapter?: BibleChapterAdapter
   timeoutMs?: number
   availabilityStaleTimeMs?: number
   now?: () => number
@@ -385,6 +387,7 @@ export const createHttpStrongBibleResourceAdapter = ({
   isOnline,
   isOfflineFailure = async () => !(await isOnline()),
   bibleChapterAdapter,
+  baseChapterAdapter,
   timeoutMs = 10_000,
   availabilityStaleTimeMs = STRONG_BIBLE_AVAILABILITY_STALE_TIME_MS,
   now = Date.now,
@@ -470,9 +473,15 @@ export const createHttpStrongBibleResourceAdapter = ({
     }
     return promise
   }
-  const loadBibleChapter = (versionId: StrongBibleVersionId, book: number, chapter: number) => {
-    const key = `bible:${versionId}:${book}:${chapter}`
-    const promise = remember(key, () => bibleChapterAdapter.loadChapter(versionId, book, chapter))
+  const loadBibleChapter = (
+    versionId: StrongBibleVersionId,
+    book: number,
+    chapter: number,
+    source: 'held' | 'online' = 'held'
+  ) => {
+    const key = `bible:${source}:${versionId}:${book}:${chapter}`
+    const adapter = source === 'online' ? baseChapterAdapter! : bibleChapterAdapter
+    const promise = remember(key, () => adapter.loadChapter(versionId, book, chapter))
     // A chapter that could not be read is asked again next time.
     void promise.then(
       result => {
@@ -586,13 +595,9 @@ export const createHttpStrongBibleResourceAdapter = ({
           loadBibleChapter(versionId, request.book, request.chapter),
         ])
         if (bibleChapter.status !== 'available') throw bibleChapterUnavailableError(bibleChapter)
-        if (
-          hasBibleChapterRevisionMismatch(
-            bibleChapter,
-            chapter.resource.textRevision,
-            chapter.resource.textSha256
-          )
-        ) {
+        let textChapter = bibleChapter
+        const { textRevision, textSha256 } = chapter.resource
+        if (hasBibleChapterRevisionMismatch(bibleChapter, textRevision, textSha256)) {
           warnAboutRecoverableResourceIntegrity('strong-bible-text-revision-mismatch', {
             versionId,
             book: request.book,
@@ -600,10 +605,20 @@ export const createHttpStrongBibleResourceAdapter = ({
             bibleTextRevision: bibleChapter.textRevision,
             strongTextRevision: chapter.resource.textRevision,
           })
+          // The spans are laid on the text they were built for (ADR-0079), when it can be read.
+          const base = baseChapterAdapter
+            ? await loadBibleChapter(versionId, request.book, request.chapter, 'online').catch(
+                () => undefined
+              )
+            : undefined
+          if (
+            base?.status === 'available' &&
+            !hasBibleChapterRevisionMismatch(base, textRevision, textSha256)
+          ) {
+            textChapter = base
+          }
         }
-        const text = bibleChapter.verses.find(
-          verse => Number(verse.Verset) === request.verse
-        )?.Texte
+        const text = textChapter.verses.find(verse => Number(verse.Verset) === request.verse)?.Texte
         if (text == null) return undefined
         return {
           text,
@@ -668,7 +683,8 @@ export const createHttpStrongBibleResourceAdapter = ({
         verseKeys,
         undefined,
         response.resource.textRevision,
-        response.resource.textSha256
+        response.resource.textSha256,
+        baseChapterAdapter
       )
       const missingTextCount = verseKeys.filter(key => texts[key] === undefined).length
       const missingSpansCount = scopedVerses.filter(verse => {

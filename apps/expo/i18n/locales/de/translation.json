@@ -157,6 +157,7 @@
   "tabs.deleteGroupMessage": "Alle Tabs dieser Gruppe werden geschlossen.",
   "common.cancel": "Abbrechen",
   "common.delete": "Löschen",
+  "common.pressBackAgainToExit": "Zum Beenden erneut auf „Zurück“ tippen",
   "tabs.closeAll": "Alle Tabs schließen",
   "tabs.deleteGroup": "Gruppe löschen",
   "tabs.newGroup": "Neue Gruppe",

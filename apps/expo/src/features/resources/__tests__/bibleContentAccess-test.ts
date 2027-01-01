@@ -192,6 +192,68 @@ describe('BibleContentAccess', () => {
     )
   })
 
+  describe('with an Offline copy older than the Strong index (#750)', () => {
+    // 2 Corinthians 10:5 once opened with the words now closing verse 4: the offsets of the index
+    // then point inside « raisonnements ».
+    const identity = { textRevision: 'lsg-text-v2', textSha256: '2'.repeat(64) }
+    const held = 'Nous renversons les raisonnements et toute hauteur qui s’élève'
+    const published = 'et toute hauteur qui s’élève'
+    const spans = {
+      spansByVerse: {
+        5: [
+          {
+            ordinal: 3,
+            startOffset: 23,
+            length: 5,
+            identities: [{ kind: 'strong' as const, code: 'G1869' }],
+          },
+        ],
+      },
+      ...identity,
+    }
+    const verse = (Texte: string) => ({ Livre: 47, Chapitre: 10, Verset: 5, Texte })
+    const loadWith = async (
+      base: Awaited<ReturnType<BibleChapterAdapter['loadChapter']>> | Error
+    ) => {
+      const dependencies = createDependencies()
+      dependencies.chapterAdapter.loadChapter = jest
+        .fn()
+        .mockResolvedValue({ status: 'available', verses: [verse(held)] })
+      const result = await loadBibleContentChapter(
+        { book: 47, chapter: 10, version: 'LSG', strongMode: 'visible' },
+        {
+          ...dependencies,
+          loadStrongBibleChapterSpans: async () => spans,
+          loadStrongBaseChapter: async () => {
+            if (base instanceof Error) throw base
+            return base
+          },
+        }
+      )
+      if (!result.success) throw new Error('chapter expected')
+      return result.data as { textRevision?: string; verses: { Texte: string }[] }
+    }
+
+    it('lays the spans on the text they were built for, read online', async () => {
+      const data = await loadWith({ status: 'available', verses: [verse(published)], ...identity })
+      expect(data.textRevision).toBe('lsg-text-v2')
+      const { Texte } = data.verses[0]!
+      expect(Texte).toBe(published)
+      expect(Texte.slice(23, 28)).toBe('élève')
+    })
+
+    it.each([
+      ['cannot be read', new Error('offline')],
+      [
+        'is another text too',
+        { status: 'available' as const, verses: [verse(published)], textRevision: 'lsg-text-v3' },
+      ],
+    ])('keeps the text held when the one online %s', async (_, base) => {
+      const data = await loadWith(base)
+      expect(data.verses[0]!.Texte).toBe(held)
+    })
+  })
+
   it('classifies a missing canonical chapter in an installed Bible as an invalid copy', async () => {
     ;(getChapterVerses as jest.MockedFunction<typeof getChapterVerses>).mockResolvedValue([])
     ;(

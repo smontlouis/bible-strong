@@ -39,6 +39,7 @@ import { BibleError, BibleLoadingError } from '~helpers/bibleErrors'
 import { usePrevious } from '~helpers/usePrevious'
 import BibleHeader from './BibleHeader'
 import PassageContextButton, { PlanPassageBanner } from './PassageContextButton'
+import { isReaderCoveredByRoute } from './readerCoverage'
 import {
   canGoToNextPlanChapter,
   canGoToPreviousPlanChapter,
@@ -1298,7 +1299,15 @@ const BibleViewer = ({
   // over it.
   const pathname = usePathname()
   // Reading mode's screen carries this same reader (teleported there): it covers nothing.
-  const sheetRouteAbove = !isFormSheet && pathname !== '/' && pathname !== '/reading'
+  // Opened as a page of its own (a plan's passage, a search result), the reader is that route: only
+  // another route over it covers it.
+  const isScreenFocused = useIsFocused()
+  const sheetRouteAbove = isReaderCoveredByRoute({
+    isFormSheet,
+    isInTab,
+    isScreenFocused,
+    pathname,
+  })
   useEffect(() => {
     if ((!hidePersonalBibleData && hasSelectedVerses(selectedVerses)) || isAnnotating) {
       if (!sheetRouteAbove) selectionSheet.open()
@@ -1484,8 +1493,6 @@ const BibleViewer = ({
     !mainReadingQuery.isPlaceholderData && Boolean(mainResult?.success && mainResult.data)
   // Cached tabs stay mounted behind the active one: only the reader on screen is consulting.
   const isViewerOnScreen = isFormSheet || !isInTab || isActiveBibleTab
-  // A screen opened over the reader (a Strong page, an entity) is in front of it.
-  const isScreenFocused = useIsFocused()
   // Native mounts the reader outside the routes (WorkspaceReader), where focus says nothing:
   // narrow, a route open at all covers it.
   const isReaderNotCovered = useResponsiveWorkspace() || !sheetRouteAbove

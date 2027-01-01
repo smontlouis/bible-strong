@@ -157,6 +157,7 @@
   "tabs.deleteGroupMessage": "Todas as abas deste grupo serão fechadas.",
   "common.cancel": "Cancelar",
   "common.delete": "Excluir",
+  "common.pressBackAgainToExit": "Toque em Voltar novamente para sair",
   "tabs.closeAll": "Fechar todas as abas",
   "tabs.deleteGroup": "Excluir grupo",
   "tabs.newGroup": "Novo grupo",

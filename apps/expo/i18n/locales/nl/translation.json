@@ -157,6 +157,7 @@
   "tabs.deleteGroupMessage": "Alle tabbladen in deze groep worden gesloten.",
   "common.cancel": "Annuleren",
   "common.delete": "Verwijderen",
+  "common.pressBackAgainToExit": "Druk nogmaals op Terug om af te sluiten",
   "tabs.closeAll": "Alle tabbladen sluiten",
   "tabs.deleteGroup": "Groep verwijderen",
   "tabs.newGroup": "Nieuwe groep",

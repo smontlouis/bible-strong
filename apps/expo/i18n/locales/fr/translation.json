@@ -157,6 +157,7 @@
   "tabs.deleteGroupMessage": "Tous les onglets de ce groupe seront fermés.",
   "common.cancel": "Annuler",
   "common.delete": "Supprimer",
+  "common.pressBackAgainToExit": "Appuyez de nouveau sur Retour pour quitter",
   "tabs.closeAll": "Fermer tous les onglets",
   "tabs.deleteGroup": "Supprimer le groupe",
   "tabs.newGroup": "Nouveau groupe",

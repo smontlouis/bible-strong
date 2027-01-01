@@ -106,8 +106,11 @@ export function useAnnotationTools(
     annotationTypeSelection.annotationId === selectedAnnotation?.id
       ? annotationTypeSelection.type
       : (selectedAnnotation?.type ?? 'background')
+  // An open annotation takes the type at once, in its color; for words not annotated yet, the type
+  // waits for a color.
   const setActiveAnnotationType = (type: AnnotationType) => {
     setAnnotationTypeSelection({ annotationId: selectedAnnotation?.id, type })
+    if (selectedAnnotation && selectedAnnotation.type !== type) onChangeAnnotationType?.(type)
   }
 
   const resolvedColor = useResolvedColor(selectedAnnotation?.color ?? 'color1')
