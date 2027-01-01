@@ -93,6 +93,11 @@ export default function CommentaryTranslationBar({
             accessibilityLiveRegion="polite"
             style={[
               { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
+              // In the middle of the whole bar: as much room after it as Strobi takes before.
+              (shown === 'locked' || shown === 'original') && {
+                justifyContent: 'center',
+                paddingRight: 42,
+              },
               style,
             ]}
           >
