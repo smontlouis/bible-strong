@@ -162,6 +162,8 @@ type BibleContentAccessDependencies = {
     chapter: number
   ) => Promise<InterlinearChapterTokens | InterlinearChapterTokensPayload>
   loadInterlinearBaseChapter?: InterlinearBibleResourceAccess['loadBaseChapter']
+  /** The chapter as read online, for Strong spans built for another text than the reader holds. */
+  loadStrongBaseChapter?: BibleChapterAdapter['loadChapter']
   getInterlinearAvailability?: InterlinearBibleResourceAccess['getAvailability']
 }
 
@@ -359,6 +361,55 @@ const warnAboutRecoverableIntegrity = (
 ) => {
   if (typeof __DEV__ !== 'undefined' && !__DEV__) return
   dependencies.logWarning?.(`[BibleContentAccess] Recoverable integrity warning: ${issue}`, details)
+}
+
+type StrongTextIdentity = { textRevision?: string; textSha256?: string }
+
+const isStrongTextMismatch = (text: StrongTextIdentity, strong: StrongTextIdentity): boolean =>
+  (strong.textRevision !== undefined && text.textRevision !== strong.textRevision) ||
+  (strong.textSha256 !== undefined && text.textSha256 !== strong.textSha256)
+
+/**
+ * Chooses the text Strong spans are laid on: the one the reader holds when they were built for it,
+ * otherwise the same chapter read online. An Offline copy older than the index cuts its verses
+ * elsewhere, and a word then opens the Strong of another one (ADR-0079). Without the matching
+ * text, the spans stay on the text held (ADR-0029).
+ */
+const resolveStrongBaseText = async ({
+  held,
+  strong,
+  request,
+  dependencies,
+  warning,
+}: {
+  held: BibleChapterIdentity & { verses: Verse[] }
+  strong: Record<number, StrongBibleSpan[]> | StrongBibleChapterSpansPayload
+  request: BibleChapterRequest
+  dependencies: BibleContentAccessDependencies
+  warning: string
+}): Promise<BibleChapterIdentity & { verses: Verse[] }> => {
+  if (!('spansByVerse' in strong)) return held
+  const spansText = strong as StrongBibleChapterSpansPayload
+  if (!isStrongTextMismatch(held, spansText)) return held
+  warnAboutRecoverableIntegrity(dependencies, warning, {
+    version: request.version,
+    book: request.book,
+    chapter: request.chapter,
+    bibleTextRevision: held.textRevision,
+    strongTextRevision: spansText.textRevision,
+    bibleTextSha256: held.textSha256,
+    strongTextSha256: spansText.textSha256,
+  })
+  const base = await dependencies
+    .loadStrongBaseChapter?.(request.version, request.book, request.chapter)
+    .catch(() => undefined)
+  if (base?.status !== 'available' || isStrongTextMismatch(base, spansText)) return held
+  return {
+    verses: base.verses,
+    presentation: base.presentation ?? held.presentation,
+    ...(base.textRevision ? { textRevision: base.textRevision } : {}),
+    ...(base.textSha256 ? { textSha256: base.textSha256 } : {}),
+  }
 }
 
 const filterValidStrongSpans = (
@@ -612,23 +663,14 @@ const loadRegularBibleChapter = async (
     ])
     const unvalidatedTargetSpansByVerse =
       'spansByVerse' in strongChapter ? strongChapter.spansByVerse : strongChapter
-    if (
-      'spansByVerse' in strongChapter &&
-      ((strongChapter.textRevision !== undefined &&
-        chapter.textRevision !== strongChapter.textRevision) ||
-        (strongChapter.textSha256 !== undefined && chapter.textSha256 !== strongChapter.textSha256))
-    ) {
-      warnAboutRecoverableIntegrity(dependencies, 'reverse-interlinear-text-revision-mismatch', {
-        version: request.version,
-        book: request.book,
-        chapter: request.chapter,
-        bibleTextRevision: chapter.textRevision,
-        strongTextRevision: strongChapter.textRevision,
-        bibleTextSha256: chapter.textSha256,
-        strongTextSha256: strongChapter.textSha256,
-      })
-    }
-    const targetSpanValidation = filterValidStrongSpans(unvalidatedTargetSpansByVerse, verses)
+    const { verses: targetVerses, ...targetIdentity } = await resolveStrongBaseText({
+      held: { verses, ...chapterIdentity },
+      strong: strongChapter,
+      request,
+      dependencies,
+      warning: 'reverse-interlinear-text-revision-mismatch',
+    })
+    const targetSpanValidation = filterValidStrongSpans(unvalidatedTargetSpansByVerse, targetVerses)
     const targetSpansByVerse = targetSpanValidation.spansByVerse
     if (targetSpanValidation.invalidSpanCount > 0) {
       warnAboutRecoverableIntegrity(dependencies, 'invalid-reverse-interlinear-target-spans', {
@@ -735,8 +777,8 @@ const loadRegularBibleChapter = async (
 
     return successResult({
       kind: 'reverse-interlinear',
-      ...chapterIdentity,
-      verses: verses.map(verse => ({
+      ...targetIdentity,
+      verses: targetVerses.map(verse => ({
         ...verse,
         ReverseInterlinearSpans: reconciliation.spansByVerse[Number(verse.Verset)] ?? [],
       })),
@@ -755,23 +797,14 @@ const loadRegularBibleChapter = async (
   )
   const unvalidatedSpansByVerse =
     'spansByVerse' in strongChapter ? strongChapter.spansByVerse : strongChapter
-  if (
-    'spansByVerse' in strongChapter &&
-    ((strongChapter.textRevision !== undefined &&
-      chapter.textRevision !== strongChapter.textRevision) ||
-      (strongChapter.textSha256 !== undefined && chapter.textSha256 !== strongChapter.textSha256))
-  ) {
-    warnAboutRecoverableIntegrity(dependencies, 'strong-text-revision-mismatch', {
-      version: request.version,
-      book: request.book,
-      chapter: request.chapter,
-      bibleTextRevision: chapter.textRevision,
-      strongTextRevision: strongChapter.textRevision,
-      bibleTextSha256: chapter.textSha256,
-      strongTextSha256: strongChapter.textSha256,
-    })
-  }
-  const spanValidation = filterValidStrongSpans(unvalidatedSpansByVerse, verses)
+  const { verses: strongVerses, ...strongIdentity } = await resolveStrongBaseText({
+    held: { verses, ...chapterIdentity },
+    strong: strongChapter,
+    request,
+    dependencies,
+    warning: 'strong-text-revision-mismatch',
+  })
+  const spanValidation = filterValidStrongSpans(unvalidatedSpansByVerse, strongVerses)
   const spansByVerse = spanValidation.spansByVerse
   if (spanValidation.invalidSpanCount > 0) {
     warnAboutRecoverableIntegrity(dependencies, 'invalid-strong-target-spans', {
@@ -815,8 +848,8 @@ const loadRegularBibleChapter = async (
   ])
   return successResult({
     kind: 'strong',
-    ...chapterIdentity,
-    verses: verses.map(verse => {
+    ...strongIdentity,
+    verses: strongVerses.map(verse => {
       const verseNumber = Number(verse.Verset)
       return {
         ...verse,
@@ -907,7 +940,9 @@ export const createBibleContentAccess = (
   interlinearBibleAccess: Pick<
     InterlinearBibleResourceAccess,
     'getAvailability' | 'loadChapterTokens' | 'loadBaseChapter'
-  > = localInterlinearBibleResourceAccess
+  > = localInterlinearBibleResourceAccess,
+  /** The source of the texts published online, whatever the reader holds. */
+  onlineChapterAdapter?: Pick<BibleChapterAdapter, 'loadChapter'>
 ): BibleContentAccess => {
   const loadConfiguredStrongBibleChapterSpans = async (
     versionId: StrongBibleVersionId,
@@ -942,6 +977,12 @@ export const createBibleContentAccess = (
     loadInterlinearChapterTokens: (_versionId, locale, book, chapter) =>
       interlinearBibleAccess.loadChapterTokens(locale, { book, chapter }),
     loadInterlinearBaseChapter: interlinearBibleAccess.loadBaseChapter,
+    ...(onlineChapterAdapter
+      ? {
+          loadStrongBaseChapter: (version, book, chapter) =>
+            onlineChapterAdapter.loadChapter(version, book, chapter),
+        }
+      : {}),
     getInterlinearAvailability: interlinearBibleAccess.getAvailability,
   }
   const loadChapter = (request: BibleChapterRequest) =>

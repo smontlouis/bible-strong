@@ -250,6 +250,7 @@ const onlineStrongBibleAdapter = resourceApiBaseUrl
         isOnline: async () => onlineManager.isOnline(),
         isOfflineFailure: isLikelyOfflineAfterFailure,
         bibleChapterAdapter,
+        baseChapterAdapter: onlineBibleChapterAdapter,
       })
     )
   : localStrongBibleResourceAdapter
@@ -386,7 +387,8 @@ export const defaultResourceAccess: ResourceAccessRegistry = {
   bibleContent: createBibleContentAccess(
     bibleChapterAdapter,
     strongBibleAccess,
-    interlinearBibleAccess
+    interlinearBibleAccess,
+    onlineBibleChapterAdapter
   ),
   bibleReading: createHybridBibleReadingResourceAccess({
     local: offlineSource('Bible reading resources', localBibleReadingResourceAccess),

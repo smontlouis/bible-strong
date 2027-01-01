@@ -43,6 +43,7 @@ import OnBoardingModal from '~features/onboarding/OnBoarding'
 import StrobiTrialHandoff from '~features/onboarding/StrobiTrialHandoff'
 import LocalMigrationGate from '~features/migrations/LocalMigrationGate'
 import { appLogger } from '~helpers/agentObservability'
+import ExitConfirmation from './ExitConfirmation'
 import { useNavigationTheme } from './useNavigationTheme'
 import { createFormSheetOptions } from '~navigation/formSheetOptions'
 import { isPageOverSheet } from '~navigation/sheetPresentation'
@@ -168,6 +169,8 @@ const FullAppRuntime = ({ theme }: FullAppRuntimeProps) => {
   return (
     <LocalMigrationGate>
       <PostMigrationStartup>
+        {/* First in the tree: every other answer to the back button is asked before it. */}
+        <ExitConfirmation />
         <AppSwitcherProvider>
           <PortalProvider>
             <RootSiblingParent>

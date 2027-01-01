@@ -92,6 +92,12 @@ modes, to the original words of reverse interlinear and to the `BHG` lexicon. It
 offsets, the warning-only rule of ADR-0029: a wrong offset cuts words in the wrong place and cannot
 be recognised by the reader.
 
+Strong spans follow the same order since January 2027 (issue #750): an Offline copy from before the
+canonical Bibles can hold a text whose verses are cut elsewhere, and the offsets of the index read
+online then name the wrong words. The chapter published online replaces the one held when it names
+the revision of the index. When it cannot be read, or names another one, the spans stay on the text
+held, with the warning of ADR-0029.
+
 ### Strong indexes are not pinned to a `BHG` revision
 
 A Strong index must support the reverse-interlinear schema and say which `BHG` revision its token

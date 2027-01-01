@@ -157,6 +157,7 @@
   "tabs.deleteGroupMessage": "Tutte le schede di questo gruppo verranno chiuse.",
   "common.cancel": "Annulla",
   "common.delete": "Elimina",
+  "common.pressBackAgainToExit": "Premi di nuovo Indietro per uscire",
   "tabs.closeAll": "Chiudi tutte le schede",
   "tabs.deleteGroup": "Elimina il gruppo",
   "tabs.newGroup": "Nuovo gruppo",

@@ -104,8 +104,25 @@ export const loadVerseTextsFromChapterAdapter = async (
   verseKeys: string[],
   shouldCancel?: () => boolean,
   expectedTextRevision?: string,
-  expectedTextSha256?: string
+  expectedTextSha256?: string,
+  /** Read instead when `adapter` holds another text than the one expected. */
+  matchingTextAdapter?: BibleChapterAdapter
 ): Promise<Record<string, string>> => {
+  const loadMatchingTexts = async () => {
+    if (!matchingTextAdapter) return undefined
+    try {
+      return await loadVerseTextsFromChapterAdapter(
+        matchingTextAdapter,
+        version,
+        verseKeys,
+        shouldCancel,
+        expectedTextRevision,
+        expectedTextSha256
+      )
+    } catch {
+      return undefined
+    }
+  }
   if (adapter.loadVerseTexts) {
     const selection = await adapter.loadVerseTexts(version, verseKeys, shouldCancel)
     if (selection.status === 'unavailable') {
@@ -129,7 +146,7 @@ export const loadVerseTextsFromChapterAdapter = async (
         missingVerseKeys,
       })
     }
-    return selection.texts
+    return (revisionMismatch ? await loadMatchingTexts() : undefined) ?? selection.texts
   }
 
   const chapters = new Map<string, { book: number; chapter: number; verseKeys: string[] }>()
@@ -180,7 +197,7 @@ export const loadVerseTextsFromChapterAdapter = async (
     })
   }
 
-  return result
+  return (revisionMismatch ? await loadMatchingTexts() : undefined) ?? result
 }
 
 export const createHybridBibleChapterAdapter = ({

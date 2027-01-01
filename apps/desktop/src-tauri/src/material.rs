@@ -33,7 +33,9 @@ pub fn set_tint(window: &tauri::WebviewWindow, tint: Option<Color>) -> tauri::Re
             return;
         };
         let identifier = NSString::from_str(TINT_IDENTIFIER);
-        for view in container.subviews().iter() {
+        // A copy: older macOS versions answer the live list, and removing a view while
+        // walking it stops the app (#747).
+        for view in container.subviews().to_vec() {
             if view
                 .identifier()
                 .is_some_and(|existing| existing.isEqualToString(&identifier))

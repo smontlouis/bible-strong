@@ -157,6 +157,7 @@
   "tabs.deleteGroupMessage": "Se cerrarán todas las pestañas de este grupo.",
   "common.cancel": "Cancelar",
   "common.delete": "Eliminar",
+  "common.pressBackAgainToExit": "Pulsa Atrás otra vez para salir",
   "tabs.closeAll": "Cerrar todas las pestañas",
   "tabs.deleteGroup": "Eliminar el grupo",
   "tabs.newGroup": "Nuevo grupo",

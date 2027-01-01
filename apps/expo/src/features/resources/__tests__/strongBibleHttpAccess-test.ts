@@ -521,6 +521,47 @@ describe('Strong Bible HTTP resource access', () => {
     )
   })
 
+  it('reads the text its spans were built for when the Bible held is an older one', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const fetcher: typeof fetch = url =>
+      jsonResponse(
+        String(url).includes('/occurrences')
+          ? { resource, verses: [{ book: 1, chapter: 1, verse: 1, spans: [span] }] }
+          : { resource, book: 1, chapter: 1, verses: [{ number: 1, spans: [span] }] }
+      )
+    const textAdapter = (Texte: string, textRevision: string, textSha256: string) => ({
+      loadChapter: async () => ({
+        status: 'available' as const,
+        textRevision,
+        textSha256,
+        verses: [{ Livre: 1, Chapitre: 1, Verset: 1, Texte, TextRevision: textRevision }],
+      }),
+      loadCoverage: async () => ({
+        status: 'unavailable' as const,
+        reason: 'resource-unsupported' as const,
+      }),
+    })
+    const online = createHttpStrongBibleResourceAdapter({
+      baseUrl: 'http://localhost:8787',
+      fetcher,
+      isOnline: async () => true,
+      bibleChapterAdapter: textAdapter('Ancien texte', 'stale-local-revision', '0'.repeat(64)),
+      baseChapterAdapter: textAdapter('Texte publié', resource.textRevision, resource.textSha256),
+    })
+
+    await expect(online.loadVerse('LSG', { book: 1, chapter: 1, verse: 1 })).resolves.toMatchObject(
+      { text: 'Texte publié' }
+    )
+    await expect(
+      online.loadFoundVersesByBook('LSG', {
+        currentVersionId: 'LSG',
+        defaultVersionId: 'LSG',
+        book: 1,
+        reference: 'H0430',
+      })
+    ).resolves.toMatchObject({ verses: [expect.objectContaining({ Texte: 'Texte publié' })] })
+  })
+
   it('preserves scope, lemma filters and pagination when URLSearchParams.size is unavailable on native', async () => {
     const descriptor = Object.getOwnPropertyDescriptor(URLSearchParams.prototype, 'size')
     Object.defineProperty(URLSearchParams.prototype, 'size', {
