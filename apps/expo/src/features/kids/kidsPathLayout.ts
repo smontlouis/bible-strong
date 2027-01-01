@@ -101,14 +101,21 @@ export const segmentCurve = ({ from, to }: PathSegment, top = 0) => {
   return `M${from.x} ${from.y - top}C${from.x} ${middle} ${to.x} ${middle} ${to.x} ${to.y - top}`
 }
 
-export type PathTile = { left: number; top: number; width: number; height: number }
+export type PathTile = {
+  left: number
+  top: number
+  width: number
+  height: number
+  /** What it draws of its height: the next band starts right there. */
+  drawn: number
+}
 
 /**
  * The places a stretch covers, as bands no taller than `band` and only as wide as its line, which
  * reaches `reach` around the curve. Android keeps each drawing as a picture of its whole frame, and
- * most of the frame of a stretch is empty. `round` sets the edges on whole pixels, and each
- * band runs `overlap` over the next. Sizes are whole points: react-native-svg cuts the rest off,
- * which left a line between two bands on a screen of uneven density.
+ * most of the frame of a stretch is empty. `round` sets the edges on whole pixels. The frame of a
+ * band runs `overlap` over the next, in whole points since react-native-svg cuts the rest off:
+ * without that room a line shows between two bands on a screen of uneven density.
  */
 export function stretchTiles(
   { from, to }: PathSegment,
@@ -140,6 +147,7 @@ export function stretchTiles(
       top: start,
       width: Math.ceil(Math.max(...xs) + reach - left),
       height: Math.ceil(end - start + (index < count - 1 ? overlap : 0)),
+      drawn: end - start,
     }
   })
 }

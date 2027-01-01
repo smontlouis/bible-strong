@@ -206,6 +206,7 @@ describe('the path', () => {
       const over = tiles[index].top + tiles[index].height - tile.top
       expect(over * density).toBeGreaterThan(0.99)
       expect(over).toBeLessThan(1.5)
+      expect(tiles[index].top + tiles[index].drawn).toBeCloseTo(tile.top, 6)
     })
     expect(tiles.at(-1)!.top + tiles.at(-1)!.height).toBeGreaterThanOrEqual(top + height - 0.5)
     for (let step = 0; step <= 200; step++) {

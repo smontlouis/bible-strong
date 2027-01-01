@@ -17,7 +17,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import Transition from 'react-native-screen-transitions'
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets'
-import Svg, { Circle, Defs, G, LinearGradient, Path, Stop } from 'react-native-svg'
+import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg'
 
 import Box from '~common/ui/Box'
 
@@ -132,7 +132,7 @@ const Stretch = ({
         overlap: 1 / PixelRatio.get(),
         round: PixelRatio.roundToNearestPixel,
       })
-    : [{ left: 0, top, width, height }]
+    : [{ left: 0, top, width, height, drawn: height }]
   const curve = segmentCurve(segment, top)
   const line = { fill: 'none' as const, strokeLinecap: 'round' as const }
   return (
@@ -144,69 +144,77 @@ const Stretch = ({
           height={tile.height}
           style={{ position: 'absolute', left: tile.left, top: tile.top - top }}
         >
-          <G x={-tile.left} y={top - tile.top}>
-            {!segment.series ? (
-              <>
-                {/* The way in comes out of the painted path of the opening picture. */}
-                <Defs>
-                  {[
-                    ['kidsWayEdge', '#e9cf9d'],
-                    ['kidsWay', '#fbeccb'],
-                  ].map(([id, color]) => (
-                    <LinearGradient
-                      key={id}
-                      id={id}
-                      gradientUnits="userSpaceOnUse"
-                      x1="0"
-                      x2="0"
-                      y1={40 * scale}
-                      y2={160 * scale}
-                    >
-                      <Stop offset="0" stopColor={color} stopOpacity={0} />
-                      <Stop offset="1" stopColor={color} stopOpacity={1} />
-                    </LinearGradient>
-                  ))}
-                </Defs>
-                <Path {...line} d={curve} stroke="url(#kidsWayEdge)" strokeWidth={38 * scale} />
-                <Path {...line} d={curve} stroke="url(#kidsWay)" strokeWidth={30 * scale} />
-              </>
-            ) : segment.water ? (
-              <>
-                <Path {...line} d={curve} stroke="#c4e9e4" strokeWidth={38 * scale} />
-                <Path {...line} d={curve} stroke="#e2f5f1" strokeWidth={30 * scale} />
-              </>
-            ) : (
-              <>
-                <G y={4 * scale}>
-                  <Path
-                    {...line}
-                    d={curve}
-                    stroke="#5a3a1a"
-                    strokeOpacity={0.22}
-                    strokeWidth={42 * scale}
-                  />
-                </G>
-                <Path {...line} d={curve} stroke="#e9cf9d" strokeWidth={38 * scale} />
-                <Path {...line} d={curve} stroke="#fbeccb" strokeWidth={30 * scale} />
-              </>
-            )}
-            {segment.series?.stories.map((story, index) => {
-              const { x, y } = segment.lanterns[index]
-              const glow = 11 * scale
-              if (y + glow < tile.top || y - glow > tile.top + tile.height) return null
-              const lit = isRead(story)
-              return (
-                <G key={story.id} x={x} y={y - top}>
-                  {lit && <Circle r={glow} fill={KIDS.gold} opacity={0.45} />}
-                  <Circle
-                    r={5.5 * scale}
-                    fill={lit ? KIDS.gold : KIDS.paper}
-                    stroke={lit ? '#c9760c' : '#a88a5c'}
-                    strokeWidth={2}
-                  />
-                </G>
-              )
-            })}
+          {/* Each band stops where the next starts, or what is see-through would show twice. */}
+          <Defs>
+            <ClipPath id="kidsBand">
+              <Rect width={tile.width} height={tile.drawn} />
+            </ClipPath>
+          </Defs>
+          <G clipPath={tiles.length > 1 ? 'url(#kidsBand)' : undefined}>
+            <G x={-tile.left} y={top - tile.top}>
+              {!segment.series ? (
+                <>
+                  {/* The way in comes out of the painted path of the opening picture. */}
+                  <Defs>
+                    {[
+                      ['kidsWayEdge', '#e9cf9d'],
+                      ['kidsWay', '#fbeccb'],
+                    ].map(([id, color]) => (
+                      <LinearGradient
+                        key={id}
+                        id={id}
+                        gradientUnits="userSpaceOnUse"
+                        x1="0"
+                        x2="0"
+                        y1={40 * scale}
+                        y2={160 * scale}
+                      >
+                        <Stop offset="0" stopColor={color} stopOpacity={0} />
+                        <Stop offset="1" stopColor={color} stopOpacity={1} />
+                      </LinearGradient>
+                    ))}
+                  </Defs>
+                  <Path {...line} d={curve} stroke="url(#kidsWayEdge)" strokeWidth={38 * scale} />
+                  <Path {...line} d={curve} stroke="url(#kidsWay)" strokeWidth={30 * scale} />
+                </>
+              ) : segment.water ? (
+                <>
+                  <Path {...line} d={curve} stroke="#c4e9e4" strokeWidth={38 * scale} />
+                  <Path {...line} d={curve} stroke="#e2f5f1" strokeWidth={30 * scale} />
+                </>
+              ) : (
+                <>
+                  <G y={4 * scale}>
+                    <Path
+                      {...line}
+                      d={curve}
+                      stroke="#5a3a1a"
+                      strokeOpacity={0.22}
+                      strokeWidth={42 * scale}
+                    />
+                  </G>
+                  <Path {...line} d={curve} stroke="#e9cf9d" strokeWidth={38 * scale} />
+                  <Path {...line} d={curve} stroke="#fbeccb" strokeWidth={30 * scale} />
+                </>
+              )}
+              {segment.series?.stories.map((story, index) => {
+                const { x, y } = segment.lanterns[index]
+                const glow = 11 * scale
+                if (y + glow < tile.top || y - glow > tile.top + tile.height) return null
+                const lit = isRead(story)
+                return (
+                  <G key={story.id} x={x} y={y - top}>
+                    {lit && <Circle r={glow} fill={KIDS.gold} opacity={0.45} />}
+                    <Circle
+                      r={5.5 * scale}
+                      fill={lit ? KIDS.gold : KIDS.paper}
+                      stroke={lit ? '#c9760c' : '#a88a5c'}
+                      strokeWidth={2}
+                    />
+                  </G>
+                )
+              })}
+            </G>
           </G>
         </Svg>
       ))}
