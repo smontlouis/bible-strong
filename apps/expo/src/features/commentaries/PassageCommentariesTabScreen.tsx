@@ -30,6 +30,7 @@ import CommentariesHeader from './CommentariesHeader'
 import CommentaryAvatar from './CommentaryAvatar'
 import CommentaryManageButton from './CommentaryManageButton'
 import CommentaryPassageChip from './CommentaryPassageChip'
+import { getCommentaryStudyItem } from './commentaryQuoteSource'
 import CommentarySectionRow, { formatCommentarySectionRange } from './CommentarySectionRow'
 import CommentarySelectorSheet from './CommentarySelectorSheet'
 import { collectPassageCommentaries, getPassageCommentaryChapters } from './passageCommentaries'
@@ -154,6 +155,20 @@ export default function PassageCommentariesTabScreen({
                   t('commentaries.resource.introduction')
                 )}
                 preview={section.preview}
+                studyItem={getCommentaryStudyItem({
+                  entry: section.entry,
+                  language: section.language,
+                  book,
+                  chapter: section.chapter,
+                  section,
+                  version,
+                  passage: {
+                    book,
+                    chapter,
+                    startVerse: section.rangeStartVerse,
+                    endVerse: section.rangeEndVerse,
+                  },
+                })}
                 onPress={() =>
                   pushRouteOnce({
                     pathname: '/commentary-entry',

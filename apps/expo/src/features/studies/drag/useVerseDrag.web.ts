@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from 'react'
+import { useEffect, type RefObject } from 'react'
 import type { VerseIds } from '~common/types'
 import { getSelectedVersesStudyPayload } from '~features/bible/selectedVersesActions'
 import { useResourceAccess } from '~features/resources/resourceAccess'
@@ -7,20 +7,21 @@ import getVersesContent from '~helpers/getVersesContent'
 import verseToReference from '~helpers/verseToReference'
 import type { VersionCode } from '~state/tabs'
 import { createVerseOperations } from '../hooks/verseOperations'
-import { INSERT_ACTION } from './insertAction'
-import { startStudyDrag } from './studyDrag.web'
+import { useSelectionDrag } from './useSelectionDrag.web'
 
-/** Verses already selected are dragged to a Study on screen, by their text or by the bar's button. */
+/** Verses already selected are dragged to a Study on screen. */
 export const useVerseDrag = ({
   tabId,
   selectedVerses,
   version,
   isEnabled,
+  barRef,
 }: {
   tabId: string | null | undefined
   selectedVerses: VerseIds
   version: VersionCode
   isEnabled: boolean
+  barRef: RefObject<HTMLElement | null>
 }) => {
   const resources = useResourceAccess()
   const verseKeys = Object.keys(selectedVerses)
@@ -28,18 +29,15 @@ export const useVerseDrag = ({
   const selector = verseKeys
     .map(key => `${page}[data-verse-text][data-version="${version}"][data-verse-key="${key}"]`)
     .join()
+  const canDrag = isEnabled && verseKeys.length > 0
 
-  const start = useEffectEvent((event: PointerEvent, bar: HTMLElement | null) => {
-    if (event.button !== 0 || event.pointerType === 'touch') return
-    if (!(event.target instanceof Element)) return
-    const verse = event.target.closest(selector)
-    const button = bar?.contains(event.target) && event.target.closest(`[data-action]`)
-    if (!verse && !(button instanceof HTMLElement && button.dataset.action === INSERT_ACTION))
-      return
-    const text = document.querySelector(selector)?.textContent?.trim()
-    return startStudyDrag(event, {
+  useSelectionDrag({
+    isEnabled: canDrag,
+    barRef,
+    isOnText: event => event.target instanceof Element && !!event.target.closest(selector),
+    getDrag: () => ({
       title: verseToReference(selectedVerses),
-      text,
+      text: document.querySelector(selector)?.textContent?.trim(),
       load: async () => {
         const { title, content } = await getVersesContent({
           verses: selectedVerses,
@@ -51,24 +49,14 @@ export const useVerseDrag = ({
           'block'
         )
       },
-    })
+    }),
   })
 
-  const canDrag = isEnabled && verseKeys.length > 0
   useEffect(() => {
     if (!canDrag) return
-    let release: (() => void) | undefined
-    const onPointerDown = (event: PointerEvent) => {
-      release = start(event, document.querySelector<HTMLElement>('[data-testid="selection-bar"]'))
-    }
-    window.addEventListener('pointerdown', onPointerDown, true)
     const style = document.createElement('style')
     style.textContent = `${selector} { cursor: grab }`
     document.head.append(style)
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown, true)
-      style.remove()
-      release?.()
-    }
+    return () => style.remove()
   }, [canDrag, selector])
 }

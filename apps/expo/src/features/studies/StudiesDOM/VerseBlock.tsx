@@ -18,25 +18,26 @@ class VerseBlock extends Embed {
 
   static create(data: VerseBlockPayload) {
     const node = super.create(data)
-    const { title, content, version, verses } = data
-    node.innerHTML = renderToString(<Verse {...{ title, content, version, verses }} />)
+    const { title, content, version, verses, source } = data
+    node.innerHTML = renderToString(<Verse {...{ title, content, version, source }} />)
     node.setAttribute('data', JSON.stringify(data))
     node.setAttribute('spellcheck', 'false')
     node.setAttribute('autocomplete', 'off')
     node.setAttribute('autocorrect', 'off')
     node.setAttribute('autocapitalize', 'off')
 
-    node.addEventListener('click', () => {
+    node.addEventListener('click', (event: Event) => {
       const isReadOnly = node.closest('.ql-container')?.classList.contains('ql-disabled')
-      if (isReadOnly) {
-        dispatch(
-          'VIEW_BIBLE_VERSE',
-          {
-            arrayVerses: verses,
-            version,
-          },
-          node
-        )
+      if (!isReadOnly) return
+      const origin = source?.origin
+      const isOnPassage =
+        event.target instanceof Element && !!event.target.closest('.block-verse--passage')
+      if (!origin || isOnPassage) {
+        dispatch('VIEW_BIBLE_VERSE', { arrayVerses: verses, version }, node)
+      } else if (origin.type === 'commentary') {
+        dispatch('VIEW_STUDY_SOURCE', { origin }, node)
+      } else {
+        dispatch('VIEW_STUDY_ENTITY', { endpoint: origin.endpoint }, node)
       }
     })
 

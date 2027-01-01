@@ -365,7 +365,7 @@ const StrongDetailMainPage = ({
         <Text className="text-[15px] text-grey">{formatStrongDisplayCode(entry.stepCode)}</Text>
       </HStack>
       <HStack className="overflow-hidden border-continuous items-end gap-[16px]">
-        <StudyItem payload={createStrongStudyPayload(entry)}>
+        <StudyItem item={{ payload: createStrongStudyPayload(entry) }} isPage>
           <VStack className="overflow-hidden border-continuous flex-[1] gap-[4px]">
             <Text
               accessibilityLanguage={entry.language === 'hebrew' ? 'he-IL' : 'el-GR'}

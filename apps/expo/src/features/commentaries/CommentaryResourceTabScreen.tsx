@@ -50,11 +50,14 @@ import { openCommentaryBookSelector } from './commentaryBookSelector'
 import CommentarySectionCard from './CommentarySectionCard'
 import CommentaryResourceHeaderActions from './CommentaryResourceHeaderActions'
 import { getCommentaryShare } from './shareCommentary'
+import { activeBibleTabVersionAtom } from '~state/tabs'
+import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import CommentaryRoomIntro from './CommentaryRoomIntro'
 import {
   getCommentarySectionsForVerses,
   getCoveredCommentaryLocation,
 } from './commentaryResourceNavigation'
+import { getCommentaryStudyItem } from './commentaryQuoteSource'
 import CommentaryPassageChip from './CommentaryPassageChip'
 import { useIsLaidBesideText } from './useIsLaidBesideText'
 import {
@@ -116,6 +119,8 @@ const CommentaryResourceTabScreen = ({
   const isFollowing = useAtomValue(isFollowingAtom)
   const isBesideText = useIsLaidBesideText(tab.id)
   const readPlace = useAtomValue(leadPlaceAtom)
+  const readingVersion = useAtomValue(activeBibleTabVersionAtom)
+  const defaultVersion = useDefaultBibleVersion()
   const location = parsed && `${parsed.book}-${parsed.chapter}`
   const lastLocation = React.useRef(location)
 
@@ -342,6 +347,13 @@ const CommentaryResourceTabScreen = ({
       ) : null}
     </Box>
   )
+  const quoted = {
+    entry,
+    language: projection.language,
+    book,
+    chapter,
+    version: readingVersion ?? defaultVersion,
+  }
   const sectionList = query.isPending ? (
     <Box className="overflow-hidden border-continuous py-[40px] items-center justify-center">
       <Loading />
@@ -373,6 +385,7 @@ const CommentaryResourceTabScreen = ({
               t('commentaries.resource.introduction')
             )}
             preview={candidate.preview}
+            studyItem={getCommentaryStudyItem({ ...quoted, section: candidate })}
             onPress={() => openSection(candidate.id)}
           />
         ))}
@@ -400,6 +413,7 @@ const CommentaryResourceTabScreen = ({
                     sectionId={sectionId}
                     showAvatar={false}
                     canOpenInNewTab={false}
+                    studyItem={getCommentaryStudyItem({ ...quoted, section })}
                     share={getCommentaryShare({
                       entry,
                       passage,

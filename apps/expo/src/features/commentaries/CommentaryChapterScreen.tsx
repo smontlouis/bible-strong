@@ -36,6 +36,9 @@ import { getDefaultBibleTab, useBibleTabActions } from '~state/tabs'
 import { openCommentaryBookSelector } from './commentaryBookSelector'
 import CommentaryResourceHeaderActions from './CommentaryResourceHeaderActions'
 import { getCommentaryShare } from './shareCommentary'
+import { getCommentaryStudyItem } from './commentaryQuoteSource'
+import { activeBibleTabVersionAtom } from '~state/tabs'
+import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import CommentaryRoomIntro from './CommentaryRoomIntro'
 import {
   getCommentarySectionsForVerse,
@@ -65,6 +68,8 @@ const CommentaryChapterScreen = ({
   const parsedFocusVerse = Number(params.focusVerse)
   const focusVerse =
     Number.isSafeInteger(parsedFocusVerse) && parsedFocusVerse > 0 ? parsedFocusVerse : undefined
+  const readingVersion = useAtomValue(activeBibleTabVersionAtom)
+  const defaultVersion = useDefaultBibleVersion()
   const resources = useResourceAccess()
   const router = useRouter()
   const pushRouteOnce = usePushRouteOnce()
@@ -171,6 +176,13 @@ const CommentaryChapterScreen = ({
 
   const { entry, projection, book, chapter } = parsed
   const bookLabel = getCommentaryBookLabel(book)
+  const quoted = {
+    entry,
+    language: projection.language,
+    book,
+    chapter,
+    version: readingVersion ?? defaultVersion,
+  }
   const visibleSections = getCommentarySectionsForVerse(query.data?.sections ?? [], focusVerse)
   const chapterContextKey = `${projection.projectionId}:${book}:${chapter}:${focusVerse ?? 'all'}`
   const chapterContextExpanded = expandedChapterContextKey === chapterContextKey
@@ -336,6 +348,7 @@ const CommentaryChapterScreen = ({
                         t('commentaries.resource.introduction')
                       )}
                       preview={section.preview}
+                      studyItem={getCommentaryStudyItem({ ...quoted, section })}
                       onPress={() => openSection(section.id)}
                     />
                   ))}
@@ -382,6 +395,7 @@ const CommentaryChapterScreen = ({
                             t('commentaries.resource.introduction')
                           )}
                           preview={section.preview}
+                          studyItem={getCommentaryStudyItem({ ...quoted, section })}
                           onPress={() => openSection(section.id)}
                         />
                       ))

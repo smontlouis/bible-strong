@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react'
-import type { StudyEntityEmbedPayload } from '../studyEntityEmbeds'
+import type { StudyItemContent } from '../studyQuotes'
 
-/** What can be dragged to the Study beside it (web). */
+/** What can be put in the Study beside it (web). */
 export default function StudyItem({
   children,
 }: {
-  payload: StudyEntityEmbedPayload | undefined
+  item: StudyItemContent | undefined
+  /** What its page is about: the key of the verses puts it in the Study too. */
+  isPage?: boolean
   children: ReactNode
 }) {
   return children

@@ -38,7 +38,8 @@ import {
   INSERT_IN_STUDY,
   insertInStudyMenuAction,
 } from '~features/studies/drag/insertInStudyMenuAction'
-import { createEntityOperations } from '~features/studies/studyQuotes'
+import StudyQuotable from '~features/studies/drag/StudyQuotable'
+import { createItemOperations } from '~features/studies/studyQuotes'
 import { createNoteStudyPayload } from './noteStudyPayload'
 import PrintOnly from '~features/print/PrintOnly'
 import { createNoteEndpoint } from '~features/studyRelations/endpoints'
@@ -435,6 +436,20 @@ ${currentNote.description}
 
   const submitIsDisabled = !description
 
+  const studyPayload =
+    noteId && currentNote
+      ? createNoteStudyPayload(
+          noteId,
+          getNoteTitle(currentNote, reference),
+          currentNote.description
+        )
+      : undefined
+  const studyItem = studyPayload && { payload: studyPayload }
+  const quoteSource = studyPayload && {
+    label: studyPayload.display.title,
+    origin: { type: 'entity' as const, endpoint: studyPayload.endpoint },
+  }
+
   // Show message if note doesn't exist
   if (noteId && !currentNote && !isCreatingAnnotationNote) {
     const content = (
@@ -508,16 +523,7 @@ ${currentNote.description}
               onPressAction={({ nativeEvent }) => {
                 switch (nativeEvent.event) {
                   case INSERT_IN_STUDY:
-                    if (!noteId) break
-                    insertInStudy?.(
-                      createEntityOperations(
-                        createNoteStudyPayload(
-                          noteId,
-                          getNoteTitle(currentNote, reference),
-                          currentNote.description
-                        )
-                      )
-                    )
+                    if (studyItem) insertInStudy?.(createItemOperations(studyItem))
                     break
                   case 'share':
                     shareNote()
@@ -620,36 +626,38 @@ ${currentNote.description}
                 editorLayoutYRef.current = event.nativeEvent.layout.y
               }}
             >
-              <NoteEditorDOMComponent
-                standaloneDocument={Platform.OS !== 'web'}
-                key={`${noteId || 'new'}-${editorResetKey}`}
-                encodedDefaultTitle={encodeURIComponent(currentNote?.title || '')}
-                encodedDefaultDescription={encodeURIComponent(currentNote?.description || '')}
-                resetKey={editorResetKey}
-                isEditing={isEditing}
-                fontSizeScale={fontSizeScale}
-                colorScheme={colorScheme}
-                textColor={theme.colors.default}
-                editorBackgroundColor={theme.colors.opacity5}
-                placeholderColor={theme.colors.grey}
-                placeholderTitle={t('notes.titlePlaceholder')}
-                placeholderDescription={t('Description')}
-                onTitleChange={setTitle}
-                onDescriptionChange={setDescription}
-                onSizeChange={handleSizeChange}
-                onCursorPositionChange={bottom => {
-                  cursorBottomRef.current = bottom
-                  keepEditorCursorVisible()
-                }}
-                dom={{
-                  useExpoDOMWebView: false,
-                  containerStyle: { height: webViewHeight, overflow: 'hidden' },
-                  style: { overflow: 'hidden' },
-                  scrollEnabled: false,
-                  keyboardDisplayRequiresUserAction: false,
-                  hideKeyboardAccessoryView: true,
-                }}
-              />
+              <StudyQuotable source={isEditing ? undefined : quoteSource} page={studyItem}>
+                <NoteEditorDOMComponent
+                  standaloneDocument={Platform.OS !== 'web'}
+                  key={`${noteId || 'new'}-${editorResetKey}`}
+                  encodedDefaultTitle={encodeURIComponent(currentNote?.title || '')}
+                  encodedDefaultDescription={encodeURIComponent(currentNote?.description || '')}
+                  resetKey={editorResetKey}
+                  isEditing={isEditing}
+                  fontSizeScale={fontSizeScale}
+                  colorScheme={colorScheme}
+                  textColor={theme.colors.default}
+                  editorBackgroundColor={theme.colors.opacity5}
+                  placeholderColor={theme.colors.grey}
+                  placeholderTitle={t('notes.titlePlaceholder')}
+                  placeholderDescription={t('Description')}
+                  onTitleChange={setTitle}
+                  onDescriptionChange={setDescription}
+                  onSizeChange={handleSizeChange}
+                  onCursorPositionChange={bottom => {
+                    cursorBottomRef.current = bottom
+                    keepEditorCursorVisible()
+                  }}
+                  dom={{
+                    useExpoDOMWebView: false,
+                    containerStyle: { height: webViewHeight, overflow: 'hidden' },
+                    style: { overflow: 'hidden' },
+                    scrollEnabled: false,
+                    keyboardDisplayRequiresUserAction: false,
+                    hideKeyboardAccessoryView: true,
+                  }}
+                />
+              </StudyQuotable>
             </Box>
           </Box>
         </ScrollView>

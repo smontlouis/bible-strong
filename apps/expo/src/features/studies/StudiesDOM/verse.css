@@ -29,6 +29,8 @@
 .block-verse--bottom {
   margin-top: 10px;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   font-size: 14px;
   opacity: 0.7;
 }
@@ -39,6 +41,18 @@
 
 .block-verse--version {
   font-weight: bold;
+}
+
+.block-verse--source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 10px;
+  font-weight: bold;
+}
+
+.ql-disabled .block-verse--passage:hover {
+  text-decoration: underline;
 }
 
 .block-verse--arrow {

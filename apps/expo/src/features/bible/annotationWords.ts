@@ -87,6 +87,19 @@ export const getWordRangesVerseKeys = (ranges: readonly AnnotatedWordRange[]): s
 export const getWordRangesText = (ranges: readonly AnnotatedWordRange[]): string =>
   ranges.map(range => range.text.trim()).join(' ')
 
+/** The words as a Study quotes them: dots stand for the rest of the verses they are taken from. */
+export const getWordRangesExcerpt = (
+  ranges: readonly AnnotatedWordRange[],
+  verses: readonly Verse[]
+): string => {
+  const first = ranges[0]
+  const last = ranges.at(-1)
+  if (!first || !last) return ''
+  const lastVerse = verses.find(verse => getVerseKey(verse) === last.verseKey)
+  const isCutAfter = !!lastVerse && !!lastVerse.Texte.slice(last.charEnd).trim()
+  return `${first.startWordIndex > 0 ? '… ' : ''}${getWordRangesText(ranges)}${isCutAfter ? ' …' : ''}`
+}
+
 /**
  * The words as they are copied or shared: quoted, without the commas or colons the selection took
  * from around them, followed by where they are read.

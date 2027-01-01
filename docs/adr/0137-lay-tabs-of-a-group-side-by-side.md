@@ -138,11 +138,16 @@ group remembers which of its Tabs stand side by side.
   (`mergeStudyContent.ts`): the editor used to save its own content over it.
 - What is prepared for a Study (its quotations brought up to date) is applied as a change too, never as
   the whole content.
-- Words selected in a commentary, a dictionary or Nave article, a Strong definition or an answer of
-  Strobi go there the same way: a named button above them, the same key, or a drag. They arrive as a
-  quotation whose last line says where they come from, which opens it again (`studyQuotes.ts`). An
-  older application shows that line as plain text. An entry itself (a Strong word, a Note, an article)
-  arrives as a card, from its « … » or dragged by its title.
+- Everything put in a Study goes there the same way and arrives as a block: what it says or is called,
+  where it comes from, and what opens it again. Words selected in a Bible, a commentary, a dictionary
+  or Nave article, a Strong definition, a Note or an answer of Strobi make the block of a verse, whose
+  `source` names their author (`studyQuotes.ts`). An older application, which does not know it, shows
+  the same block named « Matthew Henry, Jean 6:1 » and opens the passage. Words of a Bible have dots
+  where their verses are cut. Quotations used to be lines of text, which the editor still opens.
+- A whole commentary section arrives by its first words only: some are under copyright, and a
+  published Study shows them to everyone. Strong words, Notes, articles and Studies arrive as cards.
+- The key takes, in this order, the words selected, what the page of the active Tab is about, then the
+  verses still selected in a Bible when the Study was pressed after them.
 - Every drag has its click, and nothing shows without a Study on screen.
 
 ### Headers and the list of Tabs

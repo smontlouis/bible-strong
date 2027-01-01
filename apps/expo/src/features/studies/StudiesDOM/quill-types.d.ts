@@ -68,6 +68,13 @@ export interface VerseBlockPayload {
   verses: string[]
   content: string
   version: string
+  /** What the words are taken from, when it is not the Bible itself. */
+  source?: {
+    label: string
+    origin?: import('../studyQuotes').StudyQuoteSource['origin']
+    /** The passage they are about. */
+    reference?: string
+  }
 }
 
 export interface StrongBlockPayload {

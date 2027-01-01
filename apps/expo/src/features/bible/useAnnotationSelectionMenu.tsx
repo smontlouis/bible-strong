@@ -12,6 +12,8 @@ import {
   formatShortcut,
   matchShortcut,
 } from '~features/keyboard-shortcuts/keymap'
+import { INSERT_ACTION } from '~features/studies/drag/insertAction'
+import type { StudyVerseData } from '~features/studies/hooks/verseOperations'
 import { useColorItems } from '~helpers/useHighlightColors'
 import { colorPickerModalAtom } from '~state/app'
 import { useTheme } from '~themes/ThemeProvider'
@@ -22,6 +24,7 @@ import {
   type AnnotationToolbarProps,
 } from './AnnotationControls'
 import { useStrongWordsMessage, withCount } from './AnnotationGroups'
+import { getWordRangesExcerpt } from './annotationWords'
 import type { AnnotationType } from './hooks/useAnnotationMode'
 import ActionItem from './SelectedVersesModal/components/ActionItem'
 import type { SelectionMenuContent } from './SelectedVersesModal/useVerseSelectionMenu'
@@ -39,6 +42,7 @@ const ANNOTATION_SHORTCUTS = [
   'erase',
   'focus',
   'copy',
+  'addToStudy',
 ] as const
 
 // Its screens are named apart from those of the selected verses, which the panel showed before
@@ -54,8 +58,10 @@ const TAGS_SCREEN = 'annotation-tags'
 export default function useAnnotationSelectionMenu(
   props: Omit<AnnotationToolbarProps, 'ref'>,
   answersKeys: boolean,
-  controls: SelectionBarPanelControls
-): SelectionMenuContent {
+  controls: SelectionBarPanelControls,
+  /** Writes the words in the Study on screen, at its cursor. */
+  insertInStudy?: (words: StudyVerseData) => void
+): SelectionMenuContent & { words?: StudyVerseData } {
   const {
     hasSelection,
     selection,
@@ -82,6 +88,16 @@ export default function useAnnotationSelectionMenu(
   const wordActions = useAnnotationWordActions(annotatedVersion, tools.wordRanges)
   const tags = useEntityTagsScreen('wordAnnotations', selectedAnnotation?.id ?? '')
   const hasWords = !tools.disabled && tools.wordRanges.length > 0
+
+  const words = hasWords
+    ? {
+        title: tools.reference ?? '',
+        content: getWordRangesExcerpt(tools.wordRanges, verses),
+        version: annotatedVersion ?? '',
+        verses: tools.verseKeys,
+      }
+    : undefined
+  const insertWords = words && insertInStudy ? () => insertInStudy(words) : undefined
 
   // The bar stays by the last words or annotation chosen once they are let go of, until the mode
   // ends.
@@ -150,7 +166,9 @@ export default function useAnnotationSelectionMenu(
                     : // Copying text the reader selected by hand keeps the browser's behaviour.
                       action === 'copy' && hasWords && window.getSelection()?.isCollapsed !== false
                       ? wordActions.copy
-                      : undefined
+                      : action === 'addToStudy'
+                        ? insertWords
+                        : undefined
       if (!handler) return
       event.preventDefault()
       controls.close()
@@ -161,7 +179,7 @@ export default function useAnnotationSelectionMenu(
   })
 
   const reference: string = tools.reference ?? t('Sélectionnez des mots')
-  const tint = (universe: 'notes' | 'tags') =>
+  const tint = (universe: 'notes' | 'tags' | 'study') =>
     resolveUniverseColors(theme.colors, universe).foreground
   const openAnnotationId = selectedAnnotation?.id
   const wordsId = openAnnotationId
@@ -171,6 +189,7 @@ export default function useAnnotationSelectionMenu(
       : `mode:${verseKeys.join()}`
 
   return {
+    words,
     bar: {
       id: wordsId,
       target: {
@@ -226,6 +245,19 @@ export default function useAnnotationSelectionMenu(
           disabled: !hasWords,
           shortcut: formatShortcut('copy'),
         },
+        ...(insertInStudy
+          ? [
+              {
+                id: INSERT_ACTION,
+                name: personalContentIcons.study,
+                tintColor: tint('study'),
+                label: t('study.insertInOpen'),
+                onPress: () => insertWords?.(),
+                disabled: !insertWords,
+                shortcut: formatShortcut('addToStudy'),
+              },
+            ]
+          : []),
         ...(selectedAnnotation && tools.erase
           ? [
               {

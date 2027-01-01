@@ -7,7 +7,8 @@ import SwitchableHTMLView from '~common/SwitchableHTMLView'
 import { getCommentaryBookLabel } from './commentaryBookLabel'
 import CommentaryRoomIntro from './CommentaryRoomIntro'
 import StudyQuotable from '~features/studies/drag/StudyQuotable'
-import { getCommentaryQuoteSource } from './commentaryQuoteSource'
+import StudyItem from '~features/studies/drag/StudyItem'
+import { getCommentaryQuoteSource, getCommentaryStudyItem } from './commentaryQuoteSource'
 import CommentaryEntryNavigation from './CommentaryEntryNavigation'
 import { commentaryHrefToOsis } from './commentaryResourceParams'
 import {
@@ -56,6 +57,14 @@ export default function CommentarySectionCard({
   const { t } = useTranslation()
   const start = section.rangeStartVerse
   const end = section.rangeEndVerse
+  const quoted = {
+    entry,
+    language,
+    book,
+    chapter,
+    section,
+    version: numbering.shownVersion,
+  }
   const article = (
     <>
       {!preview && (
@@ -85,16 +94,7 @@ export default function CommentarySectionCard({
         />
       )}
       <Box className={preview ? undefined : 'mt-[14px]'}>
-        <StudyQuotable
-          source={getCommentaryQuoteSource({
-            entry,
-            language,
-            book,
-            chapter,
-            section,
-            version: numbering.shownVersion,
-          })}
-        >
+        <StudyQuotable source={getCommentaryQuoteSource(quoted)}>
           <SwitchableHTMLView
             value={section.content}
             onLinkPress={href => {
@@ -114,7 +114,9 @@ export default function CommentarySectionCard({
   if (preview) return <Box>{article}</Box>
   return (
     <>
-      <CommentaryRoomIntro compact entry={entry} language={language} onPress={onResourcePress} />
+      <StudyItem item={getCommentaryStudyItem(quoted)} isPage>
+        <CommentaryRoomIntro compact entry={entry} language={language} onPress={onResourcePress} />
+      </StudyItem>
       <Card className="px-[18px] py-[18px]">{article}</Card>
     </>
   )

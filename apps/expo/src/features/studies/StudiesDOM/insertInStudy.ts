@@ -12,12 +12,6 @@ const isBlock = (ops: DeltaStatic['ops']) => {
     : false
 }
 
-/** Whole lines, each with its own style: a quotation. */
-const isLines = (ops: DeltaStatic['ops']) => {
-  const last = (ops.at(-1) as { insert?: unknown } | undefined)?.insert
-  return typeof last === 'string' && last.endsWith('\n')
-}
-
 const lengthOf = (ops: DeltaStatic['ops']) =>
   ops.reduce<number>((sum, op) => {
     const { insert } = op as { insert?: unknown }
@@ -32,21 +26,12 @@ const lineAt = (quill: QuillInstance, index: number): Line | null => {
   return { start, end, isEmpty: end - start === 1 }
 }
 
-const isQuoteAt = (quill: QuillInstance, index: number) =>
-  index >= 0 &&
-  index < quill.getLength() &&
-  (quill.getLine(index) as [QuillBlot | null, number])[0]?.domNode.nodeName === 'BLOCKQUOTE'
-
 const ENTER = 'cubic-bezier(.23,1,.32,1)'
 
 /** What just arrived settles in, then its glow fades: the eye is often on the Bible beside. */
-const pointOut = (quill: QuillInstance, index: number, length = 1) => {
-  const lines = quill.getLines(index, length)
-  lines.forEach((line, i) => glowOn(quill, line, i > 0, i < lines.length - 1))
-}
-
-/** Joined lines spread sideways only where they meet, or the glow would double there. */
-const glowOn = (quill: QuillInstance, line: QuillBlot, isAfter: boolean, isBefore: boolean) => {
+const pointOut = (quill: QuillInstance, index: number) => {
+  const [line] = quill.getLine(index) as [QuillBlot | null, number]
+  if (!line) return
   const node = line.domNode
   if (!(node instanceof HTMLElement) || typeof node.animate !== 'function') return
   const color = getComputedStyle(quill.container).getPropertyValue('--study-link-color')
@@ -61,16 +46,12 @@ const glowOn = (quill: QuillInstance, line: QuillBlot, isAfter: boolean, isBefor
       { duration: 220, easing: ENTER }
     )
   }
-  const spread = {
-    borderRadius: `${isAfter ? '0 0' : '6px 6px'} ${isBefore ? '0 0' : '6px 6px'}`,
-    clipPath: `inset(${isAfter ? 0 : -6}px -6px ${isBefore ? 0 : -6}px)`,
-  }
-  const lit = { ...spread, backgroundColor: glow(18), boxShadow: `0 0 0 6px ${glow(18)}` }
+  const lit = { borderRadius: '6px', backgroundColor: glow(18), boxShadow: `0 0 0 6px ${glow(18)}` }
   node.animate(
     [
       lit,
       { ...lit, offset: 0.35 },
-      { ...spread, backgroundColor: glow(0), boxShadow: `0 0 0 6px ${glow(0)}` },
+      { ...lit, backgroundColor: glow(0), boxShadow: `0 0 0 6px ${glow(0)}` },
     ],
     { duration: 1400, easing: 'ease-out' }
   )
@@ -85,8 +66,8 @@ const placeCaret = (quill: QuillInstance, index: number) => {
 }
 
 /**
- * Writes verses, or what is quoted, in a Study without splitting a line: they come after the one being written, or in
- * the gap chosen. The cursor is left after them, ready to go on. One undo takes them back.
+ * Writes verses, or what is quoted, in a Study without splitting a line: they come after the one
+ * being written, or in the gap chosen. The cursor is left after them, ready to go on. One undo takes them back.
  */
 export const insertInStudy = (
   quill: QuillInstance,
@@ -105,7 +86,7 @@ export const insertInStudy = (
     quill.history.cutoff()
   }
 
-  if (place === 'cursor' && caret && !isBlock(ops) && !isLines(ops)) {
+  if (place === 'cursor' && caret && !isBlock(ops)) {
     const index = Math.min(caret.index + caret.length, quill.getLength() - 1)
     insertAt(index, ops)
     const added = lengthOf(ops)
@@ -126,16 +107,7 @@ export const insertInStudy = (
     if (line) index = line.isEmpty ? line.start : line.end
   }
 
-  const lines = isBlock(ops)
-    ? [...ops.slice(0, 1), { insert: '\n' }]
-    : isLines(ops)
-      ? [
-          // Two quotations one after the other stay two
-          ...(isQuoteAt(quill, index - 1) ? [{ insert: '\n' }] : []),
-          ...ops,
-          ...(isQuoteAt(quill, index) ? [{ insert: '\n' }] : []),
-        ]
-      : [...ops.slice(0, -1), { insert: '\n' }]
+  const lines = [...ops.slice(0, isBlock(ops) ? 1 : -1), { insert: '\n' }]
   insertAt(index, lines)
 
   const added = lengthOf(lines)
@@ -149,7 +121,7 @@ export const insertInStudy = (
     placeCaret(quill, next)
   }
   scrollSelectionIntoView(quill, { index, length: 1 })
-  pointOut(quill, index, added - 1)
+  pointOut(quill, index)
 }
 
 /** The gap between two lines nearest to a height, for what is dropped. */

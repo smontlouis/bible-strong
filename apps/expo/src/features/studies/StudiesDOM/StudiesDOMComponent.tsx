@@ -21,6 +21,8 @@ import type {
 } from './quill-types'
 import type { StudyEntityEmbedPayload } from '../studyEntityEmbeds'
 import './quill.snow.css'
+// For every block, not only once a card has been drawn
+import './entity.css'
 
 import './InlineStrong'
 import './InlineVerse'

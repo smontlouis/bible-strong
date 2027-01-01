@@ -28,7 +28,8 @@ import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import CommentaryResourceHeaderActions from './CommentaryResourceHeaderActions'
 import CommentaryRoomIntro from './CommentaryRoomIntro'
 import StudyQuotable from '~features/studies/drag/StudyQuotable'
-import { getCommentaryQuoteSource } from './commentaryQuoteSource'
+import StudyItem from '~features/studies/drag/StudyItem'
+import { getCommentaryQuoteSource, getCommentaryStudyItem } from './commentaryQuoteSource'
 import {
   getCommentaryBibleViewRoute,
   getCommentaryPassageBibleViewRoute,
@@ -158,6 +159,15 @@ const CommentaryEntryScreen = ({
       }`
     : `${bookLabel} ${chapter}`
 
+  const quoted = {
+    entry,
+    language: projection.language,
+    book,
+    chapter,
+    version: numbering.shownVersion,
+  }
+  const studyItem = section && getCommentaryStudyItem({ ...quoted, section })
+
   return (
     <FormSheetScreen className="bg-canvas" isFormSheet={IS_FORM_SHEET}>
       <Box className="overflow-hidden border-continuous flex-[1] bg-canvas">
@@ -175,6 +185,7 @@ const CommentaryEntryScreen = ({
                 chapter={chapter}
                 sectionId={sectionId}
                 showAvatar={false}
+                studyItem={studyItem}
                 share={
                   section
                     ? getCommentaryShare({
@@ -214,24 +225,26 @@ const CommentaryEntryScreen = ({
               paddingBottom: endRoom + bottomInset,
             }}
           >
-            <CommentaryRoomIntro
-              compact
-              entry={entry}
-              language={projection.language}
-              onPress={() =>
-                onOpenChapter
-                  ? onOpenChapter()
-                  : pushRouteOnce({
-                      pathname: '/commentary-chapter',
-                      params: {
-                        projectionId: projection.projectionId,
-                        book: String(book),
-                        chapter: String(chapter),
-                        focusVerse: focusVerse === undefined ? undefined : String(focusVerse),
-                      },
-                    })
-              }
-            />
+            <StudyItem item={studyItem} isPage>
+              <CommentaryRoomIntro
+                compact
+                entry={entry}
+                language={projection.language}
+                onPress={() =>
+                  onOpenChapter
+                    ? onOpenChapter()
+                    : pushRouteOnce({
+                        pathname: '/commentary-chapter',
+                        params: {
+                          projectionId: projection.projectionId,
+                          book: String(book),
+                          chapter: String(chapter),
+                          focusVerse: focusVerse === undefined ? undefined : String(focusVerse),
+                        },
+                      })
+                }
+              />
+            </StudyItem>
             <Card className="px-[18px] py-[18px]">
               <CommentaryEntryNavigation
                 hasPrevious={Boolean(previousSection)}
@@ -267,16 +280,7 @@ const CommentaryEntryScreen = ({
                 }}
               />
               <Box className="overflow-hidden border-continuous mt-[14px]">
-                <StudyQuotable
-                  source={getCommentaryQuoteSource({
-                    entry,
-                    language: projection.language,
-                    book,
-                    chapter,
-                    section,
-                    version: numbering.shownVersion,
-                  })}
-                >
+                <StudyQuotable source={getCommentaryQuoteSource({ ...quoted, section })}>
                   <StylizedHTMLView
                     selectable
                     value={section.content}

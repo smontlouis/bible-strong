@@ -29,6 +29,8 @@ import { useResolveNewTabSelection } from '~features/app-switcher/utils/useResol
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import StudyItem from './StudyItem'
+import StudyDraggable from './drag/StudyItem'
+import { createStudyEntityEmbedPayload } from './studyEntityEmbeds'
 import ReadPassageList, { ShowAllButton } from '~features/app-switcher/ReadPassageList'
 import { useReadPassage } from '~features/app-switcher/useReadPassage'
 import { isInReadPassage } from '~state/readPassage'
@@ -291,16 +293,22 @@ const StudiesScreen = ({
               renderItem={({ item }) => {
                 const endpoint = createStudyEndpoint(item.id, item.title)
                 return (
-                  <StudyItem
-                    study={item}
-                    columns={columns}
-                    setStudySettings={openStudySettings}
-                    onPress={onStudyPress}
-                    relationCount={relationCountsByEndpoint[endpointIdentity(endpoint)] || 0}
-                    onRelationPress={() => {
-                      openEntityRelations(endpoint)
+                  <StudyDraggable
+                    item={{
+                      payload: createStudyEntityEmbedPayload({ endpoint, title: item.title }),
                     }}
-                  />
+                  >
+                    <StudyItem
+                      study={item}
+                      columns={columns}
+                      setStudySettings={openStudySettings}
+                      onPress={onStudyPress}
+                      relationCount={relationCountsByEndpoint[endpointIdentity(endpoint)] || 0}
+                      onRelationPress={() => {
+                        openEntityRelations(endpoint)
+                      }}
+                    />
+                  </StudyDraggable>
                 )
               }}
             />

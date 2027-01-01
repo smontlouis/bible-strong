@@ -1,4 +1,12 @@
-import { useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import {
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useAtomValue, useStore } from 'jotai/react'
 import ContextualPanel from '~common/ContextualPanel'
 import type { PanelController, PanelNavigation, PanelScreen } from '~common/ContextualPanel/types'
@@ -11,6 +19,14 @@ import type { BibleSelectionMenuProps } from './BibleSelectionMenu'
 import SelectionBar from './selectionBar/SelectionBar.web'
 import { MORE_SCREEN, type SelectionBarPanelControls } from './selectionBar/types'
 import { useStudyOnScreen } from '~features/studies/drag/useStudyOnScreen.web'
+import { useInsertInStudy } from '~features/studies/drag/useInsertInStudy'
+import { useWordsDrag } from '~features/studies/drag/useWordsDrag.web'
+import { createVerseOperations } from '~features/studies/hooks/verseOperations'
+import {
+  isBlockingOverlayOpen,
+  isEditingTarget,
+} from '~features/keyboard-shortcuts/keyboardTargets'
+import { matchShortcut } from '~features/keyboard-shortcuts/keymap'
 import { useVerseDrag } from '~features/studies/drag/useVerseDrag.web'
 import useAnnotationSelectionMenu from './useAnnotationSelectionMenu'
 
@@ -95,6 +111,7 @@ function SelectionMenu({
   }, [])
 
   const getStudyOnScreen = useStudyOnScreen()
+  const insertOps = useInsertInStudy()
   const { onSelectStudy, isSelectionMode } = verses
   const insertsInStudy = !!getStudyOnScreen && !!onSelectStudy && !isSelectionMode
   useVerseDrag({
@@ -102,6 +119,7 @@ function SelectionMenu({
     selectedVerses: verses.selectedVerses,
     version: verses.version,
     isEnabled: insertsInStudy && isRequested && !isAnnotating,
+    barRef,
   })
   const insertInStudy = insertsInStudy
     ? () => {
@@ -117,8 +135,37 @@ function SelectionMenu({
   const annotationMenu = useAnnotationSelectionMenu(
     annotation,
     answersKeys && isAnnotating,
-    controls
+    controls,
+    insertOps && (words => insertOps(createVerseOperations(words, 'block')))
   )
+  useWordsDrag({
+    tabId,
+    words: annotationMenu.words,
+    annotationId: annotation.selectedAnnotation?.id,
+    isEnabled: !!insertOps && isRequested && isAnnotating,
+    barRef,
+  })
+  // The Study was pressed after the verses, only to be read: the key still sends them there
+  const insertFromStudy = useEffectEvent((event: KeyboardEvent) => {
+    if (event.repeat || event.defaultPrevented || !matchShortcut(event, 'addToStudy')) return
+    if (isEditingTarget(event.target) || isBlockingOverlayOpen()) return
+    if (store.get(tabsAtom).find(tab => tab.id === activeTabId)?.type !== 'study') return
+    const insert = isAnnotating
+      ? annotationMenu.words && insertOps
+        ? () => insertOps(createVerseOperations(annotationMenu.words!, 'block'))
+        : undefined
+      : insertInStudy
+    if (!insert) return
+    event.preventDefault()
+    insert()
+  })
+  const isLeftForAnother = isRequested && !isActive
+  useEffect(() => {
+    if (!isLeftForAnother) return
+    const onKeyDown = (event: KeyboardEvent) => insertFromStudy(event)
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isLeftForAnother])
   const { bar, panel, extra } = isAnnotating ? annotationMenu : versesMenu
 
   // The verse was pressed while writing: the field lets go of the keys, which now act on it.

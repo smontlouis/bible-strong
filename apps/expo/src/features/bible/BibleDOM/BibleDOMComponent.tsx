@@ -1841,6 +1841,7 @@ const LoadedBibleContent = ({
         <HighlightRectDiv
           key={rect.id}
           data-annotation-id={rect.annotationId}
+          data-words-selection={rect.type === 'selection' || undefined}
           $top={rect.top}
           $left={rect.left}
           $width={rect.width}

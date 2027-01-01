@@ -4,6 +4,7 @@ import {
   getAnnotationWordRanges,
   getLastAnnotationMark,
   getSelectionWordRanges,
+  getWordRangesExcerpt,
   getWordRangesVerseKeys,
   getWordRangesText,
 } from '../annotationWords'
@@ -168,5 +169,25 @@ describe('getLastAnnotationMark', () => {
 
   it('highlights in the first color when there is no annotation yet', () => {
     expect(getLastAnnotationMark({})).toEqual({ color: 'color1', type: 'background' })
+  })
+})
+
+describe('getWordRangesExcerpt', () => {
+  const excerpt = (start: [string, number], end: [string, number]) =>
+    getWordRangesExcerpt(
+      getSelectionWordRanges(
+        {
+          start: { verseKey: start[0], wordIndex: start[1] },
+          end: { verseKey: end[0], wordIndex: end[1] },
+        },
+        verses
+      ),
+      verses
+    )
+
+  it('marks what is left out of the verses, on the side it is left out', () => {
+    expect(excerpt(['43-3-16', 2], ['43-3-16', 4])).toBe('… a tant aimé …')
+    expect(excerpt(['43-3-16', 0], ['43-3-16', 1])).toBe('Car Dieu …')
+    expect(excerpt(['43-3-16', 10], ['43-3-17', 1])).toBe('… son Fils unique, Dieu, en …')
   })
 })

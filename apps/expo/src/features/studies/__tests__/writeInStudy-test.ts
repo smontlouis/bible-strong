@@ -10,6 +10,7 @@ import {
 } from '../StudiesDOM/mergeStudyContent'
 import { createVerseOperations } from '../hooks/verseOperations'
 import { createQuoteOperations, type CommentaryQuoteOrigin } from '../studyQuotes'
+import { dispatch } from '../StudiesDOM/dispatch'
 import '../StudiesDOM/InlineStrong'
 import '../StudiesDOM/InlineVerse'
 import '../StudiesDOM/VerseBlock'
@@ -22,6 +23,7 @@ import '../StudiesDOM/ModuleEntity'
 jest.mock('react-dom/server.browser', () => ({ renderToString: () => '' }))
 jest.mock('../StudiesDOM/Verse', () => () => null)
 jest.mock('../StudiesDOM/entity.css', () => ({}))
+jest.mock('../StudiesDOM/dispatch', () => ({ dispatch: jest.fn() }))
 jest.mock('~i18n', () => ({ t: (key: string) => key }))
 
 const verse = createVerseOperations(
@@ -76,7 +78,7 @@ describe('verses sent to a study', () => {
     const quill = createEditor([{ insert: 'Titre' }, { insert: '\n', attributes: { header: 2 } }])
     insertInStudy(quill, verse, 'end')
     expect(linesOf(quill)).toEqual(['Titre', '[verse]', '', ''])
-    expect(quill.getContents().ops[1]).toEqual({ insert: '\n', attributes: { header: 2 } })
+    expect(quill.getContents().ops[1]).toMatchObject({ insert: '\n', attributes: { header: 2 } })
   })
 
   it('land in the gap where they are dropped', () => {
@@ -106,39 +108,60 @@ describe('words quoted in a study', () => {
     sectionId: 's1',
   }
   const passage = { title: 'Jean 6:1', verses: ['43-6-1'], version: 'LSG' }
-  const quote = createQuoteOperations('Premier  point.\n\nSecond point.', {
-    label: 'Matthew Henry',
-    origin,
-    passage,
+  const quote = createQuoteOperations({
+    text: 'Premier  point.\n\nSecond point.',
+    source: { label: 'Matthew Henry', origin, passage },
   })
-  const quoted = ['Premier point.', 'Second point.', '— Matthew Henry, Jean 6:1']
 
-  it('keep their paragraphs, their author and their passage, on lines of their own', () => {
+  it('make the block of a verse, with their paragraphs and where they come from', () => {
     const quill = createEditor([{ insert: 'Un\nDeux\n' }])
     putCursor(quill, 1)
     insertInStudy(quill, quote, 'cursor')
-    expect(linesOf(quill)).toEqual(['Un', ...quoted, '', 'Deux', ''])
-    const { ops } = quill.getContents()
-    expect(ops).toContainEqual({ insert: 'Matthew Henry', attributes: { 'inline-source': origin } })
-    expect(ops).toContainEqual({ insert: 'Jean 6:1', attributes: { 'inline-verse': passage } })
-    // Only the quotation is one: neither the line before nor the one to go on writing on
-    const lineStyles = quill.getLines().map(line => line.domNode.nodeName)
-    expect(lineStyles).toEqual(['P', 'BLOCKQUOTE', 'BLOCKQUOTE', 'BLOCKQUOTE', 'P', 'P'])
+    expect(linesOf(quill)).toEqual(['Un', '[verse]', '', 'Deux', ''])
+    expect(quill.getContents().ops[1]).toMatchObject({
+      insert: {
+        'block-verse': {
+          // All an older application reads of it
+          title: 'Matthew Henry, Jean 6:1',
+          content: 'Premier point.\nSecond point.',
+          version: 'LSG',
+          verses: ['43-6-1'],
+          source: { label: 'Matthew Henry', origin, reference: 'Jean 6:1' },
+        },
+      },
+    })
     quill.history.undo()
     quill.history.undo()
     expect(linesOf(quill)).toEqual(['Un', 'Deux', ''])
   })
 
-  it('come at the end or in the gap where they are dropped', () => {
+  it('open the text they come from, and the Bible from their passage', () => {
     const quill = createEditor([{ insert: 'Un\n' }])
     insertInStudy(quill, quote, 'end')
-    expect(linesOf(quill)).toEqual(['Un', ...quoted, '', ''])
-    insertInStudy(quill, quote, { before: 0 })
-    expect(linesOf(quill)).toEqual([...quoted, 'Un', ...quoted, '', ''])
-    expect(quill.getLines()[3].domNode.nodeName).toBe('P')
-    // Another one just before it does not become part of it
-    insertInStudy(quill, quote, { before: 0 })
-    expect(linesOf(quill)).toEqual([...quoted, '', ...quoted, 'Un', ...quoted, '', ''])
+    quill.enable(false)
+    const block = quill.root.querySelector('.block-verse')!
+    block.innerHTML = '<p></p><div class="block-verse--passage"></div>'
+    block.querySelector('p')!.click()
+    block.querySelector<HTMLElement>('.block-verse--passage')!.click()
+    expect(jest.mocked(dispatch).mock.calls.map(([type, payload]) => [type, payload])).toEqual([
+      ['VIEW_STUDY_SOURCE', { origin }],
+      ['VIEW_BIBLE_VERSE', { arrayVerses: ['43-6-1'], version: 'LSG' }],
+    ])
+  })
+
+  it('hold nothing undefined, which the database refuses', () => {
+    const [block] = createQuoteOperations({ text: 'Oui', source: { label: 'Strobi' } })
+    expect(block).toStrictEqual({
+      insert: {
+        'block-verse': {
+          title: 'Strobi',
+          content: 'Oui',
+          version: '',
+          verses: [],
+          source: { label: 'Strobi' },
+        },
+      },
+    })
   })
 })
 

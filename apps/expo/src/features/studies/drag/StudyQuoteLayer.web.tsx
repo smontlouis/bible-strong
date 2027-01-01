@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { useAtomValue } from 'jotai/react'
 import { personalContentIcons } from '~common/personalContent'
 import { FeatherIcon } from '~common/ui/Icon'
 import {
@@ -11,11 +12,13 @@ import { matchShortcut, formatShortcut } from '~features/keyboard-shortcuts/keym
 import { webFontFamily } from '~helpers/webFontFamily'
 import { useTheme } from '~themes/ThemeProvider'
 import { resolveUniverseColors } from '~themes/universeColors'
+import { activeTabIdAtom } from '~state/tabs'
 import { webThemeVariables } from '~themes/webThemeVariables'
-import type { StudyEntityEmbedPayload } from '../studyEntityEmbeds'
 import {
-  createEntityOperations,
+  createItemOperations,
   createQuoteOperations,
+  getQuoteTitle,
+  type StudyItemContent,
   type StudyQuoteSource,
 } from '../studyQuotes'
 import { getScroller, startStudyDrag } from './studyDrag.web'
@@ -25,6 +28,17 @@ import '~features/bible/selectionBar/selectionBar.css'
 const SOURCE = 'data-study-source'
 const ITEM = 'data-study-item'
 const MARGIN = 8
+
+const PAGE = 'data-study-page'
+
+const readItem = (element: Element, attribute = ITEM) =>
+  JSON.parse(element.getAttribute(attribute) ?? '') as StudyItemContent
+
+/** What the page of a Tab is about, when it is one thing: an article, a word, a section. */
+const findPageItem = (tabId: string) =>
+  [...document.querySelectorAll(`[data-tab-surface="${CSS.escape(tabId)}"] [${PAGE}]`)].findLast(
+    element => !element.closest('[inert]') && element.firstElementChild?.checkVisibility()
+  )
 
 const elementOf = (node: Node | null) => (node instanceof Element ? node : node?.parentElement)
 
@@ -70,7 +84,7 @@ const placeAt = ({ range, host }: Quote, width: number, height: number) => {
 /**
  * With a Study on screen, the words selected in a commentary, an article or an answer of Strobi
  * are quoted in it by a button above them, the key of the verses, or by dragging them to a line.
- * The cards marked as such are dragged there too.
+ * What is marked as an item is dragged there whole; that of the page read answers the key too.
  */
 export default function StudyQuoteLayer() {
   const insert = useInsertInStudy()
@@ -80,23 +94,27 @@ export default function StudyQuoteLayer() {
 function QuoteBar({ insert }: { insert: NonNullable<ReturnType<typeof useInsertInStudy>> }) {
   const { t } = useTranslation()
   const theme = useTheme()
+  const activeTabId = useAtomValue(activeTabIdAtom)
   const [quote, setQuote] = useState<Quote | null>(null)
   const barRef = useRef<HTMLDivElement>(null)
 
   const insertQuote = () => {
     const current = readQuote() ?? quote
     if (!current) return
-    insert(createQuoteOperations(current.text, current.source))
+    insert(createQuoteOperations(current))
     window.getSelection()?.removeAllRanges()
     setQuote(null)
   }
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (!quote || event.defaultPrevented || !matchShortcut(event, 'addToStudy')) return
+    if (event.repeat || event.defaultPrevented || !matchShortcut(event, 'addToStudy')) return
     if (isEditingTarget(event.target) || isBlockingOverlayOpen()) return
+    const page = quote ? undefined : findPageItem(activeTabId)
+    if (!quote && !page) return
     event.preventDefault()
     event.stopPropagation()
-    insertQuote()
+    if (page) insert(createItemOperations(readItem(page, PAGE)))
+    else insertQuote()
   })
 
   useEffect(() => {
@@ -114,12 +132,12 @@ function QuoteBar({ insert }: { insert: NonNullable<ReturnType<typeof useInsertI
       if (event.button !== 0 || event.pointerType === 'touch') return
       const item = event.target instanceof Element && event.target.closest(`[${ITEM}]`)
       if (!item) return
-      const payload = JSON.parse(item.getAttribute(ITEM) ?? '') as StudyEntityEmbedPayload
-      release = startStudyDrag(event, {
-        title: payload.display.title,
-        text: payload.display.description,
-        load: async () => createEntityOperations(payload),
-      })
+      const held = readItem(item)
+      const { title, text } =
+        'quote' in held
+          ? { title: getQuoteTitle(held.quote.source), text: held.quote.text }
+          : { title: held.payload.display.title, text: held.payload.display.description }
+      release = startStudyDrag(event, { title, text, load: async () => createItemOperations(held) })
     }
     const lift = () => {
       isPressed = false
@@ -136,9 +154,9 @@ function QuoteBar({ insert }: { insert: NonNullable<ReturnType<typeof useInsertI
       release = startStudyDrag(
         { clientX, clientY },
         {
-          title: [held.source.label, held.source.passage?.title].filter(Boolean).join(', '),
+          title: getQuoteTitle(held.source),
           text: held.text,
-          load: async () => createQuoteOperations(held.text, held.source),
+          load: async () => createQuoteOperations(held),
         }
       )
     }

@@ -419,7 +419,7 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
                     <ResourceTile kind="nave" />
                     <Text className="text-[15px] text-grey">{t('nave.topic.kind')}</Text>
                   </HStack>
-                  <StudyItem payload={studyPayload}>
+                  <StudyItem item={studyPayload && { payload: studyPayload }} isPage>
                     <Text
                       className="text-[34px] leading-[42px]"
                       style={titleFontStyle(stylingTheme)}
@@ -469,7 +469,7 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
                 <ResourceTile kind="nave" />
                 <Text className="text-[15px] text-grey">{t('nave.topic.kind')}</Text>
               </HStack>
-              <StudyItem payload={studyPayload}>
+              <StudyItem item={studyPayload && { payload: studyPayload }} isPage>
                 <Text className="text-[34px] leading-[42px]" style={titleFontStyle(stylingTheme)}>
                   {naveItem.name || name}
                 </Text>

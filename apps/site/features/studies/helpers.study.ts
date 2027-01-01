@@ -76,9 +76,7 @@ export const readStudyVerseIds = (value: unknown): string[] => {
       verses = value.split(',')
     }
   }
-  return (Array.isArray(verses) ? verses : [])
-    .map(textOf)
-    .filter(id => VERSE_ID_PATTERN.test(id))
+  return (Array.isArray(verses) ? verses : []).map(textOf).filter(id => VERSE_ID_PATTERN.test(id))
 }
 
 // The documents of the lexicon are named by their number.
@@ -144,7 +142,7 @@ const readTagAttributes = (op: { attributes: StoredRecord }): Record<string, unk
 const renderVerseBlock = (value: StoredRecord): string => `
       <div class="block-verse" data-verses="${escapeHtml(readStudyVerseIds(value.verses).join(','))}">
         <div class="block-verse__content">${escapeHtml(textOf(value.content))}</div>
-        <div class="block-verse__aside">${escapeHtml(textOf(value.title))} ${escapeHtml(textOf(value.version))}</div>
+        <div class="block-verse__aside">${escapeHtml(textOf(value.title))}${isRecord(value.source) ? '' : ` ${escapeHtml(textOf(value.version))}`}</div>
       </div>`
 
 // The definition is the one of the lexicon, which `getStudy` puts in place of the author's.
@@ -165,11 +163,7 @@ export const convertStudyOpsToHtml = (ops: unknown = []): string => {
     // Links open in a new tab, which is given no hold on the study.
     linkRel: 'noopener',
     customTag: format => {
-      if (
-        format === 'inline-verse' ||
-        format === 'inline-strong' ||
-        format === 'inline-entity'
-      ) {
+      if (format === 'inline-verse' || format === 'inline-strong' || format === 'inline-entity') {
         return format === 'inline-entity' ? 'button' : 'a'
       }
     },
@@ -219,10 +213,7 @@ const readStrongDocument = async (
 }
 
 export const getStudy = async (id: string): Promise<StudyPageData | null> => {
-  const snapshot = await firestore
-    .collection('studies')
-    .doc(id)
-    .get()
+  const snapshot = await firestore.collection('studies').doc(id).get()
 
   const result = snapshot.data() as unknown as FirebaseStudy | undefined
 
@@ -251,10 +242,7 @@ export const getStudy = async (id: string): Promise<StudyPageData | null> => {
 
           const verses = await Promise.all(
             verseIds.map(async verseId => {
-              const doc = await firestore
-                .collection('bible-lsg-1910')
-                .doc(verseId)
-                .get()
+              const doc = await firestore.collection('bible-lsg-1910').doc(verseId).get()
               const data = doc.exists ? doc.data() : undefined
               return isRecord(data) ? { id: verseId, content: textOf(data.content) } : undefined
             })

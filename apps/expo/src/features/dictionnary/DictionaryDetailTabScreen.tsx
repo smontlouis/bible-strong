@@ -593,7 +593,7 @@ const DictionnaryDetailScreen = ({
                       {capitalizeFirst(resolvedDictionaryTitle)}
                     </Text>
                   </HStack>
-                  <StudyItem payload={studyPayload}>
+                  <StudyItem item={studyPayload && { payload: studyPayload }} isPage>
                     <Text
                       className="text-[34px] leading-[42px]"
                       style={titleFontStyle(stylingTheme)}
@@ -707,7 +707,7 @@ const DictionnaryDetailScreen = ({
                   {capitalizeFirst(resolvedDictionaryTitle)}
                 </Text>
               </HStack>
-              <StudyItem payload={studyPayload}>
+              <StudyItem item={studyPayload && { payload: studyPayload }} isPage>
                 <Text className="text-[34px] leading-[42px]" style={titleFontStyle(stylingTheme)}>
                   {capitalizeFirst(word)}
                 </Text>

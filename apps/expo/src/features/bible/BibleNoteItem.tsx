@@ -68,7 +68,9 @@ const BibleNoteItem = ({ item, onPress, relationCount, onRelationPress }: Props)
     <Box className="overflow-hidden border-continuous">
       <Box className="overflow-hidden border-continuous flex-row items-start">
         <Box className="overflow-hidden border-continuous flex-[1]">
-          <StudyItem payload={createNoteStudyPayload(item.noteId, item.title, noteDescription)}>
+          <StudyItem
+            item={{ payload: createNoteStudyPayload(item.noteId, item.title, noteDescription) }}
+          >
             <NoteLink
               onPress={() => onPress(item.noteId)}
               style={{ paddingBottom: hasChips ? 0 : 16 }}
