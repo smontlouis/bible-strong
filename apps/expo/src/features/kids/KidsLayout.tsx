@@ -12,6 +12,7 @@ import { useFormerKidsProgress } from './kidsProgress'
 import { KidsSheetProvider } from './KidsSheet'
 import { KIDS, KIDS_FONT_FILES } from './kidsTheme'
 import { growOptions, pullToClose } from './kidsTransition'
+import KidsCover from './KidsCover'
 import KidsWaiting from './KidsWaiting'
 import { readAgain, readVoicesAgain } from './useKidsCatalog'
 
@@ -48,6 +49,7 @@ const KidsLayout = () => {
   if (!ready && !error) return <KidsWaiting failed={false} onRetry={() => {}} />
   return (
     <KidsSheetProvider onCover={setCovered}>
+      <KidsCover />
       <View style={{ flex: 1, backgroundColor: KIDS.ink }}>
         {/* The page behind stays where it was left: a browser would lose its place if hidden. */}
         <BlankStack screenOptions={{ inactiveBehavior: Platform.OS === 'web' ? 'pause' : 'hide' }}>
