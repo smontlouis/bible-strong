@@ -96,7 +96,7 @@ export const getWordRangesExcerpt = (
   const last = ranges.at(-1)
   if (!first || !last) return ''
   const lastVerse = verses.find(verse => getVerseKey(verse) === last.verseKey)
-  const isCutAfter = !!lastVerse && !!lastVerse.Texte.slice(last.charEnd).trim()
+  const isCutAfter = !!lastVerse && /[\p{L}\p{N}]/u.test(lastVerse.Texte.slice(last.charEnd))
   return `${first.startWordIndex > 0 ? '… ' : ''}${getWordRangesText(ranges)}${isCutAfter ? ' …' : ''}`
 }
 

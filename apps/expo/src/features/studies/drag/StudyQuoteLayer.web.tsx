@@ -21,6 +21,7 @@ import {
   type StudyItemContent,
   type StudyQuoteSource,
 } from '../studyQuotes'
+import { getExcerpt } from './quoteExcerpt'
 import { getScroller, startStudyDrag } from './studyDrag.web'
 import { useGrabCursor } from './useGrabCursor.web'
 import { useInsertInStudy } from './useInsertInStudy'
@@ -58,7 +59,12 @@ const readQuote = (): Quote | null => {
   if (!host.contains(range.endContainer) && range.endOffset !== 0) return null
   const text = selection.toString().trim()
   if (!text) return null
-  return { text, range, host, source: JSON.parse(host.getAttribute(SOURCE) ?? '') }
+  return {
+    text: getExcerpt(range, text, host),
+    range,
+    host,
+    source: JSON.parse(host.getAttribute(SOURCE) ?? ''),
+  }
 }
 
 const isOnQuote = ({ range, host }: Quote, { clientX: x, clientY: y, target }: PointerEvent) =>
