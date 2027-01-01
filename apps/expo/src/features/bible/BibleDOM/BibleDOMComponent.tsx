@@ -1145,7 +1145,8 @@ const LoadedBibleContent = ({
 
   const handleTapVerseAnnotationMode = (
     target: VerseTarget,
-    position: { x: number; y: number }
+    position: { x: number; y: number },
+    press?: VersePress
   ) => {
     const containerRect = highlightOriginRef.current?.getBoundingClientRect()
     if (!containerRect) return
@@ -1168,6 +1169,8 @@ const LoadedBibleContent = ({
 
     // Anywhere else, the words are let go and annotation mode ends: a double tap selects others
     exitAnnotationMode()
+    // With a mouse, none left to let go of: the press is already one on the verse
+    if (press && !selection && !selectedAnnotationId) pressVerse(target, press)
   }
 
   const exitAnnotationMode = () => {
@@ -1318,7 +1321,7 @@ const LoadedBibleContent = ({
     if (isVersionGestureSuppressed(target.version) || isVerseMissingFromVersion(target)) return
 
     if (annotationMode) {
-      handleTapVerseAnnotationMode(target, position)
+      handleTapVerseAnnotationMode(target, position, press)
       return
     }
 
