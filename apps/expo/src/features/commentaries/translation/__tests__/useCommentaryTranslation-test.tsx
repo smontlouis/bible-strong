@@ -13,10 +13,6 @@ let mockPremium = true
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('~i18n', () => ({ getLanguage: () => mockLanguage }))
-jest.mock('~helpers/atomWithAsyncStorage', () => ({
-  __esModule: true,
-  default: (_: string, initial: unknown) => jest.requireActual('jotai').atom(initial),
-}))
 jest.mock('~features/premium/heldPremium', () => ({
   heldPremiumAtom: jest.requireActual('jotai').atom(null),
   isPremiumHere: () => mockPremium,
@@ -127,7 +123,7 @@ it('shows the original again once Premium has ended, even for what was translate
   expect(now).toMatchObject({ state: 'locked', content: 'original' })
 })
 
-it('translates when asked, then the sections that follow, until the original is wanted', async () => {
+it('translates only the section it is asked for, until the original is wanted', async () => {
   await read()
   expect(now!.state).toBe('original')
   expect(mockLoad).not.toHaveBeenCalled()
@@ -137,7 +133,9 @@ it('translates when asked, then the sections that follow, until the original is 
   expect(now).toMatchObject({ state: 'translated', content: 'traduit fr/mhcc-en-43-3-1-8' })
 
   await read('mhcc', '9-21')
-  expect(now).toMatchObject({ state: 'translated', content: 'traduit fr/mhcc-en-43-3-9-21' })
+  expect(now).toMatchObject({ state: 'original', content: 'original' })
+  await read('mhcc', '1-8')
+  expect(now!.state).toBe('translated')
 
   act(() => now!.showOriginal())
   await settle()
@@ -145,7 +143,7 @@ it('translates when asked, then the sections that follow, until the original is 
   act(() => now!.translate())
   await settle()
   expect(now!.state).toBe('translated')
-  expect(mockLoad).toHaveBeenCalledTimes(2)
+  expect(mockLoad).toHaveBeenCalledTimes(1)
 })
 
 it.each([

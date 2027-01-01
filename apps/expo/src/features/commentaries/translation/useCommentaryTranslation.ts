@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
 import { useAtom, useAtomValue } from 'jotai/react'
+import { atom } from 'jotai/vanilla'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -13,19 +14,15 @@ import { heldPremiumAtom, isPremiumHere } from '~features/premium/heldPremium'
 import { premiumStatusAtom } from '~features/premium/premiumStatus'
 import { usePremiumOffered } from '~features/premium/premiumVisibility'
 import { trackAnalyticsEvent } from '~helpers/analytics'
-import atomWithAsyncStorage from '~helpers/atomWithAsyncStorage'
 import { isLikelyOfflineAfterFailure } from '~helpers/useConnection'
 import useLogin from '~helpers/useLogin'
 import { loadTranslation, TranslationError, translationUrl } from './translationService'
 
 /**
- * The commentaries this reader wants in their language, as `<publication>:<language>`: once asked
- * for, the sections that follow come translated, until they ask for the original.
+ * The sections this reader asked to have translated, by address, until the application closes.
+ * Nothing is translated on its own: each section waits for its reader to ask.
  */
-export const translatedCommentariesAtom = atomWithAsyncStorage<string[]>(
-  'translatedCommentaries',
-  []
-)
+const translatedSectionsAtom = atom<string[]>([])
 
 export type TranslationTrouble = 'offline' | 'limit' | 'other'
 class Untranslated extends Error {
@@ -80,7 +77,7 @@ export const useCommentaryTranslation = ({
     isLogged ? user.id : null
   )
   const sold = usePremiumOffered()
-  const [wanted, setWanted] = useAtom(translatedCommentariesAtom)
+  const [wanted, setWanted] = useAtom(translatedSectionsAtom)
   const [progress, setProgress] = useState<{ url: string; share: number }>()
 
   const url =
@@ -94,8 +91,7 @@ export const useCommentaryTranslation = ({
           sectionId: section.id,
         })
       : undefined
-  const choice = `${entry?.publicationId}:${language}`
-  const asked = premium && wanted.includes(choice)
+  const asked = premium && !!url && wanted.includes(url)
 
   const query = useQuery({
     queryKey: ['commentary-translation', url],
@@ -122,7 +118,7 @@ export const useCommentaryTranslation = ({
         throw new Untranslated(trouble)
       }
     },
-    enabled: !!url && asked,
+    enabled: asked,
     staleTime: Infinity,
     retry: false,
     networkMode: 'always',
@@ -130,7 +126,7 @@ export const useCommentaryTranslation = ({
 
   if (!url || !section || !entry || !(premium || sold)) return undefined
   const want = (on: boolean) =>
-    setWanted(before => [...before.filter(one => one !== choice), ...(on ? [choice] : [])])
+    setWanted(before => [...before.filter(one => one !== url), ...(on ? [url] : [])])
   const state = !premium
     ? 'locked'
     : !asked

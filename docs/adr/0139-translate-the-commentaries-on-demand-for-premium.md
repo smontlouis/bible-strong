@@ -59,8 +59,8 @@ of the provider, and a budget for the key of this service.
 
 A bar above the text offers the translation, with Strobi, and the star of Premium for those who do not
 have it. A translated text says that an AI made it, leads back to the original, and names the licence of
-the original where there is one. Having asked once, the reader finds the next sections of that commentary
-translated, until they ask for the original.
+the original where there is one. Nothing is translated on its own: each section
+waits for its reader to ask.
 
 ### What it may spend
 
