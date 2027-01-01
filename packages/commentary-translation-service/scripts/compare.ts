@@ -55,6 +55,7 @@ for (const one of SECTIONS) {
     const since = Date.now()
     let dollars = 0
     let requests = 0
+    const answered = new Set<string>()
     const made = await translateSection({
       content: original,
       source: 'en',
@@ -64,6 +65,7 @@ for (const one of SECTIONS) {
       translate: async request => {
         const answer = await translate(request)
         requests += 1
+        answered.add(answer.model)
         dollars += (answer.usage.input_tokens * read + answer.usage.output_tokens * written) / 1e6
         return answer
       },
@@ -72,7 +74,7 @@ for (const one of SECTIONS) {
       batches: { get: async () => undefined, put: async () => undefined },
     }).catch((error: unknown) => `failed: ${String(error)}`)
     const seconds = ((Date.now() - since) / 1000).toFixed(1)
-    const told = `${model}: ${seconds} s, ${requests} requests, $${dollars.toFixed(4)}`
+    const told = `${model}: ${seconds} s, ${requests} requests, $${dollars.toFixed(4)} (${[...answered].join(', ')})`
     console.log(`${asked.sectionId}, ${original.length} characters. ${told}`)
     page += `<div><b>${told}</b><br>${typeof made === 'string' ? made : made.content}</div>`
   }

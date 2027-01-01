@@ -1,5 +1,5 @@
 import type { Language, Request } from './claude'
-import { partsOfSection, restored, type Piece } from './pieces'
+import { isOutOfSize, partsOfSection, restored, type Piece } from './pieces'
 
 /** What one request carries: long enough for the words to have a context, short enough to be quick. */
 const LETTERS = 3_000
@@ -104,6 +104,12 @@ export const translateSection = async ({
       const texts = missing.map(index => pieces[index].text)
       if (!(await allow(texts.join('').length))) throw new Spent()
       const answer = await translate({ source, target, work, before: context, texts })
+      // One that has not its size may be that of its neighbour: then none of them is trusted.
+      const shifted = missing.some((index, at) => {
+        const said = answer.texts[at]
+        return said === undefined || isOutOfSize(pieces[index], said)
+      })
+      if (shifted) continue
       missing.forEach((index, at) => {
         html[index] = restored(pieces[index], answer.texts[at] ?? '')
       })

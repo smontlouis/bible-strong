@@ -44,7 +44,7 @@ allows it. A work that has its own edition in a language is not translated into 
 ### The model never holds the HTML
 
 The service cuts a section into texts and replaces the tags inside sentences with numbered marks. A
-translation must bring back the same marks; else it is asked for again, then given up. The model can
+translation must bring back the same marks and a likely size; else it is asked for again, then given up. The model can
 neither add a tag nor change a link.
 
 Claude is reached through Vercel AI Gateway, where the project already has an account: one bill, the prices
@@ -61,6 +61,9 @@ translated, until they ask for the original.
 
 `DAILY_LETTERS` bounds the letters sent in a day, an address is limited to twenty new requests a minute,
 and a section that fails is tried three times a day at most.
+
+Sonnet costs about 0.7 cent for a thousand characters (measured on four sections in French), so 1 to 7
+cents for a usual section. Haiku costs twenty times less, but lost a title and added words to a verse.
 
 ## Consequences
 

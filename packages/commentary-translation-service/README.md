@@ -33,7 +33,9 @@ declines or cannot take goes to another Claude (`FALLBACK`).
 
 The HTML never goes to the model: it receives texts where the tags inside a sentence are marks
 (`<x1>…</x1>`). A translation whose marks are not those of the original is refused, so that it can add
-neither a tag nor a link.
+neither a tag nor a link. When a text is missing from an answer, or has not the size of its original,
+the whole answer is asked for again: on the first trial, Haiku had skipped a title, and every translation
+after it stood in the place of its neighbour.
 
 ```sh
 yarn workspace @bible-strong/commentary-translation-service test
@@ -60,7 +62,8 @@ The application reads the service at `EXPO_PUBLIC_TRANSLATIONS_URL`.
 
 `yarn workspace @bible-strong/commentary-translation-service compare` translates four sections with
 Sonnet and Haiku, with the code of the service, and writes them side by side in `comparison/` with what
-each has cost. It needs `AI_GATEWAY_API_KEY` and is paid for.
+each has cost. On 2027-01-01, in French, Sonnet gave four good texts for 9.6 cents (14,400 characters),
+and Haiku cost twenty times less but lost a title and added words to a verse: Sonnet was kept. It needs `AI_GATEWAY_API_KEY` and is paid for.
 
 After a change of `MODEL`, the translations already kept stay. Raise `RECIPE` (`address.ts`) to have
 them all made again, and paid for again.

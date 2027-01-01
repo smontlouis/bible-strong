@@ -150,6 +150,24 @@ test('only what came back wrong is asked for again', async () => {
   assert.deepEqual(asked[1].texts, ['See <x1>him</x1>.'])
 })
 
+test('an answer whose texts are shifted is asked for again, whole', async () => {
+  const content = `<h4>Chapter 23</h4><p>${SENTENCE.repeat(4)}</p><p>${SENTENCE.repeat(4)}</p>`
+  const [title, first] = piecesOf(content).map(({ text }) => text)
+  for (const wrong of [[first, first, first], [], [title, first]]) {
+    const { make, asked } = workshop({ content })
+    const made = await make({
+      translate: async request => {
+        asked.push(request)
+        return { texts: asked.length === 1 ? wrong : request.texts }
+      },
+    })
+    assert.ok(typeof made !== 'string')
+    assert.equal(made.content.replace(/\s+/gu, ' '), content.replace(/\s+/gu, ' '))
+    assert.equal(asked.length, 2)
+    assert.equal(asked[1].texts.length, 3)
+  }
+})
+
 test('a section that failed rests, then pays only for what is missing', async () => {
   const { make, asked, kept, later } = workshop()
   let calls = 0

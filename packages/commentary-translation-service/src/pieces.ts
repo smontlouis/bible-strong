@@ -165,15 +165,22 @@ export const partsOfSection = (html: string): Part[] => {
 const MARK = /<(\/?)(x\d+)(\/?)>/gu
 const lengthOf = (text: string) => text.replace(MARK, '').length
 
-/**
- * The HTML of a translated piece, or nothing when it cannot be trusted: a mark lost, doubled or
- * crossed with another, or far too few or too many words.
- */
-export const restored = ({ text, tags }: Piece, translated: string): string | undefined => {
+/** Whether a translation has far too few or too many words to be that of this piece. */
+export const isOutOfSize = ({ text }: Piece, translated: string) => {
   const before = lengthOf(text)
   const after = lengthOf(translated)
+  // A few words may double; a title never becomes a paragraph.
+  return after > before * 2.5 + 40 || (before > 100 && after < before * 0.4)
+}
+
+/**
+ * The HTML of a translated piece, or nothing when it cannot be trusted: a mark lost, doubled or
+ * crossed with another, or a size that is not its own.
+ */
+export const restored = (piece: Piece, translated: string): string | undefined => {
+  const { tags } = piece
   if (!LETTER.test(translated.replace(MARK, ''))) return undefined
-  if (before > 100 && (after < before * 0.4 || after > before * 2.5)) return undefined
+  if (isOutOfSize(piece, translated)) return undefined
   const left = new Set(Object.keys(tags))
   const open: string[] = []
   let html = ''
