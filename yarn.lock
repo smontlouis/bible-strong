@@ -2854,7 +2854,7 @@ __metadata:
     expo-font: "npm:~58.0.11"
     expo-haptics: "npm:~58.0.7"
     expo-hinge: "npm:~58.0.2"
-    expo-image: "npm:~58.0.18"
+    expo-image: "patch:expo-image@npm%3A58.0.18#~/.yarn/patches/expo-image-npm-58.0.18-0b07255234.patch"
     expo-keep-awake: "npm:~58.0.3"
     expo-linear-gradient: "npm:~58.0.3"
     expo-linking: "npm:~58.0.13"
@@ -20885,7 +20885,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-image@npm:~58.0.18":
+"expo-image@npm:58.0.18":
   version: 58.0.18
   resolution: "expo-image@npm:58.0.18"
   dependencies:
@@ -20899,6 +20899,23 @@ __metadata:
     react-native-web:
       optional: true
   checksum: 10c0/268cf769d7e2527558ac93f485fa2c43754f8e448f6e1b786becf45d96dac58fab6c9a567e56678c0586a0fd7db2f950f3d2e39a67f567da34152b22156e843e
+  languageName: node
+  linkType: hard
+
+"expo-image@patch:expo-image@npm%3A58.0.18#~/.yarn/patches/expo-image-npm-58.0.18-0b07255234.patch":
+  version: 58.0.18
+  resolution: "expo-image@patch:expo-image@npm%3A58.0.18#~/.yarn/patches/expo-image-npm-58.0.18-0b07255234.patch::version=58.0.18&hash=358355"
+  dependencies:
+    sf-symbols-typescript: "npm:^2.2.0"
+  peerDependencies:
+    expo: "*"
+    react: "*"
+    react-native: "*"
+    react-native-web: "*"
+  peerDependenciesMeta:
+    react-native-web:
+      optional: true
+  checksum: 10c0/b0118d673a96e6fe57c156e44e95bc1214e36fe8678f0ae06d261eb233223edecf2793e0a652ee18772d0240171bf107af1e8e9b1ebbbfe3764ef8b1668fcfa5
   languageName: node
   linkType: hard
 

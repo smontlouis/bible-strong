@@ -38,6 +38,7 @@ import ProfileStats, { HomeSyncingSpinner } from '~features/profile/components/P
 import HomeStrobiExperiences from '~features/strobi-experiences/HomeStrobiExperiences'
 import { HomeJourneyTile } from '~features/journey/JourneyEntries'
 import HomeKidsTile from '~features/kids/HomeKidsTile'
+import { HomeUnderKids } from '~features/kids/KidsCover'
 import { useJourneyPrototypeEnabled } from '~features/journey/useJourney'
 
 /** Width of the column that stays in place beside the scrolling one on a large Web window. */
@@ -143,46 +144,48 @@ export const Home = ({ closeHome, inWorkspace = false }: HomeProps) => {
   return (
     <Box ref={page.ref} className="overflow-hidden border-continuous bg-canvas flex-[1]">
       <RightInsetCleared>
-        {split ? (
-          <HomeScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{
-              maxWidth: HOME_SIDE_WIDTH + HOME_MAX_WIDTH + rightInset,
-              paddingRight: rightInset,
-              flexDirection: 'row',
-              alignItems: 'flex-start',
-            }}
-          >
-            <Box
-              onLayout={({ nativeEvent }) => setSideHeight(Math.round(nativeEvent.layout.height))}
-              style={[
-                { width: HOME_SIDE_WIDTH, paddingBottom: HOME_SIDE_BOTTOM },
-                sideStays && ({ position: 'sticky', top: 0 } as unknown as ViewStyle),
-              ]}
+        <HomeUnderKids>
+          {split ? (
+            <HomeScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                maxWidth: HOME_SIDE_WIDTH + HOME_MAX_WIDTH + rightInset,
+                paddingRight: rightInset,
+                flexDirection: 'row',
+                alignItems: 'flex-start',
+              }}
             >
-              <HomeLayout>{side}</HomeLayout>
-            </Box>
-            <Box
-              className="flex-1 min-w-0"
-              style={{ marginTop: Math.max(0, headerClearance - HOME_FLOW_LEAD) }}
+              <Box
+                onLayout={({ nativeEvent }) => setSideHeight(Math.round(nativeEvent.layout.height))}
+                style={[
+                  { width: HOME_SIDE_WIDTH, paddingBottom: HOME_SIDE_BOTTOM },
+                  sideStays && ({ position: 'sticky', top: 0 } as unknown as ViewStyle),
+                ]}
+              >
+                <HomeLayout>{side}</HomeLayout>
+              </Box>
+              <Box
+                className="flex-1 min-w-0"
+                style={{ marginTop: Math.max(0, headerClearance - HOME_FLOW_LEAD) }}
+              >
+                <HomeLayout bleed={rightInset}>{flow}</HomeLayout>
+              </Box>
+            </HomeScrollView>
+          ) : (
+            <HomeScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                maxWidth: HOME_MAX_WIDTH + rightInset,
+                paddingRight: rightInset,
+              }}
             >
-              <HomeLayout bleed={rightInset}>{flow}</HomeLayout>
-            </Box>
-          </HomeScrollView>
-        ) : (
-          <HomeScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{
-              maxWidth: HOME_MAX_WIDTH + rightInset,
-              paddingRight: rightInset,
-            }}
-          >
-            <HomeLayout bleed={rightInset}>
-              {side}
-              {flow}
-            </HomeLayout>
-          </HomeScrollView>
-        )}
+              <HomeLayout bleed={rightInset}>
+                {side}
+                {flow}
+              </HomeLayout>
+            </HomeScrollView>
+          )}
+        </HomeUnderKids>
         {!inWorkspace && (
           <Box
             className="overflow-hidden border-continuous absolute left-[0px] right-[0px] bottom-[0px] h-[100px] items-center justify-center"

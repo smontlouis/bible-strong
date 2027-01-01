@@ -1,0 +1,89 @@
+diff --git a/android/src/main/java/expo/modules/image/ExpoImageModule.kt b/android/src/main/java/expo/modules/image/ExpoImageModule.kt
+index e097d5b74157be5b9995bb9c545e553c62157804..23f30028da6386a5667b1437850dd4743d61b235 100644
+--- a/android/src/main/java/expo/modules/image/ExpoImageModule.kt
++++ b/android/src/main/java/expo/modules/image/ExpoImageModule.kt
+@@ -15,6 +15,7 @@ import com.bumptech.glide.load.engine.GlideException
+ import com.bumptech.glide.load.model.GlideUrl
+ import com.bumptech.glide.load.model.Headers
+ import com.bumptech.glide.load.model.LazyHeaders
++import com.bumptech.glide.load.resource.bitmap.Downsampler
+ import com.bumptech.glide.load.resource.gif.GifDrawable as GlideGifDrawable
+ import com.bumptech.glide.request.RequestListener
+ import com.bumptech.glide.request.target.Target
+@@ -93,6 +94,8 @@ class ExpoImageModule : Module() {
+           // We added `quality` and `downsample` to create the same cache key as in final image load.
+           .encodeQuality(100)
+           .downsample(NoopDownsampleStrategy)
++          // Part of the memory cache key too: the same value as in ExpoImageViewWrapper.
++          .set(Downsampler.ALLOW_HARDWARE_CONFIG, true)
+           .customize(`when` = cachePolicy == CachePolicy.MEMORY) {
+             diskCacheStrategy(DiskCacheStrategy.NONE)
+           }
+diff --git a/android/src/main/java/expo/modules/image/ExpoImageView.kt b/android/src/main/java/expo/modules/image/ExpoImageView.kt
+index 423e3b72923a3c0e1b3efb9145a757942a312378..91157638f047f79dc3870d9f1625c6fa730c14db 100644
+--- a/android/src/main/java/expo/modules/image/ExpoImageView.kt
++++ b/android/src/main/java/expo/modules/image/ExpoImageView.kt
+@@ -2,6 +2,7 @@ package expo.modules.image
+ 
+ import android.annotation.SuppressLint
+ import android.content.Context
++import android.graphics.Bitmap
+ import android.graphics.Canvas
+ import android.graphics.PorterDuff
+ import android.graphics.RectF
+@@ -189,4 +190,32 @@ class ExpoImageView(
+     }
+     super.draw(canvas)
+   }
++
++  /**
++   * A hardware bitmap cannot be drawn on a software canvas ("Software rendering doesn't support
++   * hardware bitmaps"), which is what captures a view: react-native-view-shot, Skia's
++   * makeImageFromView, a mask. Those few draws get a copy the processor can read.
++   */
++  override fun onDraw(canvas: Canvas) {
++    val hardwareBitmap = (drawable as? BitmapDrawable)?.bitmap?.takeIf {
++      Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && it.config == Bitmap.Config.HARDWARE
++    }
++    if (canvas.isHardwareAccelerated || hardwareBitmap == null) {
++      super.onDraw(canvas)
++      return
++    }
++
++    val original = drawable
++    val copy = hardwareBitmap.copy(Bitmap.Config.ARGB_8888, false) ?: return
++    val saveCount = canvas.save()
++    canvas.translate(paddingLeft.toFloat(), paddingTop.toFloat())
++    canvas.concat(imageMatrix)
++    BitmapDrawable(resources, copy).apply {
++      bounds = original.bounds
++      alpha = original.alpha
++      colorFilter = original.colorFilter
++      draw(canvas)
++    }
++    canvas.restoreToCount(saveCount)
++  }
+ }
+diff --git a/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt b/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
+index e0689c97e05316b83fdf2f1b1b190dd07f899daa..73631d0bb421b260886206c154835a4f01f77e6a 100644
+--- a/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
++++ b/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
+@@ -19,6 +19,7 @@ import com.bumptech.glide.Glide
+ import com.bumptech.glide.RequestManager
+ import com.bumptech.glide.load.engine.DiskCacheStrategy
+ import com.bumptech.glide.load.resource.bitmap.DownsampleStrategy
++import com.bumptech.glide.load.resource.bitmap.Downsampler
+ import com.bumptech.glide.request.RequestOptions
+ import com.github.penfeizhou.animation.gif.GifDrawable
+ import expo.modules.image.enums.ContentFit
+@@ -645,6 +646,10 @@ class ExpoImageViewWrapper(context: Context, appContext: AppContext) : ExpoView(
+         .addListener(GlideRequestListener(WeakReference(this)))
+         .encodeQuality(100)
+         .format(decodeFormat.toGlideFormat())
++        // Glide reads its own default (false) as a refusal, so without this every image is a
++        // mutable software bitmap: Android sends those to the GPU again at each frame once they
++        // pass its texture cache. Glide still refuses them when a transformation needs the pixels.
++        .set(Downsampler.ALLOW_HARDWARE_CONFIG, true)
+         .apply(propOptions)
+         .apply(options)
+         .customize(tintColor) {

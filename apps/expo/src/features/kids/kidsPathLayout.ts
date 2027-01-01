@@ -101,6 +101,57 @@ export const segmentCurve = ({ from, to }: PathSegment, top = 0) => {
   return `M${from.x} ${from.y - top}C${from.x} ${middle} ${to.x} ${middle} ${to.x} ${to.y - top}`
 }
 
+export type PathTile = {
+  left: number
+  top: number
+  width: number
+  height: number
+  /** What it draws of its height: the next band starts right there. */
+  drawn: number
+}
+
+/**
+ * The places a stretch covers, as bands no taller than `band` and only as wide as its line, which
+ * reaches `reach` around the curve. Android keeps each drawing as a picture of its whole frame, and
+ * most of the frame of a stretch is empty. `round` sets the edges on whole pixels. The frame of a
+ * band runs `overlap` over the next, in whole points since react-native-svg cuts the rest off:
+ * without that room a line shows between two bands on a screen of uneven density.
+ */
+export function stretchTiles(
+  { from, to }: PathSegment,
+  {
+    top,
+    height,
+    band,
+    reach,
+    overlap,
+    round,
+  }: {
+    top: number
+    height: number
+    band: number
+    reach: number
+    overlap: number
+    round: (size: number) => number
+  }
+): PathTile[] {
+  const points = Array.from({ length: 97 }, (_, index) => pointOnSegment(from, to, index / 96))
+  const count = Math.max(1, Math.ceil(height / band))
+  return Array.from({ length: count }, (_, index) => {
+    const start = round(top + (height * index) / count)
+    const end = round(top + (height * (index + 1)) / count)
+    const xs = points.filter(({ y }) => y >= start - reach && y <= end + reach).map(({ x }) => x)
+    const left = Math.max(0, round(Math.min(...xs) - reach))
+    return {
+      left,
+      top: start,
+      width: Math.ceil(Math.max(...xs) + reach - left),
+      height: Math.ceil(end - start + (index < count - 1 ? overlap : 0)),
+      drawn: end - start,
+    }
+  })
+}
+
 export function layoutPath(catalog: KidsCatalog, width: number): KidsPathLayout {
   const z = width / PATH_UNIT
   // Medallions, names and signs grow a little with the page, less than the scenery.

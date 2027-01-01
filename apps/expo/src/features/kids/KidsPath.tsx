@@ -1,7 +1,7 @@
 // surface-allow: the children's stories are a painted world of their own, with its own radii and shadows (kidsTheme.ts)
 import { createContext, use, useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, View, type ViewStyle } from 'react-native'
+import { PixelRatio, Platform, Pressable, View, type ViewStyle } from 'react-native'
 import Animated, {
   interpolateColor,
   scrollTo,
@@ -17,7 +17,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import Transition from 'react-native-screen-transitions'
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets'
-import Svg, { Circle, Defs, G, LinearGradient, Path, Stop } from 'react-native-svg'
+import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg'
 
 import Box from '~common/ui/Box'
 
@@ -29,6 +29,7 @@ import {
   SLICE_COUNT,
   segmentCurve,
   signScale,
+  stretchTiles,
   walkTable,
   type KidsPathLayout,
   type PathSegment,
@@ -48,10 +49,18 @@ import { KidsPicture, KidsText, WoodenSign } from './KidsUi'
 import { useKidsClock } from './useKidsClock'
 import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
 
+/**
+ * Android sends every mounted picture to the graphics chip again at each frame, those out of sight
+ * too, once together they pass its cache (121 MB on a 1080 pixel wide screen): the page then falls
+ * to five frames a second. There it holds less ready, over the small painting that is always here.
+ */
+const ANDROID = Platform.OS === 'android'
 /** How far past the screen the scenery stands ready, and how often that is looked at. */
 const MARGIN = 700
 /** The painting itself is asked for from further away: it takes the longest to come. */
-const SLICE_MARGIN = 1500
+const SLICE_MARGIN = ANDROID ? 300 : 1500
+/** The same for what moves: its sheets are the heaviest pictures of the page. */
+const MOVING_MARGIN = ANDROID ? 150 : MARGIN
 const CHUNK = 350
 /** The painting fills the page up to here; past that it would only grow blurred. */
 const PATH_FILLS = 860
@@ -59,6 +68,9 @@ const PATH_FILLS = 860
 const PATH_WIDTH = 720
 /** On a wider page: how far its edges melt into the land around it. */
 const MELT = 110
+/** The bands a stretch of the path is drawn in on Android, and how far its line reaches. */
+const STRETCH_BAND = 80
+const STRETCH_REACH = 27
 /** The sky of the opening picture. */
 const SKY = '#fee2b9'
 /** Atlases of the things beside the path; the others are single pictures that sway. */
@@ -109,74 +121,103 @@ const Stretch = ({
   scale: number
   isRead: (story: KidsStory) => boolean
 }) => {
-  const top = segment.from.y - 30 * scale
+  const top = PixelRatio.roundToNearestPixel(segment.from.y - 30 * scale)
   const height = segment.to.y - segment.from.y + 60 * scale
+  const tiles = ANDROID
+    ? stretchTiles(segment, {
+        top,
+        height,
+        band: STRETCH_BAND * scale,
+        reach: STRETCH_REACH * scale,
+        overlap: 1 / PixelRatio.get(),
+        round: PixelRatio.roundToNearestPixel,
+      })
+    : [{ left: 0, top, width, height, drawn: height }]
   const curve = segmentCurve(segment, top)
   const line = { fill: 'none' as const, strokeLinecap: 'round' as const }
   return (
     <FadeIn style={{ left: 0, top }}>
-      <Svg width={width} height={height}>
-        {!segment.series ? (
-          <>
-            {/* The way in comes out of the painted path of the opening picture. */}
-            <Defs>
-              {[
-                ['kidsWayEdge', '#e9cf9d'],
-                ['kidsWay', '#fbeccb'],
-              ].map(([id, color]) => (
-                <LinearGradient
-                  key={id}
-                  id={id}
-                  gradientUnits="userSpaceOnUse"
-                  x1="0"
-                  x2="0"
-                  y1={40 * scale}
-                  y2={160 * scale}
-                >
-                  <Stop offset="0" stopColor={color} stopOpacity={0} />
-                  <Stop offset="1" stopColor={color} stopOpacity={1} />
-                </LinearGradient>
-              ))}
-            </Defs>
-            <Path {...line} d={curve} stroke="url(#kidsWayEdge)" strokeWidth={38 * scale} />
-            <Path {...line} d={curve} stroke="url(#kidsWay)" strokeWidth={30 * scale} />
-          </>
-        ) : segment.water ? (
-          <>
-            <Path {...line} d={curve} stroke="#c4e9e4" strokeWidth={38 * scale} />
-            <Path {...line} d={curve} stroke="#e2f5f1" strokeWidth={30 * scale} />
-          </>
-        ) : (
-          <>
-            <G y={4 * scale}>
-              <Path
-                {...line}
-                d={curve}
-                stroke="#5a3a1a"
-                strokeOpacity={0.22}
-                strokeWidth={42 * scale}
-              />
+      {tiles.map(tile => (
+        <Svg
+          key={tile.top}
+          width={tile.width}
+          height={tile.height}
+          style={{ position: 'absolute', left: tile.left, top: tile.top - top }}
+        >
+          {/* Each band stops where the next starts, or what is see-through would show twice. */}
+          <Defs>
+            <ClipPath id="kidsBand">
+              <Rect width={tile.width} height={tile.drawn} />
+            </ClipPath>
+          </Defs>
+          <G clipPath={tiles.length > 1 ? 'url(#kidsBand)' : undefined}>
+            <G x={-tile.left} y={top - tile.top}>
+              {!segment.series ? (
+                <>
+                  {/* The way in comes out of the painted path of the opening picture. */}
+                  <Defs>
+                    {[
+                      ['kidsWayEdge', '#e9cf9d'],
+                      ['kidsWay', '#fbeccb'],
+                    ].map(([id, color]) => (
+                      <LinearGradient
+                        key={id}
+                        id={id}
+                        gradientUnits="userSpaceOnUse"
+                        x1="0"
+                        x2="0"
+                        y1={40 * scale}
+                        y2={160 * scale}
+                      >
+                        <Stop offset="0" stopColor={color} stopOpacity={0} />
+                        <Stop offset="1" stopColor={color} stopOpacity={1} />
+                      </LinearGradient>
+                    ))}
+                  </Defs>
+                  <Path {...line} d={curve} stroke="url(#kidsWayEdge)" strokeWidth={38 * scale} />
+                  <Path {...line} d={curve} stroke="url(#kidsWay)" strokeWidth={30 * scale} />
+                </>
+              ) : segment.water ? (
+                <>
+                  <Path {...line} d={curve} stroke="#c4e9e4" strokeWidth={38 * scale} />
+                  <Path {...line} d={curve} stroke="#e2f5f1" strokeWidth={30 * scale} />
+                </>
+              ) : (
+                <>
+                  <G y={4 * scale}>
+                    <Path
+                      {...line}
+                      d={curve}
+                      stroke="#5a3a1a"
+                      strokeOpacity={0.22}
+                      strokeWidth={42 * scale}
+                    />
+                  </G>
+                  <Path {...line} d={curve} stroke="#e9cf9d" strokeWidth={38 * scale} />
+                  <Path {...line} d={curve} stroke="#fbeccb" strokeWidth={30 * scale} />
+                </>
+              )}
+              {segment.series?.stories.map((story, index) => {
+                const { x, y } = segment.lanterns[index]
+                const glow = 11 * scale
+                if (y + glow < tile.top || y - glow > tile.top + tile.height) return null
+                const lit = isRead(story)
+                return (
+                  <G key={story.id} x={x} y={y - top}>
+                    {lit && <Circle r={glow} fill={KIDS.gold} opacity={0.45} />}
+                    <Circle
+                      r={5.5 * scale}
+                      fill={lit ? KIDS.gold : KIDS.paper}
+                      stroke={lit ? '#c9760c' : '#a88a5c'}
+                      strokeWidth={2}
+                    />
+                  </G>
+                )
+              })}
             </G>
-            <Path {...line} d={curve} stroke="#e9cf9d" strokeWidth={38 * scale} />
-            <Path {...line} d={curve} stroke="#fbeccb" strokeWidth={30 * scale} />
-          </>
-        )}
-        {segment.series?.stories.map((story, index) => {
-          const lit = isRead(story)
-          const { x, y } = segment.lanterns[index]
-          return (
-            <G key={story.id} x={x} y={y - top}>
-              {lit && <Circle r={11 * scale} fill={KIDS.gold} opacity={0.45} />}
-              <Circle
-                r={5.5 * scale}
-                fill={lit ? KIDS.gold : KIDS.paper}
-                stroke={lit ? '#c9760c' : '#a88a5c'}
-                strokeWidth={2}
-              />
-            </G>
-          )
-        })}
-      </Svg>
+          </G>
+        </Svg>
+      ))}
     </FadeIn>
   )
 }
@@ -319,41 +360,49 @@ const StopName = ({
   onPress: () => void
 }) => {
   const { t } = useTranslation()
-  const [height, setHeight] = useState(62)
   const left = stop.x < width / 2
   const gap = size / 2 + 6
   const shown = useFadeIn()
   const fade = useAnimatedStyle(() => ({ opacity: shown.get() }))
   return (
-    <AnimatedPressable
-      importantForAccessibility="no"
-      accessibilityElementsHidden
-      onPress={onPress}
-      onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}
-      style={[
-        {
-          position: 'absolute',
-          top: stop.y - height / 2,
-          maxWidth: Math.min(width - size - 56, 270),
-          backgroundColor: KIDS.paper,
-          borderRadius: 18,
-          paddingHorizontal: 14,
-          paddingTop: 9,
-          paddingBottom: 10,
-          boxShadow: '0px 3px 0px rgba(58, 35, 11, 0.13)',
-        },
-        left ? { left: stop.x + gap } : { right: width - stop.x + gap },
-        fade,
-      ]}
+    // Centred on its medallion by the layout: measured, then placed by its height, it could be
+    // rounded to another height at each place and never settle.
+    <View
+      pointerEvents="box-none"
+      style={{
+        position: 'absolute',
+        top: stop.y - size,
+        height: size * 2,
+        justifyContent: 'center',
+        ...(left ? { left: stop.x + gap } : { right: width - stop.x + gap }),
+      }}
     >
-      <KidsText face="title" size={18}>
-        {stop.series.title}
-      </KidsText>
-      <KidsText size={14} color={KIDS.soft} className="mt-[2px]">
-        {t('kids.stories', { count: stop.series.stories.length })}
-        {read > 0 && ` · ${t('kids.readShort', { count: read })}`}
-      </KidsText>
-    </AnimatedPressable>
+      <AnimatedPressable
+        importantForAccessibility="no"
+        accessibilityElementsHidden
+        onPress={onPress}
+        style={[
+          {
+            maxWidth: Math.min(width - size - 56, 270),
+            backgroundColor: KIDS.paper,
+            borderRadius: 18,
+            paddingHorizontal: 14,
+            paddingTop: 9,
+            paddingBottom: 10,
+            boxShadow: '0px 3px 0px rgba(58, 35, 11, 0.13)',
+          },
+          fade,
+        ]}
+      >
+        <KidsText face="title" size={18}>
+          {stop.series.title}
+        </KidsText>
+        <KidsText size={14} color={KIDS.soft} className="mt-[2px]">
+          {t('kids.stories', { count: stop.series.stories.length })}
+          {read > 0 && ` · ${t('kids.readShort', { count: read })}`}
+        </KidsText>
+      </AnimatedPressable>
+    </View>
   )
 }
 
@@ -800,7 +849,7 @@ const KidsPath = ({
                   )
                 )}
               {catalog.scenery.loops.map(([name, mirrored, x, y, w, h], index) => {
-                if (!near(y * scale, (y + h) * scale)) return null
+                if (!near(y * scale, (y + h) * scale, MOVING_MARGIN - MARGIN)) return null
                 const place = { left: x * scale, width: w * scale, height: h * scale }
                 const loop = (
                   <AtlasLoop
@@ -853,7 +902,7 @@ const KidsPath = ({
               </Box>
               {layout.things.map(thing => {
                 const Thing = thing.m === 'va' ? Walker : Beside
-                return near(thing.segment.from.y, thing.segment.to.y) ? (
+                return near(thing.segment.from.y, thing.segment.to.y, MOVING_MARGIN - MARGIN) ? (
                   <Thing
                     key={thing.key}
                     thing={thing}
