@@ -2514,6 +2514,7 @@
   "search.semanticUnavailable": "Zoeken op betekenis is nu niet beschikbaar.",
   "commandPalette.tabs": "Open tabbladen",
   "commandPalette.recentTabs": "Recente tabbladen",
+  "commandPalette.beside": "Ernaast",
   "commandPalette.keyboard": "↑ ↓ Navigeren · ↵ Openen · Esc Sluiten",
   "commandPalette.keyboardInline": "↑ ↓ Navigeren · ↵ Openen",
   "commandPalette.scopedPlaceholder": "Zoeken in {{scope}}…",

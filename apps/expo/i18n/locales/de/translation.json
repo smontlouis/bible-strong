@@ -2514,6 +2514,7 @@
   "search.semanticUnavailable": "Die Suche nach Bedeutung ist gerade nicht verfügbar.",
   "commandPalette.tabs": "Geöffnete Tabs",
   "commandPalette.recentTabs": "Letzte Tabs",
+  "commandPalette.beside": "Daneben",
   "commandPalette.keyboard": "↑ ↓ Navigieren · ↵ Öffnen · Esc Schließen",
   "commandPalette.keyboardInline": "↑ ↓ Navigieren · ↵ Öffnen",
   "commandPalette.scopedPlaceholder": "In {{scope}} suchen …",

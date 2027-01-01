@@ -23,11 +23,12 @@ import { getTabForSearchResult } from './searchResultTab'
 import { createPreviewSearchFilters } from '~features/search/searchPreview'
 import { useOpenStudyObject } from '~features/studyRelations/useOpenStudyObject'
 import type { SearchItemType } from '~state/searchFilters'
-import { recentCommandTabIdsAtom, TAB_ACTIONS_SCOPE } from './state'
+import OpeningChoice from './OpeningChoice.web'
+import { opensBesideAtom, recentCommandTabIdsAtom, TAB_ACTIONS_SCOPE } from './state'
 import './command-palette.css'
 import { Command } from 'cmdk'
 import { useRouter } from 'expo-router'
-import { useAtom, useAtomValue, useStore } from 'jotai/react'
+import { useAtom, useAtomValue, useSetAtom, useStore } from 'jotai/react'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { createLandingTab, getToolLanding, type ToolLanding } from './landings'
 import type { PrimitiveAtom } from 'jotai/vanilla'
@@ -35,7 +36,16 @@ import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from '
 import { useTranslation } from 'react-i18next'
 import generateUUID from '~helpers/generateUUID'
 import { useSwitchGroup } from '~state/tabGroups'
-import { activeTabIdAtom, sideBySideTabsAtom, tabGroupsAtom, type TabItem } from '~state/tabs'
+import {
+  activeTabIdAtom,
+  canAddBesideAtom,
+  keepTabAtom,
+  placeLastBesideAtom,
+  sideBySideTabsAtom,
+  tabGroupsAtom,
+  visibleTabIdsAtom,
+  type TabItem,
+} from '~state/tabs'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import { useTheme } from '~themes/ThemeProvider'
 import { resolveFontFamily } from '~themes/styleValues'
@@ -155,6 +165,14 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
       : []
   // From a new tab, what is found takes its place there.
   const newTab = useFillNewTab(useAtomValue(activeTabIdAtom))
+  // Elsewhere, in a Tab of its own or beside those on screen; with Shift, the other way.
+  const canAddBeside = useAtomValue(canAddBesideAtom) && !tabAtom && !newTab
+  const [opensBeside, setOpensBeside] = useAtom(opensBesideAtom)
+  const isOtherWayRef = useRef(false)
+  const visibleTabIds = useAtomValue(visibleTabIdsAtom)
+  const keepTab = useSetAtom(keepTabAtom)
+  const placeLastBeside = useSetAtom(placeLastBesideAtom)
+  const goesBeside = () => canAddBeside && opensBeside !== isOtherWayRef.current
   const openTab = (tab: TabItem) => {
     if (tabAtom) {
       const previous = store.get(tabAtom)
@@ -162,6 +180,9 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
       store.set(tabAtom, { ...tab, id: previous.id })
     } else if (newTab) {
       newTab.fill(tab)
+      router.dismissTo('/')
+    } else if (goesBeside()) {
+      keepTab(tab)
       router.dismissTo('/')
     } else openInNewTab(tab, { autoRedirect: true })
     onDone?.()
@@ -209,6 +230,12 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
       className="bs-command"
       shouldFilter={false}
       loop
+      onKeyDownCapture={event => {
+        isOtherWayRef.current = event.shiftKey
+      }}
+      onClickCapture={event => {
+        isOtherWayRef.current = event.shiftKey
+      }}
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
@@ -408,6 +435,11 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
                     value={`tab:${item.tab.id}`}
                     onSelect={() => {
                       onDone?.()
+                      const isMoved = !visibleTabIds.includes(item.tab.id) && goesBeside()
+                      if (isMoved && placeLastBeside(item.tab.id)) {
+                        router.dismissTo('/')
+                        return
+                      }
                       switchGroup(item.groupId)
                       router.dismissTo('/')
                       triggerSlideNewTab(item.tab.id)
@@ -559,6 +591,9 @@ export default function CommandPalette({ tabAtom, onDone, inputId, initialScope 
       </Command.List>
       {showSuggestions && (
         <div className="bs-command-footer">
+          {canAddBeside && !actionMode && (
+            <OpeningChoice opensBeside={opensBeside} onChange={setOpensBeside} />
+          )}
           <span>
             {t(onDone || !tabAtom ? 'commandPalette.keyboard' : 'commandPalette.keyboardInline')}
           </span>

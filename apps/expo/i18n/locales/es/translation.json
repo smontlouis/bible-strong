@@ -2514,6 +2514,7 @@
   "search.semanticUnavailable": "La búsqueda por sentido no está disponible en este momento.",
   "commandPalette.tabs": "Pestañas abiertas",
   "commandPalette.recentTabs": "Pestañas recientes",
+  "commandPalette.beside": "Al lado",
   "commandPalette.keyboard": "↑ ↓ Navegar · ↵ Abrir · Esc Cerrar",
   "commandPalette.keyboardInline": "↑ ↓ Navegar · ↵ Abrir",
   "commandPalette.scopedPlaceholder": "Buscar en {{scope}}…",

@@ -2,6 +2,7 @@ import React from 'react'
 import { renderToString } from 'react-dom/server.browser'
 import type { StudyEntityEmbedPayload } from '../studyEntityEmbeds'
 import { dispatch } from './dispatch'
+import { opensOnPress } from './opensOnPress'
 import { EntityBlock as EntityBlockContent } from './Entity'
 import Quill from './quill'
 import type { QuillEmbedConstructor, QuillInstance } from './quill-types'
@@ -22,8 +23,7 @@ class EntityBlock extends Embed {
     node.setAttribute('contenteditable', 'false')
 
     node.addEventListener('click', () => {
-      const isReadOnly = node.closest('.ql-container')?.classList.contains('ql-disabled')
-      if (isReadOnly) dispatch('VIEW_STUDY_ENTITY', { endpoint: data.endpoint }, node)
+      if (opensOnPress(node)) dispatch('VIEW_STUDY_ENTITY', { endpoint: data.endpoint }, node)
     })
 
     node.querySelector('.block-delete')?.addEventListener('click', event => {

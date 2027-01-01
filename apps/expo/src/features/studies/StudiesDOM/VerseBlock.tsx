@@ -2,6 +2,7 @@ import React from 'react'
 import { renderToString } from 'react-dom/server.browser'
 import Verse from './Verse'
 import { dispatch } from './dispatch'
+import { opensOnPress } from './opensOnPress'
 import Quill from './quill'
 import type { QuillEmbedConstructor, QuillInstance, VerseBlockPayload } from './quill-types'
 
@@ -27,8 +28,7 @@ class VerseBlock extends Embed {
     node.setAttribute('autocapitalize', 'off')
 
     node.addEventListener('click', (event: Event) => {
-      const isReadOnly = node.closest('.ql-container')?.classList.contains('ql-disabled')
-      if (!isReadOnly) return
+      if (!opensOnPress(node)) return
       const origin = source?.origin
       const isOnPassage =
         event.target instanceof Element && !!event.target.closest('.block-verse--passage')

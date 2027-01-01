@@ -2487,6 +2487,7 @@
   "search.semanticUnavailable": "Search by meaning is unavailable right now.",
   "commandPalette.tabs": "Open tabs",
   "commandPalette.recentTabs": "Recent tabs",
+  "commandPalette.beside": "Beside",
   "commandPalette.keyboard": "↑ ↓ Navigate · ↵ Open · Esc Close",
   "commandPalette.keyboardInline": "↑ ↓ Navigate · ↵ Open",
   "commandPalette.scopedPlaceholder": "Search in {{scope}}…",

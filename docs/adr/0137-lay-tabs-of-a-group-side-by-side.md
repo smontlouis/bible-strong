@@ -146,6 +146,14 @@ group remembers which of its Tabs stand side by side.
   where their verses are cut. Quotations used to be lines of text, which the editor still opens.
 - A whole commentary section arrives by its first words only: some are under copyright, and a
   published Study shows them to everyone. Strong words, Notes, articles and Studies arrive as cards.
+- With a mouse a Study has no reading mode: it is written in where its text is pressed, its blocks and
+  links open when pressed, and what removes a block shows under the pointer. The cursor is not put in
+  it when it opens, and leaves it when another Tab is pressed, so that the keys go to the text read.
+  By touch, reading and writing stay apart, and an empty Study opens ready to be written.
+- Every block is drawn by one component (`StudyCard.tsx`): the words quoted, then the icon, the name and
+  the detail of where they come from, in the color of its universe.
+- What is chosen in the command palette opens in a Tab of its own or beside those on screen; the palette
+  remembers which, and Shift with Enter goes the other way once.
 - The key takes, in this order, the words selected, what the page of the active Tab is about, then the
   verses still selected in a Bible when the Study was pressed after them.
 - Every drag has its click, and nothing shows without a Study on screen.

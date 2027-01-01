@@ -1,5 +1,6 @@
 import type { CommentaryQuoteOrigin } from '../studyQuotes'
 import { dispatch } from './dispatch'
+import { opensOnPress } from './opensOnPress'
 import Quill from './quill'
 import type { QuillBlotConstructor } from './quill-types'
 
@@ -16,8 +17,7 @@ class InlineSource extends Inline {
     node.setAttribute('data', JSON.stringify(origin))
 
     node.addEventListener('click', () => {
-      const isReadOnly = node.closest('.ql-container')?.classList.contains('ql-disabled')
-      if (isReadOnly) dispatch('VIEW_STUDY_SOURCE', { origin }, node)
+      if (opensOnPress(node)) dispatch('VIEW_STUDY_SOURCE', { origin }, node)
     })
 
     return node

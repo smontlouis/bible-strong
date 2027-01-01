@@ -1226,11 +1226,16 @@ export const addTabBehindAtom = atom(null, (get, set, tab: TabItem) => {
  */
 export const keepTabAtom = atom(null, (get, set, tab: TabItem, isBehind = false) => {
   const activeTabId = get(activeTabIdAtom)
+  set(addTabBehindAtom, tab)
+  set(placeLastBesideAtom, tab.id)
+  if (isBehind) set(selectTabAtom, activeTabId)
+})
+
+/** Brings an open Tab to the right of those on screen. */
+export const placeLastBesideAtom = atom(null, (get, set, tabId: string) => {
   const table = get(activeTabTableAtom)
   const besideTabId = table ? getLaidColumns(table).at(-1)!.tabs.at(-1)! : get(activeTabIdAtom)
-  set(addTabBehindAtom, tab)
-  set(placeTabBesideAtom, { tabId: tab.id, besideTabId, side: 'right' })
-  if (isBehind) set(selectTabAtom, activeTabId)
+  return set(placeTabBesideAtom, { tabId, besideTabId, side: 'right' })
 })
 
 /**

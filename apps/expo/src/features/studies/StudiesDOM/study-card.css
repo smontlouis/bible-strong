@@ -1,0 +1,166 @@
+.block-verse,
+.block-entity,
+.block-strong {
+  /* Quill keeps a place for the cursor on both sides: they make the space around the card */
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.study-card {
+  --accent: var(--study-muted-color);
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 0 2px 15px;
+  border-radius: 0 8px 8px 0;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1.42;
+  transition:
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+/* A thin rule, as beside a quotation in a book: its color says where the words come from */
+.study-card::before {
+  content: '';
+  position: absolute;
+  inset: 2px auto 2px 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.study-card--quote {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.study-card--line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 22px;
+  color: var(--study-muted-color);
+  font-family:
+    'Pulp Display',
+    'Pulp Display Fallback',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+}
+.study-card--icon {
+  flex: none;
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+}
+.study-card--icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.study-card--name {
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: var(--study-text-color);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.study-card--detail {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.study-card--description {
+  overflow: hidden;
+  color: var(--study-muted-color);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.study-card--actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: -3px -4px -3px auto;
+}
+.study-card--open,
+.block-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+}
+.block-delete {
+  display: none;
+  color: rgb(194, 69, 83);
+}
+.block-delete:active {
+  transform: scale(0.94);
+}
+.study-block-selected .block-delete {
+  display: flex;
+}
+.ql-disabled .block-delete {
+  display: none !important;
+}
+.study-block-selected .study-card {
+  background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* With a mouse, what a card offers shows under the pointer */
+@media (hover: hover) and (pointer: fine) {
+  .study-card--open,
+  .block-delete {
+    opacity: 0;
+    transition:
+      opacity 150ms ease-out,
+      background-color 150ms ease-out,
+      transform 150ms ease-out;
+  }
+  [data-writes-directly] .block-delete {
+    display: flex;
+  }
+  .study-card:hover :is(.study-card--open, .block-delete) {
+    opacity: 1;
+  }
+  .block-delete:hover {
+    background-color: rgba(194, 69, 83, 0.12);
+  }
+  .block-verse--passage:hover {
+    color: var(--study-link-color);
+    text-decoration: underline;
+  }
+}
+
+/* Paper is white, whatever the theme */
+@media print {
+  .study-card {
+    --study-text-color: #101b35;
+    --study-muted-color: #5b6478;
+    color: #101b35;
+    break-inside: avoid;
+  }
+  .study-card--actions {
+    display: none;
+  }
+}

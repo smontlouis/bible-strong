@@ -2514,6 +2514,7 @@
   "search.semanticUnavailable": "La ricerca per significato non è disponibile al momento.",
   "commandPalette.tabs": "Schede aperte",
   "commandPalette.recentTabs": "Schede recenti",
+  "commandPalette.beside": "Accanto",
   "commandPalette.keyboard": "↑ ↓ Naviga · ↵ Apri · Esc Chiudi",
   "commandPalette.keyboardInline": "↑ ↓ Naviga · ↵ Apri",
   "commandPalette.scopedPlaceholder": "Cerca in {{scope}}…",

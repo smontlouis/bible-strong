@@ -115,14 +115,15 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* One theme-colored focus ring, including React Native Web and portaled controls.
+/* One theme-colored focus ring, including React Native Web and portaled controls. Not around the
+   text of a Study being written, where the cursor is enough.
    !important intentionally replaces browser/third-party outlines and focus rings. */
 :focus,
 [data-focus-visible='true'] {
   outline: none !important;
 }
 :where(
-  :focus-visible:not([role='dialog']):not([role='menu']):not(:has(:focus-visible)),
+  :focus-visible:not([role='dialog']):not([role='menu']):not(.ql-editor):not(:has(:focus-visible)),
   [data-focus-visible='true']:not(:has(:focus-visible))
 ) {
   box-shadow: 0 0 0 2px var(--bs-focus-color, #5983f0) !important;

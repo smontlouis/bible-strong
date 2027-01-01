@@ -22,7 +22,7 @@ import '../StudiesDOM/ModuleEntity'
 
 jest.mock('react-dom/server.browser', () => ({ renderToString: () => '' }))
 jest.mock('../StudiesDOM/Verse', () => () => null)
-jest.mock('../StudiesDOM/entity.css', () => ({}))
+jest.mock('../StudiesDOM/study-card.css', () => ({}))
 jest.mock('../StudiesDOM/dispatch', () => ({ dispatch: jest.fn() }))
 jest.mock('~i18n', () => ({ t: (key: string) => key }))
 

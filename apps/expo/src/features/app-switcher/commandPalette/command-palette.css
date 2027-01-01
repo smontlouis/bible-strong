@@ -116,6 +116,59 @@
   font-size: 11px;
   color: var(--command-muted);
 }
+.bs-command-opening {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 4px 0;
+  padding: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--command-muted) 12%, transparent);
+}
+/* The mark slides from one way to the other */
+.bs-command-opening::before {
+  content: '';
+  position: absolute;
+  inset: 2px 50% 2px 2px;
+  border-radius: 999px;
+  background: var(--command-bg);
+  box-shadow: 0 1px 3px rgba(16, 27, 53, 0.16);
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bs-command-opening[data-beside]::before {
+  transform: translateX(100%);
+}
+.bs-command-opening button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--command-muted);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms ease-out;
+}
+.bs-command-opening button[aria-checked='true'] {
+  color: var(--command-text);
+  font-weight: 500;
+}
+.bs-command-opening-key {
+  color: var(--command-muted);
+  font-size: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bs-command-opening::before {
+    transition: none;
+  }
+}
 .bs-command-overlay {
   position: fixed;
   inset: 0;

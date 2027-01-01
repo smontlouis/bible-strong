@@ -22,7 +22,8 @@ import type {
 import type { StudyEntityEmbedPayload } from '../studyEntityEmbeds'
 import './quill.snow.css'
 // For every block, not only once a card has been drawn
-import './entity.css'
+import './inline.css'
+import './study-card.css'
 
 import './InlineStrong'
 import './InlineVerse'
@@ -52,6 +53,8 @@ export type StudyEditorPalette = {
   link: string
   border: string
   codeBackground: string
+  /** The color of what a card comes from, by kind. */
+  accents: Record<string, string>
 }
 
 interface Props {
@@ -68,6 +71,8 @@ interface Props {
   contentToDisplay?: DeltaStatic
   encodedContentToDisplay?: string
   isReadOnly: boolean
+  /** Written in as it is read: the cursor goes where the text is pressed, no sooner. */
+  isDirect?: boolean
   colorScheme: 'light' | 'dark'
   palette: StudyEditorPalette
   ref?: Ref<StudyDOMRef>
@@ -156,6 +161,7 @@ export default function StudiesDOMComponent({
   contentToDisplay,
   encodedContentToDisplay,
   isReadOnly,
+  isDirect = false,
   colorScheme,
   palette,
   ref,
@@ -199,10 +205,10 @@ export default function StudiesDOMComponent({
 
   function onChangeText(delta: unknown, oldDelta: unknown, source: unknown): void {
     const contents = quillRef.current!.getContents()
-    sentRef.current = [
-      ...sentRef.current.slice(-9),
-      { key: getStudyContentKey(contents), content: contents },
-    ]
+    const key = getStudyContentKey(contents)
+    // What came from the app is not sent back to it
+    if (key === sentRef.current.at(-1)?.key) return
+    sentRef.current = [...sentRef.current.slice(-9), { key, content: contents }]
     if (handleRef.current) handleRef.current.usedAt = Date.now()
     dispatch(
       'TEXT_CHANGED',
@@ -249,7 +255,9 @@ export default function StudiesDOMComponent({
     if (!quill) return
     const current = quill.getContents()
     const key = getStudyContentKey(content)
-    if (key === getStudyContentKey(current) || sentRef.current.some(sent => sent.key === key)) {
+    const currentKey = getStudyContentKey(current)
+    const isShared = currentKey === getStudyContentKey(sharedRef.current)
+    if (key === currentKey || sentRef.current.some(sent => sent.key === key)) {
       sharedRef.current = content
       return
     }
@@ -264,6 +272,13 @@ export default function StudiesDOMComponent({
     applyOutsideChange(quill, change, isReadOnly ? Quill.sources.SILENT : Quill.sources.API)
     quill.history.cutoff()
     refreshReadableColors()
+    if (isShared) {
+      const contents = quill.getContents()
+      sentRef.current = [
+        ...sentRef.current.slice(-9),
+        { key: getStudyContentKey(contents), content: contents },
+      ]
+    }
     if (!isReadOnly) flushRef.current()
   })
   const isFirstContent = useRef(true)
@@ -273,9 +288,11 @@ export default function StudiesDOMComponent({
   }, [encodedContentToDisplay])
 
   const isReadOnlyRef = useRef(isReadOnly)
+  const isDirectRef = useRef(isDirect)
   useEffect(() => {
     isReadOnlyRef.current = isReadOnly
-  }, [isReadOnly])
+    isDirectRef.current = isDirect
+  }, [isReadOnly, isDirect])
 
   const handleRef = useRef<StudyEditorHandle | null>(null)
   useEffect(() => {
@@ -352,12 +369,33 @@ export default function StudiesDOMComponent({
 
     if (!isReadOnly) {
       quill.enable()
-      focusEditor(quill)
+      if (!isDirect || quill.getLength() <= 1) focusEditor(quill)
     } else {
       quill.blur()
       quill.enable(false)
     }
   }, [isReadOnly])
+
+  // The keys pressed next are for what is read beside, not for the Study
+  useEffect(() => {
+    const element = editorRef.current
+    if (!isDirect || !element) return
+    const leave = (event: PointerEvent) => {
+      const root = quillRef.current?.root
+      if (!root?.contains(document.activeElement) || !(event.target instanceof Element)) return
+      const tab = event.target.closest('[data-tab-surface]')
+      if (tab && !tab.contains(element)) root.blur()
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) quillRef.current?.root.blur()
+    }
+    window.addEventListener('pointerdown', leave, true)
+    element.addEventListener('keydown', escape)
+    return () => {
+      window.removeEventListener('pointerdown', leave, true)
+      element.removeEventListener('keydown', escape)
+    }
+  }, [isDirect])
 
   function handleDispatch(event: StudyDOMAction): void {
     const quill = quillRef.current
@@ -458,8 +496,10 @@ export default function StudiesDOMComponent({
         if (!quill || !nextContent || !base) return
         // Verses may have been added while it was being prepared: they stay.
         const change = getOutsideChange([base], quill.getContents(), nextContent)
+        const length = quill.getLength()
         if (change) applyOutsideChange(quill, change, Quill.sources.SILENT)
-        quill.history.clear()
+        // Undo counts its places in the text: they hold as long as its length does
+        if (!isDirectRef.current || quill.getLength() !== length) quill.history.clear()
         refreshReadableColors()
       },
     }),
@@ -474,8 +514,11 @@ export default function StudiesDOMComponent({
           to { opacity: 1; }
         }
         ${studyColorSchemeCss}
+        ${Object.entries(palette.accents)
+          .map(([kind, color]) => `#editor [data-kind='${kind}'] { --accent: ${color} }`)
+          .join('\n')}
       `}</style>
-      {isReadOnly && (
+      {(isReadOnly || isDirect) && (
         <EntityChipsDOM
           items={metadataItems}
           color={metadataColor}
@@ -488,11 +531,13 @@ export default function StudiesDOMComponent({
       <div
         id="editor"
         ref={editorRef}
+        data-writes-directly={isDirect || undefined}
         className={colorScheme === 'dark' ? 'study-dark' : undefined}
         style={
           {
             // An explicit color: on the Web the editor would otherwise inherit the page's.
             color: palette.text,
+            '--study-text-color': palette.text,
             '--study-muted-color': palette.muted,
             '--study-link-color': palette.link,
             '--study-border-color': palette.border,

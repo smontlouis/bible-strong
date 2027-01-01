@@ -2,6 +2,7 @@ import React from 'react'
 import { renderToString } from 'react-dom/server.browser'
 import Strong from './Strong'
 import { dispatch } from './dispatch'
+import { opensOnPress } from './opensOnPress'
 import Quill from './quill'
 import type { QuillEmbedConstructor, QuillInstance, StrongBlockPayload } from './quill-types'
 import { getPersistedStudyStrongReference } from '../strongStudyReference'
@@ -19,21 +20,9 @@ class StrongBlock extends Embed {
 
   static create(data: StrongBlockPayload) {
     const node = super.create(data)
-    const { title, strongType, phonetique, definition, translatedBy, book, original } = data
+    const { title, phonetique, book, original } = data
     const codeStrong = getPersistedStudyStrongReference(data)
-    node.innerHTML = renderToString(
-      <Strong
-        {...{
-          title,
-          codeStrong,
-          strongType,
-          phonetique,
-          definition,
-          translatedBy,
-          original,
-        }}
-      />
-    )
+    node.innerHTML = renderToString(<Strong {...{ title, codeStrong, phonetique, original }} />)
     node.setAttribute('data', JSON.stringify(data))
     node.setAttribute('spellcheck', 'false')
     node.setAttribute('autocomplete', 'off')
@@ -41,8 +30,7 @@ class StrongBlock extends Embed {
     node.setAttribute('autocapitalize', 'off')
 
     node.addEventListener('click', () => {
-      const isReadOnly = node.closest('.ql-container')?.classList.contains('ql-disabled')
-      if (isReadOnly) {
+      if (opensOnPress(node)) {
         console.log(`[Studies] ${codeStrong} ${book}`)
         if (codeStrong) {
           dispatch(

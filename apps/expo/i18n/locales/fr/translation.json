@@ -2514,6 +2514,7 @@
   "search.semanticUnavailable": "La recherche par le sens est indisponible pour le moment.",
   "commandPalette.tabs": "Onglets ouverts",
   "commandPalette.recentTabs": "Onglets récents",
+  "commandPalette.beside": "À côté",
   "commandPalette.keyboard": "↑ ↓ Naviguer · ↵ Ouvrir · Échap Fermer",
   "commandPalette.keyboardInline": "↑ ↓ Naviguer · ↵ Ouvrir",
   "commandPalette.scopedPlaceholder": "Rechercher dans {{scope}}…",

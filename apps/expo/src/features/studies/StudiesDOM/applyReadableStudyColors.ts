@@ -10,8 +10,7 @@ import {
 export const STUDY_TEXT_COLOR_PROPERTY = '--study-readable-color'
 export const STUDY_HIGHLIGHT_PROPERTY = '--study-readable-background'
 
-// Block embeds keep their own colors (a dark theme turns them over as a whole, see
-// `studyColorSchemeCss`): what the reader colored inside one is left as stored.
+// Block embeds take the theme's colors (see `study-card.css`): what the reader colored inside one is left as stored.
 const BLOCK_EMBED_SELECTOR = '.block-verse, .block-strong, .block-entity'
 // Inline embeds (verse, Strong and entity links) take the theme's link color on a dark theme.
 const INLINE_EMBED_SELECTOR = '.inline-verse, .inline-strong, .inline-entity, .inline-source'
@@ -81,9 +80,6 @@ export const studyColorSchemeCss = `
     }
     #editor.study-dark .ql-editor [style*="${STUDY_HIGHLIGHT_PROPERTY}"] {
       background-color: var(${STUDY_HIGHLIGHT_PROPERTY}) !important;
-    }
-    #editor.study-dark :is(${BLOCK_EMBED_SELECTOR}) {
-      filter: invert(1) hue-rotate(180deg);
     }
     #editor.study-dark .ql-editor :is(${INLINE_EMBED_SELECTOR}) {
       color: var(--study-link-color);

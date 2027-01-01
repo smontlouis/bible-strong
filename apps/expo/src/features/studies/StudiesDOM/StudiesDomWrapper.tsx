@@ -6,6 +6,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import KeyboardPaddingView from '~common/KeyboardPaddingView'
 import { Platform, ScrollView } from 'react-native'
 import { WebViewMessageEvent } from 'react-native-webview'
+import { resolveUniverseColors } from '~themes/universeColors'
 import { useTheme } from '~themes/ThemeProvider'
 import { useAtomValue } from 'jotai/react'
 import { useSelector } from 'react-redux'
@@ -47,6 +48,8 @@ type Props = {
   onOpenRelations?: () => void
   params: Readonly<EditStudyScreenProps>
   isReadOnly: boolean
+  /** Written in as it is read (see `writesDirectly`). */
+  isDirect?: boolean
   onDeltaChangeCallback: (
     delta: Study['content'],
     deltaChange: string | null,
@@ -74,6 +77,18 @@ const SELECTION_MODE_MAP: Record<string, StudyNavigateBibleType> = {
   SELECT_BIBLE_STRONG_BLOCK: 'strong-block',
 }
 
+const cardKinds = [
+  'commentary',
+  'strong',
+  'dictionary',
+  'word',
+  'nave',
+  'note',
+  'study',
+  'externalLink',
+  'annotation',
+] as const
+
 let lastInsertionId: string | undefined
 
 const encodeDeltaContent = (content: Study['content'] | undefined) =>
@@ -85,6 +100,7 @@ export default function StudiesDomWrapper({
   onOpenRelations,
   params,
   isReadOnly,
+  isDirect = false,
   onDeltaChangeCallback,
   contentToDisplay,
   fontFamily,
@@ -117,7 +133,7 @@ export default function StudiesDomWrapper({
   // Refresh on entry/re-entry, not after each editor keystroke: the content and the
   // resources are read when the effect runs, they do not trigger it.
   const refreshEmbeds = useEffectEvent(() => {
-    if (!isReadOnly || (studyAtom && !isCurrentTab)) return null
+    if ((!isReadOnly && !isDirect) || (studyAtom && !isCurrentTab)) return null
     const from = encodedContentToDisplay
     return refreshStudyEntityEmbeds(contentToDisplay, {
       resources,
@@ -358,7 +374,7 @@ export default function StudiesDomWrapper({
   const editor = (
     <StudiesDOMComponent
       metadataItems={
-        isReadOnly
+        isReadOnly || isDirect
           ? getEntityChipListState({ tags, relationCount, canOpenRelations: !!onOpenRelations })
               .items
           : []
@@ -378,6 +394,7 @@ export default function StudiesDomWrapper({
       language={i18n.language}
       encodedContentToDisplay={encodedContentToDisplay}
       isReadOnly={isReadOnly}
+      isDirect={isDirect}
       colorScheme={colorScheme}
       palette={{
         text: theme.colors.default,
@@ -386,6 +403,12 @@ export default function StudiesDomWrapper({
         link: theme.colors.link,
         border: theme.colors.border,
         codeBackground: theme.colors.lightGrey,
+        accents: {
+          ...Object.fromEntries(
+            cardKinds.map(kind => [kind, resolveUniverseColors(theme.colors, kind).foreground])
+          ),
+          verse: theme.colors.primary,
+        },
       }}
       dom={{
         useExpoDOMWebView: false,

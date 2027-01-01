@@ -1,0 +1,39 @@
+.inline-entity,
+.inline-source {
+  color: rgb(48, 51, 107);
+  cursor: pointer;
+}
+
+.inline-entity[data-entity-type='strong'],
+.inline-entity[data-entity-type='dictionary'],
+.inline-entity[data-entity-type='word'] {
+  color: rgb(9, 132, 227);
+}
+
+.inline-entity,
+.inline-source,
+.inline-verse,
+.inline-strong {
+  border-radius: 4px;
+  padding: 1px 2px;
+  transition:
+    background-color 120ms ease,
+    opacity 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.inline-entity:active,
+.inline-entity:focus,
+.inline-verse:active,
+.inline-verse:focus,
+.inline-strong:active,
+.inline-strong:focus {
+  background-color: rgba(89, 131, 240, 0.14);
+  opacity: 0.68;
+}
+
+.ql-disabled .inline-entity,
+.ql-disabled .inline-source,
+[data-writes-directly] :is(.inline-entity, .inline-source, .inline-verse, .inline-strong) {
+  cursor: pointer;
+}

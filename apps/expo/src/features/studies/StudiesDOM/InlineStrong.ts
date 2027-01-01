@@ -1,5 +1,6 @@
 import Quill from './quill'
 import { dispatch } from './dispatch'
+import { opensOnPress } from './opensOnPress'
 import type { InlineStrongPayload, QuillBlotConstructor } from './quill-types'
 import { getPersistedStudyStrongReference } from '../strongStudyReference'
 
@@ -19,8 +20,7 @@ class InlineStrong extends Inline {
     node.setAttribute('data-book', String(book))
 
     node.addEventListener('click', () => {
-      const isReadOnly = node.closest('.ql-container')?.classList.contains('ql-disabled')
-      if (isReadOnly) {
+      if (opensOnPress(node)) {
         console.log(`[Studies] ${codeStrong} ${book}`)
         if (codeStrong) {
           dispatch(

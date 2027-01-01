@@ -77,18 +77,17 @@ export const insertInStudy = (
   const caret = quill.getModule('entity').range
   // Out of focus, the browser still holds a selection here, which Quill would give the focus back to
   if (!quill.hasFocus()) quill.setSelection(null, Quill.sources.SILENT)
-  const insertAt = (index: number, content: DeltaStatic['ops']) => {
-    quill.history.cutoff()
+  const insertAt = (index: number, content: DeltaStatic['ops']) =>
     quill.updateContents(
       { ops: [...(index ? [{ retain: index }] : []), ...content] },
       Quill.sources.API
     )
-    quill.history.cutoff()
-  }
+  quill.history.cutoff()
 
   if (place === 'cursor' && caret && !isBlock(ops)) {
     const index = Math.min(caret.index + caret.length, quill.getLength() - 1)
     insertAt(index, ops)
+    quill.history.cutoff()
     const added = lengthOf(ops)
     placeCaret(quill, index + added)
     scrollSelectionIntoView(quill, { index, length: added })
@@ -120,6 +119,7 @@ export const insertInStudy = (
     if (!following?.isEmpty) insertAt(next, [{ insert: '\n' }])
     placeCaret(quill, next)
   }
+  quill.history.cutoff()
   scrollSelectionIntoView(quill, { index, length: 1 })
   pointOut(quill, index)
 }
