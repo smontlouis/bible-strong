@@ -107,7 +107,8 @@ export type PathTile = { left: number; top: number; width: number; height: numbe
  * The places a stretch covers, as bands no taller than `band` and only as wide as its line, which
  * reaches `reach` around the curve. Android keeps each drawing as a picture of its whole frame, and
  * most of the frame of a stretch is empty. `round` sets the edges on whole pixels, and each
- * band runs `overlap` over the next: on a screen of uneven density one can still lose a pixel.
+ * band runs `overlap` over the next. Sizes are whole points: react-native-svg cuts the rest off,
+ * which left a line between two bands on a screen of uneven density.
  */
 export function stretchTiles(
   { from, to }: PathSegment,
@@ -137,8 +138,8 @@ export function stretchTiles(
     return {
       left,
       top: start,
-      width: round(Math.max(...xs) + reach) - left,
-      height: end - start + (index < count - 1 ? overlap : 0),
+      width: Math.ceil(Math.max(...xs) + reach - left),
+      height: Math.ceil(end - start + (index < count - 1 ? overlap : 0)),
     }
   })
 }

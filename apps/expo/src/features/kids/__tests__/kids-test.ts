@@ -189,18 +189,25 @@ describe('the path', () => {
     const [, segment] = layout.segments
     const top = segment.from.y - 30
     const height = segment.to.y - segment.from.y + 60
+    // The density of a phone 1080 pixels wide: edges on its pixels fall between two points.
+    const density = 2.8125
     const tiles = stretchTiles(segment, {
       top,
       height,
       band: 80,
       reach: 27,
-      overlap: 1,
-      round: Math.round,
+      overlap: 1 / density,
+      round: size => Math.round(size * density) / density,
     })
+    for (const { width, height } of tiles) {
+      expect([width, height]).toEqual([Math.trunc(width), Math.trunc(height)])
+    }
     tiles.slice(1).forEach((tile, index) => {
-      expect(tile.top).toBe(tiles[index].top + tiles[index].height - 1)
+      const over = tiles[index].top + tiles[index].height - tile.top
+      expect(over * density).toBeGreaterThan(0.99)
+      expect(over).toBeLessThan(1.5)
     })
-    expect(tiles.at(-1)!.top + tiles.at(-1)!.height).toBe(Math.round(top + height))
+    expect(tiles.at(-1)!.top + tiles.at(-1)!.height).toBeGreaterThanOrEqual(top + height - 0.5)
     for (let step = 0; step <= 200; step++) {
       const { x, y } = pointOnSegment(segment.from, segment.to, step / 200)
       for (const tile of tiles) {
