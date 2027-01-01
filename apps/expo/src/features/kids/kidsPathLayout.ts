@@ -106,8 +106,8 @@ export type PathTile = { left: number; top: number; width: number; height: numbe
 /**
  * The places a stretch covers, as bands no taller than `band` and only as wide as its line, which
  * reaches `reach` around the curve. Android keeps each drawing as a picture of its whole frame, and
- * most of the frame of a stretch is empty. `round` sets the edges on whole pixels, so no
- * seam shows between two bands.
+ * most of the frame of a stretch is empty. `round` sets the edges on whole pixels, and each
+ * band runs `overlap` over the next: on a screen of uneven density one can still lose a pixel.
  */
 export function stretchTiles(
   { from, to }: PathSegment,
@@ -116,12 +116,14 @@ export function stretchTiles(
     height,
     band,
     reach,
+    overlap,
     round,
   }: {
     top: number
     height: number
     band: number
     reach: number
+    overlap: number
     round: (size: number) => number
   }
 ): PathTile[] {
@@ -136,7 +138,7 @@ export function stretchTiles(
       left,
       top: start,
       width: round(Math.max(...xs) + reach) - left,
-      height: end - start,
+      height: end - start + (index < count - 1 ? overlap : 0),
     }
   })
 }

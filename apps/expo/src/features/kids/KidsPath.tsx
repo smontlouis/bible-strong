@@ -129,6 +129,7 @@ const Stretch = ({
         height,
         band: STRETCH_BAND * scale,
         reach: STRETCH_REACH * scale,
+        overlap: 1 / PixelRatio.get(),
         round: PixelRatio.roundToNearestPixel,
       })
     : [{ left: 0, top, width, height }]

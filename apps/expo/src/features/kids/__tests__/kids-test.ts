@@ -185,14 +185,22 @@ describe('the path', () => {
     }
   })
 
-  it('covers a stretch with narrow bands that meet, and leaves none of its line out', () => {
+  it('covers a stretch with narrow bands that overlap, and leaves none of its line out', () => {
     const [, segment] = layout.segments
     const top = segment.from.y - 30
     const height = segment.to.y - segment.from.y + 60
-    const tiles = stretchTiles(segment, { top, height, band: 80, reach: 27, round: Math.round })
-    tiles.slice(1).forEach((tile, index) => {
-      expect(tile.top).toBe(tiles[index].top + tiles[index].height)
+    const tiles = stretchTiles(segment, {
+      top,
+      height,
+      band: 80,
+      reach: 27,
+      overlap: 1,
+      round: Math.round,
     })
+    tiles.slice(1).forEach((tile, index) => {
+      expect(tile.top).toBe(tiles[index].top + tiles[index].height - 1)
+    })
+    expect(tiles.at(-1)!.top + tiles.at(-1)!.height).toBe(Math.round(top + height))
     for (let step = 0; step <= 200; step++) {
       const { x, y } = pointOnSegment(segment.from, segment.to, step / 200)
       for (const tile of tiles) {
