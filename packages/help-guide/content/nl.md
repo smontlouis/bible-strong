@@ -137,6 +137,7 @@ Commentaren uit verschillende tradities, die je zelf kiest en ordent.
 - Tik op een vers en dan op [[Commentaire]] in het tabblad [[tabs.study]].
 - Open de keuze van commentaren en filter op traditie of stroming.
 - Houd er tot tien, en houd er één ingedrukt om de volgorde te wijzigen.
+- Is een commentaar in het Engels? Tik met Premium op [[commentaries.translation.translate]].
 ! De hele bibliotheek vind je in [[Plus]] › [[Commentaires]].
 @ entities
 Een persoon of een plaats volgen
@@ -503,9 +504,10 @@ De app spreekt zeven talen. Elke bron houdt zijn eigen taal.
 ! De studiebronnen bestaan in het Frans en in het Engels.
 @ premium
 Weten wat Premium toevoegt
-De Bijbel en de studiehulpmiddelen zijn gratis. Premium opent nog twee dingen.
+De Bijbel en de studiehulpmiddelen zijn gratis. Premium opent nog drie dingen.
 - Strobi antwoordt onbeperkt.
 - Alle Kids-verhalen zijn te beluisteren, ook offline.
+- Strobi vertaalt de commentaren in jouw taal.
 - Je steunt het project.
 ! Je abonnement beheer je in [[Plus]] › Strobi.
 # desktop | Computer en website | Bible Strong op Mac, Windows, Linux en in de browser.

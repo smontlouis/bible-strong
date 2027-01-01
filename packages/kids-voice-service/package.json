@@ -11,7 +11,7 @@
     "worker:deploy": "wrangler deploy --config wrangler.jsonc"
   },
   "dependencies": {
-    "jose": "6.2.9",
+    "@bible-strong/worker-access": "workspace:*",
     "wasm-media-encoders": "0.7.0"
   },
   "devDependencies": {

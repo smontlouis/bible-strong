@@ -27,6 +27,8 @@ Every interaction is designed with its motion, from the start and not as a finis
 - `packages/resource-catalog` — generated catalog of published artifacts.
 - `packages/bible-reference-parser` — Bible passage reference parser.
 - `packages/help-guide` — the cards of the in-app guide, in the seven languages of the app.
+- `packages/commentary-translation-service` — translates a section of a commentary for Premium, once a language.
+- `packages/worker-access` — App Check, Premium and browser checks shared by the Workers.
 - `packages/ai-contract` — public API contract of the separately hosted study assistant.
 
 App-specific instructions live in nested `AGENTS.md` files. In particular, read `apps/expo/AGENTS.md` before changing the Expo app, `apps/desktop/AGENTS.md` before changing the desktop app, and `apps/world/AGENTS.md` before changing World.

@@ -12,7 +12,6 @@ failed, or the page rests after a failure.
 | File            | What it does                                                                                 |
 | --------------- | -------------------------------------------------------------------------------------------- |
 | `worker.ts`     | the request, the page kept or made, one request at a time for a page, the credits of the day |
-| `premium.ts`    | whether the account that asks has Premium, by RevenueCat                                     |
 | `script.ts`     | what the workshop writes for a language (`build.py`, `live.json`)                            |
 | `elevenlabs.ts` | one page read by `eleven_v4_turbo`, over its WebSocket                                       |
 | `sound.ts`      | the silences lengthened, the times put back on the sound, one loudness for every page        |
@@ -20,6 +19,9 @@ failed, or the page rests after a failure.
 | `page.ts`       | the seconds of the marks, words and hard sentences                                           |
 | `making.ts`     | a page made from what is kept of it, or read, and how often it may be read                   |
 | `encode.ts`     | mp3, mono: 128 kbit/s, and 48 for a slow connection                                          |
+
+The App Check token, the account's Premium and the browsers allowed are checked by
+`packages/worker-access`, as for the other services.
 
 ```sh
 yarn workspace @bible-strong/kids-voice-service test

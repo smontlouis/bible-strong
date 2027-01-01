@@ -10,6 +10,7 @@ import Svg, { Path } from 'react-native-svg'
 import Box from '~common/ui/Box'
 import Text, { type TextProps } from '~common/ui/Text'
 import LanguageFlag from '~features/bible/LanguageFlag'
+import PremiumStar from '~features/premium/PremiumStar'
 
 import type { KidsPerson, KidsStory } from './kidsCatalog'
 import { coverPicture, portraitPicture } from './kidsConfig'
@@ -67,19 +68,6 @@ export const KidsIcon = ({
       stroke={color}
       strokeWidth={FULL[name] ?? weight}
       strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </Svg>
-)
-
-/** Beside what Premium opens. */
-export const PremiumStar = ({ size = 20 }: { size?: number }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24">
-    <Path
-      d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z"
-      fill={KIDS.gold}
-      stroke={KIDS.goldEdge}
-      strokeWidth={1.8}
       strokeLinejoin="round"
     />
   </Svg>

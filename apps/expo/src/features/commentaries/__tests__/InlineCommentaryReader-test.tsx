@@ -46,6 +46,10 @@ jest.mock('~features/share/resourceShare', () => ({
   runResourceShareAction: (...args: unknown[]) => mockRunShareAction(...args),
 }))
 jest.mock('../CommentarySectionCard', () => 'CommentaryCard')
+const mockTranslation = jest.fn()
+jest.mock('../translation/useCommentaryTranslation', () => ({
+  useCommentaryTranslation: (asked: unknown) => mockTranslation(asked),
+}))
 jest.mock('~features/resources/ResourceUnavailableView', () => 'Unavailable')
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }))

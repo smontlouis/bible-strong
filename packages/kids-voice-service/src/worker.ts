@@ -3,12 +3,14 @@ import { DurableObject } from 'cloudflare:workers'
 // By its file: wrangler takes a module of WebAssembly only from an address that ends so.
 import lame from '../node_modules/wasm-media-encoders/wasm/mp3.wasm'
 
-import { askedBy, pageKey, type Asked } from './address'
-import { comesFromTheApp, isLocal } from './appCheck'
+import { comesFromTheApp, isLocal } from '@bible-strong/worker-access/app-check'
+import { answerWithCors } from '@bible-strong/worker-access/cors'
+import { hasPremium } from '@bible-strong/worker-access/premium'
+
+import { askedBy, isFree, pageKey, type Asked } from './address'
 import { read } from './elevenlabs'
 import { encode } from './encode'
 import { makePage, type Made, type Tries } from './making'
-import { hasPremium, isFree } from './premium'
 import type { Script } from './script'
 import type { Take } from './sound'
 
@@ -124,20 +126,11 @@ const answer = async (request: Request, env: Env, ctx: ExecutionContext): Promis
 }
 
 export default {
-  async fetch(request, env, ctx) {
-    const origin = request.headers.get('origin') ?? ''
-    const cors: Record<string, string> = { vary: 'origin' }
-    if (env.WEB_ORIGINS.split(',').includes(origin)) {
-      cors['access-control-allow-origin'] = origin
-      cors['access-control-allow-headers'] = 'authorization, x-firebase-appcheck'
-      cors['access-control-max-age'] = '86400'
-    }
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
-    const response = await answer(request, env, ctx).catch(error => {
-      console.error('[Kids] A page could not be told:', error)
-      return new Response(null, { status: 502, headers: { 'cache-control': 'no-store' } })
-    })
-    for (const [name, value] of Object.entries(cors)) response.headers.set(name, value)
-    return response
-  },
+  fetch: (request, env, ctx) =>
+    answerWithCors(request, env.WEB_ORIGINS, () =>
+      answer(request, env, ctx).catch(error => {
+        console.error('[Kids] A page could not be told:', error)
+        return new Response(null, { status: 502, headers: { 'cache-control': 'no-store' } })
+      })
+    ),
 } satisfies ExportedHandler<Env>

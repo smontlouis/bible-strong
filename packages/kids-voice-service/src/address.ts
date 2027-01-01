@@ -48,3 +48,6 @@ export const soundKey = (
   [hash]: PageVoice['file'],
   folder: '' | 'low/' = ''
 ) => `kids/files/l/${language}/${folder}${story}-${page}.${hash}.mp3`
+
+/** The first story of each series is for everyone (`useKidsListening` of the application). */
+export const isFree = (story: string) => story.endsWith('-1')

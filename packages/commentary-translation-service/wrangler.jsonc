@@ -1,0 +1,48 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "bible-strong-commentary-translations",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-08-19",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "translations.bible-strong.app",
+      "custom_domain": true,
+    },
+  ],
+  "vars": {
+    "MODEL": "claude-sonnet-5-6",
+    "ANTHROPIC_ADDRESS": "https://api.anthropic.com",
+    // The letters of the originals that may be sent in a day, a guard against a runaway: three million
+    // cost about 15 dollars with Sonnet, for some 400 usual sections. 0 translates nothing new; what is
+    // kept is still served.
+    "DAILY_LETTERS": "3000000",
+    "RESOURCES_API": "https://api.bible-strong.app",
+    "WEB_ORIGINS": "https://web.bible-strong.app,http://localhost:9090,tauri://localhost,https://tauri.localhost",
+    "FIREBASE_PROJECT": "bible-strong-app",
+    "FIREBASE_APP_CHECK_PROJECT_NUMBER": "204116128917",
+    "FIREBASE_APP_CHECK_ALLOWED_APP_IDS": "1:204116128917:android:3ae4e716f079e5a002579c,1:204116128917:android:48985d9ab5229d3b02579c,1:204116128917:android:3fdbe48f9c6db8e702579c,1:204116128917:ios:116748d319a72c8c02579c,1:204116128917:ios:253ce7fa4e328e2702579c,1:204116128917:ios:db04ad99d1581a9e02579c,1:204116128917:web:6ec6a6562ad7957402579c",
+  },
+  "ratelimits": [
+    // What one address may ask for that is not kept yet. A long section is asked for every 20 seconds.
+    {
+      "name": "TRANSLATING_RATE_LIMITER",
+      "namespace_id": "2041161289179",
+      "simple": { "limit": 20, "period": 60 },
+    },
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "SECTIONS", "class_name": "SectionTranslator" },
+      { "name": "SPENDING", "class_name": "Spending" },
+    ],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SectionTranslator", "Spending"] }],
+  "r2_buckets": [
+    {
+      // Not the media bucket, which is public: a translation is read with Premium only.
+      "binding": "TRANSLATIONS",
+      "bucket_name": "bible-strong-commentary-translations-prod",
+    },
+  ],
+}

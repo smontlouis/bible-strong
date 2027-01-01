@@ -264,7 +264,8 @@
       "steps": [
         "Tik op een vers en dan op **Commentaar** in het tabblad **Bestuderen**.",
         "Open de keuze van commentaren en filter op traditie of stroming.",
-        "Houd er tot tien, en houd er één ingedrukt om de volgorde te wijzigen."
+        "Houd er tot tien, en houd er één ingedrukt om de volgorde te wijzigen.",
+        "Is een commentaar in het Engels? Tik met Premium op **In het Nederlands vertalen**."
       ],
       "tip": "De hele bibliotheek vind je in **Meer** › **Commentaren**."
     },
@@ -788,10 +789,11 @@
     },
     "premium": {
       "title": "Weten wat Premium toevoegt",
-      "summary": "De Bijbel en de studiehulpmiddelen zijn gratis. Premium opent nog twee dingen.",
+      "summary": "De Bijbel en de studiehulpmiddelen zijn gratis. Premium opent nog drie dingen.",
       "steps": [
         "Strobi antwoordt onbeperkt.",
         "Alle Kids-verhalen zijn te beluisteren, ook offline.",
+        "Strobi vertaalt de commentaren in jouw taal.",
         "Je steunt het project."
       ],
       "tip": "Je abonnement beheer je in **Meer** › Strobi."

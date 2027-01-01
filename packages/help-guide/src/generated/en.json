@@ -264,7 +264,8 @@
       "steps": [
         "Tap a verse, then **Commentary** in the **Study** tab.",
         "Open the choice of commentaries and filter by tradition or by current.",
-        "Keep up to ten, and hold one to change the order."
+        "Keep up to ten, and hold one to change the order.",
+        "Does a commentary exist only in French? With Premium, tap **Translate into English**."
       ],
       "tip": "The whole library is in **More** › **Comments**."
     },
@@ -788,10 +789,11 @@
     },
     "premium": {
       "title": "Know what Premium adds",
-      "summary": "The Bible and the study tools are free. Premium opens two more things.",
+      "summary": "The Bible and the study tools are free. Premium opens three more things.",
       "steps": [
         "Strobi answers without limit.",
         "Every Kids story can be heard, even offline.",
+        "Strobi translates the commentaries that exist only in French.",
         "You support the project."
       ],
       "tip": "Manage your subscription in **More** › Strobi."

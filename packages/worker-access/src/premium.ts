@@ -12,9 +12,6 @@ const CUSTOMERS = 'https://api.revenuecat.com/v2/projects/proja6b849f6/customers
 /** How long an account is taken to keep Premium: a story asks for a page every twenty seconds. */
 const HELD_LIFE = 10 * 60_000
 
-/** The first story of each series is for everyone (`useKidsListening` of the application). */
-export const isFree = (story: string) => story.endsWith('-1')
-
 /** Whether what RevenueCat lists holds Premium, the only entitlement there is (ADR-0110). */
 export const holdsPremium = (listed: { items: { expires_at: number | null }[] }, now: number) =>
   listed.items.some(({ expires_at }) => expires_at === null || expires_at > now)

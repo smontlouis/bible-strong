@@ -150,6 +150,17 @@ export type AnalyticsEvents = {
   kids_person_opened: Params<{ person: string }>
   /** Pictures asked for offline: a series, or `all`. */
   kids_pictures_kept: Params<{ series: string }>
+  /**
+   * A section of a commentary asked for in the reader's language: read, or why not (`offline`,
+   * `limit` of the day, `other`). The work and the languages, never the passage or the text.
+   */
+  commentary_translated: Params<{
+    commentary: string
+    from: string
+    to: string
+    seconds: number
+    failure?: string
+  }>
   reading_reminder_changed: Params<{ enabled: boolean; allowed?: boolean }>
   reading_reminder_opened: Params<Record<string, never>>
 

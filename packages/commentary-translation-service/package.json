@@ -1,0 +1,28 @@
+{
+  "name": "@bible-strong/commentary-translation-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config wrangler.jsonc --port 8799",
+    "compare": "tsx scripts/compare.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/**/*.node-test.ts",
+    "worker:types": "wrangler types worker-configuration.d.ts --config=wrangler.jsonc --env-file=.dev.vars.example",
+    "worker:deploy": "wrangler deploy --config wrangler.jsonc"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@bible-strong/resource-catalog": "workspace:*",
+    "@bible-strong/resource-domain": "workspace:*",
+    "@bible-strong/worker-access": "workspace:*",
+    "entities": "4.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "jose": "6.2.9",
+    "tsx": "4.20.6",
+    "typescript": "~6.0.3",
+    "wrangler": "^4.124.0"
+  }
+}

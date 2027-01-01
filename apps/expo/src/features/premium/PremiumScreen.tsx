@@ -283,6 +283,12 @@ const PremiumScreen = () => {
         hasChevron={false}
       />
       <ListRow
+        icon={<FeatherIcon name="globe" size={18} color="tertiary" />}
+        iconTint="tertiary"
+        label={t('premiumPlan.benefit.commentaries')}
+        hasChevron={false}
+      />
+      <ListRow
         icon={<FeatherIcon name="smartphone" size={18} color="quint" />}
         iconTint="quint"
         label={t('premiumPlan.benefit.everywhere')}
