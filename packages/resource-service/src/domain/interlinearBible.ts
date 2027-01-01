@@ -1,11 +1,15 @@
 import { Context, Data, Effect } from 'effect'
 
 import {
+  InterlinearBibleBookCountDto,
   InterlinearBibleChapterDto,
+  InterlinearBibleCountsDto,
   InterlinearBibleCoverageDto,
+  InterlinearBibleOccurrencesDto,
   InterlinearBibleRevisionDto,
   InterlinearChapterVerseDto,
   InterlinearIdentityDto,
+  InterlinearOccurrenceVerseDto,
   InterlinearSegmentDto,
   InterlinearTokenDto,
 } from '@bible-strong/resource-domain/contracts/interlinearBibleContract'
@@ -20,6 +24,15 @@ export type InterlinearBibleIdentity = {
 export type InterlinearBibleLocation = InterlinearBibleIdentity & {
   book: number
   chapter: number
+}
+
+export type InterlinearBibleReferenceLookup = InterlinearBibleIdentity & { reference: string }
+
+export type InterlinearBibleOccurrencesLookup = InterlinearBibleReferenceLookup & {
+  /** Absent: every book. */
+  book?: number
+  limit?: number
+  cursor?: string
 }
 
 export type InterlinearBibleResourceRevision = InterlinearBibleIdentity & {
@@ -39,6 +52,21 @@ export type ActiveInterlinearBibleChapter = InterlinearBibleResourceRevision & {
   book: number
   chapter: number
   verses: readonly { number: number; tokens: readonly InterlinearToken[] }[]
+}
+
+export type ActiveInterlinearBibleCounts = InterlinearBibleResourceRevision & {
+  counts: readonly { book: number; verseCount: number }[]
+}
+
+export type ActiveInterlinearBibleOccurrences = InterlinearBibleResourceRevision & {
+  verses: readonly {
+    book: number
+    chapter: number
+    verse: number
+    text: string
+    tokens: readonly InterlinearToken[]
+  }[]
+  nextCursor?: string
 }
 
 export class UnsupportedInterlinearBible extends Data.TaggedError('UnsupportedInterlinearBible')<{
@@ -67,6 +95,14 @@ export type InterlinearBibleRepositoryService = {
   findActiveChapter: (
     input: InterlinearBibleLocation
   ) => Effect.Effect<ActiveInterlinearBibleChapter, InterlinearBibleRepositoryError>
+  /** In how many verses of each book a word is read, whichever kind of Strong names it. */
+  findCountsByBook: (
+    input: InterlinearBibleReferenceLookup
+  ) => Effect.Effect<ActiveInterlinearBibleCounts, InterlinearBibleRepositoryError>
+  /** The verses a word is read in, with their text and the tokens that carry it. */
+  findOccurrences: (
+    input: InterlinearBibleOccurrencesLookup
+  ) => Effect.Effect<ActiveInterlinearBibleOccurrences, InterlinearBibleRepositoryError>
 }
 
 export class InterlinearBibleRepository extends Context.Tag('InterlinearBibleRepository')<
@@ -136,5 +172,30 @@ export const readInterlinearBibleChapter = (input: InterlinearBibleLocation) =>
             tokens: verse.tokens.map(tokenDto),
           })
       ),
+    })
+  })
+
+export const readInterlinearBibleCounts = (input: InterlinearBibleReferenceLookup) =>
+  Effect.gen(function* () {
+    yield* assertSupported(input)
+    const repository = yield* InterlinearBibleRepository
+    const active = yield* repository.findCountsByBook(input)
+    return new InterlinearBibleCountsDto({
+      resource: revisionDto(active),
+      counts: active.counts.map(count => new InterlinearBibleBookCountDto(count)),
+    })
+  })
+
+export const readInterlinearBibleOccurrences = (input: InterlinearBibleOccurrencesLookup) =>
+  Effect.gen(function* () {
+    yield* assertSupported(input)
+    const repository = yield* InterlinearBibleRepository
+    const active = yield* repository.findOccurrences(input)
+    return new InterlinearBibleOccurrencesDto({
+      resource: revisionDto(active),
+      verses: active.verses.map(
+        verse => new InterlinearOccurrenceVerseDto({ ...verse, tokens: verse.tokens.map(tokenDto) })
+      ),
+      nextCursor: active.nextCursor,
     })
   })

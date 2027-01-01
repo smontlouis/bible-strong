@@ -1,4 +1,5 @@
 import { BibleTab, TabGroup, TabItem } from '~state/tabs'
+import { pruneTabTables } from '~state/tabTables'
 import { withoutTabPreview } from '~state/tabPreview'
 import {
   compareTabGroupOrder,
@@ -171,14 +172,15 @@ export function hydrateTabGroup(
     return withLocalTabState(withoutTabPreview(firestoreTab) as TabItem, localTab)
   })
 
-  return {
+  // An application that does not know tables may have closed one of their Tabs.
+  return pruneTabTables({
     ...firestoreGroup,
     isCollapsed: firestoreGroup.isDefault
       ? false
       : (firestoreGroup.isCollapsed ?? localGroup?.isCollapsed),
     tabs,
     activeTabIndex: resolveLocalActiveTabIndex(firestoreGroup.tabs, localGroup),
-  }
+  })
 }
 
 // ============================================================================

@@ -8,6 +8,16 @@ export interface VerseTarget {
   column?: number
 }
 
+/**
+ * What a mouse press asks of the selection: the verse alone, every verse up to it (Shift), or one
+ * more or less (Command, or Control). A finger says none of them.
+ */
+export type VersePress = 'alone' | 'range' | 'several'
+
+export const getVersePress = (
+  event: Pick<MouseEvent, 'shiftKey' | 'metaKey' | 'ctrlKey'>
+): VersePress => (event.shiftKey ? 'range' : event.metaKey || event.ctrlKey ? 'several' : 'alone')
+
 /** One string per verse of one column, for state that tracks a single touched or tapped verse. */
 export const createVerseCellKey = ({ verseKey, version, column }: VerseTarget) =>
   `${version}:${column ?? ''}:${verseKey}`
@@ -22,9 +32,13 @@ const getVerseTextSelector = (version: string, verseKey: string, column?: number
   `[data-verse-text][data-version="${version}"][data-verse-key="${verseKey}"]` +
   (column === undefined ? '' : `[data-column="${column}"]`)
 
-/** The text element of one verse in one version. */
-export function findVerseTextElement(version: string, verseKey: string): Element | null {
-  return document.querySelector(getVerseTextSelector(version, verseKey))
+/** The text element of one verse in one version, in the page given (`getBiblePage`). */
+export function findVerseTextElement(
+  page: ParentNode,
+  version: string,
+  verseKey: string
+): Element | null {
+  return page.querySelector(getVerseTextSelector(version, verseKey))
 }
 
 /**
@@ -32,11 +46,12 @@ export function findVerseTextElement(version: string, verseKey: string): Element
  * With a column, only the one shown in that column.
  */
 export function findVerseTextElements(
+  page: ParentNode,
   version: string,
   verseKey: string,
   column?: number
 ): Element[] {
-  return Array.from(document.querySelectorAll(getVerseTextSelector(version, verseKey, column)))
+  return Array.from(page.querySelectorAll(getVerseTextSelector(version, verseKey, column)))
 }
 
 /** The verse, version and parallel column a verse text element shows. */

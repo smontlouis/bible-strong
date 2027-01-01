@@ -14,7 +14,7 @@ const VELOCITY_THRESHOLD = 800
 const useTabBarSwipeGesture = () => {
   const { width: WIDTH } = useWindowDimensions()
   const { GAP } = useTabConstants()
-  const { completeTabSwitch } = useTabAnimations()
+  const { showCarousel, completeTabSwitch } = useTabAnimations()
 
   const { activeTabPreview, activeTabScreen, tabPreviewCarousel, tabsCountShared } =
     useAppSwitcherContext()
@@ -31,8 +31,9 @@ const useTabBarSwipeGesture = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
   }
 
-  const finishSwipe = (targetIndex: number) => {
+  const finishSwipe = (targetIndex: number, turn: number) => {
     completeTabSwitch(targetIndex, {
+      turn,
       setTabIdImmediately: true,
       duration: 300,
       carouselFadeDelay: 150,
@@ -56,8 +57,7 @@ const useTabBarSwipeGesture = () => {
       // First frame: show carousel, hide tab content
       if (!isActive.get()) {
         isActive.set(true)
-        tabPreviewCarousel.opacity.set(1)
-        tabPreviewCarousel.translateY.set(0)
+        showCarousel()
         activeTabScreen.opacity.set(withTiming(0, { duration: 400 }))
         activeTabScreen.tabId.set(null)
         runOnJS(triggerLightHaptic)()
@@ -104,7 +104,7 @@ const useTabBarSwipeGesture = () => {
       targetIndex = Math.max(0, Math.min(count - 1, targetIndex))
 
       isActive.set(false)
-      runOnJS(finishSwipe)(targetIndex)
+      runOnJS(finishSwipe)(targetIndex, tabPreviewCarousel.turn.get())
     })
     .onFinalize(() => {
       'worklet'
@@ -112,7 +112,7 @@ const useTabBarSwipeGesture = () => {
       if (isActive.get()) {
         const targetIndex = Math.round(startIndex.get())
         isActive.set(false)
-        runOnJS(finishSwipe)(targetIndex)
+        runOnJS(finishSwipe)(targetIndex, tabPreviewCarousel.turn.get())
       }
     })
 

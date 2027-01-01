@@ -44,10 +44,6 @@ export type ContextualPanelProps = {
   anchorRef?: RefObject<HTMLElement | null>
   /** Web: side of the anchor the popover opens on (default bottom). */
   placement?: PanelPlacement
-  /** Web: open on that side even when it lacks room, rather than flipping to the other. */
-  noFlip?: boolean
-  /** Web: the page stays usable while the panel is open; only the panel closes itself. */
-  nonModal?: boolean
   /** Web: in the middle of the window, whatever the anchor, as tall as the window allows. */
   centered?: boolean
 }
@@ -55,13 +51,7 @@ export type PanelController = {
   /** Toggles the panel. */
   present: () => void
   dismiss: () => void
-  /** Opens the panel, or leaves it open. */
-  open?: () => void
+  /** Opens the panel, on the screen named or its first one, or leaves it open. */
+  open?: (screen?: string) => void
 }
-export type PanelPlacement =
-  | 'bottom'
-  | 'bottom start'
-  | 'top'
-  | 'top start'
-  | 'right top'
-  | 'left top'
+export type PanelPlacement = 'bottom' | 'bottom start' | 'bottom end' | 'top' | 'top start'

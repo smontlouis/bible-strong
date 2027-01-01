@@ -6,6 +6,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import KeyboardPaddingView from '~common/KeyboardPaddingView'
 import { Platform, ScrollView } from 'react-native'
 import { WebViewMessageEvent } from 'react-native-webview'
+import { resolveUniverseColors } from '~themes/universeColors'
 import { useTheme } from '~themes/ThemeProvider'
 import { useAtomValue } from 'jotai/react'
 import { useSelector } from 'react-redux'
@@ -30,6 +31,7 @@ import type { RelationTargetResult } from '~features/studyRelations/targetSearch
 import { createPassageSelectionTarget } from '~features/search/passageSelection'
 import { useSheet } from '~helpers/useSheet'
 import { createStudyEntityEmbedPayload } from '../studyEntityEmbeds'
+import type { CommentaryQuoteOrigin } from '../studyQuotes'
 import {
   refreshStudyEntityEmbedPayload,
   refreshStudyEntityEmbeds,
@@ -46,6 +48,8 @@ type Props = {
   onOpenRelations?: () => void
   params: Readonly<EditStudyScreenProps>
   isReadOnly: boolean
+  /** Written in as it is read (see `writesDirectly`). */
+  isDirect?: boolean
   onDeltaChangeCallback: (
     delta: Study['content'],
     deltaChange: string | null,
@@ -73,6 +77,20 @@ const SELECTION_MODE_MAP: Record<string, StudyNavigateBibleType> = {
   SELECT_BIBLE_STRONG_BLOCK: 'strong-block',
 }
 
+const cardKinds = [
+  'commentary',
+  'strong',
+  'dictionary',
+  'word',
+  'nave',
+  'note',
+  'study',
+  'externalLink',
+  'annotation',
+] as const
+
+let lastInsertionId: string | undefined
+
 const encodeDeltaContent = (content: Study['content'] | undefined) =>
   encodeURIComponent(JSON.stringify(content ?? { ops: [] }))
 
@@ -82,6 +100,7 @@ export default function StudiesDomWrapper({
   onOpenRelations,
   params,
   isReadOnly,
+  isDirect = false,
   onDeltaChangeCallback,
   contentToDisplay,
   fontFamily,
@@ -114,7 +133,8 @@ export default function StudiesDomWrapper({
   // Refresh on entry/re-entry, not after each editor keystroke: the content and the
   // resources are read when the effect runs, they do not trigger it.
   const refreshEmbeds = useEffectEvent(() => {
-    if (!isReadOnly || (studyAtom && !isCurrentTab)) return null
+    if ((!isReadOnly && !isDirect) || (studyAtom && !isCurrentTab)) return null
+    const from = encodedContentToDisplay
     return refreshStudyEntityEmbeds(contentToDisplay, {
       resources,
       defaultBibleVersion,
@@ -123,16 +143,16 @@ export default function StudiesDomWrapper({
       links,
       studies,
       wordAnnotations,
-    })
+    }).then(content => content && { content: encodeDeltaContent(content), from })
   })
   useEffect(() => {
     const refresh = refreshEmbeds()
     if (!refresh) return
     let active = true
 
-    void refresh.then(content => {
-      if (!active || !content || !ref.current?.reloadEditor) return
-      ref.current.reloadEditor(encodeDeltaContent(content))
+    void refresh.then(refreshed => {
+      if (!active || !refreshed || !ref.current?.reloadEditor) return
+      ref.current.reloadEditor(refreshed.content, refreshed.from)
     })
 
     return () => {
@@ -208,8 +228,15 @@ export default function StudiesDomWrapper({
       type?: string
       verses?: string
       version?: string
+      insertionId?: string
     }
     if (!paramsWithType.type) return
+    // The address keeps them: shown again later, the Study must not take the same verse twice.
+    const { insertionId } = paramsWithType
+    if (insertionId) {
+      if (insertionId === lastInsertionId) return
+      lastInsertionId = insertionId
+    }
 
     const isVerse = paramsWithType.type.includes('verse')
     const isBlock = paramsWithType.type.includes('block')
@@ -290,6 +317,21 @@ export default function StudiesDomWrapper({
           return
         }
 
+        case 'VIEW_STUDY_SOURCE': {
+          const origin = msgData.payload?.origin as CommentaryQuoteOrigin | undefined
+          if (origin?.type !== 'commentary') return
+          pushRouteOnce({
+            pathname: '/commentary-entry',
+            params: {
+              projectionId: origin.projectionId,
+              book: String(origin.book),
+              chapter: String(origin.chapter),
+              sectionId: origin.sectionId,
+            },
+          })
+          return
+        }
+
         case 'SELECT_STUDY_ENTITY_LINK': {
           openEntityPicker('link')
           return
@@ -332,7 +374,7 @@ export default function StudiesDomWrapper({
   const editor = (
     <StudiesDOMComponent
       metadataItems={
-        isReadOnly
+        isReadOnly || isDirect
           ? getEntityChipListState({ tags, relationCount, canOpenRelations: !!onOpenRelations })
               .items
           : []
@@ -347,10 +389,12 @@ export default function StudiesDomWrapper({
         handleMessage({ nativeEvent: { data: message } } as WebViewMessageEvent)
       }
       ref={ref}
+      studyId={studyId}
       fontFamily={Platform.OS === 'web' ? webFontFamily(fontFamily) : fontFamily}
       language={i18n.language}
       encodedContentToDisplay={encodedContentToDisplay}
       isReadOnly={isReadOnly}
+      isDirect={isDirect}
       colorScheme={colorScheme}
       palette={{
         text: theme.colors.default,
@@ -359,6 +403,12 @@ export default function StudiesDomWrapper({
         link: theme.colors.link,
         border: theme.colors.border,
         codeBackground: theme.colors.lightGrey,
+        accents: {
+          ...Object.fromEntries(
+            cardKinds.map(kind => [kind, resolveUniverseColors(theme.colors, kind).foreground])
+          ),
+          verse: theme.colors.primary,
+        },
       }}
       dom={{
         useExpoDOMWebView: false,

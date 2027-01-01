@@ -54,7 +54,7 @@ function VersionPanel({
   return (
     <>
       <ContextualPanel
-        width={500}
+        width={420}
         initialScreen="versions"
         accessibilityLabel={accessibilityLabel || t('Version')}
         onClose={catalog.resetSearch}

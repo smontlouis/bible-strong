@@ -1,27 +1,38 @@
-import React from 'react'
-import ArrowRight from './ArrowRight'
-import './verse.css'
+import EntityTypeIcon from './EntityTypeIcon'
+import QuoteSourceIcon from './QuoteSourceIcon'
+import StudyCard from './StudyCard'
+import type { VerseBlockPayload } from './quill-types'
 
-interface VerseProps {
-  title: string
-  content: string
-  version: string
+/** Words quoted in a Study, over where they are read: in the Bible, or in a text about it. */
+const Verse = ({
+  title,
+  content,
+  version,
+  source,
+}: Pick<VerseBlockPayload, 'title' | 'content' | 'version' | 'source'>) => {
+  const quote = content.trim()
+  if (!source) {
+    return (
+      <StudyCard
+        kind="verse"
+        icon={<EntityTypeIcon type="verse" />}
+        quote={quote}
+        name={title}
+        detail={version}
+      />
+    )
+  }
+  const { origin } = source
+  return (
+    <StudyCard
+      kind={origin?.type === 'commentary' ? 'commentary' : (origin?.endpoint.type ?? 'default')}
+      icon={<QuoteSourceIcon origin={origin} />}
+      quote={quote}
+      name={source.label}
+      detail={source.reference}
+      isPassage
+    />
+  )
 }
-
-const Verse = ({ title, content, version }: VerseProps) => (
-  <React.Fragment>
-    <div className="block-verse--wrapper">
-      <div className="block-verse--content">{content}</div>
-      <div className="block-verse--bottom">
-        <div className="block-verse--verse">{title}</div>
-        <div className="block-verse--version">{version}</div>
-      </div>
-      <div className="block-verse--arrow">
-        <ArrowRight color="rgba(48, 51, 107,1.0)" />
-      </div>
-      <div className="block-delete" />
-    </div>
-  </React.Fragment>
-)
 
 export default Verse

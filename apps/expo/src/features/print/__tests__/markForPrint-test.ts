@@ -61,6 +61,14 @@ describe('printing the active tab', () => {
     expect(document.querySelectorAll(`[${PRINT_ROOT}]`)).toHaveLength(1)
   })
 
+  it('skips a larger tab laid beside the active one', () => {
+    const byId = workspace()
+    byId('hidden-tab').setAttribute('data-tab-beside', 'true')
+    byId('hidden-tab').innerHTML = '<div id="beside" style="overflow-y: auto"></div>'
+    sized(byId('beside'), 1200, 840)
+    expect(findPrintRoot(document)).toBe(byId('chapter'))
+  })
+
   it('skips a larger tab kept mounted behind the active one', () => {
     const byId = workspace()
     sized(byId('hidden-tab'), 900, 840)

@@ -6,7 +6,15 @@ import { useEffect, useRef, useState } from 'react'
 import { useAtom, useAtomValue, useStore } from 'jotai/react'
 import { useRouter, usePathname } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { activeGroupAtom, activeTabIdAtom, tabGroupsAtom, type TabItem } from '~state/tabs'
+import {
+  activeGroupAtom,
+  activeTabIdAtom,
+  addNewTabBesideAtom,
+  sideBySideTabsAtom,
+  tabGroupsAtom,
+  type TabItem,
+} from '~state/tabs'
+import { useWorkspaceRoutePanel } from '~navigation/useWorkspaceRoutePanel'
 import generateUUID from '~helpers/generateUUID'
 import { digitOf } from '~features/keyboard-shortcuts/keymap'
 import { searchFocusRequestAtom } from '~features/search/searchFocusRequest'
@@ -47,6 +55,7 @@ export default function WorkspaceKeyboardShortcuts({
   const store = useStore()
   const router = useRouter()
   const pathname = usePathname()
+  const isPanelOpen = useWorkspaceRoutePanel().open
   const groups = useAtomValue(tabGroupsAtom)
   const switchGroup = useSwitchGroup()
   const { triggerSlideNewTab } = useSlideNewTab()
@@ -149,7 +158,11 @@ export default function WorkspaceKeyboardShortcuts({
           groupName: group.name,
         }
       if (shortcut === 'newTab') newTab(undefined, { autoRedirect: true })
-      else if (shortcut === 'goToTab') {
+      else if (shortcut === 'newTabBeside') {
+        if (!store.get(sideBySideTabsAtom)) return newTab(undefined, { autoRedirect: true })
+        router.dismissTo('/')
+        store.set(addNewTabBesideAtom)
+      } else if (shortcut === 'goToTab') {
         // ⌘9 is the last tab, as in a browser.
         const digit = digitOf(event) ?? 0
         select(candidate(digit === 9 ? group.tabs.at(-1) : group.tabs[digit - 1]))
@@ -168,6 +181,9 @@ export default function WorkspaceKeyboardShortcuts({
             { autoRedirect: true }
           )
         store.set(searchFocusRequestAtom, Date.now())
+      } else if (shortcut === 'closeTab' && isPanelOpen) {
+        // What was opened last, beside the tabs, closes first.
+        router.dismissTo('/')
       } else if (shortcut === 'closeTab' && pathname === '/') {
         const tab = group.tabs[group.activeTabIndex]
         if (tab) closeTab(group, tab.id)

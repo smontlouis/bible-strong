@@ -1,11 +1,12 @@
 import { FlashListRef } from '@shopify/flash-list'
-import { PrimitiveAtom, getDefaultStore } from 'jotai'
+import { getDefaultStore } from 'jotai'
 import { useAtomValue } from 'jotai/react'
 import React, { useCallback, useRef } from 'react'
 import { ScrollView, View, useWindowDimensions } from 'react-native'
 import { AnimatedRef, SharedValue, useSharedValue, withSpring } from 'react-native-reanimated'
-import { TabItem, activeGroupIdAtom, tabGroupsAtom, tabsCountAtom } from '~state/tabs'
+import { activeGroupIdAtom, tabGroupsAtom, tabsCountAtom } from '~state/tabs'
 import { AppSwitcherContext, type AppSwitcherContextValue } from './AppSwitcherContext'
+import type { GridCell } from './AppSwitcherScreen/gridCells'
 import { useOnceAtoms } from './utils/useOnceAtoms'
 import { useProviderEffects } from './utils/useProviderEffects'
 import { useTabPreviewFilesSweep } from './utils/useTabPreviewFilesSweep'
@@ -55,12 +56,10 @@ export const AppSwitcherProvider = ({ children }: AppSwitcherProviderProps) => {
   }
 
   // FlashList refs per group - allows scrolling in the active group's list
-  const flashListRefsMap = useRef(
-    new Map<string, React.RefObject<FlashListRef<PrimitiveAtom<TabItem>> | null>>()
-  )
+  const flashListRefsMap = useRef(new Map<string, React.RefObject<FlashListRef<GridCell> | null>>())
 
   const registerFlashListRef = useCallback(
-    (groupId: string, ref: React.RefObject<FlashListRef<PrimitiveAtom<TabItem>> | null>) => {
+    (groupId: string, ref: React.RefObject<FlashListRef<GridCell> | null>) => {
       flashListRefsMap.current.set(groupId, ref)
     },
     []
@@ -95,6 +94,7 @@ export const AppSwitcherProvider = ({ children }: AppSwitcherProviderProps) => {
     // No need to mount/unmount the carousel, just visually hide it
     translateY: useSharedValue(HEIGHT),
     opacity: useSharedValue(0),
+    turn: useSharedValue(0),
   }
 
   // Tab groups pagination

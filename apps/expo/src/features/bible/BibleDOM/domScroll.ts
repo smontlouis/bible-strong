@@ -1,5 +1,3 @@
-'use dom'
-
 export type DOMScrollTarget = Window | HTMLElement
 
 const isScrollable = (element: HTMLElement) => {
@@ -25,6 +23,10 @@ export const getDOMScrollTop = (target: DOMScrollTarget) =>
 
 export const getDOMViewportHeight = (target: DOMScrollTarget) =>
   target === window ? window.innerHeight : (target as HTMLElement).clientHeight
+
+/** Where the scrolled area starts in the window: it may stand below another one. */
+export const getDOMViewportTop = (target: DOMScrollTarget) =>
+  target === window ? 0 : (target as HTMLElement).getBoundingClientRect().top
 
 export const getDOMScrollHeight = (target: DOMScrollTarget) =>
   target === window ? document.documentElement.scrollHeight : (target as HTMLElement).scrollHeight

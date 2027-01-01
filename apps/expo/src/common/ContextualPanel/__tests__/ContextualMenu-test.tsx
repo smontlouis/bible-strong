@@ -7,6 +7,7 @@ import WebMenu from '../ContextualMenu.web'
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('~common/ui/MenuView', () => ({ MenuView: 'NativeMenu' }), { virtual: true })
 jest.mock('../index', () => ({ __esModule: true, default: 'Panel' }))
+jest.mock('../TabLayoutPanelActions.web', () => ({ __esModule: true, default: () => null }))
 jest.mock('../PanelAction', () => ({ __esModule: true, default: 'Action' }))
 
 it('navigates nested web actions without invoking the former sheet launcher', () => {

@@ -68,7 +68,8 @@ export const getStudyEntityBlockDescription = (
 }
 
 export const createStudyEntityEmbedPayload = (
-  target: SearchEntityResultWithEndpoint
+  target: Pick<SearchEntityResultWithEndpoint, 'endpoint' | 'title'> &
+    Partial<SearchEntityResultWithEndpoint>
 ): StudyEntityEmbedPayload => ({
   schemaVersion: 1,
   endpoint: target.endpoint,

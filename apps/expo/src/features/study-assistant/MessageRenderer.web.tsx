@@ -11,6 +11,7 @@ import type {
   StudyWidget as StudyWidgetDescriptor,
   ToolActivity,
 } from '@bible-strong/ai-contract/contract'
+import StudyQuotable from '~features/studies/drag/StudyQuotable'
 import AnswerActions from './AnswerActions.web'
 import AssistantMessageMarkdown from './AssistantMessageMarkdown.web'
 import ToolTimeline from './ToolTimeline.web'
@@ -21,6 +22,9 @@ import { type Conversation, type ReadingContext } from './conversations'
 import { contextCaption } from './contextDisplay'
 import ContextMarkIcon from './ContextMarkIcon.web'
 import { messagePartNames, savedToolSummary } from './messageRuntime'
+
+/** Who a Study says its words come from. */
+const STROBI = { label: 'Strobi' }
 
 type MessagePart = ThreadAssistantMessagePart | ThreadUserMessagePart
 
@@ -117,12 +121,13 @@ export function AssistantMessage({
                   {messageSegments(part.text, widgetIds).map((segment, index) => {
                     if (segment.type === 'markdown')
                       return (
-                        <AssistantMessageMarkdown
-                          key={`markdown-${index}`}
-                          sources={sources}
-                          widgets={widgets}
-                          segment={index}
-                        />
+                        <StudyQuotable key={`markdown-${index}`} source={STROBI}>
+                          <AssistantMessageMarkdown
+                            sources={sources}
+                            widgets={widgets}
+                            segment={index}
+                          />
+                        </StudyQuotable>
                       )
                     const widget = widgets.find(item => item.id === segment.id)
                     return widget ? (

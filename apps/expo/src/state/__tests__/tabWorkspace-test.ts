@@ -92,6 +92,12 @@ describe('tabWorkspace', () => {
     expect(result.groups).toBe(groups)
   })
 
+  it('keeps the pages of the group already active', () => {
+    const groups = [makeGroup('default', [makeTab('a'), makeTab('b')])]
+    const active = { groupId: 'default', cacheTabIds: ['a', 'b'] }
+    expect(switchTabGroup(groups, 'default', active).cacheTabIds).toEqual(['a', 'b'])
+  })
+
   it('deletes non-default groups and removes their tabs from cache', () => {
     const groups = [
       makeGroup('default', [makeTab('a')]),
@@ -192,6 +198,7 @@ describe('tabWorkspace', () => {
         writeCachedTabIds: value => {
           cachedTabIds = value
         },
+        readActiveGroupId: () => activeGroupId,
         writeActiveGroupId: value => {
           activeGroupId = value
         },

@@ -23,3 +23,8 @@ export const radii = {
 export const floatingShadow = {
   boxShadow: '0 6px 20px rgba(16, 27, 53, 0.14)',
 } satisfies ViewStyle
+
+/** A window over pages of its own color: it needs more to stand out than a button does. */
+export const windowShadow = {
+  boxShadow: '0 12px 40px rgba(8, 14, 30, 0.24), 0 2px 8px rgba(8, 14, 30, 0.12)',
+} satisfies ViewStyle

@@ -7,7 +7,7 @@ import { DOMImperativeFactory, useDOMImperativeHandle } from 'expo/dom'
 import type { JSONValue } from 'expo/build/dom/dom.types'
 import { useFonts } from 'expo-font'
 import { useInterfaceFontInDOM } from '~common/useInterfaceFontInDOM'
-import { type CSSProperties, Ref, useEffect, useRef } from 'react'
+import { type CSSProperties, Ref, useEffect, useEffectEvent, useRef } from 'react'
 import { dispatch } from './dispatch'
 import Quill from './quill'
 import type {
@@ -21,12 +21,16 @@ import type {
 } from './quill-types'
 import type { StudyEntityEmbedPayload } from '../studyEntityEmbeds'
 import './quill.snow.css'
+// For every block, not only once a card has been drawn
+import './inline.css'
+import './study-card.css'
 
 import './InlineStrong'
 import './InlineVerse'
 import './StrongBlock'
 import './VerseBlock'
 import './InlineEntity'
+import './InlineSource'
 import './EntityBlock'
 
 import './DividerBlock'
@@ -35,6 +39,9 @@ import './ModuleFormat'
 import './ModuleInlineVerse'
 import './ModuleEntity'
 import { installStudyBlockSelection } from './studyBlockSelection'
+import { findGapAt, insertInStudy } from './insertInStudy'
+import { applyOutsideChange, getOutsideChange, getStudyContentKey } from './mergeStudyContent'
+import { registerStudyEditor, type StudyEditorHandle } from './studyEditors'
 import { applyReadableStudyColors, studyColorSchemeCss } from './applyReadableStudyColors'
 import type { StudyColorGround } from './readableStudyColors'
 
@@ -46,6 +53,8 @@ export type StudyEditorPalette = {
   link: string
   border: string
   codeBackground: string
+  /** The color of what a card comes from, by kind. */
+  accents: Record<string, string>
 }
 
 interface Props {
@@ -54,6 +63,7 @@ interface Props {
   metadataBackgroundColor?: string
   onMetadataPress?: (type: EntityChip['type'], id: string) => Promise<void>
 
+  studyId: string
   onEditorMessage: (message: string) => Promise<void>
   dom: import('expo/dom').DOMProps
   fontFamily: string
@@ -61,6 +71,8 @@ interface Props {
   contentToDisplay?: DeltaStatic
   encodedContentToDisplay?: string
   isReadOnly: boolean
+  /** Written in as it is read: the cursor goes where the text is pressed, no sooner. */
+  isDirect?: boolean
   colorScheme: 'light' | 'dark'
   palette: StudyEditorPalette
   ref?: Ref<StudyDOMRef>
@@ -68,7 +80,8 @@ interface Props {
 
 export interface StudyDOMRef extends DOMImperativeFactory {
   dispatch: (event: JSONValue) => void
-  reloadEditor: (content: JSONValue) => void
+  /** Shows `content`, prepared from the content `from`. */
+  reloadEditor: (content: JSONValue, from: JSONValue) => void
 }
 
 type StudyDOMAction =
@@ -113,10 +126,7 @@ const isStudyDOMAction = (value: unknown): value is StudyDOMAction => {
 
 function focusEditor(quill: QuillInstance): void {
   quill.focus()
-  setTimeout(() => {
-    const editor = document.querySelector<HTMLElement>('.ql-editor')
-    editor?.focus()
-  }, 0)
+  setTimeout(() => quill.root.focus(), 0)
 }
 
 function decodeDeltaContent(encodedContent?: string, fallback?: DeltaStatic): DeltaStatic {
@@ -144,12 +154,14 @@ export default function StudiesDOMComponent({
   metadataColor = 'inherit',
   metadataBackgroundColor = 'transparent',
   onMetadataPress,
+  studyId,
   onEditorMessage,
   fontFamily,
   language,
   contentToDisplay,
   encodedContentToDisplay,
   isReadOnly,
+  isDirect = false,
   colorScheme,
   palette,
   ref,
@@ -185,12 +197,24 @@ export default function StudiesDOMComponent({
     })
   }
 
+  // The last content the editor and the Study had in common, and those it sent since: anything
+  // else that reaches the Study was written elsewhere, and joins what is being written here.
+  const sharedRef = useRef<DeltaStatic>({ ops: [] })
+  const sentRef = useRef<{ key: string; content: DeltaStatic }[]>([])
+  const flushRef = useRef<() => void>(() => undefined)
+
   function onChangeText(delta: unknown, oldDelta: unknown, source: unknown): void {
+    const contents = quillRef.current!.getContents()
+    const key = getStudyContentKey(contents)
+    // What came from the app is not sent back to it
+    if (key === sentRef.current.at(-1)?.key) return
+    sentRef.current = [...sentRef.current.slice(-9), { key, content: contents }]
+    if (handleRef.current) handleRef.current.usedAt = Date.now()
     dispatch(
       'TEXT_CHANGED',
       {
         type: 'success',
-        delta: quillRef.current!.getContents(),
+        delta: contents,
         deltaChange: isDeltaStatic(delta) ? delta : { ops: [] },
         deltaOld: isDeltaStatic(oldDelta) ? oldDelta : { ops: [] },
         changeSource: String(source),
@@ -204,6 +228,7 @@ export default function StudiesDOMComponent({
     const onTextChange = debounce(onChangeText, 500)
 
     quill.on('text-change', onTextChange)
+    flushRef.current = () => onTextChange.flush()
     // The app saves the Study after a longer pause, and at once when the page leaves the
     // foreground: the last change reaches it without waiting when the editor loses focus or
     // the page is hidden.
@@ -217,10 +242,81 @@ export default function StudiesDOMComponent({
     return () => document.removeEventListener('visibilitychange', onVisibilityChange)
   }
 
-  function loadEditor(options: { fontFamily: string; language: string }): void {
-    document.getElementById('editor')!.style.fontFamily = options.fontFamily
+  /** Undo never goes back before the content shown: it would empty the Study. */
+  function showContent(quill: QuillInstance, content: DeltaStatic): void {
+    quill.setContents(content, Quill.sources.SILENT)
+    quill.history.clear()
+    sharedRef.current = quill.getContents()
+  }
 
+  const receiveContent = useEffectEvent((encoded: string | undefined) => {
+    const quill = quillRef.current
+    const content = decodeDeltaContent(encoded, contentToDisplay)
+    if (!quill) return
+    const current = quill.getContents()
+    const key = getStudyContentKey(content)
+    const currentKey = getStudyContentKey(current)
+    const isShared = currentKey === getStudyContentKey(sharedRef.current)
+    if (key === currentKey || sentRef.current.some(sent => sent.key === key)) {
+      sharedRef.current = content
+      return
+    }
+    const change = getOutsideChange(
+      [sharedRef.current, ...sentRef.current.map(sent => sent.content)],
+      current,
+      content
+    )
+    sharedRef.current = content
+    if (!change) return
+    quill.history.cutoff()
+    applyOutsideChange(quill, change, isReadOnly ? Quill.sources.SILENT : Quill.sources.API)
+    quill.history.cutoff()
+    refreshReadableColors()
+    if (isShared) {
+      const contents = quill.getContents()
+      sentRef.current = [
+        ...sentRef.current.slice(-9),
+        { key: getStudyContentKey(contents), content: contents },
+      ]
+    }
+    if (!isReadOnly) flushRef.current()
+  })
+  const isFirstContent = useRef(true)
+  useEffect(() => {
+    if (isFirstContent.current) isFirstContent.current = false
+    else receiveContent(encodedContentToDisplay)
+  }, [encodedContentToDisplay])
+
+  const isReadOnlyRef = useRef(isReadOnly)
+  const isDirectRef = useRef(isDirect)
+  useEffect(() => {
+    isReadOnlyRef.current = isReadOnly
+    isDirectRef.current = isDirect
+  }, [isReadOnly, isDirect])
+
+  const handleRef = useRef<StudyEditorHandle | null>(null)
+  useEffect(() => {
+    const element = editorRef.current
+    if (!element) return
+    handleRef.current = {
+      studyId,
+      element,
+      usedAt: Date.now(),
+      insert: (ops, place) => {
+        const quill = quillRef.current
+        if (!quill) return
+        // Only read, a Study has no cursor
+        insertInStudy(quill, ops, place === 'cursor' && isReadOnlyRef.current ? 'end' : place)
+        flushRef.current()
+      },
+      findPlaceAt: y => findGapAt(quillRef.current!, y),
+    }
+    return registerStudyEditor(handleRef.current)
+  }, [studyId])
+
+  function loadEditor(options: { fontFamily: string; language: string }): void {
     if (!editorRef.current) return
+    editorRef.current.style.fontFamily = options.fontFamily
     quillRef.current = new Quill(editorRef.current, {
       theme: 'snow',
       modules: {
@@ -239,7 +335,7 @@ export default function StudiesDOMComponent({
     console.log('[Studies] Editor initialized')
 
     quill.focus()
-    quill.setContents(initialContent, Quill.sources.SILENT)
+    showContent(quill, initialContent)
     quill.on('text-change', refreshReadableColors)
     refreshReadableColors()
 
@@ -273,12 +369,33 @@ export default function StudiesDOMComponent({
 
     if (!isReadOnly) {
       quill.enable()
-      focusEditor(quill)
+      if (!isDirect || quill.getLength() <= 1) focusEditor(quill)
     } else {
       quill.blur()
       quill.enable(false)
     }
   }, [isReadOnly])
+
+  // The keys pressed next are for what is read beside, not for the Study
+  useEffect(() => {
+    const element = editorRef.current
+    if (!isDirect || !element) return
+    const leave = (event: PointerEvent) => {
+      const root = quillRef.current?.root
+      if (!root?.contains(document.activeElement) || !(event.target instanceof Element)) return
+      const tab = event.target.closest('[data-tab-surface]')
+      if (tab && !tab.contains(element)) root.blur()
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) quillRef.current?.root.blur()
+    }
+    window.addEventListener('pointerdown', leave, true)
+    element.addEventListener('keydown', escape)
+    return () => {
+      window.removeEventListener('pointerdown', leave, true)
+      element.removeEventListener('keydown', escape)
+    }
+  }, [isDirect])
 
   function handleDispatch(event: StudyDOMAction): void {
     const quill = quillRef.current
@@ -372,12 +489,18 @@ export default function StudiesDOMComponent({
           handleDispatch(event)
         }
       },
-      reloadEditor: (content: JSONValue) => {
+      reloadEditor: (content: JSONValue, from: JSONValue) => {
+        const quill = quillRef.current
         const nextContent = normalizeReloadContent(content)
-        if (quillRef.current && nextContent) {
-          quillRef.current.setContents(nextContent, Quill.sources.SILENT)
-          refreshReadableColors()
-        }
+        const base = normalizeReloadContent(from)
+        if (!quill || !nextContent || !base) return
+        // Verses may have been added while it was being prepared: they stay.
+        const change = getOutsideChange([base], quill.getContents(), nextContent)
+        const length = quill.getLength()
+        if (change) applyOutsideChange(quill, change, Quill.sources.SILENT)
+        // Undo counts its places in the text: they hold as long as its length does
+        if (!isDirectRef.current || quill.getLength() !== length) quill.history.clear()
+        refreshReadableColors()
       },
     }),
     []
@@ -391,8 +514,11 @@ export default function StudiesDOMComponent({
           to { opacity: 1; }
         }
         ${studyColorSchemeCss}
+        ${Object.entries(palette.accents)
+          .map(([kind, color]) => `#editor [data-kind='${kind}'] { --accent: ${color} }`)
+          .join('\n')}
       `}</style>
-      {isReadOnly && (
+      {(isReadOnly || isDirect) && (
         <EntityChipsDOM
           items={metadataItems}
           color={metadataColor}
@@ -405,11 +531,13 @@ export default function StudiesDOMComponent({
       <div
         id="editor"
         ref={editorRef}
+        data-writes-directly={isDirect || undefined}
         className={colorScheme === 'dark' ? 'study-dark' : undefined}
         style={
           {
             // An explicit color: on the Web the editor would otherwise inherit the page's.
             color: palette.text,
+            '--study-text-color': palette.text,
             '--study-muted-color': palette.muted,
             '--study-link-color': palette.link,
             '--study-border-color': palette.border,

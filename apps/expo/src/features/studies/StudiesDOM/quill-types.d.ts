@@ -28,6 +28,9 @@ export interface DeltaStatic {
 export interface QuillHistory {
   undo(): void
   redo(): void
+  clear(): void
+  /** The next change is undone on its own. */
+  cutoff(): void
 }
 
 export interface QuillSelection {
@@ -36,6 +39,8 @@ export interface QuillSelection {
 }
 
 export interface QuillModule {
+  /** Where the cursor was last, for the modules that write there. */
+  range?: QuillRange | null
   format(name: string, value?: unknown): void
   receiveVerseLink(payload: InlineVersePayload): void
   receiveStrongLink(payload: InlineStrongPayload): void
@@ -63,6 +68,13 @@ export interface VerseBlockPayload {
   verses: string[]
   content: string
   version: string
+  /** What the words are taken from, when it is not the Bible itself. */
+  source?: {
+    label: string
+    origin?: import('../studyQuotes').StudyQuoteSource['origin']
+    /** The passage they are about. */
+    reference?: string
+  }
 }
 
 export interface StrongBlockPayload {
@@ -91,10 +103,12 @@ export interface QuillInstance {
   off(eventName: string, handler: (...args: unknown[]) => void): void
   focus(): void
   blur(): void
+  hasFocus(): boolean
   enable(enabled?: boolean): void
 
   getContents(): DeltaStatic
   setContents(delta: DeltaStatic, source?: string): DeltaStatic
+  updateContents(delta: DeltaStatic, source?: string): DeltaStatic
   getText(index?: number, length?: number): string
   getLength(): number
 
@@ -117,6 +131,7 @@ export interface QuillInstance {
 
   getModule(name: string): QuillModule
   getLine(index: number): [unknown, number]
+  getLines(index?: number, length?: number): QuillBlot[]
   getLeaf(index: number): [unknown, number]
 }
 

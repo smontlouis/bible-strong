@@ -8,6 +8,7 @@ import {
   SidebarDragGroupHandle,
   SidebarDragTab,
 } from './SidebarDragDrop'
+import { getSpokenTabTitle } from './utils/spokenTabTitle'
 import { useCloseWorkspaceTab } from './utils/useCloseWorkspaceTab'
 import { resolveThemeColor, colorWithOpacity } from '~themes/colorValues'
 import { useTheme as useStylingTheme } from '~themes/ThemeProvider'
@@ -32,15 +33,21 @@ import {
   activeTabIdAtom,
   activeTabIndexAtom,
   appSwitcherModeAtom,
+  cachedTabIdsAtom,
+  enlargedTabIdAtom,
   MAX_TAB_GROUPS,
+  sideBySideTabsAtom,
   tabGroupsAtom,
   type TabGroup,
+  type TabItem,
 } from '~state/tabs'
 import EditGroupModal from './BottomTabBar/EditGroupModal'
 import NewsMessagePeek from '~features/news/NewsMessagePeek'
 import GroupActionsPopover from '~features/app-switcher/BottomTabBar/GroupActionsPopover'
 import ViewGroupsModal from './BottomTabBar/ViewGroupsModal'
 import TabIcon, { tabIconColorConfig } from './utils/getIconByTabType'
+import SidebarTabMenu from './SidebarTabMenu'
+import { getRowTabIds, getSidebarRows } from '~state/tabTables'
 import { useOpenInNewTab } from './utils/useOpenInNewTab'
 import { shortcutTitle } from '~features/keyboard-shortcuts/shortcutTitle'
 import { floatingShadow, radii } from '~common/ui/surfaces'
@@ -63,11 +70,28 @@ interface WorkspaceSidebarProps {
   isContentActive?: boolean
   /** Leaves the background music out of the small player: the page has its own button for it. */
   hideMusic?: boolean
+  /** The sidebar has its own button to hide, beside the brand (the web laid out as windows). */
+  onHide?: () => void
   openHome: () => void
   openMenu: () => void
 }
 
 const rowHeight = Platform.OS === 'web' ? 32 : 44
+/** Tabs side by side: their names take two lines. */
+const tableRowHeight = 46
+
+/** The names of Tabs side by side, a Bible without its version unless two would read the same. */
+const nameRowTabs = (tabs: TabItem[], commentaries: string) => {
+  const short = tabs.map(tab =>
+    tab.type === 'bible'
+      ? tab.title.replace(/ - [^-]+$/, '')
+      : // Named after its verse, it would read as one more text.
+        tab.type === 'commentary'
+        ? commentaries
+        : tab.title
+  )
+  return tabs.map((tab, i) => (short.indexOf(short[i]) < i ? tab.title : short[i]))
+}
 const getLabelColor = (colorScheme: string) => (colorScheme === 'dark' ? '#e3e3e3' : '#3c4043')
 
 /** A row above the tabs that opens a page of the app. */
@@ -133,6 +157,7 @@ const WorkspaceSidebar = ({
   activePage,
   isContentActive = true,
   hideMusic,
+  onHide,
   onSelectContent,
   onNavigate,
 }: WorkspaceSidebarProps) => {
@@ -153,10 +178,13 @@ const WorkspaceSidebar = ({
   const groups = useAtomValue(tabGroupsAtom)
   const activeGroupId = useAtomValue(activeGroupIdAtom)
   const activeTabId = useAtomValue(activeTabIdAtom)
+  const showsTables = useAtomValue(sideBySideTabsAtom) && Platform.OS === 'web'
+  const recentTabIds = useAtomValue(cachedTabIdsAtom)
   const switchGroup = useSwitchGroup()
   const createGroup = useCreateGroup()
   const updateGroup = useUpdateGroup()
   const setActiveIndex = useSetAtom(activeTabIndexAtom)
+  const setEnlargedTab = useSetAtom(enlargedTabIdAtom)
   const setMode = useSetAtom(appSwitcherModeAtom)
   const openInNewTab = useOpenInNewTab()
   const [collapsedGroups, setCollapsedGroups] = useAtom(collapsedWorkspaceGroupsAtom)
@@ -172,6 +200,8 @@ const WorkspaceSidebar = ({
   const selectTab = (groupId: string, index: number) => {
     switchGroup(groupId)
     setActiveIndex(index)
+    // The whole row comes back, with the Tabs beside the one shown alone.
+    setEnlargedTab(null)
     setMode('view')
     onSelectContent?.()
   }
@@ -238,6 +268,18 @@ const WorkspaceSidebar = ({
                 <BrandMark size={24} />
                 <Text className="flex-1 ml-[6px] font-semibold text-[15px]">Bible Strong</Text>
               </TouchableBox>
+              {onHide && (
+                <TouchableBox
+                  testID="workspace-sidebar-toggle"
+                  className="w-[32px] h-[32px] mr-[4px] rounded-[8px] items-center justify-center hover:bg-light-grey"
+                  onPress={onHide}
+                  ref={shortcutTitle('sidebar', t('workspace.hideSidebar'))}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('workspace.hideSidebar')}
+                >
+                  <FeatherIcon name="sidebar" size={16} color="grey" />
+                </TouchableBox>
+              )}
             </HStack>
           )}
           {/* A desktop scrollbar would take its width from the right margin of the rows only. */}
@@ -339,6 +381,9 @@ const WorkspaceSidebar = ({
                                 accessibilityRole="button"
                                 accessibilityLabel={group.name}
                                 accessibilityState={{ expanded: !collapsed }}
+                                dataSet={{
+                                  title: t(collapsed ? 'tabs.unfoldGroup' : 'tabs.foldGroup'),
+                                }}
                                 style={{ width: actionSize, height: rowHeight }}
                               >
                                 <FeatherIcon
@@ -378,90 +423,171 @@ const WorkspaceSidebar = ({
                             onPress={openSearch}
                           />
                         )}
-                        {group.tabs.map((tab, index) => {
-                          const iconColor = resolveThemeColor(
-                            stylingTheme,
-                            tabIconColorConfig[tab.type] || 'grey'
-                          )
-                          const selected =
-                            isContentActive && group.id === activeGroupId && tab.id === activeTabId
-                          return (
-                            <SidebarDragTab
-                              key={tab.id}
-                              groupId={group.id}
-                              tabId={tab.id}
-                              title={tab.title}
-                            >
-                              <SidebarHoverActions showOnTouch={false}>
-                                {showActions => (
-                                  <HStack
-                                    className="border-continuous overflow-visible items-center rounded-[8px]"
-                                    style={{
-                                      backgroundColor: colorWithOpacity(
-                                        resolveThemeColor(
-                                          stylingTheme,
-                                          selected ? 'surface' : showActions ? 'default' : undefined
+                        {(showsTables ? getSidebarRows(group) : group.tabs.map(tab => tab.id)).map(
+                          rowId => {
+                            const rowIds = showsTables ? getRowTabIds(group, rowId) : [rowId]
+                            const rowTabs = rowIds.flatMap(
+                              id => group.tabs.find(tab => tab.id === id) ?? []
+                            )
+                            if (!rowTabs.length) return null
+                            const isTable = rowTabs.length > 1
+                            const selected =
+                              isContentActive &&
+                              group.id === activeGroupId &&
+                              rowIds.includes(activeTabId)
+                            // Tabs side by side come back as they were left.
+                            const tab =
+                              rowTabs.find(({ id }) => id === activeTabId) ??
+                              recentTabIds.flatMap(
+                                id => rowTabs.find(candidate => candidate.id === id) ?? []
+                              )[0] ??
+                              rowTabs[0]
+                            const names = isTable
+                              ? nameRowTabs(rowTabs, t('Commentaires'))
+                              : [getSpokenTabTitle(tab, t)]
+                            const label = names.join(' + ')
+                            return (
+                              <SidebarDragTab
+                                key={rowId}
+                                groupId={group.id}
+                                tabId={rowId}
+                                title={label}
+                              >
+                                <SidebarHoverActions showOnTouch={false}>
+                                  {showActions => (
+                                    <HStack
+                                      className="border-continuous overflow-visible items-center rounded-[8px]"
+                                      style={{
+                                        backgroundColor: colorWithOpacity(
+                                          resolveThemeColor(
+                                            stylingTheme,
+                                            selected
+                                              ? 'surface'
+                                              : showActions
+                                                ? 'default'
+                                                : undefined
+                                          ),
+                                          !selected && showActions ? 0.05 : undefined
                                         ),
-                                        !selected && showActions ? 0.05 : undefined
-                                      ),
-                                    }}
-                                  >
-                                    <TouchableBox
-                                      className="overflow-hidden border-continuous flex-[1] flex-row items-center px-[8px]"
-                                      onPress={() => selectTab(group.id, index)}
-                                      accessibilityRole="button"
-                                      accessibilityLabel={tab.title}
-                                      accessibilityState={{ selected }}
-                                      style={{ minHeight: rowHeight }}
+                                      }}
                                     >
-                                      <Box
-                                        className="w-[20px] h-[20px] rounded-[4px] items-center justify-center shrink-0"
-                                        style={{
-                                          backgroundColor: resolveUniverseColors(
-                                            stylingTheme.colors,
-                                            tab.type
-                                          ).background,
-                                        }}
-                                      >
-                                        <TabIcon type={tab.type} size={12} color={iconColor} />
-                                      </Box>
-                                      <Text
-                                        className="ml-[8px] flex-[1] text-[13px]"
-                                        style={labelStyle}
-                                        numberOfLines={1}
-                                      >
-                                        {tab.title}
-                                      </Text>
-                                    </TouchableBox>
-                                    {tab.isRemovable && (
                                       <TouchableBox
-                                        className="overflow-hidden border-continuous items-center justify-center"
-                                        style={[
-                                          { width: actionSize, height: rowHeight },
-                                          { opacity: selected || showActions ? 1 : 0 },
-                                        ]}
-                                        onPress={() => closeTab(group, tab.id)}
-                                        // The shortcut closes the active tab only.
-                                        ref={shortcutTitle(
-                                          'closeTab',
-                                          t('workspace.closeTab', { title: tab.title }),
-                                          selected
-                                        )}
-                                        disabled={!selected && !showActions}
+                                        className="overflow-hidden border-continuous flex-[1] flex-row items-center px-[8px]"
+                                        onPress={() =>
+                                          selectTab(
+                                            group.id,
+                                            group.tabs.findIndex(({ id }) => id === tab.id)
+                                          )
+                                        }
                                         accessibilityRole="button"
-                                        accessibilityLabel={t('workspace.closeTab', {
-                                          title: tab.title,
-                                        })}
+                                        accessibilityLabel={label}
+                                        accessibilityState={{ selected }}
+                                        style={{ minHeight: isTable ? tableRowHeight : rowHeight }}
                                       >
-                                        <FeatherIcon name="x" size={14} color="grey" />
+                                        {rowTabs.slice(0, 4).map(({ id, type }, index) => (
+                                          <Box
+                                            key={id}
+                                            className="w-[20px] h-[20px] rounded-[4px] items-center justify-center shrink-0"
+                                            style={{
+                                              backgroundColor: resolveUniverseColors(
+                                                stylingTheme.colors,
+                                                type
+                                              ).background,
+                                              // One over the other, each cut out of the row's ground.
+                                              ...(index > 0 && { marginLeft: -9 }),
+                                              ...(isTable && {
+                                                backgroundColor: resolveThemeColor(
+                                                  stylingTheme,
+                                                  selected ? 'surface' : 'canvas'
+                                                ),
+                                                backgroundImage: `linear-gradient(${resolveUniverseColors(stylingTheme.colors, type).background}, ${resolveUniverseColors(stylingTheme.colors, type).background})`,
+                                                outlineStyle: 'solid',
+                                                outlineWidth: 2,
+                                                outlineColor: resolveThemeColor(
+                                                  stylingTheme,
+                                                  selected ? 'surface' : 'canvas'
+                                                ),
+                                              }),
+                                            }}
+                                          >
+                                            <TabIcon
+                                              type={type}
+                                              size={12}
+                                              color={resolveThemeColor(
+                                                stylingTheme,
+                                                tabIconColorConfig[type] || 'grey'
+                                              )}
+                                            />
+                                          </Box>
+                                        ))}
+                                        <Box className="ml-[8px] flex-[1] min-w-0">
+                                          <Text
+                                            className="text-[13px]"
+                                            style={labelStyle}
+                                            numberOfLines={1}
+                                          >
+                                            {names[0]}
+                                          </Text>
+                                          {isTable && (
+                                            <Text
+                                              className="text-[11.5px] leading-[15px] text-grey"
+                                              numberOfLines={1}
+                                            >
+                                              {t('tabs.with', {
+                                                titles: names.slice(1).join(', '),
+                                              })}
+                                            </Text>
+                                          )}
+                                        </Box>
                                       </TouchableBox>
-                                    )}
-                                  </HStack>
-                                )}
-                              </SidebarHoverActions>
-                            </SidebarDragTab>
-                          )
-                        })}
+                                      <SidebarTabMenu
+                                        tabId={tab.id}
+                                        rowTabIds={isTable ? rowIds : undefined}
+                                        title={isTable ? label : tab.title}
+                                        shown={selected || showActions}
+                                        onOpened={onSelectContent}
+                                      >
+                                        <Box
+                                          className="items-center justify-center"
+                                          style={{ width: 24, height: rowHeight }}
+                                        >
+                                          <FeatherIcon
+                                            name="more-horizontal"
+                                            size={14}
+                                            color="grey"
+                                          />
+                                        </Box>
+                                      </SidebarTabMenu>
+                                      {tab.isRemovable && !isTable && (
+                                        <TouchableBox
+                                          className="overflow-hidden border-continuous items-center justify-center"
+                                          style={[
+                                            { width: actionSize, height: rowHeight },
+                                            { opacity: selected || showActions ? 1 : 0 },
+                                          ]}
+                                          onPress={() => closeTab(group, tab.id)}
+                                          // The shortcut closes the active tab only.
+                                          ref={shortcutTitle(
+                                            'closeTab',
+                                            t('workspace.closeTab', { title: tab.title }),
+                                            selected
+                                          )}
+                                          disabled={!selected && !showActions}
+                                          accessibilityRole="button"
+                                          accessibilityLabel={t('workspace.closeTab', {
+                                            title: tab.title,
+                                          })}
+                                        >
+                                          <FeatherIcon name="x" size={14} color="grey" />
+                                        </TouchableBox>
+                                      )}
+                                    </HStack>
+                                  )}
+                                </SidebarHoverActions>
+                              </SidebarDragTab>
+                            )
+                          }
+                        )}
                         {group.tabs.length === 0 && !group.isDefault && (
                           <TouchableBox
                             className="overflow-hidden border-continuous justify-center px-[8px]"
@@ -482,42 +608,75 @@ const WorkspaceSidebar = ({
             })}
           </ScrollView>
           <Box className="border-continuous overflow-hidden px-[12px] pt-[8px] pb-[8px] gap-[4px]">
-            <HStack
-              className="bg-surface rounded-full items-center overflow-hidden"
-              testID="workspace-create-actions"
-            >
-              <TouchableBox
-                className="flex-1 flex-row items-center justify-center gap-[6px] hover:bg-canvas"
-                style={{ minHeight: createHeight }}
-                onPress={addTab}
-                ref={shortcutTitle('newTab', t('tabs.new'))}
-                accessibilityRole="button"
-                accessibilityLabel={t('tabs.new')}
+            {showsTables ? (
+              <HStack className="gap-[6px]" testID="workspace-create-actions">
+                <TouchableBox
+                  className="flex-1 flex-row items-center justify-center gap-[6px] rounded-full bg-surface hover:bg-light-grey"
+                  style={{ minHeight: createHeight }}
+                  onPress={addTab}
+                  ref={shortcutTitle('newTab', t('tabs.new'))}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('tabs.new')}
+                >
+                  <FeatherIcon name="plus" size={16} color="grey" />
+                  <Text className="text-[13px]" style={labelStyle}>
+                    {t('tabs.new')}
+                  </Text>
+                </TouchableBox>
+                <TouchableBox
+                  className="items-center justify-center rounded-full bg-surface hover:bg-light-grey"
+                  style={{
+                    width: createHeight,
+                    height: createHeight,
+                    opacity: groups.length >= MAX_TAB_GROUPS ? 0.4 : 1,
+                  }}
+                  onPress={() => createRef.current?.present()}
+                  disabled={groups.length >= MAX_TAB_GROUPS}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('tabs.newGroup')}
+                  accessibilityState={{ disabled: groups.length >= MAX_TAB_GROUPS }}
+                >
+                  <FeatherIcon name="folder-plus" size={16} color="grey" />
+                </TouchableBox>
+              </HStack>
+            ) : (
+              <HStack
+                className="bg-surface rounded-full items-center overflow-hidden"
+                testID="workspace-create-actions"
               >
-                <FeatherIcon name="plus" size={16} color="grey" />
-                <Text className="text-[13px]" style={labelStyle}>
-                  {t('workspace.newTabShort')}
-                </Text>
-              </TouchableBox>
-              <Box className="w-px h-[20px] bg-separator" />
-              <TouchableBox
-                className="flex-1 flex-row items-center justify-center gap-[6px] hover:bg-canvas"
-                onPress={() => createRef.current?.present()}
-                disabled={groups.length >= MAX_TAB_GROUPS}
-                accessibilityRole="button"
-                accessibilityLabel={t('tabs.newGroup')}
-                accessibilityState={{ disabled: groups.length >= MAX_TAB_GROUPS }}
-                style={{
-                  minHeight: createHeight,
-                  opacity: groups.length >= MAX_TAB_GROUPS ? 0.4 : 1,
-                }}
-              >
-                <FeatherIcon name="folder-plus" size={16} color="grey" />
-                <Text className="text-[13px]" style={labelStyle}>
-                  {t('workspace.newGroupShort')}
-                </Text>
-              </TouchableBox>
-            </HStack>
+                <TouchableBox
+                  className="flex-1 flex-row items-center justify-center gap-[6px] hover:bg-canvas"
+                  style={{ minHeight: createHeight }}
+                  onPress={addTab}
+                  ref={shortcutTitle('newTab', t('tabs.new'))}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('tabs.new')}
+                >
+                  <FeatherIcon name="plus" size={16} color="grey" />
+                  <Text className="text-[13px]" style={labelStyle}>
+                    {t('workspace.newTabShort')}
+                  </Text>
+                </TouchableBox>
+                <Box className="w-px h-[20px] bg-separator" />
+                <TouchableBox
+                  className="flex-1 flex-row items-center justify-center gap-[6px] hover:bg-canvas"
+                  onPress={() => createRef.current?.present()}
+                  disabled={groups.length >= MAX_TAB_GROUPS}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('tabs.newGroup')}
+                  accessibilityState={{ disabled: groups.length >= MAX_TAB_GROUPS }}
+                  style={{
+                    minHeight: createHeight,
+                    opacity: groups.length >= MAX_TAB_GROUPS ? 0.4 : 1,
+                  }}
+                >
+                  <FeatherIcon name="folder-plus" size={16} color="grey" />
+                  <Text className="text-[13px]" style={labelStyle}>
+                    {t('workspace.newGroupShort')}
+                  </Text>
+                </TouchableBox>
+              </HStack>
+            )}
             <NewsMessagePeek style={{ marginTop: 4 }} />
             <BibleAudioMiniPlayer variant="card" className="mt-[4px]" hideMusic={hideMusic} />
             <Box className="mt-[4px]">

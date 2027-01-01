@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react'
+import { HeaderSurfaceProvider } from './headerSurface'
 
 /** Width of the sidebar button set at the left of a wide workspace's page header. */
 export const WORKSPACE_SIDEBAR_BUTTON_WIDTH = 44
@@ -32,6 +33,8 @@ export const useHeaderRowPadding = () => ({
 /** Sheets and side panels open away from the sidebar button, and below the status bar. */
 export const WithoutWorkspaceHeaderInset = ({ children }: { children: ReactNode }) => (
   <WorkspaceHeaderInsetContext.Provider value={0}>
-    <StatusBarRoomContext.Provider value={0}>{children}</StatusBarRoomContext.Provider>
+    <StatusBarRoomContext.Provider value={0}>
+      <HeaderSurfaceProvider value={null}>{children}</HeaderSurfaceProvider>
+    </StatusBarRoomContext.Provider>
   </WorkspaceHeaderInsetContext.Provider>
 )

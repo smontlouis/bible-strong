@@ -79,6 +79,8 @@ import {
   type AssistantLaunch,
 } from './assistantLaunch'
 import { bibleAudioPlayerOpenAtom } from '~features/bible-audio/atoms'
+import { useTabStripHeight } from '~features/app-switcher/BottomTabBar/useTabStripHeight'
+import { useBibleAudioMiniPlayerHeight } from '~features/bible-audio/ui/useBibleAudioMiniPlayerHeight'
 import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { experienceOf } from '~features/strobi-experiences/experienceContext'
 import {
@@ -359,6 +361,8 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
   const readingMode = useBookPose()
   const bubbleHidden = bubble.hidden
   // In the wide workspace the reader can drag the bubble away from what it covers.
+  // On a phone, what the tab bar holds above its buttons.
+  const barRaise = useBibleAudioMiniPlayerHeight() + useTabStripHeight()
   const bubbleDrag = useStrobiBubbleDrag({ enabled: isWide && !(bubbleHidden && !open) })
   // Shown again, the bubble plays its bounce once (`is-back`).
   const [bubbleBack, setBubbleBack] = useState(false)
@@ -502,6 +506,7 @@ function AccountAssistant({ account, signedIn }: { account: string; signedIn: bo
     fontFamily: resolveFontFamily(fontFamily.text),
     // The panel floats above the page: the raised level and the one floating shadow.
     '--as-surface': colors.surfaceRaised,
+    '--bs-assistant-raise': `${barRaise}px`,
     '--as-ink': colors.default,
     '--as-muted': colors.grey,
     '--as-accent': colors.primary,

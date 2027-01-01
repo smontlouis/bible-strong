@@ -24,6 +24,10 @@ import {
 } from './strongBibleResourceAccess'
 import type { BibleChapterAdapter } from './bibleChapterSource'
 import type { InterlinearBibleResourceAccess } from './interlinearBibleResourceAccess'
+import {
+  localInterlinearConcordance,
+  type InterlinearConcordanceSource,
+} from './interlinearConcordance'
 import { resolveInterlinearBaseText } from './interlinearTextPairing'
 import { resourceAccessErrorFromBibleChapterUnavailable } from './resourceAccessError'
 import { warnAboutRecoverableResourceIntegrity } from './recoverableIntegrity'
@@ -160,6 +164,43 @@ export type LexiconBibleLemmaStatsResult =
       lemmas: StrongBibleLemmaStat[]
     }
 
+const createInterlinearConcordance = (
+  source: InterlinearConcordanceSource
+): Pick<InterlinearLexiconAdapter, 'loadCountsByBook' | 'loadFoundVersesByBook'> => ({
+  loadCountsByBook: (locale, request) =>
+    source.loadConcordanceCounts(locale, String(request.reference)),
+  async loadFoundVersesByBook(locale, request) {
+    const { occurrences, nextCursor } = await source.loadConcordancePage(
+      locale,
+      String(request.reference),
+      {
+        book: request.allBooks ? undefined : request.book,
+        limit: request.limit,
+        cursor: request.cursor,
+      }
+    )
+    const verses = occurrences.map(({ tokens, ...verse }) => ({
+      ...verse,
+      StrongSpans: createBhgStrongSpans(tokens),
+    }))
+    const readable = verses.flatMap(({ Texte, ...verse }) =>
+      Texte == null ? [] : [{ ...verse, Texte }]
+    )
+    const missingTextCount = verses.length - readable.length
+    const missingSpansCount = readable.filter(verse => !verse.StrongSpans.length).length
+    if (missingTextCount || missingSpansCount) {
+      warnAboutRecoverableResourceIntegrity('bhg-occurrences-incomplete', {
+        locale,
+        book: request.book,
+        reference: String(request.reference),
+        missingTextCount,
+        missingSpansCount,
+      })
+    }
+    return { verses: readable, ...(nextCursor ? { nextCursor } : {}) }
+  },
+})
+
 export const localInterlinearLexiconAdapter: InterlinearLexiconAdapter = {
   async getInterlinearAvailability(locale) {
     const { getInterlinearSidecarAvailability } = await import('~helpers/interlinearBibleSidecar')
@@ -176,67 +217,21 @@ export const localInterlinearLexiconAdapter: InterlinearLexiconAdapter = {
     ])
     return text == null ? undefined : { text, tokens }
   },
-  loadCountsByBook(locale, request) {
-    return import('~helpers/interlinearBibleSidecar').then(
-      ({ loadInterlinearStrongVerseCountsByBook }) =>
-        loadInterlinearStrongVerseCountsByBook(locale, request.reference)
-    )
-  },
-  async loadFoundVersesByBook(locale, request) {
-    const [{ getMultipleVerses }, { loadInterlinearStrongOccurrencePage }] = await Promise.all([
-      import('~helpers/biblesDb'),
-      import('~helpers/interlinearBibleSidecar'),
-    ])
-    const page = await loadInterlinearStrongOccurrencePage(locale, request.reference, {
-      book: request.allBooks ? undefined : request.book,
-      limit: request.limit,
-      cursor: request.cursor,
-    })
-    const texts = await getMultipleVerses(
-      'BHG',
-      page.occurrences.map(({ Livre, Chapitre, Verset }) => `${Livre}-${Chapitre}-${Verset}`)
-    )
-    const spansByVerse = new Map(
-      page.occurrences.map(({ tokens, ...location }) => [
-        `${location.Livre}-${location.Chapitre}-${location.Verset}`,
-        createBhgStrongSpans(tokens),
-      ])
-    )
-    const missingTextCount = page.occurrences.filter(
-      ({ Livre, Chapitre, Verset }) => !texts[`${Livre}-${Chapitre}-${Verset}`]
-    ).length
-    const missingSpansCount = page.occurrences.filter(({ Livre, Chapitre, Verset }) => {
-      const key = `${Livre}-${Chapitre}-${Verset}`
-      return Boolean(texts[key]) && (spansByVerse.get(key)?.length ?? 0) === 0
-    }).length
-    if (missingTextCount || missingSpansCount) {
-      warnAboutRecoverableResourceIntegrity('bhg-occurrences-incomplete', {
-        locale,
-        book: request.book,
-        reference: String(request.reference),
-        missingTextCount,
-        missingSpansCount,
-      })
-    }
-    const verses = page.occurrences.flatMap(({ tokens, ...location }) => {
-      const key = `${location.Livre}-${location.Chapitre}-${location.Verset}`
-      const text = texts[key]
-      return text == null
-        ? []
-        : [{ ...location, Texte: text, StrongSpans: spansByVerse.get(key) ?? [] }]
-    })
-    return { verses, ...(page.nextCursor ? { nextCursor: page.nextCursor } : {}) }
-  },
+  ...createInterlinearConcordance(localInterlinearConcordance),
 }
 
 export const createHybridInterlinearLexiconAdapter = (
   interlinearBible: Pick<
     InterlinearBibleResourceAccess,
-    'getAvailability' | 'loadChapterTokens' | 'loadBaseChapter'
+    | 'getAvailability'
+    | 'loadChapterTokens'
+    | 'loadBaseChapter'
+    | 'loadConcordanceCounts'
+    | 'loadConcordancePage'
   >,
   bibleChapterAdapter: BibleChapterAdapter
 ): InterlinearLexiconAdapter => ({
-  ...localInterlinearLexiconAdapter,
+  ...createInterlinearConcordance(interlinearBible),
   getInterlinearAvailability: interlinearBible.getAvailability,
   async loadVerse(locale, request) {
     const [chapter, interlinear] = await Promise.all([

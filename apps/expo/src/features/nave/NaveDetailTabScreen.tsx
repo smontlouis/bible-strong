@@ -5,6 +5,15 @@ import { useWidePage } from '~common/ui/useWidePage'
 import { useAssistantResourceContext } from '~features/study-assistant/useAssistantResourceContext'
 import { titleFontStyle } from '~themes/styleValues'
 import { naveContext } from '~features/study-assistant/resourceContext'
+import StudyItem from '~features/studies/drag/StudyItem'
+import StudyQuotable from '~features/studies/drag/StudyQuotable'
+import { useInsertInStudy } from '~features/studies/drag/useInsertInStudy'
+import {
+  INSERT_IN_STUDY,
+  insertInStudyMenuAction,
+} from '~features/studies/drag/insertInStudyMenuAction'
+import { createStudyEntityEmbedPayload } from '~features/studies/studyEntityEmbeds'
+import { createEntityOperations } from '~features/studies/studyQuotes'
 import AskStrobiPill from '~features/study-assistant/AskStrobiPill'
 import { goBackOrHome } from '~navigation/goBackOrHome'
 import React, { useCallback, useEffect, useEffectEvent } from 'react'
@@ -159,6 +168,18 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
         })
       : null
   const relationCount = useRelationCount(naveEndpoint)
+  const insertInStudy = useInsertInStudy()
+  const studyPayload = naveEndpoint
+    ? createStudyEntityEmbedPayload({
+        endpoint: naveEndpoint,
+        title: naveItem?.name || name || '',
+        subtitle: 'Nave',
+      })
+    : undefined
+  const quoteSource = studyPayload && {
+    label: `${studyPayload.display.title}, Nave`,
+    origin: { type: 'entity' as const, endpoint: studyPayload.endpoint },
+  }
 
   const setTitle = useEffectEvent((title: string) =>
     setNaveTab(
@@ -308,11 +329,13 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
       <Header
         hasBackButton={hasBackButton}
         title={t('Thématique Nave')}
+        windowTitle={naveItem.name}
         rightComponent={
           <MenuView
             tabActions
             actions={
               [
+                ...insertInStudyMenuAction(t, studyPayload && insertInStudy),
                 { id: 'tags', title: t('Étiquettes'), image: 'tag' },
                 ...resourceShareMenuActions(t, share),
                 naveEndpoint
@@ -332,6 +355,9 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
             onPressAction={({ nativeEvent }) => {
               if (runResourceShareAction(nativeEvent.event, share)) return
               switch (nativeEvent.event) {
+                case INSERT_IN_STUDY:
+                  if (studyPayload) insertInStudy?.(createEntityOperations(studyPayload))
+                  break
                 case 'tags':
                   setUnifiedTagsModal({
                     mode: 'select',
@@ -393,9 +419,14 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
                     <ResourceTile kind="nave" />
                     <Text className="text-[15px] text-grey">{t('nave.topic.kind')}</Text>
                   </HStack>
-                  <Text className="text-[34px] leading-[42px]" style={titleFontStyle(stylingTheme)}>
-                    {naveItem.name || name}
-                  </Text>
+                  <StudyItem item={studyPayload && { payload: studyPayload }} isPage>
+                    <Text
+                      className="text-[34px] leading-[42px]"
+                      style={titleFontStyle(stylingTheme)}
+                    >
+                      {naveItem.name || name}
+                    </Text>
+                  </StudyItem>
                   <AskStrobiPill
                     className="mt-[6px]"
                     context={assistantContext}
@@ -404,12 +435,14 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
                 </VStack>
                 {description ? (
                   <StudySection title={t('Références')}>
-                    <SwitchableHTMLView
-                      selectable
-                      previewSource={{ kind: 'nave', language: naveResourceLanguage }}
-                      value={description}
-                      onLinkClicked={openLink}
-                    />
+                    <StudyQuotable source={quoteSource}>
+                      <SwitchableHTMLView
+                        selectable
+                        previewSource={{ kind: 'nave', language: naveResourceLanguage }}
+                        value={description}
+                        onLinkClicked={openLink}
+                      />
+                    </StudyQuotable>
                   </StudySection>
                 ) : null}
               </>
@@ -436,9 +469,11 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
                 <ResourceTile kind="nave" />
                 <Text className="text-[15px] text-grey">{t('nave.topic.kind')}</Text>
               </HStack>
-              <Text className="text-[34px] leading-[42px]" style={titleFontStyle(stylingTheme)}>
-                {naveItem.name || name}
-              </Text>
+              <StudyItem item={studyPayload && { payload: studyPayload }} isPage>
+                <Text className="text-[34px] leading-[42px]" style={titleFontStyle(stylingTheme)}>
+                  {naveItem.name || name}
+                </Text>
+              </StudyItem>
               <AskStrobiPill
                 className="mt-[6px]"
                 context={assistantContext}
@@ -447,12 +482,14 @@ const NaveDetailScreen = ({ naveAtom, isFormSheet = false }: NaveDetailScreenPro
             </VStack>
             {description ? (
               <StudySection title={t('Références')}>
-                <SwitchableHTMLView
-                  selectable
-                  previewSource={{ kind: 'nave', language: naveResourceLanguage }}
-                  value={description}
-                  onLinkClicked={openLink}
-                />
+                <StudyQuotable source={quoteSource}>
+                  <SwitchableHTMLView
+                    selectable
+                    previewSource={{ kind: 'nave', language: naveResourceLanguage }}
+                    value={description}
+                    onLinkClicked={openLink}
+                  />
+                </StudyQuotable>
               </StudySection>
             ) : null}
             <StudyLinksSections

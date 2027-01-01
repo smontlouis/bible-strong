@@ -10,6 +10,12 @@ import {
   runResourceShareAction,
   type ResourceShare,
 } from '~features/share/resourceShare'
+import {
+  INSERT_IN_STUDY,
+  insertInStudyMenuAction,
+} from '~features/studies/drag/insertInStudyMenuAction'
+import { useInsertInStudy } from '~features/studies/drag/useInsertInStudy'
+import { createItemOperations, type StudyItemContent } from '~features/studies/studyQuotes'
 import generateUUID from '~helpers/generateUUID'
 import type { CommentaryProjectionId } from './commentarySelection'
 import CommentaryAvatar from './CommentaryAvatar'
@@ -23,6 +29,7 @@ const CommentaryResourceHeaderActions = ({
   showAvatar = true,
   canOpenInNewTab = true,
   share,
+  studyItem,
 }: {
   entry: CommentaryCatalogEntry
   projectionId: CommentaryProjectionId
@@ -33,10 +40,14 @@ const CommentaryResourceHeaderActions = ({
   showAvatar?: boolean
   canOpenInNewTab?: boolean
   share?: ResourceShare
+  /** The section being read, as a Study beside it takes it. */
+  studyItem?: StudyItemContent
 }) => {
   const { t } = useTranslation()
   const openInNewTab = useOpenInNewTab()
+  const insertInStudy = useInsertInStudy()
   const actions: MenuAction[] = [
+    ...insertInStudyMenuAction(t, studyItem && insertInStudy),
     ...resourceShareMenuActions(t, share),
     ...(canOpenInNewTab
       ? [
@@ -64,6 +75,9 @@ const CommentaryResourceHeaderActions = ({
         actions={actions}
         onPressAction={({ nativeEvent }) => {
           if (runResourceShareAction(nativeEvent.event, share)) return
+          if (nativeEvent.event === INSERT_IN_STUDY && studyItem) {
+            insertInStudy?.(createItemOperations(studyItem))
+          }
           if (nativeEvent.event !== 'open-tab') return
           openInNewTab({
             id: `commentary-resource-${generateUUID()}`,

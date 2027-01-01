@@ -11,18 +11,12 @@ type BackProps = {
   onGoBack?: () => void
 }
 
-const Back: FC<PropsWithChildren<BackProps>> = ({
-  padding,
-  style,
-  onCustomPress,
-  onGoBack,
-  ...props
-}: BackProps) => {
-  const { t } = useTranslation()
+/** Goes back to the page before this one, or home when there is none. */
+export const useGoBack = () => {
   const router = useRouter()
   const navigation = useNavigation()
 
-  const handlePress = () => {
+  return () => {
     let currentNavigation: typeof navigation | undefined = navigation
     let previousPath = ''
     while (currentNavigation) {
@@ -35,6 +29,21 @@ const Back: FC<PropsWithChildren<BackProps>> = ({
       currentNavigation = currentNavigation.getParent()
     }
     goBackOrHome(router, previousPath)
+  }
+}
+
+const Back: FC<PropsWithChildren<BackProps>> = ({
+  padding,
+  style,
+  onCustomPress,
+  onGoBack,
+  ...props
+}: BackProps) => {
+  const { t } = useTranslation()
+  const goBack = useGoBack()
+
+  const handlePress = () => {
+    goBack()
     onGoBack?.()
   }
 

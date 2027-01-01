@@ -50,7 +50,8 @@ export const installStudyBlockSelection = (quill: QuillInstance): (() => void) =
     }
 
     event.preventDefault()
-    selectBlock(block)
+    // With a mouse a press opens it, and what removes it shows under the pointer
+    if (!quill.container.hasAttribute('data-writes-directly')) selectBlock(block)
   }
 
   const handleDelete = (event: MouseEvent) => {

@@ -48,7 +48,7 @@ function makeContext() {
       top: mockShared(0),
     },
     activeTabScreen: { opacity: mockShared(1), tabId: mockShared('tab-0') },
-    tabPreviewCarousel: { opacity: mockShared(1), translateY: mockShared(0) },
+    tabPreviewCarousel: { opacity: mockShared(1), translateY: mockShared(0), turn: mockShared(0) },
   }
 }
 jest.mock('jotai/react', () => ({ useSetAtom: () => mockSetAtom }))
@@ -109,4 +109,73 @@ it('lets a newer tab switch cancel the carousel fade without recursive writes', 
   expect(mockContext.tabPreviewCarousel.translateY.get()).toBe(900)
   expect(mockResolve).toHaveBeenLastCalledWith(mockContext.activeTabScreen.tabId, 2)
   expect(mockSnapshot).toHaveBeenCalledTimes(1)
+})
+
+describe('swiping again before the last swipe is over', () => {
+  const swipe = { setTabIdImmediately: true, duration: 300 }
+  const drag = () => {
+    animations.showCarousel()
+    mockContext.activeTabScreen.opacity.set({ target: 0 })
+    mockContext.activeTabScreen.tabId.set(null)
+  }
+  const isCarouselUp = () =>
+    mockContext.tabPreviewCarousel.opacity.get() === 1 &&
+    mockContext.tabPreviewCarousel.translateY.get() === 0
+  const { requestAnimationFrame } = globalThis
+  let frames: (() => void)[]
+  const runFrames = () => {
+    while (frames.length) frames.shift()!()
+  }
+  beforeEach(() => {
+    frames = []
+    globalThis.requestAnimationFrame = callback => frames.push(() => callback(0))
+    drag()
+    animations.completeTabSwitch(1, { ...swipe, turn: 1 })
+  })
+  afterEach(() => {
+    globalThis.requestAnimationFrame = requestAnimationFrame
+  })
+
+  it('hides the carousel once the tab is there', () => {
+    mockContext.activeTabPreview.index.finish()
+    runFrames()
+    mockContext.activeTabScreen.opacity.finish()
+    expect(isCarouselUp()).toBe(false)
+    expect(mockSnapshot).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the carousel when the tab was fading in', () => {
+    mockContext.activeTabPreview.index.finish()
+    runFrames()
+    drag()
+    expect(isCarouselUp()).toBe(true)
+    animations.completeTabSwitch(2, { ...swipe, turn: 2 })
+    mockContext.activeTabPreview.index.finish()
+    runFrames()
+    mockContext.activeTabScreen.opacity.finish()
+    expect(isCarouselUp()).toBe(false)
+  })
+
+  it('keeps it when the tab was about to fade in', () => {
+    mockContext.activeTabPreview.index.finish()
+    drag()
+    runFrames()
+    mockContext.activeTabScreen.opacity.finish()
+    expect(isCarouselUp()).toBe(true)
+  })
+
+  it('leaves the end of a swipe that comes late', () => {
+    drag()
+    mockSetAtom.mockClear()
+    animations.completeTabSwitch(1, { ...swipe, turn: 1 })
+    expect(mockSetAtom).not.toHaveBeenCalled()
+  })
+
+  it('shows the tab in full after a press on another one', () => {
+    mockContext.activeTabPreview.index.finish()
+    runFrames()
+    animations.slideToIndex(2)
+    expect(isCarouselUp()).toBe(true)
+    expect(mockContext.activeTabScreen.opacity.get()).toBe(1)
+  })
 })

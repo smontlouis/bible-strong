@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Platform } from 'react-native'
 import { useQuery } from '@tanstack/react-query'
 import { Book } from '~assets/bible_versions/books-desc'
 import { useLocalSearchParams } from 'expo-router'
@@ -70,7 +71,7 @@ const BibleScreenContent = ({
     )
   )
 
-  return (
+  const screen = (
     <BibleTabScreen
       bibleAtom={bibleAtom}
       isFormSheet={IS_FORM_SHEET}
@@ -78,6 +79,15 @@ const BibleScreenContent = ({
       initialAnnotationId={annotationId}
       routeNavigation={routeNavigation}
     />
+  )
+  if (Platform.OS !== 'web') return screen
+
+  // The page places its floating button with `position: fixed`: the transform keeps it in the
+  // panel, as the one of a Tab keeps it in its tile.
+  return (
+    <Box className="flex-1" style={{ transform: [{ translateX: 0 }] }}>
+      {screen}
+    </Box>
   )
 }
 

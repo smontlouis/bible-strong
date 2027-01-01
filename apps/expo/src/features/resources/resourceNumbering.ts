@@ -150,6 +150,21 @@ export const bibleVerseInResource = (
     : verseKey
 }
 
+/** Verses of a chapter of a Bible as a resource numbers them, in the one chapter it opens on. */
+export const bibleVersesInResource = (
+  verseKeys: readonly string[],
+  version: string | undefined,
+  resource: string
+): { chapter: number; verses: number[] } | undefined => {
+  const places = verseKeys
+    .flatMap(key => bibleVerseInResource(key, version, resource) ?? [])
+    .map(key => key.split('-').map(Number))
+  if (!places.length) return undefined
+  const chapter = Math.min(...places.map(place => place[1]))
+  const verses = places.flatMap(place => (place[1] === chapter ? place[2] : []))
+  return { chapter, verses: [...new Set(verses)].sort((left, right) => left - right) }
+}
+
 /**
  * A passage a resource names (in its numbering) in the Bible that will open, as
  * `passageInVersification` gives it. The passage unchanged when nothing is converted; undefined

@@ -49,8 +49,8 @@ class ModuleBlockVerse extends Module {
 
     const { title, content, version, verses } = data
 
-    if (range.length !== 0) return
-    const cursorPosition = range.index
+    // After the words selected, if any: they are never replaced
+    const cursorPosition = range.index + range.length
 
     this.quill.insertEmbed(
       cursorPosition,
@@ -75,8 +75,8 @@ class ModuleBlockVerse extends Module {
     const { title, phonetique, book, original } = data
     const codeStrong = getPersistedStudyStrongReference(data)
 
-    if (range.length !== 0 || !codeStrong) return
-    const cursorPosition = range.index
+    if (!codeStrong) return
+    const cursorPosition = range.index + range.length
 
     this.quill.insertEmbed(
       cursorPosition,

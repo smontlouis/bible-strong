@@ -10,6 +10,8 @@ import { useReaderIntent } from './useReaderIntent'
 const PSALMS = 19
 
 const Opening = styled('header')({
+  // The names of the book and the introduction are the interface's, above a Hebrew text too
+  direction: 'ltr',
   textAlign: 'center',
   padding: '22px 0 30px',
   userSelect: 'none',

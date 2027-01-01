@@ -14,6 +14,7 @@ import Text from '~common/ui/Text'
 import { TabItem } from '../../../state/tabs'
 import TabIcon from '../utils/getIconByTabType'
 import useTabConstants from '../utils/useTabConstants'
+import { FRAME_TOP } from './TabSetFrame'
 import useTabPreview from './useTabPreview'
 import { LinearTransition, ZoomOut } from 'react-native-reanimated'
 // Styles statiques hors du composant pour éviter les re-créations
@@ -44,9 +45,17 @@ interface TabPreviewProps {
   index: number
   tabAtom: PrimitiveAtom<TabItem>
   groupId: string
+  /** In the first row of a frame. */
+  isUnderTitle?: boolean
 }
 
-const TabPreview = ({ index, tabAtom, groupId, ...props }: TabPreviewProps & BoxProps) => {
+const TabPreview = ({
+  index,
+  tabAtom,
+  groupId,
+  isUnderTitle,
+  ...props
+}: TabPreviewProps & BoxProps) => {
   const theme = useTheme()
   const tab = useAtomValue(tabAtom)
 
@@ -66,6 +75,7 @@ const TabPreview = ({ index, tabAtom, groupId, ...props }: TabPreviewProps & Box
       className="border-continuous overflow-visible"
       style={[
         { marginBottom: GAP, width: TAB_PREVIEW_WIDTH, height: TAB_PREVIEW_HEIGHT },
+        isUnderTitle && { marginTop: FRAME_TOP },
         boxStyles,
       ]}
       layout={LinearTransition}

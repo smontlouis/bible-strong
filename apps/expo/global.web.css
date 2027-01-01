@@ -108,14 +108,22 @@ html {
   scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
 }
 
-/* One theme-colored focus ring, including React Native Web and portaled controls.
+/* What scrolls down keeps the scroll bar's room even without one: a page that grows, or another
+   Tab, no longer moves its content sideways. The class is the one React Native Web gives the
+   `overflow-y: auto` of a ScrollView, the same from one build to the next. */
+[class*='1rnoaur'] {
+  scrollbar-gutter: stable;
+}
+
+/* One theme-colored focus ring, including React Native Web and portaled controls. Not around the
+   text of a Study being written, where the cursor is enough.
    !important intentionally replaces browser/third-party outlines and focus rings. */
 :focus,
 [data-focus-visible='true'] {
   outline: none !important;
 }
 :where(
-  :focus-visible:not([role='dialog']):not([role='menu']):not(:has(:focus-visible)),
+  :focus-visible:not([role='dialog']):not([role='menu']):not(.ql-editor):not(:has(:focus-visible)),
   [data-focus-visible='true']:not(:has(:focus-visible))
 ) {
   box-shadow: 0 0 0 2px var(--bs-focus-color, #5983f0) !important;
@@ -280,6 +288,13 @@ html[data-page-transition-direction='back']::view-transition-new(workspace-page)
   [data-testid='workspace-panel-close'] {
     transition: right 240ms cubic-bezier(0.2, 0, 0, 1);
   }
+  /* A list and the entry chosen in it take each other's place in a tab, as two pages do. */
+  [data-tab-page='entry'] {
+    animation: workspace-page-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  [data-tab-page='list'] {
+    animation: workspace-page-back-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
 }
 
 [data-testid='workspace-panel-close'] {
@@ -334,4 +349,44 @@ a {
   height: auto !important;
   aspect-ratio: 1;
   min-width: 0;
+}
+
+/* The buttons of a window's header: one size, whatever they open. */
+[data-window-header-actions] button,
+[data-window-header-actions] [role='button'] {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+[data-window-header-actions] button > :not([dir], svg),
+[data-window-header-actions] [role='button'] > :not([dir], svg) {
+  margin: 0;
+  min-width: 32px;
+  width: auto;
+  height: 32px;
+}
+[data-window-header-actions] button:hover,
+[data-window-header-actions] [role='button']:hover {
+  background-color: #80808018;
+}
+
+/* A Tab moves by its header (TabDrag.web.tsx). */
+[data-window-header='tab'],
+[data-tab-drag] {
+  cursor: grab;
+  user-select: none;
+}
+/* A window goes with the finger too (TabWindows.web.tsx). */
+[data-tab-window] [data-window-header] {
+  touch-action: none;
+}
+[data-small-tab] {
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-small-tab]:active {
+  transform: scale(0.97);
+}
+html[data-tab-dragging] * {
+  cursor: grabbing !important;
+  user-select: none !important;
 }

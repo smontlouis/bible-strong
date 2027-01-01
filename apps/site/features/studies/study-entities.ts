@@ -152,30 +152,63 @@ export const getStudyEntityLink = (
   return undefined
 }
 
-const entityIcons: Record<StudyEntityType, string> = {
-  verse: '¶',
-  note: '✎',
-  study: '§',
-  strong: 'א',
-  nave: 'N',
-  dictionary: 'A',
-  externalLink: '↗',
-  annotation: '¶',
-  word: 'A',
+const drawIcon = (path: string): string =>
+  `<svg class="study-source__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
+
+const drawLetter = (letter: string): string =>
+  `<span class="study-source__icon study-source__icon--letter" aria-hidden="true">${letter}</span>`
+
+const passageIcon = drawIcon(
+  'M2 4.5A3.5 3.5 0 0 1 5.5 1H11v18H5.5A3.5 3.5 0 0 0 2 22.5zM22 4.5A3.5 3.5 0 0 0 18.5 1H13v18h5.5a3.5 3.5 0 0 1 3.5 3.5z',
+)
+
+const sourceIcons: Record<StudyEntityType | 'commentary', string> = {
+  verse: passageIcon,
+  annotation: passageIcon,
+  note: drawIcon(
+    'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6',
+  ),
+  study: drawIcon(
+    'M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5zM16 8 2 22M17.5 15H9',
+  ),
+  externalLink: drawIcon(
+    'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
+  ),
+  strong: drawLetter('א'),
+  dictionary: drawLetter('A'),
+  word: drawLetter('A'),
+  nave: drawLetter('N'),
+  commentary: drawLetter('C'),
 }
 
-const renderMeta = (display: StudyEntityDisplay): string => {
-  const values = [display.chip, display.subtitle].filter(
+/** The kind of what a quotation comes from, told by its color and its icon. */
+export const readQuoteKind = (source: unknown): StudyEntityType | 'commentary' | undefined => {
+  if (!isRecord(source)) return 'verse'
+  const { origin } = source
+  if (!isRecord(origin)) return undefined
+  if (origin.type === 'commentary') return 'commentary'
+  const type = isRecord(origin.endpoint) ? origin.endpoint.type : undefined
+  return isEntityType(type) ? type : undefined
+}
+
+/** The line under the words: where they come from. Escapes what it is given. */
+export const renderStudySource = (
+  kind: StudyEntityType | 'commentary' | undefined,
+  name: string,
+  details: string[],
+): string => `<span class="study-source">${kind ? sourceIcons[kind] : ''}<strong class="study-source__name">${escapeHtml(name)}</strong>${
+  details.length
+    ? `<span class="study-source__detail">${details.map(escapeHtml).join(' · ')}</span>`
+    : ''
+}</span>`
+
+const getMeta = (display: StudyEntityDisplay): string[] =>
+  [display.chip, display.subtitle].filter(
     (value, index, all): value is string =>
       Boolean(value) &&
       normalizeText(value!) !== normalizeText(display.title) &&
       all.indexOf(value) === index,
   )
-  if (!values.length) return ''
-  return `<span class="block-entity__meta">${values
-    .map(value => `<span>${escapeHtml(value)}</span>`)
-    .join('')}</span>`
-}
 
 export const renderStudyEntityBlock = (value: unknown): string => {
   const payload = readStudyEntityPayload(value)
@@ -188,11 +221,8 @@ export const renderStudyEntityBlock = (value: unknown): string => {
   const serializedPayload = serializeStudyEntityPayload(payload)
 
   return `<button type="button" class="block-entity block-entity--${endpoint.type}" data-entity-type="${endpoint.type}" data-study-entity="${serializedPayload}">
-    <span class="block-entity__type"><span class="block-entity__icon" aria-hidden="true">${entityIcons[endpoint.type]}</span>${escapeHtml(display.typeLabel)}</span>
-    <strong class="block-entity__title">${escapeHtml(display.title)}</strong>
-    ${renderMeta(display)}
+    ${renderStudySource(endpoint.type, display.title, [display.typeLabel, ...getMeta(display)])}
     ${description ? `<span class="block-entity__description">${escapeHtml(description)}</span>` : ''}
-    <span class="block-entity__arrow" aria-hidden="true">→</span>
   </button>`
 }
 

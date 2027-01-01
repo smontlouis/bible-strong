@@ -73,6 +73,7 @@ export const getPericopeVerse = (pericopeChapter: PericopeChapter | undefined, v
  * In annotation mode, headers are plain text.
  */
 export function PericopeHeaders({
+  version,
   pericope,
   headings,
   settings,
@@ -80,11 +81,13 @@ export function PericopeHeaders({
   navigateToPericope,
   isCompact,
 }: {
+  // The version the headings belong to: what they open opens in it
+  version: string
   pericope: ReturnType<typeof getPericopeVerse>
   headings?: CanonicalBibleHeading[]
   settings: RootStyles['settings']
   annotationMode?: boolean
-  navigateToPericope: () => void
+  navigateToPericope: (version: string) => void
   // Narrow parallel columns: sizes close to the text, tighter margins
   isCompact?: boolean
 }): JSX.Element | null {
@@ -104,6 +107,7 @@ export function PericopeHeaders({
         kind: 'endpoint',
         endpoint: {
           type: 'verse',
+          version,
           verseKeys: (target.focusVerses ?? [target.verse]).map(
             verse => `${target.book}-${target.chapter}-${verse}`
           ),
@@ -189,7 +193,7 @@ export function PericopeHeaders({
   }
   const openPericopeIndex = (event: React.MouseEvent<HTMLElement>) => {
     event.stopPropagation()
-    navigateToPericope()
+    navigateToPericope(version)
   }
 
   const levels = [

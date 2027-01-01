@@ -1,0 +1,287 @@
+/* The thin bar above the selected text (web). Its sizes are repeated in layout.ts. */
+.bs-selection-bar {
+  --bar-out: cubic-bezier(0.23, 1, 0.32, 1);
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Over the reader, under the panels (1100) and the sheets (1600) */
+  z-index: 900;
+  height: 34px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  color: var(--color-default);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 6px 20px rgba(16, 27, 53, 0.14);
+  font-size: 13px;
+  line-height: 18px;
+  user-select: none;
+  transition:
+    width 200ms var(--bar-out),
+    opacity 140ms ease-out;
+}
+/* Just placed on a selection: it takes its width at once */
+.bs-selection-bar[data-still] {
+  transition: none;
+}
+.bs-selection-bar[data-away] {
+  opacity: 0;
+  pointer-events: none;
+}
+.bs-selection-bar-row {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  width: max-content;
+  max-width: var(--bar-room);
+  height: 100%;
+  padding: 0 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bs-selection-bar-row::-webkit-scrollbar {
+  display: none;
+}
+.bs-selection-bar-row[data-cut] {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+}
+.bs-selection-bar button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    opacity 140ms ease-out,
+    transform 120ms ease-out;
+}
+.bs-selection-bar button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+.bs-selection-bar button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.bs-selection-bar button:active {
+  transform: scale(0.95);
+}
+.bs-selection-bar .bs-bar-action {
+  position: relative;
+  width: 30px;
+}
+.bs-selection-bar .bs-bar-action[data-active] {
+  background: var(--color-light-grey);
+}
+.bs-selection-bar .bs-bar-action[data-beside]::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.bs-selection-bar .bs-bar-dot {
+  width: 22px;
+}
+.bs-bar-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 15px;
+  transition:
+    transform 140ms ease-out,
+    box-shadow 140ms ease-out;
+}
+/* A color that writes or underlines, rather than covers, shows on a letter */
+.bs-bar-swatch:is([data-type='textColor'], [data-type='underline']) {
+  border-radius: 4px;
+}
+.bs-bar-swatch[data-type='underline'] {
+  border-bottom: 3px solid;
+  font-size: 12px;
+  line-height: 12px;
+}
+.bs-bar-dot[aria-pressed='true'] .bs-bar-swatch {
+  box-shadow:
+    0 0 0 2px var(--color-surface-raised),
+    0 0 0 3.5px var(--color-default);
+}
+.bs-selection-bar .bs-bar-mark {
+  width: 38px;
+  height: 26px;
+  opacity: 0.6;
+}
+.bs-selection-bar .bs-bar-mark[aria-pressed='true'] {
+  background: var(--color-light-grey);
+  opacity: 1;
+}
+.bs-bar-ink {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.bs-bar-ink > :first-child {
+  position: absolute;
+  inset: 0;
+}
+/* A chevron: this button leads to another bar, whose title it becomes */
+.bs-selection-bar .bs-bar-door {
+  gap: 6px;
+  padding: 0 7px 0 8px;
+  font-weight: 500;
+}
+.bs-selection-bar .bs-bar-door[aria-expanded='true'] {
+  gap: 3px;
+  padding: 0 10px 0 6px;
+  font-weight: 600;
+}
+.bs-bar-chevron {
+  flex: none;
+  transition: transform 160ms var(--bar-out);
+}
+.bs-bar-separator {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 5px;
+  background: var(--color-border);
+}
+/* The bar of a narrow tile: the ways to mark and the colors just fit in 320 px */
+.bs-selection-bar-row[data-mode='colors'] .bs-bar-separator {
+  margin: 0 2px;
+}
+.bs-selection-bar .bs-bar-word {
+  gap: 6px;
+  padding: 0 9px;
+  color: var(--color-link);
+  white-space: nowrap;
+}
+.bs-bar-word > b {
+  color: var(--color-default);
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-weight: 400;
+}
+/* With a Study on screen, what the button inserts can also be dragged from it */
+.bs-selection-bar button[data-action='insert-study'],
+.bs-quote-bar button {
+  cursor: grab;
+}
+/* Words to quote in the Study beside: one button, named */
+.bs-quote-bar {
+  z-index: 1055; /* above Strobi, whose answers are quoted too */
+  max-width: calc(100vw - 16px);
+  animation: bs-bar-tip 120ms ease-out;
+}
+.bs-quote-bar button {
+  gap: 7px;
+  height: 100%;
+  padding: 0 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.bs-quote-bar kbd {
+  color: var(--color-tertiary);
+  font: inherit;
+}
+.bs-bar-message {
+  overflow: hidden;
+  padding: 0 8px;
+  color: var(--color-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bs-bar-tip {
+  position: fixed;
+  z-index: 901;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--color-default);
+  color: var(--color-reverse);
+  font-size: 12.5px;
+  line-height: 17px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: bs-bar-tip 100ms ease-out;
+}
+.bs-bar-tip > span {
+  margin-left: 7px;
+  opacity: 0.65;
+}
+@keyframes bs-bar-tip {
+  from {
+    opacity: 0;
+  }
+}
+@media (hover: hover) {
+  .bs-selection-bar button:not(:disabled, .bs-bar-dot):hover {
+    background: var(--color-light-grey);
+  }
+  .bs-selection-bar .bs-bar-mark:hover {
+    opacity: 1;
+  }
+  .bs-bar-dot:hover .bs-bar-swatch {
+    transform: scale(1.18);
+  }
+  .bs-bar-door[aria-expanded='false']:hover .bs-bar-chevron {
+    transform: translateX(2px);
+  }
+  .bs-bar-door[aria-expanded='true']:hover .bs-bar-chevron {
+    transform: translateX(-2px);
+  }
+}
+@media (pointer: coarse) {
+  .bs-selection-bar {
+    height: 42px;
+  }
+  .bs-selection-bar button {
+    height: 38px;
+  }
+  .bs-selection-bar .bs-bar-action {
+    width: 38px;
+  }
+  .bs-selection-bar .bs-bar-dot {
+    width: 29px;
+  }
+  .bs-selection-bar .bs-bar-mark {
+    width: 40px;
+    height: 34px;
+  }
+  .bs-bar-swatch {
+    width: 19px;
+    height: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bs-selection-bar,
+  .bs-selection-bar *,
+  .bs-bar-tip {
+    animation: none;
+    transition: none;
+  }
+}

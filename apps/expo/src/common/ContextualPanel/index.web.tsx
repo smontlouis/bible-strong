@@ -1,6 +1,6 @@
 import { useTabCommands } from '~common/useTabCommands'
 import { Popover } from '@heroui/react/popover'
-import { useImperativeHandle, useState, type ReactNode } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react'
 import { HeaderActionContext, HeaderContentContext } from './HeaderActionContext'
 import { useTranslation } from 'react-i18next'
 import { useTheme } from '~themes/ThemeProvider'
@@ -8,11 +8,13 @@ import { webFontFamily, webTitleFontStyle } from '~helpers/webFontFamily'
 import { webThemeVariables } from '~themes/webThemeVariables'
 import { FeatherIcon } from '~common/ui/Icon'
 import type { ContextualPanelProps, PanelScreen, PanelNavigation } from './types'
-import { KEYBOARD_PASSTHROUGH } from '~features/keyboard-shortcuts/keyboardTargets'
 import { usePanelNavigation } from './usePanelNavigation'
 import PanelTransition from './PanelTransition'
 import { PanelNavigationContext } from './NavigationContext'
 import '../FiltersHeader.web.css'
+/** The padding and the border of the panel, around the width its content asks for. */
+const PANEL_EDGES = 18
+
 export default function ContextualPanel(props: ContextualPanelProps) {
   const theme = useTheme()
   const panel = usePanelNavigation(props)
@@ -30,6 +32,16 @@ export default function ContextualPanel(props: ContextualPanelProps) {
     dismiss: panel.navigation.close,
     open: panel.present,
   }))
+  const framesRef = useRef<HTMLDivElement>(null)
+  // The button that opened a screen is hidden with the one it leaves: the focus goes back to the
+  // panel, or Escape would no longer reach it.
+  useEffect(() => {
+    const frames = framesRef.current
+    if (!panel.isOpen || !frames) return
+    const focused = document.activeElement
+    if (focused !== document.body && !focused?.closest('[hidden]')) return
+    frames.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true })
+  }, [panel.screenKey])
   return (
     <Popover
       isOpen={panel.isOpen}
@@ -52,20 +64,15 @@ export default function ContextualPanel(props: ContextualPanelProps) {
       )}
       <Popover.Content
         triggerRef={props.anchorRef}
-        shouldCloseOnInteractOutside={element =>
-          !props.nonModal && !props.anchorRef?.current?.contains(element)
-        }
-        isNonModal={props.nonModal}
-        {...(props.nonModal ? { [KEYBOARD_PASSTHROUGH]: '' } : {})}
+        shouldCloseOnInteractOutside={element => !props.anchorRef?.current?.contains(element)}
         placement={props.placement ?? 'bottom'}
-        shouldFlip={!props.noFlip}
         offset={8}
         className={
           props.centered ? 'bs-filter-popover bs-filter-popover--centered' : 'bs-filter-popover'
         }
         style={{
           ...webThemeVariables(theme.colors),
-          width: panel.screen.width ?? props.width ?? 340,
+          width: (panel.screen.width ?? props.width ?? 340) + PANEL_EDGES,
           background: theme.colors.reverse,
           color: theme.colors.default,
           borderColor: theme.colors.border,
@@ -75,16 +82,18 @@ export default function ContextualPanel(props: ContextualPanelProps) {
         }}
       >
         <Popover.Dialog>
-          {panel.frames.map((frame, index) => (
-            <PanelFrame
-              key={frame.key}
-              screen={frame.screen}
-              navigation={panel.navigation}
-              active={index === panel.frames.length - 1}
-              canGoBack={index > 0}
-              direction={panel.direction}
-            />
-          ))}
+          <div ref={framesRef} style={{ display: 'contents' }}>
+            {panel.frames.map((frame, index) => (
+              <PanelFrame
+                key={frame.key}
+                screen={frame.screen}
+                navigation={panel.navigation}
+                active={index === panel.frames.length - 1}
+                canGoBack={index > 0}
+                direction={panel.direction}
+              />
+            ))}
+          </div>
         </Popover.Dialog>
       </Popover.Content>
     </Popover>
@@ -117,7 +126,7 @@ function PanelFrameLayout({
   const [actionTarget, setActionTarget] = useState<HTMLDivElement | null>(null)
   const [contentTarget, setContentTarget] = useState<HTMLDivElement | null>(null)
   return (
-    <div hidden={!active}>
+    <div className="bs-panel-frame" hidden={!active}>
       <PanelNavigationContext.Provider value={navigation}>
         <HeaderActionContext.Provider value={active ? actionTarget : null}>
           <HeaderContentContext.Provider value={active ? contentTarget : null}>

@@ -264,3 +264,32 @@ export const getStrongSelectionPayload = (payload: unknown): StrongSelection | u
     morphologies: candidate.morphologies as StrongSelectionMorphology[] | undefined,
   })
 }
+
+const getLexicalIdentities = ({ identities }: Pick<StrongSelection, 'identities'>) =>
+  identities.filter(identity => !isGrammaticalStrongIdentity(identity))
+
+/** The word pressed stands for several entries, the grammatical ones left out. */
+export const hasSeveralStrongEntries = (selection: Pick<StrongSelection, 'identities'>) =>
+  getLexicalIdentities(selection).length > 1
+
+/** The entry of the word pressed: the one of the number pressed, else its first one. */
+export const getStrongSelectionEntry = (selection: StrongSelection) => {
+  const candidates = [...getLexicalIdentities(selection), ...selection.identities]
+  const identity =
+    candidates.find(({ code }) => isSameSelectedStrongReference(selection, { reference: code })) ??
+    candidates[0]
+  if (!identity) return undefined
+  return {
+    identityKind: identity.kind,
+    identityCode: identity.code,
+    reference: identity.code,
+    book: selection.book,
+    bibleVersion: selection.version,
+    clickedWord: selection.word,
+    bibleChapter: selection.chapter,
+    bibleVerse: selection.verse,
+    morphologyCodes: selection.morphologies?.find(morphology =>
+      areStrongIdentitiesEqual(morphology.identity, identity)
+    )?.codes,
+  }
+}

@@ -4,6 +4,7 @@ import {
   useImperativeHandle,
   useRef,
   useState,
+  type ReactNode,
   type Ref,
   type ReactElement,
 } from 'react'
@@ -72,7 +73,9 @@ export default function StrongSelectionContainer({
     close,
     forceClose: close,
   }))
-  const title = (header as ReactElement<{ title?: string }> | undefined)?.props?.title ?? 'Strong'
+  const { title = 'Strong', rightComponent } =
+    (header as ReactElement<{ title?: string; rightComponent?: ReactNode }> | undefined)?.props ??
+    {}
   return (
     <Popover
       isOpen={open}
@@ -90,7 +93,7 @@ export default function StrongSelectionContainer({
         data-strong-selection-panel
         style={{
           ...webThemeVariables(theme.colors),
-          width: 440,
+          width: 458,
           background: theme.colors.reverse,
           color: theme.colors.default,
           borderColor: theme.colors.border,
@@ -102,6 +105,7 @@ export default function StrongSelectionContainer({
         <Popover.Dialog>
           <div className="bs-filter-heading">
             <Popover.Heading style={webTitleFontStyle(theme)}>{title}</Popover.Heading>
+            {rightComponent}
           </div>
           <div className="bs-filter-options">{children}</div>
         </Popover.Dialog>

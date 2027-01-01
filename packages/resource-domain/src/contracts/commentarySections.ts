@@ -23,8 +23,15 @@ const EGW_CONTEXT_HREF_PATTERN =
   /<a\b[^>]*\bclass=(?:"[^"]*\bexternal-source\b[^"]*"|'[^']*\bexternal-source\b[^']*')[^>]*\bhref=(?:"([^"]+)"|'([^']+)')[^>]*>/iu
 const COMMENTARY_BLOCK_TAG_PATTERN = /<\/?(?:blockquote|br|div|h[1-6]|hr|li|ol|p|ul)\b[^>]*>/giu
 
+/** Some commentaries encode an entity twice: « Que de puissance&amp;nbsp;! ». */
+const TWICE_ENCODED_ENTITY_PATTERN = /&amp;(?=(?:[a-z][a-z\d]*|#\d+|#x[\da-f]+);)/giu
+
 export const createCommentaryPreview = (html: string) =>
-  DomUtils.textContent(parseDocument(html.replace(COMMENTARY_BLOCK_TAG_PATTERN, ' ')))
+  DomUtils.textContent(
+    parseDocument(
+      html.replace(COMMENTARY_BLOCK_TAG_PATTERN, ' ').replace(TWICE_ENCODED_ENTITY_PATTERN, '&')
+    )
+  )
     .replace(/\s+/gu, ' ')
     .trim()
     .slice(0, COMMENTARY_PREVIEW_MAX_CHARACTERS)

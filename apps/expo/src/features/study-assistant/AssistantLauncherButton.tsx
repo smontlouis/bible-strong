@@ -15,6 +15,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { runOnJS } from 'react-native-worklets'
 import { FeatherIcon } from '~common/ui/Icon'
+import { useTabStripHeight } from '~features/app-switcher/BottomTabBar/useTabStripHeight'
 import { TAB_ICON_SIZE } from '~features/app-switcher/utils/constants'
 import { useBibleAudioMiniPlayerHeight } from '~features/bible-audio/ui/useBibleAudioMiniPlayerHeight'
 import { storage } from '~helpers/storage'
@@ -134,8 +135,9 @@ export default function AssistantLauncherButton({
   cheer = 0,
 }: Props) {
   const insets = useSafeAreaInsets()
-  // The small audio player raises the tab bar: the bubble and its cross stay above it.
-  const miniPlayerHeight = useBibleAudioMiniPlayerHeight()
+  // The small audio player and the names of the Tabs kept together raise the tab bar: the bubble and
+  // its cross stay above it.
+  const barRaise = useBibleAudioMiniPlayerHeight() + useTabStripHeight()
   const [layout, setLayout] = useState<LayoutRectangle | null>(null)
   const [asleep, setAsleep] = useState(false)
   const [idle, setIdle] = useState(false)
@@ -252,8 +254,7 @@ export default function AssistantLauncherButton({
   const maxY = (layout?.height ?? 0) - insets.bottom - EDGE_MARGIN - BUTTON_SIZE
 
   const targetX = (layout?.width ?? 0) / 2
-  const targetY =
-    (layout?.height ?? 0) - insets.bottom - TARGET_CENTER_ABOVE_BOTTOM - miniPlayerHeight
+  const targetY = (layout?.height ?? 0) - insets.bottom - TARGET_CENTER_ABOVE_BOTTOM - barRaise
 
   // Where it rests: where it was left, or, until it is moved, bottom right above the tab bar.
   const restingPoint = () => {
@@ -264,7 +265,7 @@ export default function AssistantLauncherButton({
         ((layout?.height ?? 0) -
           insets.bottom -
           TAB_ICON_SIZE -
-          miniPlayerHeight -
+          barRaise -
           62 -
           BUTTON_SIZE -
           minY) /
@@ -276,14 +277,18 @@ export default function AssistantLauncherButton({
     }
   }
 
-  // Placed without animation on the first layout and whenever the screen changes size.
+  // Placed without animation on the first layout and whenever the screen changes size. It rises and
+  // comes down with the tab bar.
+  const placedRaise = useRef<number | null>(null)
   useEffect(() => {
     if (!layout) return
     const point = restingPoint()
+    const moves = placedRaise.current !== null && placedRaise.current !== barRaise
+    placedRaise.current = barRaise
     x.set(point.x)
-    y.set(point.y)
+    y.set(moves ? withTiming(point.y, { duration: 300 }) : point.y)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout, minX, maxX, minY, maxY, insets.bottom, miniPlayerHeight, x, y])
+  }, [layout, minX, maxX, minY, maxY, insets.bottom, barRaise, x, y])
 
   // A firm knock when it is drawn onto the cross, a light tick when it leaves it.
   const feelTarget = (near: boolean) => {

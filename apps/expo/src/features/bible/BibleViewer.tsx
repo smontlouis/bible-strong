@@ -68,7 +68,16 @@ import { useBookIntroductionView } from '~features/bookIntroduction/useBookIntro
 import { useBookIntroductionsBetweenBooks } from '~features/bookIntroduction/useBookIntroductionsAvailable'
 import { keepsBookOverviewsSmall } from '~features/bookIntroduction/bookIntroductionView'
 import { getAdjacentChapter, isBookIntroduction } from '~state/bibleTabRecipes'
-import { activeTabIdAtom } from '~state/tabs'
+import {
+  activeTabIdAtom,
+  hasReaderColumnsAtom,
+  pressedWordAtom,
+  pressWordAtom,
+  followWordBehindAtom,
+  verseRequestsAtom,
+  visibleTabIdsAtom,
+} from '~state/tabs'
+import { isNewTabPress } from '~features/app-switcher/newTabPress'
 import {
   readingControlsShownAtom,
   readingSettingsRequestAtom,
@@ -111,6 +120,7 @@ import { useOpenInNewTab } from '~features/app-switcher/utils/useOpenInNewTab'
 import BookmarkModal from '~features/bookmarks/BookmarkModal'
 import { useOpenNote } from '~features/notes/useOpenNote'
 import AddToStudyModal from '~features/studies/AddToStudyModal'
+import { findStudyEditor } from '~features/studies/StudiesDOM/studyEditors'
 import { useAddVerseToStudy } from '~features/studies/hooks/useAddVerseToStudy'
 import VerseFormatSheet from '~features/studies/VerseFormatSheet'
 import CreateEntityRelationModal from '~features/studyRelations/CreateEntityRelationModal'
@@ -137,7 +147,12 @@ import generateUUID from '~helpers/generateUUID'
 import getVersesContent from '~helpers/getVersesContent'
 import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { localQueryOptions, staticResourceQueryOptions } from '~helpers/queryOptions'
-import type { StrongSelection } from '~helpers/strongSelection'
+import {
+  getStrongSelectionEntry,
+  hasSeveralStrongEntries,
+  type StrongSelection,
+} from '~helpers/strongSelection'
+import { createStrongDetailRoute } from '~features/lexique/strongDetailRoutes'
 import useLanguage, { useAppResourceLanguage } from '~helpers/useLanguage'
 import { useSheet } from '~helpers/useSheet'
 import { toast } from '~helpers/toast'
@@ -316,7 +331,11 @@ const BibleViewer = ({
   const defaultStrongBibleVersionId = useSelector(selectDefaultStrongBibleVersionId)
 
   const setUnifiedTagsModal = useUnifiedTagsModal()
-  const [selectedCode, setSelectedCodeState] = useState<SelectedCode | null>(null)
+  const [ownSelectedCode, setSelectedCodeState] = useState<SelectedCode | null>(null)
+  const hasReaderColumns = useAtomValue(hasReaderColumnsAtom)
+  const pressedWord = useAtomValue(pressedWordAtom)
+  const pressWord = useSetAtom(pressWordAtom)
+  const followWordBehind = useSetAtom(followWordBehindAtom)
   const bookmarkModalRef = useRef<SheetRef>(null)
   const textModeSheetsRef = useRef<BibleTextModeSheetsHandle>(null)
   const [selectedVerseForBookmark, setSelectedVerseForBookmark] = useState<{
@@ -397,7 +416,8 @@ const BibleViewer = ({
   const readerWorld = useReaderWorld()
   // A wide screen keeps the controls of the reader visible.
   const keepControlsVisible = useWindowDimensions().width >= 768
-  const [verseNavigationRequest, setVerseNavigationRequest] = useState(0)
+  const [ownVerseRequests, setOwnVerseRequests] = useState(0)
+  const verseNavigationRequest = ownVerseRequests + (useAtomValue(verseRequestsAtom)[bible.id] ?? 0)
 
   const {
     data: {
@@ -1035,6 +1055,7 @@ const BibleViewer = ({
       : {}
 
   const activeBibleTabId = useAtomValue(activeBibleTabIdAtom)
+  const isTabShown = useAtomValue(visibleTabIdsAtom).includes(bible.id)
   // Under a verse in focus the reader gathers its study, one verse at a time (ADR-0088).
   const [studiedVerse, setStudiedVerse] = useState<number | null>(null)
   const studyVerses = [...new Set((focusVerses ?? []).map(Number))].sort(
@@ -1050,7 +1071,7 @@ const BibleViewer = ({
       isContextFocused &&
       currentStudyVerse !== undefined &&
       !planPassage &&
-      (isFormSheet || !isInTab || activeBibleTabId === bible.id),
+      (isFormSheet || !isInTab || isTabShown),
     verseKey: studyVerseKey,
     studyVerses,
     version,
@@ -1297,8 +1318,10 @@ const BibleViewer = ({
   // iPhone Duo): its selection sheet then waits for that route to close rather than coming up
   // over it.
   const pathname = usePathname()
-  // Reading mode's screen carries this same reader (teleported there): it covers nothing.
-  const sheetRouteAbove = !isFormSheet && pathname !== '/' && pathname !== '/reading'
+  // Reading mode's screen carries this same reader (teleported there): it covers nothing. Neither
+  // does the side panel beside the Tabs of the web workspace.
+  const sheetRouteAbove =
+    !isFormSheet && !hasReaderColumns && pathname !== '/' && pathname !== '/reading'
   useEffect(() => {
     if ((!hidePersonalBibleData && hasSelectedVerses(selectedVerses)) || isAnnotating) {
       if (!sheetRouteAbove) selectionSheet.open()
@@ -1482,7 +1505,8 @@ const BibleViewer = ({
   const recordedHistoryKeyRef = useRef<string | undefined>(undefined)
   const isPassageLoaded =
     !mainReadingQuery.isPlaceholderData && Boolean(mainResult?.success && mainResult.data)
-  // Cached tabs stay mounted behind the active one: only the reader on screen is consulting.
+  // Cached tabs stay mounted behind the active one, and another can stand beside it: only the
+  // reader being worked in is consulting.
   const isViewerOnScreen = isFormSheet || !isInTab || isActiveBibleTab
   // A screen opened over the reader (a Strong page, an entity) is in front of it.
   const isScreenFocused = useIsFocused()
@@ -1652,8 +1676,10 @@ const BibleViewer = ({
       }
 
       if (format) {
+        // Written beside, the verses stay selected: they also lead the commentaries on screen
+        const isBeside = findStudyEditor(studyId)?.isOnScreen
         addVerseToStudy(studyId, verseData, format)
-        actions.clearSelectedVerses()
+        if (!isBeside) actions.clearSelectedVerses()
         return
       }
       setPendingVerseData({ studyId, verseData })
@@ -1710,7 +1736,24 @@ const BibleViewer = ({
     setTimeout(() => bookmarkModalRef.current?.present(), 0)
   }, [])
 
+  // Tabs side by side: the word opens beside the text, in the Strong tab that follows it or in the
+  // side panel. Several entries under one word: the reader picks one in the preview first.
+  const openWordBeside = (selection: StrongSelection) => {
+    const word = getStrongSelectionEntry(selection)
+    const route = word && createStrongDetailRoute('index', word)
+    if (route && isNewTabPress()) {
+      pushRouteOnce(route)
+      return true
+    }
+    if (pressWord({ selection, word })) return true
+    if (!route || hasSeveralStrongEntries(selection)) return false
+    pushRouteOnce(route)
+    return true
+  }
+
   const setSelectedCode = (selection: StrongSelection) => {
+    if (hasReaderColumns && isInTab && openWordBeside(selection)) return
+
     if (
       strongSelectionData?.occurrenceId &&
       strongSelectionData.occurrenceId === selection.occurrenceId
@@ -1723,7 +1766,19 @@ const BibleViewer = ({
     setSelectedCodeState(selection)
     setStrongSelectionData(selection)
     strongSelectionModal.open()
+    // On a phone, the Strong tab that follows this text goes to the word behind the sheet.
+    const word = isInTab ? getStrongSelectionEntry(selection) : undefined
+    if (word) followWordBehind(word)
   }
+
+  // Pressed in a text beside this one, the word is marked here too, in the same chapter.
+  const pressedWordHere =
+    isInTab &&
+    pressedWord?.tabIds.includes(bible.id) &&
+    pressedWord.selection.book === book.Numero &&
+    (pressedWord.selection.chapter ?? chapter) === chapter
+      ? pressedWord.selection
+      : null
 
   const closeStrongSelection = () => {
     setSelectedCodeState(null)
@@ -2016,7 +2071,7 @@ const BibleViewer = ({
     pericopeChapter: getVersesPericopeChapter(pericope, verses),
     parallelPericopeChapters,
     passageMedia,
-    selectedCode,
+    selectedCode: ownSelectedCode ?? pressedWordHere,
     planDayStep: planDayStepView,
     // Annotation mode props
     annotationMode: viewerPersonalData.annotationMode,
@@ -2185,7 +2240,7 @@ const BibleViewer = ({
               if (isContextFocused && planPassage) actions.expandContext()
               else if (isContextFocused) actions.clearFocusVerses()
               actions.setSelectedVerse(destination)
-              setVerseNavigationRequest(request => request + 1)
+              setOwnVerseRequests(request => request + 1)
             }}
             bibleAtom={bibleAtom}
             onBibleParamsClick={bibleParamsModal.open}

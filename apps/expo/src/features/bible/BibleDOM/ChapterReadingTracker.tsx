@@ -1,5 +1,7 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useState, type RefObject } from 'react'
 import type { Verse } from '~common/types'
+import { findPageVerses } from './biblePage'
+import { getDOMScrollTarget } from './domScroll'
 import { useReaderPageSignal } from './useReaderIntent'
 import type { ReadingDebugFeed, ReadingDebugSent } from './readingDebug'
 import ReadingDebugPanel from './ReadingDebugPanel'
@@ -21,6 +23,8 @@ type ChapterReadingTrackerProps = {
   isActive: boolean
   /** A passage shown for itself, or verses being picked: no whole chapter to read. */
   isDisabled: boolean
+  /** The page the verses are on: the web can show two readers at once. */
+  containerRef?: RefObject<HTMLElement | null>
   /** Dev tools: draws the counts over the page, without changing them. */
   debug?: ReadingDebugFeed
 }
@@ -42,6 +46,7 @@ const ChapterReadingTracker = ({
   readingLine,
   isActive,
   isDisabled,
+  containerRef,
   debug,
 }: ChapterReadingTrackerProps) => {
   const sendPageSignal = useReaderPageSignal()
@@ -120,6 +125,10 @@ const ChapterReadingTracker = ({
       } else onInteraction()
     }
 
+    // On the web several Tabs share the window: the zone is taken in what scrolls this one,
+    // wherever it stands, or is about to stand once shown.
+    const scroller = getDOMScrollTarget(containerRef?.current ?? null)
+    const zoneTop = Math.max(0, Math.round(readingLine))
     const observer = new IntersectionObserver(
       entries => {
         entries.forEach(entry => {
@@ -129,11 +138,14 @@ const ChapterReadingTracker = ({
         // Verses move in or out of the zone only when the reader scrolls.
         onInteraction()
       },
-      { rootMargin: `-${Math.max(0, Math.round(readingLine))}px 0px -25% 0px` }
+      {
+        root: scroller instanceof Element ? scroller : null,
+        rootMargin: `-${zoneTop}px 0px -25% 0px`,
+      }
     )
     // The verses are on the page once it has painted them.
     const frame = requestAnimationFrame(() => {
-      document.querySelectorAll('[id^="verset-"]').forEach(element => observer.observe(element))
+      findPageVerses(containerRef?.current).forEach(element => observer.observe(element))
     })
     INTERACTION_EVENTS.forEach(name =>
       window.addEventListener(name, onInteraction, { passive: true, capture: true })

@@ -34,6 +34,12 @@ export const SHORTCUTS = {
   palette: [{ key: 'K', command: true }],
   tabActions: [{ key: 'K', command: true, shift: true }],
   newTab: [IS_DESKTOP ? { key: 'T', command: true } : { key: 'T', workspace: true }],
+  // Side by side (ADR-0137)
+  newTabBeside: [
+    IS_DESKTOP
+      ? { key: 'T', command: true, shift: true }
+      : { key: 'T', workspace: true, shift: true },
+  ],
   closeTab: [IS_DESKTOP ? { key: 'W', command: true } : { key: 'W', workspace: true }],
   recentTabs: [{ key: 'Q', workspace: true, shift: 'any' }],
   previousTab: [
@@ -210,6 +216,7 @@ export const SHORTCUT_SECTIONS: ShortcutSection[] = [
       { label: 'shortcutGuide.toggle', shortcuts: ['palette'] },
       { label: 'hotkeys.tabActions', shortcuts: ['tabActions'] },
       { label: 'shortcutGuide.newTab', shortcuts: ['newTab'] },
+      { label: 'tabs.newBeside', shortcuts: ['newTabBeside'] },
       { label: 'shortcutGuide.closeTab', shortcuts: ['closeTab'] },
       { label: 'shortcutGuide.previousNext', shortcuts: ['previousTab', 'nextTab'] },
       ...(IS_DESKTOP

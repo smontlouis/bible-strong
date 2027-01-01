@@ -5,6 +5,7 @@ import StrongSelectionSheet from '../StrongSelectionSheet'
 
 const mockDismiss = jest.fn()
 const mockPushRouteOnce = jest.fn()
+const mockFollowWord = jest.fn()
 
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios' },
@@ -47,7 +48,21 @@ jest.mock('@tanstack/react-query', () => ({
         },
 }))
 
-jest.mock('jotai/react', () => ({ useAtomValue: () => 'fr' }))
+jest.mock('jotai/react', () => ({
+  useAtomValue: (atom: string) => (atom === 'following' ? 'strong-tab' : 'fr'),
+  useSetAtom: () => mockFollowWord,
+}))
+jest.mock('~state/tabs', () => ({
+  followingStrongTabIdAtom: 'following',
+  followWordBehindAtom: 'followWord',
+}))
+jest.mock('~features/app-switcher/headerSurface', () => ({
+  useHeaderSurface: () => ({ kind: 'tab', tabId: 'tab' }),
+}))
+jest.mock('~features/app-switcher/KeepTabButton', () => ({ KeepTabButton: 'KeepTabButton' }))
+jest.mock('~features/app-switcher/routeTab', () => ({
+  createRouteTab: ({ params }: { params: object }) => ({ type: 'strong', data: params }),
+}))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('trunc-html', () => ({ __esModule: true, default: (html: string) => ({ html }) }))
 
@@ -88,9 +103,9 @@ jest.mock('../StrongSelectionContainer', () => {
     __esModule: true,
     default: ReactModule.forwardRef(
       (
-        { children }: React.PropsWithChildren<Record<string, unknown>>,
+        { children, header }: React.PropsWithChildren<{ header?: React.ReactNode }>,
         _ref: React.ForwardedRef<unknown>
-      ) => ReactModule.createElement('StrongSelectionContainer', null, children)
+      ) => ReactModule.createElement('StrongSelectionContainer', null, header, children)
     ),
   }
 })
@@ -98,8 +113,13 @@ jest.mock('../StrongSelectionContainer', () => {
 jest.mock('~common/sheet', () => {
   const ReactModule = jest.requireActual<typeof React>('react')
   return {
-    SheetHeader: ({ title }: { title?: string }) =>
-      ReactModule.createElement('SheetHeader', { title }),
+    SheetHeader: ({
+      title,
+      rightComponent,
+    }: {
+      title?: string
+      rightComponent?: React.ReactNode
+    }) => ReactModule.createElement('SheetHeader', { title }, rightComponent),
     SheetView: ({ children }: React.PropsWithChildren) =>
       ReactModule.createElement('SheetView', null, children),
   }
@@ -174,6 +194,26 @@ describe('StrongSelectionSheet', () => {
 
   afterEach(() => {
     act(() => renderer?.unmount())
+  })
+
+  it('goes to the Strong tab that follows the text, at the entry shown', () => {
+    act(() => {
+      renderer = create(
+        <StrongSelectionSheet
+          sheetRef={{ current: null }}
+          version="LSG"
+          word="Dieu"
+          identities={[{ kind: 'strong', code: 'H0430' }]}
+          morphologies={[]}
+          onDismissStart={jest.fn()}
+          onClose={jest.fn()}
+        />
+      )
+    })
+    const [button] = renderer!.root.findAll(node => String(node.type) === 'KeepTabButton')
+    expect(button.props.keptTabId).toBe('strong-tab')
+    button.props.onSee()
+    expect(mockFollowWord).toHaveBeenCalledWith(expect.objectContaining({ identityCode: 'H0430' }))
   })
 
   it('opens the Strong form sheet without dismissing the preview bottom sheet', () => {

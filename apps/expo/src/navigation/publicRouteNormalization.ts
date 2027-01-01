@@ -1,6 +1,7 @@
 import type { Book } from '~assets/bible_versions/books-desc'
 import {
   buildPublicBiblePath,
+  isPublicBiblePresentationSupported,
   type PublicBiblePresentation,
 } from '~features/bible/publicBibleRoutes'
 import {
@@ -70,9 +71,17 @@ const contiguousPassage = (verses: number[]) => {
   }
 }
 
+/** BHG has no Strong index beside its text: its words carry their codes in its interlinear. */
+const getStrongPresentation = (version: string): PublicBiblePresentation =>
+  !isPublicBiblePresentationSupported(version, 'strong') &&
+  isPublicBiblePresentationSupported(version, 'interlinear')
+    ? 'interlinear'
+    : 'strong'
+
 const normalizeLegacyBibleRoute = (
   route: NavigableRoute,
-  defaultVersion: string
+  defaultVersion: string,
+  glossLanguage: 'fr' | 'en'
 ): NavigableRoute => {
   const params = route.params ?? {}
   // Plan mode keeps its own reader: a public address cannot carry the limits of the passage.
@@ -86,7 +95,7 @@ const normalizeLegacyBibleRoute = (
   const strongMode = firstString(params.strongMode)
   const presentation: PublicBiblePresentation =
     strongMode === 'visible'
-      ? 'strong'
+      ? getStrongPresentation(version)
       : strongMode === 'transliteration' || strongMode === 'reverse-interlinear'
         ? strongMode
         : 'text'
@@ -98,7 +107,14 @@ const normalizeLegacyBibleRoute = (
   if (firstString(params.bookIntro) === 'true' && chapter === 1 && book.Numero <= 66) {
     try {
       return {
-        pathname: buildPublicBiblePath({ version, presentation, book, chapter, bookIntro: true }),
+        pathname: buildPublicBiblePath({
+          version,
+          presentation,
+          book,
+          chapter,
+          bookIntro: true,
+          ...(presentation === 'interlinear' ? { glossLanguage } : {}),
+        }),
       }
     } catch {
       return route
@@ -118,6 +134,7 @@ const normalizeLegacyBibleRoute = (
         book,
         chapter,
         ...(passage ? { passage } : {}),
+        ...(presentation === 'interlinear' ? { glossLanguage } : {}),
       }),
     }
   } catch {
@@ -132,7 +149,7 @@ export const normalizePublicRoute = (
   defaultTimelineLanguage: 'fr' | 'en' = defaultLanguage
 ): NavigableRoute => {
   if (route.pathname === '/bible-view') {
-    return normalizeLegacyBibleRoute(route, defaultBibleVersion)
+    return normalizeLegacyBibleRoute(route, defaultBibleVersion, defaultLanguage)
   }
   const strongPage = {
     '/strong': 'index',

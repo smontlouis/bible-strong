@@ -4,6 +4,7 @@ import type { NoteListRow } from '~features/entityListQuery/noteListRows'
 import BibleNoteItem from '../BibleNoteItem'
 
 jest.mock('date-fns/formatDistance', () => () => '2 minutes')
+jest.mock('~i18n', () => ({ __esModule: true, default: { t: (key: string) => key } }))
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
@@ -64,6 +65,7 @@ const createItem = (
   id: 'note-1',
   noteId: 'note-1',
   reference: isAnnotation ? 'Matthieu 18:4 (annotation)' : 'Matthieu 18:4',
+  verseKeys: [],
   passage: 'Matthieu 18:4',
   isAnnotation,
   note: { title, description, date: 1 },

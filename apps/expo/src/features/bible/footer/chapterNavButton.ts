@@ -24,6 +24,16 @@ export const chapterNavSideOffset = (isParallel: boolean): DimensionValue => {
   return `max(${CHAPTER_NAV_SIDE_OFFSET}px, calc(50% - ${outsideColumn}px))` as DimensionValue
 }
 
+/** Web, beside another Tab: a column where the buttons at mid-height would cover the text. */
+export const isTooNarrowForSideButtons = (columnWidth: number) =>
+  columnWidth <
+  READING_COLUMN_WIDTH +
+    2 * (CHAPTER_NAV_COLUMN_GAP + CHAPTER_NAV_BUTTON_SIZE + CHAPTER_NAV_SIDE_OFFSET)
+
+/** There they stand against the play and music block, clear of Strobi's bubble in the corner. */
+export const chapterNavBesidePlayOffset =
+  `calc(50% - ${54 + 8 + CHAPTER_NAV_BUTTON_SIZE}px)` as DimensionValue
+
 /** A circle floating over the text: the one shadow of what floats, and no outline. */
 export const chapterNavButtonStyle = {
   width: CHAPTER_NAV_BUTTON_SIZE,

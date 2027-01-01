@@ -83,7 +83,11 @@ export default function GlobalCommandPalette() {
           <CommandPalette
             key={`${initialScope ?? 'search'}:${launchRevision}`}
             initialScope={initialScope}
-            onDone={() => setOpen(false)}
+            onDone={() => {
+              // What was chosen is on screen: the button pressed before has no more to say
+              setRestoreFocus(null)
+              setOpen(false)
+            }}
           />
         </Dialog.Content>
       </Dialog.Portal>

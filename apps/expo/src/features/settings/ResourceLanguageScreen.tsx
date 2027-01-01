@@ -13,6 +13,7 @@ import LexiqueIcon from '~common/LexiqueIcon'
 import NaveIcon from '~common/NaveIcon'
 import Container from '~common/ui/Container'
 import Box, { HStack, VStack, usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import Card from '~common/ui/Card'
 import IconTile, { ICON_TILE_SIZE } from '~common/ui/IconTile'
 import ListSection, { ListRow, ListSectionTitle, ListSeparator } from '~common/ui/ListSection'
@@ -303,6 +304,7 @@ const ResourceLanguageScreen = () => {
   const { t, i18n } = useTranslation()
   const dispatch = useDispatch()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(40)
 
   const [resourcesLanguages, setResourcesLanguages] = useAtom(resourcesLanguageAtom)
   const currentAppLang = i18n.language
@@ -338,7 +340,7 @@ const ResourceLanguageScreen = () => {
       <ScrollView
         backgroundColor="canvas"
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 40 + bottomInset }}
+        contentContainerStyle={{ paddingBottom: endRoom + bottomInset }}
       >
         {/* Hero App Language Section */}
         <AppLanguageSection

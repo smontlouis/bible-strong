@@ -242,8 +242,26 @@ export const isSameTabContent = (left: TabItem, right: TabItem): boolean => {
       left.data.projectionId === right.data.projectionId &&
       left.data.book === right.data.book &&
       left.data.chapter === right.data.chapter &&
-      left.data.sectionId === right.data.sectionId
+      left.data.sectionId === right.data.sectionId &&
+      left.data.verseKeys?.join() === right.data.verseKeys?.join()
     )
+  }
+  if (left.type === 'commentary' && right.type === 'commentary') {
+    return (
+      left.data.verse === right.data.verse && left.data.verses?.join() === right.data.verses?.join()
+    )
+  }
+  if (left.type === 'compare' && right.type === 'compare') {
+    return (
+      Object.keys(left.data.selectedVerses).sort().join() ===
+      Object.keys(right.data.selectedVerses).sort().join()
+    )
+  }
+  if (left.type === 'notes' && right.type === 'notes') {
+    return !!left.data.noteId && left.data.noteId === right.data.noteId
+  }
+  if (left.type === 'study' && right.type === 'study') {
+    return !!left.data.studyId && left.data.studyId === right.data.studyId
   }
   if (left.type === 'timeline' && right.type === 'timeline') {
     return (

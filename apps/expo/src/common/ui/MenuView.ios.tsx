@@ -6,6 +6,7 @@ import {
   type MenuComponentRef,
 } from '@expo/ui/community/menu'
 import React from 'react'
+import { useTabLayoutActions } from '~features/app-switcher/useTabLayoutActions'
 
 export type { MenuAction, MenuComponentRef }
 export type AccessibleMenuComponentProps = MenuComponentProps & {
@@ -163,14 +164,23 @@ export const MenuView = React.forwardRef<MenuComponentRef, AccessibleMenuCompone
   (
     {
       accessibilityLabel,
-      tabActions: _tabActions,
+      tabActions,
       renderActionIcon: _icon,
       actions,
       children,
+      onPressAction,
       ...props
     },
     ref
   ) => {
+    const layout = useTabLayoutActions()
+    const allActions =
+      tabActions && layout.actions.length
+        ? [
+            ...actions,
+            { id: 'tab-layout', title: '', displayInline: true, subactions: layout.actions },
+          ]
+        : actions
     const trigger =
       accessibilityLabel && React.isValidElement<Record<string, unknown>>(children)
         ? React.cloneElement(children, {
@@ -181,7 +191,14 @@ export const MenuView = React.forwardRef<MenuComponentRef, AccessibleMenuCompone
         : children
 
     return (
-      <ExpoMenuView {...props} ref={ref} actions={withAndroidMenuIcons(actions)}>
+      <ExpoMenuView
+        {...props}
+        ref={ref}
+        actions={withAndroidMenuIcons(allActions)}
+        onPressAction={event => {
+          if (!layout.run(event.nativeEvent.event)) onPressAction?.(event)
+        }}
+      >
         {trigger}
       </ExpoMenuView>
     )

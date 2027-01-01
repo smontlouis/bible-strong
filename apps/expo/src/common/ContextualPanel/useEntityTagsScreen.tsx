@@ -70,5 +70,5 @@ export function useEntityTagsScreen(
       </>
     ),
   }
-  return { screen, reset: () => setQuery('') }
+  return { screen, hasTags: Object.keys(selected).length > 0, reset: () => setQuery('') }
 }

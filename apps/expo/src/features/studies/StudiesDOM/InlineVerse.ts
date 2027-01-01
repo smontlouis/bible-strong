@@ -1,5 +1,6 @@
 import Quill from './quill'
 import { dispatch } from './dispatch'
+import { opensOnPress } from './opensOnPress'
 import type { InlineVersePayload, QuillBlotConstructor } from './quill-types'
 
 const Inline = Quill.import('blots/inline') as QuillBlotConstructor
@@ -18,8 +19,7 @@ class InlineVerse extends Inline {
     if (version) node.setAttribute('data-version', version)
 
     node.addEventListener('click', () => {
-      const isReadOnly = node.closest('.ql-container')?.classList.contains('ql-disabled')
-      if (isReadOnly) {
+      if (opensOnPress(node)) {
         dispatch(
           'VIEW_BIBLE_VERSE',
           {

@@ -81,7 +81,7 @@ export interface UnifiedVersesRendererProps {
   relationItemsCount: { [key: string]: number }
   relationItemsText: { [key: string]: VerseRelationItem[] }
   versesWithAnnotationNotes?: Record<string, boolean>
-  navigateToPericope: () => void
+  navigateToPericope: (version: string) => void
   // Annotation mode props
   annotationMode?: boolean
   // Currently touched verse, in its version (for visual feedback)
@@ -94,6 +94,8 @@ export interface UnifiedVersesRendererProps {
   columnCount?: number
   // Width of each column in parallel mode (percentage: 75 or 50)
   columnWidth?: number
+  // The columns of a page with room for them (getRoomyParallelColumns)
+  roomyColumns?: { width: number; padding: number }
   // Display mode for parallel verses (horizontal = side by side, vertical = stacked)
   parallelDisplayMode?: ParallelDisplayMode
   // Parallel reading: the Strong and interlinear segments of each version's chip, main first
@@ -139,6 +141,7 @@ export function UnifiedVersesRenderer({
   taggedVersesInChapter,
   versesWithNonHighlightTags,
   columnWidth = 75,
+  roomyColumns,
   parallelDisplayMode = 'horizontal',
   columnTextModeControls,
   redWordsByVersion,
@@ -271,8 +274,8 @@ export function UnifiedVersesRenderer({
                 displayMode={parallelDisplayMode}
                 textModeControls={columnTextModeControls}
                 columnWidth={columnWidth}
+                roomyPadding={roomyColumns?.padding}
                 settings={settings}
-                isHebreu={isHebreu}
                 selectedCode={annotationMode ? null : selectedCode}
                 isSelectionMode={annotationMode ? undefined : isSelectionMode}
                 annotationMode={Boolean(annotationMode)}
@@ -314,6 +317,7 @@ export function UnifiedVersesRenderer({
           return (
             <Span key={verseKey}>
               <PericopeHeaders
+                version={version}
                 pericope={pericope}
                 headings={verse.Headings}
                 settings={settings}
@@ -364,6 +368,7 @@ export function UnifiedVersesRenderer({
         return (
           <Span key={verseKey}>
             <PericopeHeaders
+              version={version}
               pericope={pericope}
               headings={verse.Headings}
               settings={settings}

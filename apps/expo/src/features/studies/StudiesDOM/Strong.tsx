@@ -1,31 +1,20 @@
-import React from 'react'
-import ArrowRight from './ArrowRight'
-import './strong.css'
+import EntityTypeIcon from './EntityTypeIcon'
+import StudyCard from './StudyCard'
 
-interface StrongProps {
+type StrongProps = {
   title: string
-  code?: string | number
   codeStrong?: string | number
-  strongType?: string
   phonetique?: string
-  definition?: string
-  translatedBy?: string
   original?: string
 }
 
-const Strong = ({ title, code, codeStrong, phonetique, original }: StrongProps) => (
-  <>
-    <div className="block-strong--content">
-      <div className="block-strong--title">{title}</div>
-      <div className="block-strong--desc">
-        [{phonetique}] - {code || codeStrong} - {original}
-      </div>
-      <div className="block-strong--arrow">
-        <ArrowRight color="rgb(48,51,107)" />
-      </div>
-      <div className="block-delete" />
-    </div>
-  </>
+const Strong = ({ title, codeStrong, phonetique, original }: StrongProps) => (
+  <StudyCard
+    kind="strong"
+    icon={<EntityTypeIcon type="strong" />}
+    name={title}
+    detail={[original, phonetique, codeStrong].filter(Boolean).join(' · ')}
+  />
 )
 
 export default Strong

@@ -18,6 +18,9 @@ export const PRINT_DARK = 'data-print-dark'
 
 const WORKSPACE_SURFACE = '[data-testid="workspace-main-surface"]'
 
+/** A tab laid beside the active one (ADR-0137): on screen, but not the one to print. */
+const TAB_BESIDE = '[data-tab-beside]'
+
 const area = (element: Element) => {
   const { width, height } = element.getBoundingClientRect()
   return width * height
@@ -48,6 +51,7 @@ export const findPrintRoot = (doc: Document): Element | undefined => {
     const elementArea = area(element)
     // Measured first: most elements are smaller than the best so far, and cheaper to skip.
     if (elementArea <= rootArea || !scrolls(element, view) || !isShown(element, view)) continue
+    if (element.closest(TAB_BESIDE)) continue
     root = element
     rootArea = elementArea
   }

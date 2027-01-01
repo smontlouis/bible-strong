@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { SectionList, useWindowDimensions } from 'react-native'
 import Header from '~common/Header'
 import Box, { SafeAreaBox, usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import { ListSectionTitle } from '~common/ui/ListSection'
 import Text from '~common/ui/Text'
 import {
@@ -28,6 +29,7 @@ const PassageMediaListScreen = () => {
   const { shelf, book: bookParam } = useLocalSearchParams<{ shelf?: string; book?: string }>()
   const { width: windowWidth } = useWindowDimensions()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(48)
   const contentWidth = Math.min(windowWidth, 760)
   const thumbnailWidth = Math.min(176, Math.max(128, (contentWidth - 40) * 0.38))
 
@@ -66,7 +68,7 @@ const PassageMediaListScreen = () => {
           alignSelf: 'center',
           paddingHorizontal: 20,
           paddingTop: 12,
-          paddingBottom: 48 + bottomInset,
+          paddingBottom: endRoom + bottomInset,
         }}
         renderSectionHeader={({ section }) =>
           section.title ? (

@@ -59,10 +59,14 @@ show their shortcut in the browser's tooltip.
 | Text → Strong → interlinear    | S             |
 
 J and K move the selection itself: with no selection they select the first
-verse under the reader's header, then the next or previous one; the menu
-beside the verse follows. Shift extends from where the selection started, and
+verse under the reader's header, then the next or previous one; the bar
+above the verse follows. Shift extends from where the selection started, and
 shrinks back past it. ← and → change chapter only without a selection, outside a
 focused passage and outside annotation mode.
+
+A mouse press selects the verse alone, or unselects it if it was the only one. With
+Shift every verse from the last one pressed comes with it; with Cmd (or Ctrl) the
+verse joins or leaves the selection. A finger always adds or removes one verse.
 
 V opens Go to verse with the input focused; enter a verse number of the chapter
 and press Enter. S cycles through the modes the main version has.
@@ -81,25 +85,29 @@ and press Enter. S cycles through the modes the main version has.
 | Add to a study      | A        |              |         |               |       |
 | Focus               | F        |              |         |               |       |
 
-A key belongs to its action, not to the tab of the menu: N writes a note while
-the Study tab shows. The digits pick the colours in the order of the bar and
+A thin bar above the first selected verse holds the colours, Note, Tags and Copy;
+Study opens in the bar itself, and « … » lists the rest with its keys. A key
+belongs to its action, wherever the bar shows it: N writes a note while Study is
+open. Escape goes back one step: it closes the panel, then leaves Study, then lets
+the verses go. The digits pick the colours in the order of the bar and
 are read from the key's position, so AZERTY works with or without Shift; the
 colour already set is removed, as a click does. Actions the menu disables (the
 study resources and the bookmark with several verses) ignore their key. Copy
 leaves a hand-made text selection to the browser.
 
-In annotation mode the menu takes N (note), T (tags), Shift+R (relations) and
-Delete or Backspace (erase).
+In annotation mode the bar takes 1–9 (colours), N (note), T (tags), Shift+R
+(relations) and Delete or Backspace (erase).
 
 ## Where keys go
 
 The workspace and the Bible tab listen in the capture phase on `document`, the
-selection menus on `window`. Every listener ignores composition, AltGr, editable
+selection bar on `window`. Every listener ignores composition, AltGr, editable
 fields, and the keys of a modal dialog or menu (`isBlockingOverlayOpen`). The
-menu beside the selected verses is a non-modal popover marked with
-`data-keyboard-passthrough`: the workspace keys and J/K go on while it shows,
-while the Bible tab's other letters (V, S, arrows) wait until it closes, so
-that the selection owns its letters. Workspace and Bible keys also require the
+bar above the selected verses is a toolbar marked with
+`data-keyboard-passthrough`, which never takes the focus: the workspace keys and
+J/K go on while it shows, while the Bible tab's other letters (V, S, arrows) wait
+until it closes, so that the selection owns its letters. The panel it opens is an
+ordinary one, and keeps the keys of the workspace. Workspace and Bible keys also require the
 workspace route and, for the Bible, the active tab.
 
 ## Menu integration

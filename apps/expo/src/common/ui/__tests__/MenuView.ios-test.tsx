@@ -13,6 +13,14 @@ jest.mock('react-native', () => {
   }
 })
 
+const mockRunLayout = jest.fn((id: string) => id === 'tab-set-separate')
+jest.mock('~features/app-switcher/useTabLayoutActions', () => ({
+  useTabLayoutActions: () => ({
+    actions: [{ id: 'tab-set-separate', title: 'Séparer' }],
+    run: mockRunLayout,
+  }),
+}))
+
 jest.mock('@expo/ui', () => ({
   Icon: {
     select: ({ ios }: { ios: string }) => ios,
@@ -70,4 +78,28 @@ describe('MenuView on iOS', () => {
       })
     )
   })
+})
+
+it('ends the menu of a Tab with what concerns those kept with it', () => {
+  const onPressAction = jest.fn()
+  let renderer!: ReactTestRenderer
+  act(() => {
+    renderer = create(
+      <MenuView
+        tabActions
+        actions={[{ id: 'share', title: 'Partager' }]}
+        onPressAction={onPressAction}
+      >
+        <View />
+      </MenuView>
+    )
+  })
+  const menu = renderer.root.findByType('ExpoMenuView' as unknown as React.ElementType)
+  expect(menu.props.actions).toHaveLength(2)
+  expect(menu.props.actions[1].subactions).toMatchObject([{ id: 'tab-set-separate' }])
+
+  menu.props.onPressAction({ nativeEvent: { event: 'tab-set-separate' } })
+  expect(onPressAction).not.toHaveBeenCalled()
+  menu.props.onPressAction({ nativeEvent: { event: 'share' } })
+  expect(onPressAction).toHaveBeenCalledTimes(1)
 })

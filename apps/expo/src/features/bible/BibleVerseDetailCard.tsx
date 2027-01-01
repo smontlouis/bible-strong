@@ -41,6 +41,7 @@ import ResourceUnavailableView from '~features/resources/ResourceUnavailableView
 import type { StrongLexiconEntryCard } from '~features/resources/strongLexiconAccess'
 import { getChapterVerseCountFromCoverage } from '~helpers/bibleCoverage'
 import type { ResourceLanguage } from '~helpers/databaseTypes'
+import { isHebrewScript } from '~helpers/textDirection'
 import { localQueryOptions, staticResourceQueryOptions } from '~helpers/queryOptions'
 import { resourceQueryKeys } from '~helpers/resourceQueryKeys'
 import {
@@ -596,7 +597,10 @@ const BibleVerseDetailCard: React.FC<Props> = ({
               }}
             >
               <Box
-                className="overflow-hidden border-continuous flex-[1] flex-row flex-wrap items-start"
+                className={twMerge(
+                  'overflow-hidden border-continuous flex-[1] flex-row flex-wrap items-start',
+                  isHebrewScript(formattedTexte.props.verse.Texte) && 'flex-row-reverse'
+                )}
                 testID="resource-verse-text"
               >
                 {React.cloneElement(formattedTexte, { textStyle: verseTextStyle })}

@@ -10,6 +10,8 @@ import { twMerge } from '~common/ui/classNames'
 import { formatStrongDisplayCode } from '~helpers/strongIdentities'
 import FormSheetScreen from '~common/ui/FormSheetScreen'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
+import { useTheme } from '~themes/ThemeProvider'
+import { titleFontStyle } from '~themes/styleValues'
 import StrongEntryMenu from './StrongEntryMenu'
 import type { StrongDetailRouteContext } from './strongDetailRoutes'
 import { useStrongEntryRoute } from './useStrongEntryRoute'
@@ -40,6 +42,8 @@ type Props = {
   showEntryMenu?: boolean
   subTitle?: string
   title: string
+  /** Web workspace laid out as windows: the passage the word comes from, beside the word. */
+  windowSubTitle?: string
 }
 
 const StrongEntryRouteScaffold = ({
@@ -55,12 +59,17 @@ const StrongEntryRouteScaffold = ({
   showEntryMenu = false,
   subTitle,
   title,
+  windowSubTitle,
 }: Props) => {
   const { t } = useTranslation()
   const { language } = useStrongLexiconLanguage()
   const canGoBackInStack = useCanGoBackInStack()
+  const theme = useTheme()
   const header = (
     <Header
+      windowTitle={windowSubTitle ? entryState.entry?.original : undefined}
+      windowTitleStyle={windowSubTitle ? { ...titleFontStyle(theme), fontSize: 16 } : undefined}
+      windowSubTitle={windowSubTitle}
       hasBackButton={hasBackButton ?? (onBack ? true : isFormSheet ? canGoBackInStack : true)}
       onCustomBackPress={onBack}
       fontSize={fontSize}

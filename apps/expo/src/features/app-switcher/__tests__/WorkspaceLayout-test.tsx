@@ -38,9 +38,14 @@ jest.mock('react-native-edge-to-edge', () => ({
   SystemBars: { pushStackEntry: jest.fn(), popStackEntry: jest.fn() },
 }))
 let mockSidebarHidden = false
+/** Tabs side by side on the web, a hidden setting (ADR-0137). */
+let mockSideBySide = false
+let mockTabColumns: object[] | null = null
+jest.mock('~state/tabs', () => ({ sideBySideTabsAtom: 'sideBySide', tabColumnsAtom: 'columns' }))
 jest.mock('jotai', () => ({
   useAtom: () => [mockSidebarHidden, jest.fn()],
-  useAtomValue: () => null,
+  useAtomValue: (atom: unknown) =>
+    atom === 'sideBySide' ? mockSideBySide : atom === 'columns' ? mockTabColumns : null,
   useSetAtom: () => jest.fn(),
 }))
 jest.mock('react-native-reanimated', () => ({
@@ -78,6 +83,7 @@ jest.mock('~features/bible/SharedBibleDOM', () => 'SharedBibleDOM')
 jest.mock('~features/news/NewsMessagePeek', () => 'NewsMessagePeek')
 jest.mock('~features/kids/kidsTheme', () => ({ KIDS: {}, cardShadow: '' }))
 jest.mock('../CachedTabScreens', () => 'CachedTabScreens')
+jest.mock('../PhoneTabFollowing', () => 'PhoneTabFollowing')
 jest.mock('../WorkspaceSidebar', () => 'WorkspaceSidebar')
 jest.mock('~features/bible-audio/ui/BibleAudioMiniPlayer', () => 'BibleAudioMiniPlayer')
 jest.mock('../commandPalette/GlobalCommandPalette', () => 'GlobalCommandPalette')
@@ -293,6 +299,32 @@ it('keeps the web reader beside the panel out of reading mode', () => {
   expect(view.root.findByProps({ testID: 'workspace-reader-motion' }).props.style.right).toBe(500)
   expect(view.root.findAllByType('ReadingModeToolbar' as never)).toHaveLength(0)
   cleanup()
+})
+
+// Side by side, each surface is a tile on the canvas: the frame around them all stops showing.
+it('drops the frame for tiles when tabs stand side by side, and keeps it for a page', () => {
+  mockPlatform.OS = 'web'
+  mockPath = '/'
+  mockBasePath = '/'
+  mockShowsStudy = true
+  mockSideBySide = true
+  mockTabColumns = [{}, {}]
+  const frame = () => {
+    const { view, cleanup } = renderLayout()
+    const { className } = view.root.findByProps({ testID: 'workspace-main-surface' }).props
+    const { right } = view.root.findByProps({ testID: 'workspace-reader-motion' }).props.style
+    cleanup()
+    return { hidden: className.includes('border-transparent'), right }
+  }
+  // The gap shows between the last tab and the panel too.
+  expect(frame()).toEqual({ hidden: true, right: 508 })
+  mockShowsStudy = false
+  expect(frame().hidden).toBe(true)
+  mockPath = '/home'
+  mockBasePath = '/home'
+  expect(frame().hidden).toBe(false)
+  mockSideBySide = false
+  mockTabColumns = null
 })
 
 // The meditation has its own music button: the small player would cover its controls.

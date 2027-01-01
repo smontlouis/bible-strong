@@ -3,6 +3,7 @@ import React from 'react'
 import { ScrollView } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { VStack, usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import Text from '~common/ui/Text'
 import { formatStrongDisplayCode } from '~helpers/strongIdentities'
 import type { StrongLexiconEntry } from '~features/resources/strongLexiconAccess'
@@ -20,6 +21,7 @@ type Props = {
 const StrongRelatedPage = ({ entry, readingTypography, onOpenStrong }: Props) => {
   const { t } = useTranslation()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(90)
   const { relatedWords } = splitStrongLexicalRelations(entry.relations)
   const groups = [
     { id: 'identity' as const, title: t('strongLexicon.variants') },
@@ -35,7 +37,7 @@ const StrongRelatedPage = ({ entry, readingTypography, onOpenStrong }: Props) =>
           maxWidth: STUDY_COLUMN_MAX_WIDTH + 40,
           paddingHorizontal: 20,
           paddingTop: 22,
-          paddingBottom: 90 + bottomInset,
+          paddingBottom: endRoom + bottomInset,
         },
       ]}
     >

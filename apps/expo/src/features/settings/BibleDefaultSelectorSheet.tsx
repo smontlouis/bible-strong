@@ -91,7 +91,7 @@ const BibleDefaultSelectorSheet = ({
     <>
       <Sheet
         ref={sheetRef}
-        panelWidth={500}
+        panelWidth={420}
         panelFlush
         panelCentered={readerRows}
         panelHeaderRight={<FiltersHeader buttonOnly title={title} {...headerProps} />}

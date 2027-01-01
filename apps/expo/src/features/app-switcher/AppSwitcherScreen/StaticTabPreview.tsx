@@ -12,9 +12,12 @@ import Text from '~common/ui/Text'
 import { TabItem } from '../../../state/tabs'
 import TabIcon from '../utils/getIconByTabType'
 import useTabConstants from '../utils/useTabConstants'
+import { FRAME_TOP } from './TabSetFrame'
 interface StaticTabPreviewProps {
   tab: TabItem
   index: number
+  /** In the first row of a frame. */
+  isUnderTitle?: boolean
 }
 
 /**
@@ -22,7 +25,13 @@ interface StaticTabPreviewProps {
  * N'utilise pas d'atoms Jotai - affichage simple et performant.
  * Doit être visuellement identique à TabPreview.
  */
-const StaticTabPreview = ({ tab, index, ...props }: StaticTabPreviewProps & BoxProps) => {
+const StaticTabPreview = ({
+  tab,
+  index,
+  isUnderTitle,
+  style,
+  ...props
+}: StaticTabPreviewProps & BoxProps) => {
   const stylingTheme = useStylingTheme()
 
   const theme = useTheme()
@@ -32,7 +41,8 @@ const StaticTabPreview = ({ tab, index, ...props }: StaticTabPreviewProps & BoxP
     <Box
       style={[
         { marginBottom: GAP, width: TAB_PREVIEW_WIDTH, height: TAB_PREVIEW_HEIGHT },
-        props.style,
+        isUnderTitle && { marginTop: FRAME_TOP },
+        style,
         { position: 'relative', zIndex: 2 },
       ]}
       {...props}

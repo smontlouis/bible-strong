@@ -28,8 +28,15 @@ export default function ContextualSheet({
   onOpenChange,
 }: ContextualSheetProps) {
   const control = useRef<{ present: () => void; dismiss: () => void }>(null)
-  const anchorRef = useRef<HTMLElement | null>(null)
+  const targetRef = useRef<HTMLElement | null>(null)
   const fallbackRef = useRef<HTMLSpanElement | null>(null)
+  // A choice made in the panel can remove the button that opened it: the panel then keeps to
+  // where that button was.
+  const [anchorRef] = useState(() => ({
+    get current(): HTMLElement | null {
+      return targetRef.current?.isConnected ? targetRef.current : fallbackRef.current
+    },
+  }))
   const lastAnchor = useRef<HTMLElement | null>(null)
   const [position, setPosition] = useState({ top: 60, left: 0, width: 1, height: 1 })
   const lastPosition = useRef(position)
@@ -62,14 +69,14 @@ export default function ContextualSheet({
       if (panelCentered) {
         // The stylesheet centres the panel; this point only keeps its computed room large.
         setPosition({ top: 16, left: window.innerWidth / 2, width: 0, height: 0 })
-        anchorRef.current = fallbackRef.current
+        targetRef.current = fallbackRef.current
         control.current?.present()
         return
       }
       setPosition(lastPosition.current)
       const anchor = lastAnchor.current
       // Menu items disappear as their action runs; keep their opening position.
-      anchorRef.current =
+      targetRef.current =
         anchor?.isConnected && !anchor.closest('[role="menu"], .bs-filter-popover')
           ? anchor
           : fallbackRef.current

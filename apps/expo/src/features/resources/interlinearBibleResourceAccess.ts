@@ -9,7 +9,16 @@ import {
 } from '~helpers/interlinearBibleSidecar'
 import { getRegisteredInterlinearAvailability } from './resourceAvailability'
 import type { BibleChapterAdapter, BibleChapterSourceResult } from './bibleChapterSource'
-import { InterlinearBibleChapterDto, InterlinearBibleCoverageDto } from './interlinearBibleContract'
+import {
+  InterlinearBibleChapterDto,
+  InterlinearBibleCountsDto,
+  InterlinearBibleCoverageDto,
+  InterlinearBibleOccurrencesDto,
+} from './interlinearBibleContract'
+import {
+  localInterlinearConcordance,
+  type InterlinearConcordanceSource,
+} from './interlinearConcordance'
 import {
   mapLocalResourceError,
   ResourceAccessError,
@@ -29,7 +38,7 @@ export type InterlinearChapterTokensPayload = {
 
 export type InterlinearChapterRequest = { book: number; chapter: number }
 
-export interface InterlinearBibleResourceAdapter {
+export interface InterlinearBibleResourceAdapter extends InterlinearConcordanceSource {
   getAvailability: (locale: ResourceLanguage) => Promise<InterlinearSidecarAvailability>
   loadChapterTokens: (
     locale: ResourceLanguage,
@@ -42,6 +51,7 @@ export interface InterlinearBibleResourceAdapter {
 export type InterlinearBibleResourceAccess = InterlinearBibleResourceAdapter
 
 export const localInterlinearBibleResourceAdapter: InterlinearBibleResourceAdapter = {
+  ...localInterlinearConcordance,
   getAvailability: getRegisteredInterlinearAvailability,
   async loadChapterTokens(locale, request) {
     const [tokensByVerse, availability] = await Promise.all([
@@ -235,6 +245,36 @@ export const createHttpInterlinearBibleResourceAdapter = ({
     },
     loadBaseChapter: request =>
       baseChapterAdapter.loadChapter('BHG', request.book, request.chapter),
+    async loadConcordanceCounts(locale, reference) {
+      const { resource, counts } = await get(
+        `${resourcePath(locale)}/identities/${encodeURIComponent(reference)}/counts`,
+        InterlinearBibleCountsDto
+      )
+      if (resource.language !== locale) throw new ResourceAccessError('INTEGRITY_FAILURE')
+      return counts.map(count => ({ Livre: count.book, versesCountByBook: count.verseCount }))
+    },
+    async loadConcordancePage(locale, reference, { book, limit, cursor } = {}) {
+      const query = new URLSearchParams()
+      if (book !== undefined) query.set('book', String(book))
+      if (limit !== undefined) query.set('limit', String(limit))
+      if (cursor !== undefined) query.set('cursor', cursor)
+      const queryString = query.toString()
+      const page = await get(
+        `${resourcePath(locale)}/identities/${encodeURIComponent(reference)}/occurrences${queryString && `?${queryString}`}`,
+        InterlinearBibleOccurrencesDto
+      )
+      if (page.resource.language !== locale) throw new ResourceAccessError('INTEGRITY_FAILURE')
+      return {
+        occurrences: page.verses.map(verse => ({
+          Livre: verse.book,
+          Chapitre: verse.chapter,
+          Verset: verse.verse,
+          Texte: verse.text,
+          tokens: verse.tokens.map(toInterlinearToken),
+        })),
+        ...(page.nextCursor ? { nextCursor: page.nextCursor } : {}),
+      }
+    },
   }
 }
 
@@ -258,6 +298,39 @@ export const createHybridInterlinearBibleResourceAdapter = ({
       'manage-offline-copies',
     ])
 
+  /** The installed copy answers; failing it, the Resource API where it holds the language. */
+  const read = async <Result>(
+    locale: ResourceLanguage,
+    load: (source: InterlinearBibleResourceAdapter) => Promise<Result>
+  ): Promise<Result> => {
+    const local = await offline.getAvailability(locale)
+    if (local.status === 'available') {
+      try {
+        return await load(offline)
+      } catch (error) {
+        const mapped = mapLocalResourceError(error)
+        if (!remotelyReadableLocales.has(locale) || !(await isOnline())) throw mapped
+      }
+    }
+    if (local.status === 'base-incompatible') {
+      throw invalidOfflineCopy()
+    }
+    if (!remotelyReadableLocales.has(locale)) {
+      if (isInvalid(local)) throw invalidOfflineCopy()
+      throw new ResourceAccessError('OFFLINE_COPY_REQUIRED', ['acquire-offline-copy'])
+    }
+    if (!(await isOnline())) {
+      if (isInvalid(local)) throw invalidOfflineCopy()
+      throw new ResourceAccessError('NETWORK_OFFLINE')
+    }
+    try {
+      return await load(online)
+    } catch (error) {
+      if (isInvalid(local)) throw invalidOfflineCopy()
+      throw error
+    }
+  }
+
   return {
     getAvailability(locale) {
       const currentTask = availabilityTasks.get(locale)
@@ -274,34 +347,12 @@ export const createHybridInterlinearBibleResourceAdapter = ({
       availabilityTasks.set(locale, task)
       return task
     },
-    async loadChapterTokens(locale, request) {
-      const local = await offline.getAvailability(locale)
-      if (local.status === 'available') {
-        try {
-          return await offline.loadChapterTokens(locale, request)
-        } catch (error) {
-          const mapped = mapLocalResourceError(error)
-          if (!remotelyReadableLocales.has(locale) || !(await isOnline())) throw mapped
-        }
-      }
-      if (local.status === 'base-incompatible') {
-        throw invalidOfflineCopy()
-      }
-      if (!remotelyReadableLocales.has(locale)) {
-        if (isInvalid(local)) throw invalidOfflineCopy()
-        throw new ResourceAccessError('OFFLINE_COPY_REQUIRED', ['acquire-offline-copy'])
-      }
-      if (!(await isOnline())) {
-        if (isInvalid(local)) throw invalidOfflineCopy()
-        throw new ResourceAccessError('NETWORK_OFFLINE')
-      }
-      try {
-        return await online.loadChapterTokens(locale, request)
-      } catch (error) {
-        if (isInvalid(local)) throw invalidOfflineCopy()
-        throw error
-      }
-    },
+    loadChapterTokens: (locale, request) =>
+      read(locale, source => source.loadChapterTokens(locale, request)),
+    loadConcordanceCounts: (locale, reference) =>
+      read(locale, source => source.loadConcordanceCounts(locale, reference)),
+    loadConcordancePage: (locale, reference, options) =>
+      read(locale, source => source.loadConcordancePage(locale, reference, options)),
     ...(online.loadBaseChapter
       ? { loadBaseChapter: request => online.loadBaseChapter!(request) }
       : {}),

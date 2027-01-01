@@ -8,11 +8,12 @@ import { useTheme } from '~themes/ThemeProvider'
 import { resolveUniverseColors } from '~themes/universeColors'
 import ActionItem from './SelectedVersesModal/components/ActionItem'
 import ActionsLayout from './SelectedVersesModal/components/ActionsLayout'
-import { useSelectionMenu } from './SelectedVersesModal/selectionMenuContext'
-import StrongWordItem from './StrongWordItem'
+import StrongWordCard from './StrongWordCard'
 import type { SelectionStrongWordPreview, SelectionStrongWords } from './useSelectionStrongWords'
 
-const withCount = (label: string, count: number) => (count > 0 ? `${label} · ${count}` : label)
+/** « Relation · 2 »: how many the annotation already has. */
+export const withCount = (label: string, count: number) =>
+  count > 0 ? `${label} · ${count}` : label
 
 type AnnotationAnnotateTabProps = {
   screenWidth: number
@@ -29,8 +30,6 @@ type AnnotationAnnotateTabProps = {
   erase?: () => void
   /** An annotation is open: erasing deletes it. */
   isAnnotation: boolean
-  /** Desktop menu: the tags open as a screen of the menu. */
-  tagsNested?: boolean
 }
 
 /** What the words' annotation holds: its note, tags and relations, and the way to remove it. */
@@ -47,7 +46,6 @@ export const AnnotationAnnotateTab = ({
   onRelationsPress,
   erase,
   isAnnotation,
-  tagsNested,
 }: AnnotationAnnotateTabProps) => {
   const { t } = useTranslation()
   const theme = useTheme()
@@ -70,7 +68,6 @@ export const AnnotationAnnotateTab = ({
         disabled={tagsDisabled}
         isActive={tagsCount > 0}
         shortcut={formatShortcut('tags')}
-        nested={tagsNested}
       />
       <ActionItem
         name="git-merge"
@@ -92,33 +89,33 @@ export const AnnotationAnnotateTab = ({
   )
 }
 
-/** Between the study of the verses and the words: a hairline across the menu, down the sheet. */
-const StudySeparator = () => {
-  const menu = useSelectionMenu()
-  if (menu) {
-    return (
-      <Box
-        className="bg-separator mx-[10px] my-[4px]"
-        style={{ height: StyleSheet.hairlineWidth }}
-      />
-    )
-  }
-  if (Platform.OS === 'web') return null
-  return (
+/** Between the study of the verses and the words. */
+const StudySeparator = () =>
+  Platform.OS === 'web' ? null : (
     <Box
       className="bg-separator mt-[12px] ml-[4px] mr-[12px] h-[48px]"
       style={{ width: StyleSheet.hairlineWidth }}
     />
   )
-}
 
-const StudyMessage = ({ text }: { text: string }) => {
-  const menu = useSelectionMenu()
-  return (
-    <Box className={menu ? 'px-[10px] py-[6px]' : 'pt-[14px] w-[220px]'}>
-      <Text className="text-[13px] leading-[17px] text-grey">{text}</Text>
-    </Box>
-  )
+const StudyMessage = ({ text }: { text: string }) => (
+  <Box className="pt-[14px] w-[220px]">
+    <Text className="text-[13px] leading-[17px] text-grey">{text}</Text>
+  </Box>
+)
+
+/** Why no Hebrew or Greek word shows under the selected words. */
+export const useStrongWordsMessage = (strongWords: SelectionStrongWords, version?: string) => {
+  const { t } = useTranslation()
+  return strongWords.status === 'none'
+    ? t('Sélectionnez des mots pour voir leur hébreu ou leur grec.')
+    : strongWords.status === 'unsupported'
+      ? t('Les mots de la {{version}} ne sont pas reliés aux numéros Strong.', { version })
+      : strongWords.status === 'unavailable'
+        ? t('bibleDisplayMode.connectionRequired')
+        : strongWords.status === 'available' && strongWords.words.length === 0
+          ? t('Aucun mot hébreu ou grec dans la sélection.')
+          : undefined
 }
 
 type AnnotationStudyTabProps = {
@@ -146,16 +143,7 @@ export const AnnotationStudyTab = ({
 }: AnnotationStudyTabProps) => {
   const { t } = useTranslation()
   const theme = useTheme()
-  const message =
-    strongWords.status === 'none'
-      ? t('Sélectionnez des mots pour voir leur hébreu ou leur grec.')
-      : strongWords.status === 'unsupported'
-        ? t('Les mots de la {{version}} ne sont pas reliés aux numéros Strong.', { version })
-        : strongWords.status === 'unavailable'
-          ? t('bibleDisplayMode.connectionRequired')
-          : strongWords.status === 'available' && strongWords.words.length === 0
-            ? t('Aucun mot hébreu ou grec dans la sélection.')
-            : undefined
+  const message = useStrongWordsMessage(strongWords, version)
 
   return (
     <ActionsLayout width={screenWidth}>
@@ -176,7 +164,7 @@ export const AnnotationStudyTab = ({
         <StudyMessage text={message} />
       ) : strongWords.status === 'available' ? (
         strongWords.words.map(word => (
-          <StrongWordItem key={word.key} word={word} onPress={() => onOpenWord(word)} />
+          <StrongWordCard key={word.key} word={word} onPress={() => onOpenWord(word)} />
         ))
       ) : null}
     </ActionsLayout>

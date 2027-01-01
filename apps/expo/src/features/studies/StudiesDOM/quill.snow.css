@@ -565,10 +565,10 @@
   text-decoration: underline;
 }
 .ql-snow .ql-editor blockquote {
-  border-left: 4px solid #ccc;
-  margin-bottom: 5px;
-  margin-top: 5px;
-  padding-left: 16px;
+  border-left: 3px solid var(--study-border-color, #ccc);
+  /* The lines of a quotation share one edge */
+  margin: 0;
+  padding: 3px 0 3px 16px;
 }
 .ql-snow .ql-editor code,
 .ql-snow .ql-editor pre {

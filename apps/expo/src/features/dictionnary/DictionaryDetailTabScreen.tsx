@@ -18,6 +18,15 @@ import books from '~assets/bible_versions/books-desc'
 import SwitchableHTMLView from '~common/SwitchableHTMLView'
 import Box, { HStack, TouchableBox, VStack } from '~common/ui/Box'
 import ResourceTile from '~common/ui/ResourceTile'
+import StudyItem from '~features/studies/drag/StudyItem'
+import StudyQuotable from '~features/studies/drag/StudyQuotable'
+import { useInsertInStudy } from '~features/studies/drag/useInsertInStudy'
+import {
+  INSERT_IN_STUDY,
+  insertInStudyMenuAction,
+} from '~features/studies/drag/insertInStudyMenuAction'
+import { createStudyEntityEmbedPayload } from '~features/studies/studyEntityEmbeds'
+import { createEntityOperations } from '~features/studies/studyQuotes'
 import AskStrobiPill from '~features/study-assistant/AskStrobiPill'
 import { STUDY_COLUMN_MAX_WIDTH, StudySection } from '~common/ui/StudySection'
 import StudyLinksSections from '~features/studyLinks/StudyLinksSections'
@@ -285,6 +294,18 @@ const DictionnaryDetailScreen = ({
     ? createDictionaryEndpoint({ word, labelFallback: word })
     : null
   const relationCount = useRelationCount(dictionaryEndpoint)
+  const insertInStudy = useInsertInStudy()
+  const studyPayload = dictionaryEndpoint
+    ? createStudyEntityEmbedPayload({
+        endpoint: dictionaryEndpoint,
+        title: capitalizeFirst(word ?? ''),
+        subtitle: capitalizeFirst(resolvedDictionaryTitle),
+      })
+    : undefined
+  const quoteSource = studyPayload && {
+    label: `${studyPayload.display.title}, ${studyPayload.display.subtitle}`,
+    origin: { type: 'entity' as const, endpoint: studyPayload.endpoint },
+  }
 
   const setTitle = useEffectEvent((title: string) =>
     setDictionaryTab(
@@ -472,12 +493,14 @@ const DictionnaryDetailScreen = ({
       <Header
         hasBackButton={hasBackButton}
         title={t('Dictionnaire')}
+        windowTitle={dictionnaireItem?.word || word}
         subTitle={capitalizeFirst(resolvedDictionaryTitle)}
         rightComponent={
           <MenuView
             tabActions
             actions={
               [
+                ...insertInStudyMenuAction(t, studyPayload && insertInStudy),
                 { id: 'tags', title: t('Étiquettes'), image: 'tag' },
                 ...resourceShareMenuActions(t, share),
                 dictionaryEndpoint
@@ -497,6 +520,9 @@ const DictionnaryDetailScreen = ({
             onPressAction={({ nativeEvent }) => {
               if (runResourceShareAction(nativeEvent.event, share)) return
               switch (nativeEvent.event) {
+                case INSERT_IN_STUDY:
+                  if (studyPayload) insertInStudy?.(createEntityOperations(studyPayload))
+                  break
                 case 'tags':
                   setUnifiedTagsModal({
                     mode: 'select',
@@ -567,9 +593,14 @@ const DictionnaryDetailScreen = ({
                       {capitalizeFirst(resolvedDictionaryTitle)}
                     </Text>
                   </HStack>
-                  <Text className="text-[34px] leading-[42px]" style={titleFontStyle(stylingTheme)}>
-                    {capitalizeFirst(word)}
-                  </Text>
+                  <StudyItem item={studyPayload && { payload: studyPayload }} isPage>
+                    <Text
+                      className="text-[34px] leading-[42px]"
+                      style={titleFontStyle(stylingTheme)}
+                    >
+                      {capitalizeFirst(word)}
+                    </Text>
+                  </StudyItem>
                   <AskStrobiPill
                     className="mt-[6px]"
                     context={assistantContext}
@@ -581,18 +612,20 @@ const DictionnaryDetailScreen = ({
                     <Loading message={t('Chargement...')} />
                   ) : (
                     dictionnaireItem?.definition && (
-                      <SwitchableHTMLView
-                        selectable
-                        previewSource={{
-                          kind: 'dictionary',
-                          work,
-                          resourceId,
-                          dictionaryTitle: resolvedDictionaryTitle,
-                          language: dictionaryResourceLanguage,
-                        }}
-                        value={dictionnaireItem.definition.replace(/\n/gi, '')}
-                        onLinkClicked={openLink}
-                      />
+                      <StudyQuotable source={quoteSource}>
+                        <SwitchableHTMLView
+                          selectable
+                          previewSource={{
+                            kind: 'dictionary',
+                            work,
+                            resourceId,
+                            dictionaryTitle: resolvedDictionaryTitle,
+                            language: dictionaryResourceLanguage,
+                          }}
+                          value={dictionnaireItem.definition.replace(/\n/gi, '')}
+                          onLinkClicked={openLink}
+                        />
+                      </StudyQuotable>
                     )
                   )}
                 </StudySection>
@@ -674,9 +707,11 @@ const DictionnaryDetailScreen = ({
                   {capitalizeFirst(resolvedDictionaryTitle)}
                 </Text>
               </HStack>
-              <Text className="text-[34px] leading-[42px]" style={titleFontStyle(stylingTheme)}>
-                {capitalizeFirst(word)}
-              </Text>
+              <StudyItem item={studyPayload && { payload: studyPayload }} isPage>
+                <Text className="text-[34px] leading-[42px]" style={titleFontStyle(stylingTheme)}>
+                  {capitalizeFirst(word)}
+                </Text>
+              </StudyItem>
               <AskStrobiPill
                 className="mt-[6px]"
                 context={assistantContext}
@@ -736,18 +771,20 @@ const DictionnaryDetailScreen = ({
                 <Loading message={t('Chargement...')} />
               ) : (
                 dictionnaireItem?.definition && (
-                  <SwitchableHTMLView
-                    selectable
-                    previewSource={{
-                      kind: 'dictionary',
-                      work,
-                      resourceId,
-                      dictionaryTitle: resolvedDictionaryTitle,
-                      language: dictionaryResourceLanguage,
-                    }}
-                    value={dictionnaireItem.definition.replace(/\n/gi, '')}
-                    onLinkClicked={openLink}
-                  />
+                  <StudyQuotable source={quoteSource}>
+                    <SwitchableHTMLView
+                      selectable
+                      previewSource={{
+                        kind: 'dictionary',
+                        work,
+                        resourceId,
+                        dictionaryTitle: resolvedDictionaryTitle,
+                        language: dictionaryResourceLanguage,
+                      }}
+                      value={dictionnaireItem.definition.replace(/\n/gi, '')}
+                      onLinkClicked={openLink}
+                    />
+                  </StudyQuotable>
                 )
               )}
             </StudySection>

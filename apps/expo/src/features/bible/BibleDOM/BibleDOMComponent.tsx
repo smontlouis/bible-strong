@@ -11,6 +11,7 @@ import {
   BIBLE_HEADER_PILL_INSET,
   PARALLEL_COLUMN_GAP,
   getParallelColumnsWidth,
+  getRoomyParallelColumns,
 } from '~common/readingLayout'
 import { getParallelColumnFontSizeScale } from './verseTypography'
 import { setup, styled, keyframes } from 'goober'
@@ -18,7 +19,7 @@ import { createGlobalStyles } from 'goober/global'
 import { m, useReducedMotion } from 'motion/react'
 import Feather from '@expo/vector-icons/Feather'
 import { domMax, LazyMotion } from 'motion/react'
-import React, { useEffect, useEffectEvent, useMemo, useState, useRef } from 'react'
+import React, { useEffect, useEffectEvent, useLayoutEffect, useMemo, useState, useRef } from 'react'
 import { Verse as TVerse } from '~common/types'
 import { floatingShadow, radii } from '~common/ui/surfaces'
 import {
@@ -57,8 +58,9 @@ import { useAnnotationModeController } from './AnnotationMode/useAnnotationModeC
 import { SelectionRange } from './AnnotationMode/selectionUtils'
 import { tokenizeVerseText, WordToken, getWordIndexFromCharOffset } from '~helpers/wordTokenizer'
 import { getCaretInfoFromPoint } from './AnnotationMode/domUtils'
-import type { VerseTarget } from './AnnotationMode/verseTargets'
+import type { VersePress, VerseTarget } from './AnnotationMode/verseTargets'
 import { useOptimisticVerseSelection } from './optimisticVerseSelection'
+import { getPressedVerses } from './verseSelectionPress'
 import { getVerseSelectionBlocks } from './verseSelectionBlocks'
 // Unified verse renderer
 import { UnifiedVersesRenderer } from './UnifiedVersesRenderer'
@@ -66,10 +68,12 @@ import AnnotationInlineItems from './AnnotationInlineItems'
 import { withColorAlpha } from './themeOverlayColor'
 import { getAlignedRowVerseNumber, getScrollTargetVerse } from './verseRenderingModel'
 import { shouldSuppressVerseGestures } from '~helpers/interlinearDisplayMode'
+import { isRightToLeftText } from '~helpers/textDirection'
 import ChapterEntities from './ChapterEntities'
 import JourneyCelebration from './JourneyCelebration'
 import FocusVerseStudy from './FocusVerseStudy'
 import ReadingPositionKeeper from './ReadingPositionKeeper'
+import { findPageVerse, findTextBox, observeTextWidth, setPageHeaderHeight } from './biblePage'
 import ChapterReadingTracker from './ChapterReadingTracker'
 import type { ReadingDebugFeed } from './readingDebug'
 import ChapterOpening from './ChapterOpening'
@@ -90,6 +94,7 @@ import {
   getDOMScrollTarget,
   getDOMScrollTop,
   getDOMViewportHeight,
+  getDOMViewportTop,
   scrollDOMTo,
 } from './domScroll'
 
@@ -244,6 +249,10 @@ type Props = Pick<
 > & {
   focusedMetadataItems?: EntityChip[]
   onFocusedMetadataPress?: (type: EntityChip['type'], id: string) => Promise<void>
+  /** On a computer a bar opens above the verse pressed: the text stays where it is. */
+  keepsPlaceOnSelection?: boolean
+  /** The room under the last verse; by default, enough to scroll it clear of a sheet. */
+  endRoom?: number
   /** What the page tells of itself: mounted, an overlay open, a message (ADR-0098). */
   onPageSignal: ReaderPageSignalHandler
   dom: import('expo/dom').DOMProps
@@ -336,6 +345,10 @@ const fadeIn = keyframes`
 `
 
 const RETURN_TO_SELECTED_VERSE_BOTTOM_OFFSET = 250
+// Under the last verse, so that it scrolls clear of the sheet of a selection
+const SHEET_END_ROOM = 300
+// On a computer, the selection bar held at the top of the reader (selectionBar/layout.ts)
+const SELECTION_BAR_ROOM = 54
 // The room a version title leaves at the end of its column before the next title
 const TITLE_EDGE_MARGIN = 10
 // The chapter footer and the tab bar drawn over the bottom of the reader, hidden in full screen
@@ -355,6 +368,7 @@ const Container = styled('div')<
     headerHeight: number
     $columnsScrollScope?: boolean
     $scrollsColumns?: boolean
+    $endRoom?: number
   }
 >(
   ({
@@ -364,6 +378,7 @@ const Container = styled('div')<
     headerHeight,
     $columnsScrollScope,
     $scrollsColumns,
+    $endRoom = SHEET_END_ROOM,
   }) => ({
     // The version titles, outside the columns' scroller, read its scroll timeline
     ...($columnsScrollScope ? { timelineScope: COLUMNS_SCROLL_TIMELINE } : {}),
@@ -378,7 +393,7 @@ const Container = styled('div')<
     padding: '10px 15px',
     // Scrolled columns keep their margin inside their scroller and run to the screen edges
     ...($scrollsColumns ? { paddingInline: 0 } : {}),
-    paddingBottom: '300px',
+    paddingBottom: `${$endRoom}px`,
     textAlign: alignContent,
     // Justified, the words are cut at their syllables (each verse carries its language), as in a
     // printed book: the spaces stay even instead of stretching across short lines.
@@ -403,14 +418,22 @@ const RightDirection = styled('div')<RootStyles>(({ settings: { theme, colors } 
 }))
 
 const ReturnToSelectedVerseButton = styled('button')<
-  RootStyles & { $position: 'top' | 'bottom' | null }
->(({ settings: { theme, colors, fontFamily }, $position }) => {
+  RootStyles & {
+    $position: 'top' | 'bottom' | null
+    $passageHeaderHeight: number
+    $clearsBar?: boolean
+  }
+>(({ settings: { theme, colors, fontFamily }, $position, $passageHeaderHeight, $clearsBar }) => {
   const isVisible = Boolean($position)
 
   return {
     position: 'fixed',
     left: '50%',
-    top: $position === 'top' ? `${HEADER_HEIGHT + 12}px` : undefined,
+    // Under the pill of the passage, « Revenir au passage », which would cover it.
+    top:
+      $position === 'top'
+        ? `${HEADER_HEIGHT + $passageHeaderHeight + ($clearsBar ? SELECTION_BAR_ROOM : 12)}px`
+        : undefined,
     bottom: $position === 'bottom' ? `${RETURN_TO_SELECTED_VERSE_BOTTOM_OFFSET + 16}px` : undefined,
     transform: `translateX(-50%) scale(${isVisible ? 1 : 0.95})`,
     opacity: isVisible ? 1 : 0,
@@ -435,27 +458,27 @@ const ReturnToSelectedVerseButton = styled('button')<
   }
 })
 
-const ErrorContainer = styled('div')<RootStyles & { headerHeight: number }>(
-  ({ settings: { theme, colors, fontFamily }, headerHeight }) => ({
-    position: 'fixed',
-    inset: 0,
-    height: '100vh',
-    width: '100vw',
-    boxSizing: 'border-box',
-    overflow: 'hidden',
-    padding: `${headerHeight + 200}px 24px 24px`,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    background: colors[theme].reverse,
-    color: colors[theme].default,
-    fontFamily,
-    textAlign: 'center',
-  })
-)
+const ErrorContainer = styled('div')<
+  RootStyles & { headerHeight: number; $sharesWindow?: boolean }
+>(({ settings: { theme, colors, fontFamily }, headerHeight, $sharesWindow }) => ({
+  // On the web the page is one tile of the window, and the message stays in it.
+  ...($sharesWindow
+    ? { position: 'absolute', height: '100%', width: '100%', overflow: 'auto' }
+    : { position: 'fixed', height: '100vh', width: '100vw', overflow: 'hidden' }),
+  inset: 0,
+  boxSizing: 'border-box',
+  padding: `${headerHeight + 200}px 24px 24px`,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  background: colors[theme].reverse,
+  color: colors[theme].default,
+  fontFamily,
+  textAlign: 'center',
+}))
 
 const ErrorContent = styled('div')({
-  width: 'calc(100vw - 48px)',
+  width: '100%',
   maxWidth: '360px',
   display: 'flex',
   flexDirection: 'column',
@@ -632,6 +655,7 @@ const HeaderScrollWrapper = styled('div')<{ columnCount: number; $followsScroll?
 )
 
 // Colonne pour chaque version dans le header
+const MIN_PARALLEL_COLUMN_WIDTH = 230
 // Distance from one horizontal parallel column to the next
 const getParallelColumnPitch = (columnWidth: number) =>
   window.innerWidth * (columnWidth / 100) - PARALLEL_COLUMN_GAP
@@ -747,6 +771,7 @@ const LoadedBibleContent = ({
   parallelDisplayMode = 'horizontal',
   columnTextModeControls,
   focusVerses,
+  onlineOnly,
   selectedVerses,
   selectedVersesVersion,
   highlightedVerses,
@@ -757,6 +782,8 @@ const LoadedBibleContent = ({
   versesWithNonHighlightTags,
   settings,
   verseToScroll,
+  keepsPlaceOnSelection,
+  endRoom,
   verseNavigationRequest,
   contextDisplayMode,
   version,
@@ -823,9 +850,9 @@ const LoadedBibleContent = ({
   const sendPageSignal = useReaderPageSignal()
   // Book reading lays the text out in pages, annotating included; reading mode shows one version
   // (BibleDOMWrapper). Hebrew's pages read from right to left. The Book introduction lays out its
-  // own two pages.
-  const isRightToLeft = version === 'BHS' || (version === 'BHG' && Number(verses[0]?.Livre) < 40)
-  const bookRightToLeft = isRightToLeft && !bookIntroduction
+  // own two pages, and beside other versions each column keeps its own direction.
+  const isHebreu = isRightToLeftText(version, verses[0]?.Livre, interlinearMode)
+  const bookRightToLeft = isHebreu && !bookIntroduction && !parallelVerses?.length
   const { colors: _colors, ...textSettings } = settings
   const bookContentKey = bookIntroduction
     ? `${version}:${bookIntroduction.book}:introduction`
@@ -896,18 +923,46 @@ const LoadedBibleContent = ({
     void sendReaderIntent({ kind })
   })
   const [parallelViewportWidth, setParallelViewportWidth] = useState(0)
-  useEffect(() => {
+  const [parallelPageWidth, setParallelPageWidth] = useState(0)
+  // Before the first paint: the columns open at their width.
+  useLayoutEffect(() => {
     if (!keepControlsVisible) return
-    const update = () => setParallelViewportWidth(window.innerWidth)
+    const box = findTextBox(containerRef.current)
+    const update = () => {
+      setParallelViewportWidth(window.innerWidth)
+      setParallelPageWidth(box?.clientWidth ?? 0)
+    }
+    const stopObserving = observeTextWidth(box, update)
     window.addEventListener('resize', update)
     update()
-    return () => window.removeEventListener('resize', update)
+    return () => {
+      stopObserving()
+      window.removeEventListener('resize', update)
+    }
   }, [keepControlsVisible])
+  // A computer has the room: the columns share it, each up to the width of a chapter alone.
+  const roomyColumns =
+    keepControlsVisible && parallelVerses?.length
+      ? getRoomyParallelColumns({
+          windowWidth: parallelViewportWidth,
+          pageWidth: parallelPageWidth,
+          columnCount: 1 + parallelVerses.length,
+        })
+      : undefined
   // Desktop percentages apply to the reading width; mobile percentages remain viewport-based.
   // Include the existing column spacing so 100% allows 580 px of text.
-  const parallelColumnWidth =
-    keepControlsVisible && parallelViewportWidth > 0
-      ? (((READING_TEXT_MAX_WIDTH * preferredColumnWidth) / 100 + 15) / parallelViewportWidth) * 100
+  const desktopColumnWidth = (READING_TEXT_MAX_WIDTH * preferredColumnWidth) / 100 + 15
+  // Beside other Tabs the page is narrow: two columns share it, as long as they stay readable.
+  const halfPageWidth =
+    (parallelPageWidth - 2 * BIBLE_READING_HORIZONTAL_PADDING) / 2 + PARALLEL_COLUMN_GAP
+  const parallelColumnWidth = roomyColumns
+    ? ((roomyColumns.width + PARALLEL_COLUMN_GAP) / parallelViewportWidth) * 100
+    : keepControlsVisible && parallelViewportWidth > 0
+      ? ((parallelPageWidth > 0
+          ? Math.min(desktopColumnWidth, Math.max(MIN_PARALLEL_COLUMN_WIDTH, halfPageWidth))
+          : desktopColumnWidth) /
+          parallelViewportWidth) *
+        100
       : preferredColumnWidth
 
   // Refs for horizontal scroll sync between header and content
@@ -1003,12 +1058,16 @@ const LoadedBibleContent = ({
   const titlesFollowColumnsScroll = followsColumnsScroll && isHorizontalParallelMode
   const highlightOriginRef = isHorizontalParallelMode ? versesContentRef : containerRef
   // What the columns hold reads at the size their width allows
-  const columnSettings = isHorizontalParallelMode
-    ? {
-        ...settings,
-        fontSizeScale: getParallelColumnFontSizeScale(settings.fontSizeScale, preferredColumnWidth),
-      }
-    : settings
+  const columnSettings =
+    isHorizontalParallelMode && !roomyColumns
+      ? {
+          ...settings,
+          fontSizeScale: getParallelColumnFontSizeScale(
+            settings.fontSizeScale,
+            preferredColumnWidth
+          ),
+        }
+      : settings
 
   // Gesture handlers for unified touch selection. Interlinear presentations of a version
   // have their own gestures: the reader leaves them alone, version by version.
@@ -1086,7 +1145,8 @@ const LoadedBibleContent = ({
 
   const handleTapVerseAnnotationMode = (
     target: VerseTarget,
-    position: { x: number; y: number }
+    position: { x: number; y: number },
+    press?: VersePress
   ) => {
     const containerRect = highlightOriginRef.current?.getBoundingClientRect()
     if (!containerRect) return
@@ -1109,6 +1169,8 @@ const LoadedBibleContent = ({
 
     // Anywhere else, the words are let go and annotation mode ends: a double tap selects others
     exitAnnotationMode()
+    // With a mouse, none left to let go of: the press is already one on the verse
+    if (press && !selection && !selectedAnnotationId) pressVerse(target, press)
   }
 
   const exitAnnotationMode = () => {
@@ -1155,6 +1217,40 @@ const LoadedBibleContent = ({
     })
   }
 
+  // Where Shift starts from: the last verse pressed without it
+  const pressedVerseRef = useRef<string | undefined>(undefined)
+  const pressVerse = (target: VerseTarget, press?: VersePress) => {
+    const pressedVerses = getPressedVerses(
+      press,
+      target,
+      verseSelection.decidedSelection,
+      (versesByVersion[target.version] ?? [])
+        // The verses of a focused passage are the only ones on screen
+        .filter(
+          ({ Verset }) =>
+            contextDisplayMode !== 'focused' ||
+            !focusVerses?.length ||
+            focusVerses.includes(Number(Verset))
+        )
+        .map(verse => `${verse.Livre}-${verse.Chapitre}-${verse.Verset}`),
+      pressedVerseRef.current
+    )
+    if (press !== 'range' || !pressedVerses) pressedVerseRef.current = target.verseKey
+    if (!pressedVerses) {
+      toggleSelectedVerse(target)
+      return
+    }
+    verseSelection.showSentSelection({
+      selectedVerses: Object.fromEntries(pressedVerses.map(key => [key, true])),
+      selectedVersesVersion: target.version,
+    })
+    void sendReaderIntent({
+      kind: 'select-verses',
+      verseKeys: pressedVerses,
+      version: target.version,
+    })
+  }
+
   // The Strong resources of the verse, in the version it was touched in.
   const navigateToVerseDetail = (target: VerseTarget) => {
     const verse = getVerse(target)
@@ -1168,18 +1264,19 @@ const LoadedBibleContent = ({
     })
   }
 
-  const handleTapVerseSelectionMode = (target: VerseTarget) => {
+  // Verses are being picked there, one by one: a plain press adds one more
+  const handleTapVerseSelectionMode = (target: VerseTarget, press?: VersePress) => {
     if (isSelectionMode?.includes('verse')) {
-      toggleSelectedVerse(target)
+      pressVerse(target, press === 'alone' ? undefined : press)
       return
     }
 
     if (isSelectionMode?.includes('strong')) navigateToVerseDetail(target)
   }
 
-  const handleTapVerseNormalMode = (target: VerseTarget) => {
-    if (doesTapToggleVerse(target)) {
-      toggleSelectedVerse(target)
+  const handleTapVerseNormalMode = (target: VerseTarget, press?: VersePress) => {
+    if (doesTapToggleVerse(target) || press === 'range' || press === 'several') {
+      pressVerse(target, press)
     } else {
       navigateToVerseDetail(target)
     }
@@ -1214,16 +1311,22 @@ const LoadedBibleContent = ({
     if (doesTapToggleVerse(target)) verseSelection.showHeldToggle(target)
   }
 
-  const handleTapVerse = (target: VerseTarget, position: { x: number; y: number }) => {
+  const handleTapVerse = (
+    target: VerseTarget,
+    position: { x: number; y: number },
+    mousePress?: VersePress
+  ) => {
+    // A mouse plugged into a tablet selects as the finger does
+    const press = onlineOnly ? mousePress : undefined
     if (isVersionGestureSuppressed(target.version) || isVerseMissingFromVersion(target)) return
 
     if (annotationMode) {
-      handleTapVerseAnnotationMode(target, position)
+      handleTapVerseAnnotationMode(target, position, press)
       return
     }
 
     if (isSelectionMode) {
-      handleTapVerseSelectionMode(target)
+      handleTapVerseSelectionMode(target, press)
       return
     }
 
@@ -1238,7 +1341,7 @@ const LoadedBibleContent = ({
       return
     }
 
-    handleTapVerseNormalMode(target)
+    handleTapVerseNormalMode(target, press)
   }
 
   const handleDoubleTapVerse = (target: VerseTarget, position: { x: number; y: number }) => {
@@ -1474,7 +1577,7 @@ const LoadedBibleContent = ({
   useEffect(() => {
     if (isFormSheet) return
     if (keepControlsVisible) {
-      document.documentElement.style.setProperty('--header-height', `${expandedHeaderHeight}px`)
+      setPageHeaderHeight(containerRef.current, expandedHeaderHeight)
       setReaderFooterHeight(true)
       return
     }
@@ -1512,7 +1615,7 @@ const LoadedBibleContent = ({
       if (currentScrollTop < 0 || currentScrollTop > totalHeight) {
         if (!reachedBoundaries) {
           sendControlsIntent('show-controls')
-          document.documentElement.style.setProperty('--header-height', `${expandedHeaderHeight}px`)
+          setPageHeaderHeight(containerRef.current, expandedHeaderHeight)
           setReaderFooterHeight(true)
         }
         reachedBoundaries = true
@@ -1528,13 +1631,13 @@ const LoadedBibleContent = ({
         if (scrollDiff > 0 && canSwipeDown && currentScrollTop > HIDE_CONTROLS_MIN_SCROLL_TOP) {
           if (window.disableSwipeDownEvent) return
           sendControlsIntent('hide-controls')
-          document.documentElement.style.setProperty('--header-height', `${HEADER_HEIGHT_MIN}px`)
+          setPageHeaderHeight(containerRef.current, HEADER_HEIGHT_MIN)
           setReaderFooterHeight(false)
           canSwipeDown = false
           canSwipeUp = true
         } else if (scrollDiff < 0 && canSwipeUp) {
           sendControlsIntent('show-controls')
-          document.documentElement.style.setProperty('--header-height', `${expandedHeaderHeight}px`)
+          setPageHeaderHeight(containerRef.current, expandedHeaderHeight)
           setReaderFooterHeight(true)
           canSwipeUp = false
           canSwipeDown = true
@@ -1580,7 +1683,7 @@ const LoadedBibleContent = ({
       : undefined
 
   const getSelectedVerseElement = () =>
-    selectedVerseElementId ? document.getElementById(selectedVerseElementId) : null
+    selectedVerseElementId ? findPageVerse(containerRef.current, selectedVerseElementId) : null
 
   const getReturnToSelectedVersePosition = (): 'top' | 'bottom' | null => {
     const element = getSelectedVerseElement()
@@ -1588,10 +1691,12 @@ const LoadedBibleContent = ({
 
     const rect = element.getBoundingClientRect()
     const scrollTarget = getDOMScrollTarget(containerRef.current)
-    const viewportBottom =
-      getDOMViewportHeight(scrollTarget) - RETURN_TO_SELECTED_VERSE_BOTTOM_OFFSET
+    const viewportTop = getDOMViewportTop(scrollTarget)
+    // No sheet covers the bottom of the text on a computer.
+    const coveredHeight = keepsPlaceOnSelection ? 0 : RETURN_TO_SELECTED_VERSE_BOTTOM_OFFSET
+    const viewportBottom = viewportTop + getDOMViewportHeight(scrollTarget) - coveredHeight
 
-    if (rect.bottom < headerHeight) return 'top'
+    if (rect.bottom < viewportTop + headerHeight) return 'top'
     if (rect.top > viewportBottom) return 'bottom'
     return null
   }
@@ -1607,6 +1712,7 @@ const LoadedBibleContent = ({
       top:
         getDOMScrollTop(scrollTarget) +
         rect.top -
+        getDOMViewportTop(scrollTarget) -
         getDOMViewportHeight(scrollTarget) / 2 +
         rect.height / 2,
       behavior,
@@ -1643,12 +1749,13 @@ const LoadedBibleContent = ({
     if (scrollTargetVerse === 1) return
 
     requestAnimationFrame(() => {
-      const element = document.querySelector(`#verset-${scrollTargetVerse}`)
+      const element = findPageVerse(containerRef.current, `verset-${scrollTargetVerse}`)
       if (element) {
         const scrollTarget = getDOMScrollTarget(containerRef.current)
         window.disableSwipeDownEvent = true
         // The verse lands under the header and the passage's pill, with a little air.
-        const elementPosition = element.getBoundingClientRect().top
+        const elementPosition =
+          element.getBoundingClientRect().top - getDOMViewportTop(scrollTarget)
         scrollDOMTo(scrollTarget, {
           top: getDOMScrollTop(scrollTarget) + elementPosition - headerHeight - 12,
         })
@@ -1667,7 +1774,11 @@ const LoadedBibleContent = ({
   ])
 
   // The scroll helpers read the selection of the latest render without being triggers.
-  const scrollSelectedVerseIntoMiddle = useEffectEvent(() => scrollSelectedVerseToMiddle('smooth'))
+  const scrollSelectedVerseIntoMiddle = useEffectEvent(() => {
+    // Selected from elsewhere, or with the keys, the verse may be out of sight.
+    if (keepsPlaceOnSelection && !getReturnToSelectedVersePosition()) return
+    scrollSelectedVerseToMiddle('smooth')
+  })
   const readReturnToSelectedVersePosition = useEffectEvent(getReturnToSelectedVersePosition)
 
   useEffect(() => {
@@ -1702,8 +1813,13 @@ const LoadedBibleContent = ({
     }
   }, [selectedVerseElementId, headerHeight])
 
-  const navigateToPericope = () => {
-    void sendReaderIntent({ kind: 'open', origin: 'heading', target: { kind: 'pericopes' } })
+  const navigateToPericope = (headingVersion: string) => {
+    void sendReaderIntent({
+      kind: 'open',
+      origin: 'heading',
+      version: headingVersion,
+      target: { kind: 'pericopes' },
+    })
   }
 
   const chooseColumnVersion = (column: number) => {
@@ -1714,7 +1830,6 @@ const LoadedBibleContent = ({
     void sendReaderIntent({ kind: 'open-column-text-mode', mode, column })
   }
 
-  const isHebreu = version === 'BHS' || (version === 'BHG' && Number(verses[0].Livre) < 40)
   // The marks are measured again once the verses stop moving: until then they are hidden, not
   // removed, or each one would play its drawing again (a context header leaving the focus view)
   const highlightLayer = (highlightRects.length > 0 ||
@@ -1728,6 +1843,8 @@ const LoadedBibleContent = ({
       {highlightRects.map(rect => (
         <HighlightRectDiv
           key={rect.id}
+          data-annotation-id={rect.annotationId}
+          data-words-selection={rect.type === 'selection' || undefined}
           $top={rect.top}
           $left={rect.left}
           $width={rect.width}
@@ -1744,6 +1861,7 @@ const LoadedBibleContent = ({
         />
       ))}
       <SelectionHandles
+        ofWords
         hasSelection={selection !== null}
         startPosition={selectionHandlePositions.start}
         endPosition={selectionHandlePositions.end}
@@ -1812,6 +1930,7 @@ const LoadedBibleContent = ({
             rtl={false}
             settings={settings}
             isParallelVerse={false}
+            $endRoom={endRoom}
             headerHeight={headerHeight}
           >
             {/* Each book's page starts afresh: its timeline, its scroll, its pressed target. */}
@@ -1842,13 +1961,15 @@ const LoadedBibleContent = ({
           }
           // Printed without the room kept for the header and the footer (print.css)
           data-print-flush
-          rtl={isHebreu}
+          // Beside other versions, each column has its own direction (ParallelVerseRow)
+          rtl={isHebreu && !isParallelVerse}
           settings={settings}
           isParallelVerse={
             isParallelVerse && (!keepControlsVisible || parallelDisplayMode === 'horizontal')
           }
           headerHeight={headerHeight}
           $columnsScrollScope={titlesFollowColumnsScroll}
+          $endRoom={endRoom}
           $scrollsColumns={isHorizontalParallelMode}
         >
           {/* Highlight layer for word annotations and selection */}
@@ -1873,7 +1994,20 @@ const LoadedBibleContent = ({
                     <VersionTitleGroup
                       data-version-title={i}
                       // Columns after the first open with a gap: each pill keeps to its text
-                      style={{ marginInlineStart: i === 0 ? 0 : PARALLEL_COLUMN_GAP }}
+                      // and stands where it starts, at the right of a Hebrew column
+                      style={
+                        roomyColumns &&
+                        isRightToLeftText(
+                          p.id,
+                          book.Numero,
+                          i === 0 ? interlinearMode : parallelVerses?.[i - 1]?.interlinearMode
+                        )
+                          ? { marginLeft: 'auto', marginRight: roomyColumns.padding }
+                          : {
+                              marginLeft:
+                                roomyColumns?.padding ?? (i === 0 ? 0 : PARALLEL_COLUMN_GAP),
+                            }
+                      }
                       $followsScroll={titlesFollowColumnsScroll}
                     >
                       <VersionChip
@@ -1899,7 +2033,11 @@ const LoadedBibleContent = ({
               <div
                 style={
                   isHorizontalParallelMode
-                    ? { paddingInline: `${BIBLE_READING_HORIZONTAL_PADDING}px` }
+                    ? {
+                        paddingInline: `${BIBLE_READING_HORIZONTAL_PADDING}px`,
+                        // Clear of the first version's chip, which stands above it
+                        paddingTop: roomyColumns ? '24px' : undefined,
+                      }
                     : undefined
                 }
               >
@@ -1946,13 +2084,19 @@ const LoadedBibleContent = ({
             $scrollsColumns={isHorizontalParallelMode}
           >
             <ColumnsBlock
+              // What stays in view while the columns scroll is no wider than the page.
+              style={
+                parallelPageWidth
+                  ? ({ '--parallel-page-width': `${parallelPageWidth}px` } as React.CSSProperties)
+                  : undefined
+              }
               $columnsWidth={
                 isHorizontalParallelMode
                   ? getParallelColumnsWidth(parallelVersionTitles.length, parallelColumnWidth)
                   : undefined
               }
             >
-              {isHebreu && (
+              {isHebreu && !isParallelVerse && (
                 <RightDirection settings={settings}>Sens de la lecture ←</RightDirection>
               )}
               {/* Introduction media sit above the columns, at the original scroll origin */}
@@ -1972,6 +2116,7 @@ const LoadedBibleContent = ({
                 readingLine={headerHeight}
                 isActive={trackReading}
                 isDisabled={isContextFocused || Boolean(focusVerses?.length) || !!isSelectionMode}
+                containerRef={containerRef}
                 debug={readingDebug}
               />
               <BookChapterFinish
@@ -2031,10 +2176,7 @@ const LoadedBibleContent = ({
                   isSelectionMode={isSelectionMode}
                   selectedCode={selectedCode}
                   isHebreu={isHebreu}
-                  isParallelVerse={
-                    isParallelVerse &&
-                    (!keepControlsVisible || parallelDisplayMode === 'horizontal')
-                  }
+                  isParallelVerse={isParallelVerse}
                   wordAnnotations={wordAnnotations}
                   wordAnnotationsInOtherVersions={wordAnnotationsInOtherVersions}
                   taggedVerses={taggedVerses}
@@ -2050,6 +2192,7 @@ const LoadedBibleContent = ({
                   versesWithNonHighlightTags={versesWithNonHighlightTags}
                   columnCount={isParallelVerse ? parallelVersionTitles.length : 1}
                   columnWidth={parallelColumnWidth}
+                  roomyColumns={roomyColumns}
                   parallelDisplayMode={parallelDisplayMode}
                   columnTextModeControls={columnTextModeControls}
                   redWordsByVersion={redWordsByVersion}
@@ -2063,6 +2206,7 @@ const LoadedBibleContent = ({
                   settings={columnSettings}
                   annotationMode={annotationMode}
                   contentKey={annotationInlineContentKey}
+                  containerRef={containerRef}
                 />
               </m.div>
             </ColumnsBlock>
@@ -2151,8 +2295,16 @@ const LoadedBibleContent = ({
             type="button"
             settings={settings}
             $position={returnToSelectedVersePosition}
+            $clearsBar={keepsPlaceOnSelection}
+            $passageHeaderHeight={getPassageContextHeaderHeight(
+              focusVerses,
+              annotationMode,
+              inPlan
+            )}
             onClick={() => scrollSelectedVerseToMiddle()}
             aria-label="Retourner au verset sélectionné"
+            // Not a tap away from the text, which would unselect the verse it goes back to
+            data-ignore-verse-touch
           >
             <Feather
               name={returnToSelectedVersePosition === 'top' ? 'chevron-up' : 'chevron-down'}
@@ -2252,7 +2404,7 @@ const BibleDOMErrorContent = ({
   return (
     <TranslationsProvider translations={translations}>
       <GlobalStyles />
-      <ErrorContainer settings={settings} headerHeight={headerHeight}>
+      <ErrorContainer settings={settings} headerHeight={headerHeight} $sharesWindow={onlineOnly}>
         <ErrorContent>
           <ErrorIcon settings={settings}>
             <Feather
@@ -2332,7 +2484,13 @@ const BibleDOMErrorContent = ({
   )
 }
 
-const VersesRendererContent = ({ settings, translations, verses, ...rest }: Props) => {
+const VersesRendererContent = ({
+  settings,
+  translations,
+  verses,
+  pageRef,
+  ...rest
+}: Props & { pageRef: React.RefObject<HTMLDivElement | null> }) => {
   const sendPageSignal = useReaderPageSignal()
   useFonts({
     'Literata Book': require('~assets/fonts/LiterataBook-Regular.otf'),
@@ -2371,12 +2529,12 @@ const VersesRendererContent = ({ settings, translations, verses, ...rest }: Prop
 
   useEffect(() => {
     const reverseColor = settings.colors[settings.theme].reverse
-    document.documentElement.style.setProperty('--header-height', `${headerHeight}px`)
+    setPageHeaderHeight(pageRef.current, headerHeight)
     setReaderFooterHeight(true)
     document.documentElement.style.setProperty('--safe-area-top', `${rest.safeAreaTop ?? 0}px`)
     document.documentElement.style.backgroundColor = reverseColor
     document.body.style.backgroundColor = reverseColor
-  }, [headerHeight, rest.safeAreaTop, settings.colors, settings.theme])
+  }, [headerHeight, pageRef, rest.safeAreaTop, settings.colors, settings.theme])
 
   // Folding or unfolding an iPhone Duo changes the page's content inset, which moves it at once.
   const contentInsetTop = rest.contentInsetTop ?? 0
@@ -2430,18 +2588,24 @@ const VersesRendererContent = ({ settings, translations, verses, ...rest }: Prop
   )
 }
 
-const VersesRenderer = (props: Props) => (
-  <ReaderIntentProvider
-    tabId={props.tabId}
-    onReaderIntent={props.onReaderIntent}
-    onPageSignal={props.onPageSignal}
-  >
-    <OverlayCloseRequestProvider value={props.closeOverlayTrigger ?? 0}>
-      <LazyMotion features={domMax} strict>
-        <VersesRendererContent {...props} />
-      </LazyMotion>
-    </OverlayCloseRequestProvider>
-  </ReaderIntentProvider>
-)
+const VersesRenderer = (props: Props) => {
+  const pageRef = useRef<HTMLDivElement>(null)
+  return (
+    <ReaderIntentProvider
+      tabId={props.tabId}
+      onReaderIntent={props.onReaderIntent}
+      onPageSignal={props.onPageSignal}
+    >
+      <OverlayCloseRequestProvider value={props.closeOverlayTrigger ?? 0}>
+        <LazyMotion features={domMax} strict>
+          {/* Marks this reader's page out: the web can show two of them (biblePage.ts) */}
+          <div ref={pageRef} data-bible-page style={{ display: 'contents' }}>
+            <VersesRendererContent {...props} pageRef={pageRef} />
+          </div>
+        </LazyMotion>
+      </OverlayCloseRequestProvider>
+    </ReaderIntentProvider>
+  )
+}
 
 export default VersesRenderer

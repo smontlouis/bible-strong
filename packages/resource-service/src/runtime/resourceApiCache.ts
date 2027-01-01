@@ -253,7 +253,7 @@ const LONG_LIVED_PATHS = [
   /^\/v1\/dictionaries\/[^/]+\/[^/]+\/(?:entries\/(?:batch|by-id\/[^/]+|[^/]+)|verses\/[^/]+\/(?:words|entries))$/,
   // The counts of several references, `identities/batch/counts`, are counts like those of one.
   /^\/v1\/strong-bibles\/[^/]+\/(?:coverage|books\/\d+\/(?:chapters\/\d+|identities\/[^/]+\/(?:counts|lemmas)))$/,
-  /^\/v1\/interlinear-bibles\/[^/]+\/languages\/[^/]+\/(?:coverage|books\/\d+\/chapters\/\d+)$/,
+  /^\/v1\/interlinear-bibles\/[^/]+\/languages\/[^/]+\/(?:coverage|books\/\d+\/chapters\/\d+|identities\/[^/]+\/(?:counts|occurrences))$/,
   /^\/v1\/strong-lexicon\/(?:modules\/[^/]+|entries\/[^/]+|numbers\/[^/]+\/senses|morphologies|entities\/(?:chapters\/[^/]+\/\d+|[^/]+(?:\/passages)?))$/,
   /^\/v1\/commentaries\/[^/]+\/[^/]+\/(?:coverage|verses\/[^/]+|chapters\/\d+\/\d+)$/,
   /^\/v1\/commentaries\/verses\/[^/]+\/sections$/,

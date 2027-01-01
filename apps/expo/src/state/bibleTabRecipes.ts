@@ -116,6 +116,12 @@ export const selectVerse = (data: BibleTabData, verseKey: string, version?: Vers
   data.selectedVerses[verseKey] = true
 }
 
+/** These verses take the place of the whole selection. */
+export const selectOnlyVerses = (data: BibleTabData, verseKeys: string[], version: VersionCode) => {
+  data.selectedVerses = Object.fromEntries(verseKeys.map(key => [key, true]))
+  setSelectedVersesVersion(data, version)
+}
+
 export const unselectVerse = (data: BibleTabData, verseKey: string) => {
   delete data.selectedVerses[verseKey]
 }

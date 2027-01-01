@@ -3,15 +3,23 @@ import { pageContentStyle } from '~common/ui/PageContent'
 import * as Sentry from '@sentry/react-native'
 import { useTheme } from '~themes/ThemeProvider'
 import { MenuView, type MenuAction } from '~common/ui/MenuView'
-import { useRouter } from 'expo-router'
+import { useNavigation } from 'expo-router'
 import { produce } from 'immer'
-import { PrimitiveAtom, useAtom, useSetAtom } from 'jotai'
-import React, { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { PrimitiveAtom, useAtom, useSetAtom, useStore } from 'jotai'
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, ScrollView, Share, StyleSheet } from 'react-native'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch, useSelector, useStore as useReduxStore } from 'react-redux'
 import EntityChipList from '~common/EntityChipList'
 import Header from '~common/Header'
 import { VerseIds } from '~common/types'
@@ -25,6 +33,14 @@ import Text from '~common/ui/Text'
 import VerseAccordion from '~common/VerseAccordion'
 import { useBottomBarHeightInTab } from '~features/app-switcher/context/TabContext'
 import NoteEditorDOMComponent from '~features/bible/NoteEditorDOM/NoteEditorDOMComponent'
+import { useInsertInStudy } from '~features/studies/drag/useInsertInStudy'
+import {
+  INSERT_IN_STUDY,
+  insertInStudyMenuAction,
+} from '~features/studies/drag/insertInStudyMenuAction'
+import StudyQuotable from '~features/studies/drag/StudyQuotable'
+import { createItemOperations } from '~features/studies/studyQuotes'
+import { createNoteStudyPayload } from './noteStudyPayload'
 import PrintOnly from '~features/print/PrintOnly'
 import { createNoteEndpoint } from '~features/studyRelations/endpoints'
 import { useOpenEntityRelations } from '~features/studyRelations/useOpenEntityRelations'
@@ -47,7 +63,11 @@ import {
   makeWordAnnotationByIdSelector,
 } from '~redux/selectors/bible'
 import { isFullScreenBibleAtom, unifiedTagsModalAtom } from '~state/app'
-import { NotesTab, useIsCurrentTab } from '~state/tabs'
+import { hasReaderColumnsAtom, keepTabAtom, NotesTab, tabsAtom, useIsCurrentTab } from '~state/tabs'
+import { PassingPaneContext } from '~features/app-switcher/passingPane'
+import { createRouteTab, findSameTab } from '~features/app-switcher/routeTab'
+import { useHeaderSurface } from '~features/app-switcher/headerSurface'
+import { useCornerLift } from '~features/app-switcher/useCornerLift'
 import { useRecordHistory } from '~features/history/useRecordHistory'
 const IPAD_FORM_SHEET_KEYBOARD_OFFSET = -54
 
@@ -76,7 +96,9 @@ const NoteDetailTabScreen = ({
   onBackPress,
   isFormSheet = false,
 }: NoteDetailTabScreenProps) => {
-  const router = useRouter()
+  const navigation = useNavigation()
+  const store = useStore()
+  const reduxStore = useReduxStore<RootState>()
   const pushRouteOnce = usePushRouteOnce()
   const insets = useSafeAreaInsets()
   const { t } = useTranslation()
@@ -101,6 +123,7 @@ const NoteDetailTabScreen = ({
   const editorLayoutYRef = useRef(0)
   const cursorBottomRef = useRef(0)
   const { bottomBarHeight } = useBottomBarHeightInTab()
+  const cornerLift = useCornerLift()
   const bottomInset = usePageBottomInset()
   const { colorScheme } = useCurrentThemeSelector()
   const fontSizeScale = useSelector((state: RootState) => state.user.bible.settings.fontSizeScale)
@@ -196,6 +219,7 @@ const NoteDetailTabScreen = ({
     ? createNoteEndpoint(noteId, getNoteTitle(currentNote, reference))
     : null
   const relationCount = useRelationCount(noteEndpoint)
+  const insertInStudy = useInsertInStudy()
   useRecordHistory(
     noteId && currentNote
       ? {
@@ -280,13 +304,52 @@ const NoteDetailTabScreen = ({
         if (isAnnotationNote && annotationId) {
           dispatch(updateWordAnnotation(annotationId, { noteId: savedNoteId }))
         }
-        if (isCreating) {
-          router.setParams({ noteId: savedNoteId })
-        }
+        // Its own route: another one may stand over it (see below).
+        if (isCreating) navigation.setParams({ noteId: savedNoteId } as never)
+        setIsEditing(false)
+        return savedNoteId
       }
     }
     setIsEditing(false)
   }
+
+  // In the side panel beside the Tabs, a word or a link pressed takes the place of the note. Being
+  // written, it is saved, and stays on screen as a Tab.
+  const isPassing = useContext(PassingPaneContext)
+  const keepDraft = useEffectEvent(() => {
+    if (!isPassing || !store.get(hasReaderColumnsAtom)) return
+    const isUnsaved =
+      title !== (currentNote?.title ?? '') || description !== (currentNote?.description ?? '')
+    if (!isEditing || !isUnsaved) return
+    const savedNoteId = onSaveNote()
+    const tab =
+      savedNoteId && createRouteTab({ pathname: '/note', params: { noteId: savedNoteId } })
+    if (tab && !findSameTab(store.get(tabsAtom), tab)) store.set(keepTabAtom, tab, true)
+  })
+  useEffect(() => {
+    // Closed, by the reader or « Annuler », it has nothing over it: only a route pushed counts.
+    let isLeaving = false
+    const stopWatching = [
+      navigation.addListener('beforeRemove' as 'state', () => {
+        isLeaving = true
+      }),
+      navigation.addListener('blur', () => {
+        if (!isLeaving) keepDraft()
+      }),
+    ]
+    return () => stopWatching.forEach(stop => stop())
+  }, [navigation])
+
+  // In a Tab, going back to the list or closing it does not lose what is being written.
+  const isInTab = useHeaderSurface()?.kind === 'tab'
+  const saveDraft = useEffectEvent(() => {
+    const isUnsaved =
+      title !== (currentNote?.title ?? '') || description !== (currentNote?.description ?? '')
+    // Deleted meanwhile, a note is not written again.
+    const isKept = !!currentNote && !!reduxStore.getState().user.bible.notes[currentNote.id!]
+    if (isInTab && isEditing && isUnsaved && isKept && description) onSaveNote()
+  })
+  useEffect(() => () => saveDraft(), [])
 
   const deleteNoteFunc = () => {
     if (!noteId) return
@@ -373,6 +436,20 @@ ${currentNote.description}
 
   const submitIsDisabled = !description
 
+  const studyPayload =
+    noteId && currentNote
+      ? createNoteStudyPayload(
+          noteId,
+          getNoteTitle(currentNote, reference),
+          currentNote.description
+        )
+      : undefined
+  const studyItem = studyPayload && { payload: studyPayload }
+  const quoteSource = studyPayload && {
+    label: studyPayload.display.title,
+    origin: { type: 'entity' as const, endpoint: studyPayload.endpoint },
+  }
+
   // Show message if note doesn't exist
   if (noteId && !currentNote && !isCreatingAnnotationNote) {
     const content = (
@@ -413,6 +490,7 @@ ${currentNote.description}
     <Box className="overflow-hidden border-continuous flex-[1]">
       <Header
         title={isAnnotationNote ? t("Note d'annotation") : t('Note')}
+        windowTitle={getNoteTitle(currentNote, '') || undefined}
         subTitle={reference}
         hasBackButton={hasBackButton}
         onCustomBackPress={goBack}
@@ -422,6 +500,7 @@ ${currentNote.description}
               tabActions
               actions={
                 [
+                  ...insertInStudyMenuAction(t, insertInStudy),
                   { id: 'share', title: t('Partager'), image: 'square.and.arrow.up' },
                   { id: 'edit', title: t('Éditer'), image: 'pencil' },
                   { id: 'tags', title: t('Éditer les tags'), image: 'tag' },
@@ -443,6 +522,9 @@ ${currentNote.description}
               }
               onPressAction={({ nativeEvent }) => {
                 switch (nativeEvent.event) {
+                  case INSERT_IN_STUDY:
+                    if (studyItem) insertInStudy?.(createItemOperations(studyItem))
+                    break
                   case 'share':
                     shareNote()
                     break
@@ -544,43 +626,49 @@ ${currentNote.description}
                 editorLayoutYRef.current = event.nativeEvent.layout.y
               }}
             >
-              <NoteEditorDOMComponent
-                standaloneDocument={Platform.OS !== 'web'}
-                key={`${noteId || 'new'}-${editorResetKey}`}
-                encodedDefaultTitle={encodeURIComponent(currentNote?.title || '')}
-                encodedDefaultDescription={encodeURIComponent(currentNote?.description || '')}
-                resetKey={editorResetKey}
-                isEditing={isEditing}
-                fontSizeScale={fontSizeScale}
-                colorScheme={colorScheme}
-                textColor={theme.colors.default}
-                editorBackgroundColor={theme.colors.opacity5}
-                placeholderColor={theme.colors.grey}
-                placeholderTitle={t('notes.titlePlaceholder')}
-                placeholderDescription={t('Description')}
-                onTitleChange={setTitle}
-                onDescriptionChange={setDescription}
-                onSizeChange={handleSizeChange}
-                onCursorPositionChange={bottom => {
-                  cursorBottomRef.current = bottom
-                  keepEditorCursorVisible()
-                }}
-                dom={{
-                  useExpoDOMWebView: false,
-                  containerStyle: { height: webViewHeight, overflow: 'hidden' },
-                  style: { overflow: 'hidden' },
-                  scrollEnabled: false,
-                  keyboardDisplayRequiresUserAction: false,
-                  hideKeyboardAccessoryView: true,
-                }}
-              />
+              <StudyQuotable source={isEditing ? undefined : quoteSource} page={studyItem}>
+                <NoteEditorDOMComponent
+                  standaloneDocument={Platform.OS !== 'web'}
+                  key={`${noteId || 'new'}-${editorResetKey}`}
+                  encodedDefaultTitle={encodeURIComponent(currentNote?.title || '')}
+                  encodedDefaultDescription={encodeURIComponent(currentNote?.description || '')}
+                  resetKey={editorResetKey}
+                  isEditing={isEditing}
+                  fontSizeScale={fontSizeScale}
+                  colorScheme={colorScheme}
+                  textColor={theme.colors.default}
+                  editorBackgroundColor={theme.colors.opacity5}
+                  placeholderColor={theme.colors.grey}
+                  placeholderTitle={t('notes.titlePlaceholder')}
+                  placeholderDescription={t('Description')}
+                  onTitleChange={setTitle}
+                  onDescriptionChange={setDescription}
+                  onSizeChange={handleSizeChange}
+                  onCursorPositionChange={bottom => {
+                    cursorBottomRef.current = bottom
+                    keepEditorCursorVisible()
+                  }}
+                  dom={{
+                    useExpoDOMWebView: false,
+                    containerStyle: { height: webViewHeight, overflow: 'hidden' },
+                    style: { overflow: 'hidden' },
+                    scrollEnabled: false,
+                    keyboardDisplayRequiresUserAction: false,
+                    hideKeyboardAccessoryView: true,
+                  }}
+                />
+              </StudyQuotable>
             </Box>
           </Box>
         </ScrollView>
         {isEditing && (
           <HStack
             className="border-separator px-[20px] py-[10px] justify-end gap-[10px] bg-reverse"
-            style={{ borderTopWidth: StyleSheet.hairlineWidth }}
+            style={{
+              borderTopWidth: StyleSheet.hairlineWidth,
+              // On a computer, clear of the bubble
+              paddingRight: 20 + cornerLift,
+            }}
           >
             <Button reverse onPress={cancelEditing}>
               {t('Annuler')}
@@ -594,7 +682,7 @@ ${currentNote.description}
       {!isEditing && (
         <Box
           className="overflow-visible border-continuous absolute right-[20px]"
-          style={{ bottom: (isFormSheet ? insets.bottom : bottomBarHeight) + 20 }}
+          style={{ bottom: (isFormSheet ? insets.bottom : bottomBarHeight) + 20 + cornerLift }}
         >
           <Fab
             accessibilityLabel={t('accessibility.editNote')}

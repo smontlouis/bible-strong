@@ -1,5 +1,5 @@
 import { finishPageTransition } from './pageTransition'
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTheme } from '~themes/ThemeProvider'
 import { useAtomValue, useSetAtom } from 'jotai'
@@ -12,13 +12,29 @@ import {
 import { useTranslation } from 'react-i18next'
 import Box, { TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
+import { twMerge } from '~common/ui/classNames'
 import { floatingShadow } from '~common/ui/surfaces'
+import { useOpenedFromTab } from './useOpenedFromTab'
 import { useWorkspaceRoutePanel, workspacePanelClosingAtom } from './useWorkspaceRoutePanel'
 import { WithoutWorkspaceHeaderInset } from '~features/app-switcher/workspaceHeaderInset'
+import { PassingPaneContext } from '~features/app-switcher/passingPane'
+import { HeaderSurfaceProvider } from '~features/app-switcher/headerSurface'
+import {
+  isBlockingOverlayOpen,
+  isEditingTarget,
+} from '~features/keyboard-shortcuts/keyboardTargets'
+import { sideBySideTabsAtom } from '~state/tabs'
+import { useWorkspaceTiles } from '~features/app-switcher/workspaceTiles'
 import { incomingLinkPendingAtom } from '~features/app-switcher/IncomingLinkGate'
 
 const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
-  const { enabled, open, panelWidth, reservedWidth, closeTarget } = useWorkspaceRoutePanel()
+  const { enabled, open, panelWidth, reservedWidth, closeTarget, showsStudy } =
+    useWorkspaceRoutePanel()
+  const isTile = useWorkspaceTiles()
+  // On a narrow window, a page opened from a Tab can be kept with it.
+  const isFromTab = useOpenedFromTab()
+  // Laid out as windows, the panel is closed by the cross of its header (WindowHeader.web).
+  const hasWindowHeader = useAtomValue(sideBySideTabsAtom) && enabled
   const isFocused = useIsFocused()
   const routeParams = useGlobalSearchParams()
   useLayoutEffect(() => {
@@ -62,6 +78,20 @@ const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
     closeTimer.current = setTimeout(back, 240)
   }
 
+  const closeWithKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    if (isEditingTarget(event.target) || isBlockingOverlayOpen()) return
+    event.preventDefault()
+    close()
+  })
+  const isClosedByKey = hasWindowHeader && open && isFocused
+  useEffect(() => {
+    if (!isClosedByKey) return
+    const onKeyDown = (event: KeyboardEvent) => closeWithKey(event)
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isClosedByKey])
+
   if (incomingLinkPending) return null
 
   return (
@@ -69,6 +99,7 @@ const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
       {enabled &&
         open &&
         isFocused &&
+        !hasWindowHeader &&
         typeof document !== 'undefined' &&
         createPortal(
           <TouchableBox
@@ -92,15 +123,34 @@ const ModalRouteFrame = ({ children }: { children: ReactNode }) => {
         )}
       <Box
         testID="workspace-route-panel"
-        className="flex-1 bg-reverse border-l border-border overflow-hidden"
+        className={twMerge(
+          'flex-1 bg-reverse border-l border-border overflow-hidden',
+          isTile && 'rounded-[12px] border'
+        )}
         style={{
           width: enabled ? reservedWidth : '100%',
-          borderLeftWidth: enabled ? 1 : 0,
+          ...(!isTile && { borderLeftWidth: enabled ? 1 : 0 }),
         }}
       >
         <Box className="flex-1 self-end" style={{ width: enabled ? panelWidth : '100%' }}>
           <Box className="flex-1 min-h-0">
-            <WithoutWorkspaceHeaderInset>{children}</WithoutWorkspaceHeaderInset>
+            <PassingPaneContext.Provider value={!!showsStudy}>
+              <WithoutWorkspaceHeaderInset>
+                <HeaderSurfaceProvider
+                  value={
+                    enabled
+                      ? open
+                        ? { kind: 'panel', isPassing: !!showsStudy, close }
+                        : null
+                      : isFromTab
+                        ? { kind: 'panel', isPassing: true, close }
+                        : null
+                  }
+                >
+                  {children}
+                </HeaderSurfaceProvider>
+              </WithoutWorkspaceHeaderInset>
+            </PassingPaneContext.Provider>
           </Box>
         </Box>
       </Box>

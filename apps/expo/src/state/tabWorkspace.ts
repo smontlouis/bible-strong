@@ -1,4 +1,5 @@
 import type { TabGroup, TabItem } from './tabs'
+import { pruneTabTables } from './tabTables'
 
 export const compareTabGroupOrder = (a: TabGroup, b: TabGroup): number =>
   (a.sortOrder ?? a.createdAt) - (b.sortOrder ?? b.createdAt)
@@ -88,12 +89,12 @@ export const updateTabGroupTabs = (
 ): TabGroup[] =>
   groups.map(group =>
     group.id === groupId
-      ? {
+      ? pruneTabTables({
           ...group,
           tabs,
           activeTabIndex: clampTabIndex(group.activeTabIndex, tabs.length),
           updatedAt: Date.now(),
-        }
+        })
       : group
   )
 
@@ -134,7 +135,12 @@ export const createTabGroup = (
   }
 }
 
-export const switchTabGroup = (groups: TabGroup[], groupId: string): TabWorkspaceResult<string> => {
+/** `cacheTabIds`: the pages kept mounted, given up with the group they belong to. */
+export const switchTabGroup = (
+  groups: TabGroup[],
+  groupId: string,
+  active?: { groupId: string; cacheTabIds: string[] }
+): TabWorkspaceResult<string> => {
   if (!groups.find(group => group.id === groupId)) {
     return { ok: false, groups }
   }
@@ -142,7 +148,7 @@ export const switchTabGroup = (groups: TabGroup[], groupId: string): TabWorkspac
   return {
     ok: true,
     groups,
-    cacheTabIds: [],
+    cacheTabIds: active?.groupId === groupId ? active.cacheTabIds : [],
     value: groupId,
   }
 }
@@ -243,12 +249,12 @@ export const moveTabToGroup = (
     groups: groups.map(group => {
       if (group.id === fromGroupId) {
         const tabs = group.tabs.filter(tab => tab.id !== tabId)
-        return {
+        return pruneTabTables({
           ...group,
           tabs,
           activeTabIndex: clampTabIndex(group.activeTabIndex, tabs.length),
           updatedAt,
-        }
+        })
       }
 
       if (group.id === toGroupId) {
@@ -289,6 +295,7 @@ export interface TabWorkspaceAdapter {
   writeGroups(groups: TabGroup[]): void
   readCachedTabIds(): string[]
   writeCachedTabIds(tabIds: string[]): void
+  readActiveGroupId(): string
   writeActiveGroupId(groupId: string): void
   cleanupGroup(groupId: string): void
   createGroupId(): string
@@ -320,7 +327,10 @@ export const createTabWorkspaceController = (adapter: TabWorkspaceAdapter, maxGr
   },
 
   switchGroup(groupId: string): boolean {
-    const result = switchTabGroup(adapter.readGroups(), groupId)
+    const result = switchTabGroup(adapter.readGroups(), groupId, {
+      groupId: adapter.readActiveGroupId(),
+      cacheTabIds: adapter.readCachedTabIds(),
+    })
     if (!result.ok) {
       adapter.warn('[TabWorkspace] Group not found', groupId)
       return false

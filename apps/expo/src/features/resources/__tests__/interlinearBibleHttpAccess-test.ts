@@ -59,6 +59,8 @@ const jsonResponse = (value: unknown, status = 200) =>
 const unavailableAdapter = (): jest.Mocked<InterlinearBibleResourceAdapter> => ({
   getAvailability: jest.fn().mockResolvedValue({ status: 'missing' }),
   loadChapterTokens: jest.fn(),
+  loadConcordanceCounts: jest.fn(),
+  loadConcordancePage: jest.fn(),
 })
 
 const bibleChapterAdapter = {
@@ -346,6 +348,69 @@ describe('interlinear Bible HTTP resource access', () => {
     await expect(hybrid.loadChapterTokens('fr', { book: 1, chapter: 1 })).resolves.toMatchObject({
       tokensByVerse: { 1: [token] },
     })
+  })
+
+  it('reads the concordance of a word over HTTP, with the text of its verses', async () => {
+    const urls: string[] = []
+    const fetcher = jest.fn((url: string) => {
+      urls.push(url)
+      return url.includes('/counts')
+        ? jsonResponse({ resource, counts: [{ book: 1, verseCount: 3 }] })
+        : jsonResponse({
+            resource,
+            verses: [{ book: 1, chapter: 1, verse: 1, text: 'בְּרֵאשִׁית', tokens: [token] }],
+            nextCursor: 'bhg:1',
+          })
+    }) as unknown as typeof fetch
+    const online = createHttpInterlinearBibleResourceAdapter({
+      baseUrl: 'http://localhost:8787',
+      fetcher,
+      isOnline: async () => true,
+      bibleChapterAdapter,
+    })
+
+    await expect(online.loadConcordanceCounts('fr', 'H7225')).resolves.toEqual([
+      { Livre: 1, versesCountByBook: 3 },
+    ])
+    await expect(online.loadConcordancePage('fr', 'H7225')).resolves.toEqual({
+      occurrences: [{ Livre: 1, Chapitre: 1, Verset: 1, Texte: 'בְּרֵאשִׁית', tokens: [token] }],
+      nextCursor: 'bhg:1',
+    })
+    await online.loadConcordancePage('fr', 'H2148v', { book: 19, limit: 60, cursor: 'bhg:1' })
+    const word = 'http://localhost:8787/v1/interlinear-bibles/BHG/languages/fr/identities'
+    expect(urls).toEqual([
+      `${word}/H7225/counts`,
+      `${word}/H7225/occurrences`,
+      `${word}/H2148v/occurrences?book=19&limit=60&cursor=bhg%3A1`,
+    ])
+    await expect(online.loadConcordanceCounts('en', 'H7225')).rejects.toMatchObject({
+      code: 'INTEGRITY_FAILURE',
+    })
+  })
+
+  it('reads the concordance in the installed index, and online without one', async () => {
+    const offline = unavailableAdapter()
+    offline.getAvailability.mockResolvedValueOnce({
+      status: 'available',
+      locale: 'fr',
+      textRevision: resource.textRevision,
+    })
+    offline.loadConcordanceCounts.mockResolvedValue([{ Livre: 1, versesCountByBook: 1 }])
+    const online = unavailableAdapter()
+    online.loadConcordanceCounts.mockResolvedValue([{ Livre: 1, versesCountByBook: 2 }])
+    const hybrid = createHybridInterlinearBibleResourceAdapter({
+      offline,
+      online,
+      remotelyReadableLocales: new Set(['fr', 'en']),
+      isOnline: async () => true,
+    })
+
+    await expect(hybrid.loadConcordanceCounts('fr', 'H7225')).resolves.toEqual([
+      { Livre: 1, versesCountByBook: 1 },
+    ])
+    await expect(hybrid.loadConcordanceCounts('fr', 'H7225')).resolves.toEqual([
+      { Livre: 1, versesCountByBook: 2 },
+    ])
   })
 
   it('recovers from a corrupt index through HTTP and keeps corruption actionable offline', async () => {

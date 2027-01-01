@@ -1,6 +1,11 @@
 import { produce } from 'immer'
 import { getSelectedVersesVersion } from '~state/bibleSelectionVersion'
-import { clearVerseSelection, selectVerse, unselectVerse } from '~state/bibleTabRecipes'
+import {
+  clearVerseSelection,
+  selectOnlyVerses,
+  selectVerse,
+  unselectVerse,
+} from '~state/bibleTabRecipes'
 import type { BibleTab, VersionCode } from '~state/tabs'
 import { getVersionOnScreen } from './columns'
 import type { ReaderRule, SelectIntent } from './types'
@@ -24,6 +29,15 @@ export const decodeSelectIntent = (value: unknown): SelectIntent | undefined => 
         verseKey: value.verseKey,
         ...(isText(value.version) && { version: value.version }),
       }
+    case 'select-verses':
+      if (!Array.isArray(value.verseKeys) || !value.verseKeys.length) return undefined
+      if (!value.verseKeys.every(isText)) return undefined
+      if (value.version !== undefined && typeof value.version !== 'string') return undefined
+      return {
+        kind: value.kind,
+        verseKeys: value.verseKeys,
+        ...(isText(value.version) && { version: value.version }),
+      }
     case 'clear-selected-verses':
       return { kind: value.kind }
     default:
@@ -41,7 +55,7 @@ export const getSelectRefusal = (
 ): ReaderRule | undefined => {
   if (snapshot.hidesPersonalData) return 'personal-data'
   if (
-    intent.kind === 'toggle-selected-verse' &&
+    intent.kind !== 'clear-selected-verses' &&
     intent.version &&
     snapshot.interlinearReadingVersions.includes(intent.version)
   ) {
@@ -74,6 +88,15 @@ export const applySelectIntent = (intent: SelectIntent, { snapshot, world }: Sel
       )
       return
     }
+    case 'select-verses':
+      store.set(
+        tabAtom,
+        produce(draft => {
+          const version = getVersionOnScreen(snapshot, draft.data.selectedVersion, intent.version)
+          selectOnlyVerses(draft.data, intent.verseKeys, version)
+        })
+      )
+      return
     case 'clear-selected-verses':
       store.set(
         tabAtom,

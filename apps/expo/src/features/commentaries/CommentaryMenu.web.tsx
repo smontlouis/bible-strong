@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { MenuView } from '~common/ui/MenuView'
 import ContextualPanel from '~common/ContextualPanel'
 import PanelAction from '~common/ContextualPanel/PanelAction'
+import { TabLayoutPanelActions } from '~common/ContextualPanel/TabLayoutPanelActions.web'
 import CommentarySelectorSheet, { type CommentaryProjection } from './CommentarySelectorSheet'
 
 export default function CommentaryMenu(
@@ -51,6 +52,7 @@ export default function CommentaryMenu(
                     }}
                   />
                 ))}
+              {props.tabActions && <TabLayoutPanelActions navigation={nav} />}
             </>
           ),
         },

@@ -26,7 +26,9 @@ import { resolveThemeColor } from '~themes/colorValues'
 import Color from 'color'
 import { webFontFamily } from '~helpers/webFontFamily'
 import { floatingShadow, radii } from '~common/ui/surfaces'
+import { getRowTabIds, getSidebarRows } from '~state/tabTables'
 import TabIcon, { tabIconColorConfig } from './utils/getIconByTabType'
+import ReaderDropZones, { dropTabOnReader, getReaderZone } from './ReaderDropZones.web'
 import type {
   SidebarDragGroupProps,
   SidebarDragProviderProps,
@@ -50,9 +52,16 @@ const sensors = [
   KeyboardSensor,
 ]
 
-function PreviewTab({ tab }: { tab: TabItem }) {
+/** The rows of each group, by the first of their Tabs: those side by side move together. */
+const rowsByGroup = (groups: TabGroup[]) =>
+  Object.fromEntries(groups.map(group => [group.id, getSidebarRows(group)]))
+
+const getTabsOfRow = (group: TabGroup, tabId: string) =>
+  getRowTabIds(group, tabId).flatMap(id => group.tabs.find(tab => tab.id === id) ?? [])
+
+/** What follows the pointer while a row, or a Tab on screen, is dragged. */
+export function PreviewTab({ tabs }: { tabs: TabItem[] }) {
   const theme = useTheme()
-  const color = resolveThemeColor(theme, tabIconColorConfig[tab.type] || 'grey')
   return (
     <div
       style={{
@@ -64,22 +73,30 @@ function PreviewTab({ tab }: { tab: TabItem }) {
         fontSize: 13,
       }}
     >
-      <span
-        style={{
-          width: 20,
-          height: 20,
-          borderRadius: radii.mark,
-          flexShrink: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: resolveUniverseColors(theme.colors, tab.type).background,
-        }}
-      >
-        <TabIcon type={tab.type} size={12} color={color} />
-      </span>
+      {tabs.slice(0, 4).map((tab, index) => (
+        <span
+          key={tab.id}
+          style={{
+            width: 20,
+            height: 20,
+            borderRadius: radii.mark,
+            flexShrink: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: index ? -5 : 0,
+            background: resolveUniverseColors(theme.colors, tab.type).background,
+          }}
+        >
+          <TabIcon
+            type={tab.type}
+            size={12}
+            color={resolveThemeColor(theme, tabIconColorConfig[tab.type] || 'grey')}
+          />
+        </span>
+      ))}
       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {tab.title}
+        {tabs[0]?.title}
       </span>
     </div>
   )
@@ -109,7 +126,7 @@ function DragPreview({ snapshot }: { snapshot: Snapshot }) {
       }}
     >
       {drag.kind === 'tab' ? (
-        <PreviewTab tab={group.tabs.find(tab => tab.id === drag.tabId)!} />
+        <PreviewTab tabs={getTabsOfRow(group, drag.tabId)} />
       ) : (
         <>
           <div
@@ -134,6 +151,7 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
   const reducedMotion = useReducedMotion()
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [foldGroups, setFoldGroups] = useState(false)
+  const [draggedTabId, setDraggedTabId] = useState<string | null>(null)
   const [draft, setDraft] = useState<Record<string, string[]> | null>(null)
   const [groupOrder, setGroupOrder] = useState<string[] | null>(null)
   const groupOrderRef = useRef<string[] | null>(null)
@@ -142,6 +160,9 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
   const expandedDuringDrag = useRef(new Set<string>())
   const suppressClickUntil = useRef(0)
   const allTabs = new Map(groups.flatMap(group => group.tabs.map(tab => [tab.id, tab] as const)))
+  const rowTabIds = new Map(
+    groups.flatMap(group => getSidebarRows(group).map(id => [id, getRowTabIds(group, id)] as const))
+  )
   const orderedGroups = groupOrder
     ? [
         ...groups.filter(group => group.isDefault),
@@ -153,13 +174,17 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
   const projectedGroups = draft
     ? orderedGroups.map(group => ({
         ...group,
-        tabs: (draft[group.id] ?? group.tabs.map(tab => tab.id))
+        // A row keeps its Tabs together over another group too.
+        tables: groups.flatMap(({ tables }) => tables ?? []),
+        tabs: (draft[group.id] ?? getSidebarRows(group))
+          .flatMap(id => rowTabIds.get(id) ?? [id])
           .map(id => allTabs.get(id))
           .filter((tab): tab is TabItem => !!tab),
       }))
     : orderedGroups
   const finish = () => {
     setFoldGroups(false)
+    setDraggedTabId(null)
     setGroupOrder(null)
     groupOrderRef.current = null
     setDraft(null)
@@ -179,15 +204,14 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
         sourceRef.current = drag
         // Moving a group folds them all, so the groups trade places as short headers.
         setFoldGroups(drag.kind === 'group')
+        setDraggedTabId(drag.kind === 'tab' ? drag.tabId : null)
         expandedDuringDrag.current.clear()
         groupOrderRef.current = store
           .get(tabGroupsAtom)
           .filter(group => !group.isDefault)
           .map(group => `sort-group:${group.id}`)
         setGroupOrder(groupOrderRef.current)
-        const next = Object.fromEntries(
-          store.get(tabGroupsAtom).map(group => [group.id, group.tabs.map(tab => tab.id)])
-        )
+        const next = rowsByGroup(store.get(tabGroupsAtom))
         draftRef.current = next
         setDraft(next)
         setSnapshot({
@@ -205,6 +229,12 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
         }
         if (sourceRef.current?.kind !== 'tab' || !draftRef.current) return
         const target = event.operation.target
+        // Over the reader, the tab goes beside the one on screen: the list takes its order back.
+        if (getReaderZone(target?.id)) {
+          draftRef.current = rowsByGroup(store.get(tabGroupsAtom))
+          setDraft(draftRef.current)
+          return
+        }
         if (target?.type === 'container' && !expandedDuringDrag.current.has(String(target.id))) {
           expandedDuringDrag.current.add(String(target.id))
           onExpandGroup(String(target.id))
@@ -216,7 +246,9 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
       onDragEnd={event => {
         const drag = sourceRef.current
         const { source, target } = event.operation
-        if (!event.canceled && drag && source && target) {
+        const readerZone = event.canceled ? undefined : getReaderZone(target?.id)
+        if (readerZone && drag?.kind === 'tab') dropTabOnReader(store, drag.tabId, readerZone)
+        else if (!event.canceled && drag && source && target) {
           const currentGroups = store.get(tabGroupsAtom)
           let destination: SidebarDrop | undefined
           if (drag.kind === 'tab' && draftRef.current) {
@@ -244,7 +276,7 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
             const result = applySidebarDrop(
               currentGroups,
               store.get(activeGroupIdAtom),
-              drag,
+              drag.kind === 'tab' ? { ...drag, tabIds: rowTabIds.get(drag.tabId) } : drag,
               destination
             )
             if (result) {
@@ -252,7 +284,9 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
               if (drag.kind === 'tab' && drag.groupId !== destination.groupId) {
                 store.set(
                   cachedTabIdsAtom,
-                  store.get(cachedTabIdsAtom).filter(id => id !== drag.tabId)
+                  store
+                    .get(cachedTabIdsAtom)
+                    .filter(id => !(rowTabIds.get(drag.tabId) ?? [drag.tabId]).includes(id))
                 )
                 onExpandGroup(destination.groupId)
               }
@@ -275,6 +309,10 @@ export function SidebarDragProvider({ children, onExpandGroup }: SidebarDragProv
         >
           {children(projectedGroups, foldGroups)}
         </div>
+        {/* A row of several Tabs moves in the list only: the reader takes one Tab at a time. */}
+        {draggedTabId && (rowTabIds.get(draggedTabId)?.length ?? 1) === 1 && (
+          <ReaderDropZones tabId={draggedTabId} />
+        )}
         <DragOverlay
           dropAnimation={{ duration: reducedMotion ? 0 : 200, easing: 'ease-out' }}
           style={{ zIndex: 3000 }}
@@ -340,8 +378,8 @@ export function SidebarDragGroupHandle({ children, groupId }: SidebarDragGroupPr
 export function SidebarDragTab({ children, groupId, tabId, title }: SidebarDragTabProps) {
   const context = useContext(DragContext)!
   const reducedMotion = useReducedMotion()
-  const index =
-    context.groups.find(group => group.id === groupId)?.tabs.findIndex(tab => tab.id === tabId) ?? 0
+  const group = context.groups.find(candidate => candidate.id === groupId)
+  const index = group ? getSidebarRows(group).indexOf(tabId) : 0
   const sortable = useSortable({
     id: tabId,
     index,

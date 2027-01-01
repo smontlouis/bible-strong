@@ -22,12 +22,19 @@ import { RootState } from '~redux/modules/reducer'
 import { selectRelationCountsByEndpointIdentity } from '~redux/selectors/bible'
 import { unifiedTagsModalAtom } from '~state/app'
 import { endpointIdentity } from '~features/studyRelations/domain'
+import { getRelatedVerses } from '~features/studyRelations/relatedVerses'
 import { createStudyEndpoint } from '~features/studyRelations/endpoints'
 import { useOpenEntityRelations } from '~features/studyRelations/useOpenEntityRelations'
 import { useResolveNewTabSelection } from '~features/app-switcher/utils/useResolveNewTabSelection'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import StudyItem from './StudyItem'
+import StudyDraggable from './drag/StudyItem'
+import { createStudyEntityEmbedPayload } from './studyEntityEmbeds'
+import ReadPassageList, { ShowAllButton } from '~features/app-switcher/ReadPassageList'
+import { useReadPassage } from '~features/app-switcher/useReadPassage'
+import { isInReadPassage } from '~state/readPassage'
+import { getStudyVerses } from './studyVerses'
 import StudySettingsModal from './StudySettingsModal'
 import ChoiceFilterModal from '~common/ChoiceFilterModal'
 import { useEntityListQueryFilters } from '~common/EntityListQueryFilters'
@@ -174,7 +181,18 @@ const StudiesScreen = ({
     draft: t('Non publiées'),
     published: t('Publiées'),
   }
-  const matchingStudies = studies.filter(study => {
+  const passage = useReadPassage()
+  const isFollowed = !!passage?.isFollowed
+  const relations = useSelector((state: RootState) => state.user.bible.relations)
+  const relatedVerses = getRelatedVerses(relations, 'study')
+  const passageStudies = isFollowed
+    ? studies.filter(study =>
+        [...getStudyVerses(study.content), ...(relatedVerses.get(study.id) ?? [])].some(
+          ({ verseKeys, version }) => isInReadPassage(passage, verseKeys, version)
+        )
+      )
+    : studies
+  const matchingStudies = passageStudies.filter(study => {
     if (selectedChip && !study.tags?.[selectedChip.id]) return false
     if (queryState.publication === 'published') return study.published === true
     if (queryState.publication === 'draft') return study.published !== true
@@ -259,46 +277,60 @@ const StudiesScreen = ({
             publicationModalRef.current?.dismiss()
           }}
         />
-        {filteredStudies.length ? (
-          <FlatList
-            key={columns}
-            onLayout={event => setListWidth(event.nativeEvent.layout.width)}
-            numColumns={columns}
-            data={filteredStudies}
-            contentContainerStyle={[
-              pageContentStyle,
-              // With the cards' margins: a 20 gutter on the sides, 12 between two cards.
-              { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 100 + bottomInset },
-            ]}
-            keyExtractor={item => item.id}
-            renderItem={({ item }) => {
-              const endpoint = createStudyEndpoint(item.id, item.title)
-              return (
-                <StudyItem
-                  study={item}
-                  columns={columns}
-                  setStudySettings={openStudySettings}
-                  onPress={onStudyPress}
-                  relationCount={relationCountsByEndpoint[endpointIdentity(endpoint)] || 0}
-                  onRelationPress={() => {
-                    openEntityRelations(endpoint)
-                  }}
-                />
-              )
-            }}
-          />
-        ) : (
-          <Empty
-            icon={require('~assets/images/empty-state-icons/study.svg')}
-            message={
-              studies.length
-                ? queryState.query.trim()
-                  ? t('Aucun résultat trouvé pour "{{query}}"', { query: queryState.query })
-                  : t('entityList.noFilterMatch')
-                : t('Aucune étude...')
-            }
-          />
-        )}
+        <ReadPassageList passage={passage} showAllLabel={t('passageList.allStudies')}>
+          {filteredStudies.length ? (
+            <FlatList
+              key={columns}
+              onLayout={event => setListWidth(event.nativeEvent.layout.width)}
+              numColumns={columns}
+              data={filteredStudies}
+              contentContainerStyle={[
+                pageContentStyle,
+                // With the cards' margins: a 20 gutter on the sides, 12 between two cards.
+                { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 100 + bottomInset },
+              ]}
+              keyExtractor={item => item.id}
+              renderItem={({ item }) => {
+                const endpoint = createStudyEndpoint(item.id, item.title)
+                return (
+                  <StudyDraggable
+                    item={{
+                      payload: createStudyEntityEmbedPayload({ endpoint, title: item.title }),
+                    }}
+                  >
+                    <StudyItem
+                      study={item}
+                      columns={columns}
+                      setStudySettings={openStudySettings}
+                      onPress={onStudyPress}
+                      relationCount={relationCountsByEndpoint[endpointIdentity(endpoint)] || 0}
+                      onRelationPress={() => {
+                        openEntityRelations(endpoint)
+                      }}
+                    />
+                  </StudyDraggable>
+                )
+              }}
+            />
+          ) : (
+            <Empty
+              icon={require('~assets/images/empty-state-icons/study.svg')}
+              message={
+                studies.length
+                  ? queryState.query.trim()
+                    ? t('Aucun résultat trouvé pour "{{query}}"', { query: queryState.query })
+                    : isFollowed && !passageStudies.length
+                      ? t('passageList.noStudies', { passage: passage.label })
+                      : t('entityList.noFilterMatch')
+                  : t('Aucune étude...')
+              }
+            >
+              {isFollowed && studies.length > 0 && (
+                <ShowAllButton label={t('passageList.allStudies')} onPress={passage.toggle} />
+              )}
+            </Empty>
+          )}
+        </ReadPassageList>
         {isLogged && (
           <FabButton
             accessibilityLabel={t('accessibility.newStudy')}

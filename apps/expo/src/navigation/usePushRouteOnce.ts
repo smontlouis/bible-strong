@@ -7,6 +7,8 @@ import { getCurrentRouteInfo } from './currentRouteInfo'
 import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import { normalizePublicRoute } from './publicRouteNormalization'
 import { getAppResourceLanguage } from '~i18n'
+import { tabRoutes } from '~features/app-switcher/tabRoutes'
+import { useHeaderSurface } from '~features/app-switcher/headerSurface'
 import { useResourcesLanguageValue } from '~state/resourcesLanguage'
 
 type RouteParams = Record<
@@ -44,6 +46,8 @@ export const usePushRouteOnce = () => {
   const router = useRouter()
   const gate = useContext(PushRouteGateContext)
   const defaultBibleVersion = useDefaultBibleVersion()
+  const surface = useHeaderSurface()
+  const listTabId = surface?.kind === 'tab' && surface.list ? surface.tabId : undefined
   const timelineLanguage = useResourcesLanguageValue().TIMELINE
 
   return (route: PushRoute) => {
@@ -61,6 +65,8 @@ export const usePushRouteOnce = () => {
     ) {
       return
     }
+
+    if (tabRoutes.answer?.(normalizedRoute, route, listTabId)) return
 
     gate(() =>
       navigateWithPageTransition(normalizedRoute.pathname, () =>

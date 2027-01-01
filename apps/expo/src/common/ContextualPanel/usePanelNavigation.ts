@@ -35,11 +35,15 @@ export function usePanelNavigation({
     screenKey: history.join('/'),
     direction,
     canGoBack: history.length > 1,
-    present: () => {
+    /** Opens the panel, on another of its screens when one is named. */
+    present: (name?: unknown) => {
       if (openRef.current) return
       openRef.current = true
       onOpen?.()
-      setHistory(initialStack?.length ? initialStack : [initialScreen])
+      // A button gives its press event
+      const named = typeof name === 'string' && screens[name] ? name : undefined
+      if (named) screens[named].onEnter?.()
+      setHistory(named ? [named] : initialStack?.length ? initialStack : [initialScreen])
       setDirection('forward')
       setOpen(true)
     },

@@ -406,3 +406,37 @@ it('preserves legacy creation order and appends newly created groups after posit
   const positioned = { ...older, sortOrder: 0 }
   expect(mergeTabGroups([], [newer, positioned]).map(group => group.id)).toEqual(['older', 'newer'])
 })
+
+describe('tabs side by side (ADR-0137)', () => {
+  const tables = [
+    {
+      id: 'table-1',
+      cols: [
+        { w: 2, tabs: ['a'] },
+        { w: 1, tabs: ['b'] },
+      ],
+    },
+  ]
+  const group: TabGroup = {
+    id: 'default-group',
+    name: 'Principal',
+    isDefault: true,
+    tabs: [makeTab('a'), makeTab('b')],
+    activeTabIndex: 1,
+    tables,
+    createdAt: 1,
+    updatedAt: 2,
+  }
+
+  it('sends the tables with the group and takes them back', () => {
+    const sent = prepareTabGroupForSync(group)
+    expect(sent.tables).toEqual(tables)
+    expect(hydrateTabGroup(sent).tables).toEqual(tables)
+  })
+
+  it('sends a table alone changed, and an empty list once separated', () => {
+    const separated = { ...group, tables: [], updatedAt: 3 }
+    const intent = createTabGroupsSyncIntent([separated], [group])
+    expect(intent).toMatchObject({ set: { 'default-group': { tables: [] } } })
+  })
+})

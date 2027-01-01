@@ -16,6 +16,7 @@ import StylizedHTMLView from '~common/SwitchableHTMLView'
 import { getCommentaryShare } from './shareCommentary'
 import ScrollView from '~common/ui/ScrollView'
 import Box, { usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import Card from '~common/ui/Card'
 import FormSheetScreen from '~common/ui/FormSheetScreen'
 import ResourceUnavailableView from '~features/resources/ResourceUnavailableView'
@@ -26,6 +27,9 @@ import { IS_FORM_SHEET } from '~helpers/constants'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import CommentaryResourceHeaderActions from './CommentaryResourceHeaderActions'
 import CommentaryRoomIntro from './CommentaryRoomIntro'
+import StudyQuotable from '~features/studies/drag/StudyQuotable'
+import StudyItem from '~features/studies/drag/StudyItem'
+import { getCommentaryQuoteSource, getCommentaryStudyItem } from './commentaryQuoteSource'
 import {
   getCommentaryBibleViewRoute,
   getCommentaryPassageBibleViewRoute,
@@ -70,6 +74,7 @@ const CommentaryEntryScreen = ({
   const { t } = useTranslation()
   const canGoBackInStack = useCanGoBackInStack()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(44)
   const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null)
   const query = useQuery({
     queryKey: [
@@ -154,6 +159,15 @@ const CommentaryEntryScreen = ({
       }`
     : `${bookLabel} ${chapter}`
 
+  const quoted = {
+    entry,
+    language: projection.language,
+    book,
+    chapter,
+    version: numbering.shownVersion,
+  }
+  const studyItem = section && getCommentaryStudyItem({ ...quoted, section })
+
   return (
     <FormSheetScreen className="bg-canvas" isFormSheet={IS_FORM_SHEET}>
       <Box className="overflow-hidden border-continuous flex-[1] bg-canvas">
@@ -171,6 +185,7 @@ const CommentaryEntryScreen = ({
                 chapter={chapter}
                 sectionId={sectionId}
                 showAvatar={false}
+                studyItem={studyItem}
                 share={
                   section
                     ? getCommentaryShare({
@@ -204,26 +219,32 @@ const CommentaryEntryScreen = ({
           <ScrollView
             ref={scrollRef}
             backgroundColor="canvas"
-            contentContainerStyle={{ maxWidth: 600, padding: 18, paddingBottom: 44 + bottomInset }}
+            contentContainerStyle={{
+              maxWidth: 600,
+              padding: 18,
+              paddingBottom: endRoom + bottomInset,
+            }}
           >
-            <CommentaryRoomIntro
-              compact
-              entry={entry}
-              language={projection.language}
-              onPress={() =>
-                onOpenChapter
-                  ? onOpenChapter()
-                  : pushRouteOnce({
-                      pathname: '/commentary-chapter',
-                      params: {
-                        projectionId: projection.projectionId,
-                        book: String(book),
-                        chapter: String(chapter),
-                        focusVerse: focusVerse === undefined ? undefined : String(focusVerse),
-                      },
-                    })
-              }
-            />
+            <StudyItem item={studyItem} isPage>
+              <CommentaryRoomIntro
+                compact
+                entry={entry}
+                language={projection.language}
+                onPress={() =>
+                  onOpenChapter
+                    ? onOpenChapter()
+                    : pushRouteOnce({
+                        pathname: '/commentary-chapter',
+                        params: {
+                          projectionId: projection.projectionId,
+                          book: String(book),
+                          chapter: String(chapter),
+                          focusVerse: focusVerse === undefined ? undefined : String(focusVerse),
+                        },
+                      })
+                }
+              />
+            </StudyItem>
             <Card className="px-[18px] py-[18px]">
               <CommentaryEntryNavigation
                 hasPrevious={Boolean(previousSection)}
@@ -259,18 +280,20 @@ const CommentaryEntryScreen = ({
                 }}
               />
               <Box className="overflow-hidden border-continuous mt-[14px]">
-                <StylizedHTMLView
-                  selectable
-                  value={section.content}
-                  onLinkPress={href => {
-                    const osis = commentaryHrefToOsis(href)
-                    const route = osis
-                      ? getCommentaryBibleViewRoute(osis, readingVersion, numbering)
-                      : undefined
-                    if (route) pushRouteOnce(route)
-                    else if (/^https?:\/\//iu.test(href)) void Linking.openURL(href)
-                  }}
-                />
+                <StudyQuotable source={getCommentaryQuoteSource({ ...quoted, section })}>
+                  <StylizedHTMLView
+                    selectable
+                    value={section.content}
+                    onLinkPress={href => {
+                      const osis = commentaryHrefToOsis(href)
+                      const route = osis
+                        ? getCommentaryBibleViewRoute(osis, readingVersion, numbering)
+                        : undefined
+                      if (route) pushRouteOnce(route)
+                      else if (/^https?:\/\//iu.test(href)) void Linking.openURL(href)
+                    }}
+                  />
+                </StudyQuotable>
               </Box>
             </Card>
           </ScrollView>

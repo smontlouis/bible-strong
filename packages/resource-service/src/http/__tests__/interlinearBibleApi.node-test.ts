@@ -6,6 +6,7 @@ import { Effect } from 'effect'
 import {
   ActiveInterlinearBiblePublicationUnavailable,
   InterlinearBibleChapterNotFound,
+  type InterlinearBibleOccurrencesLookup,
   type InterlinearBibleRepositoryService,
 } from '../../domain/interlinearBible'
 import { makeResourceWebHandler } from '../app'
@@ -18,6 +19,8 @@ const resource = {
   textRevision: 'bhg-text-v1',
   textSha256: '1'.repeat(64),
 }
+
+const occurrencesRead: InterlinearBibleOccurrencesLookup[] = []
 
 const repository: InterlinearBibleRepositoryService = {
   findActiveCoverage: input =>
@@ -67,6 +70,20 @@ const repository: InterlinearBibleRepositoryService = {
           ],
         })
       : Effect.fail(new InterlinearBibleChapterNotFound(input)),
+  findCountsByBook: input =>
+    Effect.succeed({
+      ...resource,
+      counts: input.reference === 'H7225' ? [{ book: 1, verseCount: 3 }] : [],
+    }),
+  findOccurrences: input =>
+    Effect.sync(() => {
+      occurrencesRead.push(input)
+      return {
+        ...resource,
+        verses: [{ book: 1, chapter: 1, verse: 1, text: 'בְּרֵאשִׁית', tokens: [] }],
+        nextCursor: 'bhg:1',
+      }
+    }),
 }
 
 test('serves the typed localized interlinear coverage and chapter contract', async () => {
@@ -140,4 +157,44 @@ test('maps inactive and missing interlinear content to actionable problems', asy
   )
   assert.equal(missing.status, 404)
   assert.equal((await missing.json()).code, 'INTERLINEAR_CHAPTER_NOT_FOUND')
+})
+
+test('serves the concordance of a word: its count of verses, then their text page by page', async () => {
+  const { handler } = makeResourceWebHandler(undefined, undefined, {
+    interlinearBible: repository,
+  })
+  const word = 'http://resource.local/v1/interlinear-bibles/BHG/languages/fr/identities'
+  const counts = await handler(new Request(`${word}/H7225/counts`))
+  assert.equal(counts.status, 200)
+  assert.deepEqual(await counts.json(), {
+    resource: { kind: 'interlinear-index', ...resource },
+    counts: [{ book: 1, verseCount: 3 }],
+  })
+  assert.ok(counts.headers.get('etag'))
+
+  const page = await handler(
+    new Request(`${word}/H2148v/occurrences?book=1&limit=60&cursor=bhg:12`)
+  )
+  assert.equal(page.status, 200)
+  assert.deepEqual(await page.json(), {
+    resource: { kind: 'interlinear-index', ...resource },
+    verses: [{ book: 1, chapter: 1, verse: 1, text: 'בְּרֵאשִׁית', tokens: [] }],
+    nextCursor: 'bhg:1',
+  })
+  assert.deepEqual(occurrencesRead.at(-1), {
+    versionId: 'BHG',
+    language: 'fr',
+    reference: 'H2148v',
+    book: 1,
+    limit: 60,
+    cursor: 'bhg:12',
+  })
+
+  for (const invalid of [
+    '7225/counts',
+    'H7225/occurrences?limit=501',
+    'H7225/occurrences?cursor=x',
+  ]) {
+    assert.equal((await handler(new Request(`${word}/${invalid}`))).status, 400, invalid)
+  }
 })

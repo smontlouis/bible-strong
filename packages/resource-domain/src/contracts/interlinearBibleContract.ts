@@ -4,6 +4,16 @@ const VersionId = Schema.Literal('BHG')
 const Language = Schema.Literal('fr', 'en')
 const Book = Schema.NumberFromString.pipe(Schema.int(), Schema.between(1, 77))
 const Chapter = Schema.NumberFromString.pipe(Schema.int(), Schema.between(1, 200))
+// The case of a suffix tells two words apart: H2148V and H2148v.
+const Reference = Schema.String.pipe(Schema.pattern(/^[HG]\d+[A-Za-z]*$/))
+const OCCURRENCE_CURSOR_PATTERN = /^bhg:(\d{1,9})$/
+const OccurrenceCursor = Schema.String.pipe(Schema.pattern(OCCURRENCE_CURSOR_PATTERN))
+
+/** The last verse of a page, by its number in the index: that of an Offline copy too. */
+export const encodeInterlinearOccurrenceCursor = (verseId: number): string => `bhg:${verseId}`
+
+export const decodeInterlinearOccurrenceCursor = (cursor?: string): number =>
+  Number(OCCURRENCE_CURSOR_PATTERN.exec(cursor ?? '')?.[1] ?? 0)
 
 export class InterlinearBibleCoveragePath extends Schema.Class<InterlinearBibleCoveragePath>(
   'InterlinearBibleCoveragePath'
@@ -19,6 +29,23 @@ export class InterlinearBibleChapterPath extends Schema.Class<InterlinearBibleCh
   language: Language,
   book: Book,
   chapter: Chapter,
+}) {}
+
+export class InterlinearBibleIdentityPath extends Schema.Class<InterlinearBibleIdentityPath>(
+  'InterlinearBibleIdentityPath'
+)({
+  version: VersionId,
+  language: Language,
+  reference: Reference,
+}) {}
+
+export class InterlinearBibleOccurrencesQuery extends Schema.Class<InterlinearBibleOccurrencesQuery>(
+  'InterlinearBibleOccurrencesQuery'
+)({
+  /** Absent: the occurrences of every book. */
+  book: Schema.optional(Book),
+  limit: Schema.optional(Schema.NumberFromString.pipe(Schema.int(), Schema.between(1, 500))),
+  cursor: Schema.optional(OccurrenceCursor),
 }) {}
 
 export class InterlinearBibleRevisionDto extends Schema.Class<InterlinearBibleRevisionDto>(
@@ -90,4 +117,38 @@ export class InterlinearBibleCoverageDto extends Schema.Class<InterlinearBibleCo
     key: Schema.String,
     value: Schema.Int.pipe(Schema.nonNegative()),
   }),
+}) {}
+
+export class InterlinearBibleBookCountDto extends Schema.Class<InterlinearBibleBookCountDto>(
+  'InterlinearBibleBookCountDto'
+)({
+  book: Schema.Int.pipe(Schema.positive()),
+  verseCount: Schema.Int.pipe(Schema.nonNegative()),
+}) {}
+
+export class InterlinearBibleCountsDto extends Schema.Class<InterlinearBibleCountsDto>(
+  'InterlinearBibleCountsDto'
+)({
+  resource: InterlinearBibleRevisionDto,
+  counts: Schema.Array(InterlinearBibleBookCountDto),
+}) {}
+
+export class InterlinearOccurrenceVerseDto extends Schema.Class<InterlinearOccurrenceVerseDto>(
+  'InterlinearOccurrenceVerseDto'
+)({
+  book: Schema.Int.pipe(Schema.positive()),
+  chapter: Schema.Int.pipe(Schema.positive()),
+  verse: Schema.Int.pipe(Schema.nonNegative()),
+  /** The text the offsets of the tokens were computed on. */
+  text: Schema.String,
+  /** The tokens that carry the word, not those of the whole verse. */
+  tokens: Schema.Array(InterlinearTokenDto),
+}) {}
+
+export class InterlinearBibleOccurrencesDto extends Schema.Class<InterlinearBibleOccurrencesDto>(
+  'InterlinearBibleOccurrencesDto'
+)({
+  resource: InterlinearBibleRevisionDto,
+  verses: Schema.Array(InterlinearOccurrenceVerseDto),
+  nextCursor: Schema.optional(OccurrenceCursor),
 }) {}

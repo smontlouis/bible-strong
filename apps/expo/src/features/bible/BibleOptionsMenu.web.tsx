@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { MenuView } from '~common/ui/MenuView'
 import ContextualPanel from '~common/ContextualPanel'
 import PanelAction from '~common/ContextualPanel/PanelAction'
+import { TabLayoutPanelActions } from '~common/ContextualPanel/TabLayoutPanelActions.web'
 import BibleParamsModal from './BibleParamsModal'
 import BibleFontList from './BibleFontList'
 import PassageExportSheet from './passageExport/PassageExportSheet'
@@ -130,6 +131,7 @@ export default function BibleOptionsMenu({
                     }}
                   />
                 ))}
+              <TabLayoutPanelActions navigation={nav} />
             </>
           ),
         },

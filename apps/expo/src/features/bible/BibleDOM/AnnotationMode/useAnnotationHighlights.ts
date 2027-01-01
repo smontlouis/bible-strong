@@ -12,6 +12,7 @@ import {
   getVersesBetween,
 } from './selectionUtils'
 import { usePrevious } from '~helpers/usePrevious'
+import { isRightToLeftText } from '~helpers/textDirection'
 import { getFocusVerseNumbers, isVerseDimmedInFocusedContext } from '../verseRenderingModel'
 import {
   clampAnnotationWordRange,
@@ -20,6 +21,7 @@ import {
 } from './annotationDomText'
 import { subscribeToBibleLayoutChanges } from '../annotationLayoutLifecycle'
 import { getWordAnnotationsLayoutKey } from './annotationLayoutKey'
+import { getBiblePage, observeTextWidth } from '../biblePage'
 import { findVerseTextElement, findVerseTextElements } from './verseTargets'
 
 /**
@@ -97,6 +99,8 @@ interface CalculateRectsParams {
   verseKey: string
   startWordIndex: number
   endWordIndex: number
+  /** The reader's page: another reader on the web can show the same verse */
+  page: ParentNode
   containerRect: DOMRect
   tokens: WordToken[]
 }
@@ -111,10 +115,11 @@ function calculateRectsForWordRange({
   verseKey,
   startWordIndex,
   endWordIndex,
+  page,
   containerRect,
   tokens,
 }: CalculateRectsParams): Array<{ top: number; left: number; width: number; height: number }> {
-  return findVerseTextElements(version, verseKey, column).flatMap(verseEl =>
+  return findVerseTextElements(page, version, verseKey, column).flatMap(verseEl =>
     calculateRectsInVerseElement(verseEl, startWordIndex, endWordIndex, containerRect, tokens)
   )
 }
@@ -175,6 +180,7 @@ function getRectsForSelection(
   const rects: HighlightRect[] = []
   const containerRect = containerRef.current?.getBoundingClientRect()
   if (!containerRect) return rects
+  const page = getBiblePage(containerRef.current)
 
   const { start: normalizedStart, end: normalizedEnd } = normalizeRange(range, verses)
   const versesToHighlight = getVersesBetween(
@@ -203,6 +209,7 @@ function getRectsForSelection(
       verseKey,
       startWordIndex: startWordIdx,
       endWordIndex: endWordIdx,
+      page,
       containerRect,
       tokens,
     })
@@ -313,7 +320,6 @@ export function useAnnotationHighlights({
   const [verseSelectionHandles, setVerseSelectionHandles] = useState<VerseSelectionHandles[]>([])
   // The blocks only change with the selected verses: a key keeps the layout pass from rerunning
   const verseSelectionBlocksKey = JSON.stringify(verseSelectionBlocks)
-  const [isRTL, setIsRTL] = useState(false)
   // Track if we're waiting for new rects to be calculated after a chapter change
   const [isPending, setIsPending] = useState(true)
 
@@ -349,6 +355,7 @@ export function useAnnotationHighlights({
       const rects: HighlightRect[] = []
       const containerRect = containerRef.current?.getBoundingClientRect()
       if (!containerRect || !wordAnnotations) return rects
+      const page = getBiblePage(containerRef.current)
 
       // Cache tokenization results by verse to avoid re-tokenizing
       // when multiple annotations reference the same verse of a version
@@ -369,7 +376,7 @@ export function useAnnotationHighlights({
           const verseTokensKey = `${version}:${verseKey}`
           let tokens = tokensByVerse.get(verseTokensKey)
           if (!tokens) {
-            const verseTextEl = findVerseTextElement(version, verseKey)
+            const verseTextEl = findVerseTextElement(page, version, verseKey)
             if (!verseTextEl) return
 
             const { fullText } = collectAnnotationTextNodes(verseTextEl)
@@ -384,6 +391,7 @@ export function useAnnotationHighlights({
             verseKey,
             startWordIndex,
             endWordIndex,
+            page,
             containerRect,
             tokens,
           })
@@ -418,7 +426,7 @@ export function useAnnotationHighlights({
       return rects
     }
 
-    const calculateVerseSelectionHandles = (isRTLLayout: boolean): VerseSelectionHandles[] =>
+    const calculateVerseSelectionHandles = (): VerseSelectionHandles[] =>
       getTokens
         ? verseSelectionBlocks.map(range => ({
             range,
@@ -429,17 +437,14 @@ export function useAnnotationHighlights({
                 versesByVersion[range.version] ?? [],
                 getTokens
               ),
-              isRTLLayout
+              isRightToLeftText(range.version, book)
             ),
           }))
         : []
 
     const updateLayoutState = () => {
       const rects = calculateAnnotationRects()
-      const container = containerRef.current
-      const isRTLLayout = container ? getComputedStyle(container).direction === 'rtl' : false
-      const handles = calculateVerseSelectionHandles(isRTLLayout)
-      setIsRTL(isRTLLayout)
+      const handles = calculateVerseSelectionHandles()
       // Setting equal rects anew would render again, run this pass again, and loop every frame
       setHighlightRects(previous => (isSameHighlightRects(previous, rects) ? previous : rects))
       setVerseSelectionHandles(previous =>
@@ -468,9 +473,11 @@ export function useAnnotationHighlights({
     }
 
     window.addEventListener('resize', handleResize)
+    const unobserveWidth = observeTextWidth(containerRef.current, handleResize)
     const unsubscribeFromLayoutChanges = subscribeToBibleLayoutChanges(handleLayoutChanged)
     return () => {
       window.removeEventListener('resize', handleResize)
+      unobserveWidth()
       unsubscribeFromLayoutChanges()
     }
   }, [
@@ -509,15 +516,20 @@ export function useAnnotationHighlights({
     // The text moves under the selection: measure it again with the annotations
     const measureNextFrame = () => requestAnimationFrame(measure)
     window.addEventListener('resize', measureNextFrame)
+    const unobserveWidth = observeTextWidth(containerRef.current, measureNextFrame)
     const unsubscribeFromLayoutChanges = subscribeToBibleLayoutChanges(measureNextFrame)
     return () => {
       window.removeEventListener('resize', measureNextFrame)
+      unobserveWidth()
       unsubscribeFromLayoutChanges()
     }
   }, [selection, versesByVersion, settings, layoutKey, versionsKey, book, chapter])
 
   // Calculate selection handle positions synchronously from highlight rects
-  const selectionHandlePositions = getHandlePositions(selectionRects, isRTL)
+  const selectionHandlePositions = getHandlePositions(
+    selectionRects,
+    Boolean(selection && isRightToLeftText(selection.version, book))
+  )
 
   // Return empty array while pending to prevent flash of old positions
   // BUT allow selection to show during isPending (for drag-to-select feedback)

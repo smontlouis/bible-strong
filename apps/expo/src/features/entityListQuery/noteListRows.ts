@@ -12,6 +12,8 @@ export type NoteListRow = {
   /** The passage alone, for a list that marks annotations by other means. */
   passage: string
   isAnnotation: boolean
+  /** The verses it is attached to. */
+  verseKeys: string[]
   note: Note
   title: string
   description: string
@@ -47,6 +49,7 @@ export const buildNoteListRows = (
 
   for (const [noteId, note] of Object.entries(notes)) {
     let passage = ''
+    let verseKeys: string[] = []
     const isAnnotation = noteId.startsWith('annotation:')
 
     if (isAnnotation) {
@@ -54,10 +57,11 @@ export const buildNoteListRows = (
       const firstRange = annotation?.ranges[0]
       if (!firstRange) continue
       passage = verseToReference({ [firstRange.verseKey]: true })
+      verseKeys = annotation.ranges.map(range => range.verseKey)
     } else {
-      const verseKeys = verseKeysByNoteId[noteId]
-      if (verseKeys?.size) {
-        passage = verseToReference(Object.fromEntries(Array.from(verseKeys, key => [key, true])))
+      verseKeys = [...(verseKeysByNoteId[noteId] ?? [])]
+      if (verseKeys.length) {
+        passage = verseToReference(Object.fromEntries(verseKeys.map(key => [key, true])))
       }
     }
     const reference = isAnnotation ? `${passage} (${annotationLabel})` : passage
@@ -68,6 +72,7 @@ export const buildNoteListRows = (
       reference,
       passage,
       isAnnotation,
+      verseKeys,
       note,
       title: getNoteTitle(note, reference),
       description: note.description,

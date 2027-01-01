@@ -1,6 +1,7 @@
 import { Component, type RefObject } from 'react'
 import type { Verse } from '~common/types'
-import { getDOMScrollTarget, getDOMScrollTop, scrollDOMTo } from './domScroll'
+import { getDOMScrollTarget, getDOMScrollTop, getDOMViewportTop, scrollDOMTo } from './domScroll'
+import { findPageVerses } from './biblePage'
 import { findReadingAnchor, getReadingAnchorOffset, type ReadingAnchor } from './readingAnchor'
 
 type ReadingPositionKeeperProps = {
@@ -12,8 +13,6 @@ type ReadingPositionKeeperProps = {
   readingLine: number
   containerRef: RefObject<HTMLElement | null>
 }
-
-const getRenderedVerses = () => [...document.querySelectorAll('[id^="verset-"]')]
 
 const getFirstVerseText = (verses: Verse[]) => verses[0]?.Texte
 
@@ -28,8 +27,14 @@ export default class ReadingPositionKeeper extends Component<ReadingPositionKeep
   getSnapshotBeforeUpdate(previous: ReadingPositionKeeperProps) {
     const { version, isDisabled, readingLine, containerRef } = this.props
     if (previous.version !== version && !isDisabled) {
-      const isAtTop = getDOMScrollTop(getDOMScrollTarget(containerRef.current)) <= 0
-      const anchor = isAtTop ? null : findReadingAnchor(getRenderedVerses(), readingLine)
+      const target = getDOMScrollTarget(containerRef.current)
+      const isAtTop = getDOMScrollTop(target) <= 0
+      const anchor = isAtTop
+        ? null
+        : findReadingAnchor(
+            findPageVerses(containerRef.current),
+            getDOMViewportTop(target) + readingLine
+          )
       this.kept = anchor && { anchor, previousText: getFirstVerseText(previous.verses) }
     }
     return null
@@ -44,10 +49,14 @@ export default class ReadingPositionKeeper extends Component<ReadingPositionKeep
     }
     if (!verses.length || getFirstVerseText(verses) === this.kept.previousText) return
 
-    const offset = getReadingAnchorOffset(getRenderedVerses(), this.kept.anchor, readingLine)
+    const target = getDOMScrollTarget(containerRef.current)
+    const offset = getReadingAnchorOffset(
+      findPageVerses(containerRef.current),
+      this.kept.anchor,
+      getDOMViewportTop(target) + readingLine
+    )
     this.kept = null
     if (offset === null) return
-    const target = getDOMScrollTarget(containerRef.current)
     window.disableSwipeDownEvent = true
     scrollDOMTo(target, { top: getDOMScrollTop(target) + offset })
     setTimeout(() => {

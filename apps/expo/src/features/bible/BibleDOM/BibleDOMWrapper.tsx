@@ -12,6 +12,7 @@ import {
 import { useBookPageCurl } from '../useBookPageCurl'
 import { useBookCurlGesture } from '../pageCurl/useBookCurlGesture'
 import { GestureDetector } from 'react-native-gesture-handler'
+import { useResponsiveWorkspace } from '~features/app-switcher/utils/useResponsiveWorkspace'
 import { floatingMiniPlayerHeightAtom } from '~features/app-switcher/utils/floatingMiniPlayer'
 import type { View } from 'react-native'
 import { getPassageContextHeaderHeight } from '../passagePreviewPresentation'
@@ -42,10 +43,12 @@ import {
 import { useAudioVerse } from '~features/bible-audio/useAudioVerse'
 import { BOOK_BOTTOM_GAP, BOOK_HEADER_ROOM } from './bookPages'
 import {
+  activeTabIdAtom,
   appSwitcherModeAtom,
   BibleContextDisplayMode,
   ParallelColumnWidth,
   ParallelDisplayMode,
+  sideBySideTabsAtom,
   VersionCode,
 } from 'src/state/tabs'
 import BibleDOMComponent from './BibleDOMComponent'
@@ -89,6 +92,7 @@ import { useDownloadItemStatus } from '~helpers/useDownloadQueue'
 import type { ResolvedPassageMediaChapter } from '../passageMedia'
 import type { BookIntroductionView } from '~features/bookIntroduction/bookIntroductionView'
 import useConnection from '~helpers/useConnection'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import { getOriginalBookTitle } from '~helpers/originalBookTitles'
 import {
   getReadingBookName,
@@ -225,6 +229,8 @@ const getTextLanguages = (versionIds: string[]) =>
 
 /** Reading mode's parallel versions: none, and the same list every render. */
 const NO_PARALLEL_VERSES: ParallelVerse[] = []
+/** Wide on the web: the last verse stops above the chapter's floating buttons. */
+const CHAPTER_CONTROLS_ROOM = 96
 const DOM_WEBVIEW_BACKGROUND_COLOR = 'transparent'
 const DOM_WEBVIEW_INITIAL_SCRIPT =
   "document.documentElement.style.backgroundColor='transparent';document.body.style.backgroundColor='transparent';document.body.style.margin='0';true;"
@@ -460,6 +466,11 @@ export const BibleDOMWrapper = ({
   const wasFullScreenBeforeOverlayRef = useRef(false)
   const theme = useTheme()
   const insets = useSafeAreaInsets()
+  const isWideWindow = useResponsiveWorkspace()
+  const keepsPlaceOnSelection = Platform.OS === 'web' && isWideWindow
+  const passageEndRoom = usePageEndRoom(CHAPTER_CONTROLS_ROOM)
+  // Verses read alone have neither chapter arrows nor play button under them.
+  const endRoom = contextDisplayMode === 'focused' ? passageEndRoom : CHAPTER_CONTROLS_ROOM
   const { t } = useTranslation()
   const focusedEndpoint =
     personalBibleDataEnabled && focusVerses?.length
@@ -731,7 +742,10 @@ export const BibleDOMWrapper = ({
   const TOP_INSET = isFormSheet ? 0 : topBar.top
   // Held like a book, the page reads two pages at a time, one on each side of the fold, which runs
   // down the window's middle.
-  const bookMode = useReaderBookPose() && !isFormSheet
+  // The Tab beside the one being read as a book stays as it was, and keeps its place (ADR-0137).
+  const activeTabId = useAtomValue(activeTabIdAtom)
+  const isBesideActive = useAtomValue(sideBySideTabsAtom) && !!tabId && tabId !== activeTabId
+  const bookMode = useReaderBookPose() && !isFormSheet && !isBesideActive
   const bookPageCurl = useBookPageCurl()
   const bookPageTurn = useAtomValue(bookPageTurnAtom)
   // The audio player floats over the fold, 12 pt above the home bar (WorkspaceLayout).
@@ -789,10 +803,12 @@ export const BibleDOMWrapper = ({
     Platform.OS === 'web'
       ? ({
           overflowY: 'auto',
+          scrollbarGutter: 'stable',
           overscrollBehaviorY: 'contain',
           WebkitOverflowScrolling: 'touch',
         } satisfies ViewStyle & {
           overflowY: 'auto'
+          scrollbarGutter: 'stable'
           overscrollBehaviorY: 'contain'
           WebkitOverflowScrolling: 'touch'
         })
@@ -814,6 +830,8 @@ export const BibleDOMWrapper = ({
       >
         <BibleDOMComponent
           tabId={tabId}
+          keepsPlaceOnSelection={keepsPlaceOnSelection}
+          endRoom={keepsPlaceOnSelection ? endRoom : undefined}
           onReaderIntent={onReaderIntent}
           focusedMetadataItems={focusedMetadataItems}
           onFocusedMetadataPress={async (type, id) => {

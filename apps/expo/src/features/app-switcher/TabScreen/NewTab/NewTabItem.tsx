@@ -9,6 +9,7 @@ import Box, { TouchableBox } from '~common/ui/Box'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
 import TabIcon from '~features/app-switcher/utils/getIconByTabType'
+import { useFillNewTab } from '../../useFillNewTab'
 import { getDefaultData, TabItem } from '../../../../state/tabs'
 interface NewTabItemProps {
   type: TabItem['type']
@@ -25,7 +26,10 @@ interface NewTabItemProps {
 const useOpenTabByType = ({ type, newAtom }: NewTabItemProps) => {
   const launchSearch = useLaunchSearch()
   const [tab, setTab] = useAtom(newAtom)
+  const newTab = useFillNewTab(tab.id)
   const onPress = () => {
+    // A plan is chosen first: it has no page of its own to open on.
+    if (newTab?.isBeside && type !== 'plan') return newTab.fillWith(type)
     if (launchSearch(type, Platform.OS === 'web' ? undefined : newAtom)) return
     setTab({ ...tab, previewUri: '', type, ...getDefaultData(type) } as TabItem)
   }

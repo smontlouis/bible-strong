@@ -1,6 +1,7 @@
 import React from 'react'
 import { act, create } from 'react-test-renderer'
-import { atom, getDefaultStore } from 'jotai/vanilla'
+import { Provider } from 'jotai/react'
+import { atom, createStore, getDefaultStore } from 'jotai/vanilla'
 
 import type { BibleTab } from '~state/tabs'
 import { bibleAudioStateAtom } from '~features/bible-audio/atoms'
@@ -11,6 +12,7 @@ const mockPause = jest.fn()
 const mockPlay = jest.fn()
 const mockOpenPlayer = jest.fn()
 let mockIsCurrentTab = false
+let mockVisibleTabIds: string[] = []
 
 jest.mock('~helpers/atomWithAsyncStorage', () => {
   const { atom: createAtom } = jest.requireActual<typeof import('jotai/vanilla')>('jotai/vanilla')
@@ -31,9 +33,14 @@ jest.mock('~helpers/bibleVersions', () => ({
   getBibleVersionCanonId: () => 'protestant-66',
 }))
 
-jest.mock('~state/tabs', () => ({
-  useIsCurrentTab: () => () => mockIsCurrentTab,
-}))
+jest.mock('~state/tabs', () => {
+  const { atom } = jest.requireActual('jotai/vanilla')
+  return {
+    parallelDisplayModeAtom: atom('horizontal'),
+    useIsCurrentTab: () => () => mockIsCurrentTab,
+    visibleTabIdsAtom: atom(() => mockVisibleTabIds),
+  }
+})
 
 jest.mock('~features/bible-audio/audioCatalog', () => {
   const { atom } = jest.requireActual('jotai/vanilla')
@@ -112,6 +119,38 @@ describe('BibleFooter', () => {
       { version: 'LSG', book, chapter: 2 },
       { tabId: undefined }
     )
+  })
+
+  it('shows nothing in a tab out of sight', () => {
+    mockVisibleTabIds = ['other-tab']
+    expect(renderFooter({ isInTab: true }).toJSON()).toBeNull()
+  })
+
+  it('keeps the arrows of a tab shown beside the active one, and leaves it the audio', () => {
+    mockVisibleTabIds = ['other-tab', 'bible-tab']
+    // A store of its own: the atom of the mock is read once per store
+    let renderer: ReturnType<typeof create>
+    act(() => {
+      renderer = create(
+        <Provider store={createStore()}>
+          <BibleFooter
+            bibleAtom={atom({
+              id: 'bible-tab',
+              data: { parallelVersions: [] },
+            } as unknown as BibleTab)}
+            book={book}
+            chapter={2}
+            goToPrevChapter={jest.fn()}
+            goToNextChapter={jest.fn()}
+            version="LSG"
+          />
+        </Provider>
+      )
+    })
+    const footer = renderer!.root.find(node => String(node.type) === 'BasicFooter')
+
+    expect(footer.props.hidesAudio).toBe(true)
+    expect(footer.props.onNextChapter).toBeDefined()
   })
 
   it('hands the tab to the player so that it follows the audio', () => {

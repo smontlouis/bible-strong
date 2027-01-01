@@ -131,7 +131,8 @@ const StructuredInterlinearVerse = ({
         if (displayMode === 'transliteration') {
           return (
             <span key={`${token.ordinal}:${token.startOffset}`}>
-              {prefix}
+              {/* Hebrew punctuation between Latin words would turn their order around */}
+              <bdi>{prefix}</bdi>
               <button
                 type="button"
                 aria-label={selectionIdentities.map(identity => identity.code).join(' · ')}
@@ -262,7 +263,7 @@ const StructuredInterlinearVerse = ({
           </span>
         )
       })}
-      {layout.trailing}
+      {displayMode === 'transliteration' ? <bdi>{layout.trailing}</bdi> : layout.trailing}
     </>
   )
 }

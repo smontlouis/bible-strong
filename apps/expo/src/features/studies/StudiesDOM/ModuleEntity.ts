@@ -54,12 +54,13 @@ class ModuleEntity extends Module {
 
   receiveEntityBlock = (data: StudyEntityEmbedPayload) => {
     const range = this.getInsertionRange()
+    // After the words selected, if any: they are never replaced
+    const index = range.index + range.length
     this.quill.focus()
-    if (range.length) return
-    this.quill.insertEmbed(range.index, 'block-entity', data, Quill.sources.USER)
-    this.quill.insertText(range.index + 1, ' ', Quill.sources.USER)
-    this.quill.setSelection(range.index + 2, Quill.sources.SILENT)
-    scrollSelectionIntoView(this.quill, { index: range.index, length: 2 })
+    this.quill.insertEmbed(index, 'block-entity', data, Quill.sources.USER)
+    this.quill.insertText(index + 1, ' ', Quill.sources.USER)
+    this.quill.setSelection(index + 2, Quill.sources.SILENT)
+    scrollSelectionIntoView(this.quill, { index, length: 2 })
   }
 }
 

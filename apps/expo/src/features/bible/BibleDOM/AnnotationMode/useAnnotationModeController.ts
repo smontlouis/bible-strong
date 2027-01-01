@@ -10,13 +10,13 @@ import { SelectionRange } from './selectionUtils'
 import { useTouchSelection } from './useTouchSelection'
 import type { VerseSelectionHandles } from './useAnnotationHighlights'
 import { useAnnotationEvents } from './useAnnotationEvents'
-import type { VerseTarget } from './verseTargets'
+import type { VersePress, VerseTarget } from './verseTargets'
 
 /** Callbacks for gesture handling passed through to touch selection */
 interface AnnotationModeCallbacks {
   onMouseSelectionStart?: (verse: VerseTarget) => boolean
   /** Called on single tap - receives the verse (and its version) and touch position */
-  onTapVerse?: (verse: VerseTarget, position: { x: number; y: number }) => void
+  onTapVerse?: (verse: VerseTarget, position: { x: number; y: number }, press?: VersePress) => void
   /** Whether a tap on this verse waits to rule out a double tap */
   shouldWaitForDoubleTap?: (verse: VerseTarget) => boolean
   /** Called when a tap is held back to rule out a double tap, before onTapVerse */

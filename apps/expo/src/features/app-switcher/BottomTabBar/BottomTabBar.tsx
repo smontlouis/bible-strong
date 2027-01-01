@@ -17,8 +17,10 @@ import MenuButton from './Buttons/MenuButton'
 import SearchButton from './Buttons/SearchButton'
 import TabButton from './Buttons/TabButton'
 import GroupTitleButton from './GroupTitleButton'
+import TabStripBar from './TabStripBar'
 import useBottomTabBar from './useBottomTabBar'
 import useTabBarSwipeGesture from './useTabBarSwipeGesture'
+import { useTabStripHeight } from './useTabStripHeight'
 type BottomTabBarProps = {
   openMenu: () => void
   openHome: () => void
@@ -31,7 +33,8 @@ const BottomTabBar = ({ openMenu, openHome }: BottomTabBarProps) => {
   const insets = useSafeAreaInsets()
   // The small audio player is the bar's top row while a passage is loaded.
   const miniPlayerHeight = useBibleAudioMiniPlayerHeight()
-  const bottomBarHeight = TAB_ICON_SIZE + miniPlayerHeight + insets.bottom
+  const tabStripHeight = useTabStripHeight()
+  const bottomBarHeight = TAB_ICON_SIZE + tabStripHeight + miniPlayerHeight + insets.bottom
   // Reading mode shows the pages alone: the bar leaves as in full screen.
   const readingMode = useBookPose()
   const isFullScreenBible = useAtomValue(isFullScreenBibleAtom) || readingMode
@@ -55,6 +58,7 @@ const BottomTabBar = ({ openMenu, openHome }: BottomTabBarProps) => {
       ]}
     >
       <BibleAudioMiniPlayer variant="bar" />
+      <TabStripBar />
       <GestureDetector gesture={panGesture}>
         <AnimatedBox
           className="overflow-hidden border-continuous flex-row items-center justify-around px-[20px] absolute left-[0px] right-[0px] bottom-[0px]"

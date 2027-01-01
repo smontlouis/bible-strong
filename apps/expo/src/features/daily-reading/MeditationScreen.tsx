@@ -14,6 +14,7 @@ import Header from '~common/Header'
 import ContextualMenu from '~common/ContextualPanel/ContextualMenu'
 import Link from '~common/Link'
 import Box, { usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import Button from '~common/ui/Button'
 import Container from '~common/ui/Container'
 import Text from '~common/ui/Text'
@@ -75,6 +76,7 @@ export const MeditationReader = ({
   const router = useRouter()
   const paramsSheet = useRef<SheetRef>(null)
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(64)
   const changeDate = (next: string) => {
     if (onDateChange) onDateChange(next)
     else router.setParams({ date: next, readingId: undefined })
@@ -169,7 +171,7 @@ export const MeditationReader = ({
           maxWidth: wide ? 940 : READING_TEXT_MAX_WIDTH + 40,
           alignSelf: 'center',
           padding: wide ? 32 : 20,
-          paddingBottom: 64 + bottomInset,
+          paddingBottom: endRoom + bottomInset,
         }}
       >
         <Box className={wide ? 'flex-row items-start gap-[40px]' : 'gap-[28px]'}>

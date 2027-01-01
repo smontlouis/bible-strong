@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   type SectionListRenderItem,
+  type ViewStyle,
 } from 'react-native'
 import { useNavigation } from 'expo-router'
 import { useAtom } from 'jotai/react'
@@ -44,7 +45,13 @@ import { useOfflineResourceRegistry } from '~features/resources/useOfflineResour
 import { useResourceAccess } from '~features/resources/resourceAccess'
 import FavoriteStar from './FavoriteStar'
 import LanguageFlag from './LanguageFlag'
+import { RepeatedVersionContext } from './RepeatedVersionContext'
 const ESTIMATED_CATALOG_ROW_HEIGHT = 72
+// The browser's own style, which React Native does not type
+const THIN_SCROLLBAR = {
+  scrollbarWidth: 'thin',
+  scrollbarColor: '#80808050 transparent',
+} as ViewStyle
 
 export const useVersionCatalog = (
   catalog: Version[],
@@ -239,11 +246,8 @@ const LanguagesTitle = () => {
   )
 }
 
-/**
- * The favourites take a title above their card; a language is the first row of its own card.
- * Sticky, so it takes the canvas edge to edge to cover the cards scrolling under it.
- */
-const VersionCatalogSectionHeader = ({
+/** In a panel on a computer, one flat list on the panel's ground: no canvas, no cards. */
+const PanelSectionHeader = ({
   section,
   onToggle,
 }: {
@@ -251,6 +255,61 @@ const VersionCatalogSectionHeader = ({
   onToggle?: (key: string) => void
 }) => {
   const { t } = useTranslation()
+  if (section.key === FAVORITE_VERSIONS_SECTION) {
+    return (
+      <Box className="flex-row items-center gap-[6px] h-[32px] px-[16px] bg-reverse">
+        <FavoriteStar size={12} />
+        <Text accessibilityRole="header" className="text-[12px] font-semibold text-grey">
+          {section.title}
+        </Text>
+      </Box>
+    )
+  }
+
+  const count = t('versionCatalog.versionCount', { count: section.versionCount })
+  const toggle = section.collapsible && onToggle ? () => onToggle(section.key) : undefined
+
+  return (
+    <Box className="px-[8px] py-[1px] bg-reverse">
+      <TouchableOpacity
+        accessibilityRole={toggle ? 'button' : 'header'}
+        aria-expanded={toggle ? !section.collapsed : undefined}
+        accessibilityLabel={`${section.title}, ${count}`}
+        disabled={!toggle}
+        onPress={toggle}
+        style={{ borderRadius: 8 }}
+      >
+        <Box className="flex-row items-center gap-[10px] h-[38px] px-[8px]">
+          <LanguageFlag language={section.key} size={18} />
+          <Text className="flex-[1] text-[14px] font-semibold">{section.title}</Text>
+          {toggle && (
+            <FeatherIcon
+              name={section.collapsed ? 'chevron-down' : 'chevron-up'}
+              size={16}
+              color="grey"
+            />
+          )}
+        </Box>
+      </TouchableOpacity>
+    </Box>
+  )
+}
+
+/**
+ * The favourites take a title above their card; a language is the first row of its own card.
+ * Sticky, so it takes the canvas edge to edge to cover the cards scrolling under it.
+ */
+const VersionCatalogSectionHeader = ({
+  section,
+  onToggle,
+  isPanel,
+}: {
+  section: VersionCatalogSection
+  onToggle?: (key: string) => void
+  isPanel: boolean
+}) => {
+  const { t } = useTranslation()
+  if (isPanel) return <PanelSectionHeader section={section} onToggle={onToggle} />
   if (section.key === FAVORITE_VERSIONS_SECTION) {
     return (
       <Box className="overflow-hidden border-continuous flex-row items-center gap-[6px] px-[24px] pt-[14px] pb-[9px] bg-canvas">
@@ -273,7 +332,7 @@ const VersionCatalogSectionHeader = ({
       >
         <TouchableOpacity
           accessibilityRole={toggle ? 'button' : 'header'}
-          accessibilityState={toggle ? { expanded: !section.collapsed } : undefined}
+          aria-expanded={toggle ? !section.collapsed : undefined}
           accessibilityLabel={`${section.title}, ${count}`}
           disabled={!toggle}
           onPress={toggle}
@@ -340,6 +399,17 @@ const scrollToCatalogVersion = (
 ) => {
   const location = getVersionCatalogLocation(sections, versionId)
   if (!location) return false
+
+  // On the web the rows are all there but not measured yet by the list, which would go to its top
+  if (Platform.OS === 'web') {
+    const scroller = list?.getScrollableNode?.() as unknown as HTMLElement | null | undefined
+    const row = scroller?.querySelector?.<HTMLElement>(`[data-version-id="${versionId}"]`)
+    if (scroller && row) {
+      const offset = row.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+      scroller.scrollTop += offset - (scroller.clientHeight - row.offsetHeight) / 2
+      return true
+    }
+  }
 
   list?.scrollToLocation({
     ...location,
@@ -476,6 +546,10 @@ export const VersionCatalogList = ({
     )
   }
 
+  const favorites = sections.find(section => section.key === FAVORITE_VERSIONS_SECTION)
+  const isRepeated = (section: VersionCatalogSection, version: VersionCatalogItem) =>
+    section !== favorites && Boolean(favorites?.data.some(({ id }) => id === version.id))
+
   return (
     <SectionList<VersionCatalogItem, VersionCatalogSection>
       // Without a sticky header (no result), the scroll view stops following its offset: a new one,
@@ -483,8 +557,10 @@ export const VersionCatalogList = ({
       key={sections.length ? 'sections' : 'empty'}
       ref={scrollableRef}
       style={{
-        backgroundColor: theme.colors.canvas,
-        ...(isWebPanel ? { maxHeight: Math.min(420, windowHeight * 0.65) } : {}),
+        backgroundColor: isWebPanel ? theme.colors.reverse : theme.colors.canvas,
+        ...(isWebPanel
+          ? { maxHeight: Math.min(420, windowHeight * 0.65), ...THIN_SCROLLBAR }
+          : undefined),
       }}
       contentContainerStyle={{
         paddingTop: 0,
@@ -523,17 +599,30 @@ export const VersionCatalogList = ({
         <VersionCatalogSectionHeader
           section={section}
           onToggle={onToggleSection && toggleSection}
+          isPanel={isWebPanel}
         />
       )}
       // Under the favourites rather than in a header, where it would stick with a language
       renderSectionFooter={({ section }) =>
-        section.key === FAVORITE_VERSIONS_SECTION && sections.length > 1 ? <LanguagesTitle /> : null
+        section.key === FAVORITE_VERSIONS_SECTION && sections.length > 1 ? (
+          isWebPanel ? (
+            <Box className="h-[1px] mx-[16px] my-[8px] bg-separator" />
+          ) : (
+            <LanguagesTitle />
+          )
+        ) : null
       }
-      renderItem={info => (
-        <VersionCatalogRow section={info.section} index={info.index}>
-          {renderItem(info)}
-        </VersionCatalogRow>
-      )}
+      renderItem={info =>
+        isWebPanel ? (
+          <RepeatedVersionContext value={isRepeated(info.section, info.item)}>
+            {renderItem(info)}
+          </RepeatedVersionContext>
+        ) : (
+          <VersionCatalogRow section={info.section} index={info.index}>
+            {renderItem(info)}
+          </VersionCatalogRow>
+        )
+      }
       ListEmptyComponent={
         <Box className="overflow-hidden border-continuous flex-[1] items-center justify-center px-[32px]">
           <FeatherIcon name="search" size={28} color="tertiary" />

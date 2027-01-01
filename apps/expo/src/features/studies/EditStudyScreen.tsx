@@ -26,7 +26,9 @@ import { createStudyEndpoint } from '~features/studyRelations/endpoints'
 import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import { useRecordHistory } from '~features/history/useRecordHistory'
 import PrintOnly from '~features/print/PrintOnly'
-import { createStudyContentAutosave } from './studyContentAutosave'
+import { isEmptyStudy } from './isEmptyStudy'
+import { writesDirectly } from './writesDirectly'
+import { createStudyContentAutosave, registerStudyAutosave } from './studyContentAutosave'
 import { requestFeatureOnboarding } from '~features/feature-onboarding/featureOnboardingRequests'
 import { ONBOARDING_IDS } from '~features/feature-onboarding/onboardingConfig'
 type EditStudyScreenProps = {
@@ -94,7 +96,6 @@ const EditStudyScreen = ({
       dispatch(updateStudy({ ...change, modified_at: Date.now() }))
     })
   )
-  const [isReadOnly, setIsReadOnly] = useState(true)
   const renameModalRef = useRef<SheetRef>(null)
   const openEntityRelations = useOpenEntityRelations()
   const setOpenedFromTab = useSetAtom(openedFromTabAtom)
@@ -102,6 +103,9 @@ const EditStudyScreen = ({
 
   const fontFamily = useSelector((state: RootState) => state.user.fontFamily)
   const currentStudy = useSelector((state: RootState) => state.user.bible.studies[studyId])
+  const [isDirect] = useState(writesDirectly)
+  const [isReading, setIsReading] = useState(() => !isEmptyStudy(currentStudy?.content))
+  const isReadOnly = isReading && !isDirect
   const studyEndpoint: Extract<RelationEndpoint, { type: 'study' }> = createStudyEndpoint(
     studyId,
     currentStudy?.title || t('Études')
@@ -134,6 +138,7 @@ const EditStudyScreen = ({
     }
   }, [contentAutosave])
   useFocusEffect(useCallback(() => () => contentAutosave.flush(), [contentAutosave]))
+  useEffect(() => registerStudyAutosave(contentAutosave.flush), [contentAutosave])
 
   // Control weither bible webview send back to study tab or not
   const markOpenedFromTab = useEffectEvent(() => setOpenedFromTab(openedFromTab))
@@ -171,14 +176,14 @@ const EditStudyScreen = ({
     <FormSheetScreen isFormSheet={isFormSheet} reserveBottom>
       {studyAtom && <TabTitleUpdater studyAtom={studyAtom} title={currentStudy.title} />}
       <EditStudyHeader
-        isReadOnly={isReadOnly}
+        isReadOnly={isReadOnly || isDirect}
         hasBackButton={isFormSheet ? canGoBackInStack : hasBackButton}
         openRenameModal={() => renameModalRef.current?.present()}
         openRelationsModal={() => openEntityRelations(studyEndpoint)}
         setReadOnly={() => {
           // The read view reloads the editor from the store: it must hold the latest edits.
           contentAutosave.flush()
-          setIsReadOnly(true)
+          setIsReading(true)
         }}
         title={currentStudy.title}
         study={currentStudy}
@@ -189,14 +194,17 @@ const EditStudyScreen = ({
         <Text className="text-[26px] font-bold mb-[16px]">{currentStudy.title}</Text>
       </PrintOnly>
       <StudiesDomWrapper
+        key={studyId}
         tags={currentStudy.tags}
         relationCount={relationCount}
         onOpenRelations={() => openEntityRelations(studyEndpoint)}
         isReadOnly={isReadOnly}
+        isDirect={isDirect}
         onDeltaChangeCallback={onDeltaChangeCallback}
         contentToDisplay={currentStudy.content}
         fontFamily={fontFamily}
-        params={{ ...params, studyId }}
+        // What was picked for another Study, open beside, is not for this one
+        params={params.studyId === studyId ? { ...params, studyId } : { studyId }}
         studyAtom={studyAtom}
         studyId={studyId}
         isFormSheet={isFormSheet}
@@ -215,7 +223,7 @@ const EditStudyScreen = ({
           accessibilityLabel={t('accessibility.editStudy')}
           icon="edit-2"
           onPress={() => {
-            setIsReadOnly(false)
+            setIsReading(false)
             requestFeatureOnboarding(ONBOARDING_IDS.STUDIES, { delayMs: 600 })
           }}
         />

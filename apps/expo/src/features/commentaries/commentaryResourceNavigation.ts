@@ -13,6 +13,11 @@ type CommentarySectionRange = {
 const DEFAULT_CHAPTER_CONTEXT_THRESHOLD = 8
 const CHAPTER_CONTEXT_RATIO = 0.6
 
+const getChapterContextThreshold = (chapterVerseCount: number | undefined) =>
+  chapterVerseCount
+    ? Math.max(3, Math.ceil(chapterVerseCount * CHAPTER_CONTEXT_RATIO))
+    : DEFAULT_CHAPTER_CONTEXT_THRESHOLD
+
 const getSectionSpan = (section: CommentarySectionRange) =>
   section.rangeEndVerse - section.rangeStartVerse + 1
 
@@ -24,6 +29,23 @@ export const getCommentarySectionsForVerse = <Section extends CommentarySectionR
   return sections.filter(
     section => verse >= section.rangeStartVerse && verse <= section.rangeEndVerse
   )
+}
+
+/**
+ * The sections that bear on selected verses, in the order of the chapter. One on most of the
+ * chapter says nothing of these verses in particular: it counts when no other one does.
+ */
+export const getCommentarySectionsForVerses = <Section extends CommentarySectionRange>(
+  sections: readonly Section[],
+  verses: readonly number[],
+  chapterVerseCount?: number
+) => {
+  const matching = sections.filter(section =>
+    verses.some(verse => verse >= section.rangeStartVerse && verse <= section.rangeEndVerse)
+  )
+  const threshold = Math.max(getChapterContextThreshold(chapterVerseCount), verses.length + 1)
+  const direct = matching.filter(section => getSectionSpan(section) < threshold)
+  return direct.length ? direct : matching
 }
 
 /**
@@ -53,9 +75,7 @@ export const groupCommentarySectionsForVerse = <Section extends CommentarySectio
   chapterVerseCount?: number
 }) => {
   const matchingSections = getCommentarySectionsForVerse(sections, verse)
-  const chapterContextThreshold = chapterVerseCount
-    ? Math.max(3, Math.ceil(chapterVerseCount * CHAPTER_CONTEXT_RATIO))
-    : DEFAULT_CHAPTER_CONTEXT_THRESHOLD
+  const chapterContextThreshold = getChapterContextThreshold(chapterVerseCount)
   const directSections: Section[] = []
   const chapterContextSections: Section[] = []
 

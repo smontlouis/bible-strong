@@ -7,8 +7,10 @@ import type { VerseSelectionHandles } from './useAnnotationHighlights'
 import { findVerseContainer, getCaretInfoFromPoint, isIgnoredVerseTouchTarget } from './domUtils'
 import {
   createVerseCellKey,
+  getVersePress,
   getVerseTarget,
   isSameVerseColumn,
+  type VersePress,
   type VerseTarget,
 } from './verseTargets'
 import { getDOMScrollTarget, scrollDOMBy } from '../domScroll'
@@ -66,6 +68,7 @@ interface TouchState {
 interface HeldTap {
   verse: VerseTarget
   position: Position
+  press?: VersePress
   // The verse of one version tapped (double taps need the same verse of the same version)
   cellKey: string
   endedAt: number
@@ -105,7 +108,7 @@ function resetTouchState(state: TouchState): void {
 /** Callbacks for gesture handling */
 export interface TouchSelectionCallbacks {
   /** Called on single tap - receives the verse and touch position for word-level selection */
-  onTapVerse?: (verse: VerseTarget, position: { x: number; y: number }) => void
+  onTapVerse?: (verse: VerseTarget, position: { x: number; y: number }, press?: VersePress) => void
   /**
    * Whether a tap on this verse waits to see if a second one follows. Without a double tap
    * that could do anything there, the tap is reported at once. Defaults to waiting.
@@ -413,7 +416,7 @@ export function useTouchSelection({
     const heldTap = heldTapRef.current
     if (!heldTap) return
     dropHeldTap()
-    callbacksRef.current.onTapVerse?.(heldTap.verse, heldTap.position)
+    callbacksRef.current.onTapVerse?.(heldTap.verse, heldTap.position, heldTap.press)
   }
 
   const isDoubleTapOfHeldTap = (cellKey: string, now: number) => {
@@ -423,17 +426,24 @@ export function useTouchSelection({
 
   // A single tap is held back only where a double tap could follow and do something.
   // A tap on another verse first reports the one still held, so no tap is ever lost.
-  const handleSingleTap = (verse: VerseTarget, position: Position, now: number) => {
+  const handleSingleTap = (
+    verse: VerseTarget,
+    position: Position,
+    now: number,
+    press?: VersePress
+  ) => {
     releaseHeldTap()
     const cbs = callbacksRef.current
-    if (!(cbs.shouldWaitForDoubleTap?.(verse) ?? true)) {
-      cbs.onTapVerse?.(verse, position)
+    const isMultiple = press === 'range' || press === 'several'
+    if (isMultiple || !(cbs.shouldWaitForDoubleTap?.(verse) ?? true)) {
+      cbs.onTapVerse?.(verse, position, press)
       return
     }
 
     heldTapRef.current = {
       verse,
       position,
+      press,
       cellKey: createVerseCellKey(verse),
       endedAt: now,
       timer: setTimeout(releaseHeldTap, DOUBLE_TAP_DELAY),
@@ -466,6 +476,8 @@ export function useTouchSelection({
     let lastTouchEndAt = 0
     let mouseIsDown = false
     let suppressMouseClickUntil = 0
+    // macOS turns a press with Control into a right click: no click follows
+    let controlPressAt = 0
 
     const handleTouchStart = (e: TouchEvent) => {
       if (e.touches.length > 1) return
@@ -703,6 +715,8 @@ export function useTouchSelection({
     const handleMouseDown = (e: MouseEvent) => {
       if (e.button !== 0 || Date.now() - lastTouchEndAt < 700) return
       if (isIgnoredVerseTouchTarget(e.target)) return
+      // Shift would select the text of the page up to the pointer
+      if (e.shiftKey) e.preventDefault()
 
       const touchState = touchStateRef.current
       const cbs = callbacksRef.current
@@ -710,6 +724,7 @@ export function useTouchSelection({
 
       clearLongPressTimer()
       mouseIsDown = true
+      controlPressAt = e.ctrlKey ? now : 0
       touchState.startPos = { x: e.clientX, y: e.clientY }
       touchState.isDragging = false
       touchState.isSwipe = false
@@ -839,7 +854,16 @@ export function useTouchSelection({
 
     const handleContextMenu = (e: MouseEvent) => {
       const verseContainer = e.target instanceof Element ? findVerseContainer(e.target) : null
-      if (verseContainer) e.preventDefault()
+      if (!verseContainer) return
+      e.preventDefault()
+      const verse = getVerseTarget(verseContainer)
+      if (!verse || !controlPressAt || isIgnoredVerseTouchTarget(e.target)) return
+      controlPressAt = 0
+      clearLongPressTimer()
+      // The browsers that send a click as well have it ignored
+      const now = Date.now()
+      suppressMouseClickUntil = now + 700
+      handleSingleTap(verse, { x: e.clientX, y: e.clientY }, now, 'several')
     }
 
     // Desktop browsers don't emit TouchEvents for mouse clicks. Expo DOM
@@ -857,6 +881,8 @@ export function useTouchSelection({
         getVerseTarget(e.target instanceof Element ? findVerseContainer(e.target) : null) ??
         getVerseNearPoint(e.clientX, e.clientY)
       if (!verse) {
+        // A verse just missed while adding some to the selection: it keeps what it holds
+        if (getVersePress(e) !== 'alone') return
         // A click on a handle itself, off the text, is not a click away from the text
         if (!findVerseSelectionHandle(e.clientX, e.clientY)) callbacksRef.current.onTapEmpty?.()
         return
@@ -865,7 +891,7 @@ export function useTouchSelection({
       // The browser reports a double click itself (dblclick): the second click of one only
       // replaces the tap held by the first, which dblclick then drops.
       if (isDoubleTapOfHeldTap(createVerseCellKey(verse), Date.now())) dropHeldTap()
-      handleSingleTap(verse, { x: e.clientX, y: e.clientY }, Date.now())
+      handleSingleTap(verse, { x: e.clientX, y: e.clientY }, Date.now(), getVersePress(e))
     }
 
     const handleDoubleClick = (e: MouseEvent) => {

@@ -10,13 +10,19 @@ import {
   type ResourceShare,
 } from '~features/share/resourceShare'
 import type { StrongLexiconEntry } from '~features/resources/strongLexiconAccess'
-import { createStrongEndpoint } from '~features/studyRelations/endpoints'
+import { useInsertInStudy } from '~features/studies/drag/useInsertInStudy'
+import {
+  INSERT_IN_STUDY,
+  insertInStudyMenuAction,
+} from '~features/studies/drag/insertInStudyMenuAction'
+import { createEntityOperations } from '~features/studies/studyQuotes'
 import { useOpenEntityRelations } from '~features/studyRelations/useOpenEntityRelations'
 import generateUUID from '~helpers/generateUUID'
 import { getStrongShareUrl } from '~helpers/publicSiteLinks'
 import { createStrongIdentity } from '~helpers/strongIdentities'
 import { unifiedTagsModalAtom } from '~state/app'
 import type { StrongDetailRouteContext } from './strongDetailRoutes'
+import { createStrongEntryEndpoint, createStrongStudyPayload } from './strongStudyPayload'
 import { useStrongLexiconLanguage } from './useStrongLexiconLanguage'
 type Props = {
   context: StrongDetailRouteContext
@@ -38,12 +44,8 @@ const StrongEntryMenu = ({ context, entry }: Props) => {
   const { language, menuTitle, toggleLanguage } = useStrongLexiconLanguage()
   const stepStrongCode = entry.stepCode
   const stepStrongIdentity = createStrongIdentity(stepStrongCode, entry.language)
-  const strongEndpoint = createStrongEndpoint({
-    language: entry.language,
-    code: stepStrongCode,
-    labelFallback: entry.gloss,
-    originalWord: entry.original,
-  })
+  const strongEndpoint = createStrongEntryEndpoint(entry)
+  const insertInStudy = useInsertInStudy()
 
   const share: ResourceShare = {
     url: getStrongShareUrl(stepStrongCode, entry.language, language),
@@ -74,7 +76,8 @@ const StrongEntryMenu = ({ context, entry }: Props) => {
       type: 'strong',
       data: {
         ...context,
-        book: entry.language === 'hebrew' ? 1 : 40,
+        // The verse the word was pressed in; any book of its Testament otherwise.
+        book: context.book ?? (entry.language === 'hebrew' ? 1 : 40),
         reference: stepStrongCode,
         identityKind: stepStrongIdentity.kind,
         identityCode: stepStrongCode,
@@ -87,6 +90,7 @@ const StrongEntryMenu = ({ context, entry }: Props) => {
       tabActions
       actions={
         [
+          ...insertInStudyMenuAction(t, insertInStudy),
           { id: 'language', title: menuTitle, image: 'globe' },
           { id: 'tags', title: t('Étiquettes'), image: 'tag' },
           {
@@ -103,6 +107,9 @@ const StrongEntryMenu = ({ context, entry }: Props) => {
         ] as MenuAction[]
       }
       onPressAction={({ nativeEvent }) => {
+        if (nativeEvent.event === INSERT_IN_STUDY) {
+          insertInStudy?.(createEntityOperations(createStrongStudyPayload(entry)))
+        }
         if (nativeEvent.event === 'language') toggleLanguage()
         if (nativeEvent.event === 'tags') openTags()
         if (nativeEvent.event === 'relations') openEntityRelations(strongEndpoint)

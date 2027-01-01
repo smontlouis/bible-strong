@@ -162,13 +162,17 @@ export function bibleContext(tab: import('~state/tabs').BibleTab): ReadingContex
 
 export function commentaryCollectionContext(
   verse: string,
-  projections: string[] = []
+  projections: string[] = [],
+  /** Several verses of the chapter; none: the whole chapter. */
+  verses?: string[]
 ): ReadingContext | null {
   if (!/^\d+-\d+-\d+$/.test(verse)) return null
   const [book, chapter, number] = verse.split('-').map(Number)
   if (book < 1 || book > 66 || chapter < 1 || chapter > 150 || number < 1 || number > 176)
     return null
-  const reference = verseToReference({ bookNum: book, chapterNum: chapter, verses: [number] })
+  const reference = verses?.length
+    ? verseToReference([...verses])
+    : verseToReference({ bookNum: book, chapterNum: chapter, verses: verses ? [] : [number] })
   const authors = projections.flatMap(projectionId => {
     const parsed = parseCommentaryResourceParams({
       projectionId,

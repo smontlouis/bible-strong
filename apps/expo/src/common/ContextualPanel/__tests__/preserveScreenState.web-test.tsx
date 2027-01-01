@@ -65,10 +65,11 @@ it('preserves the current form while a nested selector is open and after going b
   act(() => view!.root.findByType('input').props.onChange({ target: { value: 'Genèse 1' } }))
   act(() => navigation.open('selector'))
   expect(view!.root.findByType('input').props.value).toBe('Genèse 1')
-  expect(view!.root.findByType('Content' as React.ElementType).props.style.width).toBe(500)
+  // The width asked for, with the padding and the border around it
+  expect(view!.root.findByType('Content' as React.ElementType).props.style.width).toBe(518)
   act(() => navigation.back())
   expect(view!.root.findByType('input').props.value).toBe('Genèse 1')
-  expect(view!.root.findByType('Content' as React.ElementType).props.style.width).toBe(340)
+  expect(view!.root.findByType('Content' as React.ElementType).props.style.width).toBe(358)
   act(() => view!.unmount())
 })
 

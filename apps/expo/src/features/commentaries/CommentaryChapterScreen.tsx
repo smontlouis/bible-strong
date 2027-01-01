@@ -15,6 +15,7 @@ import Header from '~common/Header'
 import Loading from '~common/Loading'
 import ScrollView from '~common/ui/ScrollView'
 import Box, { TouchableBox, usePageBottomInset } from '~common/ui/Box'
+import { usePageEndRoom } from '~features/app-switcher/usePageEndRoom'
 import FormSheetScreen from '~common/ui/FormSheetScreen'
 import { FeatherIcon } from '~common/ui/Icon'
 import Text from '~common/ui/Text'
@@ -31,10 +32,12 @@ import { useCanGoBackInStack } from '~navigation/useCanGoBackInStack'
 import { usePushRouteOnce } from '~navigation/usePushRouteOnce'
 import { useRecordHistory } from '~features/history/useRecordHistory'
 import { getCommentaryResourceHistoryEntry } from './commentaryResourceHistory'
-import { getDefaultBibleTab, useBibleTabActions } from '~state/tabs'
+import { activeBibleTabVersionAtom, getDefaultBibleTab, useBibleTabActions } from '~state/tabs'
 import { openCommentaryBookSelector } from './commentaryBookSelector'
 import CommentaryResourceHeaderActions from './CommentaryResourceHeaderActions'
 import { getCommentaryShare } from './shareCommentary'
+import { getCommentaryStudyItem } from './commentaryQuoteSource'
+import { useDefaultBibleVersion } from '~state/useDefaultBibleVersion'
 import CommentaryRoomIntro from './CommentaryRoomIntro'
 import {
   getCommentarySectionsForVerse,
@@ -64,12 +67,15 @@ const CommentaryChapterScreen = ({
   const parsedFocusVerse = Number(params.focusVerse)
   const focusVerse =
     Number.isSafeInteger(parsedFocusVerse) && parsedFocusVerse > 0 ? parsedFocusVerse : undefined
+  const readingVersion = useAtomValue(activeBibleTabVersionAtom)
+  const defaultVersion = useDefaultBibleVersion()
   const resources = useResourceAccess()
   const router = useRouter()
   const pushRouteOnce = usePushRouteOnce()
   const { t } = useTranslation()
   const canGoBackInStack = useCanGoBackInStack()
   const bottomInset = usePageBottomInset()
+  const endRoom = usePageEndRoom(40)
   const { openBookSelector } = useBookAndVersionSelector()
   const [selectorAtom] = React.useState(() => {
     const initial = getDefaultBibleTab()
@@ -169,6 +175,13 @@ const CommentaryChapterScreen = ({
 
   const { entry, projection, book, chapter } = parsed
   const bookLabel = getCommentaryBookLabel(book)
+  const quoted = {
+    entry,
+    language: projection.language,
+    book,
+    chapter,
+    version: readingVersion ?? defaultVersion,
+  }
   const visibleSections = getCommentarySectionsForVerse(query.data?.sections ?? [], focusVerse)
   const chapterContextKey = `${projection.projectionId}:${book}:${chapter}:${focusVerse ?? 'all'}`
   const chapterContextExpanded = expandedChapterContextKey === chapterContextKey
@@ -236,7 +249,11 @@ const CommentaryChapterScreen = ({
         />
         <ScrollView
           backgroundColor="canvas"
-          contentContainerStyle={{ maxWidth: 600, padding: 18, paddingBottom: 40 + bottomInset }}
+          contentContainerStyle={{
+            maxWidth: 600,
+            padding: 18,
+            paddingBottom: endRoom + bottomInset,
+          }}
         >
           <CommentaryRoomIntro entry={entry} language={projection.language} />
 
@@ -330,6 +347,7 @@ const CommentaryChapterScreen = ({
                         t('commentaries.resource.introduction')
                       )}
                       preview={section.preview}
+                      studyItem={getCommentaryStudyItem({ ...quoted, section })}
                       onPress={() => openSection(section.id)}
                     />
                   ))}
@@ -376,6 +394,7 @@ const CommentaryChapterScreen = ({
                             t('commentaries.resource.introduction')
                           )}
                           preview={section.preview}
+                          studyItem={getCommentaryStudyItem({ ...quoted, section })}
                           onPress={() => openSection(section.id)}
                         />
                       ))

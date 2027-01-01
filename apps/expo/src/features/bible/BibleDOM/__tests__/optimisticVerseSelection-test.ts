@@ -1,6 +1,7 @@
 import {
   applyVerseToggles,
   createVerseToggle,
+  isSameSelection,
   isVerseToggleConfirmed,
   type OptimisticVerseToggle,
   type VerseSelection,
@@ -74,5 +75,15 @@ describe('optimistic verse selection', () => {
         held
       )
     ).toBe(false)
+  })
+
+  it('knows the selection it sent once it comes back', () => {
+    const sent = { selectedVerses: { '1-1-1': true, '1-1-2': true }, selectedVersesVersion: 'KJV' }
+    const returned = { '1-1-2': true, '1-1-1': true }
+
+    expect(isSameSelection({ ...sent, selectedVerses: returned }, sent)).toBe(true)
+    expect(isSameSelection({ ...sent, selectedVersesVersion: 'LSG' }, sent)).toBe(false)
+    expect(isSameSelection({ ...sent, selectedVerses: { '1-1-2': true } }, sent)).toBe(false)
+    expect(isSameSelection(empty, { ...empty, selectedVersesVersion: 'KJV' })).toBe(true)
   })
 })
