@@ -47,6 +47,9 @@ The service cuts a section into texts and replaces the tags inside sentences wit
 translation must bring back the same marks; else it is asked for again, then given up. The model can
 neither add a tag nor change a link.
 
+Claude is reached through Vercel AI Gateway, where the project already has an account: one bill, the prices
+of the provider, and a budget for the key of this service.
+
 ### What the reader sees
 
 A bar above the text offers the translation, with Strobi, and the star of Premium for those who do not

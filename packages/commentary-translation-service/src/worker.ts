@@ -1,11 +1,10 @@
 import { DurableObject } from 'cloudflare:workers'
 
-import Anthropic from '@anthropic-ai/sdk'
 import { answerWithCors } from '@bible-strong/worker-access/cors'
 
 import type { Asked } from './address'
 import { answer, refuse } from './answer'
-import { translateWith } from './claude'
+import { gateway, translateWith } from './claude'
 import { translateSection, type Made, type Progress, type Translated, type Tries } from './making'
 
 /** How long a request waits for a section before it answers how far it is. */
@@ -39,23 +38,18 @@ export class SectionTranslator extends DurableObject<Env> {
   }
 
   private async made(asked: Asked, key: string, content: string) {
-    const { TRANSLATIONS, SPENDING, MODEL, ANTHROPIC_API_KEY, ANTHROPIC_ADDRESS } = this.env
+    const { TRANSLATIONS, SPENDING, MODEL, AI_GATEWAY_API_KEY, AI_GATEWAY_ADDRESS } = this.env
     const { storage } = this.ctx
     // Another reader may have had it made while this one was on the way.
     const kept = await TRANSLATIONS.get(key)
     if (kept) return kept.json<Translated>()
-    const client = new Anthropic({
-      apiKey: ANTHROPIC_API_KEY,
-      baseURL: ANTHROPIC_ADDRESS,
-      timeout: 90_000,
-    })
     const made = await translateSection({
       content,
       source: asked.source,
       target: asked.target,
       work: `“${asked.entry.title}”, by ${asked.entry.author}`,
       model: MODEL,
-      translate: translateWith(client, MODEL),
+      translate: translateWith(gateway(AI_GATEWAY_API_KEY, AI_GATEWAY_ADDRESS), MODEL),
       allow: letters => SPENDING.get(SPENDING.idFromName('all')).allow(letters),
       tries: {
         get: () => storage.get<Tries>('tries'),

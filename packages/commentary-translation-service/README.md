@@ -28,6 +28,9 @@ reader with Premium asks for it, then keeps the translation for the next ones.
 | `making.ts`  | the texts gathered into requests, asked for again when a mark is lost                       |
 | `claude.ts`  | the instructions and the request to Claude                                                  |
 
+Claude is reached through Vercel AI Gateway, which speaks as Anthropic's Messages API does. What Sonnet
+declines or cannot take goes to another Claude (`FALLBACK`).
+
 The HTML never goes to the model: it receives texts where the tags inside a sentence are marks
 (`<x1>…</x1>`). A translation whose marks are not those of the original is refused, so that it can add
 neither a tag nor a link.
@@ -44,9 +47,9 @@ yarn commentary-translations:worker:deploy
 `.dev.vars`, `dev` uses it, and neither App Check nor Premium is asked for:
 
 ```
-ANTHROPIC_API_KEY=stand-in
+AI_GATEWAY_API_KEY=stand-in
 REVENUECAT_API_KEY=stand-in
-ANTHROPIC_ADDRESS=http://localhost:8797
+AI_GATEWAY_ADDRESS=http://localhost:8797
 RESOURCES_API=http://localhost:8797
 FIREBASE_APP_CHECK_ALLOWED_APP_IDS=*
 ```
@@ -57,7 +60,7 @@ The application reads the service at `EXPO_PUBLIC_TRANSLATIONS_URL`.
 
 `yarn workspace @bible-strong/commentary-translation-service compare` translates four sections with
 Sonnet and Haiku, with the code of the service, and writes them side by side in `comparison/` with what
-each has cost. It needs `ANTHROPIC_API_KEY` and is paid for.
+each has cost. It needs `AI_GATEWAY_API_KEY` and is paid for.
 
 After a change of `MODEL`, the translations already kept stay. Raise `RECIPE` (`address.ts`) to have
 them all made again, and paid for again.
@@ -66,7 +69,8 @@ them all made again, and paid for again.
 
 1. Create the **private** bucket `bible-strong-commentary-translations-prod`. Never give it a public address.
 2. Deploy the Worker.
-3. Set its two secrets (`wrangler secret put`): `ANTHROPIC_API_KEY`, and `REVENUECAT_API_KEY`, a V2 key
+3. Set its two secrets (`wrangler secret put`): `AI_GATEWAY_API_KEY`, a key of its own with
+   a budget, so that translations never use up the credits of the assistant, and `REVENUECAT_API_KEY`, a V2 key
    with the `customer_information:customers:read` permission only.
 
 `DAILY_LETTERS` bounds what a day can cost. `0` stops every new translation; those kept are still read.

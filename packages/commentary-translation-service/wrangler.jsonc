@@ -11,8 +11,8 @@
     },
   ],
   "vars": {
-    "MODEL": "claude-sonnet-5-6",
-    "ANTHROPIC_ADDRESS": "https://api.anthropic.com",
+    "MODEL": "anthropic/claude-sonnet-5.6",
+    "AI_GATEWAY_ADDRESS": "https://ai-gateway.vercel.sh",
     // The letters of the originals that may be sent in a day, a guard against a runaway: three million
     // cost about 15 dollars with Sonnet, for some 400 usual sections. 0 translates nothing new; what is
     // kept is still served.

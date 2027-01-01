@@ -1,4 +1,4 @@
-// Stands for Anthropic and for the Resource API, to try the service without a key and for nothing:
+// Stands for the AI gateway and for the Resource API, to try the service without a key and for nothing:
 // each segment comes back with the language in front, after a second. See the README.
 import { createServer } from 'node:http'
 

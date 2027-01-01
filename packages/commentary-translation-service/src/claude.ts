@@ -51,6 +51,13 @@ const FORMAT = jsonSchemaOutputFormat({
   additionalProperties: false,
 } as const)
 
+/** Asked by the gateway in the place of Sonnet. */
+const FALLBACK = 'anthropic/claude-sonnet-5'
+
+/** Vercel AI Gateway, which speaks as the Messages API of Anthropic does. */
+export const gateway = (apiKey: string, baseURL = 'https://ai-gateway.vercel.sh') =>
+  new Anthropic({ apiKey, baseURL, timeout: 90_000 })
+
 /** What the model said no to, or could not finish. */
 export class UntranslatedError extends Error {}
 
@@ -65,18 +72,15 @@ const contentOf = ({ source, target, work, before, texts }: Request) =>
 
 /** One translation for each text, in order; nothing where the model left one out. */
 export const translateWith = (client: Anthropic, model: string) => async (request: Request) => {
-  const message = await client.beta.messages
+  const message = await client.messages
     .stream({
       model,
       max_tokens: 16_000,
       system: INSTRUCTIONS,
       messages: [{ role: 'user', content: contentOf(request) }],
       output_config: { effort: 'low', format: FORMAT },
-      // A commentary speaks of wars and sins: what the model declines goes to the one advised for it.
-      // Haiku has none.
-      ...(model.includes('haiku')
-        ? {}
-        : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }),
+      // A commentary speaks of wars and sins: what Sonnet declines, or cannot take, goes to another.
+      ...(model.includes('haiku') ? {} : { providerOptions: { gateway: { models: [FALLBACK] } } }),
     })
     .finalMessage()
   if (message.stop_reason !== 'end_turn')

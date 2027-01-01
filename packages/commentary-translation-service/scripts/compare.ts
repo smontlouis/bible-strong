@@ -6,22 +6,26 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import Anthropic from '@anthropic-ai/sdk'
 import { isCommentaryTranslationLanguage } from '@bible-strong/resource-catalog/commentary-translation'
 import { buildCommentaryResourceSections } from '@bible-strong/resource-domain/contracts/commentarySections'
 
 import { askedBy } from '../src/address'
-import { translateWith } from '../src/claude'
+import { gateway, translateWith } from '../src/claude'
 import { translateSection } from '../src/making'
 
 /** Dollars for a million tokens, read and written (December 2026). */
-const MODELS = { 'claude-sonnet-5-6': [2, 10], 'claude-haiku-5-5': [0.1, 0.5] } as const
+const MODELS = {
+  'anthropic/claude-sonnet-5.6': [2, 10],
+  'anthropic/claude-haiku-5.5': [0.1, 0.5],
+} as const
 /** One of each kind: full of Greek, old English, a dense argument, a run without paragraphs. */
 const SECTIONS = ['rwp/43/1/1-1', 'wesley/45/8/1-1', 'calvin/43/3/1-1', 'mhcc/19/23/1-6']
 
 const [language = 'fr', folder = 'comparison'] = process.argv.slice(2)
 if (!isCommentaryTranslationLanguage(language)) throw new Error(`Unknown language: ${language}`)
-const client = new Anthropic()
+const key = process.env.AI_GATEWAY_API_KEY
+if (!key) throw new Error('AI_GATEWAY_API_KEY is missing')
+const client = gateway(key)
 let page = `<!doctype html><html lang="${language}"><meta charset="utf-8"><title>Comparison</title><style>
 body{font:16px/1.55 system-ui;margin:24px}
 section{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;border-top:1px solid #ccc;padding:16px 0}
