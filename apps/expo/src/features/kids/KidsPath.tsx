@@ -49,10 +49,18 @@ import { KidsPicture, KidsText, WoodenSign } from './KidsUi'
 import { useKidsClock } from './useKidsClock'
 import { usePageBarRoom } from '~common/PageBar/usePageBarRoom'
 
+/**
+ * Android sends every mounted picture to the graphics chip again at each frame, those out of sight
+ * too, once together they pass its cache (121 MB on a 1080 pixel wide screen): the page then falls
+ * to five frames a second. There it holds less ready, over the small painting that is always here.
+ */
+const ANDROID = Platform.OS === 'android'
 /** How far past the screen the scenery stands ready, and how often that is looked at. */
 const MARGIN = 700
 /** The painting itself is asked for from further away: it takes the longest to come. */
-const SLICE_MARGIN = 1500
+const SLICE_MARGIN = ANDROID ? 300 : 1500
+/** The same for what moves: its sheets are the heaviest pictures of the page. */
+const MOVING_MARGIN = ANDROID ? 150 : MARGIN
 const CHUNK = 350
 /** The painting fills the page up to here; past that it would only grow blurred. */
 const PATH_FILLS = 860
@@ -115,16 +123,15 @@ const Stretch = ({
 }) => {
   const top = PixelRatio.roundToNearestPixel(segment.from.y - 30 * scale)
   const height = segment.to.y - segment.from.y + 60 * scale
-  const tiles =
-    Platform.OS === 'android'
-      ? stretchTiles(segment, {
-          top,
-          height,
-          band: STRETCH_BAND * scale,
-          reach: STRETCH_REACH * scale,
-          round: PixelRatio.roundToNearestPixel,
-        })
-      : [{ left: 0, top, width, height }]
+  const tiles = ANDROID
+    ? stretchTiles(segment, {
+        top,
+        height,
+        band: STRETCH_BAND * scale,
+        reach: STRETCH_REACH * scale,
+        round: PixelRatio.roundToNearestPixel,
+      })
+    : [{ left: 0, top, width, height }]
   const curve = segmentCurve(segment, top)
   const line = { fill: 'none' as const, strokeLinecap: 'round' as const }
   return (
@@ -833,7 +840,7 @@ const KidsPath = ({
                   )
                 )}
               {catalog.scenery.loops.map(([name, mirrored, x, y, w, h], index) => {
-                if (!near(y * scale, (y + h) * scale)) return null
+                if (!near(y * scale, (y + h) * scale, MOVING_MARGIN - MARGIN)) return null
                 const place = { left: x * scale, width: w * scale, height: h * scale }
                 const loop = (
                   <AtlasLoop
@@ -886,7 +893,7 @@ const KidsPath = ({
               </Box>
               {layout.things.map(thing => {
                 const Thing = thing.m === 'va' ? Walker : Beside
-                return near(thing.segment.from.y, thing.segment.to.y) ? (
+                return near(thing.segment.from.y, thing.segment.to.y, MOVING_MARGIN - MARGIN) ? (
                   <Thing
                     key={thing.key}
                     thing={thing}
