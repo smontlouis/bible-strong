@@ -17,7 +17,7 @@ import {
   type KidsTitles,
   wordTimes,
 } from '../kidsFormat'
-import { layoutPath, SLICE_COUNT, walkTable } from '../kidsPathLayout'
+import { layoutPath, pointOnSegment, SLICE_COUNT, stretchTiles, walkTable } from '../kidsPathLayout'
 
 const story = (e: number, people: number[]) => ({ e, a: 4, m: 3, n: 8, c: 1, g: people })
 
@@ -183,6 +183,26 @@ describe('the path', () => {
     for (const cloud of layout.clouds) {
       for (const stop of layout.stops) expect(Math.abs(cloud - stop.y)).toBeGreaterThan(100)
     }
+  })
+
+  it('covers a stretch with narrow bands that meet, and leaves none of its line out', () => {
+    const [, segment] = layout.segments
+    const top = segment.from.y - 30
+    const height = segment.to.y - segment.from.y + 60
+    const tiles = stretchTiles(segment, { top, height, band: 80, reach: 27, round: Math.round })
+    tiles.slice(1).forEach((tile, index) => {
+      expect(tile.top).toBe(tiles[index].top + tiles[index].height)
+    })
+    for (let step = 0; step <= 200; step++) {
+      const { x, y } = pointOnSegment(segment.from, segment.to, step / 200)
+      for (const tile of tiles) {
+        if (y < tile.top - 21 || y > tile.top + tile.height + 21) continue
+        expect(tile.left).toBeLessThanOrEqual(Math.max(0, x - 21))
+        expect(tile.left + tile.width).toBeGreaterThanOrEqual(x + 21)
+      }
+    }
+    const drawn = tiles.reduce((sum, tile) => sum + tile.width * tile.height, 0)
+    expect(drawn).toBeLessThan((390 * height) / 2)
   })
 
   it('walks at an even pace from one medallion to the next', () => {
