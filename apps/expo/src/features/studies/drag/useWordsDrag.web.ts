@@ -1,5 +1,6 @@
-import { useEffect, useEffectEvent, type RefObject } from 'react'
+import type { RefObject } from 'react'
 import { createVerseOperations, type StudyVerseData } from '../hooks/verseOperations'
+import { useGrabCursor } from './useGrabCursor.web'
 import { useSelectionDrag } from './useSelectionDrag.web'
 
 /** Around the dot of a handle, a press moves the end of the selection. */
@@ -56,22 +57,5 @@ export const useWordsDrag = ({
     }),
   })
 
-  const showGrab = useEffectEvent((event: PointerEvent) => {
-    const { dataset } = document.documentElement
-    if (isOnWords(event)) dataset.onWords = 'true'
-    else delete dataset.onWords
-  })
-  useEffect(() => {
-    if (!canDrag) return
-    const onMove = (event: PointerEvent) => showGrab(event)
-    const style = document.createElement('style')
-    style.textContent = `html[data-on-words] ${page}* { cursor: grab }`
-    document.head.append(style)
-    window.addEventListener('pointermove', onMove)
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      style.remove()
-      delete document.documentElement.dataset.onWords
-    }
-  }, [canDrag, page])
+  useGrabCursor(canDrag, isOnWords, `${page}*`)
 }

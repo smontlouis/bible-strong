@@ -22,12 +22,15 @@ import {
   type StudyQuoteSource,
 } from '../studyQuotes'
 import { getScroller, startStudyDrag } from './studyDrag.web'
+import { useGrabCursor } from './useGrabCursor.web'
 import { useInsertInStudy } from './useInsertInStudy'
 import '~features/bible/selectionBar/selectionBar.css'
 
 const SOURCE = 'data-study-source'
 const ITEM = 'data-study-item'
 const MARGIN = 8
+/** Presses this close together take a word, then its paragraph. */
+const MULTIPLE_CLICK_MS = 500
 
 const PAGE = 'data-study-page'
 
@@ -57,6 +60,13 @@ const readQuote = (): Quote | null => {
   if (!text) return null
   return { text, range, host, source: JSON.parse(host.getAttribute(SOURCE) ?? '') }
 }
+
+const isOnQuote = ({ range, host }: Quote, { clientX: x, clientY: y, target }: PointerEvent) =>
+  target instanceof Node &&
+  host.contains(target) &&
+  [...range.getClientRects()].some(
+    ({ left, top, right, bottom }) => x >= left && x <= right && y >= top && y <= bottom
+  )
 
 /** Above the first line of the words, below the last one without room; null once out of sight. */
 const placeAt = ({ range, host }: Quote, width: number, height: number) => {
@@ -120,16 +130,43 @@ function QuoteBar({ insert }: { insert: NonNullable<ReturnType<typeof useInsertI
   useEffect(() => {
     let isPressed = false
     let release: (() => void) | undefined
+    let pressedAt = -Infinity
+    /** Words pressed to be dragged: a mere click lets go of them, as it does of any selection. */
+    let isHeld = false
     const update = () => {
       // Drawn first, then offered: the bar never stands in the way of the words
       if (!isPressed) setQuote(readQuote())
     }
+    const hold = (point: Pick<PointerEvent, 'clientX' | 'clientY'>, held: Quote) =>
+      startStudyDrag(point, {
+        title: getQuoteTitle(held.source),
+        text: held.text,
+        load: async () => {
+          isHeld = false
+          setQuote(null)
+          return createQuoteOperations(held)
+        },
+      })
     const press = (event: PointerEvent) => {
-      if (barRef.current?.contains(event.target as Node)) return
+      const isMouse = event.button === 0 && event.pointerType !== 'touch'
+      const words = isMouse ? readQuote() : null
+      if (barRef.current?.contains(event.target as Node)) {
+        if (words) release = hold(event, words)
+        return
+      }
       isPressed = true
       release?.()
       release = undefined
-      if (event.button !== 0 || event.pointerType === 'touch') return
+      const isAgain = event.timeStamp - pressedAt < MULTIPLE_CLICK_MS
+      pressedAt = event.timeStamp
+      if (!isMouse) return
+      if (words && !isAgain && !event.shiftKey && isOnQuote(words, event)) {
+        // Moved at once, the browser would select other words instead of dragging these
+        event.preventDefault()
+        isHeld = true
+        release = hold(event, words)
+        return
+      }
       const item = event.target instanceof Element && event.target.closest(`[${ITEM}]`)
       if (!item) return
       const held = readItem(item)
@@ -141,6 +178,8 @@ function QuoteBar({ insert }: { insert: NonNullable<ReturnType<typeof useInsertI
     }
     const lift = () => {
       isPressed = false
+      if (isHeld) window.getSelection()?.removeAllRanges()
+      isHeld = false
       // A press on words already selected lets go of them after this
       setTimeout(update)
     }
@@ -149,16 +188,7 @@ function QuoteBar({ insert }: { insert: NonNullable<ReturnType<typeof useInsertI
       const held = readQuote()
       if (!held || !(event.target instanceof Node) || !held.host.contains(event.target)) return
       event.preventDefault()
-      setQuote(null)
-      const { clientX, clientY } = event
-      release = startStudyDrag(
-        { clientX, clientY },
-        {
-          title: getQuoteTitle(held.source),
-          text: held.text,
-          load: async () => createQuoteOperations(held),
-        }
-      )
+      if (!release) release = hold(event, held)
     }
     const keyDown = (event: KeyboardEvent) => onKeyDown(event)
     document.addEventListener('selectionchange', update)
@@ -177,6 +207,8 @@ function QuoteBar({ insert }: { insert: NonNullable<ReturnType<typeof useInsertI
       document.removeEventListener('dragstart', drag, true)
     }
   }, [])
+
+  useGrabCursor(!!quote, event => !!quote && isOnQuote(quote, event), `[${SOURCE}] *`)
 
   // Scrolling, or a tab made wider, moves the words without a sign the bar could wait for
   useLayoutEffect(() => {

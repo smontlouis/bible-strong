@@ -187,6 +187,11 @@
   font-size: 15px;
   font-weight: 400;
 }
+/* With a Study on screen, what the button inserts can also be dragged from it */
+.bs-selection-bar button[data-action='insert-study'],
+.bs-quote-bar button {
+  cursor: grab;
+}
 /* Words to quote in the Study beside: one button, named */
 .bs-quote-bar {
   z-index: 1055; /* above Strobi, whose answers are quoted too */
