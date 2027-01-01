@@ -1,6 +1,10 @@
 import { Image } from 'expo-image'
 import { PixelRatio, View } from 'react-native'
-import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated'
+import Animated, {
+  useAnimatedStyle,
+  useDerivedValue,
+  type SharedValue,
+} from 'react-native-reanimated'
 
 import type { Atlas } from './kidsCatalog'
 import { loopPicture } from './kidsConfig'
@@ -35,15 +39,15 @@ const AtlasLoop = ({
   // Whole pixels, so a frame never shows the edge of its neighbour.
   const cellWidth = PixelRatio.roundToNearestPixel(width)
   const cellHeight = PixelRatio.roundToNearestPixel(height)
-  const sheet = useAnimatedStyle(() => {
-    const frame = Math.floor(clock.get() * fps + phase) % frames
-    return {
-      transform: [
-        { translateX: -(frame % columns) * cellWidth },
-        { translateY: -Math.floor(frame / columns) * cellHeight },
-      ],
-    }
-  })
+  // The sheet slides when its picture changes, about twelve times a second, not at every frame of
+  // the screen: a new transform redraws the view even when it says the same.
+  const frame = useDerivedValue(() => Math.floor(clock.get() * fps + phase) % frames)
+  const sheet = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: -(frame.get() % columns) * cellWidth },
+      { translateY: -Math.floor(frame.get() / columns) * cellHeight },
+    ],
+  }))
   return (
     <View
       style={{
