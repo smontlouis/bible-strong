@@ -35,6 +35,7 @@ class Seat:
     bank: int = 0
     program: int = 0
     high_shelf: tuple[int, int] | None = None  # Hz, dB
+    channel: int = 0  # 9 for the percussion, where each note is another instrument
 
 
 SEATS = {
@@ -55,8 +56,21 @@ SEATS = {
     "horns": Seat(-23.5, -0.3, 0.5, 90, 0, 60, (3000, -3)),
     "harp": Seat(-25, -0.55, 0.36, 90, 0, 46),
     "timpani": Seat(-26, 0.1, 0.45, 40, 0, 47),
+    "choir_high": Seat(-23, -0.12, 0.6, 180, 0, 52, (5000, -2)),
+    "choir_low": Seat(-24.5, 0.12, 0.58, 90, 0, 52, (5000, -2)),
+    "organ": Seat(-28, 0.0, 0.5, 40, 0, 19, (4000, -3)),
     "marimba": Seat(-24.5, -0.25, 0.24, 90, 0, 12),
     "celesta": Seat(-26.5, 0.35, 0.4, 250, 0, 8),
+    "bassoon": Seat(-22, 0.14, 0.34, 70, 0, 70, (4000, -2)),
+    "piccolo": Seat(-29, -0.15, 0.42, 400, 0, 72, (6000, -4)),
+    "tuba": Seat(-23, 0.3, 0.34, 38, 0, 58),
+    "trumpet": Seat(-26, 0.18, 0.44, 160, 0, 56, (5000, -3)),
+    "accordion": Seat(-25.5, -0.2, 0.3, 120, 0, 21, (5000, -3)),
+    "guitar": Seat(-22.5, -0.28, 0.26, 80, 0, 24),
+    "steel_guitar": Seat(-26, 0.26, 0.28, 160, 0, 25),
+    "street_organ": Seat(-27, 0.2, 0.32, 160, 0, 20, (5000, -4)),
+    "glockenspiel": Seat(-29, 0.38, 0.42, 400, 0, 9, (6000, -4)),
+    "percussion": Seat(-27, -0.1, 0.36, 60, channel=9),
 }
 
 
@@ -113,13 +127,13 @@ def write_midi(score, part, path):
 
     track = mido.MidiTrack()
     track.append(mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(score.bpm)))
-    track.append(mido.Message("control_change", control=0, value=seat.bank))
-    track.append(mido.Message("program_change", program=seat.program))
-    track.append(mido.Message("control_change", control=7, value=110))
+    track.append(mido.Message("control_change", control=0, value=seat.bank, channel=seat.channel))
+    track.append(mido.Message("program_change", program=seat.program, channel=seat.channel))
+    track.append(mido.Message("control_change", control=7, value=110, channel=seat.channel))
     now = 0
     for beat, _, message in sorted(events, key=lambda event: event[:2]):
         tick = int(beat * TICKS_PER_BEAT)
-        track.append(message.copy(time=tick - now))
+        track.append(message.copy(time=tick - now, channel=seat.channel))
         now = tick
     midi = mido.MidiFile(ticks_per_beat=TICKS_PER_BEAT)
     midi.tracks.append(track)
