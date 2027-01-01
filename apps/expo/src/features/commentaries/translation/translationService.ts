@@ -1,6 +1,5 @@
 import { getCurrentAuthUser } from '~helpers/firebaseAuthRuntime'
-import { getResourceAppCheckToken } from '~helpers/resourceAppCheck'
-import { FIREBASE_APP_CHECK_HEADER, runWithRequestDeadline } from '~helpers/resourceAppCheckRequest'
+import { runWithRequestDeadline } from '~helpers/resourceAppCheckRequest'
 
 /** The service that translates the sections of the commentaries, for Premium (ADR-0139). */
 const SERVICE_URL = (
@@ -11,7 +10,7 @@ const SERVICE_URL = (
 const ANSWER_TIMEOUT = 40_000
 /** The longest sections take one or two minutes. Past this, something is wrong. */
 const PATIENCE = 5 * 60_000
-/** Too much asked for at once from the same address. */
+/** Too much asked for at once by the same account. */
 const CROWDED_AGAIN = 6_000
 
 export type TranslatedSection = { content: string }
@@ -54,16 +53,10 @@ export const translationUrl = ({
   return `${SERVICE_URL}/v1/${target}/${commentary}/${source}/${book}/${chapter}/${sectionId.slice(place.length)}`
 }
 
-/** The application and the account, which every translation asks for: it is read with Premium. */
-const proofs = async (renewed: boolean) => {
-  const [appCheck, account] = await Promise.all([
-    getResourceAppCheckToken(renewed),
-    getCurrentAuthUser()?.getIdToken(renewed),
-  ])
-  return {
-    [FIREBASE_APP_CHECK_HEADER]: appCheck,
-    ...(account ? { Authorization: `Bearer ${account}` } : {}),
-  }
+/** The account, which every translation asks for: it is read with Premium. */
+const proofOfAccount = async (renewed: boolean): Promise<Record<string, string>> => {
+  const account = await getCurrentAuthUser()?.getIdToken(renewed)
+  return account ? { Authorization: `Bearer ${account}` } : {}
 }
 
 /** A section in the reader's language, which the first of its readers waits for. */
@@ -76,7 +69,7 @@ export const loadTranslation = async (
   let renewed = false
   let crowded = false
   while (Date.now() - since < PATIENCE) {
-    const headers = await proofs(renewed)
+    const headers = await proofOfAccount(renewed)
     const response = await runWithRequestDeadline(
       inner => fetch(url, { headers, signal: inner }),
       signal,
@@ -87,7 +80,7 @@ export const loadTranslation = async (
       continue
     }
     if (response.ok) return (await response.json()) as TranslatedSection
-    // A proof can be out of date, and a Premium just bought unknown to the token: once again.
+    // The proof can be out of date: once again.
     if (response.status === 401 && !renewed) {
       renewed = true
       continue

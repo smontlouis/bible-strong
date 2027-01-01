@@ -1,6 +1,6 @@
 import { buildCommentaryResourceSections } from '@bible-strong/resource-domain/contracts/commentarySections'
-import { comesFromTheApp, isLocal } from '@bible-strong/worker-access/app-check'
-import { hasPremium } from '@bible-strong/worker-access/premium'
+import { isLocal } from '@bible-strong/worker-access/app-check'
+import { accountOf, hasPremium } from '@bible-strong/worker-access/premium'
 
 import { askedBy, keptAt, type Asked } from './address'
 
@@ -35,15 +35,10 @@ export const answer = async (
   if (!asked) return refuse(404)
 
   // Before anything else, and for a translation already made too: reading one is what is paid for.
-  const app = await comesFromTheApp(
-    request,
-    env.FIREBASE_APP_CHECK_PROJECT_NUMBER,
-    env.FIREBASE_APP_CHECK_ALLOWED_APP_IDS
-  )
-  if (!app) return refuse(401)
-  const paid =
-    isLocal(env.FIREBASE_APP_CHECK_ALLOWED_APP_IDS) ||
-    (await hasPremium(request, env.FIREBASE_PROJECT, env.REVENUECAT_API_KEY))
+  const local = isLocal(env.FIREBASE_PROJECT)
+  const account = local ? 'local' : await accountOf(request, env.FIREBASE_PROJECT)
+  if (!account) return refuse(401)
+  const paid = local || (await hasPremium(request, env.FIREBASE_PROJECT, env.REVENUECAT_API_KEY))
   if (!paid) return refuse(403)
 
   const content = await originalOf(asked, env.RESOURCES_API)
@@ -53,8 +48,7 @@ export const answer = async (
   if (kept)
     return new Response(kept.body, { headers: { ...PRIVATE, 'content-type': 'application/json' } })
 
-  const address = request.headers.get('cf-connecting-ip') ?? ''
-  if (!(await env.TRANSLATING_RATE_LIMITER.limit({ key: address })).success) return refuse(429)
+  if (!(await env.TRANSLATING_RATE_LIMITER.limit({ key: account })).success) return refuse(429)
 
   const making = env.SECTIONS.get(env.SECTIONS.idFromName(key)).translate(asked, key, content)
   // A reader who leaves must not lose the translation for the next one.

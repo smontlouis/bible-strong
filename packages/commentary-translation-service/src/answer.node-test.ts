@@ -26,21 +26,24 @@ test('a translation is read with Premium only, kept already or not', async t => 
       .setAudience(audience)
       .setExpirationTime('1h')
       .sign(privateKey)
-  const appCheck = await signed('app', 'https://firebaseappcheck.googleapis.com/1', 'projects/1')
   const account = (uid: string) => signed(uid, 'https://securetoken.google.com/project', 'project')
 
   const kept = new Map<string, string>()
+  const limited: string[] = []
   let made = 0
   const env = {
     RESOURCES_API: 'https://api.test',
     FIREBASE_PROJECT: 'project',
-    FIREBASE_APP_CHECK_PROJECT_NUMBER: '1',
-    FIREBASE_APP_CHECK_ALLOWED_APP_IDS: 'app',
     REVENUECAT_API_KEY: 'secret',
     TRANSLATIONS: {
       get: async (key: string) => (kept.has(key) ? { body: kept.get(key) } : null),
     },
-    TRANSLATING_RATE_LIMITER: { limit: async () => ({ success: true }) },
+    TRANSLATING_RATE_LIMITER: {
+      limit: async ({ key }: { key: string }) => {
+        limited.push(key)
+        return { success: true }
+      },
+    },
     SECTIONS: {
       idFromName: (name: string) => name,
       get: () => ({
@@ -53,20 +56,16 @@ test('a translation is read with Premium only, kept already or not', async t => 
       }),
     },
   } as unknown as Env
-  const from = async (uid?: string, application = true) =>
+  const from = async (uid?: string) =>
     answer(
       new Request('https://service.test/v1/de/mhc/en/43/3/1-1', {
-        headers: {
-          ...(application ? { 'X-Firebase-AppCheck': appCheck } : {}),
-          ...(uid ? { Authorization: `Bearer ${await account(uid)}` } : {}),
-        },
+        headers: uid ? { Authorization: `Bearer ${await account(uid)}` } : {},
       }),
       env,
       { waitUntil: () => undefined }
     )
   const refused = async () => {
-    assert.equal((await from('subscriber', false)).status, 401)
-    assert.equal((await from()).status, 403)
+    assert.equal((await from()).status, 401)
     assert.equal((await from('visitor')).status, 403)
   }
 
@@ -78,4 +77,5 @@ test('a translation is read with Premium only, kept already or not', async t => 
   assert.equal(((await again.json()) as { content: string }).content, 'kept')
   assert.equal(again.headers.get('cache-control'), 'private, no-store')
   assert.equal(made, 1)
+  assert.deepEqual(limited, ['subscriber'])
 })

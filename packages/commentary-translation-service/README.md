@@ -5,17 +5,17 @@ reader with Premium asks for it, then keeps the translation for the next ones.
 
 `GET /v1/<target>/<commentary>/<source>/<book>/<chapter>/<verses>`, for instance
 `/v1/fr/mhcc/en/43/3/1-8`. `<verses>` is the end of the identity of the section
-(`createCommentarySectionId`). Every request carries an App Check token and the account's ID token,
-**also for a translation that is already kept**: reading one is what Premium pays for.
+(`createCommentarySectionId`). Every request carries the account's ID token, and the account's Premium
+is asked of RevenueCat, **also for a translation that is already kept**: reading one is what Premium pays for.
 
 | Status | Meaning                                                                                      |
 | ------ | -------------------------------------------------------------------------------------------- |
 | `200`  | `{ content, model }`, the HTML of the section in the language asked for                      |
 | `202`  | `{ done, total }`: a long section is under way, ask again at once                            |
-| `401`  | no valid App Check token                                                                     |
+| `401`  | no valid account                                                                             |
 | `403`  | the account has no Premium                                                                   |
 | `404`  | no such section, or a work that may not be translated (`canTranslateCommentary`)             |
-| `429`  | this address asks for too many new translations at once                                      |
+| `429`  | this account asks for too many new translations at once                                      |
 | `502`  | the model, RevenueCat or the Resource API failed, or the section rests a minute after that   |
 | `503`  | the letters of the day, or the three tries of this section, are spent: ask again tomorrow    |
 
@@ -46,14 +46,14 @@ yarn commentary-translations:worker:deploy
 ## Without paying
 
 `node scripts/stand-in.mjs` stands for Claude and for the Resource API on port 8797. With this
-`.dev.vars`, `dev` uses it, and neither App Check nor Premium is asked for:
+`.dev.vars`, `dev` uses it, and neither an account nor Premium is asked for:
 
 ```
 AI_GATEWAY_API_KEY=stand-in
 REVENUECAT_API_KEY=stand-in
 AI_GATEWAY_ADDRESS=http://localhost:8797
 RESOURCES_API=http://localhost:8797
-FIREBASE_APP_CHECK_ALLOWED_APP_IDS=*
+FIREBASE_PROJECT=*
 ```
 
 The application reads the service at `EXPO_PUBLIC_TRANSLATIONS_URL`.

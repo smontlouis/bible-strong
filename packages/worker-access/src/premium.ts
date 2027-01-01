@@ -16,7 +16,8 @@ const HELD_LIFE = 10 * 60_000
 export const holdsPremium = (listed: { items: { expires_at: number | null }[] }, now: number) =>
   listed.items.some(({ expires_at }) => expires_at === null || expires_at > now)
 
-const accountOf = async (request: Request, project: string) => {
+/** The account whose genuine token a request carries. */
+export const accountOf = async (request: Request, project: string) => {
   const [, token] = /^Bearer (.+)$/.exec(request.headers.get('Authorization') ?? '') ?? []
   if (!token) return undefined
   try {

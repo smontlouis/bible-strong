@@ -29,10 +29,15 @@ is translated again.
 
 ### Always behind Premium, kept or not
 
-Each request proves the application (App Check) and the account's Premium (RevenueCat), also when the
+Each request proves the account and its Premium (RevenueCat), also when the
 translation was already made for somebody else. Translations are therefore in a private bucket, not on
 the media host, and their answers are never cached on the way. This differs from the voices of the
 stories, whose pages are public once made.
+
+App Check is not asked for. The voices need it because the first story of each series is made without an
+account; here Premium is the barrier already, and a subscriber whose device fails the attestation must
+still read what they pay for. What it would prevent, a subscriber who asks for everything with a script,
+is bounded by the rate limit of the account and by the letters of the day.
 
 ### Only the works that may be translated
 

@@ -1,9 +1,5 @@
-const mockAppCheck = jest.fn()
 const mockIdToken = jest.fn()
 const mockUser = jest.fn()
-jest.mock('~helpers/resourceAppCheck', () => ({
-  getResourceAppCheckToken: (renewed: boolean) => mockAppCheck(renewed),
-}))
 jest.mock('~helpers/firebaseAuthRuntime', () => ({ getCurrentAuthUser: () => mockUser() }))
 
 import { loadTranslation, translationUrl } from '../translationService'
@@ -26,7 +22,6 @@ const load = (onProgress = jest.fn(), signal = new AbortController().signal) =>
 const realFetch = globalThis.fetch
 beforeEach(() => {
   jest.clearAllMocks()
-  mockAppCheck.mockResolvedValue('app')
   mockIdToken.mockResolvedValue('account')
   mockUser.mockReturnValue({ getIdToken: mockIdToken })
 })
@@ -41,13 +36,13 @@ it('names a section by its place and the end of its identity', () => {
   expect(translationUrl({ ...place, sectionId: 'mhcc-en-43-4-1-8' })).toBeUndefined()
 })
 
-it('proves the application and the account at every request', async () => {
+it('proves the account at every request', async () => {
   const fetched = answers({ status: 200, body: { content: '<p>Bonjour</p>' } })
   expect(await load()).toEqual({ content: '<p>Bonjour</p>' })
   expect(fetched).toHaveBeenCalledWith(
     URL,
     expect.objectContaining({
-      headers: { 'X-Firebase-AppCheck': 'app', Authorization: 'Bearer account' },
+      headers: { Authorization: 'Bearer account' },
     })
   )
 })
@@ -64,10 +59,9 @@ it('tells how far a long section is, and asks again until it is there', async ()
   expect(fetched).toHaveBeenCalledTimes(3)
 })
 
-it('renews its proofs once', async () => {
+it('renews its proof once', async () => {
   answers({ status: 401 }, { status: 200, body: { content: 'ok' } })
   expect(await load()).toEqual({ content: 'ok' })
-  expect(mockAppCheck.mock.calls).toEqual([[false], [true]])
   expect(mockIdToken.mock.calls).toEqual([[false], [true]])
 
   const fetched = answers({ status: 401 }, { status: 401 })
